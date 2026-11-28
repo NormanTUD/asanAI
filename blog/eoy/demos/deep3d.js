@@ -147,6 +147,11 @@
     var lossCanvas = el.querySelector(".ls-d3-loss-canvas");
     var lossTip = el.querySelector(".ls-d3-loss-tip");
     var C = api.colors();
+    var eqTip = document.createElement("div");
+    eqTip.className = "ls-d3-eq-tip";
+    eqTip.hidden = true;
+    document.body.appendChild(eqTip);
+    var eqTipKey = null, eqTipX = 0, eqTipY = 0;
     var DE_NUM = function (v, d) { var s = Number(v).toFixed(d == null ? 2 : d); return DE ? s.replace(".", ",") : s; };
 
     var rowYVals = [];
@@ -863,21 +868,21 @@
       var b3 = st.live ? heatMatrix(isRow ? st.live.b3.map(function (v) { return [v]; }) : [[st.live.b3[0]]]) : "\\cdots";
       var z = isRow ? heatMatrix((st.act.outVec || []).map(function (v) { return [v]; }), { value: true }) : heatMatrix([[st.probe.out]], { value: true });
       var layer1 = "\\tanh\\!\\left(" +
-        under(w1, "Layer 1 · W1 (" + h1 + "×" + inDim + ")") +
+        under(w1, "W1 (" + h1 + "×" + inDim + ")") +
         under(xVec, "Eingabe " + (isRow ? "x" : "(x,y)") + " (" + inDim + "×1)") +
         "+" + under(b1, "b1 (" + h1 + ")") +
         "\\right)";
-      var h1b = under(layer1, "h1 (" + h1 + ")");
+      var h1b = under(layer1, "Layer 1");
       var layer2 = "\\tanh\\!\\left(" +
-        under(w2, "Layer 2 · W2 (" + h2 + "×" + h1 + ")") +
+        under(w2, "W2 (" + h2 + "×" + h1 + ")") +
         h1b +
         "+" + under(b2, "b2 (" + h2 + ")") +
         "\\right)";
-      var h2b = under(layer2, "h2 (" + h2 + ")");
-      var out = under(w3, "Layer 3 · W3 (" + outDim + "×" + h2 + ")") +
+      var h2b = under(layer2, "Layer 2");
+      var out = under(w3, "W3 (" + outDim + "×" + h2 + ")") +
         h2b +
         "+" + under(b3, "b3 (" + outDim + ")");
-      return under(out, "Netz") + " = " + under(z, "Ausgabe " + (isRow ? "z(y)" : "z") + " (" + outDim + "×1)");
+      return under(out, "Layer 3") + " = " + under(z, "Ausgabe " + (isRow ? "z(y)" : "z") + " (" + outDim + "×1)");
     }
 
     function abstractFormulaTex(isRow) {
@@ -912,17 +917,17 @@
             "\\underbrace{" + w1Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_1\\ (" + h1 + "\\times1)}" +
             "\\underbrace{" + xVal + "}_{\\text{" + (DE ? "Eingabe" : "input") + " }x}" +
             "+ \\underbrace{" + b1Vec + "}_{\\text{Bias }b_1\\ (" + h1 + ")}" +
-          "\\right) = \\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1\\ (" + h1 + ")}" + NL +
+          "\\right) = \\underbrace{" + h1Vec + "}_{\\text{Layer 1}}" + NL +
           "\\text{layer}_2(h_1) &= \\tanh\\left(" +
             "\\underbrace{" + w2Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_2\\ (" + h1 + "\\times" + h2 + ")}" +
             "\\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1}" +
             "+ \\underbrace{" + b2Vec + "}_{\\text{Bias }b_2\\ (" + h2 + ")}" +
-          "\\right) = \\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2\\ (" + h2 + ")}" + NL +
+          "\\right) = \\underbrace{" + h2Vec + "}_{\\text{Layer 2}}" + NL +
           "\\text{layer}_3(h_2) &= " +
             "\\underbrace{" + w3Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_3\\ (" + ROW_N + "\\times" + h2 + ")}" +
             "\\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2}" +
             "+ \\underbrace{" + b3Vec + "}_{\\text{Bias }b_3\\ (" + ROW_N + ")}" +
-          "= \\underbrace{" + outVec + "}_{\\text{" + (DE ? "ganze Reihe" : "whole row") + "}}" +
+          "= \\underbrace{" + outVec + "}_{\\text{Layer 3}}" +
           "\\end{aligned}";
       }
       var xVec = texMatrix([[st.probe.x], [st.probe.y]]);
@@ -940,17 +945,17 @@
           "\\underbrace{" + w1Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_1\\ (" + h1 + "\\times2)}" +
           "\\underbrace{" + xVec + "}_{\\text{" + (DE ? "Eingabe" : "input") + " }(x,y)}" +
           "+ \\underbrace{" + b1Vec + "}_{\\text{Bias }b_1\\ (" + h1 + ")}" +
-        "\\right) = \\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1\\ (" + h1 + ")}" + NL +
+        "\\right) = \\underbrace{" + h1Vec + "}_{\\text{Layer 1}}" + NL +
         "\\text{layer}_2(h_1) &= \\tanh\\left(" +
           "\\underbrace{" + w2Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_2\\ (" + h1 + "\\times" + h2 + ")}" +
           "\\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1}" +
           "+ \\underbrace{" + b2Vec + "}_{\\text{Bias }b_2\\ (" + h2 + ")}" +
-        "\\right) = \\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2\\ (" + h2 + ")}" + NL +
+        "\\right) = \\underbrace{" + h2Vec + "}_{\\text{Layer 2}}" + NL +
         "\\text{layer}_3(h_2) &= " +
           "\\underbrace{" + w3Row + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_3\\ (1\\times" + h2 + ")}" +
           "\\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2}" +
           "+ \\underbrace{" + b3Val + "}_{\\text{Bias}}" +
-        "= \\underbrace{" + zVal + "}_{\\text{" + (DE ? "Ausgabe" : "output") + "}}" +
+        "= \\underbrace{" + zVal + "}_{\\text{Layer 3}}" +
         "\\end{aligned}";
     }
 
@@ -967,6 +972,152 @@
       for (var k = 0; k < boxes.length; k++) boxes[k].style.padding = "0";
     }
 
+    function columnValues(arr) { return (arr || []).map(function (v) { return [v]; }); }
+
+    function equationNum(v) {
+      var s = Number(v).toFixed(3);
+      return DE ? s.replace(".", ",") : s;
+    }
+
+    function matrixText(rows) {
+      if (!rows || !rows.length) return "…";
+      return rows.map(function (row) {
+        return row.map(equationNum).join("  ");
+      }).join("\n");
+    }
+
+    function vectorText(values) {
+      if (!values || !values.length) return "…";
+      return values.map(function (v, i) { return (i + 1) + ": " + equationNum(v); }).join("\n");
+    }
+
+    function equationHeatData(isRow) {
+      var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var inDim = isRow ? 1 : 2;
+      var outDim = isRow ? ROW_N : 1;
+      var outRows = isRow ? columnValues(st.act.outVec) : [[st.probe.out]];
+      return {
+        W1: { label: "W₁ · " + h1 + "×" + inDim, text: matrixText(st.live ? st.live.w1 : null) },
+        input: {
+          label: isRow ? "Eingabe x" : "Eingabe (x,y)",
+          text: isRow ? "x = " + equationNum(st.rowX) : "x = " + equationNum(st.probe.x) + "\ny = " + equationNum(st.probe.y)
+        },
+        b1: { label: "b₁ · " + h1, text: vectorText(st.live ? st.live.b1 : null) },
+        W2: { label: "W₂ · " + h2 + "×" + h1, text: matrixText(st.live ? st.live.w2mat : null) },
+        b2: { label: "b₂ · " + h2, text: vectorText(st.live ? st.live.b2 : null) },
+        W3: { label: "W₃ · " + outDim + "×" + h2, text: matrixText(st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null) },
+        b3: { label: "b₃ · " + outDim, text: vectorText(st.live ? st.live.b3 : null) },
+        z: { label: "Ausgabe z · " + outDim + "×1", text: matrixText(outRows) },
+        layer1: { label: "Layer 1 · h₁ · " + h1, text: vectorText(st.act.a1) },
+        layer2: { label: "Layer 2 · h₂ · " + h2, text: vectorText(st.act.a2) },
+        layer3: { label: "Layer 3 · Ausgabe · " + outDim, text: matrixText(outRows) }
+      };
+    }
+
+    function decorateUnderbraceLabels(scope) {
+      if (!scope) return;
+      var texts = scope.querySelectorAll("mtext");
+      for (var i = 0; i < texts.length; i++) {
+        var textEl = texts[i];
+        var text = textEl.textContent.replace(/\s+/g, " ").trim();
+        if (/^Layer\s*[123]$/i.test(text)) textEl.classList.add("ls-d3-layer-label");
+        else if (/^(Ausgabe|Eingabe)/i.test(text)) textEl.classList.add("ls-d3-eq-label");
+      }
+    }
+
+    function decorateEquation(scope, data) {
+      if (!scope) return;
+      scope._heatData = data;
+      function directUnderLabel(munder) {
+        for (var child = munder.firstElementChild; child; child = child.nextElementSibling) {
+          if (child.tagName && child.tagName.toLowerCase() === "mtext") return child;
+        }
+        return null;
+      }
+      var tables = scope.querySelectorAll("mtable");
+      for (var i = 0; i < tables.length; i++) {
+        var table = tables[i];
+        var munder = null, labelEl = null, scan = table;
+        while (scan && scan !== scope) {
+          if (scan.tagName && scan.tagName.toLowerCase() === "munder") {
+            var candidate = directUnderLabel(scan);
+            if (candidate) { munder = scan; labelEl = candidate; break; }
+          }
+          scan = scan.parentElement;
+        }
+        var label = labelEl ? labelEl.textContent.replace(/\s+/g, " ").trim() : "";
+        var key = "";
+        if (/^W1/i.test(label)) key = "W1";
+        else if (/^W2/i.test(label)) key = "W2";
+        else if (/^W3/i.test(label)) key = "W3";
+        else if (/^b1/i.test(label)) key = "b1";
+        else if (/^b2/i.test(label)) key = "b2";
+        else if (/^b3/i.test(label)) key = "b3";
+        else if (/^Eingabe/i.test(label)) key = "input";
+        else if (/^Ausgabe/i.test(label)) key = "z";
+        if (key) {
+          table.setAttribute("data-eq-tip", key);
+          if (munder) munder.setAttribute("data-eq-tip", key);
+        }
+      }
+      var texts = scope.querySelectorAll("mtext");
+      for (var j = 0; j < texts.length; j++) {
+        var textEl = texts[j];
+        var text = textEl.textContent.replace(/\s+/g, " ").trim();
+        var layerMatch = /^Layer\s*([123])$/i.exec(text);
+        if (layerMatch) {
+          textEl.classList.add("ls-d3-layer-label");
+          var layerUnder = textEl.closest ? textEl.closest("munder") : null;
+          if (layerUnder) layerUnder.setAttribute("data-eq-tip", "layer" + layerMatch[1]);
+        } else if (/^(Ausgabe|Eingabe)/i.test(text)) {
+          textEl.classList.add("ls-d3-eq-label");
+          var labelUnder = textEl.closest ? textEl.closest("munder") : null;
+          if (labelUnder) labelUnder.setAttribute("data-eq-tip", /^Eingabe/i.test(text) ? "input" : "z");
+        }
+      }
+    }
+
+    function placeEquationTip(x, y) {
+      if (!eqTip || eqTip.hidden) return;
+      var pad = 14;
+      var w = eqTip.offsetWidth, h = eqTip.offsetHeight;
+      var left = x + pad, top = y + pad;
+      if (left + w > window.innerWidth - 8) left = x - w - pad;
+      if (top + h > window.innerHeight - 8) top = y - h - pad;
+      eqTip.style.left = Math.max(8, left) + "px";
+      eqTip.style.top = Math.max(8, top) + "px";
+    }
+
+    function hideEquationTip() {
+      eqTipKey = null;
+      if (eqTip) eqTip.hidden = true;
+    }
+
+    function showEquationTip(key, x, y) {
+      var data = equationMath && equationMath._heatData ? equationMath._heatData[key] : null;
+      if (!data || !eqTip) { hideEquationTip(); return; }
+      eqTipKey = key;
+      eqTipX = x;
+      eqTipY = y;
+      eqTip.textContent = data.label + "\n" + data.text;
+      eqTip.hidden = false;
+      placeEquationTip(x, y);
+    }
+
+    function onEquationPointerMove(e) {
+      var node = e.target && e.target.closest ? e.target.closest("[data-eq-tip]") : null;
+      if (!node || !equationMath || !equationMath.contains(node)) { hideEquationTip(); return; }
+      showEquationTip(node.getAttribute("data-eq-tip"), e.clientX, e.clientY);
+    }
+
+    function refreshEquationTip() {
+      if (!eqTip || eqTip.hidden || !eqTipKey) return;
+      var data = equationMath && equationMath._heatData ? equationMath._heatData[eqTipKey] : null;
+      if (!data) { hideEquationTip(); return; }
+      eqTip.textContent = data.label + "\n" + data.text;
+      placeEquationTip(eqTipX, eqTipY);
+    }
+
     function renderEquationTeaser(force) {
       if (!equationMath) return;
       if (formulaModal && !formulaModal.hidden) return;
@@ -979,6 +1130,8 @@
       equationMath.innerHTML = '<div class="ls-math" data-tex="' + api.esc(tex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(tex) + '</code></div>';
       if (api.typeset) { try { api.typeset(equationMath); } catch (e) {} }
       tightenHeatmaps(equationMath);
+      decorateEquation(equationMath, equationHeatData(st.mode === "row"));
+      refreshEquationTip();
     }
 
     function drawLossChart() {
@@ -1075,6 +1228,7 @@
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'abstrakt' : 'abstract') + '</div><div class="ls-math" data-tex="' + api.esc(abstractTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(abstractTex) + '</code></div></div>' +
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live · Zahlen' : 'the three layers live · numbers') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
       if (api.typeset) { try { api.typeset(formulaMath); } catch (e) {} }
+      decorateUnderbraceLabels(formulaMath);
       formulaMath.scrollTop = scrollTop;
       formulaMath.scrollLeft = scrollLeft;
       if (formulaCaption) {
@@ -1410,6 +1564,11 @@
       if (e.key === "Escape") closeFormulaModal();
     }
     document.addEventListener("keydown", onKeyDown);
+    if (equationMath) {
+      equationMath.addEventListener("pointermove", onEquationPointerMove);
+      equationMath.addEventListener("pointerleave", hideEquationTip);
+      equationMath.addEventListener("pointerdown", hideEquationTip);
+    }
     function onTheme() {
       C = api.colors();
       st.lastEquationTex = "";
@@ -1448,6 +1607,7 @@
         if (st.yTrain) { try { st.yTrain.dispose(); } catch (e) {} st.yTrain = null; }
         if (st.rowXTrain) { try { st.rowXTrain.dispose(); } catch (e) {} st.rowXTrain = null; }
         if (st.rowYTrain) { try { st.rowYTrain.dispose(); } catch (e) {} st.rowYTrain = null; }
+        if (eqTip && eqTip.parentNode) eqTip.parentNode.removeChild(eqTip);
         el.remove();
       }
     };

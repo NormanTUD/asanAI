@@ -7560,7 +7560,7 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
     var(--ls-paper);
 }
 .ls-d3-equation{grid-column:1/-1;grid-row:2;position:relative;height:230px;min-height:230px;border:1px solid var(--ls-line);background:linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));overflow:hidden;box-shadow:0 16px 40px -30px rgba(0,20,30,.4)}
-.ls-d3-equation-math{display:flex;align-items:center;justify-content:flex-start;width:100%;height:100%;padding:8px 10px 34px;overflow:auto;font-size:11px;color:var(--ls-ink)}
+.ls-d3-equation-math{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px 10px 34px;overflow:auto;font-size:11px;color:var(--ls-ink)}
 .ls-d3-equation-math .ls-math{max-width:none}
 .ls-d3-equation-math math{max-width:none}
 .ls-d3-equation-open{position:absolute;right:8px;bottom:8px;background:rgba(18,117,172,.14);border-color:var(--ls-blue);color:var(--ls-ink);box-shadow:0 4px 12px -6px rgba(0,20,30,.3)}
@@ -7601,6 +7601,13 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
 .ls-d3-equation-math mtd{padding:0!important}
 .ls-d3-equation-math mrow[mathbackground]{padding:0!important}
 .ls-d3-equation-math mtable{border-collapse:collapse}
+.ls-d3-equation-math mtext,.ls-d3-formula-math mtext{font-weight:600}
+mtext.ls-d3-layer-label{font-weight:800;font-size:1.2em;color:var(--ls-petrol);background:rgba(18,117,172,.14);padding:0 3px;border-radius:2px}
+mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
+.ls-d3-equation-math munder > mo[stretchy="true"],.ls-d3-formula-math munder > mo[stretchy="true"]{color:var(--ls-blue)}
+.ls-d3-formula-math .ls-math{text-align:center}
+.ls-d3-eq-tip{position:fixed;z-index:2147483000;max-width:min(70vw,460px);max-height:50vh;overflow:auto;padding:8px 10px;border:1px solid var(--ls-line-strong);background:var(--ls-paper);color:var(--ls-ink);font:600 10px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;box-shadow:0 14px 34px -18px rgba(0,20,30,.55);pointer-events:none}
+.ls-d3-eq-tip[hidden]{display:none}
 .ls-d3-formula-caption{font:600 10px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-d3-rotate{background:rgba(18,117,172,.14);border-color:var(--ls-blue);color:var(--ls-ink)}
 .ls-d3-rotate:hover{background:rgba(18,117,172,.24);border-color:var(--ls-blue)}

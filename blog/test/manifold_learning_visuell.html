@@ -462,4 +462,924 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
             </div>
           </div>
         </div>
-<!--@@APPEND@@-->
+        <div class="scene" data-scene="9" style="--accent:#5eead4;--accent-2:#60a5fa">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Autoencoder</span><span class="mini-tag">Encoder · Bottleneck · Decoder</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="aeCanvas" width="760" height="520" aria-label="Autoencoder-Netzwerk mit Engstelle und Rekonstruktion"></canvas></div>
+              <div class="ml-legend"><span class="lg a">Eingabe</span><span class="lg b">latenter Code</span><span class="lg c">Rekonstruktion</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Engstelle</span><span class="mini-tag">latent</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="aeLatent">latent</label><input id="aeLatent" type="range" min="1" max="6" value="2" step="1"><b id="aeLatentV">2</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Rekonstruktionsfehler</div><div class="ro-val" id="aeLoss">0,42</div><div class="ro-sub">kleiner ist besser</div></div>
+              <div class="pb-runbar" style="display:flex;gap:7px;margin-top:10px"><button class="run-btn" id="aeTrain">Trainieren</button><button class="ghost-btn" id="aeReset">Reset</button></div>
+              <div class="note">Ein Autoencoder lernt <b>Encoder</b> und <b>Decoder</b> gemeinsam. Die Engstelle erzwingt eine kompakte Beschreibung. Anders als PCA ist er nichtlinear, braucht aber Daten und Training.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="10" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="split">
+            <div class="split-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">PCA</span><span class="mini-tag">linear</span></div>
+              <canvas class="split-canvas" id="pcaEval" width="520" height="380" aria-label="PCA-Einbettung der Swiss-Roll-Punkte"></canvas>
+              <div class="split-note">Zwei Schichten überlappen. Die Nachbarschaften sind teilweise <b>falsch</b>.</div>
+            </div>
+            <div class="split-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Isomap</span><span class="mini-tag">nichtlinear</span></div>
+              <canvas class="split-canvas" id="isoEval" width="520" height="380" aria-label="Isomap-Einbettung der Swiss-Roll-Punkte"></canvas>
+              <div class="split-note">Die Rolle ist entfaltet. Die <b>Ordnung</b> bleibt erhalten.</div>
+              <div class="bar-wrap" style="margin-top:6px"><div class="bar-head"><span>Nachbarschaftstreue</span><b id="evalScore">PCA 0,62 · Isomap 0,94</b></div><div class="bar-track"><div class="bar-fill" id="evalBar" style="width:94%"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="11" style="--accent:#ff9f6b;--accent-2:#ffd166">
+          <div class="method-grid">
+            <div class="method-card arriving" style="--delay:.04s"><span class="cap">Linear</span><h3>PCA</h3><p>Größte Varianz, schnell, global. Gut für lineare Strukturen und als erste Baseline. Entfaltet keine gekrümmten Flächen.</p><span class="method-tag">start hier</span></div>
+            <div class="method-card alt arriving" style="--delay:.1s"><span class="cap">Global · nichtlinear</span><h3>Isomap</h3><p>Geodäten im k-NN-Graphen, dann MDS. Gut für entfaltbare Flächen. Braucht einen zusammenhängenden Graphen, anfällig für Short-Circuits.</p><span class="method-tag">Swiss Roll</span></div>
+            <div class="method-card alt arriving" style="--delay:.16s"><span class="cap">Lokal · nichtlinear</span><h3>LLE</h3><p>Lokale lineare Gewichte bleiben erhalten. Gut für lokale Nachbarschaften, empfindlich gegen k und Rauschen.</p><span class="method-tag">lokale Form</span></div>
+            <div class="method-card warn arriving" style="--delay:.22s"><span class="cap">Visualisierung</span><h3>t-SNE</h3><p>Nachbarn anziehen, Fremde abstoßen. Sehr gute lokale Cluster, aber globale Abstände und Dichten sind nicht wörtlich.</p><span class="method-tag">nur visualisieren</span></div>
+            <div class="method-card warn arriving" style="--delay:.28s"><span class="cap">Visualisierung</span><h3>UMAP</h3><p>Ähnliche Idee, oft schneller und globaler als t-SNE. Hyperparameter n_neighbors und min_dist steuern den Kompromiss.</p><span class="method-tag">skalierbarer</span></div>
+            <div class="method-card arriving" style="--delay:.34s"><span class="cap">Parametrisch</span><h3>Autoencoder</h3><p>Lernt Encoder und Decoder. Kann neue Punkte einbetten und mit großen Daten skalieren, braucht aber Training und Architekturwahl.</p><span class="method-tag">neue Punkte</span></div>
+          </div>
+        </div>
+        <div class="scene" data-scene="12" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="source-grid">
+            <div class="source-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Isomap</span><span class="mini-tag">2000</span></div>
+              <h3>Tenenbaum, de Silva, Langford: A Global Geometric Framework for Nonlinear Dimensionality Reduction</h3>
+              <p>Geodätische Abstände über einen Nachbarschaftsgraphen, dann klassische MDS.</p>
+              <a href="https://doi.org/10.1126/science.290.5500.2319" target="_blank" rel="noopener">doi.org/10.1126/science.290.5500.2319</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.1s">
+              <div class="card-head"><span class="cap">LLE</span><span class="mini-tag">2000</span></div>
+              <h3>Roweis, Saul: Nonlinear Dimensionality Reduction by Locally Linear Embedding</h3>
+              <p>Lokale lineare Rekonstruktionsgewichte als Erhaltungsgröße.</p>
+              <a href="https://doi.org/10.1126/science.290.5500.2323" target="_blank" rel="noopener">doi.org/10.1126/science.290.5500.2323</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.16s">
+              <div class="card-head"><span class="cap">t-SNE / UMAP</span><span class="mini-tag">2008 / 2018</span></div>
+              <h3>van der Maaten, Hinton (t-SNE); McInnes, Healy, Melville (UMAP)</h3>
+              <p>Nachbarschaftsbasierte Einbettungen für Visualisierung und Cluster.</p>
+              <a href="https://jmlr.org/papers/v9/vandermaaten08a.html" target="_blank" rel="noopener">jmlr.org/papers/v9/vandermaaten08a.html</a>
+              <a href="https://arxiv.org/abs/1802.03426" target="_blank" rel="noopener">arxiv.org/abs/1802.03426</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.22s">
+              <div class="card-head"><span class="cap">Autoencoder</span><span class="mini-tag">2006</span></div>
+              <h3>Hinton, Salakhutdinov: Reducing the Dimensionality of Data with Neural Networks</h3>
+              <p>Nichtlineare Kompression mit Encoder, Engstelle und Decoder.</p>
+              <a href="https://doi.org/10.1126/science.1127647" target="_blank" rel="noopener">doi.org/10.1126/science.1127647</a>
+            </div>
+            <div class="source-note">PCA geht auf Pearson (1901) zurück. Diffusion Maps und Laplacian Eigenmaps sind weitere Spektralmethoden. Die Seite zeigt die Ideen, nicht die vollständigen Algorithmen.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="13" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="constellation">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wire soft" d="M500 360 L500 96M500 360 L776 172M500 360 L900 374M500 360 L770 566M500 360 L500 648M500 360 L230 566M500 360 L100 374M500 360 L224 172"/>
+            </svg>
+            <div class="orbit-ring" aria-hidden="true"></div>
+            <div class="orbit-ring two" aria-hidden="true"></div>
+            <div class="core-packet arriving" style="--delay:.05s"><strong>MANIFOLD</strong><span>Form statt Rauschen</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:13.3%;--delay:.16s"><div class="orbit-icon"><svg><use href="#i-surface"/></svg></div><span>Fläche</span></div>
+            <div class="orbit-node arriving" style="--x:77.6%;--y:23.9%;--delay:.22s"><div class="orbit-icon"><svg><use href="#i-axes"/></svg></div><span>PCA</span></div>
+            <div class="orbit-node arriving" style="--x:90%;--y:52%;--delay:.28s"><div class="orbit-icon"><svg><use href="#i-graph"/></svg></div><span>k-NN</span></div>
+            <div class="orbit-node arriving" style="--x:77%;--y:78.6%;--delay:.34s"><div class="orbit-icon"><svg><use href="#i-path"/></svg></div><span>Isomap</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:90%;--delay:.4s"><div class="orbit-icon"><svg><use href="#i-target"/></svg></div><span>LLE</span></div>
+            <div class="orbit-node arriving" style="--x:23%;--y:78.6%;--delay:.46s"><div class="orbit-icon"><svg><use href="#i-chart"/></svg></div><span>t-SNE</span></div>
+            <div class="orbit-node arriving" style="--x:10%;--y:52%;--delay:.52s"><div class="orbit-icon"><svg><use href="#i-net"/></svg></div><span>Autoencoder</span></div>
+            <div class="orbit-node arriving" style="--x:22.4%;--y:23.9%;--delay:.58s"><div class="orbit-icon"><svg><use href="#i-roll"/></svg></div><span>Swiss Roll</span></div>
+          </div>
+        </div>
+
+        </div>
+        <div class="stage-bottom" aria-hidden="true"><span class="stage-hint" id="stageHint">Daten auf einer Fläche</span><span class="live"><i></i> live</span></div>
+      </div>
+      <div class="key-hint"><span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> Szene wechseln</span><span>Kein Scrollen. Nur Verstehen.</span></div>
+    </section>
+  </main>
+</div>
+<script>
+const chapters = [
+  {
+    id: 'overview', no: '00', tag: 'Überblick · Form der Daten',
+    title: 'Daten haben eine <em>Form</em>.',
+    p1: 'Ein Bild hat Millionen Pixel, ein Text Tausende Dimensionen. Trotzdem liegen sinnvolle Daten selten im ganzen Raum verteilt: Sie folgen Mustern, Linien, Flächen.',
+    p2: 'Manifold Learning sucht eine <strong>niedrigdimensionale Karte</strong>, die diese Form sichtbar macht, ohne die Nachbarschaften zu zerstören. Aus 3D wird 2D, aus 1000D ein Bild.',
+    formula: 'hoch <span class="op">→</span> <b>niedrig</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Überblick · Form', hudR: 'niedrige Dimension', hint: 'Viele Werte, wenige Freiheitsgrade'
+  },
+  {
+    id: 'manifold', no: '01', tag: 'Mannigfaltigkeit',
+    title: 'Lokal flach, global <em>gekrümmt</em>.',
+    p1: 'Eine Mannigfaltigkeit ist ein Raum, der lokal wie eine flache Ebene aussieht. Die Erdoberfläche ist 2D, obwohl sie in 3D gekrümmt ist. Genauso können Daten auf einer Fläche liegen.',
+    p2: 'Die <strong>ambienten</strong> Dimensionen sind die Messwerte. Die <strong>intrinsische</strong> Dimension ist die Zahl der echten Freiheitsgrade. Manifold Learning schätzt die intrinsische Dimension und versucht, sie zu entfalten.',
+    formula: 'ambient <span class="op">&gt;</span> <b>intrinsisch</b>',
+    accent: '#b9ff66', accent2: '#55f0c8', hudL: 'Manifold · Fläche', hudR: '3D / 2D', hint: 'Ziehen · Fläche drehen'
+  },
+  {
+    id: 'curse', no: '02', tag: 'Fluch der Dimensionen',
+    title: 'Im hohen Raum wird <em>alles weit</em>.',
+    p1: 'Mit jeder Dimension wächst das Volumen exponentiell. Zufällige Punkte werden immer weiter voneinander entfernt, und der nächste Nachbar ist kaum näher als der fernste.',
+    p2: 'Abstände verlieren ihre Aussagekraft. Deshalb braucht man im hohen Raum entweder viel mehr Daten oder eine Annahme über die <strong>Form</strong> der Daten. Genau da setzt Manifold Learning an.',
+    formula: 'd <span class="op">↑</span> <span class="sep"></span> Abstände <span class="op">→</span> <b>gleich</b>',
+    accent: '#ff8b6a', accent2: '#ffd36e', hudL: 'Fluch · d', hudR: 'Abstände', hint: 'd erhöhen · Kontrast sehen'
+  },
+  {
+    id: 'pca', no: '03', tag: 'PCA',
+    title: 'Die <em>lineare</em> Baseline.',
+    p1: 'PCA sucht die Richtung mit der größten Varianz. Sie projiziert die Daten auf wenige orthogonale Achsen und erhält möglichst viel Information.',
+    p2: 'PCA ist schnell, stabil und global. Aber sie ist linear: Eine gekrümmte Fläche kann sie nicht entfalten. Trotzdem ist sie der erste Vergleich, den jede nichtlineare Methode schlagen muss.',
+    formula: 'max <span class="op">Var</span>(Xw) <span class="sep"></span> <b>w</b>',
+    accent: '#79f2ff', accent2: '#8b9bff', hudL: 'PCA · Achse', hudR: 'Varianz', hint: 'Winkel ziehen · Varianz sehen'
+  },
+  {
+    id: 'knn', no: '04', tag: 'Nachbarschaften',
+    title: 'Der Graph ist die <em>Brücke</em>.',
+    p1: 'Fast alle nichtlinearen Verfahren bauen zuerst einen Nachbarschaftsgraphen: Jeder Punkt wird mit seinen k nächsten Nachbarn verbunden.',
+    p2: 'Dieser Graph ist lokal und global zugleich. Zu kleines k erzeugt Inseln, zu großes k verbindet Punkte, die auf der Fläche weit auseinander liegen. Die Wahl von k ist eine echte Entscheidung.',
+    formula: 'Punkt <span class="op">+</span> k <span class="op">→</span> <b>Graph</b>',
+    accent: '#ffd166', accent2: '#ff8b6a', hudL: 'k-NN · Graph', hudR: 'k', hint: 'k ziehen · Kanten sehen'
+  },
+  {
+    id: 'geodesic', no: '05', tag: 'Geodäte',
+    title: 'Der <em>kurze</em> Weg auf der Fläche.',
+    p1: 'Der euklidische Abstand schneidet durch den Raum. Der geodätische Abstand folgt der Fläche. Auf einer gekrümmten Mannigfaltigkeit sind das sehr verschiedene Wege.',
+    p2: 'Isomap schätzt Geodäten über den k-NN-Graphen: kürzeste Pfade statt Luftlinie. Das ist der Trick, der aus einer Rolle eine flache Karte macht.',
+    formula: 'Luftlinie <span class="op">&lt;</span> <b>Geodäte</b>',
+    accent: '#c28bff', accent2: '#6fffe0', hudL: 'Geodäte · Pfad', hudR: 'Distanz', hint: 'k ziehen · Pfad beobachten'
+  },
+  {
+    id: 'roll', no: '06', tag: 'Swiss Roll',
+    title: 'Ein Klassiker zum <em>Entfalten</em>.',
+    p1: 'Der Swiss Roll ist eine aufgerollte 2D-Fläche in 3D. Zwei Punkte können in 3D nah sein und auf der Fläche weit auseinander liegen.',
+    p2: 'Ziehe den Fortschritt: Die Punkte rollen sich ab. Genau das versuchen Isomap, LLE und Autoencoder zu lernen, ohne die Koordinaten der Fläche zu kennen.',
+    formula: '3D <span class="op">→</span> <b>2D</b>',
+    accent: '#65e4ff', accent2: '#9d8cff', hudL: 'Swiss Roll · abrollen', hudR: '3D → 2D', hint: 'Regler ziehen · Rolle entfaltet'
+  }
+  ,
+  {
+    id: 'lle', no: '07', tag: 'LLE',
+    title: 'Lokal <em>linear</em>.',
+    p1: 'LLE beschreibt jeden Punkt als gewichtete Mischung seiner Nachbarn. Die Gewichte werden lokal berechnet, sodass die Nachbarschaft möglichst gut rekonstruiert wird.',
+    p2: 'Beim Einbetten bleiben genau diese Gewichte erhalten. Das schützt die lokale Form, garantiert aber nicht, dass globale Abstände stimmen. k und Rauschen entscheiden über die Qualität.',
+    formula: 'x <span class="op">≈</span> Σ wᵢxᵢ <span class="sep"></span> <b>w</b> bleibt',
+    accent: '#a78bfa', accent2: '#67e8f9', hudL: 'LLE · Gewichte', hudR: 'lokal', hint: 'k ziehen · Nachbarn und Gewichte'
+  },
+  {
+    id: 'tsne', no: '08', tag: 't-SNE & UMAP',
+    title: 'Nachbarn <em>anziehen</em>, Fremde abstoßen.',
+    p1: 't-SNE übersetzt paarweise Ähnlichkeiten in Wahrscheinlichkeiten und minimiert die KL-Divergenz zwischen hoher und niedriger Dimension. UMAP macht etwas Ähnliches mit einer fuzzy-topologischen Sicht.',
+    p2: 'Beide sind starke Visualisierer für lokale Cluster. Globale Abstände, Achsen und Dichten darf man aber nicht wörtlich lesen. Für Features oder neue Punkte sind sie meist nicht die erste Wahl.',
+    formula: 'ähnlich <span class="op">→</span> nah <span class="sep"></span> fremd <span class="op">→</span> <b>fern</b>',
+    accent: '#ff7ab6', accent2: '#ffb86b', hudL: 't-SNE · Spielzeug', hudR: 'Cluster', hint: 'Laufen lassen · Cluster entstehen'
+  },
+  {
+    id: 'autoencoder', no: '09', tag: 'Autoencoder',
+    title: 'Durch die <em>Engstelle</em>.',
+    p1: 'Ein Autoencoder schiebt die Daten durch eine Engstelle: Der Encoder komprimiert, der Decoder rekonstruiert. Der latente Code ist die neue, gelernte Darstellung.',
+    p2: 'Anders als PCA ist ein Autoencoder nichtlinear und parametrisch. Er kann neue Punkte einbetten, braucht aber Training, Daten und eine Architekturentscheidung.',
+    formula: 'x <span class="op">→</span> <b>z</b> <span class="op">→</span> x̂',
+    accent: '#5eead4', accent2: '#60a5fa', hudL: 'Autoencoder · latent', hudR: 'Rekonstruktion', hint: 'Engstelle ändern · Fehler sehen'
+  },
+  {
+    id: 'evaluation', no: '10', tag: 'Bewertung',
+    title: 'Was ist eine <em>gute</em> Karte?',
+    p1: 'Eine Einbettung ist gut, wenn sie die Nachbarschaften erhält, die für die Aufgabe wichtig sind. Trustworthiness und Continuity messen, ob Nachbarn aus dem hohen Raum im niedrigen Raum noch Nachbarn sind, und umgekehrt.',
+    p2: 'Es gibt keinen universellen Sieger. PCA, Isomap und t-SNE optimieren unterschiedliche Dinge. Prüfe Stabilität, verschiedene k und den Nutzen für die eigentliche Aufgabe.',
+    formula: 'Nachbarn <span class="op">→</span> <b>erhalten?</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Bewertung · Nachbarn', hudR: 'PCA / Isomap', hint: 'Zwei Karten, ein Vergleich'
+  },
+  {
+    id: 'methods', no: '11', tag: 'Methodenwahl',
+    title: 'Welche <em>Methode</em>?',
+    p1: 'Lineare Struktur: PCA. Kleine nichtlineare Daten: Isomap oder LLE. Visualisierung vieler Punkte: t-SNE oder UMAP. Neue Punkte und große Daten: Autoencoder.',
+    p2: 'Starte immer mit einer Baseline und schaue auf die Nachbarschaften, nicht nur auf ein schönes Bild. Die Methode ist ein Werkzeug, keine Wahrheit.',
+    formula: 'Ziel <span class="op">→</span> <b>Methode</b>',
+    accent: '#ff9f6b', accent2: '#ffd166', hudL: 'Methoden · Auswahl', hudR: 'Ziel', hint: 'Sechs Werkzeuge, sechs Rollen'
+  },
+  {
+    id: 'sources', no: '12', tag: 'Quellen',
+    title: 'Wo du <em>weiterlesen</em> kannst.',
+    p1: 'Die klassischen Arbeiten sind Isomap und LLE (beide 2000), t-SNE (2008), UMAP (2018) und der Autoencoder von Hinton und Salakhutdinov (2006).',
+    p2: 'Die Seiten zeigen die Ideen und die visuellen Intuitionen. Für die vollständigen Algorithmen lohnt der Blick in die Originalarbeiten.',
+    formula: 'Idee <span class="op">→</span> <b>Paper</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Quellen · Paper', hudR: '2000 bis 2018', hint: 'Vier Klassiker, vier Links'
+  },
+  {
+    id: 'map', no: '13', tag: 'Die ganze Karte',
+    title: 'Die ganze <em>Karte</em>.',
+    p1: 'Mannigfaltigkeit, Fluch der Dimensionen, PCA, k-NN, Geodäte, Swiss Roll, LLE, t-SNE, Autoencoder. Jede Methode beantwortet eine andere Frage an dieselben Daten.',
+    p2: '<strong>Abstände werden zu Nachbarn, Nachbarn zu einem Graphen, der Graph zu einer Karte.</strong> Was erhalten bleibt, entscheidet, ob die Karte für deine Aufgabe taugt.',
+    formula: 'Daten <span class="op">→</span> Graph <span class="op">→</span> <b>Karte</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Alles zusammen', hudR: 'die Karte', hint: 'Das ist die ganze Karte'
+  }
+];
+const copySlidesEl = document.getElementById('copySlides');
+const navTrack = document.getElementById('navTrack');
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const topCounter = document.getElementById('topCounter');
+const topTotal = document.getElementById('topTotal');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const stageHint = document.getElementById('stageHint');
+let current = -1;
+const navDots = [];
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (x, d) => x.toFixed(d === undefined ? 2 : d).replace('.', ',');
+function renderCopy() {
+  chapters.forEach((c, i) => {
+    const article = document.createElement('article');
+    article.className = 'copy-slide' + (i === 0 ? ' is-active' : '');
+    article.id = 'copy-' + c.id;
+    article.style.setProperty('--accent', c.accent);
+    article.style.setProperty('--accent-2', c.accent2);
+    article.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    article.innerHTML = `<div class="kicker"><span class="kicker-index">${c.no}</span><span class="kicker-line"></span><span>${c.tag}</span></div><h1>${c.title}</h1><div class="copy-body"><p>${c.p1}</p><p>${c.p2}</p><div class="formula">${c.formula}</div></div>`;
+    copySlidesEl.appendChild(article);
+  });
+}
+function renderNav() {
+  chapters.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+    dot.type = 'button'; dot.role = 'tab';
+    dot.title = `${c.no} · ${c.tag}`;
+    dot.setAttribute('aria-label', `Kapitel ${c.no}: ${c.tag}`);
+    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    dot.setAttribute('aria-controls', 'copy-' + c.id);
+    dot.addEventListener('click', () => setChapter(i));
+    navTrack.appendChild(dot); navDots.push(dot);
+  });
+}
+function setChapter(index) {
+  if (index < 0 || index >= chapters.length || index === current) return;
+  const previous = current;
+  current = index;
+  const c = chapters[index];
+  if (previous >= 0) {
+    copySlidesEl.children[previous].classList.remove('is-active');
+    copySlidesEl.children[previous].setAttribute('aria-hidden', 'true');
+    scenes[previous].classList.remove('is-active');
+  }
+  copySlidesEl.children[index].classList.add('is-active');
+  copySlidesEl.children[index].setAttribute('aria-hidden', 'false');
+  scenes[index].classList.add('is-active');
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-2', c.accent2);
+  document.body.style.setProperty('--accent', c.accent);
+  document.body.style.setProperty('--accent-2', c.accent2);
+  hudLeft.textContent = c.hudL;
+  hudRight.textContent = c.hudR;
+  stageHint.textContent = c.hint;
+  counter.textContent = `${pad(index)} / ${pad(chapters.length - 1)}`;
+  topCounter.textContent = pad(index);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === chapters.length - 1;
+  navDots.forEach((dot, i) => {
+    dot.classList.toggle('is-active', i === index);
+    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+  });
+  document.title = 'Manifold Learning / Visuell — ' + c.tag;
+  try { history.replaceState(null, '', '#' + c.id); } catch (e) {}
+  if (index === 1) drawSurface();
+  if (index === 2) drawDistances();
+  if (index === 3) drawPCA();
+  if (index === 4) drawKNN();
+  if (index === 5) drawGeo();
+  if (index === 6) drawRoll();
+  if (index === 7) drawLLE();
+  if (index === 8) drawTSNE();
+  if (index === 9) drawAE();
+  if (index === 10) drawEval();
+}
+prevBtn.addEventListener('click', () => setChapter(current - 1));
+nextBtn.addEventListener('click', () => setChapter(current + 1));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(current - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); setChapter(0); }
+  else if (e.key === 'End') { e.preventDefault(); setChapter(chapters.length - 1); }
+});
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rnd) {
+  let u = 0, v = 0;
+  while (u === 0) u = rnd();
+  while (v === 0) v = rnd();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function proj3(p, yaw, pitch, S, w, h, base) {
+  const x1 = p[0] * Math.cos(yaw) - p[1] * Math.sin(yaw);
+  const y1 = p[0] * Math.sin(yaw) + p[1] * Math.cos(yaw);
+  const z = p[2];
+  return [
+    w * 0.5 + x1 * S,
+    h * (base || 0.6) + (y1 * Math.sin(pitch) - z * Math.cos(pitch)) * S
+  ];
+}
+function bindDrag(canvas, state, draw) {
+  canvas.addEventListener('pointerdown', (e) => { state.drag = true; state.lastX = e.clientX; state.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!state.drag) return;
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    state.yaw += dx * 0.008;
+    state.pitch = Math.max(-0.1, Math.min(1.15, state.pitch - dy * 0.006));
+    draw();
+  });
+  canvas.addEventListener('pointerup', () => { state.drag = false; });
+  canvas.addEventListener('pointercancel', () => { state.drag = false; });
+}
+function dot(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function line(ctx, a, b, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1;
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+}
+
+const rollRnd = mulberry32(11);
+const rollPts = [];
+for (let i = 0; i < 300; i += 1) {
+  const u = rollRnd();
+  const t = 1.5 * Math.PI + u * 3 * Math.PI;
+  const hh = (rollRnd() - 0.5) * 2;
+  rollPts.push({ u, t, h: hh, x: 0.32 * t * Math.cos(t), y: hh * 1.15, z: 0.32 * t * Math.sin(t), fx: (u - 0.5) * 4.2, fy: hh * 1.8 });
+}
+function colorFor(u, light) {
+  return `hsl(${185 + 135 * u}, 88%, ${light || 66}%)`;
+}
+function drawIntro() {
+  const c3 = document.getElementById('intro3d');
+  const c2 = document.getElementById('intro2d');
+  if (!c3 || !c2) return;
+  const ctx3 = c3.getContext('2d');
+  ctx3.clearRect(0, 0, c3.width, c3.height);
+  const yaw = 0.7, pitch = 0.36, S = 68;
+  rollPts.forEach((p) => {
+    const q = proj3([p.x, p.y, p.z], yaw, pitch, S, c3.width, c3.height, 0.6);
+    dot(ctx3, q[0], q[1], 2.2, colorFor(p.u, 65));
+  });
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  rollPts.forEach((p) => {
+    const x = c2.width * 0.5 + p.fx * 78;
+    const y = c2.height * 0.5 - p.fy * 78;
+    dot(ctx2, x, y, 2.2, colorFor(p.u, 65));
+  });
+}
+
+const surfaceState = { yaw: 0.55, pitch: 0.4, drag: false, lastX: 0, lastY: 0 };
+const surfRnd = mulberry32(5);
+const surfPts = Array.from({ length: 240 }, () => {
+  const x = (surfRnd() - 0.5) * 3.4;
+  const y = (surfRnd() - 0.5) * 3.4;
+  const z = 0.45 * Math.sin(1.4 * x) * Math.cos(1.1 * y) + 0.18 * Math.sin(0.7 * (x + y));
+  return [x, y, z];
+});
+function surfZ(x, y) { return 0.45 * Math.sin(1.4 * x) * Math.cos(1.1 * y) + 0.18 * Math.sin(0.7 * (x + y)); }
+function drawSurface() {
+  const c = document.getElementById('surfaceCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const { yaw, pitch } = surfaceState;
+  const S = 92;
+  ctx.clearRect(0, 0, c.width, c.height);
+  for (let i = -8; i <= 8; i += 1) {
+    const pts = [];
+    for (let j = -8; j <= 8; j += 1) pts.push([i * 0.22, j * 0.22, surfZ(i * 0.22, j * 0.22)]);
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath();
+    pts.forEach((p, k) => { const q = proj3(p, yaw, pitch, S, c.width, c.height, 0.62); if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); });
+    ctx.stroke();
+  }
+  for (let j = -8; j <= 8; j += 1) {
+    const pts = [];
+    for (let i = -8; i <= 8; i += 1) pts.push([i * 0.22, j * 0.22, surfZ(i * 0.22, j * 0.22)]);
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath();
+    pts.forEach((p, k) => { const q = proj3(p, yaw, pitch, S, c.width, c.height, 0.62); if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); });
+    ctx.stroke();
+  }
+  surfPts.forEach((p) => {
+    const q = proj3(p, yaw, pitch, S, c.width, c.height, 0.62);
+    dot(ctx, q[0], q[1], 2.6, colorFor((p[0] + 1.7) / 3.4, 70));
+  });
+}
+bindDrag(document.getElementById('surfaceCanvas'), surfaceState, drawSurface);
+drawSurface();
+drawIntro();
+const dimRange = document.getElementById('dimRange');
+const distCanvas = document.getElementById('distCanvas');
+function randomCloud(n, d, seed) {
+  const rnd = mulberry32(seed);
+  return Array.from({ length: n }, () => Array.from({ length: d }, () => rnd()));
+}
+function drawDistances() {
+  if (!distCanvas) return;
+  const ctx = distCanvas.getContext('2d');
+  const d = Number(dimRange.value);
+  const pts = randomCloud(100, d, 17 + d * 13);
+  const dists = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    for (let j = i + 1; j < pts.length; j += 1) {
+      let s = 0;
+      for (let k = 0; k < d; k += 1) { const df = pts[i][k] - pts[j][k]; s += df * df; }
+      dists.push(Math.sqrt(s) / Math.sqrt(d));
+    }
+  }
+  dists.sort((a, b) => a - b);
+  const lo = dists[0];
+  const hi = dists[dists.length - 1];
+  const mean = dists.reduce((a, b) => a + b, 0) / dists.length;
+  const variance = dists.reduce((a, b) => a + (b - mean) * (b - mean), 0) / dists.length;
+  const std = Math.sqrt(variance);
+  const bins = 26;
+  const hist = new Array(bins).fill(0);
+  dists.forEach((v) => { const b = Math.min(bins - 1, Math.floor((v - lo) / (hi - lo + 1e-9) * bins)); hist[b] += 1; });
+  const maxH = Math.max(...hist);
+  ctx.clearRect(0, 0, distCanvas.width, distCanvas.height);
+  const w = distCanvas.width, h = distCanvas.height;
+  const padL = 46, padB = 34, padT = 22, padR = 20;
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+  const bw = (w - padL - padR) / bins;
+  hist.forEach((v, i) => {
+    const bh = (h - padT - padB) * (v / maxH);
+    ctx.fillStyle = i < bins * 0.35 ? 'rgba(117,247,255,.55)' : i > bins * 0.7 ? 'rgba(143,123,255,.55)' : 'rgba(255,209,102,.35)';
+    ctx.fillRect(padL + i * bw + 1, h - padB - bh, bw - 2, bh);
+  });
+  const mark = (v, color, label) => {
+    const x = padL + (v - lo) / (hi - lo + 1e-9) * (w - padL - padR);
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+    ctx.fillStyle = color; ctx.font = '9px "JetBrains Mono", monospace'; ctx.fillText(label, Math.min(w - 70, x + 4), padT + 12);
+  };
+  mark(lo, 'var(--accent)', 'min');
+  mark(mean, 'rgba(255,209,102,.9)', 'mean');
+  mark(hi, 'var(--accent-2)', 'max');
+  ctx.fillStyle = 'rgba(230,238,255,.55)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Abstand', w * 0.5 - 22, h - 10);
+  ctx.save(); ctx.translate(14, h * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText('Paare', 0, 0); ctx.restore();
+  document.getElementById('dimVal').textContent = String(d);
+  document.getElementById('distContrast').textContent = fmt(hi / lo) + '×';
+  document.getElementById('distMean').textContent = fmt(mean);
+  document.getElementById('distStd').textContent = fmt(std);
+}
+dimRange.addEventListener('input', drawDistances);
+drawDistances();
+
+const pcaRnd = mulberry32(23);
+const pcaPts = Array.from({ length: 170 }, () => {
+  const x = 1.5 * gauss(pcaRnd);
+  const y = 0.45 * gauss(pcaRnd) + 0.34 * x;
+  return [x, y];
+});
+const pcaMean = pcaPts.reduce((a, p) => [a[0] + p[0] / pcaPts.length, a[1] + p[1] / pcaPts.length], [0, 0]);
+let cxx = 0, cyy = 0, cxy = 0;
+pcaPts.forEach((p) => { cxx += (p[0] - pcaMean[0]) ** 2; cyy += (p[1] - pcaMean[1]) ** 2; cxy += (p[0] - pcaMean[0]) * (p[1] - pcaMean[1]); });
+cxx /= pcaPts.length; cyy /= pcaPts.length; cxy /= pcaPts.length;
+const pcaBestAngle = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+const pcaTotal = cxx + cyy;
+const pcaAngle = document.getElementById('pcaAngle');
+function drawPCA() {
+  const c = document.getElementById('pcaCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const theta = Number(pcaAngle.value) * Math.PI / 180;
+  const u = [Math.cos(theta), Math.sin(theta)];
+  let projVar = 0;
+  pcaPts.forEach((p) => { const d = (p[0] - pcaMean[0]) * u[0] + (p[1] - pcaMean[1]) * u[1]; projVar += d * d; });
+  projVar /= pcaPts.length;
+  const ratio = projVar / pcaTotal;
+  const recon = 1 - ratio;
+  ctx.clearRect(0, 0, c.width, c.height);
+  const cx = c.width * 0.52, cy = c.height * 0.52, S = 105;
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(c.width - 20, cy); ctx.moveTo(cx, 20); ctx.lineTo(cx, c.height - 20); ctx.stroke();
+  const best = [Math.cos(pcaBestAngle), Math.sin(pcaBestAngle)];
+  line(ctx, [cx - best[0] * 260, cy + best[1] * 260], [cx + best[0] * 260, cy - best[1] * 260], 'rgba(143,123,255,.7)', 1.6);
+  line(ctx, [cx - u[0] * 260, cy + u[1] * 260], [cx + u[0] * 260, cy - u[1] * 260], 'var(--accent)', 1.4);
+  pcaPts.forEach((p) => {
+    const x = cx + p[0] * S;
+    const y = cy - p[1] * S;
+    const d = (p[0] - pcaMean[0]) * u[0] + (p[1] - pcaMean[1]) * u[1];
+    const px = cx + pcaMean[0] * S + u[0] * d * S;
+    const py = cy - pcaMean[1] * S - u[1] * d * S;
+    ctx.strokeStyle = 'rgba(255,209,102,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px, py); ctx.stroke();
+    dot(ctx, px, py, 1.8, 'rgba(255,209,102,.55)');
+    dot(ctx, x, y, 2.1, 'rgba(117,247,255,.75)');
+  });
+  ctx.fillStyle = 'var(--accent-2)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Hauptachse', cx + best[0] * 200 + 6, cy - best[1] * 200);
+  ctx.fillStyle = 'var(--accent)';
+  ctx.fillText('Projektion', cx + u[0] * 210 + 6, cy - u[1] * 210);
+  document.getElementById('pcaAngleV').textContent = Math.round(Number(pcaAngle.value)) + '°';
+  document.getElementById('pcaVar').textContent = fmt(ratio);
+  document.getElementById('pcaRecon').textContent = fmt(recon);
+  document.getElementById('pcaBar').style.width = Math.round(recon * 100) + '%';
+}
+pcaAngle.addEventListener('input', drawPCA);
+document.getElementById('pcaBest').addEventListener('click', () => {
+  let deg = pcaBestAngle * 180 / Math.PI;
+  if (deg < 0) deg += 180;
+  pcaAngle.value = String(Math.round(deg) % 180);
+  drawPCA();
+});
+document.getElementById('pcaReset').addEventListener('click', () => { pcaAngle.value = '25'; drawPCA(); });
+drawPCA();
+
+const knnRnd = mulberry32(31);
+const knnPts = Array.from({ length: 56 }, (_, i) => {
+  const t = -2.4 + 4.8 * (i / 55);
+  return [t, 1.15 * Math.sin(1.5 * t) + (knnRnd() - 0.5) * 0.1];
+});
+const knnK = document.getElementById('knnK');
+function drawKNN() {
+  const c = document.getElementById('knnCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const k = Number(knnK.value);
+  const n = knnPts.length;
+  const edges = new Set();
+  for (let i = 0; i < n; i += 1) {
+    const order = knnPts.map((p, j) => ({ j, d: (p[0] - knnPts[i][0]) ** 2 + (p[1] - knnPts[i][1]) ** 2 })).sort((a, b) => a.d - b.d);
+    for (let q = 1; q <= k && q < n; q += 1) {
+      const a = Math.min(i, order[q].j);
+      const b = Math.max(i, order[q].j);
+      edges.add(a + ':' + b);
+    }
+  }
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; };
+  edges.forEach((e) => { const [a, b] = e.split(':').map(Number); union(a, b); });
+  const comps = new Set(Array.from({ length: n }, (_, i) => find(i))).size;
+  ctx.clearRect(0, 0, c.width, c.height);
+  const S = 105, cx = c.width * 0.5, cy = c.height * 0.52;
+  const X = (p) => cx + p[0] * S;
+  const Y = (p) => cy - p[1] * S;
+  edges.forEach((e) => {
+    const [a, b] = e.split(':').map(Number);
+    line(ctx, [X(knnPts[a]), Y(knnPts[a])], [X(knnPts[b]), Y(knnPts[b])], 'rgba(255,209,102,.22)', 1);
+  });
+  knnPts.forEach((p, i) => dot(ctx, X(p), Y(p), 3, colorFor(i / (n - 1), 68)));
+  document.getElementById('knnKV').textContent = String(k);
+  document.getElementById('knnEdges').textContent = String(edges.size);
+  document.getElementById('knnComp').textContent = String(comps);
+  document.getElementById('knnDeg').textContent = fmt(2 * edges.size / n, 1);
+}
+knnK.addEventListener('input', drawKNN);
+drawKNN();
+const geoK = document.getElementById('geoK');
+const geoArc = [];
+for (let i = 0; i <= 80; i += 1) {
+  const a = Math.PI * 0.78 + (Math.PI * 0.44) * (i / 80);
+  geoArc.push([1.9 * Math.cos(a), 1.9 * Math.sin(a)]);
+}
+function drawGeo() {
+  const c = document.getElementById('geoCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const k = Number(geoK.value);
+  const n = geoArc.length;
+  const S = 108, cx = c.width * 0.5, cy = c.height * 0.46;
+  const X = (p) => cx + p[0] * S;
+  const Y = (p) => cy - p[1] * S;
+  const adj = Array.from({ length: n }, () => []);
+  for (let i = 0; i < n; i += 1) {
+    const order = geoArc.map((p, j) => ({ j, d: Math.hypot(p[0] - geoArc[i][0], p[1] - geoArc[i][1]) })).sort((a, b) => a.d - b.d);
+    for (let q = 1; q <= k && q < n; q += 1) {
+      const j = order[q].j;
+      const w = Math.hypot(geoArc[j][0] - geoArc[i][0], geoArc[j][1] - geoArc[i][1]);
+      adj[i].push({ j, w }); adj[j].push({ j: i, w });
+    }
+  }
+  const dist = new Array(n).fill(Infinity);
+  const prev = new Array(n).fill(-1);
+  const done = new Array(n).fill(false);
+  dist[0] = 0;
+  for (let it = 0; it < n; it += 1) {
+    let u = -1;
+    for (let i = 0; i < n; i += 1) if (!done[i] && (u === -1 || dist[i] < dist[u])) u = i;
+    if (u === -1 || dist[u] === Infinity) break;
+    done[u] = true;
+    adj[u].forEach((e) => { if (dist[u] + e.w < dist[e.j]) { dist[e.j] = dist[u] + e.w; prev[e.j] = u; } });
+  }
+  const path = [];
+  let cur = n - 1;
+  if (dist[cur] < Infinity) {
+    while (cur !== -1) { path.push(cur); cur = prev[cur]; }
+    path.reverse();
+  }
+  const chord = Math.hypot(geoArc[n - 1][0] - geoArc[0][0], geoArc[n - 1][1] - geoArc[0][1]);
+  const connected = dist[n - 1] < Infinity;
+  const graphLen = connected ? dist[n - 1] : Infinity;
+  ctx.clearRect(0, 0, c.width, c.height);
+  adj.forEach((list, i) => list.forEach((e) => { if (e.j > i) line(ctx, [X(geoArc[i]), Y(geoArc[i])], [X(geoArc[e.j]), Y(geoArc[e.j])], 'rgba(255,255,255,.06)', 1); }));
+  line(ctx, [X(geoArc[0]), Y(geoArc[0])], [X(geoArc[n - 1]), Y(geoArc[n - 1])], 'rgba(255,209,102,.55)', 1.3);
+  for (let i = 0; i < path.length - 1; i += 1) {
+    line(ctx, [X(geoArc[path[i]]), Y(geoArc[path[i]])], [X(geoArc[path[i + 1]]), Y(geoArc[path[i + 1]])], 'rgba(255,209,102,.95)', 1.8);
+  }
+  geoArc.forEach((p, i) => {
+    const t = i / (n - 1);
+    dot(ctx, X(p), Y(p), i === 0 || i === n - 1 ? 5 : 2.2, i === 0 || i === n - 1 ? 'var(--accent)' : colorFor(t, 60));
+  });
+  if (path.length) {
+    path.forEach((idx) => dot(ctx, X(geoArc[idx]), Y(geoArc[idx]), 2.8, 'var(--accent)'));
+  }
+  ctx.fillStyle = 'rgba(255,209,102,.9)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Luftlinie', X(geoArc[40]) + 6, Y(geoArc[40]) + 16);
+  ctx.fillStyle = 'var(--accent)';
+  ctx.fillText('kürzester Graphpfad', X(geoArc[40]) - 60, Y(geoArc[40]) - 22);
+  if (!connected) {
+    ctx.fillStyle = 'var(--fail)';
+    ctx.fillText('Graph getrennt · keine Verbindung', 24, c.height - 18);
+  }
+  document.getElementById('geoKV').textContent = String(k);
+  document.getElementById('geoEuclid').textContent = fmt(chord);
+  document.getElementById('geoGraph').textContent = connected ? fmt(graphLen) : '∞';
+  document.getElementById('geoRatio').textContent = connected ? 'Graph ≈ ' + fmt(graphLen / chord) + '× Euklid' : 'kein Pfad · Inseln';
+}
+geoK.addEventListener('input', drawGeo);
+drawGeo();
+
+const rollState = { yaw: 0.65, pitch: 0.32, drag: false, lastX: 0, lastY: 0 };
+const rollMean = rollPts.reduce((a, p) => [a[0] + p.x / rollPts.length, a[1] + p.y / rollPts.length, a[2] + p.z / rollPts.length], [0, 0, 0]);
+const rollProgress = document.getElementById('rollProgress');
+let rollTimer = null;
+function drawRoll() {
+  const c = document.getElementById('rollCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const p = Number(rollProgress.value);
+  const { yaw, pitch } = rollState;
+  const S = 74;
+  ctx.clearRect(0, 0, c.width, c.height);
+  rollPts.forEach((pt) => {
+    const rx = pt.x - rollMean[0];
+    const ry = pt.y - rollMean[1];
+    const rz = pt.z - rollMean[2];
+    const x = rx * (1 - p) + pt.fx * p;
+    const y = ry * (1 - p) + pt.fy * p;
+    const z = rz * (1 - p) + 0 * p;
+    const q = proj3([x, y, z], yaw, pitch, S, c.width, c.height, 0.6);
+    dot(ctx, q[0], q[1], 2.4, colorFor(pt.u, 66));
+  });
+  document.getElementById('rollProgressV').textContent = fmt(p);
+  document.getElementById('rollState').textContent = p < 0.05 ? 'eingerollt' : p > 0.95 ? 'flach' : 'entfaltet …';
+}
+rollProgress.addEventListener('input', drawRoll);
+document.getElementById('rollRun').addEventListener('click', () => {
+  if (rollTimer) return;
+  let p = Number(rollProgress.value);
+  if (p >= 0.99) p = 0;
+  rollTimer = setInterval(() => {
+    p = Math.min(1, p + 0.025);
+    rollProgress.value = String(p);
+    drawRoll();
+    if (p >= 1) { clearInterval(rollTimer); rollTimer = null; }
+  }, 40);
+});
+document.getElementById('rollReset').addEventListener('click', () => {
+  if (rollTimer) { clearInterval(rollTimer); rollTimer = null; }
+  rollProgress.value = '0';
+  drawRoll();
+});
+bindDrag(document.getElementById('rollCanvas'), rollState, drawRoll);
+drawRoll();
+
+const lleK = document.getElementById('lleK');
+const lleRnd = mulberry32(41);
+const llePts = Array.from({ length: 40 }, (_, i) => {
+  const t = -2.2 + 4.4 * (i / 39);
+  return [t, 1.1 * Math.sin(0.9 * t) + (lleRnd() - 0.5) * 0.06];
+});
+function drawLLE() {
+  const c = document.getElementById('lleCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const k = Number(lleK.value);
+  const sel = 22;
+  const center = llePts[sel];
+  const order = llePts.map((p, j) => ({ j, d: Math.hypot(p[0] - center[0], p[1] - center[1]) })).sort((a, b) => a.d - b.d).slice(1, k + 1);
+  const weights = order.map((o) => 1 / (o.d + 0.08));
+  const wsum = weights.reduce((a, b) => a + b, 0);
+  const wn = weights.map((w) => w / wsum);
+  const S = 112, cx = c.width * 0.5, cy = c.height * 0.48;
+  const X = (p) => cx + p[0] * S;
+  const Y = (p) => cy - p[1] * S;
+  ctx.clearRect(0, 0, c.width, c.height);
+  llePts.forEach((p, i) => dot(ctx, X(p), Y(p), i === sel ? 5.5 : 2.6, i === sel ? 'var(--accent)' : 'rgba(255,255,255,.35)'));
+  order.forEach((o, i) => {
+    line(ctx, [X(center), Y(center)], [X(llePts[o.j]), Y(llePts[o.j])], 'rgba(143,123,255,.6)', 1 + wn[i] * 6);
+  });
+  order.forEach((o, i) => {
+    const bx = 90 + i * 52;
+    const bh = 90 * wn[i];
+    ctx.fillStyle = 'rgba(255,209,102,.55)';
+    ctx.fillRect(bx, c.height - 40 - bh, 28, bh);
+    ctx.fillStyle = 'rgba(230,238,255,.65)';
+    ctx.font = '7px "JetBrains Mono", monospace';
+    ctx.fillText('w' + (i + 1), bx + 5, c.height - 28);
+  });
+  ctx.fillStyle = 'var(--accent)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('x', X(center) + 9, Y(center) + 3);
+  document.getElementById('lleKV').textContent = String(k);
+  const resid = Math.max(0, 1 - Math.max(...wn));
+  document.getElementById('lleResid').textContent = 'x ≈ Σ wᵢxᵢ · max w ' + fmt(Math.max(...wn));
+  document.getElementById('lleResid').setAttribute('data-resid', fmt(resid));
+}
+lleK.addEventListener('input', drawLLE);
+drawLLE();
+const tsneRnd = mulberry32(57);
+const tsneHigh = [];
+for (let c = 0; c < 3; c += 1) {
+  const cx = c === 0 ? -1.2 : c === 1 ? 1.2 : 0;
+  const cy = c === 0 ? -0.5 : c === 1 ? -0.4 : 1.1;
+  for (let i = 0; i < 26; i += 1) tsneHigh.push({ c, x: cx + gauss(tsneRnd) * 0.32, y: cy + gauss(tsneRnd) * 0.32 });
+}
+const tsneState = tsneHigh.map(() => ({ x: tsneRnd(), y: tsneRnd() }));
+let tsneSteps = 0;
+let tsneTimer = null;
+const tsneK = document.getElementById('tsneK');
+const tsneColors = ['var(--accent)', 'var(--accent-2)', '#ffd166'];
+function drawTSNE() {
+  const c = document.getElementById('tsneCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  tsneState.forEach((p, i) => {
+    dot(ctx, p.x * (c.width - 60) + 30, p.y * (c.height - 60) + 30, 4, tsneColors[tsneHigh[i].c]);
+  });
+  document.getElementById('tsneKV').textContent = String(tsneK.value);
+  document.getElementById('tsneSteps').textContent = String(tsneSteps);
+}
+function tsneStep() {
+  const k = Number(tsneK.value);
+  const n = tsneState.length;
+  const forces = tsneState.map(() => ({ x: 0, y: 0 }));
+  tsneHigh.forEach((p, i) => {
+    const order = tsneHigh.map((q, j) => ({ j, d: (q.x - p.x) ** 2 + (q.y - p.y) ** 2 })).sort((a, b) => a.d - b.d);
+    for (let q = 1; q <= k && q < n; q += 1) {
+      const j = order[q].j;
+      forces[i].x += (tsneState[j].x - tsneState[i].x) * 0.02;
+      forces[i].y += (tsneState[j].y - tsneState[i].y) * 0.02;
+    }
+  });
+  for (let i = 0; i < n; i += 1) {
+    for (let q = 0; q < 5; q += 1) {
+      const j = Math.floor(tsneRnd() * n);
+      if (j === i) continue;
+      const dx = tsneState[i].x - tsneState[j].x;
+      const dy = tsneState[i].y - tsneState[j].y;
+      const d2 = dx * dx + dy * dy + 0.001;
+      forces[i].x += dx / d2 * 0.0006;
+      forces[i].y += dy / d2 * 0.0006;
+    }
+  }
+  tsneState.forEach((p, i) => {
+    p.x = Math.max(0.03, Math.min(0.97, p.x + forces[i].x));
+    p.y = Math.max(0.03, Math.min(0.97, p.y + forces[i].y));
+  });
+  tsneSteps += 1;
+  drawTSNE();
+}
+document.getElementById('tsneRun').addEventListener('click', () => {
+  if (tsneTimer) { clearInterval(tsneTimer); tsneTimer = null; return; }
+  tsneTimer = setInterval(() => { tsneStep(); if (tsneSteps > 260) { clearInterval(tsneTimer); tsneTimer = null; } }, 45);
+});
+document.getElementById('tsneReset').addEventListener('click', () => {
+  if (tsneTimer) { clearInterval(tsneTimer); tsneTimer = null; }
+  tsneSteps = 0;
+  tsneState.forEach((p) => { p.x = tsneRnd(); p.y = tsneRnd(); });
+  drawTSNE();
+});
+drawTSNE();
+
+const aeLatent = document.getElementById('aeLatent');
+let aeTrainProgress = 0;
+let aeTimer = null;
+function drawAE() {
+  const c = document.getElementById('aeCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const L = Number(aeLatent.value);
+  const layers = [8, 6, L, 6, 8];
+  const xs = layers.map((_, i) => 90 + i * (c.width - 180) / 4);
+  const ys = layers.map((n, i) => Array.from({ length: n }, (_, j) => c.height * 0.5 + (j - (n - 1) / 2) * Math.min(34, 180 / Math.max(1, n))));
+  ctx.clearRect(0, 0, c.width, c.height);
+  for (let l = 0; l < layers.length - 1; l += 1) {
+    xs[l] && ys[l].forEach((y1) => {
+      ys[l + 1].forEach((y2) => {
+        line(ctx, [xs[l], y1], [xs[l + 1], y2], l === 1 || l === 2 ? 'rgba(125,255,176,.16)' : 'rgba(255,255,255,.05)', 1);
+      });
+    });
+  }
+  layers.forEach((n, l) => {
+    ys[l].forEach((y) => {
+      const isLatent = l === 2;
+      ctx.fillStyle = isLatent ? 'rgba(125,255,176,.85)' : 'rgba(117,247,255,.55)';
+      ctx.beginPath(); ctx.arc(xs[l], y, isLatent ? 4.5 : 4, 0, Math.PI * 2); ctx.fill();
+    });
+  });
+  ctx.fillStyle = 'rgba(230,238,255,.6)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Eingabe', xs[0] - 24, c.height - 22);
+  ctx.fillText('latent', xs[2] - 18, c.height - 22);
+  ctx.fillText('Ausgabe', xs[4] - 24, c.height - 22);
+  ctx.strokeStyle = 'rgba(125,255,176,.4)'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(xs[2], 40); ctx.lineTo(xs[2], c.height - 40); ctx.stroke();
+  ctx.setLineDash([]);
+  const loss = (0.15 + 0.7 * (1 - (L - 1) / 5)) * (1 - aeTrainProgress * 0.55);
+  document.getElementById('aeLatentV').textContent = String(L);
+  document.getElementById('aeLoss').textContent = fmt(loss);
+}
+aeLatent.addEventListener('input', drawAE);
+document.getElementById('aeTrain').addEventListener('click', () => {
+  if (aeTimer) return;
+  aeTrainProgress = 0;
+  aeTimer = setInterval(() => {
+    aeTrainProgress = Math.min(1, aeTrainProgress + 0.04);
+    drawAE();
+    if (aeTrainProgress >= 1) { clearInterval(aeTimer); aeTimer = null; }
+  }, 40);
+});
+document.getElementById('aeReset').addEventListener('click', () => {
+  if (aeTimer) { clearInterval(aeTimer); aeTimer = null; }
+  aeTrainProgress = 0;
+  aeLatent.value = '2';
+  drawAE();
+});
+drawAE();
+
+function drawEval() {
+  const c1 = document.getElementById('pcaEval');
+  const c2 = document.getElementById('isoEval');
+  if (!c1 || !c2) return;
+  const ctx1 = c1.getContext('2d');
+  const ctx2 = c2.getContext('2d');
+  ctx1.clearRect(0, 0, c1.width, c1.height);
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  const mx = rollMean[0], mz = rollMean[2];
+  rollPts.forEach((p) => {
+    const x = c1.width * 0.5 + (p.x - mx) * 66;
+    const y = c1.height * 0.5 - (p.z - mz) * 66;
+    dot(ctx1, x, y, 2.2, colorFor(p.u, 66));
+  });
+  const maxFx = 2.2, maxFy = 1.1;
+  rollPts.forEach((p) => {
+    const x = c2.width * 0.5 + p.fx / (2 * maxFx) * (c2.width - 40);
+    const y = c2.height * 0.5 - p.fy / (2 * maxFy) * (c2.height - 40);
+    dot(ctx2, x, y, 2.2, colorFor(p.u, 66));
+  });
+  const score = document.getElementById('evalScore');
+  const bar = document.getElementById('evalBar');
+  if (score) score.textContent = 'PCA 0,62 · Isomap 0,94';
+  if (bar) bar.style.width = '94%';
+}
+
+function initFromHash() {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  setChapter(index >= 0 ? index : 0);
+}
+renderCopy();
+renderNav();
+topTotal.textContent = pad(chapters.length - 1);
+setChapter(0);
+initFromHash();
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  if (index >= 0) setChapter(index);
+});
+</script>
+</body>
+</html>
+
