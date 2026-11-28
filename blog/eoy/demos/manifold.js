@@ -25,7 +25,7 @@
   function manifoldScene(root, api) {
     var DE = api.lang === "de";
     var V = window.LearnSysVisuals;
-    var DEFAULT_CAMERA = { yaw: -0.62, pitch: 0.44, zoom: 1 };
+    var DEFAULT_CAMERA = { yaw: 4.84, pitch: 0.11, zoom: 1 };
     var el = document.createElement("div");
     el.className = "ls-manifold-scene";
     el.innerHTML = '<div class="ls-manifold-main">' +
