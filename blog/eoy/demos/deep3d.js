@@ -143,7 +143,7 @@
       history: [],
       lossGeom: null,
       lastLossDraw: 0,
-      autoClock: 7.14,
+      autoClock: -7.14,
       yaw: 0.7904,
       pitch: 1.28,
       zoom: 1,
@@ -864,8 +864,9 @@
       }
       if (!st.drag && !st.reduced && st.autoRotate) {
         st.autoClock += 0.016;
-        st.yaw += 0.0022;
-        st.pitch = 0.73 + 0.55 * Math.sin(st.autoClock * 0.22);
+        var autoPhase = st.autoClock * 0.22;
+        st.yaw = 2.7384 + 1.948 * Math.sin(autoPhase);
+        st.pitch = 0.73 - 0.55 * Math.sin(autoPhase);
       }
       drawSurface();
       drawNet();
@@ -905,7 +906,7 @@
     if (autoBtn) autoBtn.addEventListener("click", function () {
       st.autoRotate = !st.autoRotate;
       if (st.autoRotate) {
-        var phase = Math.max(-1, Math.min(1, (st.pitch - 0.73) / 0.55));
+        var phase = Math.max(-1, Math.min(1, (0.73 - st.pitch) / 0.55));
         st.autoClock = Math.asin(phase) / 0.22;
       }
       updateUi();
@@ -951,7 +952,7 @@
       st.zoom = Math.max(0.65, Math.min(1.8, st.zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
     }, { passive: false });
     canvas.addEventListener("dblclick", function () {
-      st.yaw = 0.7904; st.pitch = 1.28; st.zoom = 1; st.autoRotate = true; updateUi();
+      st.yaw = 0.7904; st.pitch = 1.28; st.zoom = 1; st.autoClock = -7.14; st.autoRotate = true; updateUi();
     });
     if (lossCanvas) {
       lossCanvas.addEventListener("pointermove", function (e) {

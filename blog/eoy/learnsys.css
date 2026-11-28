@@ -7591,7 +7591,7 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
 .ls-d3-formula-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--ls-line-strong);background:rgba(255,255,255,.6);color:var(--ls-petrol);font:700 18px/1 "Barlow",sans-serif;cursor:pointer}
 .ls-d3-formula-close:hover{background:rgba(255,255,255,.9)}
 .ls-d3-formula-modal .ls-d3-formula-math{flex:1 1 auto;max-height:none;overflow:auto;font-size:12px}
-.ls-d3-formula-modal .ls-d3-formula-kicker{font-size:11px}
+.ls-d3-formula-modal .ls-d3-formula-kicker{font-size:12px}
 .ls-d3-formula-modal .ls-d3-formula-caption{font-size:10.5px}
 .ls-d3-formula{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-width:0;max-height:210px;padding:7px 10px;border:1px solid var(--ls-line);background:rgba(255,255,255,.62);overflow:hidden}
 .ls-d3-formula-math{min-width:0;max-height:180px;overflow:auto;font-size:11px;color:var(--ls-ink)}
