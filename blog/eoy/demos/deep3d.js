@@ -59,16 +59,16 @@
     var el = document.createElement("div");
     el.className = "ls-d3";
     el.innerHTML =
+      '<div class="ls-d3-equation">' +
+        '<canvas class="ls-d3-equation-canvas" role="img" aria-label="' + L("Die ganze Gleichung als Heatmaps: Eingabe, W₁, Bias, tanh, W₂, h₂, W₃ und Ausgabe. Fahre über eine Matrix für Werte.", "The whole equation as heatmaps: input, W₁, bias, tanh, W₂, h₂, W₃ and output. Hover a matrix for values.") + '"></canvas>' +
+        '<button type="button" class="ls-btn ls-btn--tiny ls-d3-equation-open">' + L("Volle Formeln ansehen", "View full formulas") + '</button>' +
+      '</div>' +
       '<div class="ls-d3-stage">' +
         '<canvas class="ls-d3-canvas" role="img" aria-label="' + L("3D-Landschaft: zwei Eingaben, eine gelernte Fläche und die versteckten Neuronen.", "3D landscape: two inputs, a learned surface, and the hidden neurons.") + '"></canvas>' +
       '</div>' +
       '<aside class="ls-d3-side">' +
-        '<button type="button" class="ls-d3-formula-teaser" aria-label="' + L("Volle Formeln ansehen", "View full formulas") + '">' +
-          '<canvas class="ls-d3-formula-canvas" aria-hidden="true"></canvas>' +
-          '<span class="ls-d3-formula-teaser-label">' + L("Formeln ansehen", "View formulas") + '<small>' + L("Heatmaps · 2 Zahlen + Heatmap", "Heatmaps · 2 numbers + heatmap") + '</small></span>' +
-        '</button>' +
         '<div class="ls-d3-net"><canvas class="ls-d3-net-canvas" role="img" aria-label="' + L("Netzwerk mit zwei Eingaben, zwei versteckten Schichten und einer Ausgabe. Blau ist hohe Aktivierung, Gold niedrige.", "Network with two inputs, two hidden layers, and one output. Blue is high activation, gold is low.") + '"></canvas></div>' +
-        '<div class="ls-d3-loss"><canvas class="ls-d3-loss-canvas" role="img" aria-label="' + L("Loss-Plot mit beschrifteten Achsen. Fahre darüber für genaue Werte.", "Loss plot with labelled axes. Hover for exact values.") + '"></canvas><div class="ls-d3-loss-tip">' + L("Fahre über den Plot für Werte", "Hover the plot for values") + '</div></div>' +
+        '<div class="ls-d3-loss"><canvas class="ls-d3-loss-canvas" role="img" aria-label="' + L("Loss-Plot mit beschrifteten Achsen; unten stehen Epoche und Loss live.", "Loss plot with labelled axes; epoch and loss are shown live below.") + '"></canvas><div class="ls-d3-loss-tip">' + L("Epoche 0 · Loss –", "Epoch 0 · Loss –") + '</div></div>' +
         '<div class="ls-d3-readout"></div>' +
       '</aside>' +
       '<div class="ls-d3-controls">' +
@@ -80,12 +80,22 @@
         '<span class="ls-d3-status" aria-live="polite">' + L("Netz wird vorbereitet …", "Preparing network …") + '</span>' +
       '</div>' +
       '<details class="ls-d3-hyper">' +
-        '<summary>' + L("Hyperparameter (optional)", "Hyperparameters (optional)") + '</summary>' +
+        '<summary>' + L("Hyperparameter & Daten (optional)", "Hyperparameters & data (optional)") + '</summary>' +
         '<div class="ls-d3-hyper-body">' +
+          '<label>' + L("Optimizer", "Optimizer") + ' <select class="ls-d3-optimizer"><option value="adam">Adam</option><option value="sgd">SGD</option><option value="momentum">Momentum</option><option value="rmsprop">RMSProp</option><option value="adagrad">Adagrad</option><option value="adamax">Adamax</option></select></label>' +
+          '<label>' + L("Datensatz", "Dataset") + ' <select class="ls-d3-dataset"><option value="wave">' + L("Welle", "Wave") + '</option><option value="saddle">' + L("Sattel", "Saddle") + '</option><option value="bowl">' + L("Schüssel", "Bowl") + '</option><option value="ridge">' + L("Grat", "Ridge") + '</option><option value="random">' + L("Zufall", "Random") + '</option><option value="custom">' + L("Eigenes …", "Custom …") + '</option></select></label>' +
           '<label>' + L("Lernrate", "Learning rate") + ' <input type="range" class="ls-d3-lr" min="0.001" max="0.08" step="0.001" value="0.02"><output class="ls-d3-lr-out">0,020</output></label>' +
           '<label>' + L("Neuronen 1", "Neurons 1") + ' <input type="range" class="ls-d3-h1" min="2" max="16" step="1" value="8"><output class="ls-d3-h1-out">8</output></label>' +
           '<label>' + L("Neuronen 2", "Neurons 2") + ' <input type="range" class="ls-d3-h2" min="2" max="16" step="1" value="8"><output class="ls-d3-h2-out">8</output></label>' +
+          '<label>' + L("Rauschen", "Noise") + ' <input type="range" class="ls-d3-noise" min="0" max="0.15" step="0.005" value="0"><output class="ls-d3-noise-out">0,000</output></label>' +
+          '<label>' + L("Trainingspunkte", "Training points") + ' <input type="range" class="ls-d3-trainn" min="5" max="15" step="1" value="11"><output class="ls-d3-trainn-out">11</output></label>' +
           '<button type="button" class="ls-btn ls-btn--tiny ls-d3-apply">' + L("Übernehmen & neu starten", "Apply & restart") + '</button>' +
+        '</div>' +
+        '<div class="ls-d3-custom" hidden>' +
+          '<label class="ls-d3-customexpr-label">' + L("f(x,y) =", "f(x,y) =") + ' <input type="text" class="ls-d3-customexpr" spellcheck="false" placeholder="sin(2*x) * cos(2*y)"></label>' +
+          '<label class="ls-d3-check"><input type="checkbox" class="ls-d3-customconfirm"> ' + L("Ich bestätige, dass ich nur eine Rechenfunktion eingebe.", "I confirm that I am entering only an arithmetic function.") + '</label>' +
+          '<button type="button" class="ls-btn ls-btn--tiny ls-d3-customapply">' + L("Sicher übernehmen", "Apply safely") + '</button>' +
+          '<span class="ls-d3-customstatus" aria-live="polite"></span>' +
         '</div>' +
       '</details>' +
       '<div class="ls-d3-formula-modal" hidden>' +
@@ -116,11 +126,21 @@
     var h1Out = el.querySelector(".ls-d3-h1-out");
     var h2Input = el.querySelector(".ls-d3-h2");
     var h2Out = el.querySelector(".ls-d3-h2-out");
+    var optimizerSelect = el.querySelector(".ls-d3-optimizer");
+    var datasetSelect = el.querySelector(".ls-d3-dataset");
+    var noiseInput = el.querySelector(".ls-d3-noise");
+    var noiseOut = el.querySelector(".ls-d3-noise-out");
+    var trainNInput = el.querySelector(".ls-d3-trainn");
+    var trainNOut = el.querySelector(".ls-d3-trainn-out");
+    var customPanel = el.querySelector(".ls-d3-custom");
+    var customExpr = el.querySelector(".ls-d3-customexpr");
+    var customConfirm = el.querySelector(".ls-d3-customconfirm");
+    var customApply = el.querySelector(".ls-d3-customapply");
+    var customStatus = el.querySelector(".ls-d3-customstatus");
     var formulaMath = el.querySelector(".ls-d3-formula-math");
     var formulaCaption = el.querySelector(".ls-d3-formula-caption");
-    var formulaTeaser = el.querySelector(".ls-d3-formula-teaser");
-    var formulaCanvas = el.querySelector(".ls-d3-formula-canvas");
-    var formulaTeaserSmall = el.querySelector(".ls-d3-formula-teaser-label small");
+    var equationOpen = el.querySelector(".ls-d3-equation-open");
+    var equationCanvas = el.querySelector(".ls-d3-equation-canvas");
     var formulaModal = el.querySelector(".ls-d3-formula-modal");
     var formulaClose = el.querySelector(".ls-d3-formula-close");
     var formulaRestart = el.querySelector(".ls-d3-formula-restart");
@@ -149,7 +169,11 @@
       probe: { x: 0, y: 0, out: 0 },
       act: { a1: new Array(8).fill(0), a2: new Array(8).fill(0) },
       live: null,
-      hparams: { lr: 0.02, h1: 8, h2: 8 },
+      hparams: { lr: 0.02, h1: 8, h2: 8, optimizer: "adam", noise: 0, trainN: TRAIN_N },
+      dataset: "wave",
+      datasetFn: targetFn,
+      customValues: null,
+      trainPoints: null,
       mode: "surface",
       rowY: rowYVals,
       rowX: 0,
@@ -185,6 +209,64 @@
       }
     }
 
+    function targetAt(x, y) {
+      var fx = (x + 1) * 0.5 * (SURF_N - 1);
+      var fy = (y + 1) * 0.5 * (SURF_N - 1);
+      var i0 = Math.max(0, Math.min(SURF_N - 1, Math.floor(fx)));
+      var j0 = Math.max(0, Math.min(SURF_N - 1, Math.floor(fy)));
+      var i1 = Math.min(SURF_N - 1, i0 + 1);
+      var j1 = Math.min(SURF_N - 1, j0 + 1);
+      var tx = fx - i0, ty = fy - j0;
+      var v00 = st.target[i0 * SURF_N + j0];
+      var v10 = st.target[i1 * SURF_N + j0];
+      var v01 = st.target[i0 * SURF_N + j1];
+      var v11 = st.target[i1 * SURF_N + j1];
+      return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    }
+
+    function makeRandomFn() {
+      var modes = [];
+      for (var k = 0; k < 4; k++) {
+        modes.push({
+          fx: 1 + Math.random() * 3,
+          fy: 1 + Math.random() * 3,
+          ph: Math.random() * Math.PI * 2,
+          amp: 0.10 + Math.random() * 0.22
+        });
+      }
+      return function (x, y) {
+        var z = 0;
+        for (var i = 0; i < modes.length; i++) {
+          var m = modes[i];
+          z += m.amp * Math.sin(m.fx * x + m.fy * y + m.ph);
+        }
+        return z;
+      };
+    }
+
+    function datasetFnFor(name) {
+      if (name === "saddle") return function (x, y) { return 0.55 * (x * x - y * y); };
+      if (name === "bowl") return function (x, y) { return 0.45 * (x * x + y * y) - 0.35; };
+      if (name === "ridge") return function (x, y) { return 0.5 * Math.exp(-2.5 * (x * x + y * y)) - 0.1; };
+      if (name === "random") return makeRandomFn();
+      return targetFn;
+    }
+
+    function rebuildTarget() {
+      if (st.dataset === "custom" && st.customValues) {
+        st.target.set(st.customValues);
+        return;
+      }
+      var fn = st.datasetFn || targetFn;
+      for (var gi = 0; gi < SURF_N; gi++) {
+        for (var gj = 0; gj < SURF_N; gj++) {
+          var gx = -1 + 2 * gi / (SURF_N - 1);
+          var gy = -1 + 2 * gj / (SURF_N - 1);
+          st.target[gi * SURF_N + gj] = fn(gx, gy);
+        }
+      }
+    }
+
     function makeModel(seed) {
       var model = tf.sequential();
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
@@ -208,17 +290,22 @@
     }
 
     function buildData() {
-      var n = TRAIN_N * TRAIN_N;
+      var nGrid = st.hparams.trainN;
+      var n = nGrid * nGrid;
       var xs = new Float32Array(n * 2);
       var ys = new Float32Array(n);
+      var pts = [];
       var o = 0;
-      for (var i = 0; i < TRAIN_N; i++) {
-        for (var j = 0; j < TRAIN_N; j++) {
-          var x = -1 + 2 * i / (TRAIN_N - 1);
-          var y = -1 + 2 * j / (TRAIN_N - 1);
+      for (var i = 0; i < nGrid; i++) {
+        for (var j = 0; j < nGrid; j++) {
+          var x = -1 + 2 * i / (nGrid - 1);
+          var y = -1 + 2 * j / (nGrid - 1);
+          var z = targetAt(x, y);
+          if (st.hparams.noise > 0) z += (Math.random() * 2 - 1) * st.hparams.noise;
           xs[o * 2] = x;
           xs[o * 2 + 1] = y;
-          ys[o] = targetFn(x, y);
+          ys[o] = z;
+          pts.push({ x: x, y: y, z: z });
           o++;
         }
       }
@@ -226,6 +313,7 @@
       if (st.yTrain) st.yTrain.dispose();
       st.xTrain = tf.tensor2d(xs, [n, 2]);
       st.yTrain = tf.tensor2d(ys, [n, 1]);
+      st.trainPoints = pts;
     }
 
     function buildRowData() {
@@ -234,7 +322,11 @@
       for (var i = 0; i < ROW_X_N; i++) {
         var x = -1 + 2 * i / (ROW_X_N - 1);
         xs[i] = x;
-        for (var j = 0; j < ROW_N; j++) ys[i * ROW_N + j] = targetFn(x, rowYVals[j]);
+        for (var j = 0; j < ROW_N; j++) {
+          var z = targetAt(x, rowYVals[j]);
+          if (st.hparams.noise > 0) z += (Math.random() * 2 - 1) * st.hparams.noise;
+          ys[i * ROW_N + j] = z;
+        }
       }
       if (st.rowXTrain) st.rowXTrain.dispose();
       if (st.rowYTrain) st.rowYTrain.dispose();
@@ -244,7 +336,14 @@
 
     function makeOptimizer() {
       if (st.opt) st.opt.dispose();
-      st.opt = tf.train.adam(st.hparams.lr);
+      var lr = st.hparams.lr;
+      var opt = st.hparams.optimizer;
+      if (opt === "sgd") st.opt = tf.train.sgd(lr);
+      else if (opt === "momentum") st.opt = tf.train.momentum(lr, 0.9);
+      else if (opt === "rmsprop") st.opt = tf.train.rmsprop(lr);
+      else if (opt === "adagrad") st.opt = tf.train.adagrad(lr);
+      else if (opt === "adamax") st.opt = tf.train.adamax(lr);
+      else st.opt = tf.train.adam(lr);
     }
 
     function resetNetwork(seed) {
@@ -324,7 +423,7 @@
       st.probe.out = res.outVec[0];
       if (isRow) {
         st.rowPred = res.outVec;
-        st.rowTarget = rowYVals.map(function (y) { return targetFn(st.rowX, y); });
+        st.rowTarget = rowYVals.map(function (y) { return targetAt(st.rowX, y); });
       } else {
         st.rowPred = null;
         st.rowTarget = null;
@@ -368,7 +467,7 @@
         w3: w3, w3mat: w3mat, b3: Array.from(b3),
         k1: Array.from(k1), k2: Array.from(k2), k3: Array.from(k3)
       };
-      drawFormulaTeaser();
+      drawEquationCanvas();
       renderLiveFormula();
       updateUi();
     }
@@ -514,11 +613,10 @@
       ctx.globalAlpha = 0.58;
       ctx.strokeStyle = C.paper || "#fff";
       ctx.lineWidth = 1;
-      for (var ti = 0; ti < TRAIN_N; ti += 2) {
-        for (var tj = 0; tj < TRAIN_N; tj += 2) {
-          var x = -1 + 2 * ti / (TRAIN_N - 1);
-          var y = -1 + 2 * tj / (TRAIN_N - 1);
-          var pt = project(x, y, targetFn(x, y), f);
+      if (st.trainPoints) {
+        for (var tp = 0; tp < st.trainPoints.length; tp++) {
+          var point = st.trainPoints[tp];
+          var pt = project(point.x, point.y, point.z, f);
           ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
       }
@@ -704,26 +802,72 @@
       return mix(C.gold || "#9f9700", C.blue || "#1275ac", t);
     }
 
-    function drawFormulaTeaser() {
-      if (!formulaCanvas) return;
-      var f = fitCached(formulaCanvas, formulaCanvas);
+    function valueColor(v) {
+      return mix(C.gold || "#9f9700", C.blue || "#1275ac", (Math.max(-1, Math.min(1, Number(v) || 0)) + 1) / 2);
+    }
+
+    function drawEquationCanvas() {
+      if (!equationCanvas) return;
+      var f = fitCached(equationCanvas, equationCanvas);
       if (!f || !f.w) return;
       var ctx = f.ctx;
       ctx.clearRect(0, 0, f.w, f.h);
+      equationHits = [];
       var isRow = st.mode === "row";
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
-      var inCols = isRow ? 1 : 2;
-      var outCols = isRow ? ROW_N : 1;
-      var cell = Math.max(2.0, Math.min(3.8, (f.h - 18) / Math.max(8, h1, h2, ROW_N), (f.w - 90) / (inCols + 2 * Math.max(8, h2))));
-      var w1W = inCols * cell, w1H = h1 * cell;
-      var w2W = h2 * cell, w2H = h1 * cell;
-      var w3W = h2 * cell, w3H = (isRow ? ROW_N : 1) * cell;
-      var outW = isRow ? cell : 8;
-      var outH = isRow ? ROW_N * cell : 8;
-      var gap = 10;
-      var totalW = 12 + gap + w1W + gap + w2W + gap + w3W + gap + outW;
-      var x = Math.max(4, (f.w - totalW) / 2);
-      var cy = f.h / 2;
+      var inDim = isRow ? 1 : 2;
+      var outDim = isRow ? ROW_N : 1;
+      var cell = Math.max(2.1, Math.min(4.4, (f.h - 42) / (3 * Math.max(8, h1, h2, ROW_N)), (f.w - 260) / (2 * Math.max(8, h2) + 4)));
+      var headerH = 22;
+      var rowH = (f.h - headerH - 6) / 3;
+
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.font = '700 10px "Barlow", "Open Sans", sans-serif';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("layer₃( layer₂( layer₁(" + (isRow ? "x" : "x, y") + ") ) )", 10, 12);
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '600 8px "Open Sans", sans-serif';
+      ctx.textAlign = "right";
+      ctx.fillText(L("live · hovern zeigt Werte", "live · hover shows values"), f.w - 10, 12);
+
+      function matrix(x, yc, rows, cols, values, maxAbs, label, kind, useValueColor) {
+        var w = cols * cell, h = rows * cell;
+        var y = yc - h / 2;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var v = values && values[r] ? values[r][c] : 0;
+            ctx.fillStyle = useValueColor ? valueColor(v) : percentColor(v, maxAbs);
+            ctx.fillRect(x + c * cell, y + r * cell, Math.max(0.7, cell - 0.35), Math.max(0.7, cell - 0.35));
+          }
+        }
+        ctx.fillStyle = C.petrol || "#004b6f";
+        ctx.font = '700 7.5px "Open Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(label, x + w / 2, y - 3);
+        equationHits.push({ x: x, y: y, w: w, h: h, rows: rows, cols: cols, values: values, label: label, kind: kind, maxAbs: maxAbs });
+        return w;
+      }
+      function op(text, x, yc, size) {
+        ctx.fillStyle = C.soft || "#2c464d";
+        ctx.font = '700 ' + (size || 13) + 'px "Barlow", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x, yc);
+      }
+
+      var inputVals = isRow ? [[st.rowX]] : [[st.probe.x, st.probe.y]];
+      var w1 = st.live ? st.live.w1 : null;
+      var b1 = st.live ? st.live.b1.map(function (v) { return [v]; }) : null;
+      var h1v = (st.act.a1 || []).map(function (v) { return [v]; });
+      var w2 = st.live ? st.live.w2mat : null;
+      var b2 = st.live ? st.live.b2.map(function (v) { return [v]; }) : null;
+      var h2v = (st.act.a2 || []).map(function (v) { return [v]; });
+      var w3 = st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null;
+      var b3 = st.live ? (isRow ? st.live.b3.map(function (v) { return [v]; }) : [[st.live.b3[0]]]) : null;
+      var outv = isRow ? (st.act.outVec || []).map(function (v) { return [v]; }) : [[st.probe.out]];
+
       var max1 = 1e-6, max2 = 1e-6, max3 = 1e-6;
       if (st.live) {
         st.live.w1.forEach(function (r) { r.forEach(function (v) { max1 = Math.max(max1, Math.abs(v)); }); });
@@ -731,60 +875,54 @@
         var w3data = isRow ? st.live.w3mat : [st.live.w3];
         w3data.forEach(function (r) { r.forEach(function (v) { max3 = Math.max(max3, Math.abs(v)); }); });
       }
-      ctx.font = '600 7px "Open Sans", sans-serif';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      function cells(px, py, rows, cols, values, maxAbs) {
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var v = values ? values[r][c] : 0;
-            ctx.fillStyle = values ? percentColor(v, maxAbs) : (C.line || "#dbe3e0");
-            ctx.fillRect(px + c * cell, py + r * cell, cell - 0.4, cell - 0.4);
-          }
-        }
-      }
-      var ix = x;
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText(isRow ? "x" : "x,y", ix + 4, cy - 7 * cell - 7);
-      if (isRow) {
-        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.rowX + 1) / 2);
-        ctx.fillRect(ix, cy - 4, 7, 7);
-      } else {
-        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.x + 1) / 2);
-        ctx.fillRect(ix, cy - 5, 6, 6);
-        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.y + 1) / 2);
-        ctx.fillRect(ix, cy + 2, 6, 6);
-      }
-      var x1 = ix + 12 + gap;
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText("W₁", x1 + w1W / 2, cy - w1H / 2 - 8);
-      cells(x1, cy - w1H / 2, h1, inCols, st.live ? st.live.w1 : null, max1);
-      var x2 = x1 + w1W + gap;
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText("W₂", x2 + w2W / 2, cy - w2H / 2 - 8);
-      cells(x2, cy - w2H / 2, h1, h2, st.live ? st.live.w2mat : null, max2);
-      var x3 = x2 + w2W + gap;
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText("W₃", x3 + w3W / 2, cy - w3H / 2 - 8);
-      cells(x3, cy - w3H / 2, isRow ? ROW_N : 1, h2, st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null, max3);
-      var xo = x3 + w3W + gap;
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText(isRow ? "f(x)" : "z", xo + (isRow ? cell / 2 : 5), cy - outH / 2 - 8);
-      if (isRow) {
-        for (var o = 0; o < ROW_N; o++) {
-          var v = (st.act.outVec && st.act.outVec[o]) || 0;
-          ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (v + 1) / 2);
-          ctx.fillRect(xo, cy - outH / 2 + o * cell, cell - 0.4, cell - 0.4);
-        }
-      } else {
-        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.out + 1) / 2);
-        ctx.fillRect(xo, cy - 3, 8, 8);
-      }
+
+      var labels = [L("layer 1", "layer 1"), L("layer 2", "layer 2"), L("layer 3", "layer 3")];
+      var x = 10;
+      var y1 = headerH + rowH * 0.5;
       ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '700 9px "Open Sans", sans-serif';
       ctx.textAlign = "left";
-      ctx.fillText("→", x1 + w1W + 2, cy - 3);
-      ctx.fillText("→", x2 + w2W + 2, cy - 3);
-      ctx.fillText("→", x3 + w3W + 2, cy - 3);
+      ctx.fillText(labels[0], x, y1);
+      x += 48;
+      x += matrix(x, y1, isRow ? 1 : 1, inDim, inputVals, 1, isRow ? "x" : "(x, y)", "input", true) + 8;
+      op("·", x, y1); x += 12;
+      x += matrix(x, y1, h1, inDim, w1, max1, "W₁", "W₁", false) + 8;
+      op("+", x, y1); x += 12;
+      x += matrix(x, y1, h1, 1, b1, 1, "b₁", "b₁", true) + 8;
+      op("tanh", x + 10, y1, 9); x += 30;
+      op("=", x, y1); x += 12;
+      matrix(x, y1, h1, 1, h1v, 1, "h₁", "h₁", true);
+
+      x = 10;
+      var y2 = headerH + rowH * 1.5;
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '700 9px "Open Sans", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText(labels[1], x, y2);
+      x += 48;
+      x += matrix(x, y2, h1, h2, w2, max2, "W₂", "W₂", false) + 8;
+      op("·", x, y2); x += 12;
+      x += matrix(x, y2, h1, 1, h1v, 1, "h₁", "h₁", true) + 8;
+      op("+", x, y2); x += 12;
+      x += matrix(x, y2, h2, 1, b2, 1, "b₂", "b₂", true) + 8;
+      op("tanh", x + 10, y2, 9); x += 30;
+      op("=", x, y2); x += 12;
+      matrix(x, y2, h2, 1, h2v, 1, "h₂", "h₂", true);
+
+      x = 10;
+      var y3 = headerH + rowH * 2.5;
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '700 9px "Open Sans", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText(labels[2], x, y3);
+      x += 48;
+      x += matrix(x, y3, isRow ? ROW_N : 1, h2, w3, max3, "W₃", "W₃", false) + 8;
+      op("·", x, y3); x += 12;
+      x += matrix(x, y3, h2, 1, h2v, 1, "h₂", "h₂", true) + 8;
+      op("+", x, y3); x += 12;
+      x += matrix(x, y3, isRow ? ROW_N : 1, 1, b3, 1, "b₃", "b₃", true) + 8;
+      op("=", x, y3); x += 12;
+      matrix(x, y3, isRow ? ROW_N : 1, 1, outv, 1, isRow ? "f(x)" : "z", "out", true);
     }
 
     function drawLossChart() {
@@ -821,6 +959,7 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(L("warte auf Loss …", "waiting for loss …"), (x0 + x1) / 2, (y0 + y1) / 2);
+        if (lossTip) lossTip.textContent = L("Epoche 0 · Loss –", "Epoch 0 · Loss –");
         return;
       }
       var min = Infinity, max = -Infinity;
@@ -861,9 +1000,8 @@
       ctx.textBaseline = "middle";
       ctx.fillText(max.toFixed(4), x0 - 3, y0 + 1);
       ctx.fillText(min.toFixed(4), x0 - 3, y1 - 1);
-      ctx.textAlign = "right";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(L("Schritt ", "step ") + last.s, x1, y0 - 2);
+      var epoch = Math.floor((last.s * BATCH) / (st.mode === "row" ? ROW_X_N : TRAIN_N * TRAIN_N));
+      if (lossTip) lossTip.textContent = L("Epoche ", "Epoch ") + epoch + " · Loss " + last.l.toFixed(5);
     }
 
     function texNum(v) { var s = Number(v).toFixed(3); return DE ? s.replace(".", "{,}") : s; }
@@ -978,6 +1116,90 @@
       }
     }
 
+    function surfacePointArrays() {
+      var n = SURF_N * SURF_N;
+      var xs = new Float32Array(n);
+      var ys = new Float32Array(n);
+      for (var gi = 0; gi < SURF_N; gi++) {
+        for (var gj = 0; gj < SURF_N; gj++) {
+          var k = gi * SURF_N + gj;
+          xs[k] = -1 + 2 * gi / (SURF_N - 1);
+          ys[k] = -1 + 2 * gj / (SURF_N - 1);
+        }
+      }
+      return { xs: xs, ys: ys };
+    }
+
+    function validateExpression(expr) {
+      var text = String(expr || "").trim();
+      if (!text) return "empty";
+      if (text.length > 240) return "too long";
+      var allowed = { x: 1, y: 1, sin: 1, cos: 1, tan: 1, abs: 1, sqrt: 1, exp: 1, log: 1, pow: 1, min: 1, max: 1, floor: 1, ceil: 1, round: 1, PI: 1, E: 1 };
+      var ids = text.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+      for (var i = 0; i < ids.length; i++) if (!allowed[ids[i]]) return "identifier " + ids[i];
+      var rest = text.replace(/[A-Za-z_][A-Za-z0-9_]*/g, "");
+      if (/[^0-9+\-*/().,\s^]/.test(rest)) return "character";
+      return null;
+    }
+
+    function evaluateCustomExpression(expr, callback) {
+      var pts = surfacePointArrays();
+      var workerCode = [
+        "self.onmessage = function (e) {",
+        "  try {",
+        "    var expr = String(e.data.expr || '').replace(/\\^/g, '**');",
+        "    var fn = new Function('x', 'y', 'with (Math) { return (' + expr + '); }');",
+        "    var xs = e.data.xs, ys = e.data.ys, out = new Float32Array(xs.length);",
+        "    for (var i = 0; i < xs.length; i++) {",
+        "      var v = fn(xs[i], ys[i]);",
+        "      if (!isFinite(v)) throw new Error('not finite');",
+        "      out[i] = v;",
+        "    }",
+        "    self.postMessage({ ok: true, values: out }, [out.buffer]);",
+        "  } catch (err) { self.postMessage({ ok: false, error: String(err && err.message || err) }); }",
+        "};"
+      ].join("\n");
+      var url = URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" }));
+      var worker = new Worker(url);
+      var finished = false;
+      var timer = setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        worker.terminate();
+        URL.revokeObjectURL(url);
+        callback("timeout");
+      }, 2500);
+      worker.onmessage = function (e) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        worker.terminate();
+        URL.revokeObjectURL(url);
+        if (e.data && e.data.ok) callback(null, e.data.values);
+        else callback(e.data && e.data.error || "error");
+      };
+      worker.onerror = function () {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        worker.terminate();
+        URL.revokeObjectURL(url);
+        callback("worker error");
+      };
+      worker.postMessage({ expr: expr, xs: pts.xs, ys: pts.ys });
+    }
+
+    function applyDataset(name) {
+      st.dataset = name;
+      st.datasetFn = datasetFnFor(name);
+      st.customValues = null;
+      rebuildTarget();
+      buildData();
+      buildRowData();
+      resetNetwork();
+      updateUi();
+    }
+
     function updateUi() {
       if (!toggleBtn) return;
       var isRow = st.mode === "row";
@@ -990,11 +1212,6 @@
       }
       if (rotateBtn) {
         rotateBtn.textContent = isRow ? L("Drehen: (x,y)→z", "Rotate: (x,y)→z") : L("Drehen: x→(y,z)", "Rotate: x→(y,z)");
-      }
-      if (formulaTeaserSmall) {
-        formulaTeaserSmall.textContent = isRow
-          ? L("Heatmaps · 1 Zahl + Reihe", "Heatmaps · 1 number + row")
-          : L("Heatmaps · 2 Zahlen + Heatmap", "Heatmaps · 2 numbers + heatmap");
       }
       if (rowXControl) {
         rowXControl.hidden = !isRow;
@@ -1144,28 +1361,6 @@
     canvas.addEventListener("dblclick", function () {
       st.yaw = 0.7904; st.pitch = 1.28; st.zoom = 1; st.autoClock = -7.14; st.autoRotate = true; updateUi();
     });
-    if (lossCanvas) {
-      lossCanvas.addEventListener("pointermove", function (e) {
-        if (!st.lossGeom || st.history.length < 2 || !lossTip) return;
-        var r = lossCanvas.getBoundingClientRect();
-        var x = e.clientX - r.left;
-        var g = st.lossGeom;
-        if (x < g.x0 - 2 || x > g.x1 + 2) {
-          lossTip.textContent = L("Fahre über den Plot für Werte", "Hover the plot for values");
-          return;
-        }
-        var s = g.s0 + ((Math.max(g.x0, Math.min(g.x1, x)) - g.x0) / (g.x1 - g.x0)) * (g.s1 - g.s0);
-        var best = st.history[0], dist = Infinity;
-        for (var i = 0; i < st.history.length; i++) {
-          var d = Math.abs(st.history[i].s - s);
-          if (d < dist) { dist = d; best = st.history[i]; }
-        }
-        lossTip.textContent = L("Schritt ", "step ") + best.s + " · Loss " + best.l.toFixed(5);
-      });
-      lossCanvas.addEventListener("pointerleave", function () {
-        if (lossTip) lossTip.textContent = L("Fahre über den Plot für Werte", "Hover the plot for values");
-      });
-    }
     function openFormulaModal() {
       if (!formulaModal) return;
       formulaModal.hidden = false;
@@ -1176,7 +1371,7 @@
     function closeFormulaModal() {
       if (formulaModal) formulaModal.hidden = true;
     }
-    if (formulaTeaser) formulaTeaser.addEventListener("click", openFormulaModal);
+    if (equationOpen) equationOpen.addEventListener("click", openFormulaModal);
     if (formulaClose) formulaClose.addEventListener("click", closeFormulaModal);
     if (formulaRestart) formulaRestart.addEventListener("click", function () {
       if (!st.ready) return;
@@ -1192,13 +1387,27 @@
       if (e.key === "Escape") closeFormulaModal();
     }
     document.addEventListener("keydown", onKeyDown);
+    if (core.canvasTip && equationCanvas) {
+      equationTip = core.canvasTip(equationCanvas, function (px, py) {
+        for (var i = equationHits.length - 1; i >= 0; i--) {
+          var h = equationHits[i];
+          if (px < h.x || px > h.x + h.w || py < h.y || py > h.y + h.h) continue;
+          if (!h.values) return h.label;
+          var c = Math.max(0, Math.min(h.cols - 1, Math.floor((px - h.x) / (h.w / h.cols))));
+          var r = Math.max(0, Math.min(h.rows - 1, Math.floor((py - h.y) / (h.h / h.rows))));
+          var v = h.values[r] && h.values[r][c];
+          return h.label + " · " + (h.rows === 1 && h.cols === 1 ? L("Wert", "value") : L("Zeile ", "row ") + (r + 1) + " · " + L("Spalte ", "column ") + (c + 1)) + " · " + DE_NUM(v || 0, 3);
+        }
+        return "";
+      });
+    }
     function onTheme() { C = api.colors(); }
     window.addEventListener("tm:theme", onTheme);
     function onVis() { if (document.hidden) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
     document.addEventListener("visibilitychange", onVis);
 
     updateUi();
-    drawFormulaTeaser();
+    drawEquationCanvas();
     boot();
 
     return {
@@ -1219,6 +1428,7 @@
         if (st.yTrain) { try { st.yTrain.dispose(); } catch (e) {} st.yTrain = null; }
         if (st.rowXTrain) { try { st.rowXTrain.dispose(); } catch (e) {} st.rowXTrain = null; }
         if (st.rowYTrain) { try { st.rowYTrain.dispose(); } catch (e) {} st.rowYTrain = null; }
+        if (equationTip) { try { equationTip.destroy(); } catch (e) {} equationTip = null; }
         el.remove();
       }
     };

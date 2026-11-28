@@ -501,4 +501,970 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
           <div class="hud-right" id="hudRight">Userspace / Kernel</div>
         </div>
         <div class="scenes" id="scenes">
-<!--@@APPEND@@-->
+        <div class="scene is-active" data-scene="0" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="ghost-word" aria-hidden="true">OS</div>
+          <div class="layers">
+            <div class="layer-row arriving" style="--delay:.05s"><span class="ly-tag">Ganz oben</span><span class="ly-name">Anwendungen · Browser, Editor, Server</span><span class="ly-sub">dein Code</span></div>
+            <div class="layer-arrow">↓</div>
+            <div class="layer-row arriving" style="--delay:.13s"><span class="ly-tag">Userspace</span><span class="ly-name">Shell · coreutils · Pakete</span><span class="ly-sub">kleine Werkzeuge</span></div>
+            <div class="layer-arrow">↓</div>
+            <div class="layer-row is-kernel arriving" style="--delay:.21s"><span class="ly-tag">Kernel</span><span class="ly-name">Syscalls · Prozesse · Dateien · Netz</span><span class="ly-sub">der Vermittler</span></div>
+            <div class="layer-arrow">↓</div>
+            <div class="layer-row arriving" style="--delay:.29s"><span class="ly-tag">Hardware</span><span class="ly-name">CPU · RAM · Disk · Netzwerkkarte</span><span class="ly-sub">elektrisch</span></div>
+            <div class="floating-card arriving" style="left:4%;bottom:7%;--delay:.45s"><span class="cap">Merksatz</span><b class="mono" style="display:block;margin-top:5px;font-size:9px;color:var(--accent)">Alles ist eine Datei.</b></div>
+            <div class="floating-card arriving" style="right:4%;top:7%;--delay:.5s"><span class="cap">Konsequenz</span><b class="mono" style="display:block;margin-top:5px;font-size:9px;color:var(--muted)">Text rein, Text raus.</b></div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="1" style="--accent:#b9ff66;--accent-2:#55f0c8">
+          <div class="kring-wrap">
+            <div class="kring r1" aria-hidden="true"></div>
+            <div class="kring r2" aria-hidden="true"></div>
+            <div class="kring r3" aria-hidden="true"></div>
+            <div class="kring-core arriving" style="--delay:.05s">
+              <svg><use href="#i-chip"/></svg>
+              <strong>KERNEL</strong>
+              <span>vermittelt</span>
+            </div>
+            <div class="kring-label arriving" style="--x:50%;--y:10%;--delay:.16s"><b>Scheduler</b> · wer läuft</div>
+            <div class="kring-label arriving" style="--x:83%;--y:30%;--delay:.22s"><b>Memory</b> · virtuelle Pages</div>
+            <div class="kring-label arriving" style="--x:86%;--y:66%;--delay:.28s"><b>VFS</b> · Dateien</div>
+            <div class="kring-label arriving" style="--x:50%;--y:89%;--delay:.34s"><b>Netzwerk</b> · Pakete</div>
+            <div class="kring-label arriving" style="--x:14%;--y:66%;--delay:.4s"><b>Treiber</b> · Hardware</div>
+            <div class="kring-label arriving" style="--x:17%;--y:30%;--delay:.46s"><b>Security</b> · Rechte</div>
+            <div class="floating-card arriving" style="left:4%;top:7%;--delay:.52s"><span class="cap">Regel</span><b class="mono" style="display:block;margin-top:5px;font-size:8px;color:var(--muted)">Apps berühren Hardware nie direkt.</b></div>
+          </div>
+        </div>
+        <div class="scene" data-scene="2" style="--accent:#ff8b6a;--accent-2:#ffd36e">
+          <div class="sys-layout">
+            <div class="sys-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Syscalls</span><span class="mini-tag">die Grenze</span></div>
+              <div class="sys-chips" id="sysChips"></div>
+              <div class="sys-gate">
+                <span>App</span><span>→</span><span>libc</span><span>→</span><span><b>syscall</b></span><span>→</span><span>Kernel</span>
+              </div>
+            </div>
+            <div class="sys-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap" id="sysTag">Datei öffnen</span><span class="mini-tag">Detail</span></div>
+              <div class="sys-detail" id="sysDetail"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="3" style="--accent:#79f2ff;--accent-2:#8b9bff">
+          <div class="proc-layout">
+            <div class="proc-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Prozessbaum</span><span class="mono" id="procCount" style="font-size:7px;color:var(--muted)">3 Prozesse</span></div>
+              <div class="ptree" id="ptree"></div>
+              <div class="proc-btns">
+                <button class="run-btn" id="procFork">Prozess starten</button>
+                <button class="ghost-btn" id="procKill">Kind beenden</button>
+              </div>
+              <div class="proc-note">Jeder Prozess hat eine <b>PID</b>, einen Parent und einen Zustand.</div>
+            </div>
+            <div class="proc-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">ps -ef</span><span class="mini-tag">Momentaufnahme</span></div>
+              <div class="ps-out" id="psOut"></div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="4" style="--accent:#ffd166;--accent-2:#ff8b6a">
+          <div class="perm-layout">
+            <div class="perm-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Rechte setzen</span><span class="mini-tag">rwx</span></div>
+              <div class="perm-grid">
+                <div class="ph"></div><div class="ph">read</div><div class="ph">write</div><div class="ph">exec</div>
+                <div class="pr">user</div>
+                <button class="perm-bit on" data-role="u" data-bit="r">r</button><button class="perm-bit on" data-role="u" data-bit="w">w</button><button class="perm-bit on" data-role="u" data-bit="x">x</button>
+                <div class="pr">group</div>
+                <button class="perm-bit on" data-role="g" data-bit="r">r</button><button class="perm-bit" data-role="g" data-bit="w">-</button><button class="perm-bit on" data-role="g" data-bit="x">x</button>
+                <div class="pr">others</div>
+                <button class="perm-bit on" data-role="o" data-bit="r">r</button><button class="perm-bit" data-role="o" data-bit="w">-</button><button class="perm-bit" data-role="o" data-bit="x">x</button>
+              </div>
+              <div class="perm-readout">Oktal: <b id="permOctal">755</b> · Bits antippen</div>
+              <div class="perm-note">Datei: <b>deploy</b> · Gruppe: <b>www</b> · Größe 4,2K</div>
+            </div>
+            <div class="perm-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">ls -l</span><span class="mini-tag">Sicht des Systems</span></div>
+              <div class="perm-ls" id="permLs"></div>
+              <div class="perm-note">Der Owner darf alles, die Gruppe lesen und ausführen, alle anderen auch. Deshalb ist <b>755</b> für Programme üblich, <b>600</b> für private Dateien.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="5" style="--accent:#c28bff;--accent-2:#6fffe0">
+          <div class="mem-layout">
+            <div class="mem-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Adressraum</span><span class="mini-tag">virtuell</span></div>
+              <div class="mem-map">
+                <div class="mem-seg is-kernel"><span class="ms-name">kernel</span><span class="ms-val">geschützt</span></div>
+                <div class="mem-seg"><span class="ms-name">stack</span><span class="ms-val">wächst nach unten</span></div>
+                <div class="mem-seg is-heap"><span class="ms-name">heap</span><span class="ms-val" id="heapVal">4 MB</span></div>
+                <div class="mem-seg"><span class="ms-name">libs · mmap</span><span class="ms-val">geteilt</span></div>
+                <div class="mem-seg"><span class="ms-name">data · bss</span><span class="ms-val">variabel</span></div>
+                <div class="mem-seg"><span class="ms-name">text</span><span class="ms-val">read-only</span></div>
+              </div>
+              <div class="mem-bar"><div class="mem-fill" id="memFill"></div></div>
+              <div class="mem-stats"><span>RAM <b id="memUsed">4</b> / 16 MB</span><span id="memState" style="color:var(--muted-2)">entspannt</span></div>
+              <div class="mem-btns">
+                <button class="run-btn" id="memAlloc">4 MB allokieren</button>
+                <button class="ghost-btn" id="memFree">freigeben</button>
+                <button class="ghost-btn" id="memReset">Reset</button>
+              </div>
+            </div>
+            <div class="mem-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">OOM & Pages</span><span class="mini-tag">free -h</span></div>
+              <div class="mem-log" id="memLog"></div>
+              <div class="perm-note">Der Kernel vergibt <b>Pages</b> (meist 4 KiB), nicht einzelne Bytes. Reicht RAM und Swap nicht, greift der <b>OOM-Killer</b>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="6" style="--accent:#65e4ff;--accent-2:#9d8cff">
+          <div class="sched-layout">
+            <div class="sched-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Scheduler</span><span class="mini-tag">Zeitscheiben</span></div>
+              <div class="sched-control">
+                <label for="niceRange">nice</label>
+                <input id="niceRange" type="range" min="-20" max="19" value="0" step="1" aria-label="nice-Wert">
+                <b id="niceVal">0</b>
+              </div>
+              <div class="sched-note" style="margin-top:12px;border-top:0;padding-top:0">
+                <b>-20</b> ist am wichtigsten, <b>19</b> am freundlichsten. Der Scheduler verteilt CPU-Zeit, kein Prozess bekommt sie garantiert.
+              </div>
+              <div class="ps-top" id="psTop"></div>
+            </div>
+            <div class="sched-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">CPU-Anteil</span><span class="mono" id="schedTotal" style="font-size:7px;color:var(--muted)">100 %</span></div>
+              <div class="sched-list">
+                <div class="sched-proc p1" data-p="1"><div class="sched-head"><b>nginx</b><span id="schedNice1">nice 0</span></div><div class="sched-track"><div class="sched-fill" id="schedFill1"></div></div></div>
+                <div class="sched-proc p2" data-p="2"><div class="sched-head"><b>postgres</b><span id="schedNice2">nice 0</span></div><div class="sched-track"><div class="sched-fill" id="schedFill2"></div></div></div>
+                <div class="sched-proc p3" data-p="3"><div class="sched-head"><b>backup.sh</b><span id="schedNice3">nice 10</span></div><div class="sched-track"><div class="sched-fill" id="schedFill3"></div></div></div>
+              </div>
+              <div class="sched-note">Ein einzelner Prozess mit <b>nice 19</b> kann die anderen nicht mehr verdrängen, aber er hungert auch nicht aus.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="7" style="--accent:#a78bfa;--accent-2:#67e8f9">
+          <div class="mount-layout">
+            <div class="mount-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Mount-Baum</span><span class="mini-tag">ein /</span></div>
+              <div class="tree" id="mountTree"></div>
+            </div>
+            <div class="mount-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap" id="mountTag">Mount</span><span class="mini-tag">findmnt</span></div>
+              <div class="mount-detail" id="mountDetail"></div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="8" style="--accent:#ffb86b;--accent-2:#ff6b9d">
+          <div class="pipe-layout">
+            <div class="pipe-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Pipelines</span><span class="mini-tag">stdin → stdout</span></div>
+              <div class="pipe-cmds" id="pipeCmds"></div>
+              <div class="perm-note" style="margin-top:auto">Der Shell ist egal, was die Programme tun. Sie verbindet nur <b>Ausgabe</b> mit <b>Eingabe</b>.</div>
+            </div>
+            <div class="pipe-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Datenfluss</span><span class="mono" style="font-size:7px;color:var(--muted)">Feld 1 → 2 → 3</span></div>
+              <div class="pipe-flow" id="pipeFlow"></div>
+              <div class="pipe-out" id="pipeOut"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="9" style="--accent:#5eead4;--accent-2:#60a5fa">
+          <div class="svc-layout">
+            <div class="svc-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">systemd-Unit</span><span class="mini-tag">nginx.service</span></div>
+              <div class="svc-card">
+                <div class="svc-head"><b>nginx.service</b><span class="svc-state" id="svcState"><i></i>inactive</span></div>
+                <div class="svc-meta">
+                  <span>enabled: <b id="svcEnabled">no</b></span>
+                  <span>active: <b id="svcActive">no</b></span>
+                  <span>PID: <b id="svcPid">—</b></span>
+                  <span>since: <b id="svcSince">—</b></span>
+                </div>
+              </div>
+              <div class="svc-btns">
+                <button class="run-btn" id="svcStart">start</button>
+                <button class="ghost-btn" id="svcStop">stop</button>
+                <button class="ghost-btn" id="svcEnable">enable</button>
+                <button class="ghost-btn" id="svcDisable">disable</button>
+                <button class="ghost-btn" id="svcFail">Fehler simulieren</button>
+              </div>
+              <div class="perm-note"><b>start</b> ist jetzt, <b>enable</b> ist beim Boot. Beides ist getrennt.</div>
+            </div>
+            <div class="svc-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">journalctl -u nginx</span><span class="mini-tag">Log</span></div>
+              <div class="svc-term" id="svcTerm"></div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="10" style="--accent:#ff9f6b;--accent-2:#ffd166">
+          <div class="boot-layout">
+            <div class="boot-top glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Boot-Kette</span><span class="mini-tag">UEFI → Login</span></div>
+              <div class="stepper" id="bootStepper"></div>
+            </div>
+            <div class="boot-mid">
+              <div class="boot-detail glass arriving" style="--delay:.12s;align-items:center;justify-content:center;text-align:center">
+                <div class="node-orb" style="width:66px;height:66px"><svg><use href="#i-server"/></svg></div>
+                <div id="bootStatus" style="margin-top:10px;font-family:var(--mono);font-size:9px;color:var(--text)">Strom an · <b style="color:var(--accent)">UEFI</b></div>
+                <div id="bootSub" style="margin-top:4px;font-family:var(--mono);font-size:6.5px;color:var(--muted-2)">Firmware sucht den Bootloader</div>
+              </div>
+              <div class="boot-detail glass arriving" style="--delay:.2s">
+                <span class="cap" id="bootTag">Schritt 01</span>
+                <h3 id="bootTitle">UEFI / BIOS</h3>
+                <p id="bootDesc">Die Firmware prüft Hardware und sucht einen bootfähigen Eintrag. Danach übergibt sie an GRUB.</p>
+                <div class="boot-mods" id="bootMods"></div>
+                <div class="boot-modlist" id="bootModList"></div>
+                <div class="boot-btns">
+                  <button class="run-btn" id="bootNext">Nächster Schritt</button>
+                  <button class="ghost-btn" id="bootReset">Neu starten</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="11" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="net-layout">
+            <div class="net-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Werkzeuge</span><span class="mini-tag">Netz</span></div>
+              <button class="cmd-btn" data-cmd="0">ip a · ip r</button>
+              <button class="cmd-btn" data-cmd="1">ss -tulpn</button>
+              <button class="cmd-btn" data-cmd="2">dig example.com</button>
+              <button class="cmd-btn" data-cmd="3">curl -I https://example.com</button>
+              <button class="cmd-btn" data-cmd="4">traceroute example.com</button>
+              <button class="cmd-btn" data-cmd="5">tcpdump -i any port 443</button>
+              <div class="term-bar" style="margin-top:auto;padding-top:11px">
+                <span class="cap">Terminal</span>
+                <button class="ghost-btn" id="netClear" style="padding:5px 9px;font-size:7px">leeren</button>
+              </div>
+            </div>
+            <div class="net-right glass arriving" style="--delay:.12s">
+              <div class="term" id="netTerm"></div>
+              <div class="perm-note" style="margin-top:9px">Meist ist nicht das Kabel kaputt, sondern <b>DNS</b>, die <b>Route</b> oder ein <b>Port</b>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="12" style="--accent:#79f2ff;--accent-2:#c28bff">
+          <div class="tips-layout">
+            <div class="tips-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Tipps & Tricks</span><span class="mini-tag">Alltag</span></div>
+              <div class="tip-grid" id="tipGrid"></div>
+            </div>
+            <div class="tips-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">So geht es</span><span class="mini-tag">Beispiel</span></div>
+              <div class="tip-detail" id="tipDetail"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="13" style="--accent:#ff7ab6;--accent-2:#ffb86b">
+          <div class="trouble-layout">
+            <div class="trouble-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Symptom</span><span class="mini-tag">Troubleshooting</span></div>
+              <div class="sym-grid" id="symGrid"></div>
+            </div>
+            <div class="trouble-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Erst messen</span><span class="mini-tag">dann ändern</span></div>
+              <div class="trouble-panel" id="troublePanel"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="14" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="constellation">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wire soft" d="M500 360 L500 96M500 360 L776 172M500 360 L900 374M500 360 L770 566M500 360 L500 648M500 360 L230 566M500 360 L100 374M500 360 L224 172M500 360 L650 96"/>
+            </svg>
+            <div class="orbit-ring" aria-hidden="true"></div>
+            <div class="orbit-ring two" aria-hidden="true"></div>
+            <div class="core-packet arriving" style="--delay:.05s">
+              <svg><use href="#i-chip"/></svg>
+              <strong>KERNEL</strong>
+              <span>der Vermittler</span>
+            </div>
+            <div class="orbit-node arriving" style="--x:50%;--y:13.3%;--delay:.16s"><div class="orbit-icon"><svg><use href="#i-gear"/></svg></div><span>Syscalls</span></div>
+            <div class="orbit-node arriving" style="--x:77.6%;--y:23.9%;--delay:.22s"><div class="orbit-icon"><svg><use href="#i-spark"/></svg></div><span>Prozesse</span></div>
+            <div class="orbit-node arriving" style="--x:90%;--y:52%;--delay:.28s"><div class="orbit-icon"><svg><use href="#i-file"/></svg></div><span>Dateien</span></div>
+            <div class="orbit-node arriving" style="--x:77%;--y:78.6%;--delay:.34s"><div class="orbit-icon"><svg><use href="#i-mem"/></svg></div><span>Speicher</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:90%;--delay:.4s"><div class="orbit-icon"><svg><use href="#i-clock"/></svg></div><span>Scheduler</span></div>
+            <div class="orbit-node arriving" style="--x:23%;--y:78.6%;--delay:.46s"><div class="orbit-icon"><svg><use href="#i-disk"/></svg></div><span>Mounts</span></div>
+            <div class="orbit-node arriving" style="--x:10%;--y:52%;--delay:.52s"><div class="orbit-icon"><svg><use href="#i-term"/></svg></div><span>Shell</span></div>
+            <div class="orbit-node arriving" style="--x:22.4%;--y:23.9%;--delay:.58s"><div class="orbit-icon"><svg><use href="#i-gear"/></svg></div><span>systemd</span></div>
+            <div class="orbit-node arriving" style="--x:65%;--y:13.3%;--delay:.64s"><div class="orbit-icon"><svg><use href="#i-globe"/></svg></div><span>Netz</span></div>
+            <div class="floating-card cheat-card arriving" style="--delay:.7s">
+              <span class="cap">Kurz gemerkt</span>
+              <b><span>kernel</span> vermittelt
+<span>shell</span> verbindet
+<span>rechte</span> schützen
+<span>messen</span> vor ändern</b>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <div class="stage-bottom" aria-hidden="true">
+          <span class="stage-hint" id="stageHint">Kernel, Rechte und Werkzeuge</span>
+          <span class="live"><i></i> live</span>
+        </div>
+      </div>
+      <div class="key-hint">
+        <span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> Szene wechseln</span>
+        <span>Kein Scrollen. Nur Verstehen.</span>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const chapters = [
+  {
+    id: 'overview', no: '00', tag: 'Überblick · Schichten',
+    title: 'Alles ist eine <em>Datei</em>.',
+    p1: 'Linux ist ein Kernel plus Userspace. Der Kernel spricht mit der Hardware, die Shell und die Werkzeuge sprechen mit dem Kernel. Dazwischen liegt eine sehr schmale Grenze.',
+    p2: 'Die Philosophie: kleine Programme, die eine Sache gut machen, und Text als gemeinsame Sprache. Wer die Schichten sieht, versteht, warum ein Befehl wirkt.',
+    formula: 'Hardware <span class="op">→</span> Kernel <span class="op">→</span> Shell <span class="op">→</span> <b>App</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Überblick · Schichten', hudR: 'Userspace / Kernel', hint: 'Vier Schichten, eine Grenze'
+  },
+  {
+    id: 'kernel', no: '01', tag: 'Kernel · Aufgaben',
+    title: 'Der <em>Kern</em> vermittelt.',
+    p1: 'Der Kernel entscheidet, welcher Prozess läuft, welcher Speicher wem gehört, welche Datei wo liegt und welches Paket wohin geht. Treiber sprechen mit der Hardware.',
+    p2: 'Programme berühren die Hardware nicht direkt. Sie fragen den Kernel. Deshalb kann ein kaputter Treiber das ganze System treffen, eine normale App aber nicht.',
+    formula: 'CPU <span class="op">·</span> RAM <span class="op">·</span> I/O <span class="op">·</span> <b>Netz</b>',
+    accent: '#b9ff66', accent2: '#55f0c8', hudL: 'Kernel · Aufgaben', hudR: 'der Vermittler', hint: 'Sechs Aufgaben, ein Kern'
+  },
+  {
+    id: 'syscall', no: '02', tag: 'Kernel · Syscalls',
+    title: 'Die <em>Grenze</em> ist ein Aufruf.',
+    p1: 'Syscalls sind das schmale Tor: <code>open</code>, <code>read</code>, <code>write</code>, <code>fork</code>, <code>execve</code>, <code>mmap</code>, <code>ioctl</code>. Die libc verpackt sie für dich.',
+    p2: '<code>strace</code> zeigt, welche Aufrufe ein Programm wirklich macht. Damit werden Meldungen wie <strong>Permission denied</strong> oder <strong>Too many open files</strong> plötzlich konkret.',
+    formula: 'App <span class="op">→</span> libc <span class="op">→</span> <b>Syscall</b> <span class="op">→</span> Kernel',
+    accent: '#ff8b6a', accent2: '#ffd36e', hudL: 'Syscalls · das Tor', hudR: 'strace', hint: 'Syscall anklicken · Aufgabe sehen'
+  },
+  {
+    id: 'processes', no: '03', tag: 'Prozesse',
+    title: 'Ein Programm wird zum <em>Prozess</em>.',
+    p1: 'Ein Prozess hat eine <strong>PID</strong>, einen Parent und einen Zustand. <code>fork</code> kopiert den Prozess, <code>execve</code> ersetzt das Bild durch ein neues Programm.',
+    p2: 'Signale sind Nachrichten: <code>SIGTERM</code> bittet ums Beenden, <code>SIGKILL</code> erzwingt es. Ein Zombie ist ein beendetes Kind, das noch nicht abgeholt wurde.',
+    formula: 'fork <span class="op">→</span> exec <span class="op">→</span> <b>PID</b>',
+    accent: '#79f2ff', accent2: '#8b9bff', hudL: 'Prozesse · fork/exec', hudR: 'PID', hint: 'Prozess starten · Baum wächst'
+  },
+  {
+    id: 'files', no: '04', tag: 'Dateien & Rechte',
+    title: 'Drei <em>Bits</em> pro Rolle.',
+    p1: 'Jede Datei hat einen Owner, eine Gruppe und alle anderen. Für jede Rolle gibt es read, write, execute. <code>chmod 640</code> heißt rw-r-----; <code>chown</code> ändert den Besitzer.',
+    p2: '<code>/proc</code> und <code>/dev</code> sind auch Dateien. Rechte sind die erste Sicherheitsgrenze: ohne <code>x</code> startet kein Programm, ohne <code>r</code> liest niemand die Datei.',
+    formula: 'rwx <span class="op">·</span> rwx <span class="op">·</span> rwx <span class="op">=</span> <b>755</b>',
+    accent: '#ffd166', accent2: '#ff8b6a', hudL: 'Rechte · rwx', hudR: 'Oktal', hint: 'Bits antippen · Oktal sehen'
+  },
+  {
+    id: 'memory', no: '05', tag: 'Speicher',
+    title: 'Jeder glaubt, <em>allein</em> zu sein.',
+    p1: 'Virtueller Speicher gibt jedem Prozess einen eigenen Adressraum. Der Kernel bildet Pages auf physischen RAM ab; <code>mmap</code>, Heap und Stack sind Bereiche darin.',
+    p2: 'Läuft der RAM voll, greift der <strong>OOM-Killer</strong> und beendet einen Prozess. Swap hilft, ist aber langsam. <code>free -h</code> und <code>/proc/meminfo</code> zeigen die Lage.',
+    formula: 'virtuell <span class="op">→</span> Pages <span class="op">→</span> <b>RAM</b>',
+    accent: '#c28bff', accent2: '#6fffe0', hudL: 'Speicher · Pages', hudR: 'OOM', hint: 'Speicher füllen · OOM sehen'
+  },
+  {
+    id: 'scheduler', no: '06', tag: 'Scheduler',
+    title: 'Wer <em>dran</em> ist, entscheidet der Kernel.',
+    p1: 'Der Scheduler teilt CPU-Zeit in kleine Scheiben. <strong>nice</strong> verschiebt die Priorität: -20 ist wichtig, 19 ist freundlich. <code>renice</code> ändert es später.',
+    p2: '<code>top</code> und <code>ps</code> zeigen Last und CPU-Anteil. Ein einzelner Prozess kann andere nicht dauerhaft aussperren, aber er kann sie deutlich bremsen.',
+    formula: 'nice -20 <span class="op">≺</span> 0 <span class="op">≺</span> <b>19</b>',
+    accent: '#65e4ff', accent2: '#9d8cff', hudL: 'Scheduler · nice', hudR: 'Zeitscheiben', hint: 'nice ziehen · Anteile sehen'
+  },
+  {
+    id: 'mounts', no: '07', tag: 'Dateisysteme',
+    title: 'Ein <em>Baum</em>, viele Geräte.',
+    p1: 'Linux hängt Dateisysteme in einen einzigen Baum an <code>/</code>. <code>/home</code>, <code>/var</code> und <code>/mnt</code> sind Einhängepunkte, keine Laufwerksbuchstaben.',
+    p2: 'Der VFS versteckt, ob dahinter ext4, xfs, btrfs, tmpfs oder NFS steckt. <code>lsblk</code>, <code>df -h</code>, <code>mount</code> und <code>findmnt</code> sind deine Karte.',
+    formula: '/ <span class="op">→</span> /home <span class="op">→</span> /var <span class="op">→</span> <b>/mnt</b>',
+    accent: '#a78bfa', accent2: '#67e8f9', hudL: 'Mounts · VFS', hudR: 'ein Baum', hint: 'Pfad anklicken · Gerät sehen'
+  },
+  {
+    id: 'shell', no: '08', tag: 'Shell & Pipes',
+    title: 'Kleine <em>Werkzeuge</em>, groß verbunden.',
+    p1: 'Jeder Prozess hat stdin (0), stdout (1) und stderr (2). <code>|</code> verbindet stdout mit stdin des nächsten Programms, <code>&gt;</code> schreibt in eine Datei.',
+    p2: '<code>ps aux | grep nginx | wc -l</code> ist eine Pipeline: jeder Teil macht eine Sache, die Shell verdrahtet sie. <code>2&gt;&amp;1</code> holt Fehler in denselben Strom.',
+    formula: 'cmd1 <span class="op">|</span> cmd2 <span class="op">|</span> <b>cmd3</b>',
+    accent: '#ffb86b', accent2: '#ff6b9d', hudL: 'Shell · Pipes', hudR: 'stdin/stdout', hint: 'Pipeline wählen · Fluss sehen'
+  },
+  {
+    id: 'systemd', no: '09', tag: 'systemd',
+    title: 'Dienste mit <em>Zustand</em>.',
+    p1: 'systemd startet Dienste, Mounts, Timer und Sockets. Units beschreiben sie. <code>systemctl start</code> startet jetzt, <code>enable</code> sorgt für den Boot.',
+    p2: '<code>systemctl status</code> zeigt den Zustand, <code>journalctl -u nginx</code> den Grund. Ein <strong>failed</strong> ist eine Einladung, das Log zu lesen, nicht zu raten.',
+    formula: 'unit <span class="op">→</span> start <span class="op">→</span> <b>enable</b>',
+    accent: '#5eead4', accent2: '#60a5fa', hudL: 'systemd · Units', hudR: 'start / enable', hint: 'start/stop/enable ausprobieren'
+  },
+  {
+    id: 'boot', no: '10', tag: 'Boot & Module',
+    title: 'Vom <em>Strom</em> zum Login.',
+    p1: 'UEFI oder BIOS startet den Bootloader, GRUB lädt Kernel und initramfs, danach übernimmt systemd. <code>dmesg</code>, <code>/proc/cmdline</code> und <code>uname -r</code> zeigen, was passiert ist.',
+    p2: 'Treiber stecken im Kernel oder kommen als Module: <code>lsmod</code> zeigt geladene, <code>modprobe</code> lädt neue. Fehlt ein Modul, fehlt manchmal die Disk oder das WLAN.',
+    formula: 'UEFI <span class="op">→</span> GRUB <span class="op">→</span> Kernel <span class="op">→</span> <b>systemd</b>',
+    accent: '#ff9f6b', accent2: '#ffd166', hudL: 'Boot · Module', hudR: 'dmesg', hint: 'Schritt weiter · Boot-Kette sehen'
+  },
+  {
+    id: 'network', no: '11', tag: 'Netzwerk',
+    title: 'Adressen, Ports, <em>Wege</em>.',
+    p1: '<code>ip a</code> zeigt Interfaces, <code>ip r</code> Routen, <code>ss -tulpn</code> offene Ports, <code>dig</code> löst Namen auf, <code>curl -I</code> prüft HTTP.',
+    p2: '<code>traceroute</code> zeigt Hops, <code>tcpdump</code> zeigt Pakete. Die meisten Ausfälle sind DNS, Route oder ein Port, nicht das Kabel.',
+    formula: 'ip <span class="op">→</span> route <span class="op">→</span> DNS <span class="op">→</span> <b>Port</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Netz · Tools', hudR: 'ip / ss / dig', hint: 'Befehl klicken · Ausgabe lesen'
+  },
+  {
+    id: 'tips', no: '12', tag: 'Tipps & Tricks',
+    title: 'Die <em>Abkürzungen</em>, die Zeit sparen.',
+    p1: '<code>Ctrl+R</code> sucht die History, <code>!!</code> wiederholt den letzten Befehl, <code>cd -</code> springt zurück. <code>find -exec</code>, <code>xargs</code>, <code>tar</code> und <code>rsync</code> erledigen die groben Arbeiten.',
+    p2: '<code>watch</code>, <code>tee</code>, <code>journalctl -f</code> und <code>systemctl --failed</code> sind kleine Superkräfte. Gute Gewohnheiten schlagen lange Cheatsheets.',
+    formula: 'shortcut <span class="op">→</span> <b>Muscle Memory</b>',
+    accent: '#79f2ff', accent2: '#c28bff', hudL: 'Tipps · Alltag', hudR: 'Abkürzungen', hint: 'Tipp anklicken · Beispiel sehen'
+  },
+  {
+    id: 'trouble', no: '13', tag: 'Troubleshooting',
+    title: 'Symptom <span class="op">→</span> <em>Befehl</em>.',
+    p1: 'CPU hoch? <code>top</code>, <code>pidstat</code>. RAM voll? <code>free</code>, <code>ps</code>. Disk voll? <code>df</code>, <code>du</code>. Netz weg? <code>ip</code>, <code>ss</code>, <code>dig</code>. Dienst tot? <code>systemctl status</code>, <code>journalctl</code>.',
+    p2: 'Erst messen, dann eine Sache ändern. <code>dmesg -T</code> nennt oft den Schuldigen, bevor du irgendwo drehst.',
+    formula: 'messen <span class="op">→</span> eingrenzen <span class="op">→</span> <b>fixen</b>',
+    accent: '#ff7ab6', accent2: '#ffb86b', hudL: 'Troubleshooting · messen', hudR: 'Symptom → Befehl', hint: 'Symptom wählen · Befehle sehen'
+  },
+  {
+    id: 'recap', no: '14', tag: 'Die ganze Karte',
+    title: 'Die ganze <em>Maschine</em>.',
+    p1: 'Hardware, Kernel, Syscalls, Prozesse, Dateien, Speicher, Scheduler, Mounts, Shell, Dienste, Netz. Jede Schicht hat eine Aufgabe, und jede lässt sich einzeln beobachten.',
+    p2: 'Der Kernel vermittelt, die Shell verbindet, Text ist die Schnittstelle. <strong>Verstehe die Schicht, dann verstehst du den Befehl.</strong>',
+    formula: 'Kernel <span class="op">→</span> Userspace <span class="op">→</span> <b>Tools</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Alles zusammen', hudR: 'die Maschine', hint: 'Das ist die ganze Karte'
+  }
+];
+const copySlidesEl = document.getElementById('copySlides');
+const navTrack = document.getElementById('navTrack');
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const topCounter = document.getElementById('topCounter');
+const topTotal = document.getElementById('topTotal');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const stageHint = document.getElementById('stageHint');
+let current = -1;
+const navDots = [];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const pad = (n) => String(n).padStart(2, '0');
+
+function renderCopy() {
+  chapters.forEach((c, i) => {
+    const article = document.createElement('article');
+    article.className = 'copy-slide' + (i === 0 ? ' is-active' : '');
+    article.id = 'copy-' + c.id;
+    article.style.setProperty('--accent', c.accent);
+    article.style.setProperty('--accent-2', c.accent2);
+    article.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    article.innerHTML = `
+      <div class="kicker"><span class="kicker-index">${c.no}</span><span class="kicker-line"></span><span>${c.tag}</span></div>
+      <h1>${c.title}</h1>
+      <div class="copy-body"><p>${c.p1}</p><p>${c.p2}</p><div class="formula">${c.formula}</div></div>`;
+    copySlidesEl.appendChild(article);
+  });
+}
+function renderNav() {
+  chapters.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+    dot.type = 'button'; dot.role = 'tab';
+    dot.title = `${c.no} · ${c.tag}`;
+    dot.setAttribute('aria-label', `Kapitel ${c.no}: ${c.tag}`);
+    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    dot.setAttribute('aria-controls', 'copy-' + c.id);
+    dot.addEventListener('click', () => setChapter(i));
+    navTrack.appendChild(dot); navDots.push(dot);
+  });
+}
+function setChapter(index) {
+  if (index < 0 || index >= chapters.length || index === current) return;
+  const previous = current;
+  current = index;
+  const c = chapters[index];
+  if (previous >= 0) {
+    copySlidesEl.children[previous].classList.remove('is-active');
+    copySlidesEl.children[previous].setAttribute('aria-hidden', 'true');
+    scenes[previous].classList.remove('is-active');
+  }
+  copySlidesEl.children[index].classList.add('is-active');
+  copySlidesEl.children[index].setAttribute('aria-hidden', 'false');
+  scenes[index].classList.add('is-active');
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-2', c.accent2);
+  document.body.style.setProperty('--accent', c.accent);
+  document.body.style.setProperty('--accent-2', c.accent2);
+  hudLeft.textContent = c.hudL;
+  hudRight.textContent = c.hudR;
+  stageHint.textContent = c.hint;
+  counter.textContent = `${pad(index)} / ${pad(chapters.length - 1)}`;
+  topCounter.textContent = pad(index);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === chapters.length - 1;
+  navDots.forEach((dot, i) => {
+    dot.classList.toggle('is-active', i === index);
+    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+  });
+  document.title = 'Linux / Visuell — ' + c.tag;
+  try { history.replaceState(null, '', '#' + c.id); } catch (e) {}
+}
+prevBtn.addEventListener('click', () => setChapter(current - 1));
+nextBtn.addEventListener('click', () => setChapter(current + 1));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(current - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); setChapter(0); }
+  else if (e.key === 'End') { e.preventDefault(); setChapter(chapters.length - 1); }
+});
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+let swipeX = null;
+let swipeY = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('input,button')) return;
+  swipeX = e.clientX; swipeY = e.clientY;
+});
+stage.addEventListener('pointerup', (e) => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  const dy = e.clientY - swipeY;
+  swipeX = null; swipeY = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) setChapter(current + 1); else setChapter(current - 1);
+  }
+});
+const sysData = {
+  open: { tag: 'Datei öffnen', text: 'Öffnet eine Datei oder ein Gerät und gibt einen <b>File Descriptor</b> zurück. Flags wie O_RDONLY, O_WRONLY oder O_CREAT bestimmen den Modus.' },
+  read: { tag: 'Bytes lesen', text: 'Liest bis zu n Bytes aus einem File Descriptor in einen Puffer. Der Rückgabewert ist die tatsächlich gelesene Menge, 0 bedeutet EOF.' },
+  write: { tag: 'Bytes schreiben', text: 'Schreibt Bytes aus einem Puffer in einen File Descriptor. Auch stdout ist nur ein FD, deshalb funktioniert <code>&gt;</code>.' },
+  fork: { tag: 'Prozess kopieren', text: 'Kopiert den laufenden Prozess. Das Kind bekommt eine neue PID und erbt Dateien und Speicher (copy-on-write).' },
+  execve: { tag: 'Programm ersetzen', text: 'Ersetzt das aktuelle Prozessbild durch ein neues Programm. PID bleibt gleich, Code und Daten werden ausgetauscht.' },
+  mmap: { tag: 'Speicher mappen', text: 'Bildet eine Datei oder anonymen Speicher in den Adressraum ab. Bibliotheken und große Puffer kommen so shared oder private rein.' },
+  ioctl: { tag: 'Gerät steuern', text: 'Gerätespezifischer Kontrollkanal, etwa für Netzwerkinterfaces, Terminals oder Kameras. Kein generisches read/write.' },
+  socket: { tag: 'Netz-Endpunkt', text: 'Erzeugt einen Socket für TCP, UDP oder Unix. Danach folgen bind, listen, accept oder connect.' },
+  stat: { tag: 'Metadaten', text: 'Fragt Größe, Rechte, Owner und Zeitstempel einer Datei ab, ohne sie zu öffnen. <code>ls -l</code> nutzt genau das.' },
+  wait4: { tag: 'Kind abholen', text: 'Wartet auf ein Kind und liest dessen Exit-Status. Erst dadurch verschwindet ein Zombie aus der Prozesstabelle.' }
+};
+const sysChips = document.getElementById('sysChips');
+const sysTag = document.getElementById('sysTag');
+const sysDetail = document.getElementById('sysDetail');
+let sysActive = 'open';
+sysChips.innerHTML = Object.keys(sysData).map((k) => `<button class="chip${k === 'open' ? ' is-active' : ''}" data-sys="${k}">${k}</button>`).join('');
+function showSys(key) {
+  sysActive = key;
+  document.querySelectorAll('#sysChips .chip').forEach((b) => b.classList.toggle('is-active', b.dataset.sys === key));
+  sysTag.textContent = sysData[key].tag;
+  sysDetail.innerHTML = `<b>${key}()</b><br>${sysData[key].text}`;
+}
+sysChips.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (b) showSys(b.dataset.sys);
+});
+showSys(sysActive);
+
+let procPid = 1805;
+const procItems = [
+  { pid: 1, ppid: 0, name: 'systemd', user: 'root', kind: 'init' },
+  { pid: 712, ppid: 1, name: 'sshd', user: 'root', kind: 'service' },
+  { pid: 1804, ppid: 712, name: 'bash', user: 'deploy', kind: 'shell' }
+];
+const ptree = document.getElementById('ptree');
+const psOut = document.getElementById('psOut');
+const procCount = document.getElementById('procCount');
+function renderProc() {
+  ptree.innerHTML = procItems.map((p) => {
+    const indent = p.ppid === 0 ? 0 : p.ppid === 1 ? 1 : 2;
+    return `<div class="prow"><span class="pid">${p.pid}</span><span class="pname" style="padding-left:${indent * 10}px">${p.name}</span><span class="puser">${p.user}</span></div>`;
+  }).join('');
+  procCount.textContent = `${procItems.length} Prozesse`;
+  psOut.innerHTML = '<b>  PID  PPID USER    CMD</b>\n' + procItems.map((p) => `${String(p.pid).padStart(5)} ${String(p.ppid).padStart(5)} ${p.user.padEnd(7)} ${p.name}`).join('\n');
+}
+document.getElementById('procFork').addEventListener('click', () => {
+  if (procItems.length >= 8) return;
+  const parent = procItems[procItems.length - 1];
+  procItems.push({ pid: procPid, ppid: parent.pid, name: 'sleep', user: 'deploy', kind: 'child' });
+  procPid += 1;
+  renderProc();
+});
+document.getElementById('procKill').addEventListener('click', () => {
+  if (procItems.length <= 3) return;
+  procItems.pop();
+  renderProc();
+});
+renderProc();
+const permState = {
+  u: { r: true, w: true, x: true },
+  g: { r: true, w: false, x: true },
+  o: { r: true, w: false, x: true }
+};
+const permOctal = document.getElementById('permOctal');
+const permLs = document.getElementById('permLs');
+function permString(role) {
+  return (permState[role].r ? 'r' : '-') + (permState[role].w ? 'w' : '-') + (permState[role].x ? 'x' : '-');
+}
+function permValue(role) {
+  return (permState[role].r ? 4 : 0) + (permState[role].w ? 2 : 0) + (permState[role].x ? 1 : 0);
+}
+function renderPerm() {
+  document.querySelectorAll('.perm-bit').forEach((b) => {
+    const on = permState[b.dataset.role][b.dataset.bit];
+    b.classList.toggle('on', on);
+    b.textContent = on ? b.dataset.bit : '-';
+  });
+  const o = String(permValue('u')) + String(permValue('g')) + String(permValue('o'));
+  permOctal.textContent = o;
+  const type = '-';
+  permLs.innerHTML = `<span class="ls-perm">${type}${permString('u')}${permString('g')}${permString('o')}</span> 1 deploy www 4,2K 28. Nov 12:04 <b>nginx.conf</b>\n\nOwner:  <b>${permString('u')}</b>  (${permValue('u')})\nGroup:  <b>${permString('g')}</b>  (${permValue('g')})\nOthers: <b>${permString('o')}</b>  (${permValue('o')})\n\nchmod <b>${o}</b> nginx.conf`;
+}
+document.querySelector('.perm-grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.perm-bit');
+  if (!b) return;
+  permState[b.dataset.role][b.dataset.bit] = !permState[b.dataset.role][b.dataset.bit];
+  renderPerm();
+});
+renderPerm();
+
+let memUsed = 4;
+let memOom = false;
+const MEM_TOTAL = 16;
+const memFill = document.getElementById('memFill');
+const memUsedEl = document.getElementById('memUsed');
+const memState = document.getElementById('memState');
+const memLog = document.getElementById('memLog');
+const heapVal = document.getElementById('heapVal');
+function memLine(text, cls) {
+  const el = document.createElement('div');
+  el.className = 'mem-line' + (cls ? ' ' + cls : '');
+  el.innerHTML = text;
+  memLog.prepend(el);
+}
+function renderMem() {
+  const pct = Math.min(100, memUsed / MEM_TOTAL * 100);
+  memFill.style.width = pct + '%';
+  memFill.classList.toggle('oom', memOom);
+  memUsedEl.textContent = String(memUsed);
+  heapVal.textContent = memUsed + ' MB';
+  if (memOom) { memState.textContent = 'OOM-Kill'; memState.style.color = 'var(--fail)'; }
+  else if (pct > 70) { memState.textContent = 'knapp'; memState.style.color = 'var(--changed)'; }
+  else { memState.textContent = 'entspannt'; memState.style.color = 'var(--muted-2)'; }
+}
+document.getElementById('memAlloc').addEventListener('click', () => {
+  memUsed += 4;
+  if (memUsed >= MEM_TOTAL) {
+    memLine('<b>OOM</b>: 4 MB allokiert, RAM voll, Kernel wählt einen Prozess zum Beenden', '');
+    memUsed = 8;
+    memOom = true;
+    memLine('<b>oom-kill</b>: backup.sh beendet, 8 MB wieder frei', 'ok');
+  } else {
+    memLine(`malloc(4 MB) → Page zugewiesen, <b>${memUsed} MB</b> belegt`, 'ok');
+  }
+  renderMem();
+});
+document.getElementById('memFree').addEventListener('click', () => {
+  if (memUsed <= 4) { memLine('free(): nichts zu geben, Heap ist schon klein', ''); return; }
+  memUsed -= 4;
+  memOom = false;
+  memLine(`free(4 MB) → <b>${memUsed} MB</b> belegt`, 'ok');
+  renderMem();
+});
+document.getElementById('memReset').addEventListener('click', () => {
+  memUsed = 4;
+  memOom = false;
+  memLog.innerHTML = '';
+  memLine('Reset: 4 MB im Heap, 12 MB frei', 'ok');
+  renderMem();
+});
+memLine('Start: 4 MB im Heap, 12 MB frei', 'ok');
+renderMem();
+
+const niceRange = document.getElementById('niceRange');
+const niceVal = document.getElementById('niceVal');
+const psTop = document.getElementById('psTop');
+const schedNice3 = document.getElementById('schedNice3');
+const schedFill1 = document.getElementById('schedFill1');
+const schedFill2 = document.getElementById('schedFill2');
+const schedFill3 = document.getElementById('schedFill3');
+function renderSched() {
+  const n = Number(niceRange.value);
+  niceVal.textContent = String(n);
+  schedNice3.textContent = `nice ${n}`;
+  const nices = [0, 0, n];
+  const weights = nices.map((x) => Math.pow(1.25, -x));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const shares = weights.map((w) => Math.round(w / total * 100));
+  schedFill1.style.width = shares[0] + '%';
+  schedFill2.style.width = shares[1] + '%';
+  schedFill3.style.width = shares[2] + '%';
+  psTop.innerHTML = '<b>  PID  NI  %CPU  COMMAND</b>\n' + [
+    ' 1201   0   ' + String(shares[0]).padStart(3) + '  nginx',
+    ' 1388   0   ' + String(shares[1]).padStart(3) + '  postgres',
+    ' 2044   ' + String(n).padStart(2) + '   ' + String(shares[2]).padStart(3) + '  backup.sh'
+  ].join('\n');
+}
+niceRange.addEventListener('input', renderSched);
+renderSched();
+const mountData = {
+  root: { label: '/', tag: 'rootfs', text: 'Das Wurzel-Dateisystem. Alles andere hängt darunter. <b>/dev/sda2</b>, ext4, read-write.\n\nfindmnt /\nTARGET SOURCE    FSTYPE OPTIONS\n/      /dev/sda2 ext4   rw,relatime' },
+  home: { label: '/home', tag: 'Daten', text: 'Benutzerdaten. Oft eine eigene Partition, damit ein volles Home nicht das System blockiert.\n\n<b>/dev/sda3</b>, ext4, rw,nosuid,nodev' },
+  var: { label: '/var', tag: 'Logs & Datenbanken', text: 'Veränderliche Daten: Logs, Caches, Datenbanken. Wächst gern schnell. <b>/dev/sdb1</b>, xfs.' },
+  boot: { label: '/boot', tag: 'Kernel', text: 'Kernel und initramfs. Bei UEFI liegt die ESP meist unter /boot/efi, FAT32.\n\n<b>/dev/sda1</b>, vfat' },
+  proc: { label: '/proc', tag: 'Procfs', text: 'Kein echtes Dateisystem, sondern eine Sicht des Kernels auf Prozesse und Einstellungen.\n\n<b>/proc/cpuinfo</b>, <b>/proc/meminfo</b>, <b>/proc/1/status</b>' },
+  sys: { label: '/sys', tag: 'Sysfs', text: 'Geräte, Treiber und Kernel-Objekte als Dateibaum. Hier schreibt man manchmal direkt, etwa für LEDs oder Power.' },
+  dev: { label: '/dev', tag: 'Geräte', text: 'Gerätedateien: <b>/dev/sda</b>, <b>/dev/null</b>, <b>/dev/random</b>. Lesen und Schreiben wirkt auf die Hardware.' },
+  mnt: { label: '/mnt/usb', tag: 'Mountpoint', text: 'Ein eingehängter USB-Stick. Erst mounten, dann erscheint der Inhalt; vor dem Abziehen unmounten.\n\n<b>umount /mnt/usb</b>' },
+  run: { label: '/run', tag: 'tmpfs', text: 'Flüchtiger Speicher im RAM für PIDs, Sockets und Locks. Nach dem Reboot leer.' }
+};
+const mountTreeData = [
+  { key: 'root', lvl: 0 }, { key: 'home', lvl: 1 }, { key: 'var', lvl: 1 }, { key: 'boot', lvl: 1 },
+  { key: 'proc', lvl: 1 }, { key: 'sys', lvl: 1 }, { key: 'dev', lvl: 1 }, { key: 'run', lvl: 1 }, { key: 'mnt', lvl: 1 }
+];
+const mountTree = document.getElementById('mountTree');
+const mountTag = document.getElementById('mountTag');
+const mountDetail = document.getElementById('mountDetail');
+mountTree.innerHTML = mountTreeData.map((m) => `<button class="tree-item lvl-${m.lvl}" data-key="${m.key}"><span class="tree-folder">${mountData[m.key].label}</span></button>`).join('');
+function showMount(key) {
+  const m = mountData[key];
+  document.querySelectorAll('#mountTree .tree-item').forEach((b) => b.classList.toggle('is-active', b.dataset.key === key));
+  mountTag.textContent = m.tag;
+  mountDetail.innerHTML = m.text;
+}
+mountTree.addEventListener('click', (e) => {
+  const b = e.target.closest('.tree-item');
+  if (b) showMount(b.dataset.key);
+});
+showMount('root');
+
+const pipePresets = [
+  { label: 'ps aux | grep nginx', steps: [['ps aux', 'alle Prozesse'], ['grep nginx', 'nur Treffer']], out: 'www-data 1201 ... nginx: worker process\nwww-data 1202 ... nginx: worker process\nroot     1198 ... nginx: master process' },
+  { label: 'ps aux | grep nginx | wc -l', steps: [['ps aux', 'alle Prozesse'], ['grep nginx', 'nur Treffer'], ['wc -l', 'Zeilen zählen']], out: '<b>3</b>' },
+  { label: 'du -sh * | sort -h | tail -n 3', steps: [['du -sh *', 'Größen'], ['sort -h', 'sortieren'], ['tail -n 3', 'die größten']], out: '1,2G  var\n3,4G  home\n6,1G  data' },
+  { label: 'journalctl -u nginx | tail -n 5', steps: [['journalctl -u nginx', 'Unit-Log'], ['tail -n 5', 'letzte 5']], out: 'Nov 28 12:04:01 nginx[1198]: started\nNov 28 12:04:02 nginx[1201]: worker ready\nNov 28 12:04:03 nginx[1202]: worker ready' }
+];
+const pipeCmds = document.getElementById('pipeCmds');
+const pipeFlow = document.getElementById('pipeFlow');
+const pipeOut = document.getElementById('pipeOut');
+pipeCmds.innerHTML = pipePresets.map((p, i) => `<button class="chip${i === 0 ? ' is-active' : ''}" data-pipe="${i}">${p.label}</button>`).join('');
+function showPipe(index) {
+  const p = pipePresets[index];
+  document.querySelectorAll('#pipeCmds .chip').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.pipe) === index));
+  pipeFlow.innerHTML = p.steps.map((s, i) => `<div class="pipe-step is-active"><span class="ps-n">${i + 1}</span><div><b>${s[0]}</b><br><small>${s[1]}</small></div><span style="color:var(--muted-2)">→</span></div>` + (i < p.steps.length - 1 ? '<div class="pipe-arrow">↓</div>' : '')).join('');
+  pipeOut.innerHTML = '<b>$ ' + p.label + '</b>\n' + p.out;
+}
+pipeCmds.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (b) showPipe(Number(b.dataset.pipe));
+});
+showPipe(0);
+
+const svc = { active: false, enabled: false, failed: false, pid: 0, since: '—' };
+const svcState = document.getElementById('svcState');
+const svcEnabled = document.getElementById('svcEnabled');
+const svcActive = document.getElementById('svcActive');
+const svcPid = document.getElementById('svcPid');
+const svcSince = document.getElementById('svcSince');
+const svcTerm = document.getElementById('svcTerm');
+function svcLog(text, cls) {
+  const line = document.createElement('div');
+  line.className = cls || '';
+  line.textContent = text;
+  svcTerm.appendChild(line);
+  svcTerm.scrollTop = svcTerm.scrollHeight;
+}
+function renderSvc() {
+  let cls = 'svc-state';
+  let label = 'inactive';
+  if (svc.failed) { cls += ' failed'; label = 'failed'; }
+  else if (svc.active) { cls += ' running'; label = 'active (running)'; }
+  else { cls += ' stopped'; label = 'inactive (dead)'; }
+  svcState.className = cls;
+  svcState.innerHTML = `<i></i>${label}`;
+  svcEnabled.textContent = svc.enabled ? 'yes' : 'no';
+  svcActive.textContent = svc.active ? 'yes' : 'no';
+  svcPid.textContent = svc.pid ? String(svc.pid) : '—';
+  svcSince.textContent = svc.since;
+}
+document.getElementById('svcStart').addEventListener('click', () => {
+  svc.active = true; svc.failed = false; svc.pid = 4242; svc.since = '12:04:01';
+  renderSvc();
+  svcLog('● nginx.service - A high performance web server');
+  svcLog('   Active: active (running) since now');
+  svcLog('   Main PID: 4242 (nginx)');
+});
+document.getElementById('svcStop').addEventListener('click', () => {
+  svc.active = false; svc.pid = 0; svc.since = '—';
+  renderSvc();
+  svcLog('○ nginx.service - stopped by user');
+  svcLog('   Active: inactive (dead)');
+});
+document.getElementById('svcEnable').addEventListener('click', () => {
+  svc.enabled = true; renderSvc();
+  svcLog('Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service → /lib/systemd/system/nginx.service');
+  svcLog('Damit startet nginx beim nächsten Boot.');
+});
+document.getElementById('svcDisable').addEventListener('click', () => {
+  svc.enabled = false; renderSvc();
+  svcLog('Removed /etc/systemd/system/multi-user.target.wants/nginx.service');
+});
+document.getElementById('svcFail').addEventListener('click', () => {
+  svc.active = false; svc.failed = true; svc.pid = 0; svc.since = '—';
+  renderSvc();
+  svcLog('● nginx.service - failed', 'svc-warn');
+  svcLog('   Process: 4301 ExecStart=/usr/sbin/nginx (code=exited, status=1/FAILURE)', 'svc-warn');
+  svcLog('   Error: bind() to 0.0.0.0:80 failed (98: Address already in use)', 'svc-warn');
+  svcLog('Tipp: journalctl -u nginx -e und ss -tulpn prüfen.');
+});
+renderSvc();
+svcLog('-- Log ist leer, Dienst ist gestoppt --');
+const bootStages = [
+  { name: 'UEFI', tag: 'Schritt 01', title: 'UEFI / BIOS', desc: 'Die Firmware prüft Hardware und sucht einen bootfähigen Eintrag. Danach übergibt sie an GRUB.', mods: ['nvme', 'ahci'], status: 'Strom an · UEFI', sub: 'Firmware sucht den Bootloader' },
+  { name: 'GRUB', tag: 'Schritt 02', title: 'GRUB', desc: 'Der Bootloader zeigt das Menü und lädt Kernel plus initramfs von der Boot-Partition.', mods: ['ext4', 'vfat'], status: 'GRUB · Kernel laden', sub: 'initramfs kommt mit' },
+  { name: 'Kernel', tag: 'Schritt 03', title: 'Kernel + initramfs', desc: 'Der Kernel initialisiert CPU, Speicher und Geräte. Die initramfs enthält die Treiber, die zum Mounten von / nötig sind.', mods: ['ext4', 'dm-crypt', 'lvm'], status: 'Kernel läuft · Module', sub: 'Treiber werden geladen' },
+  { name: 'systemd', tag: 'Schritt 04', title: 'systemd', desc: 'systemd startet als PID 1 die Units: Netzwerk, Dienste, Mounts, Timer. Fehler landen im Journal.', mods: ['systemd', 'networkd'], status: 'systemd · PID 1', sub: 'Units starten' },
+  { name: 'Login', tag: 'Schritt 05', title: 'Login', desc: 'getty oder Display-Manager bringt die Anmeldung. Danach bist du im Userspace, den Kernel siehst du nur noch über Tools.', mods: ['getty', 'sshd'], status: 'Login bereit', sub: 'Userspace ist da' }
+];
+const bootStepper = document.getElementById('bootStepper');
+const bootStatus = document.getElementById('bootStatus');
+const bootSub = document.getElementById('bootSub');
+const bootTag = document.getElementById('bootTag');
+const bootTitle = document.getElementById('bootTitle');
+const bootDesc = document.getElementById('bootDesc');
+const bootMods = document.getElementById('bootMods');
+const bootModList = document.getElementById('bootModList');
+const bootNext = document.getElementById('bootNext');
+const bootReset = document.getElementById('bootReset');
+let bootStep = 0;
+bootStepper.innerHTML = bootStages.map((s, i) => `<div class="step" data-i="${i}"><span class="step-num">${i + 1}</span><span class="step-name">${s.name}</span></div>`).join('');
+function renderBoot() {
+  const s = bootStages[bootStep];
+  document.querySelectorAll('.step').forEach((el, i) => {
+    el.classList.toggle('is-active', i === bootStep);
+    el.classList.toggle('is-done', i < bootStep);
+  });
+  bootTag.textContent = s.tag;
+  bootTitle.textContent = s.title;
+  bootDesc.textContent = s.desc;
+  bootMods.innerHTML = s.mods.map((m) => `<span class="boot-mod on">${m}</span>`).join('');
+  bootModList.innerHTML = s.mods.map((m) => `<div class="mod-row loaded"><b>${m}</b><span class="mod-state">geladen</span></div>`).join('');
+  bootStatus.innerHTML = `${s.status.replace(/ · /g, ' · <b>')}${s.status.includes(' · ') ? '</b>' : ''}`;
+  bootSub.textContent = s.sub;
+  bootNext.textContent = bootStep >= bootStages.length - 1 ? 'Fertig' : 'Nächster Schritt';
+  bootNext.disabled = bootStep >= bootStages.length - 1;
+}
+bootNext.addEventListener('click', () => { if (bootStep < bootStages.length - 1) { bootStep += 1; renderBoot(); } });
+bootReset.addEventListener('click', () => { bootStep = 0; renderBoot(); });
+renderBoot();
+
+const netData = [
+  { cmd: 'ip a', out: [['head', '1: lo: <LOOPBACK,UP> mtu 65536'], ['dim', '    inet 127.0.0.1/8 scope host lo'], ['head', '2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500'], ['dim', '    inet 10.0.0.11/24 brd 10.0.0.255 scope global eth0']] },
+  { cmd: 'ss -tulpn', out: [['head', 'Netid State  Local Address:Port  Process'], ['dim', 'tcp   LISTEN 0.0.0.0:22        sshd'], ['dim', 'tcp   LISTEN 0.0.0.0:80        nginx'], ['dim', 'tcp   LISTEN 127.0.0.1:5432    postgres']] },
+  { cmd: 'dig example.com', out: [['head', ';; ANSWER SECTION:'], ['dim', 'example.com. 300 IN A 93.184.216.34'], ['head', ';; Query time: 12 msec'], ['ok', 'DNS antwortet, der Name löst auf.']] },
+  { cmd: 'curl -I https://example.com', out: [['head', 'HTTP/2 200'], ['dim', 'content-type: text/html'], ['dim', 'server: ECS (dcb/7F84)'], ['ok', 'Port 443 offen, TLS und HTTP funktionieren.']] },
+  { cmd: 'traceroute example.com', out: [['head', 'traceroute to example.com, 30 hops max'], ['dim', ' 1  10.0.0.1   0.4 ms'], ['dim', ' 2  203.0.113.1  3.1 ms'], ['dim', ' 3  93.184.216.34  11.8 ms'], ['ok', 'Drei Hops, kein schwarzes Loch.']] },
+  { cmd: 'tcpdump -i any port 443', out: [['head', 'listening on any, link-type LINUX_SLL'], ['dim', '12:04:01 IP 10.0.0.11.53100 > 93.184.216.34.443: Flags [S]'], ['dim', '12:04:01 IP 93.184.216.34.443 > 10.0.0.11.53100: Flags [S.]'], ['ok', 'Handshake sichtbar, Pakete fließen.']] }
+];
+const netTerm = document.getElementById('netTerm');
+let netBusy = false;
+function netAdd(text, cls) {
+  const line = document.createElement('div');
+  line.className = 'term-line' + (cls ? ' ' + cls : '');
+  line.textContent = text;
+  netTerm.appendChild(line);
+  netTerm.scrollTop = netTerm.scrollHeight;
+}
+async function netRun(entry) {
+  if (netBusy) return;
+  netBusy = true;
+  netAdd('$ ' + entry.cmd, 'cmd');
+  await sleep(220);
+  for (const [cls, text] of entry.out) { netAdd(text, cls); await sleep(140); }
+  netAdd('', 'dim');
+  netBusy = false;
+}
+document.querySelectorAll('.net-left .cmd-btn').forEach((b) => b.addEventListener('click', () => netRun(netData[Number(b.dataset.cmd)])));
+document.getElementById('netClear').addEventListener('click', () => { netTerm.innerHTML = ''; });
+netAdd('$ # Werkzeug links wählen', 'dim');
+const tips = [
+  { key: 'Ctrl+R', title: 'History rückwärts suchen', body: 'Tippe <b>Ctrl+R</b> und dann einen Teil des alten Befehls. Enter führt ihn aus, Ctrl+R springt zum nächsten Treffer.', code: 'Ctrl+R\n(reverse-i-search)`ssh´: ssh deploy@web01' },
+  { key: '!!', title: 'Letzten Befehl wiederholen', body: '<b>!!</b> setzt den letzten Befehl ein. Klassiker: Befehl vergessen sudo, dann <b>sudo !!</b>.', code: 'apt update\n# Permission denied\nsudo !!' },
+  { key: 'cd -', title: 'Zurück ins letzte Verzeichnis', body: '<b>cd -</b> wechselt zurück und zeigt den Pfad. Kein langes Tippen mehr.', code: 'cd /var/log\ncd -\n# /home/deploy' },
+  { key: 'find', title: 'Dateien finden und handeln', body: '<b>find</b> sucht nach Name, Typ oder Zeit. <b>-exec</b> führt pro Treffer einen Befehl aus, ohne xargs-Gebastel.', code: 'find /var/log -name "*.log" -mtime +7\nfind . -type f -name "*.tmp" -exec rm {} \\;' },
+  { key: 'grep -r', title: 'Im Baum suchen', body: '<b>grep -rn</b> sucht rekursiv mit Zeilennummer. <b>--include</b> begrenzt auf Dateitypen.', code: 'grep -rn "listen 80" /etc/nginx\n grep -rn --include="*.yml" "image:" .' },
+  { key: 'xargs', title: 'Ausgabe als Argumente', body: 'Wenn ein Befehl keine Pipe mag: <b>xargs</b> macht aus Zeilen Argumente. Mit <b>-0</b> und <b>find -print0</b> auch bei Leerzeichen sicher.', code: 'find . -name "*.log" -print0 | xargs -0 gzip' },
+  { key: 'tar', title: 'Archivieren ohne Merkzettel', body: '<b>tar -czf</b> packt, <b>-xzf</b> entpackt. <b>-C</b> wählt das Zielverzeichnis.', code: 'tar -czf backup.tar.gz /srv/app\ntar -xzf backup.tar.gz -C /restore' },
+  { key: 'rsync', title: 'Synchronisieren mit Resume', body: '<b>rsync -av --progress</b> kopiert nur Änderungen. <b>--delete</b> entfernt Ziele, die an der Quelle fehlen, also vorsichtig.', code: 'rsync -av --progress /srv/app/ deploy@web01:/srv/app/' },
+  { key: 'df / du', title: 'Wo ist der Platz hin?', body: '<b>df -h</b> zeigt Dateisysteme, <b>du -xh --max-depth=1</b> zeigt die größten Ordner. <b>lsof +L1</b> findet gelöschte, aber offene Dateien.', code: 'df -h\ndu -xh --max-depth=1 / | sort -h | tail' },
+  { key: 'journalctl -f', title: 'Log live verfolgen', body: '<b>journalctl -f</b> folgt dem Journal, <b>-u nginx</b> filtert die Unit, <b>-p err</b> zeigt nur Fehler.', code: 'journalctl -u nginx -f\njournalctl -b -p err' },
+  { key: 'systemctl --failed', title: 'Was ist kaputt?', body: '<b>systemctl --failed</b> listet alle fehlgeschlagenen Units. Der schnellste erste Blick nach dem Boot.', code: 'systemctl --failed\nsystemctl status nginx' },
+  { key: 'watch', title: 'Befehle im Takt', body: '<b>watch -n 2</b> wiederholt einen Befehl alle zwei Sekunden. Gut für <b>df</b>, <b>ss</b> oder <b>ps</b>.', code: 'watch -n 2 "ss -tulpn | grep 80"' }
+];
+const tipGrid = document.getElementById('tipGrid');
+const tipDetail = document.getElementById('tipDetail');
+tipGrid.innerHTML = tips.map((t, i) => `<button class="tip-btn${i === 0 ? ' is-active' : ''}" data-tip="${i}">${t.key}</button>`).join('');
+function showTip(i) {
+  const t = tips[i];
+  document.querySelectorAll('#tipGrid .tip-btn').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.tip) === i));
+  tipDetail.innerHTML = `<h3>${t.title}</h3><p>${t.body}</p><pre>${t.code.replace(/</g, '&lt;')}</pre>`;
+}
+tipGrid.addEventListener('click', (e) => {
+  const b = e.target.closest('.tip-btn');
+  if (b) showTip(Number(b.dataset.tip));
+});
+showTip(0);
+
+const trouble = [
+  { sym: 'CPU ist hoch', sub: 'top · pidstat · perf', title: 'CPU-Last eingrenzen', cmds: 'top -o %CPU\nps aux --sort=-%cpu | head\npidstat -u 1 5\nperf top', note: 'Erst den Prozess finden, dann fragen: erwartet, Schleife, oder I/O-Wait? <b>load average</b> allein sagt wenig.' },
+  { sym: 'RAM ist voll', sub: 'free · ps · dmesg', title: 'Speicher prüfen', cmds: 'free -h\nps aux --sort=-%mem | head\ncat /proc/meminfo\ndmesg -T | grep -i oom', note: 'Page Cache zählt oft als belegt, ist aber reclaimbar. Erst <b>available</b> lesen, dann Prozesse jagen.' },
+  { sym: 'Disk ist voll', sub: 'df · du · lsof', title: 'Platz finden', cmds: 'df -h\ndu -xh --max-depth=1 / | sort -h | tail\nlsof +L1\njournalctl --disk-usage', note: 'Oft sind es Logs oder gelöschte, noch offene Dateien. <b>lsof +L1</b> zeigt sie, ein Dienst-Neustart gibt den Platz frei.' },
+  { sym: 'Netz geht nicht', sub: 'ip · ss · dig', title: 'Schicht für Schicht', cmds: 'ip a\nip r\nping -c 2 1.1.1.1\nss -tulpn\ndig example.com\ncurl -I https://example.com', note: 'Kannst du IP pingen, aber keinen Namen auflösen? Dann ist es <b>DNS</b>. Geht gar nichts? Route oder Interface prüfen.' },
+  { sym: 'Dienst startet nicht', sub: 'status · journal', title: 'systemd fragen', cmds: 'systemctl status nginx\njournalctl -u nginx -e --no-pager\nsystemctl cat nginx\nss -tulpn | grep :80', note: 'Der Exit-Code und die letzte Logzeile nennen fast immer den Grund. Port belegt und fehlende Datei sind Klassiker.' },
+  { sym: 'Boot hängt', sub: 'dmesg · failed', title: 'Boot diagnostizieren', cmds: 'dmesg -T | tail -50\nsystemctl --failed\njournalctl -b -p err\ncat /proc/cmdline', note: 'Bei frühem Hängen hilft ein Blick in die initramfs und auf <b>dmesg</b>. Oft ist ein fehlendes Modul oder ein falsches Root-Gerät schuld.' }
+];
+const symGrid = document.getElementById('symGrid');
+const troublePanel = document.getElementById('troublePanel');
+symGrid.innerHTML = trouble.map((t, i) => `<button class="sym-btn${i === 0 ? ' is-active' : ''}" data-sym="${i}">${t.sym}<small>${t.sub}</small></button>`).join('');
+function showTrouble(i) {
+  const t = trouble[i];
+  document.querySelectorAll('#symGrid .sym-btn').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.sym) === i));
+  const code = t.cmds.split('\n').map((c) => `<span class="tp-cmd">$ ${c}</span>`).join('\n');
+  troublePanel.innerHTML = `<span class="tp-title">${t.title}</span>\n\n${code}\n\n${t.note}`;
+}
+symGrid.addEventListener('click', (e) => {
+  const b = e.target.closest('.sym-btn');
+  if (b) showTrouble(Number(b.dataset.sym));
+});
+showTrouble(0);
+
+function initFromHash() {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  setChapter(index >= 0 ? index : 0);
+}
+renderCopy();
+renderNav();
+topTotal.textContent = pad(chapters.length - 1);
+setChapter(0);
+initFromHash();
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  if (index >= 0) setChapter(index);
+});
+</script>
+</body>
+</html>
+
