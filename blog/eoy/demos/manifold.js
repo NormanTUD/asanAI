@@ -43,6 +43,7 @@
       '<div class="ls-manifold-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-manifold-autorotate">' + (DE ? "Auto-Drehung: an" : "Auto-rotate: on") + '</button>' +
+        '<span class="ls-manifold-cam" aria-live="polite"></span>' +
       '</div>' +
       '<div class="ls-manifold-readout" aria-live="polite"></div>';
     root.appendChild(el);
@@ -57,6 +58,7 @@
     var noteEl = el.querySelector(".ls-manifold-note");
     var restartBtn = el.querySelector(".ls-manifold-find");
     var autoBtn = el.querySelector(".ls-manifold-autorotate");
+    var camEl = el.querySelector(".ls-manifold-cam");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
     var size = null, ctx = null, lossSize = null, lossCtx = null;
@@ -66,8 +68,9 @@
     var active = true, ready = false, dead = false, done = false, started = false;
     var timer = 0, fast = false, move = 0, pendingStart = false;
     var steps = 0, maxSteps = 800;
-    var model = null, optimizer = null, xs = null, ys = null, weights = null;
-    var gap = null, trainingGap = null, meanGap = [0, 0, 0], predGap = null;
+    var model = null, optimizer = null, xs = null, weights = null;
+    var sourceT = null, targetT = null;
+    var gap = null, meanGap = [0, 0, 0], predParams = [0, 0, 0, 0, 0];
     var outlierMask = [], outlierOffset = [];
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
     var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
@@ -132,6 +135,11 @@
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
     }
+    function applyRigid(p, params, m) {
+      var q = rotateZ(p, params[0] * m);
+      var r = rotateY(q, params[1] * m);
+      return [r[0] + params[2] * m, r[1] + params[3] * m, r[2] + params[4] * m];
+    }
     var INITIAL_ANGLE = 62, INITIAL_ROLL = 26, INITIAL_SHIFT = 1.8;
     source0 = sourceLocal.map(function (p) { return p.slice(); });
     var ta = INITIAL_ANGLE * Math.PI / 180, tr = INITIAL_ROLL * Math.PI / 180;
@@ -165,7 +173,6 @@
     initialMean = 0;
     for (var im = 0; im < COUNT; im++) initialMean += distance(source0[im], target0[im]) / COUNT;
     if (!isFinite(initialMean) || initialMean < 1e-6) initialMean = 1;
-    trainingGap = gap.map(function (p) { return [p[0], p[1], p[2]]; });
 
     var faces = [];
     for (var fu = 0; fu < N - 1; fu++) {
@@ -186,14 +193,12 @@
     }
 
     function computeCurrent() {
-      if (!started || !predGap) {
+      if (!started) {
         sourceCur = source0.map(function (p) { return p.slice(); });
         targetCur = target0.map(function (p) { return p.slice(); });
         return;
       }
-      sourceCur = source0.map(function (p, i) {
-        return [p[0] + move * predGap[i][0], p[1] + move * predGap[i][1], p[2] + move * predGap[i][2]];
-      });
+      sourceCur = source0.map(function (p) { return applyRigid(p, predParams, move); });
       targetCur = target0.map(function (p) { return p.slice(); });
     }
 
@@ -221,9 +226,7 @@
       var h = clamp((alignment - 0.42) / 0.48, 0, 1);
       heat = h * h * (3 - 2 * h);
       meanShift = 0;
-      if (predGap) {
-        for (var s = 0; s < COUNT; s++) meanShift += move * Math.hypot(predGap[s][0], predGap[s][1], predGap[s][2]) / COUNT;
-      }
+      for (var s = 0; s < COUNT; s++) meanShift += distance(source0[s], sourceCur[s]) / COUNT;
     }
 
     function rgbToHsl(r, g, b) {
@@ -538,6 +541,7 @@
 
     function updateReadout() {
       var pair = hover ? WORDS[hover.index] : null;
+      if (camEl) camEl.textContent = (DE ? "Kamera" : "camera") + ": yaw " + V.fmt(yaw, 2) + " · pitch " + V.fmt(pitch, 2) + " · zoom " + V.fmt(zoom, 2);
       readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + Math.round(alignment * 100) + '%</span></span>' +
         '<span><b>Loss</b> <span class="ls-manifold-value">' + (isFinite(loss) ? V.fmt(loss, 4) : "–") + '</span></span>' +
         '<span><b>' + (DE ? "Abstand" : "gap") + '</b> <span class="ls-manifold-value">' + V.fmt(meanResidual, 3) + '</span></span>' +
@@ -584,18 +588,18 @@
       model = null;
       if (xs) { try { xs.dispose(); } catch (e) {} }
       xs = null;
-      if (ys) { try { ys.dispose(); } catch (e) {} }
-      ys = null;
+      if (sourceT) { try { sourceT.dispose(); } catch (e) {} }
+      sourceT = null;
+      if (targetT) { try { targetT.dispose(); } catch (e) {} }
+      targetT = null;
       if (weights) { try { weights.dispose(); } catch (e) {} }
       weights = null;
     }
 
     function predict() {
       if (!model || !xs) return;
-      var out = tf.tidy(function () { return model.apply(xs).arraySync(); });
-      predGap = out.map(function (row) {
-        return [meanGap[0] + row[0], meanGap[1] + row[1], meanGap[2] + row[2]];
-      });
+      var out = tf.tidy(function () { return model.apply(xs).arraySync()[0]; });
+      predParams = [out[0], out[1], meanGap[0] + out[2], meanGap[1] + out[3], meanGap[2] + out[4]];
       computeCurrent();
     }
 
@@ -603,8 +607,26 @@
       if (!model || !optimizer || done || !window.tf) return;
       var lossTensor = tf.tidy(function () {
         return optimizer.minimize(function () {
-          var pred = model.apply(xs);
-          var diff = tf.sub(ys, pred);
+          var params = model.apply(xs);
+          var rz = params.slice([0, 0], [1, 1]);
+          var ry = params.slice([0, 1], [1, 1]);
+          var tx = params.slice([0, 2], [1, 1]);
+          var ty = params.slice([0, 3], [1, 1]);
+          var tz = params.slice([0, 4], [1, 1]);
+          var x = sourceT.slice([0, 0], [COUNT, 1]);
+          var y = sourceT.slice([0, 1], [COUNT, 1]);
+          var z = sourceT.slice([0, 2], [COUNT, 1]);
+          var cz = tf.cos(rz), sz = tf.sin(rz);
+          var x1 = tf.sub(tf.mul(x, cz), tf.mul(y, sz));
+          var y1 = tf.add(tf.mul(x, sz), tf.mul(y, cz));
+          var cy = tf.cos(ry), sy = tf.sin(ry);
+          var x2 = tf.add(tf.mul(x1, cy), tf.mul(z, sy));
+          var z2 = tf.add(tf.mul(x1, tf.neg(sy)), tf.mul(z, cy));
+          var px = tf.add(x2, tf.add(tx, tf.scalar(meanGap[0])));
+          var py = tf.add(y1, tf.add(ty, tf.scalar(meanGap[1])));
+          var pz = tf.add(z2, tf.add(tz, tf.scalar(meanGap[2])));
+          var pred = tf.concat([px, py, pz], 1);
+          var diff = tf.sub(pred, targetT);
           return tf.mean(tf.mul(tf.square(diff), weights));
         }, true);
       });
@@ -622,25 +644,22 @@
 
     function buildModel() {
       disposeModel();
-      var input = tf.input({ shape: [3] });
-      var linear = tf.layers.dense({ units: 3 }).apply(input);
-      var hidden = tf.layers.dense({ units: 24, activation: "tanh" }).apply(input);
-      hidden = tf.layers.dense({ units: 24, activation: "tanh" }).apply(hidden);
-      var residual = tf.layers.dense({ units: 3, kernelInitializer: "zeros", biasInitializer: "zeros" }).apply(hidden);
-      model = tf.model({ inputs: input, outputs: tf.layers.add().apply([linear, residual]) });
-      optimizer = tf.train.adam(0.06);
-      xs = tf.tensor2d(source0);
-      var residual = trainingGap.map(function (p) {
-        return [p[0] - meanGap[0], p[1] - meanGap[1], p[2] - meanGap[2]];
-      });
-      ys = tf.tensor2d(residual);
+      model = tf.sequential();
+      model.add(tf.layers.dense({ units: 24, activation: "tanh", inputShape: [3] }));
+      model.add(tf.layers.dense({ units: 24, activation: "tanh" }));
+      model.add(tf.layers.dense({ units: 5, kernelInitializer: "zeros", biasInitializer: "zeros" }));
+      optimizer = tf.train.adam(0.03);
+      var center = centroid(source0);
+      xs = tf.tensor2d([center], [1, 3]);
+      sourceT = tf.tensor2d(source0);
+      targetT = tf.tensor2d(target0);
       var weightData = new Float32Array(COUNT * 3);
       for (var wi = 0; wi < COUNT; wi++) {
         var w = outlierMask[wi] ? 0 : 1;
         weightData[wi * 3] = w; weightData[wi * 3 + 1] = w; weightData[wi * 3 + 2] = w;
       }
       weights = tf.tensor2d(weightData, [COUNT, 3]);
-      predGap = source0.map(function () { return [0, 0, 0]; });
+      predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
       steps = 0;
       done = false;
       fast = false;

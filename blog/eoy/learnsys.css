@@ -1265,7 +1265,10 @@ h1,h2,h3,h4{
 .ls-vr-note{margin:0;width:100%;max-width:none;font-size:var(--ls-fs-micro);line-height:1.4;color:var(--ls-muted)}
 .ls-manifold-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ls-manifold-find{min-width:180px;text-align:center}
-.ls-manifold-autorotate.is-on{background:rgba(99,164,75,.14);border-color:var(--ls-green);color:var(--ls-ink)}
+.ls-manifold-controls .ls-manifold-autorotate{background:rgba(0,75,111,.07);border:1px solid var(--ls-line-strong);color:var(--ls-petrol);box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.ls-manifold-controls .ls-manifold-autorotate:hover{background:rgba(0,75,111,.12)}
+.ls-manifold-controls .ls-manifold-autorotate.is-on{background:rgba(99,164,75,.14);border-color:var(--ls-green);color:var(--ls-ink)}
+.ls-manifold-cam{font:600 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ls-muted);white-space:nowrap;margin-left:auto}
 .ls-manifold-hint{font:600 9.5px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-manifold-readout{display:grid;grid-template-columns:repeat(5,max-content) minmax(0,1fr);align-items:baseline;gap:12px;font:var(--ls-fs-micro)/1.45 "Open Sans",sans-serif;color:var(--ls-muted);min-height:2.2em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .ls-manifold-readout>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -103,6 +103,8 @@ canvas { display: block; }
   z-index: 30;
   pointer-events: none;
 }
+.topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--bg) 20%, rgba(246,242,233,.82) 65%, transparent); }
+.chrome-bottom::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(0deg, var(--bg) 18%, rgba(246,242,233,.85) 62%, transparent); }
 .brand {
   display: flex;
   align-items: center;
