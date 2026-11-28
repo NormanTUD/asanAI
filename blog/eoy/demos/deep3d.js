@@ -147,6 +147,8 @@
     var lossCanvas = el.querySelector(".ls-d3-loss-canvas");
     var lossTip = el.querySelector(".ls-d3-loss-tip");
     var C = api.colors();
+    var equationTip = null;
+    var equationHits = [];
     var DE_NUM = function (v, d) { var s = Number(v).toFixed(d == null ? 2 : d); return DE ? s.replace(".", ",") : s; };
 
     var rowYVals = [];
@@ -1321,15 +1323,65 @@
     if (lrInput) lrInput.addEventListener("input", function () { if (lrOut) lrOut.textContent = DE_NUM(lrInput.value, 3); });
     if (h1Input) h1Input.addEventListener("input", function () { if (h1Out) h1Out.textContent = h1Input.value; });
     if (h2Input) h2Input.addEventListener("input", function () { if (h2Out) h2Out.textContent = h2Input.value; });
+    if (noiseInput) noiseInput.addEventListener("input", function () { if (noiseOut) noiseOut.textContent = DE_NUM(noiseInput.value, 3); });
+    if (trainNInput) trainNInput.addEventListener("input", function () { if (trainNOut) trainNOut.textContent = trainNInput.value; });
+    if (datasetSelect) datasetSelect.addEventListener("change", function () {
+      var name = datasetSelect.value;
+      if (name === "custom") {
+        if (customPanel) customPanel.hidden = false;
+        return;
+      }
+      if (customPanel) customPanel.hidden = true;
+      if (!st.ready) return;
+      applyDataset(name);
+    });
+    if (customApply) customApply.addEventListener("click", function () {
+      if (!st.ready || !customExpr) return;
+      if (!customConfirm || !customConfirm.checked) {
+        if (customStatus) customStatus.textContent = L("Bitte zuerst bestätigen.", "Please confirm first.");
+        return;
+      }
+      var expr = customExpr.value.trim();
+      var invalid = validateExpression(expr);
+      if (invalid) {
+        if (customStatus) customStatus.textContent = L("Ungültige Funktion: ", "Invalid function: ") + invalid;
+        return;
+      }
+      customApply.disabled = true;
+      if (customStatus) customStatus.textContent = L("Prüfe Funktion …", "Checking function …");
+      evaluateCustomExpression(expr, function (err, values) {
+        customApply.disabled = false;
+        if (err) {
+          if (customStatus) customStatus.textContent = L("Fehler: ", "Error: ") + err;
+          return;
+        }
+        st.customValues = values;
+        st.dataset = "custom";
+        st.datasetFn = null;
+        rebuildTarget();
+        buildData();
+        buildRowData();
+        resetNetwork();
+        updateUi();
+        if (customStatus) customStatus.textContent = L("Übernommen.", "Applied.");
+      });
+    });
     if (applyBtn) applyBtn.addEventListener("click", function () {
       st.hparams.lr = Math.max(0.001, Math.min(0.08, Number(lrInput && lrInput.value) || 0.02));
       st.hparams.h1 = Math.max(2, Math.min(16, Math.round(Number(h1Input && h1Input.value) || 8)));
       st.hparams.h2 = Math.max(2, Math.min(16, Math.round(Number(h2Input && h2Input.value) || 8)));
+      st.hparams.optimizer = optimizerSelect ? optimizerSelect.value : "adam";
+      st.hparams.noise = Math.max(0, Math.min(0.15, Number(noiseInput && noiseInput.value) || 0));
+      st.hparams.trainN = Math.max(5, Math.min(15, Math.round(Number(trainNInput && trainNInput.value) || TRAIN_N)));
       if (lrOut) lrOut.textContent = DE_NUM(st.hparams.lr, 3);
       if (h1Out) h1Out.textContent = String(st.hparams.h1);
       if (h2Out) h2Out.textContent = String(st.hparams.h2);
+      if (noiseOut) noiseOut.textContent = DE_NUM(st.hparams.noise, 3);
+      if (trainNOut) trainNOut.textContent = String(st.hparams.trainN);
       st.lastFormula = 0;
       if (!st.ready) return;
+      buildData();
+      buildRowData();
       resetNetwork();
       renderLiveFormula(true);
     });
@@ -1406,6 +1458,12 @@
     function onVis() { if (document.hidden) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
     document.addEventListener("visibilitychange", onVis);
 
+    if (optimizerSelect) optimizerSelect.value = st.hparams.optimizer;
+    if (datasetSelect) datasetSelect.value = st.dataset;
+    if (noiseInput) noiseInput.value = String(st.hparams.noise);
+    if (noiseOut) noiseOut.textContent = DE_NUM(st.hparams.noise, 3);
+    if (trainNInput) trainNInput.value = String(st.hparams.trainN);
+    if (trainNOut) trainNOut.textContent = String(st.hparams.trainN);
     updateUi();
     drawEquationCanvas();
     boot();
