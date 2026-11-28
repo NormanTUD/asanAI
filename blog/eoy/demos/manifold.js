@@ -61,7 +61,7 @@
     var hover = null;
     var active = true, inView = true, ready = false, dead = false, done = false;
     var raf = 0, io = null, fast = false;
-    var steps = 0, maxSteps = 260;
+    var steps = 0, maxSteps = 170;
     var model = null, optimizer = null, xs = null, ys = null;
     var halfGap = null, meanHalf = [0, 0, 0], predHalf = null;
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
@@ -485,17 +485,17 @@
       if (lossHistory.length > 240) lossHistory.shift();
       predict();
       updateMetrics();
-      if (l < 0.0009 || steps >= maxSteps) done = true;
+      if (l < 0.0016 || steps >= maxSteps || (alignment > 0.93 && steps > 24)) done = true;
       updateStatus();
     }
 
     function buildModel() {
       disposeModel();
       model = tf.sequential();
-      model.add(tf.layers.dense({ units: 32, activation: "tanh", inputShape: [3] }));
-      model.add(tf.layers.dense({ units: 32, activation: "tanh" }));
+      model.add(tf.layers.dense({ units: 20, activation: "tanh", inputShape: [3] }));
+      model.add(tf.layers.dense({ units: 20, activation: "tanh" }));
       model.add(tf.layers.dense({ units: 3 }));
-      optimizer = tf.train.adam(0.05);
+      optimizer = tf.train.adam(0.06);
       xs = tf.tensor2d(source0);
       var residual = halfGap.map(function (p) {
         return [p[0] - meanHalf[0], p[1] - meanHalf[1], p[2] - meanHalf[2]];
@@ -518,7 +518,7 @@
       raf = 0;
       if (dead || !ready || !active || !inView || document.hidden) return;
       if (!done) {
-        var n = fast ? 6 : 2;
+        var n = fast ? 10 : 3;
         for (var i = 0; i < n && !done; i++) trainStep();
         drawLoss();
       }
