@@ -666,7 +666,132 @@ $('zipRun').addEventListener('click', () => {
   }, 520);
 });
 renderFile();
-<!--@@APPEND@@-->
+const OMEGA = 0.8125;
+let gaugeStep = 0;
+let computeTimer = null;
+function gaugeValue() {
+  return OMEGA - (OMEGA - 0.5) * Math.pow(0.5, gaugeStep);
+}
+function updateGauge() {
+  const v = gaugeValue();
+  const pct = v * 100;
+  $('gaugeFill').style.width = pct + '%';
+  $('gaugeGap').style.left = pct + '%';
+  $('gaugeGap').style.width = Math.max(0, (OMEGA - v) * 100) + '%';
+  $('gaugeVal').textContent = v.toFixed(4).replace('.', ',');
+  $('gaugeGapVal').textContent = 'Lücke ' + (OMEGA - v).toFixed(4).replace('.', ',');
+}
+$('gaugeStep').addEventListener('click', () => { gaugeStep += 1; updateGauge(); });
+$('gaugeReset').addEventListener('click', () => {
+  if (computeTimer) { clearInterval(computeTimer); computeTimer = null; }
+  gaugeStep = 0;
+  $('computeDot').style.display = 'none';
+  $('computeText').textContent = 'bereit';
+  updateGauge();
+});
+$('computeRun').addEventListener('click', () => {
+  if (computeTimer) return;
+  $('computeDot').style.display = 'inline-block';
+  $('computeText').textContent = 'rechnet …';
+  let ticks = 0;
+  computeTimer = setInterval(() => {
+    gaugeStep += 1;
+    ticks += 1;
+    updateGauge();
+    if (ticks >= 8) {
+      clearInterval(computeTimer);
+      computeTimer = null;
+      $('computeDot').style.display = 'none';
+      $('computeText').textContent = 'läuft immer noch';
+    }
+  }, 420);
+});
+updateGauge();
+
+$('mAbtn').addEventListener('click', () => {
+  $('mAbtn').classList.add('is-active');
+  $('mBbtn').classList.remove('is-active');
+  $('mAcard').classList.add('is-active');
+  $('mBcard').classList.remove('is-active');
+});
+$('mBbtn').addEventListener('click', () => {
+  $('mBbtn').classList.add('is-active');
+  $('mAbtn').classList.remove('is-active');
+  $('mBcard').classList.add('is-active');
+  $('mAcard').classList.remove('is-active');
+});
+
+const coin = $('coin');
+function flipCoin() { coin.classList.toggle('flipped'); }
+coin.addEventListener('click', flipCoin);
+coin.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCoin(); } });
+
+const poolData = [
+  { name: 'p1', answer: 'hält' },
+  { name: 'p2', answer: 'läuft' },
+  { name: 'p3', answer: 'hält' },
+  { name: 'p4', answer: 'hält' },
+  { name: 'p5', answer: 'läuft' },
+  { name: 'p6', answer: 'hält' },
+  { name: 'p7', answer: 'läuft' },
+  { name: 'p8', answer: 'hält' }
+];
+const pool = $('pool');
+const answers = $('answers');
+function renderPool() {
+  pool.innerHTML = poolData.map((p, i) => `<div class="pool-card" data-i="${i}">${p.name}</div>`).join('');
+}
+renderPool();
+$('askOmega').addEventListener('click', () => {
+  const cards = Array.from(pool.children);
+  let available = cards.filter((c) => !c.classList.contains('sent'));
+  if (!available.length) {
+    cards.forEach((c) => c.classList.remove('sent'));
+    answers.innerHTML = '';
+    available = cards;
+  }
+  const card = available[Math.floor(Math.random() * available.length)];
+  const data = poolData[Number(card.dataset.i)];
+  card.classList.add('sent');
+  const r = card.getBoundingClientRect();
+  const core = document.querySelector('.omega-core').getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'fly-card';
+  fly.textContent = data.name;
+  fly.style.left = r.left + 'px';
+  fly.style.top = r.top + 'px';
+  document.body.appendChild(fly);
+  requestAnimationFrame(() => {
+    const dx = core.left + core.width / 2 - (r.left + r.width / 2);
+    const dy = core.top + core.height / 2 - (r.top + r.height / 2);
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(.4)`;
+    fly.style.opacity = '0';
+  });
+  setTimeout(() => {
+    fly.remove();
+    const chip = document.createElement('div');
+    chip.className = 'answer-chip' + (data.answer === 'läuft' ? ' loop' : '');
+    chip.textContent = data.name + ' · ' + data.answer;
+    answers.prepend(chip);
+    requestAnimationFrame(() => chip.classList.add('in'));
+    while (answers.children.length > 5) answers.lastChild.remove();
+  }, 660);
+});
+
+$('lockTry').addEventListener('click', () => {
+  const lock = $('lock');
+  lock.classList.remove('shake');
+  void lock.offsetWidth;
+  lock.classList.add('shake');
+  setTimeout(() => lock.classList.remove('shake'), 500);
+});
+
+window.addEventListener('load', updateProgress);
+</script>
+</body>
+</html>
+
+
 
 
 

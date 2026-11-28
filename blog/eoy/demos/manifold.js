@@ -31,7 +31,7 @@
         '<aside class="ls-manifold-side">' +
           '<div class="ls-manifold-status"><span class="ls-manifold-dot"></span><div class="ls-manifold-status-copy"><b class="ls-manifold-state">' + (DE ? "Netz wird vorbereitet …" : "Preparing network …") + '</b><span class="ls-manifold-step"></span></div></div>' +
           '<div class="ls-manifold-loss-wrap"><canvas class="ls-manifold-loss-canvas" role="img" aria-label="' + (DE ? "Loss-Kurve: wie weit die beiden Mannigfaltigkeiten noch auseinanderliegen." : "Loss curve: how far the two manifolds are still apart.") + '"></canvas></div>' +
-          '<p class="ls-manifold-loss-text"><b>Loss</b> ' + (DE ? "misst, wie weit die beiden Oberflächen nach der aktuellen Verschiebung noch auseinanderliegen. Klein heißt fast deckungsgleich." : "measures how far the two surfaces are still apart after the current translation. Small means almost identical.") + '</p>' +
+          '<p class="ls-manifold-loss-text"><b>Loss:</b> ' + (DE ? "Der Loss misst, wie weit die beiden Oberflächen für jeden einzelnen Punkt im Mittel auseinanderliegen. Wir verwenden den mittleren quadratischen Abstand (MSE). Klein heißt fast deckungsgleich." : "The loss measures how far the two surfaces are apart on average for each individual point. We use the mean squared distance (MSE). Small means almost identical.") + '</p>' +
           '<p class="ls-manifold-note">' + (DE ? "Die KI sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "The AI is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
           '<div class="ls-manifold-legend"><span>' + (DE ? "nah" : "near") + '</span><i class="is-en" title="' + (DE ? "Englisch: hell = nah, dunkel = fern" : "English: light = close, dark = far") + '"></i><i class="is-jp" title="' + (DE ? "Japanisch: hell = nah, dunkel = fern" : "Japanese: light = close, dark = far") + '"></i><span>' + (DE ? "fern" : "far") + '</span></div>' +
           '<div class="ls-manifold-legend ls-manifold-legend--diff"><span>' + (DE ? "gut" : "good") + '</span><i class="is-diff"></i><span>' + (DE ? "schlecht" : "bad") + '</span></div>' +
@@ -64,7 +64,7 @@
     var timer = 0, fast = false, move = 0, pendingStart = false;
     var steps = 0, maxSteps = 800;
     var model = null, optimizer = null, xs = null, ys = null, weights = null;
-    var halfGap = null, trainingHalfGap = null, meanHalf = [0, 0, 0], predHalf = null;
+    var gap = null, trainingGap = null, meanGap = [0, 0, 0], predGap = null;
     var outlierMask = [], outlierOffset = [];
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
     var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
@@ -152,17 +152,17 @@
     }
     sourceCur = source0.map(function (p) { return p.slice(); });
     targetCur = target0.map(function (p) { return p.slice(); });
-    halfGap = source0.map(function (p, i) {
-      return [(target0[i][0] - p[0]) / 2, (target0[i][1] - p[1]) / 2, (target0[i][2] - p[2]) / 2];
+    gap = source0.map(function (p, i) {
+      return [target0[i][0] - p[0], target0[i][1] - p[1], target0[i][2] - p[2]];
     });
-    meanHalf = [0, 0, 0];
-    halfGap.forEach(function (p) { meanHalf[0] += p[0] / COUNT; meanHalf[1] += p[1] / COUNT; meanHalf[2] += p[2] / COUNT; });
+    meanGap = [0, 0, 0];
+    gap.forEach(function (p) { meanGap[0] += p[0] / COUNT; meanGap[1] += p[1] / COUNT; meanGap[2] += p[2] / COUNT; });
 
     function distance(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
     initialMean = 0;
     for (var im = 0; im < COUNT; im++) initialMean += distance(source0[im], target0[im]) / COUNT;
     if (!isFinite(initialMean) || initialMean < 1e-6) initialMean = 1;
-    trainingHalfGap = halfGap.map(function (p) { return [p[0], p[1], p[2]]; });
+    trainingGap = gap.map(function (p) { return [p[0], p[1], p[2]]; });
 
     var faces = [];
     for (var fu = 0; fu < N - 1; fu++) {
@@ -183,17 +183,15 @@
     }
 
     function computeCurrent() {
-      if (!started || !predHalf) {
+      if (!started || !predGap) {
         sourceCur = source0.map(function (p) { return p.slice(); });
         targetCur = target0.map(function (p) { return p.slice(); });
         return;
       }
       sourceCur = source0.map(function (p, i) {
-        return [p[0] + move * predHalf[i][0], p[1] + move * predHalf[i][1], p[2] + move * predHalf[i][2]];
+        return [p[0] + move * predGap[i][0], p[1] + move * predGap[i][1], p[2] + move * predGap[i][2]];
       });
-      targetCur = target0.map(function (p, i) {
-        return [p[0] - move * predHalf[i][0], p[1] - move * predHalf[i][1], p[2] - move * predHalf[i][2]];
-      });
+      targetCur = target0.map(function (p) { return p.slice(); });
     }
 
     function updateMetrics() {
@@ -220,8 +218,8 @@
       var h = clamp((alignment - 0.42) / 0.48, 0, 1);
       heat = h * h * (3 - 2 * h);
       meanShift = 0;
-      if (predHalf) {
-        for (var s = 0; s < COUNT; s++) meanShift += 2 * move * Math.hypot(predHalf[s][0], predHalf[s][1], predHalf[s][2]) / COUNT;
+      if (predGap) {
+        for (var s = 0; s < COUNT; s++) meanShift += move * Math.hypot(predGap[s][0], predGap[s][1], predGap[s][2]) / COUNT;
       }
     }
 
@@ -566,17 +564,13 @@
           ? (DE ? "Übersetzung lernen" : "Learn translation")
           : (DE ? "Training neu starten" : "Restart training");
       if (!started && ready) {
-        noteEl.textContent = DE
-          ? "Drücke Weiter oder „Übersetzung lernen“. Dann bewegt die KI beide Wolken langsam aufeinander zu. Das echte kleine Dense-Netz (TensorFlow.js, Adam) passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
-          : "Press Next or “Learn translation”. The AI then slowly moves both clouds toward each other. The real small dense network (TensorFlow.js, Adam) fits 90% of the points exactly; 10% remain approximate on purpose. This can take a short moment: the computer optimises the network with methods we explain in detail later.";
+        noteEl.textContent = "";
       } else if (finished) {
-        noteEl.textContent = DE
-          ? "Die Verschiebung ist gelernt. Du kannst das Training neu starten."
-          : "The translation is learned. You can restart the training.";
+        noteEl.textContent = "";
       } else if (ready) {
         noteEl.textContent = DE
-          ? "Das echte kleine Dense-Netz (TensorFlow.js, Adam) passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
-          : "The real small dense network (TensorFlow.js, Adam) fits 90% of the points exactly; 10% remain approximate on purpose. This can take a short moment: the computer optimises the network with methods we explain in detail later.";
+          ? "Das echte kleine Dense-Netz mit Adam passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
+          : "The real small dense network with Adam fits 90% of the points exactly; 10% remain approximate on purpose. This can take a short moment: the computer optimises the network with methods we explain in detail later.";
       }
     }
 
@@ -596,8 +590,8 @@
     function predict() {
       if (!model || !xs) return;
       var out = tf.tidy(function () { return model.apply(xs).arraySync(); });
-      predHalf = out.map(function (row) {
-        return [meanHalf[0] + row[0], meanHalf[1] + row[1], meanHalf[2] + row[2]];
+      predGap = out.map(function (row) {
+        return [meanGap[0] + row[0], meanGap[1] + row[1], meanGap[2] + row[2]];
       });
       computeCurrent();
     }
@@ -619,7 +613,7 @@
       loss = visualLoss;
       lossHistory.push(loss);
       if (lossHistory.length > 240) lossHistory.shift();
-      if (steps >= maxSteps || (inlierMaxResidual < 0.02 && steps > 18)) done = true;
+      if (steps >= maxSteps || (alignment >= 0.98 && steps > 18) || (inlierMaxResidual < 0.02 && steps > 18)) done = true;
       updateStatus();
     }
 
@@ -633,8 +627,8 @@
       model = tf.model({ inputs: input, outputs: tf.layers.add().apply([linear, residual]) });
       optimizer = tf.train.adam(0.06);
       xs = tf.tensor2d(source0);
-      var residual = trainingHalfGap.map(function (p) {
-        return [p[0] - meanHalf[0], p[1] - meanHalf[1], p[2] - meanHalf[2]];
+      var residual = trainingGap.map(function (p) {
+        return [p[0] - meanGap[0], p[1] - meanGap[1], p[2] - meanGap[2]];
       });
       ys = tf.tensor2d(residual);
       var weightData = new Float32Array(COUNT * 3);
@@ -643,7 +637,7 @@
         weightData[wi * 3] = w; weightData[wi * 3 + 1] = w; weightData[wi * 3 + 2] = w;
       }
       weights = tf.tensor2d(weightData, [COUNT, 3]);
-      predHalf = source0.map(function () { return [0, 0, 0]; });
+      predGap = source0.map(function () { return [0, 0, 0]; });
       steps = 0;
       done = false;
       fast = false;
@@ -695,9 +689,9 @@
         if (pendingStart) { pendingStart = false; startTraining(); }
       }).catch(function () {
         if (dead) return;
-        stateEl.textContent = DE ? "TF.js konnte nicht geladen werden." : "TF.js could not be loaded.";
+        stateEl.textContent = DE ? "Das Netz konnte nicht geladen werden." : "The network could not be loaded.";
         stepEl.textContent = "";
-        noteEl.textContent = DE ? "Die Demo braucht TensorFlow.js im Browser." : "The demo needs TensorFlow.js in the browser.";
+        noteEl.textContent = "";
       });
     }
 
