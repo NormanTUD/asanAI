@@ -612,6 +612,7 @@
 
     function resize() {
       size = api.fit(canvas, stage);
+      ctx = size ? size.ctx : null;
       lossSize = api.fit(lossCanvas, lossWrap);
       lossCtx = lossSize ? lossSize.ctx : null;
       draw();
