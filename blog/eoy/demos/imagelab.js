@@ -14,6 +14,32 @@
   var VIEW_N = 120;
   var HISTORY_MAX = 520;
   var OPERA = "opera.jpg";
+  var OPTIMIZERS = {
+    adam: {
+      label: "Adam", lr: 0.01, min: 0.0005, max: 0.05, step: 0.0005,
+      make: function (lr) { return tf.train.adam(lr); }
+    },
+    sgd: {
+      label: "SGD", lr: 0.05, min: 0.001, max: 0.3, step: 0.001,
+      make: function (lr) { return tf.train.sgd(lr); }
+    },
+    momentum: {
+      label: "Momentum", lr: 0.02, min: 0.001, max: 0.2, step: 0.001,
+      make: function (lr) { return tf.train.momentum(lr, 0.9); }
+    },
+    rmsprop: {
+      label: "RMSProp", lr: 0.01, min: 0.0005, max: 0.05, step: 0.0005,
+      make: function (lr) { return tf.train.rmsprop(lr); }
+    },
+    adagrad: {
+      label: "Adagrad", lr: 0.05, min: 0.001, max: 0.3, step: 0.001,
+      make: function (lr) { return tf.train.adagrad(lr); }
+    },
+    adamax: {
+      label: "Adamax", lr: 0.01, min: 0.0005, max: 0.05, step: 0.0005,
+      make: function (lr) { return tf.train.adamax(lr); }
+    }
+  };
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
@@ -136,7 +162,10 @@
     el.innerHTML =
       '<div class="ls-il-topline">' +
         '<span class="ls-il-kicker">' + L("Bild als Funktion", "An image as a function") + '</span>' +
-        '<span class="ls-il-formula">' + L("Ziel 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier-Features", "Target 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier features") + '</span>' +
+        '<span class="ls-il-topright">' +
+          '<span class="ls-il-optchip" aria-live="polite"></span>' +
+          '<span class="ls-il-formula">' + L("Ziel 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier-Features", "Target 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier features") + '</span>' +
+        '</span>' +
       '</div>' +
       '<div class="ls-il-grid">' +
         '<figure class="ls-il-card ls-il-target">' +
@@ -174,7 +203,7 @@
         '</div>' +
       '</details>' +
       '<details class="ls-il-optional">' +
-        '<summary><span>' + L("Eigenes Bild, Grenzen, Lernrate", "Own image, limits, learning rate") + '</span><span class="ls-il-optional-hint">' + L("optional", "optional") + '</span></summary>' +
+        '<summary><span>' + L("Eigenes Bild, Grenzen, Optimizer, Lernrate", "Own image, limits, optimizer, learning rate") + '</span><span class="ls-il-optional-hint">' + L("optional", "optional") + '</span></summary>' +
         '<div class="ls-il-optional-body">' +
           '<div class="ls-il-uploadrow">' +
             '<label class="ls-btn ls-btn--tiny ls-il-upload">' + L("Eigenes Bild", "Own image") + '<input type="file" class="ls-il-file" accept="image/*"></label>' +
@@ -187,10 +216,11 @@
             '<label class="ls-il-range">' + L("Rand", "Margin") + ' <output class="ls-il-factor">1,5×</output><input type="range" class="ls-il-factorinput" min="1.05" max="3" step="0.05" value="1.5" disabled></label>' +
           '</div>' +
           '<p class="ls-il-hint ls-il-extranote">' + L("Das Netz kennt nur x, y ∈ [−1, 1].", "The network only knows x, y ∈ [−1, 1].") + '</p>' +
-          '<div class="ls-il-extrarow">' +
-            '<label class="ls-il-range">' + L("Lernrate", "Learning rate") + ' <output class="ls-il-lrout">0,0100</output><input type="range" class="ls-il-lrinput" min="0.0005" max="0.03" step="0.0005" value="0.01"></label>' +
+          '<div class="ls-il-extrarow ls-il-optrow">' +
+            '<label class="ls-il-selectlabel">' + L("Optimizer", "Optimizer") + ' <select class="ls-select ls-il-optselect"></select></label>' +
+            '<label class="ls-il-range">' + L("Lernrate", "Learning rate") + ' <output class="ls-il-lrout">0,0100</output><input type="range" class="ls-il-lrinput" min="0.0005" max="0.05" step="0.0005" value="0.01"></label>' +
           '</div>' +
-          '<p class="ls-il-hint">' + L("Adam, Standard 0,01.", "Adam, default 0.01.") + '</p>' +
+          '<p class="ls-il-hint ls-il-lrhint">' + L("Adam, Standard 0,01. Ein Wechsel setzt den Optimizer-Zustand zurück.", "Adam, default 0.01. Switching resets the optimizer state.") + '</p>' +
         '</div>' +
       '</details>';
     root.appendChild(el);
@@ -219,6 +249,9 @@
     var extraNote = el.querySelector(".ls-il-extranote");
     var lrInput = el.querySelector(".ls-il-lrinput");
     var lrOut = el.querySelector(".ls-il-lrout");
+    var lrHint = el.querySelector(".ls-il-lrhint");
+    var optSelect = el.querySelector(".ls-il-optselect");
+    var optChip = el.querySelector(".ls-il-optchip");
     var formulasEl = el.querySelector(".ls-il-formulas");
     var formulasBody = el.querySelector(".ls-il-formulas-body");
     var formulasMath = el.querySelector(".ls-il-formulas-math");
@@ -273,7 +306,8 @@
       hoverStep: null,
       hoverTrained: false,
       webgl: true,
-      lr: LR
+      lr: LR,
+      optimizer: "adam"
     };
     var rng = mulberry32(1);
     var lossGeom = null;
@@ -364,10 +398,31 @@
       return model;
     }
 
+    function currentOptimizer() {
+      return OPTIMIZERS[st.optimizer] || OPTIMIZERS.adam;
+    }
+
     function makeOptimizer() {
       var old = st.opt;
-      st.opt = tf.train.adam(st.lr);
+      st.opt = currentOptimizer().make(st.lr);
       if (old && old.dispose) setTimeout(function () { try { old.dispose(); } catch (e) {} }, 600);
+      updateOptimizerUi();
+    }
+
+    function updateOptimizerUi() {
+      var def = currentOptimizer();
+      if (optChip) {
+        optChip.textContent = def.label + " · lr " + formatLr(st.lr);
+        optChip.title = L("Aktiver Optimizer und Lernrate", "Active optimizer and learning rate");
+      }
+      if (optSelect) optSelect.value = st.optimizer;
+      if (lrHint) {
+        var defLr = DE ? String(def.lr).replace(".", ",") : String(def.lr);
+        lrHint.textContent = L(
+          def.label + ", Standard " + defLr + ". Ein Wechsel setzt den Optimizer-Zustand zurück.",
+          def.label + ", default " + defLr + ". Switching resets the optimizer state."
+        );
+      }
     }
 
     function resetNetwork(seed) {
@@ -1098,7 +1153,7 @@
       if (api.typeset) api.typeset(formulasMath);
       restoreFormulaScroll(sampleScroll);
       var epoch = Math.floor(st.seen / PIXELS);
-      formulasMeta.textContent = L("Schritt ", "Step ") + st.step + " · " + L("Epoche ", "Epoch ") + epoch;
+      formulasMeta.textContent = currentOptimizer().label + " · lr " + formatLr(st.lr) + " · " + L("Schritt ", "Step ") + st.step + " · " + L("Epoche ", "Epoch ") + epoch;
       if (formulasHint) {
         formulasHint.classList.toggle("is-live", st.running);
         formulasHint.classList.toggle("is-paused", !st.running);
@@ -1241,13 +1296,29 @@
       return DE ? s.replace(".", ",") : s;
     }
 
+    function applyOptimizerRange() {
+      var def = currentOptimizer();
+      if (!lrInput) return;
+      lrInput.min = String(def.min);
+      lrInput.max = String(def.max);
+      lrInput.step = String(def.step);
+    }
+
     function setLearningRate(value) {
-      var v = clamp(Number(value) || LR, 0.0001, 0.05);
+      var def = currentOptimizer();
+      var v = clamp(Number(value) || def.lr, def.min, def.max);
       st.lr = v;
+      applyOptimizerRange();
       if (lrOut) lrOut.textContent = formatLr(v);
       if (lrInput) lrInput.value = String(v);
+      updateOptimizerUi();
       if (!st.ready) return;
       makeOptimizer();
+    }
+
+    function setOptimizer(key) {
+      st.optimizer = OPTIMIZERS[key] ? key : "adam";
+      setLearningRate(currentOptimizer().lr);
     }
 
     function updateExtraNote() {
@@ -1443,8 +1514,13 @@
     });
     extrapCheck.addEventListener("change", function () { setExtrap(extrapCheck.checked); });
     factorInput.addEventListener("input", function () { setFactor(factorInput.value); });
-    lrInput.addEventListener("input", function () { if (lrOut) lrOut.textContent = formatLr(lrInput.value); });
+    lrInput.addEventListener("input", function () {
+      var text = formatLr(lrInput.value);
+      if (lrOut) lrOut.textContent = text;
+      if (optChip) optChip.textContent = currentOptimizer().label + " · lr " + text;
+    });
     lrInput.addEventListener("change", function () { setLearningRate(lrInput.value); });
+    if (optSelect) optSelect.addEventListener("change", function () { setOptimizer(optSelect.value); });
     formulasEl.addEventListener("toggle", function () {
       formulasOpen = formulasEl.open;
       if (formulasOpen) {
@@ -1519,8 +1595,15 @@
     updateUi();
     updateExtraNote();
     if (factorOut) factorOut.textContent = formatFactor(st.viewFactor) + "×";
+    if (optSelect) {
+      optSelect.innerHTML = Object.keys(OPTIMIZERS).map(function (key) {
+        return '<option value="' + key + '">' + OPTIMIZERS[key].label + '</option>';
+      }).join("");
+    }
+    applyOptimizerRange();
     if (lrOut) lrOut.textContent = formatLr(st.lr);
     if (lrInput) lrInput.value = String(st.lr);
+    updateOptimizerUi();
 
     return {
       update: function () {},
