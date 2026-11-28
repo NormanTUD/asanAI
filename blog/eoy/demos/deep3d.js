@@ -74,6 +74,8 @@
       '<div class="ls-d3-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-d3-toggle">' + L("Training pausieren", "Pause training") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-d3-autorotate">' + L("Auto-Drehung: an", "Auto-rotate: on") + '</button>' +
+        '<button type="button" class="ls-btn ls-btn--tiny ls-d3-rotate">' + L("Drehen & trainieren", "Rotate & train") + '</button>' +
+        '<label class="ls-d3-rowx" hidden>x <input type="range" class="ls-d3-rowx-input" min="-1" max="1" step="0.01" value="0"><output class="ls-d3-rowx-out">0,00</output></label>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-d3-reset">' + L("Neu starten", "Restart") + '</button>' +
         '<span class="ls-d3-status" aria-live="polite">' + L("Netz wird vorbereitet …", "Preparing network …") + '</span>' +
       '</div>' +
@@ -103,6 +105,10 @@
     var toggleBtn = el.querySelector(".ls-d3-toggle");
     var resetBtn = el.querySelector(".ls-d3-reset");
     var autoBtn = el.querySelector(".ls-d3-autorotate");
+    var rotateBtn = el.querySelector(".ls-d3-rotate");
+    var rowXControl = el.querySelector(".ls-d3-rowx");
+    var rowXInput = el.querySelector(".ls-d3-rowx-input");
+    var rowXOut = el.querySelector(".ls-d3-rowx-out");
     var applyBtn = el.querySelector(".ls-d3-apply");
     var lrInput = el.querySelector(".ls-d3-lr");
     var lrOut = el.querySelector(".ls-d3-lr-out");
@@ -114,6 +120,7 @@
     var formulaCaption = el.querySelector(".ls-d3-formula-caption");
     var formulaTeaser = el.querySelector(".ls-d3-formula-teaser");
     var formulaCanvas = el.querySelector(".ls-d3-formula-canvas");
+    var formulaTeaserSmall = el.querySelector(".ls-d3-formula-teaser-label small");
     var formulaModal = el.querySelector(".ls-d3-formula-modal");
     var formulaClose = el.querySelector(".ls-d3-formula-close");
     var formulaRestart = el.querySelector(".ls-d3-formula-restart");
@@ -583,7 +590,6 @@
       ctx.textBaseline = "middle";
       ctx.fillText(L("falsch", "wrong"), lx - 3, ly + 4);
       ctx.fillText(L("exakt", "exact"), lx - 3, ly + lh - 4);
-      ctx.fillText(L("Fehler", "error"), lx - 3, ly - 8);
     }
 
     function drawNet() {
@@ -876,45 +882,84 @@
       if (!force && st.live && now - st.lastFormula < 500) return;
       st.lastFormula = now;
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var isRow = st.mode === "row";
       var NL = ' \\\\ ';
-      var xSym = '\\begin{pmatrix}x ' + NL + ' y\\end{pmatrix}';
-      var xVec = texMatrix([[st.probe.x], [st.probe.y]]);
-      var w1Mat = st.live ? texMatrix(st.live.w1) : '\\cdots';
-      var b1Vec = st.live ? texVector(st.live.b1) : '\\cdots';
-      var h1Vec = texVector(st.act.a1);
-      var w2Mat = st.live ? texMatrix(st.live.w2mat) : '\\cdots';
-      var b2Vec = st.live ? texVector(st.live.b2) : '\\cdots';
-      var h2Vec = texVector(st.act.a2);
-      var w3Row = st.live ? texRow(st.live.w3) : '\\cdots';
-      var b3Val = st.live ? texNum(st.live.b3) : '\\cdots';
-      var zVal = texNum(st.probe.out);
+      var abstractTex, layerTex;
 
-      var abstractTex =
-        '\\underbrace{z}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}} = ' +
-        '\\text{layer}_3\\!\\left(\\text{layer}_2\\!\\left(\\text{layer}_1(x,y)\\right)\\right) = ' +
-        '\\underbrace{W_3}_{\\text{Layer 3}}\\operatorname{tanh}\\!\\left(' +
-        '\\underbrace{W_2}_{\\text{Layer 2}}\\operatorname{tanh}\\!\\left(' +
-        '\\underbrace{W_1}_{\\text{Layer 1}}\\underbrace{' + xSym + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)} + ' +
-        '\\underbrace{b_1}_{\\text{Bias}}\\right) + \\underbrace{b_2}_{\\text{Bias}}\\right) + \\underbrace{b_3}_{\\text{Bias}}';
-
-      var layerTex =
-        '\\begin{aligned}' +
-        '\\text{layer}_1(x,y) &= \\tanh\\left(' +
-          '\\underbrace{' + w1Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_1\\ (' + h1 + '\\times2)}' +
-          '\\underbrace{' + xVec + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)}' +
-          '+ \\underbrace{' + b1Vec + '}_{\\text{Bias }b_1\\ (' + h1 + ')}' +
-        '\\right) = \\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1\\ (' + h1 + ')}' + NL +
-        '\\text{layer}_2(h_1) &= \\tanh\\left(' +
-          '\\underbrace{' + w2Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_2\\ (' + h1 + '\\times' + h2 + ')}' +
-          '\\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1}' +
-          '+ \\underbrace{' + b2Vec + '}_{\\text{Bias }b_2\\ (' + h2 + ')}' +
-        '\\right) = \\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2\\ (' + h2 + ')}' + NL +
-        '\\text{layer}_3(h_2) &= ' +
-          '\\underbrace{' + w3Row + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_3\\ (1\\times' + h2 + ')}' +
-          '\\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2}' +
-          '+ \\underbrace{' + b3Val + '}_{\\text{Bias}}' +
-        '= \\underbrace{' + zVal + '}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}}' +
-        '\\end{aligned}';
+      if (isRow) {
+        var xVal = texNum(st.rowX);
+        var w1Mat = st.live ? texMatrix(st.live.w1) : '\\cdots';
+        var b1Vec = st.live ? texVector(st.live.b1) : '\\cdots';
+        var h1Vec = texVector(st.act.a1);
+        var w2Mat = st.live ? texMatrix(st.live.w2mat) : '\\cdots';
+        var b2Vec = st.live ? texVector(st.live.b2) : '\\cdots';
+        var h2Vec = texVector(st.act.a2);
+        var w3Mat = st.live ? texMatrix(st.live.w3mat) : '\\cdots';
+        var b3Vec = st.live ? texVector(st.live.b3) : '\\cdots';
+        var outVec = texVector(st.act.outVec);
+        var outSym = '\\begin{pmatrix}z(y_1) ' + NL + ' \\vdots ' + NL + ' z(y_{' + ROW_N + '})\\end{pmatrix}';
+        abstractTex =
+          '\\underbrace{' + outSym + '}_{\\text{' + (DE ? 'ganze Reihe' : 'whole row') + '}} = ' +
+          '\\text{layer}_3\\!\\left(\\text{layer}_2\\!\\left(\\text{layer}_1(x)\\right)\\right) = ' +
+          '\\underbrace{W_3}_{\\text{Layer 3}}\\operatorname{tanh}\\!\\left(' +
+          '\\underbrace{W_2}_{\\text{Layer 2}}\\operatorname{tanh}\\!\\left(' +
+          '\\underbrace{W_1}_{\\text{Layer 1}} x + \\underbrace{b_1}_{\\text{Bias}}\\right) + \\underbrace{b_2}_{\\text{Bias}}\\right) + \\underbrace{b_3}_{\\text{Bias}}';
+        layerTex =
+          '\\begin{aligned}' +
+          '\\text{layer}_1(x) &= \\tanh\\left(' +
+            '\\underbrace{' + w1Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_1\\ (' + h1 + '\\times1)}' +
+            '\\underbrace{' + xVal + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }x}' +
+            '+ \\underbrace{' + b1Vec + '}_{\\text{Bias }b_1\\ (' + h1 + ')}' +
+          '\\right) = \\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1\\ (' + h1 + ')}' + NL +
+          '\\text{layer}_2(h_1) &= \\tanh\\left(' +
+            '\\underbrace{' + w2Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_2\\ (' + h1 + '\\times' + h2 + ')}' +
+            '\\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1}' +
+            '+ \\underbrace{' + b2Vec + '}_{\\text{Bias }b_2\\ (' + h2 + ')}' +
+          '\\right) = \\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2\\ (' + h2 + ')}' + NL +
+          '\\text{layer}_3(h_2) &= ' +
+            '\\underbrace{' + w3Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_3\\ (' + ROW_N + '\\times' + h2 + ')}' +
+            '\\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2}' +
+            '+ \\underbrace{' + b3Vec + '}_{\\text{Bias }b_3\\ (' + ROW_N + ')}' +
+          '= \\underbrace{' + outVec + '}_{\\text{' + (DE ? 'ganze Reihe' : 'whole row') + '}}' +
+          '\\end{aligned}';
+      } else {
+        var xSym = '\\begin{pmatrix}x ' + NL + ' y\\end{pmatrix}';
+        var xVec = texMatrix([[st.probe.x], [st.probe.y]]);
+        var w1Mat = st.live ? texMatrix(st.live.w1) : '\\cdots';
+        var b1Vec = st.live ? texVector(st.live.b1) : '\\cdots';
+        var h1Vec = texVector(st.act.a1);
+        var w2Mat = st.live ? texMatrix(st.live.w2mat) : '\\cdots';
+        var b2Vec = st.live ? texVector(st.live.b2) : '\\cdots';
+        var h2Vec = texVector(st.act.a2);
+        var w3Row = st.live ? texRow(st.live.w3) : '\\cdots';
+        var b3Val = st.live ? texNum(st.live.b3[0]) : '\\cdots';
+        var zVal = texNum(st.probe.out);
+        abstractTex =
+          '\\underbrace{z}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}} = ' +
+          '\\text{layer}_3\\!\\left(\\text{layer}_2\\!\\left(\\text{layer}_1(x,y)\\right)\\right) = ' +
+          '\\underbrace{W_3}_{\\text{Layer 3}}\\operatorname{tanh}\\!\\left(' +
+          '\\underbrace{W_2}_{\\text{Layer 2}}\\operatorname{tanh}\\!\\left(' +
+          '\\underbrace{W_1}_{\\text{Layer 1}}\\underbrace{' + xSym + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)} + ' +
+          '\\underbrace{b_1}_{\\text{Bias}}\\right) + \\underbrace{b_2}_{\\text{Bias}}\\right) + \\underbrace{b_3}_{\\text{Bias}}';
+        layerTex =
+          '\\begin{aligned}' +
+          '\\text{layer}_1(x,y) &= \\tanh\\left(' +
+            '\\underbrace{' + w1Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_1\\ (' + h1 + '\\times2)}' +
+            '\\underbrace{' + xVec + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)}' +
+            '+ \\underbrace{' + b1Vec + '}_{\\text{Bias }b_1\\ (' + h1 + ')}' +
+          '\\right) = \\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1\\ (' + h1 + ')}' + NL +
+          '\\text{layer}_2(h_1) &= \\tanh\\left(' +
+            '\\underbrace{' + w2Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_2\\ (' + h1 + '\\times' + h2 + ')}' +
+            '\\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1}' +
+            '+ \\underbrace{' + b2Vec + '}_{\\text{Bias }b_2\\ (' + h2 + ')}' +
+          '\\right) = \\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2\\ (' + h2 + ')}' + NL +
+          '\\text{layer}_3(h_2) &= ' +
+            '\\underbrace{' + w3Row + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_3\\ (1\\times' + h2 + ')}' +
+            '\\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2}' +
+            '+ \\underbrace{' + b3Val + '}_{\\text{Bias}}' +
+          '= \\underbrace{' + zVal + '}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}}' +
+          '\\end{aligned}';
+      }
 
       var scrollTop = formulaMath.scrollTop, scrollLeft = formulaMath.scrollLeft;
       formulaMath.innerHTML =
@@ -924,15 +969,18 @@
       formulaMath.scrollTop = scrollTop;
       formulaMath.scrollLeft = scrollLeft;
       if (formulaCaption) {
-        var params = 3 * h1 + h1 * h2 + 2 * h2 + 1;
+        var params = isRow
+          ? (2 * h1 + h1 * h2 + h2 + ROW_N * h2 + ROW_N)
+          : (3 * h1 + h1 * h2 + 2 * h2 + 1);
         formulaCaption.innerHTML = DE
-          ? 'live · 2 → ' + h1 + ' → ' + h2 + ' → 1 · <b>' + params + ' Zahlen</b> · jede W₁-Zeile ist ein Vektor mit zwei Einträgen · dasselbe Prinzip in höheren Dimensionen.'
-          : 'live · 2 → ' + h1 + ' → ' + h2 + ' → 1 · <b>' + params + ' numbers</b> · every W₁ row is a vector with two entries · the same principle in higher dimensions.';
+          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Zahlen</b> · ' + (isRow ? 'eine Eingabe, eine ganze Reihe' : 'jede W₁-Zeile ist ein Vektor mit zwei Einträgen') + ' · dasselbe Prinzip in höheren Dimensionen.'
+          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' numbers</b> · ' + (isRow ? 'one input, a whole row' : 'every W₁ row is a vector with two entries') + ' · the same principle in higher dimensions.';
       }
     }
 
     function updateUi() {
       if (!toggleBtn) return;
+      var isRow = st.mode === "row";
       toggleBtn.textContent = st.running ? L("Training pausieren", "Pause training") : L("Training starten", "Start training");
       toggleBtn.classList.toggle("is-stop", st.running);
       toggleBtn.classList.toggle("is-start", !st.running);
@@ -940,15 +988,31 @@
         autoBtn.textContent = st.autoRotate ? L("Auto-Drehung: an", "Auto-rotate: on") : L("Auto-Drehung: aus", "Auto-rotate: off");
         autoBtn.classList.toggle("is-on", st.autoRotate);
       }
+      if (rotateBtn) {
+        rotateBtn.textContent = isRow ? L("Drehen: (x,y)→z", "Rotate: (x,y)→z") : L("Drehen: x→(y,z)", "Rotate: x→(y,z)");
+      }
+      if (formulaTeaserSmall) {
+        formulaTeaserSmall.textContent = isRow
+          ? L("Heatmaps · 1 Zahl + Reihe", "Heatmaps · 1 number + row")
+          : L("Heatmaps · 2 Zahlen + Heatmap", "Heatmaps · 2 numbers + heatmap");
+      }
+      if (rowXControl) {
+        rowXControl.hidden = !isRow;
+        rowXControl.style.display = isRow ? "inline-flex" : "none";
+      }
+      if (rowXOut) rowXOut.textContent = DE_NUM(st.rowX, 2);
       if (statusEl) {
+        var shape = isRow
+          ? "1 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → " + ROW_N
+          : "2 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → 1";
         statusEl.textContent = !st.ready
           ? L("Netz wird vorbereitet …", "Preparing network …")
-          : (st.running ? L("Trainiert · 2 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → 1", "Training · 2 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → 1") : L("Pausiert.", "Paused."));
+          : (st.running ? L("Trainiert · " + shape, "Training · " + shape) : L("Pausiert.", "Paused."));
       }
       if (readout) {
         var lossTxt = isFinite(st.loss) ? DE_NUM(st.loss, 4) : "–";
         var outTxt = isFinite(st.probe.out) ? DE_NUM(st.probe.out, 3) : "–";
-        readout.innerHTML = '<span><b>' + L("Loss", "loss") + '</b> ' + lossTxt + '</span><span><b>' + L("Schritt", "step") + '</b> ' + st.step + '</span><span><b>lr</b> ' + DE_NUM(st.hparams.lr, 3) + '</span><span><b>cam</b> ' + DE_NUM(st.yaw, 2) + ' / ' + DE_NUM(st.pitch, 2) + ' / ' + DE_NUM(st.zoom, 2) + '</span><span><b>f(0,0)</b> ' + outTxt + '</span>';
+        readout.innerHTML = '<span><b>' + L("Loss", "loss") + '</b> ' + lossTxt + '</span><span><b>' + L("Schritt", "step") + '</b> ' + st.step + '</span><span><b>lr</b> ' + DE_NUM(st.hparams.lr, 3) + '</span><span><b>cam</b> ' + DE_NUM(st.yaw, 2) + ' / ' + DE_NUM(st.pitch, 2) + ' / ' + DE_NUM(st.zoom, 2) + '</span><span><b>' + (isRow ? 'f(x)' : 'f(0,0)') + '</b> ' + outTxt + '</span>';
       }
     }
 
@@ -969,7 +1033,7 @@
         }
       }
       if (!st.drag && st.autoRotate) {
-        st.autoClock += 0.016;
+        st.autoClock += 0.02;
         var autoPhase = st.autoClock * 0.22;
         st.yaw = 2.7384 + 1.948 * Math.sin(autoPhase);
         st.pitch = 0.73 - 0.55 * Math.sin(autoPhase);
@@ -1009,6 +1073,25 @@
       if (!st.ready) return;
       st.autoRotate = true;
       resetNetwork();
+    });
+    if (rotateBtn) rotateBtn.addEventListener("click", function () {
+      if (!st.ready) return;
+      st.mode = st.mode === "row" ? "surface" : "row";
+      st.lastFormula = 0;
+      st.lastLossDraw = 0;
+      st.lastPred = 0;
+      st.lastNet = 0;
+      resetNetwork();
+      if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
+      updateUi();
+    });
+    if (rowXInput) rowXInput.addEventListener("input", function () {
+      st.rowX = Math.max(-1, Math.min(1, Number(rowXInput.value) || 0));
+      st.lastFormula = 0;
+      updateNetwork();
+      if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
+      drawSurface();
+      updateUi();
     });
     if (autoBtn) autoBtn.addEventListener("click", function () {
       st.autoRotate = !st.autoRotate;
