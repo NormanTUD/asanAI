@@ -542,7 +542,7 @@
       statusEl.classList.toggle("is-done", finished);
       statusEl.classList.toggle("is-training", ready && started && !finished);
       stateEl.textContent = !ready
-        ? (DE ? "Netz wird vorbereitet …" : "Preparing network …")
+        ? (pendingStart ? (DE ? "Netz wird geladen · Training startet …" : "Loading network · training starts …") : (DE ? "Netz wird vorbereitet …" : "Preparing network …"))
         : !started
           ? (DE ? "Bereit · Weiter startet die Übersetzung" : "Ready · continue to start the translation")
           : finished
@@ -551,9 +551,11 @@
               ? (DE ? "Wolken werden zusammengelegt …" : "Laying the clouds together …")
               : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
       stepEl.textContent = "Schritt " + steps + " · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–");
-      restartBtn.textContent = !started
-        ? (DE ? "Übersetzung lernen" : "Learn translation")
-        : (DE ? "Training neu starten" : "Restart training");
+      restartBtn.textContent = pendingStart && !ready
+        ? (DE ? "Startet …" : "Starting …")
+        : !started
+          ? (DE ? "Übersetzung lernen" : "Learn translation")
+          : (DE ? "Training neu starten" : "Restart training");
       if (!started && ready) {
         noteEl.textContent = DE
           ? "Drücke Weiter oder „Übersetzung lernen“. Dann bewegt die KI beide Wolken langsam aufeinander zu. Das echte kleine Dense-Netz (TensorFlow.js, Adam) passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
@@ -692,12 +694,18 @@
 
     function startTraining() {
       if (dead) return;
-      if (!ready) { pendingStart = true; return; }
+      if (!ready) { pendingStart = true; updateStatus(); return; }
       pendingStart = false;
       if (!model) buildModel();
       started = true;
       move = 0;
       updateStatus();
+      for (var i = 0; i < 2 && !done; i++) trainStep();
+      move = Math.max(move, 0.18);
+      updateMetrics();
+      updateStatus();
+      draw();
+      drawLoss();
       startLoop();
     }
 
