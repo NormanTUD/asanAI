@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Ansible / Visuell — Automatisierung in 15 Bildern</title>
+<meta name="description" content="Eine visuelle Reise durch Ansible: Inventory, Module, Playbooks, Idempotenz, Variablen, Templates, Handler, Rollen, Vault, SSH und die Praxis auf Servern und dem eigenen Rechner. Mit den Pfeiltasten durchgehen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #75f7ff; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
+
+:root {
+  --bg: #05060b;
+  --text: #f4f7ff;
+  --muted: #9aa5c1;
+  --muted-2: #68738f;
+  --line: rgba(255,255,255,.09);
+  --line-strong: rgba(255,255,255,.16);
+  --accent: #75f7ff;
+  --accent-2: #8f7bff;
+  --sans: 'Manrope', 'Avenir Next', 'Segoe UI', sans-serif;
+  --serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+  --stage-radius: 30px;
+  --ok: #7dffb0;
+  --changed: #ffd166;
+  --fail: #ff7a8a;
+}
+
+* { box-sizing: border-box; }
+
+html { height: 100%; background: var(--bg); color-scheme: dark; }
+
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 7% 4%, rgba(61,79,255,.17), transparent 30%),
+    radial-gradient(ellipse at 91% 18%, rgba(0,224,255,.08), transparent 30%),
+    radial-gradient(ellipse at 72% 100%, rgba(164,65,255,.12), transparent 36%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: .04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--accent); color: #05060b; }
+button { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; width: 62vw; height: 62vw; border-radius: 50%; background: var(--accent); filter: blur(125px); opacity: .1; transition: background 1.2s var(--ease-soft); animation: drift 30s var(--ease-soft) infinite alternate; }
+.orb.a { top: -32%; left: -16%; }
+.orb.b { right: -22%; bottom: -42%; background: var(--accent-2); animation-delay: -11s; opacity: .11; }
+.orb.c { left: 38%; top: 50%; width: 34vw; height: 34vw; opacity: .045; background: #5b7cff; animation-delay: -19s; }
+@keyframes drift { 0% { transform: translate3d(-2%,-2%,0) scale(1); } 50% { transform: translate3d(4%,5%,0) scale(1.12); } 100% { transform: translate3d(-1%,8%,0) scale(.95); } }
+
+.shell { position: relative; z-index: 2; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(20px, 3.7vw, 68px); }
+.topbar { flex: 0 0 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 13px; font-size: 11px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: #eef3ff; }
+.brand-mark { position: relative; width: 25px; height: 25px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent); background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 20%, transparent), rgba(255,255,255,.025)); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 1px 0 rgba(255,255,255,.22); transition: border-color .7s, box-shadow .7s; }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--accent) 74%, transparent); transform: rotate(45deg); border-radius: 1px; transition: border-color .7s; }
+.brand-mark::after { inset: 10px; background: var(--accent); border: 0; box-shadow: 0 0 12px var(--accent); transition: background .7s, box-shadow .7s; }
+.brand .slash { color: var(--accent); transition: color .7s; }
+.top-meta { display: flex; align-items: center; gap: clamp(16px, 2.8vw, 38px); white-space: nowrap; }
+.top-label { font-size: 9px; letter-spacing: .2em; color: var(--muted-2); text-transform: uppercase; }
+.top-count { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+.top-count i { width: 36px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25)); }
+.top-count b { color: var(--text); font-weight: 500; }
+
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 4.4vw, 82px); padding-bottom: clamp(16px, 2.8vh, 34px); }
+.copy { min-height: 0; display: flex; flex-direction: column; position: relative; }
+.copy-stage { position: relative; flex: 1; min-height: 0; }
+.copy-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: clamp(54px, 8vh, 90px); opacity: 0; transform: translate3d(0,22px,0); filter: blur(7px); pointer-events: none; transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft); }
+.copy-slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.copy-slide.is-before { transform: translate3d(0,-22px,0); }
+.kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(17px, 2.4vh, 28px); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.kicker-index { color: var(--accent); font-size: 10px; transition: color .7s; }
+.kicker-line { width: 33px; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 90%, transparent), transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 55%, transparent); transition: background .7s, box-shadow .7s; }
+h1 { margin: 0; max-width: 13ch; font-size: clamp(41px, 4.55vw, 74px); font-weight: 700; line-height: .96; letter-spacing: -.055em; color: #f6f8ff; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; background: linear-gradient(115deg, var(--accent) 5%, #f5ffff 45%, var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.copy-body { margin-top: clamp(22px, 3vh, 34px); max-width: 43ch; }
+.copy-body p { margin: 0; color: #aeb8d2; font-size: clamp(13.5px, 1.06vw, 16px); font-weight: 400; line-height: 1.7; letter-spacing: -.012em; }
+.copy-body p + p { margin-top: 12px; }
+.copy-body strong { color: #f0f4ff; font-weight: 600; }
+.copy-body em { color: var(--accent); font-style: normal; transition: color .7s; }
+.copy-body code { font-family: var(--mono); font-size: .88em; color: #e7edff; }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 24px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.085); border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); font-family: var(--mono); font-size: 9.5px; letter-spacing: .055em; color: #8792ad; line-height: 1; }
+.formula b { color: var(--accent); font-weight: 500; transition: color .7s; }
+.formula .op { color: var(--muted-2); }
+.formula .sep { width: 1px; height: 11px; background: rgba(255,255,255,.1); margin: 0 3px; }
+.nav { position: relative; z-index: 4; display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); padding-top: clamp(12px, 1.8vh, 20px); border-top: 1px solid var(--line); }
+.nav-btn { flex: 0 0 auto; width: clamp(40px, 3.4vw, 48px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); display: grid; place-items: center; cursor: pointer; transition: background .25s, border-color .25s, transform .35s var(--ease), opacity .25s, color .25s; }
+.nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 11%, transparent); border-color: color-mix(in srgb, var(--accent) 46%, transparent); transform: translateY(-2px); color: var(--accent); }
+.nav-btn:active:not(:disabled) { transform: translateY(0) scale(.95); }
+.nav-btn:disabled { opacity: .24; cursor: default; }
+.nav-btn:focus-visible, .nav-dot:focus-visible, .run-btn:focus-visible, .ghost-btn:focus-visible, .grp-btn:focus-visible, .mod-btn:focus-visible, .tree-item:focus-visible, .cmd-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nav-track { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nav-dot { flex: 0 0 9px; height: 22px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; transition: flex-basis .4s var(--ease); }
+.nav-dot::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; border-radius: 2px; background: rgba(255,255,255,.15); transform: translateY(-50%); transition: background .3s, box-shadow .3s; }
+.nav-dot:hover::after { background: rgba(255,255,255,.32); }
+.nav-dot.is-active { flex-basis: 26px; }
+.nav-dot.is-active::after { background: var(--accent); box-shadow: 0 0 11px color-mix(in srgb, var(--accent) 76%, transparent); }
+.nav-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding-left: 2px; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; color: var(--muted-2); text-transform: uppercase; }
+.nav-meta b { color: var(--muted); font-weight: 500; }
+
+.stage-shell { min-height: 0; display: flex; flex-direction: column; }
+.stage { --mx: 60%; --my: 30%; position: relative; flex: 1; min-height: 0; border-radius: var(--stage-radius); overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.105); background: radial-gradient(ellipse at 50% -8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%), linear-gradient(148deg, rgba(17,23,44,.91), rgba(7,9,18,.95) 55%, rgba(5,7,14,.97)); box-shadow: 0 45px 120px -34px rgba(0,0,0,.92), 0 8px 30px -12px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.095), inset 0 0 90px rgba(2,5,14,.38); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 8%, transparent), transparent 68%); }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 120px rgba(1,3,10,.4); }
+.stage-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.026) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 52% 48%, #000 10%, transparent 78%); -webkit-mask-image: radial-gradient(ellipse at 52% 48%, #000 10%, transparent 78%); }
+.stage-aurora { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: .13; background: var(--accent); transition: background 1s var(--ease-soft); }
+.stage-aurora.a { width: 36%; height: 40%; left: -11%; top: 12%; }
+.stage-aurora.b { width: 34%; height: 38%; right: -12%; bottom: -10%; background: var(--accent-2); opacity: .1; }
+.hud { position: absolute; z-index: 10; top: 0; left: 0; right: 0; height: 58px; padding: 0 clamp(22px, 2.4vw, 30px); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--muted-2); }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hud-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: breathe 2.8s ease-in-out infinite; flex: 0 0 auto; }
+@keyframes breathe { 0%,100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.stage-bottom { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 46px; padding: 0 clamp(22px, 2.4vw, 30px); display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2); }
+.stage-hint { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-hint::before { content: ""; width: 18px; height: 1px; background: color-mix(in srgb, var(--accent) 55%, transparent); flex: 0 0 auto; }
+.live { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: color-mix(in srgb, var(--accent) 70%, #fff 5%); }
+.live i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: breathe 2s ease-in-out infinite; }
+
+.scenes { position: absolute; inset: 0; z-index: 2; }
+.scene { position: absolute; inset: 0; padding: 72px clamp(20px, 2.6vw, 34px) 52px; opacity: 0; transform: translate3d(0,14px,0) scale(.986); filter: blur(9px); pointer-events: none; transition: opacity .62s var(--ease-soft), transform .9s var(--ease), filter .62s var(--ease-soft); }
+.scene.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.diagram { position: relative; width: 100%; height: 100%; min-height: 0; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.wire { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wire.hot { stroke: color-mix(in srgb, var(--accent) 58%, transparent); stroke-dasharray: 4 8; animation: dash 4.5s linear infinite; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 44%, transparent)); }
+.wire.soft { stroke: rgba(255,255,255,.075); stroke-dasharray: 2 10; }
+@keyframes dash { to { stroke-dashoffset: -72; } }
+.packet-dot { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.packet-dot.alt { fill: var(--accent-2); filter: drop-shadow(0 0 5px var(--accent-2)) drop-shadow(0 0 12px var(--accent-2)); }
+.packet-dot.soft { opacity: .55; }
+
+.node { position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.node-orb { position: relative; flex: 0 0 auto; width: clamp(44px, 4.6vw, 60px); height: clamp(44px, 4.6vw, 60px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.08)); background: radial-gradient(circle at 34% 25%, rgba(255,255,255,.16), transparent 38%), radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%), rgba(10,13,25,.74); box-shadow: 0 16px 38px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16), 0 0 32px -10px color-mix(in srgb, var(--accent) 30%, transparent); backdrop-filter: blur(10px); transition: border-color .7s, box-shadow .7s, color .7s; }
+.node-orb::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 1px solid color-mix(in srgb, var(--accent) 19%, transparent); opacity: .7; }
+.node-orb svg { width: 41%; height: 41%; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.node.dest .node-orb::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; border: 1px solid color-mix(in srgb, var(--accent) 56%, transparent); animation: ring 2.3s var(--ease-soft) infinite; }
+@keyframes ring { 0% { transform: scale(.86); opacity: .9; } 70%,100% { transform: scale(1.32); opacity: 0; } }
+.node-name { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.075); background: rgba(7,9,18,.68); backdrop-filter: blur(12px); box-shadow: 0 9px 24px -12px rgba(0,0,0,.8); font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: #e8eeff; white-space: nowrap; }
+.node-name small { font-size: 7px; letter-spacing: .035em; text-transform: none; color: var(--muted); }
+
+.glass { position: relative; border: 1px solid rgba(255,255,255,.095); background: linear-gradient(165deg, rgba(255,255,255,.042), rgba(255,255,255,.008) 42%), rgba(8,11,22,.66); border-radius: 18px; box-shadow: 0 28px 70px -24px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+.floating-card { position: absolute; z-index: 6; padding: 12px 14px; border: 1px solid rgba(255,255,255,.085); border-radius: 15px; background: rgba(8,11,22,.7); backdrop-filter: blur(16px); box-shadow: 0 22px 55px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+.cap { font-family: var(--mono); font-size: 7.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-2); }
+.mono { font-family: var(--mono); }
+.accent { color: var(--accent); }
+.ghost-word { position: absolute; z-index: 0; right: 3%; top: 9%; font-size: clamp(100px, 15vw, 220px); font-weight: 800; letter-spacing: -.09em; line-height: .75; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.038); pointer-events: none; user-select: none; }
+.kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 1px solid rgba(255,255,255,.13); border-radius: 5px; background: rgba(255,255,255,.035); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.key-hint { flex: 0 0 31px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 0 5px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
+.key-hint span { display: flex; align-items: center; gap: 7px; }
+.key-hint .keys { display: flex; gap: 4px; align-items: center; }
+.arriving { opacity: 0; }
+.scene.is-active .arriving { animation: arrive .8s var(--ease) both; animation-delay: var(--delay, 0s); }
+@keyframes arrive { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mini-tag { font-family: var(--mono); font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; }
+.code-card { padding: clamp(12px, 1.7vw, 18px); min-height: 0; display: flex; flex-direction: column; }
+.code-card pre { flex: 1; margin: 10px 0 0; overflow: auto; font-family: var(--mono); font-size: clamp(8px, 1.02vw, 11px); line-height: 1.75; color: #cfd8ef; white-space: pre; }
+.y-comment { color: #5f7498; }
+.y-key { color: #8fb4ff; }
+.y-str { color: #b9f0a0; }
+.y-num { color: #ffd166; }
+.y-dash { color: #ff8b9d; }
+.stat-bad, .stat-good { display: block; margin-top: 5px; font-family: var(--mono); font-size: 10px; font-weight: 500; }
+.stat-bad { color: var(--fail); }
+.stat-good { color: var(--ok); }
+.run-btn { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, transform .3s var(--ease), opacity .25s; }
+.run-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translateY(-1px); }
+.run-btn:disabled { opacity: .4; cursor: default; }
+.ghost-btn { border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); color: var(--muted); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+.ghost-btn:hover { border-color: rgba(255,255,255,.28); color: var(--text); }
+
+.inv-layout { height: 100%; display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(10px, 1.6vw, 18px); align-items: stretch; }
+.inv-panel { padding: clamp(13px, 1.6vw, 19px); display: flex; flex-direction: column; min-height: 0; }
+.grp-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 12px; }
+.grp-btn { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.025); color: var(--muted); border-radius: 999px; padding: 5px 9px; font-family: var(--mono); font-size: 7px; letter-spacing: .08em; cursor: pointer; transition: border-color .25s, background .25s, color .25s; }
+.grp-btn:hover { border-color: rgba(255,255,255,.22); color: var(--text); }
+.grp-btn.is-active { border-color: color-mix(in srgb, var(--accent) 46%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.host-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; align-content: start; min-height: 0; }
+.host-chip { display: flex; align-items: center; gap: 7px; padding: 8px 9px; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); font-family: var(--mono); transition: opacity .3s, border-color .3s, background .3s, transform .3s var(--ease); }
+.host-chip .host-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); flex: 0 0 auto; }
+.host-chip b { font-size: 9px; font-weight: 500; color: var(--text); letter-spacing: .02em; }
+.host-chip small { margin-left: auto; font-size: 6.5px; color: var(--muted-2); letter-spacing: .06em; }
+.host-chip.is-dim { opacity: .22; transform: scale(.97); }
+.host-chip.is-hit { border-color: color-mix(in srgb, var(--accent) 34%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.pattern-line { margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.06); font-family: var(--mono); font-size: 7.5px; letter-spacing: .04em; color: var(--muted-2); }
+.pattern-line b { color: var(--accent); font-weight: 500; }
+
+.mod-layout { height: 100%; display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(10px, 1.6vw, 18px); }
+.mod-panel { padding: clamp(13px, 1.6vw, 19px); display: flex; flex-direction: column; min-height: 0; }
+.mod-grid { flex: 1; margin-top: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; align-content: start; }
+.mod-btn { text-align: left; border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.02); border-radius: 8px; padding: 7px 9px; font-family: var(--mono); font-size: 8px; color: var(--muted); cursor: pointer; transition: border-color .25s, background .25s, color .25s, transform .3s var(--ease); }
+.mod-btn:hover { transform: translateY(-1px); color: var(--text); border-color: rgba(255,255,255,.18); }
+.mod-btn.is-active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); }
+.mod-detail { padding: clamp(14px, 1.8vw, 21px); display: flex; flex-direction: column; min-height: 0; }
+.mod-detail h3 { margin: 11px 0 0; font-family: var(--mono); font-size: clamp(14px, 1.5vw, 19px); font-weight: 500; letter-spacing: -.02em; color: var(--text); }
+.mod-detail p { margin: 9px 0 0; font-family: var(--mono); font-size: 8px; line-height: 1.65; color: var(--muted); }
+.mod-detail pre { flex: 1; margin: 11px 0 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.25); overflow: auto; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: #c9d4ee; white-space: pre; }
+.pb-layout { height: 100%; display: grid; grid-template-columns: 1.04fr .96fr; gap: clamp(10px, 1.6vw, 18px); }
+.pb-panel { padding: clamp(13px, 1.6vw, 19px); display: flex; flex-direction: column; min-height: 0; }
+.pb-tasks { flex: 1; margin: 10px 0 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.task-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); transition: border-color .25s, background .25s, transform .3s var(--ease); }
+.t-idx { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.14); font-size: 7px; color: var(--muted-2); }
+.task-row b { display: block; font-size: 8px; font-weight: 500; color: var(--text); }
+.task-row small { display: block; margin-top: 2px; font-size: 6.5px; color: var(--muted-2); letter-spacing: .05em; }
+.task-row.is-active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); transform: translateX(3px); }
+.task-row.is-active .t-idx { border-color: var(--accent); color: var(--accent); }
+.state-pill { font-family: var(--mono); font-size: 6.5px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); color: var(--muted-2); white-space: nowrap; }
+.state-pill.st-ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 38%, transparent); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.state-pill.st-changed { color: var(--changed); border-color: color-mix(in srgb, var(--changed) 42%, transparent); background: color-mix(in srgb, var(--changed) 9%, transparent); }
+.state-pill.st-skip { color: var(--muted-2); border-color: rgba(255,255,255,.1); }
+.state-pill.st-fail { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 40%, transparent); background: color-mix(in srgb, var(--fail) 8%, transparent); }
+.pb-runbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pb-state { padding: clamp(13px, 1.6vw, 19px); display: flex; flex-direction: column; min-height: 0; }
+.pb-state-list { flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.pb-state-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 7.5px; color: var(--muted-2); transition: color .3s, border-color .3s, background .3s; }
+.pb-state-row.is-done { color: var(--text); border-color: color-mix(in srgb, var(--ok) 24%, transparent); background: color-mix(in srgb, var(--ok) 5%, transparent); }
+.pb-state-row.is-done .state-pill { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 38%, transparent); }
+
+.idem-layout { height: 100%; display: grid; grid-template-columns: 1.04fr .96fr; gap: clamp(10px, 1.6vw, 18px); }
+.idem-left, .idem-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.idem-task { margin-top: 11px; padding: 10px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.24); font-family: var(--mono); font-size: 8px; line-height: 1.7; color: #c9d4ee; white-space: pre-wrap; }
+.idem-task b { color: var(--accent); font-weight: 500; }
+.pkg-card { margin-top: 12px; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.02); }
+.pkg-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.pkg-head b { color: var(--text); font-weight: 500; }
+.pkg-bar { margin-top: 9px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.pkg-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent)); box-shadow: 0 0 14px -3px var(--accent); transition: width .5s var(--ease), background .4s; }
+.pkg-state { margin-top: 8px; font-family: var(--mono); font-size: 7.5px; color: var(--muted-2); }
+.pkg-state b { color: var(--muted); font-weight: 500; }
+.idem-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); }
+.idem-badge.changed { color: var(--changed); border-color: color-mix(in srgb, var(--changed) 42%, transparent); background: color-mix(in srgb, var(--changed) 8%, transparent); }
+.idem-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 38%, transparent); background: color-mix(in srgb, var(--ok) 7%, transparent); }
+.idem-badge i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+.idem-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.counters { display: flex; gap: 12px; margin-top: auto; padding-top: 12px; font-family: var(--mono); font-size: 7px; letter-spacing: .07em; color: var(--muted-2); text-transform: uppercase; }
+.counters b { color: var(--text); font-weight: 500; }
+.log { flex: 1; margin-top: 10px; overflow: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.log-line { display: flex; gap: 7px; align-items: baseline; font-family: var(--mono); font-size: 7px; color: var(--muted); line-height: 1.5; }
+.log-tag { flex: 0 0 46px; text-align: center; padding: 2px 4px; border-radius: 4px; font-size: 6px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.1); color: var(--muted-2); }
+.log-tag.changed { color: var(--changed); border-color: color-mix(in srgb, var(--changed) 35%, transparent); }
+.log-tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 32%, transparent); }
+.log-tag.drift { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 35%, transparent); }
+.vars-layout { height: 100%; display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(10px, 1.6vw, 18px); }
+.vars-left, .vars-right { display: flex; flex-direction: column; gap: clamp(8px, 1.2vw, 13px); min-height: 0; }
+.vars-card { padding: clamp(12px, 1.5vw, 17px); }
+.prec-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.prec-layer { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); cursor: pointer; transition: border-color .25s, background .25s, transform .3s var(--ease); }
+.prec-layer:hover { border-color: rgba(255,255,255,.16); transform: translateX(2px); }
+.pl-name { font-family: var(--mono); font-size: 7.5px; color: var(--muted); }
+.pl-name b { color: var(--text); font-weight: 500; }
+.pl-val { font-family: var(--mono); font-size: 10px; color: var(--muted-2); }
+.prec-layer.is-win { border-color: color-mix(in srgb, var(--accent) 46%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.prec-layer.is-win .pl-val { color: var(--accent); }
+.prec-note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); min-height: 34px; }
+.prec-note b { color: var(--accent); font-weight: 500; }
+.eff-box { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.eff-lbl { font-family: var(--mono); font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.eff-val { font-family: var(--mono); font-size: clamp(16px, 2vw, 24px); font-weight: 500; color: var(--accent); letter-spacing: -.03em; }
+.eff-config { margin-top: 7px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.eff-config b { color: var(--accent); font-weight: 500; }
+.facts-list { margin-top: 9px; display: flex; flex-direction: column; gap: 4px; }
+.fact-row { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 7px; padding: 5px 7px; border-radius: 6px; background: rgba(255,255,255,.018); }
+.fact-row span { color: var(--muted-2); }
+.fact-row b { color: var(--muted); font-weight: 500; }
+.toggle-line { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-family: var(--mono); font-size: 7px; color: var(--muted); cursor: pointer; }
+.toggle-line input { accent-color: var(--accent); }
+
+.tpl-layout { height: 100%; display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(10px, 1.6vw, 18px); }
+.tpl-left, .tpl-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.slider-row { display: grid; grid-template-columns: 84px 1fr 42px; gap: 9px; align-items: center; margin-top: 11px; }
+.slider-row label { font-family: var(--mono); font-size: 7.5px; color: var(--muted); }
+.slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+.slider-row b { text-align: right; font-family: var(--mono); font-size: 9px; font-weight: 500; color: var(--accent); }
+.tpl-src { margin-top: 13px; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.24); overflow: auto; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: #b9c6e2; white-space: pre; }
+.tpl-var { color: var(--accent); }
+.cfg-pre { flex: 1; margin: 10px 0 0; padding: 11px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.28); overflow: auto; font-family: var(--mono); font-size: 8px; line-height: 1.75; color: #cfe0ff; white-space: pre; }
+.cfg-key { color: #8fb4ff; }
+.cfg-val { color: var(--accent); }
+
+.hdl-layout { height: 100%; display: grid; grid-template-columns: 1.04fr .96fr; gap: clamp(10px, 1.6vw, 18px); }
+.hdl-left, .hdl-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.hdl-toggle { display: flex; align-items: center; gap: 8px; margin: 11px 0 4px; padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 7.5px; color: var(--muted); cursor: pointer; }
+.hdl-toggle input { accent-color: var(--accent); }
+.hdl-list { flex: 1; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
+.hdl-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); transition: border-color .25s, background .25s, transform .3s var(--ease); }
+.hdl-row b { display: block; font-size: 8px; font-weight: 500; color: var(--text); }
+.hdl-row small { display: block; margin-top: 2px; font-size: 6.5px; color: var(--muted-2); }
+.hdl-row.is-active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); transform: translateX(3px); }
+.hdl-row.is-handler { border-style: dashed; }
+.hdl-row.is-handler.is-fired { border-color: color-mix(in srgb, var(--changed) 45%, transparent); background: color-mix(in srgb, var(--changed) 8%, transparent); }
+.notify { margin-top: auto; padding-top: 10px; font-family: var(--mono); font-size: 7px; color: var(--muted-2); border-top: 1px solid rgba(255,255,255,.06); }
+.notify b { color: var(--changed); font-weight: 500; }
+.notify.is-off b { color: var(--muted-2); }
+.hdl-note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.hdl-note b { color: var(--accent); font-weight: 500; }
+.role-layout { height: 100%; display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(10px, 1.6vw, 18px); }
+.role-left, .role-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.tree { flex: 1; margin-top: 10px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.tree-item { text-align: left; border: 1px solid transparent; background: none; border-radius: 6px; padding: 5px 7px; font-family: var(--mono); font-size: 8px; color: var(--muted); cursor: pointer; transition: background .2s, color .2s, border-color .2s; white-space: nowrap; }
+.tree-item:hover { background: rgba(255,255,255,.04); color: var(--text); }
+.tree-item.is-active { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--accent); }
+.tree-item.lvl-1 { padding-left: 20px; }
+.tree-item.lvl-2 { padding-left: 34px; }
+.tree-folder { color: var(--accent-2); }
+.tree-file { color: var(--muted-2); }
+.tree-item.is-active .tree-file { color: var(--accent); }
+.role-detail h3 { margin: 10px 0 0; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); word-break: break-word; }
+.role-detail p { margin: 9px 0 0; font-family: var(--mono); font-size: 8px; line-height: 1.65; color: var(--muted); }
+.role-detail pre { flex: 1; margin: 11px 0 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.24); overflow: auto; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: #c9d4ee; white-space: pre; }
+.role-brick { display: flex; align-items: center; gap: 8px; margin-top: 11px; font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+.role-brick b { color: var(--accent); font-weight: 500; }
+
+.vault-layout { height: 100%; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(10px, 1.6vw, 18px); }
+.vault-left, .vault-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.lock-btn { display: flex; align-items: center; gap: 8px; margin-top: 11px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); border-radius: 9px; padding: 8px 11px; font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .25s, transform .3s var(--ease); }
+.lock-btn:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); transform: translateY(-1px); }
+.vault-box { flex: 1; margin-top: 11px; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.27); overflow: auto; min-height: 0; transition: border-color .4s, background .4s; }
+.vault-box.is-locked { border-color: color-mix(in srgb, var(--accent) 26%, transparent); background: color-mix(in srgb, var(--accent) 5%, rgba(0,0,0,.27)); }
+.vault-box pre { margin: 0; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: #c9d4ee; white-space: pre-wrap; word-break: break-all; }
+.vault-plain b { color: var(--accent); font-weight: 500; }
+.vault-cipher { color: color-mix(in srgb, var(--accent) 55%, #9aa5c1); }
+.vault-state { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+.vault-state b { color: var(--accent); font-weight: 500; }
+.cmd-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.cmd-item { padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.24); font-family: var(--mono); font-size: 7px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-item b { color: var(--accent); font-weight: 500; }
+.vault-note { margin-top: auto; padding-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); border-top: 1px solid rgba(255,255,255,.06); }
+.vault-note b { color: var(--text); font-weight: 500; }
+
+.exec-layout { height: 100%; display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(10px, 1.6vw, 18px); }
+.exec-left, .exec-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.exec-control { display: flex; align-items: center; gap: 11px; margin-top: 12px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.exec-control b { color: var(--accent); font-weight: 500; }
+.exec-host-grid { flex: 1; margin-top: 11px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; align-content: start; overflow: auto; min-height: 0; }
+.exec-host { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); font-family: var(--mono); transition: border-color .3s, background .3s; }
+.eh-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); flex: 0 0 auto; transition: background .3s, box-shadow .3s; }
+.exec-host b { font-size: 8.5px; font-weight: 500; color: var(--muted); }
+.exec-host small { margin-left: auto; font-size: 6.5px; color: var(--muted-2); }
+.exec-host.is-running { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.exec-host.is-running .eh-dot { background: var(--accent); box-shadow: 0 0 9px var(--accent); animation: breathe 1.2s ease-in-out infinite; }
+.exec-host.is-running small { color: var(--accent); }
+.exec-host.is-done { border-color: color-mix(in srgb, var(--ok) 30%, transparent); background: color-mix(in srgb, var(--ok) 6%, transparent); }
+.exec-host.is-done .eh-dot { background: var(--ok); box-shadow: 0 0 9px var(--ok); }
+.exec-host.is-done small { color: var(--ok); }
+.exec-host.is-err { border-color: color-mix(in srgb, var(--fail) 40%, transparent); background: color-mix(in srgb, var(--fail) 7%, transparent); }
+.exec-host.is-err .eh-dot { background: var(--fail); box-shadow: 0 0 9px var(--fail); }
+.exec-host.is-err small { color: var(--fail); }
+.exec-summary { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.06); font-family: var(--mono); font-size: 7.5px; color: var(--muted-2); }
+.exec-summary b { color: var(--accent); font-weight: 500; }
+.exec-note { margin-top: 9px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.exec-note b { color: var(--text); font-weight: 500; }
+.cli-layout { height: 100%; display: grid; grid-template-columns: .42fr .58fr; gap: clamp(10px, 1.6vw, 18px); }
+.cli-left, .cli-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.cmd-btn { text-align: left; border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.02); border-radius: 8px; padding: 8px 9px; margin-top: 6px; font-family: var(--mono); font-size: 7.5px; color: var(--muted); cursor: pointer; transition: border-color .25s, background .25s, color .25s; word-break: break-word; }
+.cmd-btn:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--text); }
+.term { flex: 1; margin-top: 10px; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.42); overflow: auto; min-height: 0; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: #c9d4ee; }
+.term-line { white-space: pre-wrap; word-break: break-word; }
+.term-line.cmd { color: var(--accent); }
+.term-line.ok { color: var(--ok); }
+.term-line.warn { color: var(--changed); }
+.term-line.dim { color: var(--muted-2); }
+.term-line.head { color: #8fb4ff; }
+.term-caret { display: inline-block; width: 6px; height: 10px; background: var(--accent); vertical-align: -1px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.term-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 9px; }
+
+.boot-layout { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 20px); }
+.boot-top { padding: clamp(14px, 1.8vw, 20px); }
+.stepper { display: flex; align-items: center; gap: 0; margin-top: 13px; }
+.step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; font-family: var(--mono); }
+.step::before { content: ""; position: absolute; top: 12px; left: 50%; width: 100%; height: 1px; background: rgba(255,255,255,.1); z-index: 0; }
+.step:last-child::before { display: none; }
+.step-num { position: relative; z-index: 1; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.16); background: #080b14; font-size: 8px; color: var(--muted-2); transition: border-color .35s, color .35s, box-shadow .35s; }
+.step-name { font-size: 7px; letter-spacing: .06em; color: var(--muted-2); text-align: center; }
+.step.is-active .step-num { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); box-shadow: 0 0 16px -4px var(--accent); }
+.step.is-active .step-name { color: var(--text); }
+.step.is-done .step-num { border-color: color-mix(in srgb, var(--ok) 55%, transparent); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, #080b14); }
+.step.is-done .step-name { color: var(--muted); }
+.boot-mid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(10px, 1.6vw, 18px); }
+.boot-server { padding: clamp(13px, 1.7vw, 19px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.boot-orb { width: clamp(58px, 7vw, 78px); height: clamp(58px, 7vw, 78px); border-radius: 50%; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent); background: radial-gradient(circle at 34% 25%, rgba(255,255,255,.15), transparent 40%), rgba(9,12,23,.78); box-shadow: 0 0 40px -12px var(--accent), inset 0 1px 0 rgba(255,255,255,.12); }
+.boot-orb svg { width: 44%; height: 44%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.boot-status { font-family: var(--mono); font-size: 9px; color: var(--text); text-align: center; }
+.boot-status b { color: var(--accent); font-weight: 500; }
+.boot-sub { font-family: var(--mono); font-size: 6.5px; color: var(--muted-2); }
+.boot-progress { width: 100%; margin-top: 4px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+.boot-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 50%, transparent), var(--accent)); box-shadow: 0 0 12px -3px var(--accent); transition: width .5s var(--ease); }
+.boot-detail { padding: clamp(13px, 1.7vw, 19px); display: flex; flex-direction: column; }
+.boot-detail h3 { margin: 8px 0 0; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); }
+.boot-detail p { margin: 7px 0 0; font-family: var(--mono); font-size: 8px; line-height: 1.6; color: var(--muted); }
+.boot-mods { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 4px; }
+.boot-mod { padding: 3px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); font-family: var(--mono); font-size: 6.5px; color: var(--muted-2); }
+.boot-mod.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.boot-btns { display: flex; gap: 7px; margin-top: auto; padding-top: 11px; }
+
+.local-layout { height: 100%; display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(10px, 1.6vw, 18px); }
+.local-left, .local-right { padding: clamp(13px, 1.7vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.local-laptop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; flex: 1; }
+.local-orb { width: clamp(56px, 6.4vw, 72px); height: clamp(56px, 6.4vw, 72px); border-radius: 22px; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); background: radial-gradient(circle at 34% 25%, rgba(255,255,255,.14), transparent 42%), rgba(9,12,23,.78); box-shadow: 0 0 36px -12px var(--accent), inset 0 1px 0 rgba(255,255,255,.1); }
+.local-orb svg { width: 46%; height: 46%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.local-caption { font-family: var(--mono); font-size: 7.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+.local-caption b { color: var(--text); font-weight: 500; }
+.local-list { flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
+.local-item { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 8px; color: var(--muted); transition: border-color .3s, background .3s, color .3s; }
+.li-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); flex: 0 0 auto; transition: background .3s, box-shadow .3s; }
+.local-item small { margin-left: auto; font-size: 6.5px; color: var(--muted-2); }
+.local-item.is-active { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--text); }
+.local-item.is-active .li-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.local-item.is-done { border-color: color-mix(in srgb, var(--ok) 26%, transparent); color: var(--text); }
+.local-item.is-done .li-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.local-item.is-done small { color: var(--ok); }
+.local-snippet { margin-top: 10px; padding: 8px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.24); font-family: var(--mono); font-size: 7px; line-height: 1.7; color: #b9c6e2; white-space: pre; overflow: auto; }
+.local-snippet b { color: var(--accent); font-weight: 500; }
+
+.constellation { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; width: min(72%, 580px); aspect-ratio: 1; border: 1px dashed rgba(255,255,255,.075); border-radius: 50%; transform: translate(-50%,-50%); animation: spin 60s linear infinite; }
+.orbit-ring.two { width: min(48%, 390px); border-style: solid; border-color: color-mix(in srgb, var(--accent) 12%, transparent); animation-direction: reverse; animation-duration: 42s; }
+.orbit-ring::before, .orbit-ring::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); top: -2px; left: 50%; }
+.orbit-ring::after { top: auto; bottom: -2px; opacity: .5; }
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.core-packet { position: relative; z-index: 3; width: clamp(112px, 14vw, 154px); height: clamp(112px, 14vw, 154px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); background: radial-gradient(circle at 35% 24%, rgba(255,255,255,.15), transparent 38%), radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 64%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.core-packet svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 1.3; }
+.core-packet strong { font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .16em; color: var(--text); }
+.core-packet span { font-family: var(--mono); font-size: 6px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
+.orbit-node { position: absolute; z-index: 4; left: var(--x); top: var(--y); transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.orbit-icon { flex: 0 0 auto; width: clamp(35px, 4vw, 47px); height: clamp(35px, 4vw, 47px); border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.1); background: rgba(9,12,23,.74); color: var(--accent); box-shadow: 0 12px 30px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); transition: transform .3s var(--ease), border-color .3s; }
+.orbit-node:hover .orbit-icon { transform: scale(1.08); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.orbit-icon svg { width: 42%; height: 42%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.orbit-node span { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cheat-card { position: absolute; z-index: 6; right: 2%; bottom: 3%; max-width: 210px; padding: 10px 12px; }
+.cheat-card b { display: block; margin-top: 5px; font-family: var(--mono); font-size: 7px; line-height: 1.75; color: var(--muted); font-weight: 400; }
+.cheat-card b span { color: var(--accent); }
+
+@media (max-width: 1180px) { .top-label { display: none; } .app { grid-template-columns: minmax(300px, .76fr) minmax(0, 1.24fr); gap: 30px; } h1 { font-size: clamp(40px, 4.7vw, 64px); } }
+@media (max-height: 800px) and (min-width: 981px) { .topbar { flex-basis: 66px; } .copy-slide { padding-bottom: 44px; } .kicker { margin-bottom: 16px; } .copy-body { margin-top: 19px; } .formula { margin-top: 17px; } h1 { font-size: clamp(38px, 4.2vw, 62px); } .scene { padding-top: 64px; } .stage-bottom { height: 40px; } .hud { height: 52px; } }
+@media (max-width: 980px) {
+  body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+  .shell { height: auto; min-height: 100dvh; padding-bottom: 26px; }
+  .topbar { flex-basis: 68px; }
+  .top-meta { gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 26px; padding-bottom: 0; }
+  .copy { min-height: 0; }
+  .copy-stage { min-height: 0; flex: none; }
+  .copy-slide { position: relative; inset: auto; display: none; padding-bottom: 22px; opacity: 1; transform: none; filter: none; }
+  .copy-slide.is-active { display: flex; }
+  h1 { max-width: 14ch; font-size: clamp(38px, 9.4vw, 62px); }
+  .copy-body { max-width: 54ch; }
+  .copy-body p { font-size: 14px; }
+  .nav { margin-top: 4px; }
+  .stage { height: clamp(560px, 84vh, 760px); flex: none; border-radius: 24px; }
+  .key-hint { display: none; }
+  .top-label { display: none; }
+  .ghost-word { font-size: 150px; }
+}
+@media (max-width: 700px) {
+  .inv-layout, .mod-layout, .pb-layout, .idem-layout, .vars-layout, .tpl-layout, .hdl-layout, .role-layout, .vault-layout, .exec-layout, .cli-layout, .local-layout, .boot-mid { gap: 8px; }
+  .host-grid, .exec-host-grid, .mod-grid { grid-template-columns: 1fr 1fr; }
+  .slider-row { grid-template-columns: 70px 1fr 34px; }
+  .cheat-card { display: none; }
+}
+@media (max-width: 600px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .brand { font-size: 9.5px; letter-spacing: .2em; }
+  .top-count i { display: none; }
+  .top-count { font-size: 9px; }
+  .copy-slide { padding-bottom: 15px; }
+  .copy-body p { line-height: 1.62; }
+  .formula { font-size: 8.5px; }
+  .nav { gap: 8px; }
+  .nav-dot { flex-basis: 7px; }
+  .nav-dot.is-active { flex-basis: 22px; }
+  .stage { height: 600px; border-radius: 20px; }
+  .scene { padding: 66px 15px 48px; }
+  .hud { padding: 0 17px; font-size: 7.5px; }
+  .stage-bottom { padding: 0 17px; font-size: 7px; }
+  .node-orb { width: 40px; height: 40px; }
+  .node-name { font-size: 6.5px; padding: 3px 6px; }
+  .node-name small { font-size: 6px; }
+  .floating-card { padding: 9px 10px; border-radius: 12px; }
+  .cap { font-size: 6.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="10.5" rx="1.8"/><path d="M2 19h20M9 19l.7-4h4.6l.7 4"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01M19 12h.01M7 8V5m10 3V5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h6M9 17h6"/><path d="M8 7h.01M8 12h.01M8 17h.01"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h4a4 4 0 0 0 4-4V9a3 3 0 0 1 3-3M5 16V9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3L12 3Z"/><path d="m4 7.3 8 4.4 8-4.4M12 11.7V21"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Ansible<span class="slash">/</span>Visuell</span>
+    </div>
+    <div class="top-meta">
+      <span class="top-label">Vom YAML zum Server</span>
+      <span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">14</span></span>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="copy" aria-label="Kapiteltext">
+      <div class="copy-stage" id="copySlides"></div>
+      <nav class="nav" aria-label="Kapitelnavigation">
+        <button class="nav-btn" id="prevBtn" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <div class="nav-track" id="navTrack" role="tablist" aria-label="Kapitel"></div>
+        <button class="nav-btn" id="nextBtn" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </nav>
+      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 14</span></div>
+    </section>
+
+    <section class="stage-shell" aria-label="Visuelle Demo">
+      <div class="stage" id="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-aurora a" aria-hidden="true"></div>
+        <div class="stage-aurora b" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true">
+          <div class="hud-left"><span class="hud-dot"></span><span id="hudLeft">Überblick · das Problem</span></div>
+          <div class="hud-right" id="hudRight">Soll-Zustand</div>
+        </div>
+        <div class="scenes" id="scenes">
+        <div class="scene is-active" data-scene="0" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="ghost-word" aria-hidden="true">CODE</div>
+          <div class="diagram">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path id="a0" class="wire hot" d="M180 360 C 320 360 390 158 580 158 S 760 150 820 150"/>
+              <path id="a1" class="wire hot" d="M180 360 C 330 360 410 302 580 302 S 760 302 820 302"/>
+              <path id="a2" class="wire hot" d="M180 360 C 320 360 390 446 580 446 S 760 446 820 446"/>
+              <path id="a3" class="wire soft" d="M180 360 C 330 360 420 206 620 206"/>
+              <path id="a4" class="wire soft" d="M180 360 C 330 360 420 398 620 398"/>
+              <path id="a5" class="wire soft" d="M180 360 C 330 360 420 590 620 590"/>
+              <circle class="packet-dot" r="4.5"><animateMotion dur="4.6s" repeatCount="indefinite"><mpath href="#a0"/></animateMotion></circle>
+              <circle class="packet-dot alt soft" r="3.6"><animateMotion dur="5.6s" begin="1.4s" repeatCount="indefinite"><mpath href="#a2"/></animateMotion></circle>
+            </svg>
+            <div class="node arriving" style="--x:16%;--y:50%;--delay:.05s"><div class="node-orb"><svg><use href="#i-laptop"/></svg></div><div class="node-name">Control-Node<small>dein Laptop</small></div></div>
+            <div class="node arriving" style="--x:58%;--y:22%;--delay:.14s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">web01<small>10.0.0.11</small></div></div>
+            <div class="node arriving" style="--x:82%;--y:22%;--delay:.2s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">web02<small>10.0.0.12</small></div></div>
+            <div class="node arriving" style="--x:58%;--y:42%;--delay:.26s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">db01<small>10.0.0.21</small></div></div>
+            <div class="node arriving" style="--x:82%;--y:42%;--delay:.32s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">db02<small>10.0.0.22</small></div></div>
+            <div class="node arriving" style="--x:58%;--y:62%;--delay:.38s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">cache01<small>10.0.0.31</small></div></div>
+            <div class="node arriving" style="--x:82%;--y:62%;--delay:.44s"><div class="node-orb"><svg><use href="#i-server"/></svg></div><div class="node-name">edge01<small>10.0.0.41</small></div></div>
+            <div class="floating-card arriving" style="left:4%;bottom:8%;--delay:.5s"><span class="cap">Vorher</span><b class="stat-bad">20× SSH, 20× klicken</b></div>
+            <div class="floating-card arriving" style="right:4%;top:8%;--delay:.58s"><span class="cap">Nachher</span><b class="stat-good">1 Playbook, 1 Befehl</b></div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="1" style="--accent:#b9ff66;--accent-2:#55f0c8">
+          <div class="inv-layout">
+            <div class="code-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">inventory.ini</span><span class="mini-tag">Hosts + Gruppen</span></div>
+              <pre><span class="y-dash">[webservers]</span>
+web01 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.11</span>
+web02 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.12</span>
+web03 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.13</span>
+
+<span class="y-dash">[databases]</span>
+db01 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.21</span>
+db02 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.22</span>
+
+<span class="y-dash">[edge]</span>
+gw01 <span class="y-key">ansible_host=</span><span class="y-str">10.0.0.31</span>
+
+<span class="y-dash">[all:vars]</span>
+<span class="y-key">ansible_user=</span><span class="y-str">deploy</span>
+<span class="y-key">ansible_ssh_private_key_file=</span><span class="y-str">~/.ssh/id_ed25519</span></pre>
+            </div>
+            <div class="inv-panel glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Gruppen</span><span class="mono" id="invCount" style="font-size:7px;color:var(--muted)">6 Hosts</span></div>
+              <div class="grp-btns" id="invGroups">
+                <button class="grp-btn is-active" data-g="all">all</button>
+                <button class="grp-btn" data-g="web">webservers</button>
+                <button class="grp-btn" data-g="db">databases</button>
+                <button class="grp-btn" data-g="edge">edge</button>
+              </div>
+              <div class="host-grid" id="invHosts"></div>
+              <div class="pattern-line" id="invPattern">Pattern: <b>all</b> · 6 Hosts</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="2" style="--accent:#ff8b6a;--accent-2:#ffd36e">
+          <div class="mod-layout">
+            <div class="mod-panel glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Bausteine</span><span class="mini-tag">Module</span></div>
+              <div class="mod-grid" id="modGrid"></div>
+            </div>
+            <div class="mod-detail glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap" id="modTag">Pakete</span><span class="mini-tag">Modul</span></div>
+              <h3 id="modName">apt</h3>
+              <p id="modDesc">Installiert, entfernt oder aktualisiert Pakete über den Systempaketmanager.</p>
+              <pre id="modCode"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="3" style="--accent:#79f2ff;--accent-2:#8b9bff">
+          <div class="pb-layout">
+            <div class="pb-panel glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">site.yml</span><span class="mini-tag">Playbook</span></div>
+              <div class="pb-tasks" id="pbTasks"></div>
+              <div class="pb-runbar">
+                <button class="run-btn" id="pbRun">Playbook starten</button>
+                <button class="ghost-btn" id="pbReset">Reset</button>
+              </div>
+            </div>
+            <div class="pb-state glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">web01 · Host-Zustand</span><span class="mono" style="font-size:7px;color:var(--muted)" id="pbProgress">0 / 4</span></div>
+              <div class="pb-state-list" id="pbState"></div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="4" style="--accent:#ffd166;--accent-2:#ff8b6a">
+          <div class="idem-layout">
+            <div class="idem-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Ein Task</span><span class="idem-badge" id="idemBadge"><i></i>bereit</span></div>
+              <div class="idem-task"><b>- name:</b> nginx installieren
+  <b>apt:</b>
+    name: nginx
+    state: present</div>
+              <div class="pkg-card">
+                <div class="pkg-head"><span>nginx</span><b id="pkgVersion">nicht installiert</b></div>
+                <div class="pkg-bar"><div class="pkg-fill" id="pkgFill"></div></div>
+                <div class="pkg-state" id="pkgState">Zustand: <b>absent</b></div>
+              </div>
+              <div class="idem-btns">
+                <button class="run-btn" id="idemRun">Task ausführen</button>
+                <button class="ghost-btn" id="idemDrift">Drift erzeugen</button>
+              </div>
+              <div class="counters"><span>changed <b id="idemChanged">0</b></span><span>ok <b id="idemOk">0</b></span><span>läufe <b id="idemRuns">0</b></span></div>
+            </div>
+            <div class="idem-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Ausgabe</span><span class="mini-tag">idempotent</span></div>
+              <div class="log" id="idemLog"></div>
+              <div class="hdl-note">Gleicher Task, gleicher Soll-Zustand. Nochmal ausführen ist <b>sicher</b>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="5" style="--accent:#c28bff;--accent-2:#6fffe0">
+          <div class="vars-layout">
+            <div class="vars-left">
+              <div class="vars-card glass arriving" style="--delay:.04s">
+                <div class="card-head"><span class="cap">Variablen · Vorrang</span><span class="mini-tag">http_port</span></div>
+                <div class="prec-list" id="precList"></div>
+                <div class="prec-note" id="precNote">Klick eine Ebene. Der höchste vorhandene Wert gewinnt.</div>
+              </div>
+              <div class="vars-card glass arriving" style="--delay:.14s">
+                <div class="eff-box"><span class="eff-lbl">Effektiv</span><span class="eff-val" id="effVal">8000</span></div>
+                <div class="eff-config">nginx.conf · <b id="effConfig">listen 8000;</b></div>
+                <label class="toggle-line"><input type="checkbox" id="extraToggle"> <span>extra-vars setzen (-e http_port=9000)</span></label>
+              </div>
+            </div>
+            <div class="vars-right">
+              <div class="vars-card glass arriving" style="--delay:.2s">
+                <div class="card-head"><span class="cap">Facts · automatisch</span><span class="mini-tag">gather_facts</span></div>
+                <div class="facts-list">
+                  <div class="fact-row"><span>ansible_os_family</span><b>Debian</b></div>
+                  <div class="fact-row"><span>ansible_distribution</span><b>Ubuntu</b></div>
+                  <div class="fact-row"><span>ansible_distribution_version</span><b>24.04</b></div>
+                  <div class="fact-row"><span>ansible_default_ipv4.address</span><b>10.0.0.11</b></div>
+                  <div class="fact-row"><span>ansible_processor_vcpus</span><b>2</b></div>
+                </div>
+              </div>
+              <div class="vars-card glass arriving" style="--delay:.28s">
+                <div class="card-head"><span class="cap">Wo Werte liegen</span><span class="mini-tag">Struktur</span></div>
+                <div class="facts-list">
+                  <div class="fact-row"><span>roles/nginx/defaults/</span><b>sichere Defaults</b></div>
+                  <div class="fact-row"><span>group_vars/</span><b>pro Gruppe</b></div>
+                  <div class="fact-row"><span>host_vars/</span><b>pro Host</b></div>
+                  <div class="fact-row"><span>-e / --extra-vars</span><b>pro Lauf</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="6" style="--accent:#65e4ff;--accent-2:#9d8cff">
+          <div class="tpl-layout">
+            <div class="tpl-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Variablen</span><span class="mini-tag">Jinja2</span></div>
+              <div class="slider-row">
+                <label for="tplWorkers">worker_processes</label>
+                <input id="tplWorkers" type="range" min="1" max="16" value="4" step="1" aria-label="Worker-Prozesse">
+                <b id="tplWorkersVal">4</b>
+              </div>
+              <div class="slider-row">
+                <label for="tplKeepalive">keepalive_timeout</label>
+                <input id="tplKeepalive" type="range" min="5" max="120" value="65" step="5" aria-label="Keepalive-Timeout">
+                <b id="tplKeepaliveVal">65</b>
+              </div>
+              <div class="tpl-src"><span class="tpl-var">{{ worker_processes }}</span> worker_processes;
+<span class="tpl-var">{{ keepalive }}</span> keepalive_timeout;</div>
+              <div class="hdl-note">Ändert sich der Output, meldet der Task <b>changed</b>. Bleibt er gleich, <b>ok</b>.</div>
+            </div>
+            <div class="tpl-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">/etc/nginx/nginx.conf</span><span class="mono" style="font-size:7px;color:var(--muted)">gerendert</span></div>
+              <pre class="cfg-pre" id="tplOut"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="7" style="--accent:#ffb86b;--accent-2:#ff6b9d">
+          <div class="hdl-layout">
+            <div class="hdl-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">site.yml · Tasks</span><span class="mini-tag">Handler</span></div>
+              <label class="hdl-toggle"><input type="checkbox" id="hdlChanged" checked> <span>template-Task ändert die Config</span></label>
+              <div class="hdl-list" id="hdlList"></div>
+              <div class="notify" id="hdlNotify">kein notify</div>
+              <div class="pb-runbar" style="margin-top:10px">
+                <button class="run-btn" id="hdlRun">Play ausführen</button>
+                <button class="ghost-btn" id="hdlReset">Reset</button>
+              </div>
+            </div>
+            <div class="hdl-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Handler · am Ende</span><span class="mini-tag">einmal</span></div>
+              <div class="hdl-list" style="flex:1">
+                <div class="hdl-row is-handler" id="hdlHandler">
+                  <span class="t-idx">H</span>
+                  <div><b>restart nginx</b><small>service: state=restarted</small></div>
+                  <span class="state-pill" id="hdlHandlerPill">—</span>
+                </div>
+              </div>
+              <div class="hdl-note">Egal wie viele Tasks <b>notify</b> schicken: der Handler läuft am Ende des Plays <b>genau einmal</b>. Kein unnötiger Neustart.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="8" style="--accent:#a78bfa;--accent-2:#67e8f9">
+          <div class="role-layout">
+            <div class="role-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">roles/nginx/</span><span class="mini-tag">Struktur</span></div>
+              <div class="tree" id="roleTree"></div>
+            </div>
+            <div class="role-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap" id="roleTag">Datei</span><span class="mini-tag">Rolle</span></div>
+              <div class="role-detail" id="roleDetail"></div>
+              <div class="role-brick"><span>im Playbook:</span><b>roles: [nginx]</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="9" style="--accent:#5eead4;--accent-2:#60a5fa">
+          <div class="vault-layout">
+            <div class="vault-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">group_vars/all/vault.yml</span><span class="mini-tag">Vault</span></div>
+              <button class="lock-btn" id="vaultToggle"><svg width="13" height="13"><use href="#i-lock"/></svg><span id="vaultToggleText">Entschlüsseln</span></button>
+              <div class="vault-box is-locked" id="vaultBox"></div>
+              <div class="vault-state"><span id="vaultStateText">verschlüsselt · AES256</span><b id="vaultStateBadge">im Git sicher</b></div>
+            </div>
+            <div class="vault-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Befehle</span><span class="mini-tag">CLI</span></div>
+              <div class="cmd-list">
+                <div class="cmd-item"><b>ansible-vault</b> encrypt group_vars/all/vault.yml</div>
+                <div class="cmd-item"><b>ansible-vault</b> edit group_vars/all/vault.yml</div>
+                <div class="cmd-item"><b>ansible-playbook</b> site.yml --ask-vault-pass</div>
+                <div class="cmd-item"><b>ansible-vault</b> encrypt_string 'geheim'</div>
+              </div>
+              <div class="vault-note">Das Passwort kommt aus Eingabe oder <b>--vault-password-file</b>. Im Repository liegt nur der Ciphertext.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="10" style="--accent:#ff7ab6;--accent-2:#ffb86b">
+          <div class="exec-layout">
+            <div class="exec-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Control-Node</span><span class="mini-tag">Push</span></div>
+              <div class="node arriving" style="position:relative;left:auto;top:auto;transform:none;margin:22px auto 0;--delay:.1s">
+                <div class="node-orb"><svg><use href="#i-laptop"/></svg></div>
+                <div class="node-name">ansible-playbook<small>kein Agent nötig</small></div>
+              </div>
+              <div class="exec-control">
+                <label for="execForks">forks</label>
+                <input id="execForks" type="range" min="1" max="6" value="2" step="1" style="flex:1;accent-color:var(--accent)">
+                <b id="execForksVal">2</b>
+              </div>
+              <label class="toggle-line"><input type="checkbox" id="execOffline"> <span>db02 offline lassen</span></label>
+              <div class="pb-runbar" style="margin-top:10px">
+                <button class="run-btn" id="execRun">Ausführen</button>
+                <button class="ghost-btn" id="execReset">Reset</button>
+              </div>
+              <div class="exec-note">SSH, Python auf dem Ziel, sonst nichts. <b>forks</b> = gleichzeitige Hosts.</div>
+            </div>
+            <div class="exec-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Managed Nodes</span><span class="mono" style="font-size:7px;color:var(--muted)" id="execRound">bereit</span></div>
+              <div class="exec-host-grid" id="execHostGrid"></div>
+              <div class="exec-summary" id="execSummary">Noch nicht gestartet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="11" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="cli-layout">
+            <div class="cli-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Befehle</span><span class="mini-tag">CLI</span></div>
+              <button class="cmd-btn" data-cmd="0">ansible all -m ping</button>
+              <button class="cmd-btn" data-cmd="1">ansible webservers -m apt -a "name=nginx state=present" --become</button>
+              <button class="cmd-btn" data-cmd="2">ansible-playbook -i inventory.ini site.yml --check</button>
+              <button class="cmd-btn" data-cmd="3">ansible-playbook site.yml --limit web01 --tags config</button>
+              <div class="term-bar" style="margin-top:auto;padding-top:11px">
+                <span class="cap">Terminal</span>
+                <button class="ghost-btn" id="termClear" style="padding:5px 9px;font-size:7px">leeren</button>
+              </div>
+            </div>
+            <div class="cli-right glass arriving" style="--delay:.12s">
+              <div class="term" id="termOut"></div>
+              <div class="hdl-note"><b>ad-hoc</b> für den schnellen Einzelfall, <b>Playbook</b> für alles, was wiederholbar sein soll.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="12" style="--accent:#ff9f6b;--accent-2:#ffd166">
+          <div class="boot-layout">
+            <div class="boot-top glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Vom nackten Server</span><span class="mini-tag">Workflow</span></div>
+              <div class="stepper" id="bootStepper"></div>
+            </div>
+            <div class="boot-mid">
+              <div class="boot-server glass arriving" style="--delay:.12s">
+                <div class="boot-orb"><svg><use href="#i-server"/></svg></div>
+                <div class="boot-status" id="bootStatus">nackt · <b>kein Zugang</b></div>
+                <div class="boot-sub" id="bootSub">frischer VPS oder VM</div>
+                <div class="boot-progress"><div class="boot-fill" id="bootFill"></div></div>
+              </div>
+              <div class="boot-detail glass arriving" style="--delay:.2s">
+                <span class="cap" id="bootStageTag">Schritt 01</span>
+                <h3 id="bootTitle">Basis</h3>
+                <p id="bootDesc">User anlegen, SSH-Key hinterlegen, sudo vorbereiten. Erst danach darf automatisiert werden.</p>
+                <div class="boot-mods" id="bootMods"></div>
+                <div class="boot-btns">
+                  <button class="run-btn" id="bootNext">Nächster Schritt</button>
+                  <button class="ghost-btn" id="bootReset">Neu starten</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="13" style="--accent:#79f2ff;--accent-2:#c28bff">
+          <div class="local-layout">
+            <div class="local-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">localhost</span><span class="mini-tag">connection: local</span></div>
+              <div class="local-laptop">
+                <div class="local-orb"><svg><use href="#i-laptop"/></svg></div>
+                <div class="local-caption"><b>Dein Rechner</b><br>gleiche Module,<br>gleiche Idempotenz</div>
+              </div>
+              <div class="local-snippet"><b>- hosts:</b> localhost
+  <b>connection:</b> local
+  <b>tasks:</b> ...</div>
+            </div>
+            <div class="local-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">local.yml</span><span class="mono" style="font-size:7px;color:var(--muted)" id="localProgress">0 / 5</span></div>
+              <div class="local-list" id="localList"></div>
+              <div class="pb-runbar" style="margin-top:10px">
+                <button class="run-btn" id="localRun">Lokales Playbook ausführen</button>
+                <button class="ghost-btn" id="localReset">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="14" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="constellation">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wire soft" d="M500 360 L500 96M500 360 L776 172M500 360 L900 374M500 360 L770 566M500 360 L500 648M500 360 L230 566M500 360 L100 374M500 360 L224 172M500 360 L650 96"/>
+            </svg>
+            <div class="orbit-ring" aria-hidden="true"></div>
+            <div class="orbit-ring two" aria-hidden="true"></div>
+            <div class="core-packet arriving" style="--delay:.05s">
+              <svg><use href="#i-box"/></svg>
+              <strong>PLAYBOOK</strong>
+              <span>der Soll-Zustand</span>
+            </div>
+            <div class="orbit-node arriving" style="--x:50%;--y:13.3%;--delay:.16s"><div class="orbit-icon"><svg><use href="#i-book"/></svg></div><span>Inventory</span></div>
+            <div class="orbit-node arriving" style="--x:77.6%;--y:23.9%;--delay:.22s"><div class="orbit-icon"><svg><use href="#i-box"/></svg></div><span>Module</span></div>
+            <div class="orbit-node arriving" style="--x:90%;--y:52%;--delay:.28s"><div class="orbit-icon"><svg><use href="#i-grid"/></svg></div><span>Templates</span></div>
+            <div class="orbit-node arriving" style="--x:77%;--y:78.6%;--delay:.34s"><div class="orbit-icon"><svg><use href="#i-route"/></svg></div><span>Handler</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:90%;--delay:.4s"><div class="orbit-icon"><svg><use href="#i-switch"/></svg></div><span>Rollen</span></div>
+            <div class="orbit-node arriving" style="--x:23%;--y:78.6%;--delay:.46s"><div class="orbit-icon"><svg><use href="#i-lock"/></svg></div><span>Vault</span></div>
+            <div class="orbit-node arriving" style="--x:10%;--y:52%;--delay:.52s"><div class="orbit-icon"><svg><use href="#i-globe"/></svg></div><span>SSH</span></div>
+            <div class="orbit-node arriving" style="--x:22.4%;--y:23.9%;--delay:.58s"><div class="orbit-icon"><svg><use href="#i-spark"/></svg></div><span>Idempotenz</span></div>
+            <div class="orbit-node arriving" style="--x:65%;--y:13.3%;--delay:.64s"><div class="orbit-icon"><svg><use href="#i-chip"/></svg></div><span>Variablen</span></div>
+            <div class="floating-card cheat-card arriving" style="--delay:.7s">
+              <span class="cap">Kurz gemerkt</span>
+              <b><span>inventory</span> = wo
+<span>playbook</span> = was
+<span>module</span> = wie
+<span>idempotenz</span> = sicher wiederholbar</b>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <div class="stage-bottom" aria-hidden="true">
+          <span class="stage-hint" id="stageHint">Soll-Zustand statt Handarbeit</span>
+          <span class="live"><i></i> live</span>
+        </div>
+      </div>
+      <div class="key-hint">
+        <span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> Szene wechseln</span>
+        <span>Kein Scrollen. Nur Verstehen.</span>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const chapters = [
+  {
+    id: 'problem', no: '00', tag: 'Das Problem',
+    title: 'Handarbeit <em>skaliert nicht</em>.',
+    p1: 'Zwanzig Server, jeder von Hand eingerichtet: das sind zwanzig Schneeflocken. Niemand weiß genau, was darauf läuft, und jede Änderung ist ein eigener SSH-Abend.',
+    p2: 'Ansible dreht das um. Du beschreibst den <strong>Soll-Zustand</strong> als Code, und ein einziger Lauf bringt alle Hosts dorthin. Kein Agent, nur SSH und YAML.',
+    formula: 'Klick <span class="op">→</span> YAML <span class="op">→</span> SSH <span class="op">→</span> <b>Zustand</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Überblick · das Problem', hudR: 'Soll-Zustand', hint: 'Soll-Zustand statt Handarbeit'
+  },
+  {
+    id: 'inventory', no: '01', tag: 'Baustein 01 · Inventory',
+    title: 'Wer soll es <em>tun</em>?',
+    p1: 'Das <strong>Inventory</strong> ist die Liste der Hosts: Namen, Adressen und Verbindungsdaten. Gruppen fassen zusammen, was zusammengehört, etwa <code>webservers</code> oder <code>databases</code>.',
+    p2: 'Ein Lauf zielt auf ein <strong>Pattern</strong>: <code>all</code>, <code>webservers</code>, <code>web01:db01</code> oder <code>web:&amp;prod</code>. So triffst du genau die Maschinen, die du meinst.',
+    formula: 'Hosts <span class="op">+</span> Gruppen <span class="op">=</span> <b>Inventory</b>',
+    accent: '#b9ff66', accent2: '#55f0c8', hudL: 'Inventory · Gruppen', hudR: 'Pattern', hint: 'Gruppe wählen · Hosts treffen'
+  },
+  {
+    id: 'module', no: '02', tag: 'Baustein 02 · Module',
+    title: 'Ein Verb für <em>jede</em> Aufgabe.',
+    p1: 'Module sind die Grundbausteine. Jedes Modul kennt eine Aufgabe und ihren Zielzustand: <code>apt</code> für Pakete, <code>copy</code> für Dateien, <code>service</code> für Dienste, <code>user</code> für Konten.',
+    p2: 'Ein Modul plus Argumente ergibt einen <strong>Task</strong>. Du sagst nicht, welche Befehle laufen sollen, sondern welcher Zustand danach gelten soll.',
+    formula: 'Modul <span class="op">+</span> Argumente <span class="op">=</span> <b>Task</b>',
+    accent: '#ff8b6a', accent2: '#ffd36e', hudL: 'Module · Bausteine', hudR: 'Zielzustand', hint: 'Modul anklicken · Beispiel sehen'
+  },
+  {
+    id: 'playbook', no: '03', tag: 'Baustein 03 · Playbook',
+    title: 'Tasks in <em>Reihenfolge</em>.',
+    p1: 'Ein <strong>Playbook</strong> ist eine YAML-Datei. Ein Play verbindet eine Host-Gruppe mit einer Liste von Tasks, die von oben nach unten laufen.',
+    p2: 'Mit <code>ansible-playbook site.yml</code> startet der Lauf. Jeder Task meldet <strong>ok</strong>, <strong>changed</strong> oder <strong>failed</strong>, Host für Host.',
+    formula: 'Play <span class="op">›</span> Tasks <span class="op">›</span> <b>Hosts</b>',
+    accent: '#79f2ff', accent2: '#8b9bff', hudL: 'Playbook · Reihenfolge', hudR: 'ok / changed', hint: 'Playbook starten · Tasks laufen'
+  },
+  {
+    id: 'idempotenz', no: '04', tag: 'Baustein 04 · Idempotenz',
+    title: 'Einmal <em>ist genug</em>.',
+    p1: 'Das ist der Kern von Ansible. Ein Task beschreibt einen Zustand, keinen Befehl. Läuft er erneut, prüft das Modul erst und ändert nur, was wirklich fehlt.',
+    p2: 'Deshalb ist ein Playbook <strong>sicher wiederholbar</strong>: nach Drift repariert es, nach einem Abbruch setzt es fort, und der zweite Lauf ist meist langweilig. Genau das willst du.',
+    formula: 'gleicher Task <span class="op">→</span> gleicher Zustand <span class="sep"></span> <b>ok</b> / <b>changed</b>',
+    accent: '#ffd166', accent2: '#ff8b6a', hudL: 'Idempotenz · Soll-Zustand', hudR: 'wiederholbar', hint: 'Mehrfach ausführen · Ergebnis beobachten'
+  },
+  {
+    id: 'vars', no: '05', tag: 'Baustein 05 · Variablen & Facts',
+    title: 'Werte, die <em>mitwandern</em>.',
+    p1: '<strong>Variablen</strong> machen ein Playbook wiederverwendbar: Ports, Pfade, Versionen. <strong>Facts</strong> sind automatisch gesammelte Host-Infos wie Betriebssystem, IP oder CPU-Zahl.',
+    p2: 'Die Reihenfolge entscheidet: Defaults sind die Basis, Gruppen- und Host-Variablen überschreiben sie, <code>extra-vars</code> gewinnt immer. <strong>Nur der höchste Wert zählt.</strong>',
+    formula: 'defaults <span class="op">≺</span> group <span class="op">≺</span> host <span class="op">≺</span> <b>extra</b>',
+    accent: '#c28bff', accent2: '#6fffe0', hudL: 'Variablen · Vorrang', hudR: 'Facts', hint: 'Ebene klicken · effektiven Wert sehen'
+  },
+  {
+    id: 'templates', no: '06', tag: 'Baustein 06 · Templates',
+    title: 'Config aus <em>Variablen</em>.',
+    p1: 'Ein <strong>Template</strong> ist eine Textdatei mit Platzhaltern in <code>{{ }}</code>. Jinja2 ersetzt sie beim Lauf, mit Schleifen und Bedingungen, falls nötig.',
+    p2: 'Der <code>template</code>-Task rendert die Datei und kopiert sie. Ist der Output identisch, bleibt der Task <strong>ok</strong>; ändert er sich, wird er <strong>changed</strong>.',
+    formula: 'Template <span class="op">+</span> Variablen <span class="op">=</span> <b>Config</b>',
+    accent: '#65e4ff', accent2: '#9d8cff', hudL: 'Templates · Jinja2', hudR: 'gerendert', hint: 'Regler ziehen · Config live sehen'
+  },
+  {
+    id: 'handler', no: '07', tag: 'Baustein 07 · Handler',
+    title: 'Nur <em>einmal</em> neu starten.',
+    p1: 'Ein <strong>Handler</strong> ist ein Task, der nur auf Zuruf läuft. Ein normaler Task schickt <code>notify</code>, und der Handler reagiert, wenn sich wirklich etwas geändert hat.',
+    p2: 'Mehrere Tasks können denselben Handler rufen. Er läuft trotzdem <strong>nur einmal am Ende des Plays</strong>. Typisch: Config geändert, Dienst einmal neu starten.',
+    formula: 'changed <span class="op">→</span> notify <span class="op">→</span> <b>handler</b>',
+    accent: '#ffb86b', accent2: '#ff6b9d', hudL: 'Handler · am Ende', hudR: 'genau einmal', hint: 'Config ändern · Handler reagiert'
+  },
+  {
+    id: 'roles', no: '08', tag: 'Baustein 08 · Rollen',
+    title: 'Alles <em>verpackt</em>.',
+    p1: 'Eine <strong>Rolle</strong> bündelt Tasks, Handler, Templates, Dateien und Defaults in einer festen Ordnerstruktur. Ansible findet die Dateien über die Konvention, nicht über lange Pfade.',
+    p2: 'Im Playbook bleibt nur <code>roles: [nginx]</code>. Rollen sind wiederverwendbar, teilbar und lassen sich wie Bausteine kombinieren. Genau so wächst ein sauberes Repository.',
+    formula: 'Role <span class="op">=</span> tasks <span class="op">+</span> templates <span class="op">+</span> <b>defaults</b>',
+    accent: '#a78bfa', accent2: '#67e8f9', hudL: 'Rollen · Struktur', hudR: 'wiederverwendbar', hint: 'Ordner anklicken · Inhalt verstehen'
+  },
+  {
+    id: 'vault', no: '09', tag: 'Baustein 09 · Vault',
+    title: 'Geheimnisse <em>verschlüsselt</em>.',
+    p1: 'Passwörter und Tokens gehören nicht im Klartext ins Repository. <strong>Ansible Vault</strong> verschlüsselt Dateien und einzelne Strings mit AES256.',
+    p2: 'Beim Lauf entschlüsselt Ansible im Speicher. Du gibst das Passwort ein oder zeigst auf eine Passwortdatei. Im Git liegt nur der Ciphertext, niemals das Geheimnis.',
+    formula: 'plaintext <span class="op">→</span> <b>vault</b> <span class="op">→</span> AES256',
+    accent: '#5eead4', accent2: '#60a5fa', hudL: 'Vault · AES256', hudR: 'nur Ciphertext', hint: 'Aufschließen · Klartext sehen'
+  },
+  {
+    id: 'execution', no: '10', tag: 'Baustein 10 · Ausführung',
+    title: 'Push, <em>kein</em> Agent.',
+    p1: 'Ansible läuft auf dem <strong>Control-Node</strong> und verbindet sich per SSH. Auf den Zielen braucht es keinen dauerhaften Dienst, nur Python für die Module.',
+    p2: 'Viele Hosts laufen parallel, gesteuert über <code>forks</code>. Mit <code>--limit</code> grenzt du ein, mit <code>serial</code> rollst du in Wellen aus. Ein toter Host stoppt nicht alle.',
+    formula: 'Control <span class="op">→</span> SSH <span class="op">→</span> <b>Hosts</b>',
+    accent: '#ff7ab6', accent2: '#ffb86b', hudL: 'Ausführung · Push', hudR: 'parallel', hint: 'forks ändern · Lauf starten'
+  },
+  {
+    id: 'cli', no: '11', tag: 'Praxis · CLI',
+    title: 'Ein Befehl, <em>viele</em> Hosts.',
+    p1: 'Für den schnellen Einzelfall gibt es <strong>ad-hoc</strong>: <code>ansible all -m ping</code>. Für alles Wiederholbare nimmst du ein Playbook.',
+    p2: '<code>--check</code> simuliert den Lauf, <code>--diff</code> zeigt Änderungen, <code>--tags</code> wählt Tasks, <code>--limit</code> die Hosts. So testest du, bevor du wirklich schreibst.',
+    formula: 'ansible-playbook <span class="op">+</span> Flags <span class="op">=</span> <b>Kontrolle</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'CLI · Befehle', hudR: 'ad-hoc / Playbook', hint: 'Befehl klicken · Ausgabe lesen'
+  },
+  {
+    id: 'bootstrap', no: '12', tag: 'Praxis · Workflow',
+    title: 'Vom <em>nackten</em> Server.',
+    p1: 'Ein frischer VPS hat oft nur root und ein Passwort. Der erste Lauf schafft <strong>Basis</strong>: Deploy-User, SSH-Key, sudo, Firewall. Danach ist Automatisierung sicher möglich.',
+    p2: 'Dann folgen Pakete, Config, Dienst und eine Prüfung. Derselbe Ablauf funktioniert für VM, VPS und Blech, vom Laptop oder aus der CI gestartet.',
+    formula: 'blank <span class="op">→</span> base <span class="op">→</span> app <span class="op">→</span> <b>ready</b>',
+    accent: '#ff9f6b', accent2: '#ffd166', hudL: 'Workflow · Bootstrap', hudR: 'Schritt für Schritt', hint: 'Schritt weiter · Server reift'
+  },
+  {
+    id: 'local', no: '13', tag: 'Praxis · Lokal',
+    title: 'Auch <em>dein</em> Rechner.',
+    p1: 'Ansible muss nicht remote sein. Mit <code>connection: local</code> oder <code>hosts: localhost</code> automatisierst du Dotfiles, Pakete, Cronjobs und Symlinks auf dem eigenen Rechner.',
+    p2: 'Du bekommst dieselbe Idempotenz wie auf Servern: einmal beschreiben, beliebig oft anwenden. Statt Copy-Paste-Shellskripten gibt es einen klaren Soll-Zustand.',
+    formula: 'localhost <span class="op">+</span> Module <span class="op">=</span> <b>dotfiles</b>',
+    accent: '#79f2ff', accent2: '#c28bff', hudL: 'Lokal · Admin', hudR: 'idempotent', hint: 'Lokales Playbook laufen lassen'
+  },
+  {
+    id: 'recap', no: '14', tag: 'Die ganze Karte',
+    title: 'Die ganze <em>Kette</em>.',
+    p1: 'Jetzt hast du das Bild: Das Inventory sagt <strong>wo</strong>, das Playbook <strong>was</strong>, die Module <strong>wie</strong>. Variablen füllen Werte, Templates schreiben Config, Handler reagieren, Vault schützt.',
+    p2: '<strong>Beschreiben, ausführen, prüfen, committen.</strong> Der Lauf ist wiederholbar, die Änderung ist im Git sichtbar, und der nächste Server ist nur ein Host im Inventory.',
+    formula: 'beschreiben <span class="op">→</span> ausführen <span class="op">→</span> <b>verifizieren</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Alles zusammen', hudR: 'Soll-Zustand', hint: 'Das ist die ganze Karte'
+  }
+];
+const copySlidesEl = document.getElementById('copySlides');
+const navTrack = document.getElementById('navTrack');
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const topCounter = document.getElementById('topCounter');
+const topTotal = document.getElementById('topTotal');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const stageHint = document.getElementById('stageHint');
+
+let current = -1;
+const navDots = [];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const pad = (n) => String(n).padStart(2, '0');
+
+function renderCopy() {
+  chapters.forEach((c, i) => {
+    const article = document.createElement('article');
+    article.className = 'copy-slide' + (i === 0 ? ' is-active' : '');
+    article.id = 'copy-' + c.id;
+    article.style.setProperty('--accent', c.accent);
+    article.style.setProperty('--accent-2', c.accent2);
+    article.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    article.innerHTML = `
+      <div class="kicker"><span class="kicker-index">${c.no}</span><span class="kicker-line"></span><span>${c.tag}</span></div>
+      <h1>${c.title}</h1>
+      <div class="copy-body"><p>${c.p1}</p><p>${c.p2}</p><div class="formula">${c.formula}</div></div>`;
+    copySlidesEl.appendChild(article);
+  });
+}
+
+function renderNav() {
+  chapters.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+    dot.type = 'button';
+    dot.role = 'tab';
+    dot.title = `${c.no} · ${c.tag}`;
+    dot.setAttribute('aria-label', `Kapitel ${c.no}: ${c.tag}`);
+    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    dot.setAttribute('aria-controls', 'copy-' + c.id);
+    dot.addEventListener('click', () => setChapter(i));
+    navTrack.appendChild(dot);
+    navDots.push(dot);
+  });
+}
+
+function setChapter(index) {
+  if (index < 0 || index >= chapters.length || index === current) return;
+  const previous = current;
+  current = index;
+  const c = chapters[index];
+
+  if (previous >= 0) {
+    copySlidesEl.children[previous].classList.remove('is-active');
+    copySlidesEl.children[previous].setAttribute('aria-hidden', 'true');
+    scenes[previous].classList.remove('is-active');
+  }
+  copySlidesEl.children[index].classList.add('is-active');
+  copySlidesEl.children[index].setAttribute('aria-hidden', 'false');
+  scenes[index].classList.add('is-active');
+
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-2', c.accent2);
+  document.body.style.setProperty('--accent', c.accent);
+  document.body.style.setProperty('--accent-2', c.accent2);
+
+  hudLeft.textContent = c.hudL;
+  hudRight.textContent = c.hudR;
+  stageHint.textContent = c.hint;
+  counter.textContent = `${pad(index)} / ${pad(chapters.length - 1)}`;
+  topCounter.textContent = pad(index);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === chapters.length - 1;
+
+  navDots.forEach((dot, i) => {
+    dot.classList.toggle('is-active', i === index);
+    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+  });
+
+  document.title = 'Ansible / Visuell — ' + c.tag;
+  try { history.replaceState(null, '', '#' + c.id); } catch (e) {}
+}
+
+prevBtn.addEventListener('click', () => setChapter(current - 1));
+nextBtn.addEventListener('click', () => setChapter(current + 1));
+
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(current - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); setChapter(0); }
+  else if (e.key === 'End') { e.preventDefault(); setChapter(chapters.length - 1); }
+});
+
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+let swipeX = null;
+let swipeY = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('input,button')) return;
+  swipeX = e.clientX;
+  swipeY = e.clientY;
+});
+stage.addEventListener('pointerup', (e) => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  const dy = e.clientY - swipeY;
+  swipeX = null;
+  swipeY = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) setChapter(current + 1); else setChapter(current - 1);
+  }
+});
+const invHostsData = [
+  { name: 'web01', g: 'web' }, { name: 'web02', g: 'web' }, { name: 'web03', g: 'web' },
+  { name: 'db01', g: 'db' }, { name: 'db02', g: 'db' }, { name: 'gw01', g: 'edge' }
+];
+const invHosts = document.getElementById('invHosts');
+const invCount = document.getElementById('invCount');
+const invPattern = document.getElementById('invPattern');
+invHosts.innerHTML = invHostsData.map((h) => `<div class="host-chip is-hit" data-g="${h.g}"><span class="host-dot"></span><b>${h.name}</b><small>${h.g}</small></div>`).join('');
+function applyGroup(g) {
+  document.querySelectorAll('#invGroups .grp-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.g === g));
+  let n = 0;
+  document.querySelectorAll('#invHosts .host-chip').forEach((el) => {
+    const on = g === 'all' || el.dataset.g === g;
+    el.classList.toggle('is-dim', !on);
+    el.classList.toggle('is-hit', on);
+    if (on) n += 1;
+  });
+  invCount.textContent = n + (n === 1 ? ' Host' : ' Hosts');
+  invPattern.innerHTML = `Pattern: <b>${g}</b> · ${n} Host${n === 1 ? '' : 's'}`;
+}
+document.getElementById('invGroups').addEventListener('click', (e) => {
+  const btn = e.target.closest('.grp-btn');
+  if (btn) applyGroup(btn.dataset.g);
+});
+
+const modData = {
+  apt: { tag: 'Pakete', desc: 'Installiert, entfernt oder aktualisiert Pakete über den Systempaketmanager. state=present oder absent.', code: '- name: nginx installieren\n  apt:\n    name: nginx\n    state: present\n  become: true' },
+  copy: { tag: 'Dateien', desc: 'Kopiert eine Datei vom Control-Node auf den Host. Inhalt und Rechte werden gesetzt.', code: '- name: index.html kopieren\n  copy:\n    src: files/index.html\n    dest: /var/www/html/index.html\n    mode: "0644"' },
+  template: { tag: 'Config', desc: 'Rendert Jinja2 mit Variablen und schreibt das Ergebnis auf den Host. Ideal für Konfigurationsdateien.', code: '- name: nginx.conf schreiben\n  template:\n    src: nginx.conf.j2\n    dest: /etc/nginx/nginx.conf\n  notify: restart nginx' },
+  service: { tag: 'Dienste', desc: 'Startet, stoppt oder aktiviert einen Dienst. enabled=true sorgt für den Start beim Boot.', code: '- name: nginx aktivieren\n  service:\n    name: nginx\n    state: started\n    enabled: true' },
+  user: { tag: 'Konten', desc: 'Legt Benutzer an oder ändert sie. Passwort-Hash, Shell, Gruppen und Home-Verzeichnis sind Argumente.', code: '- name: deploy anlegen\n  user:\n    name: deploy\n    shell: /bin/bash\n    groups: sudo\n    append: true' },
+  file: { tag: 'Dateisystem', desc: 'Setzt Zustand von Pfaden: Verzeichnis, Datei, Link, Rechte, Eigentümer. Auch Löschen mit state=absent.', code: '- name: Verzeichnis anlegen\n  file:\n    path: /srv/app\n    state: directory\n    mode: "0755"' },
+  git: { tag: 'Code', desc: 'Klont oder aktualisiert ein Repository auf dem Host. version wählt Branch, Tag oder Commit.', code: '- name: App auschecken\n  git:\n    repo: https://example.com/app.git\n    dest: /srv/app\n    version: main' },
+  cron: { tag: 'Zeitpläne', desc: 'Verwaltet Cronjobs deklarativ. name identifiziert den Eintrag, state=absent entfernt ihn.', code: '- name: Backup täglich\n  cron:\n    name: backup\n    minute: "0"\n    hour: "3"\n    job: /srv/backup.sh' }
+};
+const modGrid = document.getElementById('modGrid');
+const modTag = document.getElementById('modTag');
+const modName = document.getElementById('modName');
+const modDesc = document.getElementById('modDesc');
+const modCode = document.getElementById('modCode');
+let activeMod = 'apt';
+modGrid.innerHTML = Object.keys(modData).map((k) => `<button class="mod-btn${k === 'apt' ? ' is-active' : ''}" data-mod="${k}">${k}</button>`).join('');
+function showMod(key) {
+  activeMod = key;
+  const m = modData[key];
+  document.querySelectorAll('.mod-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mod === key));
+  modTag.textContent = m.tag;
+  modName.textContent = key;
+  modDesc.textContent = m.desc;
+  modCode.textContent = m.code;
+}
+modGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.mod-btn');
+  if (btn) showMod(btn.dataset.mod);
+});
+showMod(activeMod);
+
+const pbTasksData = [
+  { name: 'nginx installieren', mod: 'apt', state: 'ok', effect: 'nginx installiert' },
+  { name: 'Config schreiben', mod: 'template', state: 'changed', effect: 'Config gesetzt' },
+  { name: 'Dienst starten', mod: 'service', state: 'ok', effect: 'Dienst läuft' },
+  { name: 'Firewall öffnen', mod: 'ufw', state: 'changed', effect: 'Port 80 offen' }
+];
+const pbTasks = document.getElementById('pbTasks');
+const pbState = document.getElementById('pbState');
+const pbProgress = document.getElementById('pbProgress');
+pbTasksData.forEach((t, i) => {
+  const row = document.createElement('div');
+  row.className = 'task-row';
+  row.dataset.i = String(i);
+  row.innerHTML = `<span class="t-idx">${i + 1}</span><div><b>${t.name}</b><small>${t.mod}</small></div><span class="state-pill">—</span>`;
+  pbTasks.appendChild(row);
+  const st = document.createElement('div');
+  st.className = 'pb-state-row';
+  st.dataset.i = String(i);
+  st.innerHTML = `<span>${t.effect}</span><span class="state-pill">—</span>`;
+  pbState.appendChild(st);
+});
+let pbBusy = false;
+const pbRun = document.getElementById('pbRun');
+const pbReset = document.getElementById('pbReset');
+function resetPlaybook() {
+  pbTasks.querySelectorAll('.task-row').forEach((r) => { r.classList.remove('is-active', 'is-done'); r.querySelector('.state-pill').className = 'state-pill'; r.querySelector('.state-pill').textContent = '—'; });
+  pbState.querySelectorAll('.pb-state-row').forEach((r) => { r.classList.remove('is-done'); r.querySelector('.state-pill').className = 'state-pill'; r.querySelector('.state-pill').textContent = '—'; });
+  pbProgress.textContent = '0 / 4';
+  pbRun.textContent = 'Playbook starten';
+  pbRun.disabled = false;
+}
+async function runPlaybook() {
+  if (pbBusy) return;
+  pbBusy = true;
+  resetPlaybook();
+  pbRun.disabled = true;
+  pbRun.textContent = 'läuft …';
+  for (let i = 0; i < pbTasksData.length; i += 1) {
+    const t = pbTasksData[i];
+    const row = pbTasks.querySelector(`.task-row[data-i="${i}"]`);
+    const srow = pbState.querySelector(`.pb-state-row[data-i="${i}"]`);
+    row.classList.add('is-active');
+    await sleep(620);
+    row.classList.remove('is-active');
+    row.classList.add('is-done');
+    const pill = row.querySelector('.state-pill');
+    pill.textContent = t.state;
+    pill.className = 'state-pill st-' + t.state;
+    const sp = srow.querySelector('.state-pill');
+    sp.textContent = t.state;
+    sp.className = 'state-pill st-' + t.state;
+    srow.classList.add('is-done');
+    pbProgress.textContent = `${i + 1} / 4`;
+    await sleep(170);
+  }
+  pbRun.textContent = 'Nochmal ausführen';
+  pbRun.disabled = false;
+  pbBusy = false;
+}
+pbRun.addEventListener('click', runPlaybook);
+pbReset.addEventListener('click', () => { if (!pbBusy) resetPlaybook(); });
+let idemInstalled = false;
+let idemChanged = 0;
+let idemOk = 0;
+let idemRuns = 0;
+const idemBadge = document.getElementById('idemBadge');
+const pkgVersion = document.getElementById('pkgVersion');
+const pkgFill = document.getElementById('pkgFill');
+const pkgState = document.getElementById('pkgState');
+const idemLog = document.getElementById('idemLog');
+const idemChangedEl = document.getElementById('idemChanged');
+const idemOkEl = document.getElementById('idemOk');
+const idemRunsEl = document.getElementById('idemRuns');
+function logIdem(tag, text) {
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-tag ${tag}">${tag}</span><span>${text}</span>`;
+  idemLog.prepend(line);
+}
+function updateIdem() {
+  pkgVersion.textContent = idemInstalled ? '1.24.0-1' : 'nicht installiert';
+  pkgFill.style.width = idemInstalled ? '100%' : '0';
+  pkgFill.style.background = idemInstalled ? 'linear-gradient(90deg, color-mix(in srgb, var(--ok) 55%, transparent), var(--ok))' : '';
+  pkgState.innerHTML = `Zustand: <b>${idemInstalled ? 'present' : 'absent'}</b>`;
+  idemChangedEl.textContent = String(idemChanged);
+  idemOkEl.textContent = String(idemOk);
+  idemRunsEl.textContent = String(idemRuns);
+}
+function setBadge(kind, label) {
+  idemBadge.className = 'idem-badge' + (kind ? ' ' + kind : '');
+  idemBadge.innerHTML = `<i></i>${label}`;
+}
+document.getElementById('idemRun').addEventListener('click', () => {
+  idemRuns += 1;
+  if (idemInstalled) {
+    idemOk += 1;
+    setBadge('ok', 'ok');
+    logIdem('ok', 'nginx ist bereits installiert, nichts zu tun');
+  } else {
+    idemInstalled = true;
+    idemChanged += 1;
+    setBadge('changed', 'changed');
+    logIdem('changed', 'nginx installiert (1.24.0-1), Zustand gesetzt');
+  }
+  updateIdem();
+});
+document.getElementById('idemDrift').addEventListener('click', () => {
+  idemInstalled = false;
+  setBadge('', 'drift');
+  logIdem('drift', 'Drift: jemand hat nginx manuell entfernt');
+  updateIdem();
+});
+updateIdem();
+logIdem('ok', 'bereit: state=present, nginx fehlt noch');
+
+const varLayers = [
+  { key: 'defaults', name: 'role defaults', file: 'roles/nginx/defaults/main.yml', val: 80 },
+  { key: 'group', name: 'group_vars', file: 'group_vars/all.yml', val: 8080 },
+  { key: 'host', name: 'host_vars', file: 'host_vars/web01.yml', val: 8000 },
+  { key: 'extra', name: 'extra-vars', file: '-e http_port=9000', val: 9000 }
+];
+const precList = document.getElementById('precList');
+const precNote = document.getElementById('precNote');
+const effVal = document.getElementById('effVal');
+const effConfig = document.getElementById('effConfig');
+const extraToggle = document.getElementById('extraToggle');
+let extraOn = false;
+precList.innerHTML = varLayers.map((l) => `<div class="prec-layer" data-key="${l.key}"><span class="pl-name"><b>${l.name}</b> · ${l.file}</span><span class="pl-val">${l.val}</span></div>`).join('');
+function updateVars() {
+  const winner = extraOn ? 'extra' : 'host';
+  const value = extraOn ? 9000 : 8000;
+  document.querySelectorAll('.prec-layer').forEach((el) => el.classList.toggle('is-win', el.dataset.key === winner));
+  effVal.textContent = String(value);
+  effConfig.textContent = `listen ${value};`;
+}
+precList.addEventListener('click', (e) => {
+  const el = e.target.closest('.prec-layer');
+  if (!el) return;
+  const l = varLayers.find((x) => x.key === el.dataset.key);
+  const winner = extraOn ? 'extra' : 'host';
+  const wins = el.dataset.key === winner;
+  precNote.innerHTML = wins
+    ? `<b>${l.name}</b> gewinnt: http_port = ${l.val}. ${l.key === 'extra' ? 'extra-vars schlägt alles.' : 'Höher liegt nur extra-vars.'}`
+    : `<b>${l.name}</b> = ${l.val}, wird aber von einer höheren Ebene überschrieben.`;
+});
+extraToggle.addEventListener('change', () => { extraOn = extraToggle.checked; updateVars(); });
+updateVars();
+
+const tplWorkers = document.getElementById('tplWorkers');
+const tplKeepalive = document.getElementById('tplKeepalive');
+const tplWorkersVal = document.getElementById('tplWorkersVal');
+const tplKeepaliveVal = document.getElementById('tplKeepaliveVal');
+const tplOut = document.getElementById('tplOut');
+function renderTemplate() {
+  const w = Number(tplWorkers.value);
+  const k = Number(tplKeepalive.value);
+  tplWorkersVal.textContent = String(w);
+  tplKeepaliveVal.textContent = String(k);
+  tplOut.innerHTML = `<span class="cfg-key">worker_processes</span> <span class="cfg-val">${w}</span>;\n\n<span class="cfg-key">events</span> {\n    <span class="cfg-key">worker_connections</span> <span class="cfg-val">${w * 256}</span>;\n}\n\n<span class="cfg-key">http</span> {\n    <span class="cfg-key">keepalive_timeout</span> <span class="cfg-val">${k}</span>;\n    <span class="cfg-key">server</span> {\n        <span class="cfg-key">listen</span> <span class="cfg-val">80</span>;\n        <span class="cfg-key">server_name</span> <span class="cfg-val">example.internal</span>;\n        <span class="cfg-key">location</span> / {\n            <span class="cfg-key">proxy_pass</span> <span class="cfg-val">http://app</span>;\n        }\n    }\n}`;
+}
+tplWorkers.addEventListener('input', renderTemplate);
+tplKeepalive.addEventListener('input', renderTemplate);
+renderTemplate();
+
+const hdlData = [
+  { name: 'nginx installieren', mod: 'apt', forever: 'ok' },
+  { name: 'Config schreiben', mod: 'template', forever: 'changed' },
+  { name: 'Dienst aktivieren', mod: 'service', forever: 'ok' }
+];
+const hdlList = document.getElementById('hdlList');
+const hdlChanged = document.getElementById('hdlChanged');
+const hdlNotify = document.getElementById('hdlNotify');
+const hdlHandler = document.getElementById('hdlHandler');
+const hdlHandlerPill = document.getElementById('hdlHandlerPill');
+hdlData.forEach((t, i) => {
+  const row = document.createElement('div');
+  row.className = 'hdl-row';
+  row.dataset.i = String(i);
+  row.innerHTML = `<span class="t-idx">${i + 1}</span><div><b>${t.name}</b><small>${t.mod}</small></div><span class="state-pill">—</span>`;
+  hdlList.appendChild(row);
+});
+let hdlBusy = false;
+const hdlRun = document.getElementById('hdlRun');
+const hdlReset = document.getElementById('hdlReset');
+function resetHandler() {
+  hdlList.querySelectorAll('.hdl-row').forEach((r) => { r.classList.remove('is-active'); const p = r.querySelector('.state-pill'); p.className = 'state-pill'; p.textContent = '—'; });
+  hdlHandler.classList.remove('is-fired');
+  hdlHandlerPill.className = 'state-pill';
+  hdlHandlerPill.textContent = '—';
+  hdlNotify.className = 'notify';
+  hdlNotify.innerHTML = 'kein notify';
+  hdlRun.disabled = false;
+  hdlRun.textContent = 'Play ausführen';
+}
+async function runHandler() {
+  if (hdlBusy) return;
+  hdlBusy = true;
+  resetHandler();
+  hdlRun.disabled = true;
+  hdlRun.textContent = 'läuft …';
+  let changed = false;
+  for (let i = 0; i < hdlData.length; i += 1) {
+    const row = hdlList.querySelector(`.hdl-row[data-i="${i}"]`);
+    const pill = row.querySelector('.state-pill');
+    row.classList.add('is-active');
+    await sleep(560);
+    const isChanged = hdlData[i].forever === 'changed' && hdlChanged.checked;
+    const state = isChanged ? 'changed' : 'ok';
+    pill.textContent = state;
+    pill.className = 'state-pill st-' + state;
+    row.classList.remove('is-active');
+    if (isChanged) {
+      changed = true;
+      hdlNotify.className = 'notify';
+      hdlNotify.innerHTML = 'notify: <b>restart nginx</b>';
+      await sleep(260);
+    }
+    await sleep(120);
+  }
+  if (changed) {
+    hdlHandler.classList.add('is-fired');
+    hdlHandlerPill.textContent = 'läuft';
+    hdlHandlerPill.className = 'state-pill st-changed';
+  } else {
+    hdlHandlerPill.textContent = 'skipped';
+    hdlHandlerPill.className = 'state-pill st-skip';
+    hdlNotify.className = 'notify is-off';
+    hdlNotify.innerHTML = 'kein notify, kein Neustart';
+  }
+  hdlRun.disabled = false;
+  hdlRun.textContent = 'Nochmal ausführen';
+  hdlBusy = false;
+}
+hdlRun.addEventListener('click', runHandler);
+hdlReset.addEventListener('click', () => { if (!hdlBusy) resetHandler(); });
+const roleFiles = {
+  defaults: { title: 'defaults/main.yml', tag: 'Defaultwerte', desc: 'Die schwächsten, aber sicheren Werte. Sie gelten, bis jemand sie überschreibt. Hier stehen Ports, Pfade und Versionen mit vernünftigen Vorgaben.', code: 'http_port: 80\nworker_processes: 4' },
+  vars: { title: 'vars/main.yml', tag: 'Feste Rollenwerte', desc: 'Werte, die zur Rolle gehören und nur selten überschrieben werden. Vorsicht: vars schlagen oft group_vars, deshalb sparsam einsetzen.', code: 'nginx_package: nginx\nnginx_service: nginx' },
+  tasks: { title: 'tasks/main.yml', tag: 'Aufgaben', desc: 'Der Kern der Rolle. Von oben nach unten: installieren, konfigurieren, Dienst starten, jeweils idempotent.', code: '- name: nginx installieren\n  apt:\n    name: "{{ nginx_package }}"\n    state: present' },
+  handlers: { title: 'handlers/main.yml', tag: 'Reaktionen', desc: 'Handler, die von Tasks per notify gerufen werden. Der klassische Eintrag startet den Dienst neu, aber nur wenn sich etwas geändert hat.', code: '- name: restart nginx\n  service:\n    name: "{{ nginx_service }}"\n    state: restarted' },
+  templates: { title: 'templates/nginx.conf.j2', tag: 'Vorlagen', desc: 'Jinja2-Dateien, die mit Variablen gerendert werden. Der template-Task findet sie automatisch im templates-Ordner.', code: 'worker_processes {{ worker_processes }};\nlisten {{ http_port }};' },
+  files: { title: 'files/index.html', tag: 'Statische Dateien', desc: 'Dateien, die unverändert kopiert werden. Der copy-Task findet sie automatisch im files-Ordner.', code: '<h1>Hallo</h1>' },
+  meta: { title: 'meta/main.yml', tag: 'Abhängigkeiten', desc: 'Metadaten der Rolle: welche anderen Rollen zuerst laufen müssen, unterstützte Plattformen, Mindestversion.', code: 'dependencies:\n  - common\n  - firewall' }
+};
+const roleTree = document.getElementById('roleTree');
+const roleDetail = document.getElementById('roleDetail');
+const roleTag = document.getElementById('roleTag');
+const roleTreeData = [
+  { key: 'root', label: 'nginx/', lvl: 0, folder: true },
+  { key: 'defaults', label: 'defaults/main.yml', lvl: 1, folder: false },
+  { key: 'vars', label: 'vars/main.yml', lvl: 1, folder: false },
+  { key: 'tasks', label: 'tasks/main.yml', lvl: 1, folder: false },
+  { key: 'handlers', label: 'handlers/main.yml', lvl: 1, folder: false },
+  { key: 'templates', label: 'templates/nginx.conf.j2', lvl: 1, folder: false },
+  { key: 'files', label: 'files/index.html', lvl: 1, folder: false },
+  { key: 'meta', label: 'meta/main.yml', lvl: 1, folder: false }
+];
+roleTree.innerHTML = roleTreeData.map((r) => `<button class="tree-item lvl-${r.lvl}" data-key="${r.key}"><span class="${r.folder ? 'tree-folder' : 'tree-file'}">${r.label}</span></button>`).join('');
+function showRole(key) {
+  const r = roleFiles[key];
+  document.querySelectorAll('.tree-item').forEach((el) => el.classList.toggle('is-active', el.dataset.key === key));
+  if (!r) {
+    roleTag.textContent = 'Rolle';
+    roleDetail.innerHTML = '<h3>nginx/</h3><p>Ein Ordner mit fester Struktur. Ansible findet Tasks, Handler, Templates und Defaults über die Konvention. Du musst keine Pfade im Playbook wiederholen.</p><pre>roles/\n  nginx/\n    defaults/\n    vars/\n    tasks/\n    handlers/\n    templates/\n    files/\n    meta/</pre>';
+    return;
+  }
+  roleTag.textContent = r.tag;
+  roleDetail.innerHTML = `<h3>${r.title}</h3><p>${r.desc}</p><pre></pre>`;
+  roleDetail.querySelector('pre').textContent = r.code;
+}
+roleTree.addEventListener('click', (e) => {
+  const btn = e.target.closest('.tree-item');
+  if (btn) showRole(btn.dataset.key);
+});
+showRole('tasks');
+
+let vaultLocked = true;
+const vaultBox = document.getElementById('vaultBox');
+const vaultToggle = document.getElementById('vaultToggle');
+const vaultToggleText = document.getElementById('vaultToggleText');
+const vaultStateText = document.getElementById('vaultStateText');
+const vaultStateBadge = document.getElementById('vaultStateBadge');
+const vaultPlain = '<pre class="vault-plain">db_user: <b>app</b>\ndb_password: <b>s3cr3t-pa55</b>\napi_token: <b>tk_live_9f3c81</b></pre>';
+const vaultCipher = '<pre class="vault-cipher">$ANSIBLE_VAULT;1.1;AES256\n663864396532363364626265383233663065613636\n343233393338313332346538623436633965376164\n396430376438323765353532363336383362316530\n6132373166643838380a6237353234383962343162\n383833393138316338373563316430653934646239\n...</pre>';
+function renderVault() {
+  vaultBox.innerHTML = vaultLocked ? vaultCipher : vaultPlain;
+  vaultBox.classList.toggle('is-locked', vaultLocked);
+  vaultToggleText.textContent = vaultLocked ? 'Entschlüsseln' : 'Verschlüsseln';
+  vaultStateText.textContent = vaultLocked ? 'verschlüsselt · AES256' : 'entschlüsselt · nur im Speicher';
+  vaultStateBadge.textContent = vaultLocked ? 'im Git sicher' : 'Klartext, nicht committen';
+  vaultStateBadge.style.color = vaultLocked ? 'var(--accent)' : 'var(--changed)';
+}
+vaultToggle.addEventListener('click', () => { vaultLocked = !vaultLocked; renderVault(); });
+renderVault();
+
+const execHosts = ['web01', 'web02', 'web03', 'db01', 'cache01', 'edge01'];
+const execHostGrid = document.getElementById('execHostGrid');
+const execForks = document.getElementById('execForks');
+const execForksVal = document.getElementById('execForksVal');
+const execOffline = document.getElementById('execOffline');
+const execRound = document.getElementById('execRound');
+const execSummary = document.getElementById('execSummary');
+let execBusy = false;
+execHostGrid.innerHTML = execHosts.map((h) => `<div class="exec-host" data-host="${h}"><span class="eh-dot"></span><b>${h}</b><small>wartet</small></div>`).join('');
+const execCard = (name) => execHostGrid.querySelector(`.exec-host[data-host="${name}"]`);
+function resetExec() {
+  execHostGrid.querySelectorAll('.exec-host').forEach((el) => { el.className = 'exec-host'; el.querySelector('small').textContent = 'wartet'; });
+  execRound.textContent = 'bereit';
+  execSummary.textContent = 'Noch nicht gestartet.';
+  document.getElementById('execRun').disabled = false;
+}
+execForks.addEventListener('input', () => { execForksVal.textContent = execForks.value; });
+document.getElementById('execReset').addEventListener('click', () => { if (!execBusy) resetExec(); });
+document.getElementById('execRun').addEventListener('click', async () => {
+  if (execBusy) return;
+  execBusy = true;
+  resetExec();
+  const runBtn = document.getElementById('execRun');
+  runBtn.disabled = true;
+  const forks = Number(execForks.value);
+  const batches = [];
+  for (let i = 0; i < execHosts.length; i += forks) batches.push(execHosts.slice(i, i + forks));
+  let done = 0;
+  let failed = 0;
+  for (let b = 0; b < batches.length; b += 1) {
+    const batch = batches[b];
+    execRound.textContent = `Runde ${b + 1} / ${batches.length}`;
+    batch.forEach((name) => {
+      const el = execCard(name);
+      el.classList.add('is-running');
+      el.querySelector('small').textContent = 'läuft …';
+    });
+    await sleep(620);
+    batch.forEach((name) => {
+      const el = execCard(name);
+      el.classList.remove('is-running');
+      if (execOffline.checked && name === 'db02') {
+        el.classList.add('is-err');
+        el.querySelector('small').textContent = 'unreachable';
+        failed += 1;
+      } else {
+        el.classList.add('is-done');
+        el.querySelector('small').textContent = 'ok';
+        done += 1;
+      }
+    });
+    await sleep(180);
+  }
+  execRound.textContent = 'fertig';
+  execSummary.innerHTML = `<b>${done}</b> ok · ${failed} unreachable · ${batches.length} Runden`;
+  runBtn.disabled = false;
+  execBusy = false;
+});
+resetExec();
+
+const cliData = [
+  { cmd: 'ansible all -m ping', out: [
+    ['head', 'web01 | SUCCESS => { "changed": false, "ping": "pong" }'],
+    ['head', 'web02 | SUCCESS => { "changed": false, "ping": "pong" }'],
+    ['dim', 'db01 | SUCCESS => { "changed": false, "ping": "pong" }'],
+    ['ok', '3 Hosts erreichbar, kein Agent nötig.']
+  ] },
+  { cmd: 'ansible webservers -m apt -a "name=nginx state=present" --become', out: [
+    ['head', 'web01 | CHANGED => { "changed": true }'],
+    ['head', 'web02 | SUCCESS => { "changed": false }'],
+    ['dim', 'web03 | CHANGED => { "changed": true }'],
+    ['ok', 'ad-hoc: schnell, aber nicht als Datei gespeichert.']
+  ] },
+  { cmd: 'ansible-playbook -i inventory.ini site.yml --check', out: [
+    ['head', 'PLAY [Webserver konfigurieren] ***************************'],
+    ['warn', 'TASK [template] would change /etc/nginx/nginx.conf'],
+    ['dim', 'changed=1 unreachable=0 failed=0 skipped=0'],
+    ['ok', '--check zeigt den Plan, ohne zu schreiben.']
+  ] },
+  { cmd: 'ansible-playbook site.yml --limit web01 --tags config', out: [
+    ['head', 'PLAY [Webserver konfigurieren] ***************************'],
+    ['dim', 'skipping: [web02] (limit)'],
+    ['dim', 'skipping: [web03] (limit)'],
+    ['head', 'TASK [Config schreiben] *******************************'],
+    ['ok', 'nur web01, nur der config-Tag.']
+  ] }
+];
+const termOut = document.getElementById('termOut');
+let termBusy = false;
+function addTerm(text, cls) {
+  const line = document.createElement('div');
+  line.className = 'term-line' + (cls ? ' ' + cls : '');
+  line.textContent = text;
+  termOut.appendChild(line);
+  termOut.scrollTop = termOut.scrollHeight;
+}
+async function runCmd(entry) {
+  if (termBusy) return;
+  termBusy = true;
+  addTerm('$ ' + entry.cmd, 'cmd');
+  await sleep(260);
+  for (const [cls, text] of entry.out) {
+    addTerm(text, cls);
+    await sleep(180);
+  }
+  addTerm('', 'dim');
+  termBusy = false;
+}
+document.querySelectorAll('.cmd-btn').forEach((btn) => {
+  btn.addEventListener('click', () => runCmd(cliData[Number(btn.dataset.cmd)]));
+});
+document.getElementById('termClear').addEventListener('click', () => { termOut.innerHTML = ''; });
+addTerm('$ # Befehl links wählen', 'dim');
+addTerm('$ # oder mit ← → durch die Kapitel gehen', 'dim');
+const bootStages = [
+  { name: 'Basis', tag: 'Schritt 01', title: 'Basis', desc: 'User anlegen, SSH-Key hinterlegen, sudo vorbereiten. Erst danach darf automatisiert werden.', mods: ['user', 'authorized_key', 'lineinfile'], status: 'SSH bereit', sub: 'deploy darf sich anmelden', fill: 20 },
+  { name: 'Pakete', tag: 'Schritt 02', title: 'Pakete', desc: 'Paketlisten aktualisieren und die nötige Software installieren: nginx, Python, Werkzeuge. Alles deklarativ über apt.', mods: ['apt', 'cache_valid_time'], status: 'Pakete installiert', sub: 'nginx und Python sind da', fill: 40 },
+  { name: 'Config', tag: 'Schritt 03', title: 'Config', desc: 'Templates rendern die echten Konfigurationsdateien aus Variablen. Erst schreiben, dann prüfen, dann den Dienst neu laden.', mods: ['template', 'notify'], status: 'Config geschrieben', sub: 'nginx.conf ist gesetzt', fill: 60 },
+  { name: 'Dienst', tag: 'Schritt 04', title: 'Dienst', desc: 'Dienst starten und für den Boot aktivieren. Der Handler startet nur neu, wenn sich die Config wirklich geändert hat.', mods: ['service', 'handler'], status: 'Dienst läuft', sub: 'nginx ist enabled', fill: 80 },
+  { name: 'Verify', tag: 'Schritt 05', title: 'Verify', desc: 'Prüfen, dass der Dienst antwortet: HTTP-Status, Port, Prozess. Ein Playbook endet mit Beweis, nicht mit Hoffnung.', mods: ['uri', 'command', 'assert'], status: 'geprüft', sub: 'HTTP 200 vom lokalen Port', fill: 100 }
+];
+const bootStepper = document.getElementById('bootStepper');
+const bootStatus = document.getElementById('bootStatus');
+const bootSub = document.getElementById('bootSub');
+const bootFill = document.getElementById('bootFill');
+const bootStageTag = document.getElementById('bootStageTag');
+const bootTitle = document.getElementById('bootTitle');
+const bootDesc = document.getElementById('bootDesc');
+const bootMods = document.getElementById('bootMods');
+const bootNext = document.getElementById('bootNext');
+const bootReset = document.getElementById('bootReset');
+let bootStep = 0;
+bootStepper.innerHTML = bootStages.map((s, i) => `<div class="step" data-i="${i}"><span class="step-num">${i + 1}</span><span class="step-name">${s.name}</span></div>`).join('');
+function renderBoot() {
+  const s = bootStages[bootStep];
+  document.querySelectorAll('.step').forEach((el, i) => {
+    el.classList.toggle('is-active', i === bootStep);
+    el.classList.toggle('is-done', i < bootStep);
+  });
+  bootStageTag.textContent = s.tag;
+  bootTitle.textContent = s.title;
+  bootDesc.textContent = s.desc;
+  bootMods.innerHTML = s.mods.map((m) => `<span class="boot-mod on">${m}</span>`).join('');
+  bootStatus.innerHTML = `${s.status} · <b>${bootStep + 1} / 5</b>`;
+  bootSub.textContent = s.sub;
+  bootFill.style.width = s.fill + '%';
+  bootNext.textContent = bootStep >= bootStages.length - 1 ? 'Fertig' : 'Nächster Schritt';
+  bootNext.disabled = bootStep >= bootStages.length - 1;
+}
+bootNext.addEventListener('click', () => {
+  if (bootStep < bootStages.length - 1) { bootStep += 1; renderBoot(); }
+});
+bootReset.addEventListener('click', () => { bootStep = 0; renderBoot(); });
+renderBoot();
+
+const localItems = [
+  { name: 'Dotfiles verlinken', tag: 'file', state: 'changed' },
+  { name: 'Pakete installieren', tag: 'apt', state: 'changed' },
+  { name: 'Cronjob anlegen', tag: 'cron', state: 'changed' },
+  { name: 'Shell konfigurieren', tag: 'lineinfile', state: 'ok' },
+  { name: 'SSH-Config schreiben', tag: 'template', state: 'changed' }
+];
+const localList = document.getElementById('localList');
+const localProgress = document.getElementById('localProgress');
+const localRun = document.getElementById('localRun');
+const localReset = document.getElementById('localReset');
+let localBusy = false;
+localList.innerHTML = localItems.map((t, i) => `<div class="local-item" data-i="${i}"><span class="li-dot"></span><span>${t.name} · ${t.tag}</span><small>wartet</small></div>`).join('');
+function resetLocal() {
+  localList.querySelectorAll('.local-item').forEach((el) => { el.className = 'local-item'; el.querySelector('small').textContent = 'wartet'; });
+  localProgress.textContent = '0 / 5';
+  localRun.textContent = 'Lokales Playbook ausführen';
+  localRun.disabled = false;
+}
+localReset.addEventListener('click', () => { if (!localBusy) resetLocal(); });
+localRun.addEventListener('click', async () => {
+  if (localBusy) return;
+  localBusy = true;
+  resetLocal();
+  localRun.disabled = true;
+  localRun.textContent = 'läuft …';
+  for (let i = 0; i < localItems.length; i += 1) {
+    const el = localList.querySelector(`.local-item[data-i="${i}"]`);
+    el.classList.add('is-active');
+    el.querySelector('small').textContent = 'läuft …';
+    await sleep(480);
+    el.classList.remove('is-active');
+    el.classList.add('is-done');
+    el.querySelector('small').textContent = localItems[i].state;
+    localProgress.textContent = `${i + 1} / 5`;
+    await sleep(140);
+  }
+  localRun.textContent = 'Nochmal ausführen';
+  localRun.disabled = false;
+  localBusy = false;
+});
+resetLocal();
+
+function initFromHash() {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  setChapter(index >= 0 ? index : 0);
+}
+
+renderCopy();
+renderNav();
+topTotal.textContent = pad(chapters.length - 1);
+setChapter(0);
+initFromHash();
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  if (index >= 0) setChapter(index);
+});
+</script>
+</body>
+</html>
