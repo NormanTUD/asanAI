@@ -61,11 +61,12 @@
     var hover = null;
     var active = true, ready = false, dead = false, done = false, started = false;
     var timer = 0, fast = false, move = 0, pendingStart = false;
-    var steps = 0, maxSteps = 170;
-    var model = null, optimizer = null, xs = null, ys = null;
-    var halfGap = null, meanHalf = [0, 0, 0], predHalf = null;
+    var steps = 0, maxSteps = 500;
+    var model = null, optimizer = null, xs = null, ys = null, weights = null;
+    var halfGap = null, trainingHalfGap = null, meanHalf = [0, 0, 0], predHalf = null;
+    var outlierMask = [], outlierOffset = [];
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
-    var lossHistory = [], loss = NaN, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
+    var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
     var initialMean = 1;
 
     var N = 7, COUNT = N * N;
@@ -96,7 +97,7 @@
       };
     }
 
-    var base = [], sourceLocal = [], targetLocal = [], jitterS = [], jitterT = [];
+    var base = [], sourceLocal = [], jitterS = [];
     (function build() {
       for (var iu = 0; iu < N; iu++) {
         for (var iv = 0; iv < N; iv++) {
@@ -110,14 +111,12 @@
         p[1] += (rb() - 0.5) * 0.14;
         p[2] += (rb() - 0.5) * 0.10;
       });
-      var rs = rng(17), rt = rng(41);
+      var rs = rng(17);
       base.forEach(function (p) {
         jitterS.push([(rs() - 0.5) * 0.07, (rs() - 0.5) * 0.07, (rs() - 0.5) * 0.09]);
-        jitterT.push([(rt() - 0.5) * 0.07, (rt() - 0.5) * 0.07, (rt() - 0.5) * 0.09]);
       });
       base.forEach(function (p, i) {
         sourceLocal.push([p[0] + jitterS[i][0], p[1] + jitterS[i][1], p[2] + jitterS[i][2]]);
-        targetLocal.push([p[0] + jitterT[i][0], p[1] + jitterT[i][1], p[2] + jitterT[i][2]]);
       });
     })();
 
@@ -130,17 +129,26 @@
       return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
     }
     var INITIAL_ANGLE = 62, INITIAL_ROLL = 26, INITIAL_SHIFT = 1.8;
-    function targetPointsAt(angle, roll, shift) {
-      var a = angle * Math.PI / 180, r = roll * Math.PI / 180, out = [];
-      for (var i = 0; i < targetLocal.length; i++) {
-        var p = rotateY(rotateZ(targetLocal[i], r), a);
-        out.push([p[0] + shift, p[1], p[2]]);
-      }
-      return out;
-    }
-
     source0 = sourceLocal.map(function (p) { return p.slice(); });
-    target0 = targetPointsAt(INITIAL_ANGLE, INITIAL_ROLL, INITIAL_SHIFT);
+    var ta = INITIAL_ANGLE * Math.PI / 180, tr = INITIAL_ROLL * Math.PI / 180;
+    target0 = source0.map(function (p) {
+      var q = rotateY(rotateZ(p, tr), ta);
+      return [q[0] + INITIAL_SHIFT, q[1], q[2]];
+    });
+    var ro = rng(97);
+    for (var oi = 0; oi < COUNT; oi++) {
+      var isOutlier = oi % 10 === 4;
+      outlierMask.push(isOutlier);
+      if (!isOutlier) { outlierOffset.push([0, 0, 0]); continue; }
+      var dir = [ro() - 0.5, ro() - 0.5, ro() - 0.5];
+      var dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+      var mag = 0.16 + ro() * 0.08;
+      var off = [dir[0] / dl * mag, dir[1] / dl * mag, dir[2] / dl * mag];
+      outlierOffset.push(off);
+      target0[oi][0] += off[0];
+      target0[oi][1] += off[1];
+      target0[oi][2] += off[2];
+    }
     sourceCur = source0.map(function (p) { return p.slice(); });
     targetCur = target0.map(function (p) { return p.slice(); });
     halfGap = source0.map(function (p, i) {
@@ -153,6 +161,7 @@
     initialMean = 0;
     for (var im = 0; im < COUNT; im++) initialMean += distance(source0[im], target0[im]) / COUNT;
     if (!isFinite(initialMean) || initialMean < 1e-6) initialMean = 1;
+    trainingHalfGap = halfGap.map(function (p) { return [p[0], p[1], p[2]]; });
 
     function edges(pts, radius) {
       var out = [];
@@ -198,14 +207,23 @@
     }
 
     function updateMetrics() {
-      var sum = 0, min = Infinity, max = 0;
+      var sum = 0, sumSq = 0, min = Infinity, max = 0, inlierSq = 0, inlierCount = 0, inlierMax = 0;
       for (var i = 0; i < COUNT; i++) {
         var d = distance(sourceCur[i], targetCur[i]);
         sum += d;
+        sumSq += d * d;
         if (d < min) min = d;
         if (d > max) max = d;
+        if (!outlierMask[i]) {
+          inlierSq += d * d;
+          inlierCount++;
+          if (d > inlierMax) inlierMax = d;
+        }
       }
       meanResidual = sum / COUNT;
+      visualLoss = sumSq / COUNT;
+      inlierLoss = inlierCount ? inlierSq / inlierCount : visualLoss;
+      inlierMaxResidual = inlierMax;
       minResidual = isFinite(min) ? min : 0;
       maxResidual = Math.max(minResidual + 1e-6, max);
       alignment = clamp(1 - meanResidual / initialMean, 0, 1);
@@ -276,6 +294,22 @@
       return V.alpha(col, a);
     }
 
+    function drawCloudGlow(pts, baseCol) {
+      if (!pts.length) return;
+      var qs = pts.map(function (p) { return project(p); });
+      var cx = 0, cy = 0;
+      qs.forEach(function (q) { cx += q.x / qs.length; cy += q.y / qs.length; });
+      var radius = 0;
+      qs.forEach(function (q) { radius = Math.max(radius, Math.hypot(q.x - cx, q.y - cy)); });
+      radius = Math.max(36, radius * 1.25);
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      g.addColorStop(0, V.alpha(baseCol, 0.13));
+      g.addColorStop(0.55, V.alpha(baseCol, 0.045));
+      g.addColorStop(1, V.alpha(baseCol, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    }
+
     function drawFaces(ctx, pts, faceList, resNorm, baseCol) {
       var fs = faceList.map(function (f) {
         var q = f.map(function (i) { return project(pts[i]); });
@@ -292,6 +326,9 @@
         ctx.lineTo(f.p[3].x, f.p[3].y);
         ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = alphaColor(col, 0.035 + heat * 0.07);
+        ctx.lineWidth = 0.55;
+        ctx.stroke();
       });
     }
 
@@ -314,6 +351,10 @@
       ps.forEach(function (o) {
         var r = 2.7 + Math.max(0, 1 - (o.q.z + 1) / 2) * 1.3;
         var col = V.mix(baseCol, shadeColor(baseCol, resNorm[o.i]), heat);
+        ctx.beginPath();
+        ctx.arc(o.q.x, o.q.y, r * 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = alphaColor(col, 0.10 + heat * 0.08);
+        ctx.fill();
         ctx.beginPath();
         ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
@@ -349,7 +390,7 @@
       var dx = align === "right" ? -9 : 9;
       V.label(ctx, text, q.x + dx, q.y - 9, {
         font: '700 ' + Math.max(11, api.font("canvas-sm") + 1) + 'px "Open Sans", sans-serif',
-        color: color, align: align, alpha: alpha
+        color: color, align: align, alpha: alpha, bg: C.paper, bgAlpha: 0.84
       });
     }
 
@@ -421,8 +462,8 @@
         drawLabelAt(sourceCur, hover.index, pair[0], C.blue, "right", 1);
         drawLabelAt(targetCur, hover.index, pair[1], C.green, "left", 1);
       }
-      V.heading(ctx, DE ? "Englisch" : "English", 14, 16, C.muted, 10, 1);
-      V.heading(ctx, DE ? "Japanisch" : "Japanese", w - 14, 16, C.muted, 10, 1);
+      V.label(ctx, DE ? "Englisch" : "English", 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "left", bg: C.paper, bgAlpha: 0.86, pad: 2 });
+      V.label(ctx, DE ? "Japanisch" : "Japanese", w - 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "right", bg: C.paper, bgAlpha: 0.86, pad: 2 });
       canvas.setAttribute("aria-label", DE
         ? "Zwei Punktwolken. Die KI verschiebt beide aufeinander zu. Ausrichtung " + Math.round(alignment * 100) + " Prozent, Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "noch offen") + "."
         : "Two point clouds. The AI moves both toward each other. Alignment " + Math.round(alignment * 100) + " percent, loss " + (isFinite(loss) ? V.fmt(loss, 4) : "pending") + ".");
@@ -515,16 +556,16 @@
         : (DE ? "Training neu starten" : "Restart training");
       if (!started && ready) {
         noteEl.textContent = DE
-          ? "Drücke Weiter oder „Übersetzung lernen“. Dann bewegt die KI beide Wolken langsam aufeinander zu. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären."
-          : "Press Next or “Learn translation”. The AI then slowly moves both clouds toward each other. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.";
+          ? "Drücke Weiter oder „Übersetzung lernen“. Dann bewegt die KI beide Wolken langsam aufeinander zu. Das echte kleine Dense-Netz (TensorFlow.js, Adam) passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
+          : "Press Next or “Learn translation”. The AI then slowly moves both clouds toward each other. The real small dense network (TensorFlow.js, Adam) fits 90% of the points exactly; 10% remain approximate on purpose. This can take a short moment: the computer optimises the network with methods we explain in detail later.";
       } else if (finished) {
         noteEl.textContent = DE
           ? "Die Verschiebung ist gelernt. Du kannst das Training neu starten."
           : "The translation is learned. You can restart the training.";
       } else if (ready) {
         noteEl.textContent = DE
-          ? "Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären."
-          : "This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.";
+          ? "Das echte kleine Dense-Netz (TensorFlow.js, Adam) passt 90 % der Punkte exakt an; 10 % bleiben absichtlich ungefähr. Das kann einen kurzen Moment dauern: Der Computer optimiert das Netz mit Methoden, die wir später im Detail erklären."
+          : "The real small dense network (TensorFlow.js, Adam) fits 90% of the points exactly; 10% remain approximate on purpose. This can take a short moment: the computer optimises the network with methods we explain in detail later.";
       }
     }
 
@@ -537,6 +578,8 @@
       xs = null;
       if (ys) { try { ys.dispose(); } catch (e) {} }
       ys = null;
+      if (weights) { try { weights.dispose(); } catch (e) {} }
+      weights = null;
     }
 
     function predict() {
@@ -553,34 +596,42 @@
       var lossTensor = tf.tidy(function () {
         return optimizer.minimize(function () {
           var pred = model.apply(xs);
-          return tf.losses.meanSquaredError(ys, pred);
+          var diff = tf.sub(ys, pred);
+          return tf.mean(tf.mul(tf.square(diff), weights));
         }, true);
       });
       if (!lossTensor) { done = true; updateStatus(); return; }
-      var l = lossTensor.dataSync()[0];
       lossTensor.dispose();
-      loss = l;
       steps++;
-      lossHistory.push(l);
-      if (lossHistory.length > 240) lossHistory.shift();
       predict();
       updateMetrics();
-      if (l < 0.0016 || steps >= maxSteps || (alignment > 0.93 && steps > 24)) done = true;
+      loss = visualLoss;
+      lossHistory.push(loss);
+      if (lossHistory.length > 240) lossHistory.shift();
+      if (steps >= maxSteps || (inlierMaxResidual < 0.02 && steps > 18)) done = true;
       updateStatus();
     }
 
     function buildModel() {
       disposeModel();
-      model = tf.sequential();
-      model.add(tf.layers.dense({ units: 20, activation: "tanh", inputShape: [3] }));
-      model.add(tf.layers.dense({ units: 20, activation: "tanh" }));
-      model.add(tf.layers.dense({ units: 3 }));
+      var input = tf.input({ shape: [3] });
+      var linear = tf.layers.dense({ units: 3 }).apply(input);
+      var hidden = tf.layers.dense({ units: 24, activation: "tanh" }).apply(input);
+      hidden = tf.layers.dense({ units: 24, activation: "tanh" }).apply(hidden);
+      var residual = tf.layers.dense({ units: 3, kernelInitializer: "zeros", biasInitializer: "zeros" }).apply(hidden);
+      model = tf.model({ inputs: input, outputs: tf.layers.add().apply([linear, residual]) });
       optimizer = tf.train.adam(0.06);
       xs = tf.tensor2d(source0);
-      var residual = halfGap.map(function (p) {
+      var residual = trainingHalfGap.map(function (p) {
         return [p[0] - meanHalf[0], p[1] - meanHalf[1], p[2] - meanHalf[2]];
       });
       ys = tf.tensor2d(residual);
+      var weightData = new Float32Array(COUNT * 3);
+      for (var wi = 0; wi < COUNT; wi++) {
+        var w = outlierMask[wi] ? 0 : 1;
+        weightData[wi * 3] = w; weightData[wi * 3 + 1] = w; weightData[wi * 3 + 2] = w;
+      }
+      weights = tf.tensor2d(weightData, [COUNT, 3]);
       predHalf = source0.map(function () { return [0, 0, 0]; });
       steps = 0;
       done = false;
@@ -738,9 +789,29 @@
       startLoop();
       return true;
     }
+    function cameraAtStart() {
+      return Math.abs(yaw + 0.62) < 0.03 && Math.abs(pitch - 0.44) < 0.03 && Math.abs(zoom - 1) < 0.03;
+    }
+    function atStartState() {
+      return !started && steps === 0 && move < 0.001 && cameraAtStart();
+    }
+
     function prevInternal() {
-      if (!started) return false;
-      restart();
+      if (atStartState()) return false;
+      if (!started && steps === 0 && move < 0.001) {
+        yaw = -0.62; pitch = 0.44; zoom = 1;
+        hover = null; drag = null;
+        draw();
+        return true;
+      }
+      stopLoop();
+      started = false;
+      buildModel();
+      yaw = -0.62; pitch = 0.44; zoom = 1;
+      hover = null; drag = null;
+      updateStatus();
+      draw();
+      drawLoss();
       return true;
     }
 
@@ -755,6 +826,9 @@
       get done() { return done; },
       get finished() { return done && move >= 1; },
       get started() { return started; },
+      get yaw() { return yaw; },
+      get pitch() { return pitch; },
+      get zoom() { return zoom; },
       get move() { return move; },
       get ready() { return ready; },
       get source() { return sourceCur; },
@@ -770,7 +844,7 @@
       next: nextInternal,
       prev: prevInternal,
       hasNext: function () { return ready ? !(done && move >= 1) : true; },
-      hasPrev: function () { return started; },
+      hasPrev: function () { return !atStartState(); },
       onKey: function (e) { return api.util && api.util.arrowKey ? api.util.arrowKey(e, nextInternal, prevInternal) : false; },
       resize: resize,
       pause: function () { active = false; stopLoop(); },
