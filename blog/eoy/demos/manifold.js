@@ -34,8 +34,7 @@
           '<div class="ls-manifold-loss-wrap"><canvas class="ls-manifold-loss-canvas" role="img" aria-label="' + (DE ? "Loss-Kurve: wie weit die beiden Mannigfaltigkeiten noch auseinanderliegen." : "Loss curve: how far the two manifolds are still apart.") + '"></canvas></div>' +
           '<p class="ls-manifold-loss-text"><b>Loss:</b> ' + (DE ? "Der Loss misst, wie weit die beiden Oberflächen für jeden einzelnen Punkt im Mittel auseinanderliegen. Wir verwenden den mittleren quadratischen Abstand (MSE). Klein heißt fast deckungsgleich." : "The loss measures how far the two surfaces are apart on average for each individual point. We use the mean squared distance (MSE). Small means almost identical.") + '</p>' +
           '<p class="ls-manifold-note">' + (DE ? "Ein neuronales Netz sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "A neural network is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
-          '<div class="ls-manifold-legend"><i class="is-en" title="' + (DE ? "Englisch: hell = nah, dunkel = fern" : "English: light = close, dark = far") + '"></i><i class="is-jp" title="' + (DE ? "Deutsch: hell = nah, dunkel = fern" : "German: light = close, dark = far") + '"></i></div>' +
-          '<div class="ls-manifold-legend ls-manifold-legend--diff"><span>' + (DE ? "gut" : "good") + '</span><i class="is-diff"></i><span>' + (DE ? "schlecht" : "bad") + '</span></div>' +
+          '<div class="ls-manifold-legend ls-manifold-legend--diff" style="opacity:0"><span>' + (DE ? "gut" : "good") + '</span><i class="is-diff"></i><span>' + (DE ? "schlecht" : "bad") + '</span></div>' +
         '</aside>' +
         '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Gitternetze. Ein neuronales Netz verschiebt das obere auf das untere; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two grid meshes. A neural network moves the upper one onto the lower one; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Deutsch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and German. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
       '</div>' +
@@ -43,7 +42,6 @@
       '<div class="ls-manifold-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-manifold-autorotate">' + (DE ? "Auto-Drehung: an" : "Auto-rotate: on") + '</button>' +
-        '<span class="ls-manifold-cam" aria-live="polite"></span>' +
       '</div>' +
       '<div class="ls-manifold-readout" aria-live="polite"></div>';
     root.appendChild(el);
@@ -58,7 +56,7 @@
     var noteEl = el.querySelector(".ls-manifold-note");
     var restartBtn = el.querySelector(".ls-manifold-find");
     var autoBtn = el.querySelector(".ls-manifold-autorotate");
-    var camEl = el.querySelector(".ls-manifold-cam");
+    var diffLegend = el.querySelector(".ls-manifold-legend--diff");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
     var size = null, ctx = null, lossSize = null, lossCtx = null;
@@ -541,7 +539,7 @@
 
     function updateReadout() {
       var pair = hover ? WORDS[hover.index] : null;
-      if (camEl) camEl.textContent = (DE ? "Kamera" : "camera") + ": yaw " + V.fmt(yaw, 2) + " · pitch " + V.fmt(pitch, 2) + " · zoom " + V.fmt(zoom, 2);
+      if (diffLegend) diffLegend.style.opacity = String(Math.max(0, Math.min(1, heat)));
       readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + Math.round(alignment * 100) + '%</span></span>' +
         '<span><b>Loss</b> <span class="ls-manifold-value">' + (isFinite(loss) ? V.fmt(loss, 4) : "–") + '</span></span>' +
         '<span><b>' + (DE ? "Abstand" : "gap") + '</b> <span class="ls-manifold-value">' + V.fmt(meanResidual, 3) + '</span></span>' +
