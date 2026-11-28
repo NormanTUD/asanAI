@@ -394,6 +394,10 @@
     Sobald man die Frage so stellt, erkennt man dasselbe Muster in Regen, Gehirnen,
     Metallen, Sprachen, Märkten und im Kosmos. Dreizehn Räume. Ein Prinzip.
   </p>
+  <p class="lede" style="font-size:14px;color:var(--muted);margin-top:16px">
+    Bewege die Maus über eine Karte: Die gestrichelte Linie zeigt immer zum
+    nächsten Seed. Genau das ist die ganze Regel.
+  </p>
 
   <div class="hero-grid">
     <div class="formula-card">
@@ -1106,6 +1110,47 @@ function drawOverlay(scene, time) {
   ctx.restore();
 }
 
+function drawPointerRule(scene) {
+  const { ctx, seeds, w, h, pointer } = scene;
+  if (!pointer) return;
+  const seed = seeds[pointer.seed];
+  if (!seed) return;
+  const px = pointer.x * w;
+  const py = pointer.y * h;
+  const sx = seed.x * w;
+  const sy = seed.y * h;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = "rgba(255,255,255,.66)";
+  ctx.lineWidth = 1.3;
+  ctx.shadowColor = hsl(seed.h, seed.s, seed.l);
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(sx, sy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(255,255,255,.86)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "rgba(5,8,13,.72)";
+  ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = hsl(seed.h, seed.s, Math.min(88, seed.l + 18));
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.stroke();
+  const label = "nächster Seed";
+  ctx.font = "9px ui-monospace, monospace";
+  ctx.textAlign = "left";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(5,8,13,.86)";
+  ctx.strokeText(label, px + 8, py - 8);
+  ctx.fillStyle = "rgba(255,255,255,.82)";
+  ctx.fillText(label, px + 8, py - 8);
+  ctx.restore();
+}
+
 function drawScene(scene, time) {
   const { ctx, off, seeds, w, h, cfg, dpr } = scene;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1117,11 +1162,37 @@ function drawScene(scene, time) {
     const pulse = 1 + 0.10 * Math.sin(time * 1.8 + i * 0.7);
     drawMarker(ctx, s.x * w, s.y * h, markerSize * pulse, cfg.marker, s, time, i);
   });
+  drawPointerRule(scene);
   const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.7);
   g.addColorStop(0, "rgba(255,255,255,0.018)");
   g.addColorStop(1, "rgba(0,0,0,0.18)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+}
+
+function attachInteraction(scene) {
+  const canvas = scene.canvas;
+  canvas.style.cursor = "crosshair";
+  canvas.onpointermove = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
+    const ny = clamp((ev.clientY - rect.top) / rect.height, 0, 1);
+    let best = 0;
+    let bestD = Infinity;
+    scene.seeds.forEach((seed, i) => {
+      const dx = nx - seed.x;
+      const dy = ny - seed.y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    scene.pointer = { x: nx, y: ny, seed: best };
+    if (reduced) drawScene(scene, 0);
+  };
+  canvas.onpointerleave = () => {
+    scene.pointer = null;
+    if (reduced) drawScene(scene, 0);
+  };
 }
 
 const scenes = [];
@@ -1149,6 +1220,7 @@ const io = new IntersectionObserver((entries) => {
 
 scenes.forEach((scene) => {
   io.observe(scene.canvas);
+  attachInteraction(scene);
   if (reduced) {
     drawScene(scene, 0);
     scene.canvas.closest(".card")?.classList.add("in");
@@ -1178,6 +1250,7 @@ window.addEventListener("resize", () => {
     scenes.forEach((scene) => {
       const rebuilt = buildScene(scene.canvas, scene.cfg);
       Object.assign(scene, rebuilt, { visible: scene.visible, domain: scene.domain });
+      attachInteraction(scene);
       drawScene(scene, 0);
     });
   }, 180);
