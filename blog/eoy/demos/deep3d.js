@@ -841,6 +841,15 @@
       return "\\underbrace{" + tex + "}_{\\text{" + label + "}}";
     }
 
+    function texNum(v) { var s = Number(v).toFixed(3); return DE ? s.replace(".", "{,}") : s; }
+    function texMatrix(rows) {
+      return "\\begin{pmatrix}" + rows.map(function (row) {
+        return row.map(texNum).join(" & ");
+      }).join(" \\\\ ") + "\\end{pmatrix}";
+    }
+    function texVector(arr) { return texMatrix(arr.map(function (v) { return [v]; })); }
+    function texRow(arr) { return texMatrix([arr]); }
+
     function liveFormulaTex(isRow) {
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
       var inDim = isRow ? 1 : 2;
@@ -884,6 +893,67 @@
       );
     }
 
+    function numericFormulaTex(isRow) {
+      var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var NL = " \\\\ ";
+      if (isRow) {
+        var xVal = texNum(st.rowX);
+        var w1Mat = st.live ? texMatrix(st.live.w1) : "\\cdots";
+        var b1Vec = st.live ? texVector(st.live.b1) : "\\cdots";
+        var h1Vec = texVector(st.act.a1 || []);
+        var w2Mat = st.live ? texMatrix(st.live.w2mat) : "\\cdots";
+        var b2Vec = st.live ? texVector(st.live.b2) : "\\cdots";
+        var h2Vec = texVector(st.act.a2 || []);
+        var w3Mat = st.live ? texMatrix(st.live.w3mat) : "\\cdots";
+        var b3Vec = st.live ? texVector(st.live.b3) : "\\cdots";
+        var outVec = texVector(st.act.outVec || []);
+        return "\\begin{aligned}" +
+          "\\text{layer}_1(x) &= \\tanh\\left(" +
+            "\\underbrace{" + w1Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_1\\ (" + h1 + "\\times1)}" +
+            "\\underbrace{" + xVal + "}_{\\text{" + (DE ? "Eingabe" : "input") + " }x}" +
+            "+ \\underbrace{" + b1Vec + "}_{\\text{Bias }b_1\\ (" + h1 + ")}" +
+          "\\right) = \\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1\\ (" + h1 + ")}" + NL +
+          "\\text{layer}_2(h_1) &= \\tanh\\left(" +
+            "\\underbrace{" + w2Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_2\\ (" + h1 + "\\times" + h2 + ")}" +
+            "\\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1}" +
+            "+ \\underbrace{" + b2Vec + "}_{\\text{Bias }b_2\\ (" + h2 + ")}" +
+          "\\right) = \\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2\\ (" + h2 + ")}" + NL +
+          "\\text{layer}_3(h_2) &= " +
+            "\\underbrace{" + w3Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_3\\ (" + ROW_N + "\\times" + h2 + ")}" +
+            "\\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2}" +
+            "+ \\underbrace{" + b3Vec + "}_{\\text{Bias }b_3\\ (" + ROW_N + ")}" +
+          "= \\underbrace{" + outVec + "}_{\\text{" + (DE ? "ganze Reihe" : "whole row") + "}}" +
+          "\\end{aligned}";
+      }
+      var xVec = texMatrix([[st.probe.x], [st.probe.y]]);
+      var w1Mat = st.live ? texMatrix(st.live.w1) : "\\cdots";
+      var b1Vec = st.live ? texVector(st.live.b1) : "\\cdots";
+      var h1Vec = texVector(st.act.a1 || []);
+      var w2Mat = st.live ? texMatrix(st.live.w2mat) : "\\cdots";
+      var b2Vec = st.live ? texVector(st.live.b2) : "\\cdots";
+      var h2Vec = texVector(st.act.a2 || []);
+      var w3Row = st.live ? texRow(st.live.w3) : "\\cdots";
+      var b3Val = st.live ? texNum(st.live.b3[0]) : "\\cdots";
+      var zVal = texNum(st.probe.out);
+      return "\\begin{aligned}" +
+        "\\text{layer}_1(x,y) &= \\tanh\\left(" +
+          "\\underbrace{" + w1Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_1\\ (" + h1 + "\\times2)}" +
+          "\\underbrace{" + xVec + "}_{\\text{" + (DE ? "Eingabe" : "input") + " }(x,y)}" +
+          "+ \\underbrace{" + b1Vec + "}_{\\text{Bias }b_1\\ (" + h1 + ")}" +
+        "\\right) = \\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1\\ (" + h1 + ")}" + NL +
+        "\\text{layer}_2(h_1) &= \\tanh\\left(" +
+          "\\underbrace{" + w2Mat + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_2\\ (" + h1 + "\\times" + h2 + ")}" +
+          "\\underbrace{" + h1Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_1}" +
+          "+ \\underbrace{" + b2Vec + "}_{\\text{Bias }b_2\\ (" + h2 + ")}" +
+        "\\right) = \\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2\\ (" + h2 + ")}" + NL +
+        "\\text{layer}_3(h_2) &= " +
+          "\\underbrace{" + w3Row + "}_{\\text{" + (DE ? "Gewichte" : "weights") + " }W_3\\ (1\\times" + h2 + ")}" +
+          "\\underbrace{" + h2Vec + "}_{\\text{" + (DE ? "Aktivierung" : "activation") + " }h_2}" +
+          "+ \\underbrace{" + b3Val + "}_{\\text{Bias}}" +
+        "= \\underbrace{" + zVal + "}_{\\text{" + (DE ? "Ausgabe" : "output") + "}}" +
+        "\\end{aligned}";
+    }
+
     function tightenHeatmaps(scope) {
       if (!scope) return;
       var tables = scope.querySelectorAll("mtable");
@@ -899,6 +969,7 @@
 
     function renderEquationTeaser(force) {
       if (!equationMath) return;
+      if (formulaModal && !formulaModal.hidden) return;
       var tex = liveFormulaTex(st.mode === "row");
       if (!force && tex === st.lastEquationTex) return;
       var now = performance.now();
@@ -998,13 +1069,12 @@
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
       var isRow = st.mode === "row";
       var abstractTex = abstractFormulaTex(isRow);
-      var layerTex = liveFormulaTex(isRow);
+      var layerTex = numericFormulaTex(isRow);
       var scrollTop = formulaMath.scrollTop, scrollLeft = formulaMath.scrollLeft;
       formulaMath.innerHTML =
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'abstrakt' : 'abstract') + '</div><div class="ls-math" data-tex="' + api.esc(abstractTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(abstractTex) + '</code></div></div>' +
-        '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live · Heatmaps statt Zahlen' : 'the three layers live · heatmaps instead of numbers') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
+        '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live · Zahlen' : 'the three layers live · numbers') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
       if (api.typeset) { try { api.typeset(formulaMath); } catch (e) {} }
-      tightenHeatmaps(formulaMath);
       formulaMath.scrollTop = scrollTop;
       formulaMath.scrollLeft = scrollLeft;
       if (formulaCaption) {
@@ -1012,8 +1082,8 @@
           ? (2 * h1 + h1 * h2 + h2 + ROW_N * h2 + ROW_N)
           : (3 * h1 + h1 * h2 + 2 * h2 + 1);
         formulaCaption.innerHTML = DE
-          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Parameter</b> · Blau = hoher Wert, Gold = niedrig · jede farbige Matrix ist eine Heatmap.'
-          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' parameters</b> · blue = high value, gold = low · every coloured matrix is a heatmap.';
+          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Zahlen</b> · die volle Formel zeigt die aktuellen Werte; die Kurzform auf der Seite nutzt Heatmaps.'
+          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' numbers</b> · the full formula shows the current values; the short form on the page uses heatmaps.';
       }
       renderEquationTeaser(force);
     }
@@ -1322,6 +1392,7 @@
     }
     function closeFormulaModal() {
       if (formulaModal) formulaModal.hidden = true;
+      renderEquationTeaser(true);
     }
     if (equationOpen) equationOpen.addEventListener("click", openFormulaModal);
     if (formulaClose) formulaClose.addEventListener("click", closeFormulaModal);
