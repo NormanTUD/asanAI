@@ -384,8 +384,8 @@ canvas { display: block; }
 
 @media (max-width: 980px) {
   :root { --chrome-top: 64px; --chrome-bottom: 74px; }
-  .slide { grid-template-columns: 1fr; align-content: center; gap: 18px; overflow-y: auto; }
-  .copy { max-width: 100%; }
+  .slide { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; gap: 18px; overflow-y: auto; }
+  .copy { max-width: 100%; max-height: none; overflow: visible; }
   .sentence { font-size: clamp(21px, 4.6vw, 32px); }
   .visual { align-items: flex-start; }
   .visual .demo { max-height: none; }
@@ -1400,7 +1400,7 @@ function getHeightOverlay() {
     for (let px = 0; px < S; px++) {
       const k = py * S + px;
       const h = f[k];
-      if (h <= 2) continue;
+      if (h <= 5) continue;
       const hl = f[k - (px > 0 ? 1 : 0)], hr = f[k + (px < S - 1 ? 1 : 0)];
       const hu = f[k - (py > 0 ? S : 0)], hd = f[k + (py < S - 1 ? S : 0)];
       let shade = gtaClamp(0.78 + ((hr - hl) + (hd - hu)) * 0.05, 0.52, 1.22);
