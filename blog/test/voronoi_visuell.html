@@ -487,6 +487,13 @@ canvas { display: block; }
 .toggle input:checked::after { transform: translateX(11px); }
 .gta-select { font-family: var(--mono); font-size: 7px; color: var(--ink-soft); background: #faf7ee; border: 1px solid var(--line-soft); border-radius: 6px; padding: 3px 5px; cursor: pointer; }
 .gta-select:disabled { opacity: .45; cursor: default; }
+.algo-label { margin-top: 11px; font-family: var(--mono); font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.algo { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); font-size: 7px; line-height: 1.55; color: var(--ink-soft); overflow-x: auto; white-space: pre; }
+.algo code { font: inherit; }
+.town-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 7px; }
+.town-item { display: flex; justify-content: space-between; gap: 6px; padding: 3px 5px; border: 1px solid var(--line-soft); border-radius: 5px; background: #faf7ee; font-family: var(--mono); font-size: 6.3px; color: var(--ink-soft); }
+.town-item b { color: var(--accent); font-weight: 500; }
+.town-item span:last-child { color: var(--ink-faint); white-space: nowrap; }
 .hgt-legend { display: none; align-items: center; gap: 4px; font-family: var(--mono); font-size: 6px; color: var(--ink-faint); }
 .hgt-legend.is-on { display: inline-flex; }
 .hgt-legend i { width: 48px; height: 6px; border-radius: 3px; border: 1px solid var(--line-soft); background: linear-gradient(90deg,#d6c6a0,#7e9e6b,#a6966a,#92765a,#b0a08e,#dcd6ca); }
@@ -547,9 +554,28 @@ canvas { display: block; }
     <div class="copy">
       <div class="section-head"><span class="section-no">02</span><span class="section-title">GTA:SA</span></div>
       <div class="sentences"><p class="sentence">In GTA:SA landest du im nächsten Krankenhaus.</p></div>
-      <p class="body-text">Acht echte <b>Restart-Punkte</b> aus dem Spielskript <b>main.scm</b>, inklusive z. Die Karte zeigt, wo das Spiel dich nach dem Tod hinsetzt.</p>
-      <p class="body-text">Das Spiel nimmt <b>3D-Distanz</b>: Die Höhe zählt mit. Aber es multipliziert jede Distanz in eine andere Stadt mit <b>6</b>, und nur freigeschaltete Städte sind überhaupt im Topf.</p>
-      <p class="body-text">Klick in die Karte: Die Linie zeigt die Distanz, die Farbe die zuständige Klinik. <b>Höhen</b> legt das Terrain darüber; <b>Spiel-Logik</b> rechnet den echten Stadt-Malus und die Freischaltung.</p>
+      <p class="body-text">Acht echte <b>Restart-Punkte</b> aus <b>main.scm</b>, mit x, y, z und <b>town_number</b>. Das Spiel wählt nicht die Klinik mit der kürzesten Luftlinie.</p>
+      <p class="body-text"><b>Malus</b> heißt Strafe: Stehst du in einer Stadt (LA, SF, LV) und die Klinik liegt in einem anderen Stadt-Level, multipliziert das Spiel die 3D-Distanz mit <b>6</b>. Im Land (Level 0) gibt es keinen Malus. In SF gewinnt deshalb die SF-Klinik, auch wenn eine LA-Klinik näher wäre.</p>
+      <div class="algo-label">So rechnet es</div>
+      <pre class="algo"><code>level = GetLevelFromPosition(p)
+for h in hospitals:
+  if h.town &gt; STAT_CITY_UNLOCKED: continue
+  d = sqrt(dx*dx + dy*dy + dz*dz)
+  if level != 0 and level != h.level:
+    d = d * 6
+pick h with min d</code></pre>
+      <p class="body-text"><b>town_number</b> ist die Freischalt-Stufe: 0 ab Start, 1 ab San Fierro, 2 ab Las Venturas.</p>
+      <div class="town-grid">
+        <div class="town-item"><span><b>K1</b> All Saints</span><span>0 · LA</span></div>
+        <div class="town-item"><span><b>K2</b> County</span><span>0 · LA</span></div>
+        <div class="town-item"><span><b>K3</b> SF Medical</span><span>1 · SF</span></div>
+        <div class="town-item"><span><b>K4</b> Las Venturas</span><span>2 · LV</span></div>
+        <div class="town-item"><span><b>K5</b> Crippen</span><span>1 · Land</span></div>
+        <div class="town-item"><span><b>K6</b> Fort Carson</span><span>2 · Land</span></div>
+        <div class="town-item"><span><b>K7</b> El Quebrados</span><span>2 · Land</span></div>
+        <div class="town-item"><span><b>K8</b> Angel Pine</span><span>1 · Land</span></div>
+      </div>
+      <p class="body-text"><b>Höhen:</b> z steckt immer in d. Der Schalter <b>Höhen zeigen</b> legt nur das Terrain darüber; <b>Spiel-Logik</b> schaltet Malus und Freischaltung.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Höhen: MTA Wiki · GFDL.</p>
     </div>
     <div class="visual"><div class="demo">

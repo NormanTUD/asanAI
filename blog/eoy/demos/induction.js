@@ -899,6 +899,27 @@
         });
     }
 
+    function drawLayerBand(c, x, y, w, h, color, title, sub, tooltip) {
+      c.save();
+      c.fillStyle = V.alpha(color, 0.045);
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = V.alpha(color, 0.22);
+      c.lineWidth = 1;
+      c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      c.fillStyle = V.alpha(color, 0.16);
+      c.fillRect(x, y, 4, h);
+      c.fillStyle = color;
+      c.font = '800 11px "Barlow", "Open Sans", sans-serif';
+      c.textAlign = "left";
+      c.textBaseline = "top";
+      c.fillText(title, x + 12, y + 7);
+      c.fillStyle = V.alpha(C.soft, 0.75);
+      c.font = '600 7.5px "Open Sans", sans-serif';
+      c.fillText(sub, x + 12, y + 21);
+      c.restore();
+      addHover(x + 8, y + 2, 150, 28, tooltip);
+    }
+
     function drawCircuit(c) {
       var pad = Math.max(16, Math.min(28, W * 0.04));
       var small = W < 680;
@@ -919,21 +940,34 @@
       var bw = pillWidth(c, badgeText, badgeSize);
       var badgeX = x1;
       var badgeY = yTok - th / 2 - (small ? 36 : 46);
+      var layer2Top = badgeY - (small ? 66 : 82);
+      var layer1Bottom = yTok - th / 2 - 6;
+      var layer2ArcY = layer2Top + (badgeY - layer2Top) * 0.52;
+      var layer1ArcY = badgeY + Math.min(18, Math.max(10, (layer1Bottom - badgeY) * 0.45));
       var labelSize = small ? 7.8 : 8.8;
 
-      // Three separate lanes: layer 2 above, layer 1 in the middle, OV below.
+      drawLayerBand(c, pad, layer2Top, W - 2 * pad, badgeY - layer2Top, C.gold,
+        DE ? "Layer 2" : "Layer 2", small ? (DE ? "Induction" : "induction") : (DE ? "Induction-Head" : "Induction head"),
+        DE ? "Schicht 2: Die Query des aktuellen Tokens vergleicht mit dem Key. Der Key enthält den Vorgänger aus Schicht 1." : "Layer 2: the current token's query compares with the key. The key contains the predecessor from layer 1.");
+      drawLayerBand(c, pad, badgeY, W - 2 * pad, layer1Bottom - badgeY, C.blue,
+        DE ? "Layer 1" : "Layer 1", small ? (DE ? "Previous" : "previous") : (DE ? "Previous-Token-Head" : "Previous-token head"),
+        DE ? "Schicht 1: Sie liest das Token an Position 1 und schreibt an Position 2 die Vorgängerinformation." : "Layer 1: it reads the token at position 1 and writes the predecessor information at position 2.");
+
+      // Layer 2: query at position 4 travels up into the layer and meets the key at the boundary.
       curveArrow(c, [
         [x3, yTok - th / 2 - 2],
-        [x3, badgeY - 38],
-        [badgeX + bw / 2 + 48, badgeY - 38],
+        [x3, layer2ArcY],
+        [badgeX + bw / 2 + 48, layer2ArcY],
         [badgeX + bw / 2 + 4, badgeY]
       ], V.alpha(C.gold, 0.88), 1.5, false);
+      // Layer 1: reads position 1 and writes the predecessor into the shared boundary.
       curveArrow(c, [
         [x0, yTok - th / 2 - 2],
-        [x0, badgeY + 12],
-        [badgeX - bw / 2 - 48, badgeY + 12],
+        [x0, layer1ArcY],
+        [badgeX - bw / 2 - 48, layer1ArcY],
         [badgeX - bw / 2 - 4, badgeY]
       ], V.alpha(C.blue, 0.88), 1.5, false);
+      // OV belongs to the induction head in layer 2; it copies from position 2 to position 4.
       var yCopy = yTok + th / 2 + (small ? 26 : 34);
       curveArrow(c, [
         [x1, yTok + th / 2 + 2],
@@ -956,30 +990,15 @@
       addHover(x2 - tw / 2, yTok - th / 2, tw, th, DE ? "Dazwischen liegt Kontext." : "Context lies in between.");
       addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
-      // What layer 1 wrote into position 2.
+      // Shared handoff at the layer boundary: layer 1 writes it, layer 2 reads it.
       var badgeW = textPill(c, badgeText, badgeX, badgeY, C.sky, true, badgeSize);
-      addHover(badgeX - badgeW / 2, badgeY - badgeSize, badgeW, badgeSize * 2, DE ? "Residual an Position 2: „Vorgänger: " + tok + "“. Schicht 2 liest diese Info im Key." : "Residual at position 2: “predecessor: " + tok + "”. Layer 2 reads this information in the key.");
+      addHover(badgeX - badgeW / 2, badgeY - badgeSize, badgeW, badgeSize * 2, DE ? "Grenze zwischen den Layern: Schicht 1 schreibt „Vorgänger: " + tok + "“ in den Residualstrom; Schicht 2 liest diese Info im Key." : "Boundary between the layers: layer 1 writes “predecessor: " + tok + "” into the residual stream; layer 2 reads this information in the key.");
 
-      // Layer labels sit on their own lanes.
-      var l1Text = DE ? "1 · Previous-Token" : "1 · previous token";
-      var l1W = pillWidth(c, l1Text, labelSize);
-      var l1X = (x0 + badgeX - bw / 2) / 2;
-      var l1Y = badgeY - 30;
-      textPill(c, l1Text, l1X, l1Y, C.blue, true, labelSize);
-      addHover(l1X - l1W / 2, l1Y - labelSize, l1W, labelSize * 2, DE ? "Previous-Token-Head: liest Position 1 und schreibt den Vorgänger an Position 2." : "Previous-token head: reads position 1 and writes the predecessor to position 2.");
-
-      var l2Text = DE ? "2 · Induction · Key" : "2 · induction · key";
-      var l2W = pillWidth(c, l2Text, labelSize);
-      var l2X = (badgeX + bw / 2 + x3) / 2;
-      var l2Y = badgeY - 64;
-      textPill(c, l2Text, l2X, l2Y, C.gold, true, labelSize);
-      addHover(l2X - l2W / 2, l2Y - labelSize, l2W, labelSize * 2, DE ? "Induction-Head: Die Query des aktuellen „" + tok + "“ an Position 4 trifft den Key an Position 2, weil dort „Vorgänger: " + tok + "“ steht." : "Induction head: the query of the current “" + tok + "” at position 4 matches the key at position 2, because it contains “predecessor: " + tok + "”.");
-
-      var ovText = DE ? "3 · OV kopiert " + pred : "3 · OV copies " + pred;
+      var ovText = DE ? "Layer 2 · OV kopiert " + pred : "Layer 2 · OV copies " + pred;
       var ovW = pillWidth(c, ovText, labelSize);
       var ovX = (x1 + x3) / 2;
       textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
-      addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "OV kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "OV copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
+      addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil des Induktionskopfs kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part of the induction head copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
 
       txt(c, DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom; erst dadurch hängt der Key von ihm ab." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream; only then does the key depend on it.",
         W / 2, H - 15, { align: "center", size: small ? 7.2 : 8.2, color: C.muted });
