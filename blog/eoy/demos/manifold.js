@@ -25,6 +25,7 @@
   function manifoldScene(root, api) {
     var DE = api.lang === "de";
     var V = window.LearnSysVisuals;
+    var DEFAULT_CAMERA = { yaw: -0.62, pitch: 0.44, zoom: 1 };
     var el = document.createElement("div");
     el.className = "ls-manifold-scene";
     el.innerHTML = '<div class="ls-manifold-main">' +
@@ -41,6 +42,7 @@
       '<p class="ls-vr-note">' + (DE ? "Ein neuronales Netz verschiebt das obere Gitter live auf das untere. Rechts: Loss. Bei Überlappung zeigt die Fläche den Unterschied: Grün = nah, Rot = weit." : "A neural network moves the upper grid onto the lower one live. On the right: loss. As the surfaces overlap, the surface shows the difference: green = close, red = far.") + '</p>' +
       '<div class="ls-manifold-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
+        '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-manifold-autorotate">' + (DE ? "Auto-Drehung: an" : "Auto-rotate: on") + '</button>' +
       '</div>' +
       '<div class="ls-manifold-readout" aria-live="polite"></div>';
     root.appendChild(el);
@@ -54,10 +56,12 @@
     var stepEl = el.querySelector(".ls-manifold-step");
     var noteEl = el.querySelector(".ls-manifold-note");
     var restartBtn = el.querySelector(".ls-manifold-find");
+    var autoBtn = el.querySelector(".ls-manifold-autorotate");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
     var size = null, ctx = null, lossSize = null, lossCtx = null;
-    var yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
+    var yaw = DEFAULT_CAMERA.yaw, pitch = DEFAULT_CAMERA.pitch, zoom = DEFAULT_CAMERA.zoom, drag = null;
+    var autoRotate = true;
     var hover = null;
     var active = true, ready = false, dead = false, done = false, started = false;
     var timer = 0, fast = false, move = 0, pendingStart = false;
@@ -652,6 +656,7 @@
 
     function loop() {
       if (dead || !ready || !active || document.hidden) return;
+      if (autoRotate && !drag) yaw += 0.0045;
       if (started) {
         if (move < 1) {
           move = Math.min(1, move + (fast ? 0.05 : 0.015));
@@ -685,6 +690,8 @@
         updateStatus();
         draw();
         drawLoss();
+        updateAutoButton();
+        startLoop();
         if (pendingStart) { pendingStart = false; startTraining(); }
       }).catch(function () {
         if (dead) return;
@@ -736,6 +743,7 @@
     }
 
     canvas.addEventListener("pointerdown", function (e) {
+      setAutoRotate(false);
       drag = pointer(e);
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = "grabbing";
@@ -788,6 +796,25 @@
     }
     document.addEventListener("visibilitychange", onVisibility);
 
+    function updateAutoButton() {
+      if (!autoBtn) return;
+      autoBtn.textContent = autoRotate ? (DE ? "Auto-Drehung: an" : "Auto-rotate: on") : (DE ? "Auto-Drehung: aus" : "Auto-rotate: off");
+      autoBtn.classList.toggle("is-on", autoRotate);
+    }
+    function setAutoRotate(v) {
+      autoRotate = !!v;
+      updateAutoButton();
+    }
+    function resetCamera() {
+      yaw = DEFAULT_CAMERA.yaw;
+      pitch = DEFAULT_CAMERA.pitch;
+      zoom = DEFAULT_CAMERA.zoom;
+    }
+    if (autoBtn) autoBtn.addEventListener("click", function () {
+      setAutoRotate(!autoRotate);
+      if (autoRotate) startLoop();
+    });
+
     restartBtn.addEventListener("click", function () { if (!started) startTraining(); else restart(); });
 
     function nextInternal() {
@@ -800,7 +827,7 @@
       return true;
     }
     function cameraAtStart() {
-      return Math.abs(yaw + 0.62) < 0.03 && Math.abs(pitch - 0.44) < 0.03 && Math.abs(zoom - 1) < 0.03;
+      return Math.abs(yaw - DEFAULT_CAMERA.yaw) < 0.03 && Math.abs(pitch - DEFAULT_CAMERA.pitch) < 0.03 && Math.abs(zoom - DEFAULT_CAMERA.zoom) < 0.03;
     }
     function atStartState() {
       return !started && steps === 0 && move < 0.001 && cameraAtStart();
@@ -809,7 +836,8 @@
     function prevInternal() {
       if (atStartState()) return false;
       if (!started && steps === 0 && move < 0.001) {
-        yaw = -0.62; pitch = 0.44; zoom = 1;
+        resetCamera();
+        setAutoRotate(true);
         hover = null; drag = null;
         draw();
         return true;
@@ -817,11 +845,13 @@
       stopLoop();
       started = false;
       buildModel();
-      yaw = -0.62; pitch = 0.44; zoom = 1;
+      resetCamera();
+      setAutoRotate(true);
       hover = null; drag = null;
       updateStatus();
       draw();
       drawLoss();
+      startLoop();
       return true;
     }
 
@@ -839,6 +869,8 @@
       get yaw() { return yaw; },
       get pitch() { return pitch; },
       get zoom() { return zoom; },
+      get autoRotate() { return autoRotate; },
+      get defaultCamera() { return DEFAULT_CAMERA; },
       get move() { return move; },
       get ready() { return ready; },
       get source() { return sourceCur; },
