@@ -482,7 +482,7 @@ canvas { display: block; }
 .research-note { font-family: var(--mono); font-size: 7px; line-height: 1.5; color: var(--ink-faint); }
 
 .gta-real { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: start; }
-#gtaCanvas { width: 100%; max-width: min(520px, 54vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; }
+#gtaCanvas { width: 100%; max-width: min(520px, 54vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; cursor: crosshair; }
 .gta-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 7px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; user-select: none; white-space: nowrap; }
 .toggle input { appearance: none; width: 25px; height: 14px; margin: 0; border-radius: 999px; background: #e6ddcc; position: relative; cursor: pointer; transition: background .2s; }
@@ -592,7 +592,7 @@ pick h with min d</code></pre>
         <span class="hgt-legend" id="gtaHLegend" aria-hidden="true"><span>0</span><i></i><span>526 m</span></span>
       </div>
       <div class="gta-real">
-        <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit acht Krankenhäusern und Voronoi-Zellen"></canvas>
+        <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit Kliniken, Polizeiwachen und Voronoi-Zellen"></canvas>
         <div class="coord-list" id="gtaCoords"></div>
       </div>
       <div class="map-readout" id="gtaReadout">Klick auf die Karte</div>
@@ -713,15 +713,15 @@ pick h with min d</code></pre>
     <div class="copy">
       <div class="section-head"><span class="section-no">10</span><span class="section-title">Recherche · GTA:SA</span></div>
       <div class="sentences"><p class="sentence">Karten gibt es, Voronoi-Karten muss man selbst rechnen.</p></div>
-      <p class="body-text">GTA:SA hat <b>8 Restart-Punkte</b>. Die Koordinaten stehen im Spielskript <b>main.scm</b> als <b>ADD_HOSPITAL_RESTART</b>, jeweils mit x, y, z und <b>town_number</b>.</p>
-      <p class="body-text">Die Auswahl im Spiel: <b>3D-Distanz</b> (z zählt mit), <b>×6</b> für eine andere Stadt, und nur Punkte mit <b>town_number ≤ STAT_CITY_UNLOCKED</b>. Im frühen Spiel sind das nur die zwei LA-Kliniken.</p>
+      <p class="body-text">GTA:SA hat <b>8 Klinik- und 7 Polizei-Restart-Punkte</b>. Die Koordinaten stehen im Spielskript <b>main.scm</b> als <b>ADD_HOSPITAL_RESTART</b> bzw. <b>ADD_POLICE_RESTART</b>, jeweils mit x, y, z und <b>town_number</b>.</p>
+      <p class="body-text">Die Auswahl im Spiel: <b>3D-Distanz</b> (z zählt mit), <b>×6</b> für eine andere Stadt, und nur Punkte mit <b>town_number ≤ STAT_CITY_UNLOCKED</b>. Im frühen Spiel sind das nur die LA-Punkte: zwei Kliniken und eine Wache.</p>
       <p class="body-text">Die Spieldaten liefern mehr: <b>64 NODES*.DAT</b> mit 68.237 Path-Nodes (30.587 Fahrzeug-Nodes), <b>info.zon</b> mit rechteckigen Zonen und <b>map.zon</b> mit Stadtregionen. Die Path-Nodes ergeben die Netzwerk-Voronoi eine Folie später.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki, CC BY-NC-SA 3.0 · Höhen: MTA Wiki, GFDL · Spiel: GTA:SA 1.0.</p>
     </div>
     <div class="visual"><div class="source-grid">
-      <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>8 Respawn-Kliniken, „nearest hospital“ nach dem Tod.</p><a href="https://gta.wiki/w/Hospitals" target="_blank" rel="noopener">gta.wiki/w/Hospitals</a></div>
+      <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>8 Kliniken und 7 Polizeiwachen; „nearest“ nach Tod oder Festnahme.</p><a href="https://gta.wiki/w/Hospitals" target="_blank" rel="noopener">gta.wiki/w/Hospitals</a></div>
       <div class="source-card"><div class="label">Logik</div><h3>gta-reversed: CRestart.cpp</h3><p>3D-Distanz, ×6-Stadt-Malus, Freischaltung über STAT_CITY_UNLOCKED.</p><a href="https://github.com/gta-reversed/gta-reversed/blob/master/source/game_sa/Restart.cpp" target="_blank" rel="noopener">github.com/gta-reversed · Restart.cpp</a></div>
-      <div class="source-card"><div class="label">Punkte</div><h3>GTAMods: 016C</h3><p>ADD_HOSPITAL_RESTART: x, y, z, Heading, town_number; maximal 8 Punkte.</p><a href="https://gtamods.com/wiki/016C" target="_blank" rel="noopener">gtamods.com/wiki/016C</a></div>
+      <div class="source-card"><div class="label">Punkte</div><h3>GTAMods: 016C / 016D</h3><p>ADD_HOSPITAL_RESTART und ADD_POLICE_RESTART: x, y, z, Heading, town_number.</p><a href="https://gtamods.com/wiki/016C" target="_blank" rel="noopener">gtamods.com/wiki/016C</a><a href="https://gtamods.com/wiki/016D" target="_blank" rel="noopener">gtamods.com/wiki/016D</a></div>
       <div class="source-card"><div class="label">Höhen</div><h3>MTA Wiki: Map Height</h3><p>31×31 Terrainhöhen, 200×200 Einheiten, Stützpunkte von −15 bis 15; GFDL.</p><a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">wiki.multitheftauto.com · Dataset-map-height</a></div>
     </div></div>
   </section>
@@ -1574,6 +1574,7 @@ function setGtaKind(kind) {
   if (!GTA_SETS[kind] || gtaKind === kind) return;
   gtaKind = kind;
   gtaRealView.click = null;
+  if (gtaTip) gtaTip.classList.remove('is-on');
   if (gtaKindEl) gtaKindEl.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.kind === kind));
   renderGtaCoords();
   renderGtaTownGrid();

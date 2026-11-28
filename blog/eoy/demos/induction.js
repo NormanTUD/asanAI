@@ -44,8 +44,8 @@
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt."
-        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks.",
+        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
+        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -1014,7 +1014,7 @@
         var outY = 74;
         var outCX = outX + outW / 2;
         V.arrow(c, outCX, layer2Top, outCX, outY + outH + 2, V.alpha(C.gold, 0.9), 1.5, 6);
-        txt(c, DE ? "Unembedding" : "Unembedding", outCX + 6, (layer2Top + outY + outH) / 2, {
+        txt(c, DE ? "Logits" : "logits", outCX + 6, (layer2Top + outY + outH) / 2, {
           size: small ? 7 : 7.8, color: C.gold, bg: C.paper, bgAlpha: 0.9
         });
         c.save();
@@ -1046,7 +1046,7 @@
         });
         addHover(outX, outY, outW, outH, DE ? "Unembedding: Der letzte Residualvektor wird mit den Token-Richtungen verglichen; „bellt“ hat hier die höchste Wahrscheinlichkeit. Die Zahlen sind illustrativ." : "Unembedding: the final residual vector is compared with token directions; “barks” has the highest probability here. The numbers are illustrative.");
       } else {
-        V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 94, V.alpha(C.gold, 0.9), 1.3, 5);
+        V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 88, V.alpha(C.gold, 0.9), 1.3, 5);
         txt(c, DE ? "Unembedding · bellt 62 % (illustrativ)" : "Unembedding · barks 62% (illustrative)", W - pad, 78, {
           align: "right", size: 7.4, color: C.gold, bg: C.paper, bgAlpha: 0.9
         });
