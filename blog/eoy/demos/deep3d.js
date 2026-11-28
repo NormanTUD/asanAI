@@ -1539,6 +1539,7 @@
     });
     function openFormulaModal() {
       if (!formulaModal) return;
+      hideEquationTip();
       formulaModal.hidden = false;
       st.lastFormula = 0;
       renderLiveFormula(true);
