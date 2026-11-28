@@ -541,7 +541,7 @@ canvas { display: block; }
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · keine offizielle Spielkarte.</p>
     </div>
     <div class="visual"><div class="demo">
-      <div class="demo-head"><span class="label">San Andreas · Straßenkarte</span><span class="label">8 Kliniken · Luftlinie</span></div>
+      <div class="demo-head"><span class="label">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Voronoi</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Transparenz der Voronoi-Schicht"><span class="label" id="gtaOpacityVal">35 %</span></span></div>
       <div class="gta-real">
         <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit acht Krankenhäusern und Voronoi-Zellen"></canvas>
         <div class="coord-list" id="gtaCoords"></div>
@@ -1259,6 +1259,14 @@ function gtaW2M(x, y) { return { x: (x + 3000) / 6000 * GTA_MAP, y: (3000 - y) /
 const roadView = { click: null, mode: 'euclid' };
 const gtaCanvas = $('gtaCanvas');
 const roadCanvas = $('roadCanvas');
+const gtaOpacity = $('gtaOpacity');
+const gtaOpacityVal = $('gtaOpacityVal');
+if (gtaOpacity) {
+  gtaOpacity.addEventListener('input', () => {
+    gtaOpacityVal.textContent = gtaOpacity.value + ' %';
+    drawGTA();
+  });
+}
 const gtaCoordsEl = $('gtaCoords');
 if (gtaCoordsEl) {
   gtaCoordsEl.innerHTML = GTA_REAL.map((h, i) => `<div class="coord-row" data-i="${i}"><span><b>K${i + 1}</b> ${h.short}</span><span>${h.approx ? '≈ ' : ''}${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
@@ -1428,6 +1436,7 @@ function drawGTA() {
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.fillText('Karte lädt …', 16, 24);
   }
+  const layerAlpha = gtaOpacity ? Number(gtaOpacity.value) / 100 : 0.35;
   const sites = GTA_REAL.map((h) => gtaW2M(h.x, h.y));
   const cells = voronoiPolygons(sites, { x: 0, y: 0, w: S, h: S });
   cells.forEach((poly, i) => {
@@ -1435,9 +1444,9 @@ function drawGTA() {
     ctx.beginPath();
     poly.forEach((p, k) => { if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
     ctx.closePath();
-    ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], 0.18);
+    ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
     ctx.fill();
-    ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], 0.6);
+    ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
     ctx.lineWidth = 1;
     ctx.stroke();
   });
