@@ -748,15 +748,36 @@
       if (!f.w || !f.h) return;
       var ctx = f.ctx;
       ctx.clearRect(0, 0, f.w, f.h);
+      var x0 = 20;
+      var x1 = f.w - 6;
+      var y0 = 8;
+      var y1 = f.h - 16;
       ctx.strokeStyle = C.line || "#dbe3e0";
       ctx.lineWidth = 1;
       for (var i = 1; i < 4; i++) {
-        var gy = Math.round((i / 4) * f.h) + 0.5;
+        var gy = Math.round(y0 + (i / 4) * (y1 - y0)) + 0.5;
         ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(f.w, gy);
+        ctx.moveTo(x0, gy);
+        ctx.lineTo(x1, gy);
         ctx.stroke();
       }
+      ctx.beginPath();
+      ctx.moveTo(x0 + 0.5, y0);
+      ctx.lineTo(x0 + 0.5, y1);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '600 7px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(L("Epoche", "Epoch"), (x0 + x1) / 2, f.h - 8);
+      ctx.save();
+      ctx.translate(5, (y0 + y1) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Loss", 0, 0);
+      ctx.restore();
       var hist = st.history;
       if (hist.length < 2) {
         lossGeom = null;
@@ -777,14 +798,16 @@
       var pad = span * 0.14;
       min -= pad;
       max += pad;
-      var x0 = 6;
-      var x1 = f.w - 6;
-      var y0 = 6;
-      var y1 = f.h - 6;
       var s0 = hist[0].s;
       var s1 = hist[hist.length - 1].s;
       if (s1 === s0) s1 = s0 + 1;
       lossGeom = { x0: x0, x1: x1, y0: y0, y1: y1, s0: s0, s1: s1 };
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '600 6.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(max.toFixed(4), x0 - 3, y0 + 1);
+      ctx.fillText(min.toFixed(4), x0 - 3, y1 - 1);
       function px(s) { return x0 + ((s - s0) / (s1 - s0)) * (x1 - x0); }
       function py(l) { return y1 - ((l - min) / (max - min)) * (y1 - y0); }
       ctx.beginPath();
