@@ -6185,6 +6185,7 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 .ls-il-lossval{font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ls-ink);letter-spacing:-.02em;text-transform:none}
 .ls-il-losscaption{display:flex;justify-content:space-between;gap:6px;padding:6px 9px;border-top:1px solid var(--ls-line);font:600 8px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--ls-muted)}
 .ls-il-losscaption b{color:var(--ls-green);font-weight:700}
+.ls-il-lossphase{padding:4px 9px 7px;border-top:1px solid var(--ls-line);font:600 8px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-il-bar{display:flex;align-items:stretch;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .ls-il-status{flex:1 1 240px;display:flex;align-items:center;gap:7px;min-height:34px;padding:6px 10px;border:1px solid var(--ls-line);background:rgba(255,255,255,.6);font:500 10.5px/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-il-status-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--ls-line-strong)}

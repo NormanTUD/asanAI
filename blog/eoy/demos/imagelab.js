@@ -169,7 +169,7 @@
       '</div>' +
       '<div class="ls-il-grid">' +
         '<figure class="ls-il-card ls-il-target">' +
-          '<div class="ls-il-cardhead"><span>' + L("Ziel", "Target") + '</span><span class="ls-il-meta">100 &times; 100 &times; 3</span></div>' +
+          '<div class="ls-il-cardhead"><span>' + L("Ziel", "Target") + '</span><span class="ls-il-meta">150 &times; 150 &times; 3</span></div>' +
           '<div class="ls-il-canvaswrap"><canvas class="ls-il-target-canvas" role="img" aria-label="' + L("Zielbild: das Beispiel, zentriert auf 150 mal 150 Pixel und in Farbe.", "Target image: the example, centre-cropped to 150 by 150 pixels and in colour.") + '"></canvas></div>' +
           '<figcaption class="ls-il-caption"><span class="ls-il-name">' + L("Opera (Beispiel)", "Opera (example)") + '</span><span>' + L("67.500 Werte", "67,500 values") + '</span></figcaption>' +
         '</figure>' +
@@ -182,6 +182,7 @@
           '<div class="ls-il-cardhead"><span>Loss</span><span class="ls-il-lossval">–</span></div>' +
           '<div class="ls-il-losschart"><canvas class="ls-il-loss-canvas" role="img" aria-label="' + L("Loss-Kurve: zeigt, wie der Fehler während des Trainings fällt.", "Loss curve: shows how the error falls during training.") + '"></canvas><div class="ls-il-wait" id="ls-il-loss-wait"><span class="ls-il-spinner" aria-hidden="true"></span><span class="ls-il-wait-text" role="status">' + L("warte auf Loss …", "waiting for loss …") + '</span></div></div>' +
           '<div class="ls-il-losscaption"><span>' + L("bester", "best") + ' <b class="ls-il-best">–</b></span><span>MSE</span></div>' +
+          '<div class="ls-il-lossphase" aria-live="polite">' + L("warte auf Loss …", "waiting for loss …") + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="ls-il-bar">' +
@@ -232,6 +233,7 @@
     var lossWait = el.querySelector("#ls-il-loss-wait");
     var lossVal = el.querySelector(".ls-il-lossval");
     var bestVal = el.querySelector(".ls-il-best");
+    var lossPhase = el.querySelector(".ls-il-lossphase");
     var epochEl = el.querySelector(".ls-il-epoch b");
     var liveEl = el.querySelector(".ls-il-live");
     var liveLabel = el.querySelector(".ls-il-live-label");
@@ -808,6 +810,10 @@
       ctx.textBaseline = "middle";
       ctx.fillText(max.toFixed(4), x0 - 3, y0 + 1);
       ctx.fillText(min.toFixed(4), x0 - 3, y1 - 1);
+      var epochNow = Math.floor((hist[hist.length - 1].s * BATCH) / PIXELS);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(L("Epoche ", "Epoch ") + epochNow, x1, y0 - 2);
       function px(s) { return x0 + ((s - s0) / (s1 - s0)) * (x1 - x0); }
       function py(l) { return y1 - ((l - min) / (max - min)) * (y1 - y0); }
       ctx.beginPath();
@@ -897,11 +903,21 @@
       return L("Loss", "Loss") + " " + p.l.toFixed(6) + " · " + L("Epoche", "Epoch") + " " + Math.floor((p.s * BATCH) / PIXELS);
     }
 
+    function lossPhaseText(loss) {
+      if (!isFinite(loss)) return L("warte auf Loss …", "waiting for loss …");
+      if (loss > 0.05) return L("Phase: grobe Form entsteht", "phase: rough shape forming");
+      if (loss > 0.012) return L("Phase: Details werden gelernt", "phase: learning detail");
+      if (loss > 0.0025) return L("Phase: fast fertig", "phase: almost there");
+      if (loss > 0.0012) return L("Phase: konvergiert", "phase: converging");
+      return L("Phase: im Großen und Ganzen da · schwankt nur noch leicht", "phase: broadly there · only small fluctuations");
+    }
+
     function updateReadout() {
       var loss = st.loss;
       if (lossVal) lossVal.textContent = isFinite(loss) ? loss.toFixed(4) : "–";
       if (bestVal) bestVal.textContent = isFinite(st.best) ? st.best.toFixed(4) : "–";
       if (epochEl) epochEl.textContent = String(Math.floor(st.seen / PIXELS));
+      if (lossPhase) lossPhase.textContent = lossPhaseText(loss);
     }
 
     function updateUi() {
@@ -1547,6 +1563,7 @@
     formulasEl.addEventListener("toggle", function () {
       formulasOpen = formulasEl.open;
       el.classList.toggle("is-formulas-open", formulasOpen);
+      setTimeout(function () { drawTarget(); drawPrediction(); drawLoss(); }, 240);
       if (formulasOpen) {
         formulasVisible = formulasOnScreen();
         renderFormulas(true);
@@ -1561,6 +1578,7 @@
         lastFormulaAt = 0;
       }
     });
+    el.classList.toggle("is-formulas-open", formulasEl.open);
     if (window.IntersectionObserver) {
       formulaIO = new IntersectionObserver(function (entries) {
         formulasVisible = !!(entries[0] && entries[0].isIntersecting);
