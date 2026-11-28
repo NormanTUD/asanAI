@@ -575,7 +575,7 @@ pick h with min d</code></pre>
       <div class="town-grid" id="gtaTownGrid"></div>
       <p class="body-text"><b>Karte ↔ Zellen</b> ist ein Simplex: Beide teilen sich 100 % Sichtbarkeit. Weniger Zellen heißt automatisch mehr Karte.</p>
       <p class="body-text">Die <b>eckigen Kanten</b> sind die rechteckigen <b>map.zon</b>-Stadtzonen: Der ×6-Malus springt genau an diesen Grenzen. Das Raster rechnet 2× aufgelöst und wird beim Zeichnen geglättet; die Zonengrenzen bleiben gerade.</p>
-      <p class="body-text"><b>Höhe:</b> Der Regler skaliert z in d: <b>0 % = 2D</b>, <b>100 % = volle Höhe</b>. <b>Terrain</b> zeigt nur das Höhenraster darüber.</p>
+      <p class="body-text"><b>Höhe:</b> Der Regler skaliert z in d <b>und</b> das Terrain: <b>0 % = 2D ohne Raster</b>, <b>100 % = volle Höhe</b>.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Höhen: MTA Wiki · GFDL.</p>
     </div>
     <div class="visual"><div class="demo">
@@ -589,7 +589,6 @@ pick h with min d</code></pre>
           <option value="1">San Fierro</option>
           <option value="2" selected>Las Venturas</option>
         </select>
-        <label class="toggle" title="Höhenraster anzeigen; der Regler bestimmt den z-Anteil in der Distanz"><input type="checkbox" id="gtaHeight"> Terrain</label>
         <label class="label" for="gtaHeightMix">Höhe</label>
         <input id="gtaHeightMix" type="range" min="0" max="100" value="100" step="1" style="width:72px;accent-color:var(--accent)" aria-label="Höhenanteil in der Distanz">
         <span class="label" id="gtaHeightMixVal">100 %</span>
@@ -720,6 +719,7 @@ pick h with min d</code></pre>
       <div class="sentences"><p class="sentence">Karten gibt es, Voronoi-Karten muss man selbst rechnen.</p></div>
       <p class="body-text">GTA:SA hat <b>8 Klinik- und 7 Polizei-Restart-Punkte</b>. Die Koordinaten stehen im Spielskript <b>main.scm</b> als <b>ADD_HOSPITAL_RESTART</b> bzw. <b>ADD_POLICE_RESTART</b>, jeweils mit x, y, z und <b>town_number</b>.</p>
       <p class="body-text">Die Auswahl im Spiel: <b>3D-Distanz</b> (z zählt mit), <b>×6</b> für eine andere Stadt, und nur Punkte mit <b>town_number ≤ STAT_CITY_UNLOCKED</b>. Im frühen Spiel sind das nur die LA-Punkte: zwei Kliniken und eine Wache.</p>
+      <p class="body-text">Missionen können temporär mit <b>SET_EXTRA_HOSPITAL_RESTART_POINT</b> oder <b>SET_EXTRA_POLICE_STATION_RESTART_POINT</b> eingreifen; die Raute zeigt den Krankenhaus-Sonderpunkt.</p>
       <p class="body-text">Die Spieldaten liefern mehr: <b>64 NODES*.DAT</b> mit 68.237 Path-Nodes (30.587 Fahrzeug-Nodes), <b>info.zon</b> mit rechteckigen Zonen und <b>map.zon</b> mit Stadtregionen. Die Path-Nodes ergeben die Netzwerk-Voronoi eine Folie später.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki, CC BY-NC-SA 3.0 · Höhen: MTA Wiki, GFDL · Spiel: GTA:SA 1.0.</p>
     </div>
@@ -1359,7 +1359,8 @@ const GTA_POLICE = [
   { name: 'El Quebrados Police', short: 'El Quebrados', x: -1393.0723, y: 2633.1162, z: 54.9491, town: 2, level: 0 },
   { name: 'Las Venturas Police', short: 'Las Venturas', x: 2337.0833, y: 2453.8018, z: 13.9765, town: 2, level: 3 }
 ];
-const GTA_EXTRA = { name: 'Mission Extra Hospital', short: 'Extra Hospital', x: -2570.5107, y: 1139.5815, z: 54.8547, radius: 1500, heading: 160 };
+const GTA_EXTRA = { name: 'Mission Extra Hospital', short: 'Extra Hospital', x: -2570.5107, y: 1139.5815, z: 54.8547, radius: 1500, heading: 160, opcode: 'SET_EXTRA_HOSPITAL_RESTART_POINT' };
+const GTA_EXTRAS = [GTA_EXTRA];
 const GTA_SETS = {
   hospital: { label: 'Kliniken', prefix: 'K', sites: GTA_HOSPITALS },
   police: { label: 'Polizei', prefix: 'P', sites: GTA_POLICE }
@@ -1554,7 +1555,6 @@ const gtaCanvas = $('gtaCanvas');
 const roadCanvas = $('roadCanvas');
 const gtaOpacity = $('gtaOpacity');
 const gtaOpacityVal = $('gtaOpacityVal');
-const gtaHeight = $('gtaHeight');
 const gtaHeightMix = $('gtaHeightMix');
 const gtaHeightMixVal = $('gtaHeightMixVal');
 const gtaGame = $('gtaGame');
@@ -1581,7 +1581,9 @@ function updateGtaOpacityLabel() {
   if (gtaOpacityVal) gtaOpacityVal.textContent = v + ' % Zellen · ' + (100 - v) + ' % Karte';
 }
 function updateGtaHeightLabel() {
-  if (gtaHeightMixVal) gtaHeightMixVal.textContent = (gtaHeightMix ? gtaHeightMix.value : 100) + ' %';
+  const v = gtaHeightMix ? Number(gtaHeightMix.value) : 100;
+  if (gtaHeightMixVal) gtaHeightMixVal.textContent = v + ' %';
+  if (gtaHLegend) gtaHLegend.classList.toggle('is-on', v > 0);
 }
 if (gtaOpacity) {
   gtaOpacity.addEventListener('input', () => { updateGtaOpacityLabel(); drawGTA('hi'); });
@@ -1611,16 +1613,11 @@ function renderGtaTownGrid() {
   const set = GTA_SETS[gtaKind];
   gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item" data-i="${i}" title="z ${h.z.toFixed(1)} m · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
 }
-function onGtaTerrainChange() {
-  if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
-  scheduleGtaDraw('hi');
-}
 function onGtaRulesChange() {
   if (gtaUnlock) gtaUnlock.disabled = !(gtaGame && gtaGame.checked);
   gtaRealView.click = null;
   scheduleGtaDraw('hi');
 }
-if (gtaHeight) gtaHeight.addEventListener('change', onGtaTerrainChange);
 if (gtaGame) gtaGame.addEventListener('change', onGtaRulesChange);
 if (gtaUnlock) gtaUnlock.addEventListener('change', onGtaRulesChange);
 if (gtaKindEl) {
@@ -1781,8 +1778,8 @@ function gtaMarkerTip(kind, i, h, active) {
   const action = active ? 'Klick: auswählen' : `Klick: zu ${set.label} wechseln`;
   return `<b>${set.prefix}${i + 1} · ${h.name}</b><br>z ${h.z.toFixed(1)} m · town ${h.town} · ${GTA_LEVEL_NAMES[h.level]}<br>(${h.x.toFixed(1)}, ${h.y.toFixed(1)})<br><span class="tip-accent">${action}</span>`;
 }
-function gtaExtraTip() {
-  return `<b>Mission · Extra Hospital</b><br>z ${GTA_EXTRA.z.toFixed(1)} m · 2D-Radius ${GTA_EXTRA.radius} m<br>(${GTA_EXTRA.x.toFixed(1)}, ${GTA_EXTRA.y.toFixed(1)})<br><span class="tip-accent">SET_EXTRA_HOSPITAL_RESTART_POINT</span>`;
+function gtaExtraTip(extra) {
+  return `<b>Mission · ${extra.name}</b><br>z ${extra.z.toFixed(1)} m · 2D-Radius ${extra.radius} m<br>(${extra.x.toFixed(1)}, ${extra.y.toFixed(1)})<br><span class="tip-accent">${extra.opcode}</span>`;
 }
 function gtaHitTest(mx, my) {
   let best = null;
@@ -1793,9 +1790,11 @@ function gtaHitTest(mx, my) {
       if (d <= 14 && (!best || d < best.d)) best = { kind, i, site: h, d, extra: false };
     });
   }
-  const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
-  const ed = Math.hypot(ep.x - mx, ep.y - my);
-  if (ed <= 14 && (!best || ed < best.d)) best = { kind: 'extra', i: -1, site: GTA_EXTRA, d: ed, extra: true };
+  GTA_EXTRAS.forEach((x) => {
+    const ep = gtaW2M(x.x, x.y);
+    const ed = Math.hypot(ep.x - mx, ep.y - my);
+    if (ed <= 14 && (!best || ed < best.d)) best = { kind: 'extra', i: -1, site: x, d: ed, extra: true };
+  });
   return best;
 }
 function gtaPointTip(wx, wy) {
@@ -1826,7 +1825,7 @@ gtaCanvas.addEventListener('mousemove', (e) => {
   const hit = gtaHitTest(mx, my);
   if (hit) {
     gtaCanvas.style.cursor = 'pointer';
-    gtaShowTip(hit.extra ? gtaExtraTip() : gtaMarkerTip(hit.kind, hit.i, hit.site, hit.kind === gtaKind), e);
+    gtaShowTip(hit.extra ? gtaExtraTip(hit.site) : gtaMarkerTip(hit.kind, hit.i, hit.site, hit.kind === gtaKind), e);
     return;
   }
   gtaCanvas.style.cursor = 'crosshair';
@@ -1842,8 +1841,8 @@ gtaCanvas.addEventListener('click', (e) => {
   if (mx < 0 || my < 0 || mx > GTA_MAP || my > GTA_MAP) return;
   const hit = gtaHitTest(mx, my);
   if (hit && hit.extra) {
-    const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
-    gtaRealView.click = { mx: ep.x, my: ep.y, source: -1, wx: GTA_EXTRA.x, wy: GTA_EXTRA.y, auto: false, text: gtaExtraTip() };
+    const ep = gtaW2M(hit.site.x, hit.site.y);
+    gtaRealView.click = { mx: ep.x, my: ep.y, source: -1, wx: hit.site.x, wy: hit.site.y, auto: false, text: gtaExtraTip(hit.site) };
     drawGTA('hi');
     return;
   }
@@ -1895,6 +1894,7 @@ function drawGTA(quality = 'hi') {
   ctx.clearRect(0, 0, S, S);
   ctx.fillStyle = '#f5efdf';
   ctx.fillRect(0, 0, S, S);
+  const heightPct = Math.round(gtaHeightFactor() * 100);
   if (mapAlpha > 0.001) {
     if (gtaImgReady) {
       ctx.globalAlpha = mapAlpha;
@@ -1905,8 +1905,8 @@ function drawGTA(quality = 'hi') {
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.fillText('Karte lädt …', 16, 24);
     }
-    if (gtaHeight && gtaHeight.checked) {
-      ctx.globalAlpha = mapAlpha;
+    if (heightPct > 0) {
+      ctx.globalAlpha = mapAlpha * (heightPct / 100);
       ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
       ctx.globalAlpha = 1;
     }
@@ -1959,18 +1959,20 @@ function drawGTA(quality = 'hi') {
     }
   }
   inactiveSet.sites.forEach((h, i) => marker(inactiveKind, i, h, false));
-  const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
-  ctx.beginPath();
-  ctx.moveTo(ep.x, ep.y - 7);
-  ctx.lineTo(ep.x + 7, ep.y);
-  ctx.lineTo(ep.x, ep.y + 7);
-  ctx.lineTo(ep.x - 7, ep.y);
-  ctx.closePath();
-  ctx.fillStyle = hexA('#b8860b', 0.88);
-  ctx.fill();
-  ctx.strokeStyle = '#fffdf7';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  GTA_EXTRAS.forEach((x, xi) => {
+    const ep = gtaW2M(x.x, x.y);
+    ctx.beginPath();
+    ctx.moveTo(ep.x, ep.y - 7);
+    ctx.lineTo(ep.x + 7, ep.y);
+    ctx.lineTo(ep.x, ep.y + 7);
+    ctx.lineTo(ep.x - 7, ep.y);
+    ctx.closePath();
+    ctx.fillStyle = hexA(xi === 0 ? '#b8860b' : '#7c3aed', 0.88);
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
   activeSet.sites.forEach((h, i) => marker(gtaKind, i, h, true));
   if (gtaRealView.click) {
     const c = gtaRealView.click;
@@ -1978,8 +1980,8 @@ function drawGTA(quality = 'hi') {
     if (c.source >= 0 && activeSet.sites[c.source]) {
       const h = activeSet.sites[c.source];
       target = gtaW2M(h.x, h.y);
-    } else if (c.wx === GTA_EXTRA.x && c.wy === GTA_EXTRA.y) {
-      target = ep;
+    } else if (c.wx != null && c.wy != null) {
+      target = gtaW2M(c.wx, c.wy);
     }
     if (target) {
       ctx.beginPath();

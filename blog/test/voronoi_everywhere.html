@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voronoi ist überall · 13 Räume der Zuständigkeit</title>
+<style>
+  :root{
+    --bg:#05070c;
+    --ink:#f4f0e7;
+    --muted:#a7aebc;
+    --dim:#7e8797;
+    --line:rgba(255,255,255,.085);
+    --card:rgba(13,18,27,.74);
+    --gold:#e8c37b;
+    --cyan:#79e4d3;
+    --violet:#b39cff;
+    --rose:#ff8fa3;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 12% -10%,rgba(121,228,211,.10),transparent 62%),
+      radial-gradient(900px 620px at 92% 4%,rgba(179,156,255,.10),transparent 60%),
+      radial-gradient(800px 580px at 50% 118%,rgba(232,195,123,.07),transparent 62%),
+      var(--bg);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    opacity:.32;
+    background-image:radial-gradient(rgba(255,255,255,.12) .5px,transparent .7px);
+    background-size:4px 4px;
+    mix-blend-mode:soft-light;
+  }
+  .aurora{
+    position:fixed;
+    inset:-24%;
+    z-index:-2;
+    pointer-events:none;
+    filter:blur(90px);
+    opacity:.55;
+    background:
+      radial-gradient(38% 42% at 28% 18%,rgba(121,228,211,.18),transparent 70%),
+      radial-gradient(34% 40% at 72% 28%,rgba(179,156,255,.16),transparent 70%),
+      radial-gradient(32% 36% at 52% 78%,rgba(232,195,123,.11),transparent 70%);
+    animation:drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift{
+    0%{transform:translate3d(-2%,-1%,0) scale(1) rotate(0deg)}
+    100%{transform:translate3d(2%,2%,0) scale(1.08) rotate(4deg)}
+  }
+  .progress{
+    position:fixed;
+    top:0;left:0;height:2px;width:0%;
+    z-index:80;
+    background:linear-gradient(90deg,var(--cyan),var(--gold),var(--violet));
+    box-shadow:0 0 18px rgba(232,195,123,.45);
+  }
+
+  .hero{
+    max-width:1240px;
+    margin:0 auto;
+    padding:clamp(56px,9vw,128px) 26px 38px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.34em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:38px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(58px,11vw,144px);
+    line-height:.86;
+    letter-spacing:-.045em;
+    margin:18px 0 24px;
+    max-width:1080px;
+  }
+  h1 em{
+    font-style:italic;
+    background:linear-gradient(100deg,var(--cyan),var(--gold) 52%,var(--violet));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .lede{
+    max-width:780px;
+    font-size:clamp(17px,2.1vw,23px);
+    line-height:1.58;
+    color:#d9dce4;
+    font-weight:350;
+  }
+  .lede strong{color:var(--ink);font-weight:600}
+  .hero-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);
+    gap:22px;
+    align-items:end;
+    margin-top:42px;
+  }
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+  .formula-card{
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:22px 24px;
+    background:linear-gradient(140deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+    box-shadow:0 28px 80px rgba(0,0,0,.28);
+    backdrop-filter:blur(16px);
+  }
+  .formula-card .label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--dim);
+    margin-bottom:12px;
+  }
+  .math{
+    font-family:var(--serif);
+    font-size:clamp(18px,2.2vw,25px);
+    line-height:1.55;
+    color:#f6f1e7;
+  }
+  .math .v{color:var(--cyan);font-style:italic}
+  .math .d{color:var(--gold);font-style:italic}
+  .math .s{color:var(--violet);font-style:italic}
+  .formula-note{
+    margin-top:12px;
+    font-size:12.5px;
+    line-height:1.55;
+    color:var(--muted);
+  }
+  .legend{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .legend .item{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:12px 13px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:rgba(255,255,255,.018);
+    font-size:12.5px;
+    line-height:1.4;
+    color:var(--muted);
+  }
+  .legend .dot{
+    width:9px;height:9px;border-radius:99px;flex:0 0 auto;margin-top:4px;
+    box-shadow:0 0 12px currentColor;
+  }
+  .legend strong{display:block;color:var(--ink);font-weight:600;font-size:12.5px;margin-bottom:2px}
+
+  .chips{
+    max-width:1400px;
+    margin:0 auto;
+    padding:8px 26px 30px;
+    display:flex;gap:8px;flex-wrap:wrap;
+  }
+  .chips a{
+    text-decoration:none;
+    color:var(--muted);
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+    border-radius:999px;
+    padding:7px 12px;
+    font-size:11.5px;
+    transition:all .2s ease;
+    font-family:var(--mono);
+  }
+  .chips a:hover{color:var(--ink);border-color:rgba(232,195,123,.45);background:rgba(232,195,123,.06);transform:translateY(-1px)}
+  .chips a span{color:var(--dim);margin-right:5px}
+
+  .gallery{
+    max-width:1400px;
+    margin:0 auto;
+    padding:0 26px 80px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));
+    gap:24px;
+  }
+  .card{
+    --accent:var(--cyan);
+    position:relative;
+    border-radius:26px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    background:var(--card);
+    box-shadow:0 24px 70px rgba(0,0,0,.26);
+    backdrop-filter:blur(18px);
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),border-color .25s ease,box-shadow .25s ease;
+    scroll-margin-top:26px;
+  }
+  .card.in{opacity:1;transform:none}
+  .card:hover{
+    border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+    box-shadow:0 32px 90px rgba(0,0,0,.36),0 0 0 1px color-mix(in srgb,var(--accent) 16%,transparent);
+  }
+  .card::before{
+    content:"";
+    position:absolute;inset:0 0 auto 0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    opacity:.8;
+    z-index:4;
+  }
+  .viz-wrap{
+    position:relative;
+    aspect-ratio:16/10;
+    overflow:hidden;
+    background:#05070c;
+    border-bottom:1px solid var(--line);
+  }
+  canvas.viz{display:block;width:100%;height:100%}
+  .viz-wrap::after{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 0%,transparent 42%,rgba(2,4,8,.42) 100%),
+      linear-gradient(180deg,rgba(2,4,8,.10),rgba(2,4,8,.38));
+  }
+  .card-top{
+    position:absolute;top:14px;left:15px;right:15px;z-index:3;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .index{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    color:rgba(255,255,255,.68);
+    background:rgba(5,7,12,.46);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:999px;
+    padding:4px 9px;
+    backdrop-filter:blur(8px);
+  }
+  .tag{
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+    border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+    background:color-mix(in srgb,var(--accent) 8%,rgba(5,7,12,.5));
+    border-radius:999px;
+    padding:4px 8px;
+    backdrop-filter:blur(8px);
+  }
+  .card-body{padding:22px 23px 23px}
+  .domain{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--dim);
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(25px,3vw,35px);
+    line-height:1.05;
+    letter-spacing:-.025em;
+    margin:7px 0 12px;
+  }
+  .aha{
+    margin:0 0 12px;
+    font-size:15.5px;
+    line-height:1.55;
+    color:#f0eadf;
+    font-weight:450;
+  }
+  .explain{
+    margin:0 0 16px;
+    font-size:13.4px;
+    line-height:1.65;
+    color:var(--muted);
+  }
+  .mapping{
+    position:relative;
+    border-left:2px solid var(--accent);
+    padding:10px 13px;
+    border-radius:0 11px 11px 0;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 8%,transparent),rgba(255,255,255,.012));
+    font-size:13px;
+    line-height:1.55;
+    color:#dbe2ea;
+  }
+  .mapping span{
+    display:block;
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:4px;
+  }
+  .edge{
+    margin-top:13px;
+    padding-top:12px;
+    border-top:1px dashed rgba(255,255,255,.09);
+    font-size:11.6px;
+    line-height:1.55;
+    color:#808896;
+  }
+  .edge span{
+    color:#aeb6c4;
+    font-weight:600;
+    margin-right:4px;
+  }
+
+  .finale{
+    max-width:1400px;
+    margin:0 auto;
+    padding:10px 26px 96px;
+  }
+  .finale-inner{
+    border-radius:30px;
+    border:1px solid var(--line);
+    background:
+      radial-gradient(700px 340px at 18% 0%,rgba(121,228,211,.09),transparent 70%),
+      radial-gradient(700px 340px at 88% 100%,rgba(179,156,255,.10),transparent 70%),
+      rgba(12,17,25,.7);
+    padding:clamp(30px,5vw,58px);
+    box-shadow:0 30px 100px rgba(0,0,0,.32);
+  }
+  .finale h2{font-size:clamp(32px,5vw,64px);margin:0 0 18px;max-width:900px}
+  .finale p{max-width:850px;color:#cbd2dd;font-size:clamp(15px,1.8vw,19px);line-height:1.65;margin:0 0 14px}
+  .finale .threads{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px;
+  }
+  @media(max-width:800px){.finale .threads{grid-template-columns:1fr}}
+  .thread{
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 17px;
+    background:rgba(255,255,255,.018);
+  }
+  .thread strong{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+  .thread p{font-size:13px;line-height:1.55;margin:0;color:var(--muted)}
+
+  footer{
+    max-width:1400px;
+    margin:0 auto;
+    padding:0 26px 50px;
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    color:var(--dim);font-size:11.5px;
+  }
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12)}
+  footer a:hover{color:var(--ink)}
+
+  @media(max-width:640px){
+    .hero{padding-top:54px}
+    .legend{grid-template-columns:1fr}
+    .gallery{padding:0 16px 60px}
+    .chips{padding-left:16px;padding-right:16px}
+    .finale{padding:0 16px 70px}
+    footer{padding:0 16px 40px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .card{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="progress" id="progress"></div>
+
+<header class="hero">
+  <div class="eyebrow">Eine Galerie der Zuständigkeit</div>
+  <h1>Voronoi ist <em>überall.</em></h1>
+  <p class="lede">
+    Nicht als Formel, die man auswendig lernt, sondern als Denkfigur:
+    <strong>Welcher Kern ist für diesen Punkt zuständig?</strong>
+    Sobald man die Frage so stellt, erkennt man dasselbe Muster in Regen, Gehirnen,
+    Metallen, Sprachen, Märkten und im Kosmos. Dreizehn Räume. Ein Prinzip.
+  </p>
+
+  <div class="hero-grid">
+    <div class="formula-card">
+      <div class="label">Die eine Idee</div>
+      <div class="math">
+        <span class="v">V</span><sub>i</sub> =
+        { x&nbsp;|&nbsp;<span class="d">d</span>(x,&nbsp;<span class="s">s</span><sub>i</sub>)
+        ≤ <span class="d">d</span>(x,&nbsp;<span class="s">s</span><sub>j</sub>)
+        &nbsp;für alle j }
+      </div>
+      <p class="formula-note">
+        Jeder Punkt gehört dem nächsten Seed. Die Zelle ist die Menge aller Punkte,
+        für die dieser Seed die kürzeste Verbindung hat. Die Kante ist der Gleichstand.
+        Mehr braucht es nicht.
+      </p>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="color:var(--cyan);background:var(--cyan)"></span><div><strong>Seed</strong>Die Referenz, der Kern, der Prototyp.</div></div>
+      <div class="item"><span class="dot" style="color:var(--gold);background:var(--gold)"></span><div><strong>Zelle</strong>Alles, wofür dieser Seed der nächste ist.</div></div>
+      <div class="item"><span class="dot" style="color:var(--violet);background:var(--violet)"></span><div><strong>Kante</strong>Der Ort des Gleichstands zwischen zwei Seeds.</div></div>
+      <div class="item"><span class="dot" style="color:var(--rose);background:var(--rose)"></span><div><strong>Dichte</strong>Viele Seeds = kleine Zellen. Wenige = große Reiche.</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="chips" id="chips" aria-label="Direkt zu den Feldern"></nav>
+<main class="gallery" id="gallery"></main>
+
+<section class="finale">
+  <div class="finale-inner">
+    <h2>Der rote Faden ist nicht die Geometrie. Es ist die Frage.</h2>
+    <p>
+      In jedem der dreizehn Felder geht es nicht darum, dass irgendwo zufällig Linien
+      gezogen werden. Es geht darum, dass <strong>Zuständigkeit aus Nähe entsteht</strong>:
+      ohne Zentrale, ohne globale Karte, oft ohne dass die Beteiligten voneinander wissen.
+    </p>
+    <p>
+      Genau deshalb passt es auf dein Lab: Deine Tokens sind keine isolierten Punkte.
+      Sie liegen in einem Raum, in dem Trainingspunkte als Seeds wirken. Jeder Layer
+      verschiebt diesen Raum. Was bleibt, ist die Frage: <em>Welcher Seed ist jetzt
+      zuständig?</em>
+    </p>
+    <div class="threads">
+      <div class="thread">
+        <strong>01 · Seeds</strong>
+        <p>Trainingspunkte sind Referenzen. Neue Seeds verändern nicht die Punkte, sondern die Zuständigkeitskarte.</p>
+      </div>
+      <div class="thread">
+        <strong>02 · Zellen</strong>
+        <p>Eine Region ist keine Klasse im Sinne von „richtig/falsch“. Sie ist das Gebiet, in dem ein Seed der nächste ist.</p>
+      </div>
+      <div class="thread">
+        <strong>03 · Kanten</strong>
+        <p>Die interessanten Tokens liegen an Kanten: Dort sind zwei Regionen fast gleich nah. Dort wird die Zuordnung fragil.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>13 Felder · ein Prinzip · gebaut für das Zarathustra Feature Space Lab</span>
+  <span><a href="/">Zurück zum Lab</a></span>
+</footer>
+
+<script>
+const DOMAINS = [
+  {
+    id:"regen", number:"01", domain:"Meteorologie", title:"Regenmessstationen",
+    tag:"exakt", accent:"#79e4d3",
+    aha:"Jeder Regentropfen gehört der nächsten Messstation – ohne dass die Stationen miteinander reden.",
+    explain:"Zieh die Mittelsenkrechten zwischen allen Stationen: Es entstehen Thiessen-Polygone. Innerhalb jeder Fläche ist eine Station näher als jede andere. Niemand hat die Grenzen geplant; sie fallen aus der Nähe heraus.",
+    lab:"Trainingspunkte sind deine Stationen. Ein Token ist der Tropfen. Große Zellen bedeuten wenige Seeds; Gebiete ohne Blase sind Messlücken.",
+    edge:"Echter Niederschlag folgt Relief und Wind, nicht nur der Luftlinie. Die Thiessen-Karte ist die flache, ehrliche Näherung.",
+    visual:{n:17,layout:"random",palette:[[188,70,56],[206,72,62],[172,62,52],[220,60,68],[196,68,58]],marker:"gauge",overlay:"rain"}
+  },
+  {
+    id:"place", number:"02", domain:"Neurowissenschaft", title:"Place-Cells",
+    tag:"biologisch", accent:"#b39cff",
+    aha:"Der Hippocampus speichert keine Landkarte – er speichert viele „nächste Referenzpunkte“.",
+    explain:"Place-Cells feuern, wenn du dich in ihrem Feld befindest. Die Felder überlappen weich, aber die Zuständigkeit kippt an den Grenzen – wie bei Voronoi. Das Gehirn navigiert über Nähe, nicht über einen zentralen Plan.",
+    lab:"Jeder Layer ist eine andere Umgebung. Ein Checkpoint ist ein Remapping: dieselben Zellen, neue Grenzen. Der Token-Pfad ist eine Navigation durch dieses Feld.",
+    edge:"Echte Place-Felder überlappen und sind keine harten Polygone. Voronoi ist die scharfe Grenze zwischen weichen Feldern.",
+    visual:{n:20,layout:"nervous",palette:[[266,70,62],[286,64,58],[244,70,64],[300,60,66],[270,62,52]],marker:"cell",overlay:"place"}
+  },
+  {
+    id:"metall", number:"03", domain:"Materialwissenschaft", title:"Metallkristalle",
+    tag:"exakt", accent:"#e8c37b",
+    aha:"Korngrenzen werden nicht gezeichnet – sie entstehen, weil jedes Korn von seinem Keim aus wächst.",
+    explain:"Beim Erstarren wachsen alle Körner gleichzeitig. Wo zwei Körner aufeinandertreffen, liegt die Grenze genau dort, wo beide gleich weit gewachsen sind. Das ist eine Voronoi-Kante, produziert von Physik.",
+    lab:"Seeds sind Trainingspunkte. Bubbles sind Körner. Häufigkeit ist Korngröße. Ein Layerwechsel ist ein neuer Glühzustand desselben Metalls.",
+    edge:"Reales Kornwachstum ist zeitabhängig und wird von Abkühlung, Verunreinigungen und Oberflächenenergie gesteuert.",
+    visual:{n:15,layout:"clusters",palette:[[32,72,58],[18,66,52],[45,72,64],[8,60,50],[38,68,60]],marker:"hex",overlay:"metal"}
+  },
+  {
+    id:"dialekt", number:"04", domain:"Linguistik", title:"Dialekte & Isoglossen",
+    tag:"weich", accent:"#ffb56b",
+    aha:"Dialektgrenzen sind keine Mauern, sondern Nähegrenzen zu den großen Sprachzentren.",
+    explain:"Jeder Ort orientiert sich am nächsten Prestigecenter. Die Isoglossen sind die Gleichstände dazwischen – oft unscharf, überlappend und historisch gewachsen. Sprache breitet sich als Feld aus, nicht als Linie.",
+    lab:"Token-Embeddings bilden ein Dialektkontinuum. Hohe p_cell-Werte sind Grenzgebiete, in denen zwei Regionen fast gleich nah sind.",
+    edge:"Sprache folgt Straßen, Handel, Medien und Politik. Reine Distanz erklärt nur einen Teil.",
+    visual:{n:19,layout:"band",palette:[[28,68,58],[48,72,62],[12,62,52],[36,70,66],[22,66,56]],marker:"diamond",overlay:"dialect"}
+  },
+  {
+    id:"farben", number:"05", domain:"Wahrnehmung", title:"Farbkategorien",
+    tag:"kategorial", accent:"#ff8fa3",
+    aha:"Ob du „Blau“ oder „Türkis“ sagst, entscheidet der nächste Prototyp in deinem Kopf.",
+    explain:"Farbkategorien sind Zellen um Prototypen. An den Grenzen kippt die Benennung, obwohl sich der Farbton nur minimal ändert. Kategorien sind keine Eigenschaften des Lichts, sondern Geometrien der Wahrnehmung.",
+    lab:"p_cell misst, wie nah ein Token am Prototyp seiner Region liegt. Grenznahe Tokens sind die, die das Modell leicht anders einsortieren kann.",
+    edge:"Kategorien sind kulturell und sprachlich verschieden. Die Grenzen sind nicht universell.",
+    visual:{n:14,layout:"random",palette:[[210,78,62],[190,74,58],[160,62,56],[280,60,64],[330,62,62],[20,72,62]],marker:"swatch",overlay:"color"}
+  },
+  {
+    id:"wasser", number:"06", domain:"Hydrologie", title:"Wasserscheiden",
+    tag:"exakt", accent:"#79e4d3",
+    aha:"Die Wasserscheide ist die Menge aller Punkte, an denen zwei Täler exakt gleich weit entfernt sind.",
+    explain:"Jeder Tropfen folgt dem steilsten Weg zum nächsten Tal. Die Grenze zwischen zwei Einzugsgebieten ist eine Voronoi-Kante auf dem Gelände. Das Wasser kennt keine Verwaltungsgrenzen – nur Nähe.",
+    lab:"Der Token-Pfad ist der Tropfen. Die Layer sind das Gelände. Wechselt der Pfad die Region, wechselt er das Tal.",
+    edge:"Wasser folgt dem Gefälle, nicht der Luftlinie. Voronoi ist die flache Näherung einer gekrümmten Landschaft.",
+    visual:{n:16,layout:"random",palette:[[160,60,50],[185,62,56],[140,50,44],[200,58,60],[170,58,52]],marker:"drop",overlay:"water"}
+  },
+  {
+    id:"baeume", number:"07", domain:"Ökologie", title:"Baumkronen",
+    tag:"strukturell", accent:"#96d98b",
+    aha:"Im Wald besitzt jeder Baum den Raum, der ihm näher ist als jedem anderen Baum.",
+    explain:"Kronen konkurrieren um Licht. Die resultierenden Kronenkarten ähneln Voronoi-Zellen: große Zellen bekommen viel Licht, kleine Zellen leben in der Nische. Ordnung entsteht aus Konkurrenz, nicht aus einem Plan.",
+    lab:"Bubble-Größe und -Farbe zeigen, wie viel Territorium eine Region im Korpus hat. Seltene Regionen sind kleine Nischen; häufige sind große Kronen.",
+    edge:"Höhe, Wind, Boden und Art vermischen die reine Nähekonkurrenz.",
+    visual:{n:18,layout:"random",palette:[[110,50,42],[130,45,48],[90,55,38],[150,40,46],[120,48,44]],marker:"tree",overlay:"trees"}
+  },
+  {
+    id:"rettung", number:"08", domain:"Public Health", title:"Rettungsdienst",
+    tag:"exakt", accent:"#ff8fa3",
+    aha:"Die Karte der Unterversorgung ist die Karte der zu großen Voronoi-Zellen.",
+    explain:"Jeder Einsatzort gehört der nächsten Rettungswache. Große Zellen bedeuten lange Wege – nicht weil die Wache schlecht ist, sondern weil sie die einzige in der Nähe ist. Die Geometrie zeigt Ungleichheit.",
+    lab:"Regionen, die die Generierung nie trifft, sind deine unterversorgten Gebiete. Nicht weil sie leer sind, sondern weil kein Trainings-Seed dort liegt.",
+    edge:"Echte Fahrzeit hängt von Straßen und Verkehr ab, nicht von Luftlinie.",
+    visual:{n:13,layout:"random",palette:[[355,70,58],[210,70,58],[30,80,60],[280,50,60],[350,64,52]],marker:"cross",overlay:"emergency"}
+  },
+  {
+    id:"wigner", number:"09", domain:"Festkörperphysik", title:"Wigner-Seitz-Zellen",
+    tag:"exakt · strukturell", accent:"#79e4d3",
+    aha:"Dasselbe Voronoi-Diagramm, nur im Frequenzraum: Atome besitzen Brillouin-Zonen.",
+    explain:"Im Kristallgitter ist die Wigner-Seitz-Zelle genau die Menge der Punkte, die einem Atom näher sind als jedem anderen. Im reziproken Raum wird daraus die Brillouin-Zone. Dieselbe Geometrie, anderer Raum.",
+    lab:"Ein Layerwechsel kann dieselbe Zellgeometrie in einem anderen Raum zeigen. Die Zellen bleiben Voronoi – aber die Metrik und die Bedeutung ändern sich.",
+    edge:"Nur ideale Kristalle sind exakt periodisch. Defekte, Spannung und Grenzflächen verbiegen das Bild.",
+    visual:{n:19,layout:"lattice",palette:[[180,80,60],[200,75,64],[160,70,56],[220,70,66],[190,72,60]],marker:"atom",overlay:"wigner"}
+  },
+  {
+    id:"schaum", number:"10", domain:"Physik", title:"Trockenschaum",
+    tag:"approximiert", accent:"#b39cff",
+    aha:"Seifenblasen ordnen sich so, dass jede Blase den Raum bekommt, der ihr am nächsten ist.",
+    explain:"Trockenschaum besteht aus dünnen Filmen zwischen Gasblasen. Die Blasen sind genähert Voronoi-Zellen; die Plateau-Ränder sind die Grenzen. Oberflächenspannung macht aus Nähe eine sichtbare Struktur.",
+    lab:"Deine Bubbles sind keine Dekoration: Sie sind die anschauliche Version deiner k-Means-Regionen. Größe = Häufigkeit, Grenze = Übergang.",
+    edge:"Schaum minimiert Oberflächenspannung. Echte Blasen sind runder und nicht exakt polygonal.",
+    visual:{n:21,layout:"foam",palette:[[190,70,68],[280,60,70],[330,60,68],[160,60,66],[220,60,70]],marker:"bubble",overlay:"foam"}
+  },
+  {
+    id:"archaeo", number:"11", domain:"Archäologie", title:"Thiessen-Polygone",
+    tag:"klassisch", accent:"#e8c37b",
+    aha:"Aus der Lage von Siedlungen werden Territorien – ohne dass jemand eine Grenze gezogen hat.",
+    explain:"Thiessen-Polygone teilen eine Landschaft dem jeweils nächsten Fundort zu. Sie sind eine der ältesten Voronoi-Anwendungen überhaupt: Aus Punkten werden Einflussgebiete, aus Gräbern werden Landkarten.",
+    lab:"Wenige Trainings-Seeds erzeugen große, dominante Regionen. Ein neuer Seed kann ein ganzes Gebiet erobern.",
+    edge:"Territorien folgen Flüssen, Bergen und Wegen. Reine Distanz ist eine Vereinfachung.",
+    visual:{n:14,layout:"river",palette:[[30,60,52],[18,55,46],[45,65,58],[10,50,44],[36,62,55]],marker:"house",overlay:"archaeo"}
+  },
+  {
+    id:"hotelling", number:"12", domain:"Ökonomie", title:"Hotelling-Marktgebiete",
+    tag:"strategisch", accent:"#ffb56b",
+    aha:"Der Kunde ist der Punkt. Der Ladenbesitzer denkt – ob er will oder nicht – in Voronoi.",
+    explain:"Bei sonst gleichen Preisen geht jeder Kunde zum nächsten Laden. Die Marktgrenze ist die Mittelsenkrechte; Standortwahl ist ein Kampf um Zellgröße. Konkurrenz wird als Geometrie sichtbar.",
+    lab:"Cluster konkurrieren um Tokens. Grenznahe Tokens sind die, bei denen zwei Regionen fast gleich nah sind – die strategisch interessanten.",
+    edge:"Preis, Qualität, Werbung und Gewohnheit verschieben die Grenzen.",
+    visual:{n:12,layout:"shops",palette:[[15,75,58],[45,80,62],[330,60,56],[190,60,56],[25,72,58]],marker:"shop",overlay:"hotelling"}
+  },
+  {
+    id:"kosmos", number:"13", domain:"Astrophysik", title:"Kosmisches Web",
+    tag:"strukturell", accent:"#b39cff",
+    aha:"Die Leere ist auch eine Struktur: Voids sind die Zellen im kosmischen Netz.",
+    explain:"Galaxienhaufen wirken als Seeds; dazwischen entstehen riesige leere Regionen. Die Grenzen zwischen Voids und Filamenten erinnern an Voronoi-Kanten. Auch das All ist eine Karte der Zuständigkeit.",
+    lab:"Dichte Regionen = viele Seeds = kleine Zellen. Leere Regionen = hohe Novelty, weil kein Trainingspunkt in der Nähe liegt.",
+    edge:"Gravitation ist langreichweitig. Das kosmische Web ist kein exaktes euklidisches Voronoi.",
+    visual:{n:18,layout:"cosmic",palette:[[250,70,66],[280,65,60],[220,70,62],[310,60,66],[190,70,60]],marker:"galaxy",overlay:"cosmic"}
+  }
+];
+
+const gallery = document.getElementById("gallery");
+const chips = document.getElementById("chips");
+
+DOMAINS.forEach((d) => {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.id = d.id;
+  card.style.setProperty("--accent", d.accent);
+  card.innerHTML = `
+    <div class="viz-wrap">
+      <canvas class="viz" data-scene="${d.id}" aria-label="${escapeAttr(d.title)}: Voronoi-Visualisierung"></canvas>
+      <div class="card-top">
+        <span class="index">${d.number} / 13</span>
+        <span class="tag">${escapeHtml(d.tag)}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="domain">${escapeHtml(d.domain)}</div>
+      <h2>${escapeHtml(d.title)}</h2>
+      <p class="aha">${escapeHtml(d.aha)}</p>
+      <p class="explain">${escapeHtml(d.explain)}</p>
+      <div class="mapping"><span>In deinem Lab</span>${escapeHtml(d.lab)}</div>
+      <div class="edge"><span>Grenze der Analogie</span>${escapeHtml(d.edge)}</div>
+    </div>`;
+  gallery.appendChild(card);
+  const chip = document.createElement("a");
+  chip.href = `#${d.id}`;
+  chip.innerHTML = `<span>${d.number}</span>${escapeHtml(d.title)}`;
+  chips.appendChild(chip);
+});
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+function escapeAttr(value) {
+  return escapeHtml(value).replaceAll("`", "&#096;");
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function hsl(h, s, l, a = 1) {
+  return a >= 1 ? `hsl(${h} ${s}% ${l}%)` : `hsla(${h}, ${s}%, ${l}%, ${a})`;
+}
+
+function makeSeeds(cfg, rng) {
+  const n = cfg.n;
+  const pts = [];
+  const push = (x, y) => pts.push([clamp(x, 0.035, 0.965), clamp(y, 0.045, 0.955)]);
+  const layout = cfg.layout;
+
+  if (layout === "lattice") {
+    const cols = 5;
+    const rows = 4;
+    const dx = 0.82 / (cols - 1);
+    const dy = 0.78 / (rows - 1);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (pts.length >= n) break;
+        const x = 0.09 + c * dx + (r % 2 ? dx * 0.5 : 0);
+        const y = 0.11 + r * dy;
+        if (x < 0.96) push(x, y);
+      }
+    }
+  } else if (layout === "foam") {
+    const cols = 6;
+    const rows = 4;
+    const dx = 0.82 / (cols - 1);
+    const dy = 0.78 / (rows - 1);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (pts.length >= n) break;
+        const x = 0.09 + c * dx + (r % 2 ? dx * 0.5 : 0) + (rng() - 0.5) * 0.018;
+        const y = 0.11 + r * dy + (rng() - 0.5) * 0.024;
+        if (x < 0.96) push(x, y);
+      }
+    }
+  } else if (layout === "nervous" || layout === "clusters") {
+    const centers = [];
+    const count = layout === "clusters" ? 4 : 5;
+    for (let i = 0; i < count; i++) {
+      centers.push([0.14 + rng() * 0.72, 0.16 + rng() * 0.68]);
+    }
+    for (let i = 0; i < n; i++) {
+      const c = centers[i % count];
+      const a = rng() * Math.PI * 2;
+      const r = Math.pow(rng(), 0.62) * (layout === "clusters" ? 0.12 : 0.17);
+      push(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.82);
+    }
+  } else if (layout === "band" || layout === "river" || layout === "shops") {
+    for (let i = 0; i < n; i++) {
+      const x = 0.08 + (i + 0.6) / (n + 0.2) * 0.84 + (rng() - 0.5) * 0.035;
+      let y;
+      if (layout === "shops") {
+        y = 0.5 + (rng() - 0.5) * 0.10;
+      } else if (layout === "river") {
+        y = 0.5 + Math.sin((x - 0.08) * Math.PI * 1.45) * 0.20 + (rng() - 0.5) * 0.10;
+      } else {
+        y = 0.5 + Math.sin((x - 0.08) * Math.PI * 2.1) * 0.17 + (rng() - 0.5) * 0.16;
+      }
+      push(x, y);
+    }
+  } else if (layout === "cosmic") {
+    const centers = [];
+    for (let i = 0; i < 4; i++) centers.push([0.15 + rng() * 0.70, 0.18 + rng() * 0.64]);
+    for (let i = 0; i < n; i++) {
+      const c = centers[i % centers.length];
+      const a = rng() * Math.PI * 2;
+      const r = Math.pow(rng(), 0.5) * 0.16;
+      push(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r);
+    }
+  } else if (layout === "jitterGrid") {
+    const cols = Math.ceil(Math.sqrt(n * 1.35));
+    const rows = Math.ceil(n / cols);
+    const dx = 0.84 / cols;
+    const dy = 0.80 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (pts.length >= n) break;
+        push(0.08 + (c + 0.5) * dx + (rng() - 0.5) * dx * 0.6,
+             0.10 + (r + 0.5) * dy + (rng() - 0.5) * dy * 0.6);
+      }
+    }
+  } else {
+    for (let i = 0; i < n; i++) push(0.08 + rng() * 0.84, 0.10 + rng() * 0.80);
+  }
+
+  while (pts.length < n) push(0.08 + rng() * 0.84, 0.10 + rng() * 0.80);
+  const palette = cfg.palette;
+  return pts.slice(0, n).map(([x, y], i) => {
+    const [h, s, l] = palette[i % palette.length];
+    return { x, y, h, s, l, index: i };
+  });
+}
+
+function computeNeighbors(seeds) {
+  seeds.forEach((seed) => {
+    let best = Infinity;
+    seeds.forEach((other) => {
+      if (other === seed) return;
+      const dx = seed.x - other.x;
+      const dy = seed.y - other.y;
+      best = Math.min(best, Math.hypot(dx, dy));
+    });
+    seed.nn = Number.isFinite(best) ? Math.max(best, 0.02) : 0.2;
+  });
+}
+
+function buildScene(canvas, cfg) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(220, Math.round(rect.width));
+  const h = Math.max(150, Math.round(rect.height));
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const rng = mulberry32(1000 + cfg.n * 97 + cfg.layout.length * 31);
+  const seeds = makeSeeds(cfg, rng);
+  computeNeighbors(seeds);
+
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d");
+  const step = Math.max(3, Math.round(Math.min(w, h) / 90));
+  const cols = Math.ceil(w / step);
+  const rows = Math.ceil(h / step);
+  const ids = new Int16Array(cols * rows);
+  const areas = new Array(seeds.length).fill(0);
+  const maxDist = Math.hypot(0.5, 0.5);
+
+  for (let gy = 0; gy < rows; gy++) {
+    for (let gx = 0; gx < cols; gx++) {
+      const nx = (gx + 0.5) / cols;
+      const ny = (gy + 0.5) / rows;
+      let best = 0;
+      let bestD = Infinity;
+      for (let i = 0; i < seeds.length; i++) {
+        const s = seeds[i];
+        const dx = (nx - s.x) * w;
+        const dy = (ny - s.y) * h;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      ids[gy * cols + gx] = best;
+      areas[best] += 1;
+      const seed = seeds[best];
+      const rel = Math.sqrt(bestD) / Math.max(1, Math.min(w, h) * 0.42);
+      const light = clamp(seed.l + 7 - rel * 18, 18, 84);
+      octx.fillStyle = hsl(seed.h, seed.s, light);
+      octx.fillRect(gx * step, gy * step, step + 0.7, step + 0.7);
+    }
+  }
+
+  octx.strokeStyle = cfg.edgeColor || "rgba(4,7,12,.62)";
+  octx.lineWidth = Math.max(0.65, step * 0.20);
+  octx.beginPath();
+  for (let gy = 0; gy < rows; gy++) {
+    for (let gx = 0; gx < cols; gx++) {
+      const id = ids[gy * cols + gx];
+      if (gx + 1 < cols && ids[gy * cols + gx + 1] !== id) {
+        const x = (gx + 1) * step;
+        octx.moveTo(x, gy * step);
+        octx.lineTo(x, (gy + 1) * step);
+      }
+      if (gy + 1 < rows && ids[(gy + 1) * cols + gx] !== id) {
+        const y = (gy + 1) * step;
+        octx.moveTo(gx * step, y);
+        octx.lineTo((gx + 1) * step, y);
+      }
+    }
+  }
+  octx.stroke();
+
+  const maxArea = Math.max(1, ...areas);
+  const largest = areas.indexOf(maxArea);
+  return { canvas, ctx, cfg, seeds, w, h, dpr, off, areas, maxArea, largest, visible:false, built:true, last:0 };
+}
+
+function drawMarker(ctx, x, y, r, type, seed, time, index) {
+  const color = hsl(seed.h, seed.s, seed.l);
+  const light = hsl(seed.h, seed.s, Math.min(92, seed.l + 22));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.strokeStyle = "rgba(255,255,255,.62)";
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.1;
+
+  if (type === "gauge") {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(5,10,16,.72)"; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, r * 0.1); ctx.lineTo(0, -r * 0.8); ctx.strokeStyle = light; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fillStyle = light; ctx.fill();
+  } else if (type === "cell") {
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2); ctx.strokeStyle = hsl(seed.h, seed.s, seed.l, 0.45); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = hsl(seed.h, seed.s, seed.l, 0.82); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.33, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+  } else if (type === "hex") {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 3 * i - Math.PI / 6;
+      const px = Math.cos(a) * r * 1.15;
+      const py = Math.sin(a) * r * 1.15;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+  } else if (type === "diamond") {
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+  } else if (type === "drop") {
+    ctx.beginPath(); ctx.moveTo(0, -r * 1.35);
+    ctx.bezierCurveTo(r * 1.1, -r * 0.1, r * 0.9, r, 0, r);
+    ctx.bezierCurveTo(-r * 0.9, r, -r * 1.1, -r * 0.1, 0, -r * 1.35);
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+  } else if (type === "tree") {
+    ctx.strokeStyle = hsl(seed.h, seed.s, Math.max(22, seed.l - 18));
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, r * 1.1); ctx.lineTo(0, -r * 0.1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -r * 0.35, r * 0.85, 0, Math.PI * 2); ctx.fillStyle = hsl(seed.h, seed.s, seed.l, 0.82); ctx.fill();
+    ctx.strokeStyle = light; ctx.stroke();
+  } else if (type === "cross") {
+    ctx.fillStyle = "rgba(5,10,16,.76)";
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+    ctx.strokeStyle = light; ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.55, 0); ctx.moveTo(0, -r * 0.55); ctx.lineTo(0, r * 0.55); ctx.stroke();
+  } else if (type === "atom") {
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.strokeStyle = hsl(seed.h, seed.s, seed.l, 0.7);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 3);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  } else if (type === "bubble") {
+    const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.38, r * 0.08, 0, 0, r * 1.1);
+    grad.addColorStop(0, "rgba(255,255,255,.92)");
+    grad.addColorStop(0.28, hsl(seed.h, seed.s, seed.l, 0.86));
+    grad.addColorStop(1, hsl(seed.h, seed.s, seed.l, 0.18));
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.stroke();
+  } else if (type === "house") {
+    ctx.fillStyle = hsl(seed.h, seed.s, seed.l, 0.88);
+    ctx.fillRect(-r * 0.55, -r * 0.15, r * 1.1, r * 0.95);
+    ctx.beginPath(); ctx.moveTo(-r * 0.78, -r * 0.15); ctx.lineTo(0, -r * 0.95); ctx.lineTo(r * 0.78, -r * 0.15); ctx.closePath();
+    ctx.fillStyle = light; ctx.fill();
+  } else if (type === "shop") {
+    ctx.fillStyle = "rgba(5,10,16,.76)"; ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+    ctx.fillStyle = light;
+    ctx.fillRect(-r * 0.45, -r * 0.18, r * 0.9, r * 0.32);
+    ctx.fillRect(-r * 0.36, r * 0.12, r * 0.72, r * 0.28);
+  } else if (type === "galaxy") {
+    ctx.save();
+    ctx.rotate(time * 0.25 + index);
+    ctx.strokeStyle = hsl(seed.h, seed.s, seed.l, 0.78);
+    ctx.lineWidth = 1;
+    for (let arm = 0; arm < 2; arm++) {
+      ctx.beginPath();
+      for (let t = 0; t < 1; t += 0.035) {
+        const a = t * Math.PI * 3.2 + arm * Math.PI;
+        const rad = t * r * 1.35;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = light; ctx.stroke();
+  }
+
+  if (type === "swatch") {
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+    ctx.fillStyle = hsl(seed.h, seed.s, seed.l); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawOverlay(scene, time) {
+  const { ctx, seeds, w, h, cfg, largest, areas } = scene;
+  const accent = cfg.palette[0];
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (cfg.overlay === "rain") {
+    ctx.strokeStyle = "rgba(210,245,255,.14)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 10) {
+        const y = h * (0.28 + i * 0.22) + Math.sin(x / 34 + i * 1.7) * h * 0.045;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  } else if (cfg.overlay === "place") {
+    const pts = seeds.slice(0, 6).map((s) => [s.x * w, s.y * h]);
+    ctx.strokeStyle = "rgba(255,255,255,.26)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p[0], p[1]);
+      else {
+        const prev = pts[i - 1];
+        const mx = (prev[0] + p[0]) / 2;
+        const my = (prev[1] + p[1]) / 2 - h * 0.035;
+        ctx.quadraticCurveTo(mx, my, p[0], p[1]);
+      }
+    });
+    ctx.stroke();
+    const t = (time * 0.22) % 1;
+    const idx = Math.min(pts.length - 1, Math.floor(t * pts.length));
+    const p = pts[idx];
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.shadowColor = "#b39cff"; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  } else if (cfg.overlay === "dialect") {
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    for (let i = 0; i < 2; i++) {
+      const base = h * (0.36 + i * 0.30);
+      ctx.strokeStyle = "rgba(255,220,170,.28)";
+      ctx.setLineDash([3, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 8) {
+        const y = base + Math.sin(x / 42 + i * 2.1) * h * 0.035;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText(i === 0 ? "dat / das" : "ich / ick", w * 0.06, base - 5);
+    }
+  } else if (cfg.overlay === "color") {
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(255,255,255,.72)";
+    const labels = ["Blau", "Türkis", "Grün", "Violett", "Rot", "Orange"];
+    seeds.slice(0, 6).forEach((s, i) => {
+      ctx.fillText(labels[i], s.x * w + 10, s.y * h - 8);
+    });
+  } else if (cfg.overlay === "water") {
+    ctx.strokeStyle = "rgba(210,240,255,.13)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 10) {
+        const y = h * (0.20 + i * 0.20) + Math.sin(x / 30 + i * 1.2) * h * 0.055;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 7; i++) {
+      const sx = ((i * 0.137 + 0.08) % 0.92) * w;
+      const sy = ((i * 0.211 + 0.15) % 0.78) * h;
+      let best = seeds[0];
+      let bestD = Infinity;
+      seeds.forEach((s) => {
+        const dx = sx / w - s.x, dy = sy / h - s.y;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = s; }
+      });
+      ctx.strokeStyle = "rgba(220,255,250,.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(best.x * w, best.y * h); ctx.stroke();
+      ctx.fillStyle = "rgba(220,255,250,.65)";
+      ctx.beginPath(); ctx.arc(sx, sy, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cfg.overlay === "trees") {
+    for (let i = 0; i < 26; i++) {
+      const x = ((i * 0.291 + 0.05) % 0.92) * w;
+      const y = ((i * 0.173 + 0.09) % 0.82) * h;
+      ctx.fillStyle = "rgba(255,238,170,.32)";
+      ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cfg.overlay === "emergency") {
+    seeds.forEach((s, i) => {
+      const r = s.nn * Math.min(w, h) * 0.85;
+      ctx.strokeStyle = i === largest ? "rgba(255,120,140,.70)" : "rgba(255,255,255,.10)";
+      ctx.lineWidth = i === largest ? 1.5 : 0.8;
+      ctx.setLineDash(i === largest ? [4, 4] : []);
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * h, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(255,150,165,.82)";
+    const s = seeds[largest];
+    ctx.fillText("zu großes Einzugsgebiet", s.x * w + 10, s.y * h + 14);
+  } else if (cfg.overlay === "wigner") {
+    const s = seeds[Math.floor(seeds.length * 0.42)] || seeds[0];
+    const r = s.nn * Math.min(w, h) * 0.78;
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 3 * i - Math.PI / 6;
+      const px = s.x * w + Math.cos(a) * r;
+      const py = s.y * h + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(220,255,250,.72)";
+    ctx.fillText("Brillouin-Zone", s.x * w + 10, s.y * h - 10);
+  } else if (cfg.overlay === "foam") {
+    seeds.forEach((s, i) => {
+      const r = s.nn * Math.min(w, h) * 0.72;
+      ctx.strokeStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(time * 1.2 + i)})`;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * h, r, 0, Math.PI * 2); ctx.stroke();
+    });
+  } else if (cfg.overlay === "archaeo") {
+    const pts = [...seeds].sort((a, b) => a.x - b.x);
+    ctx.strokeStyle = "rgba(120,200,230,.44)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    pts.forEach((s, i) => {
+      if (i === 0) ctx.moveTo(s.x * w, s.y * h);
+      else {
+        const prev = pts[i - 1];
+        const mx = (prev.x + s.x) / 2 * w;
+        const my = (prev.y + s.y) / 2 * h + h * 0.035;
+        ctx.quadraticCurveTo(mx, my, s.x * w, s.y * h);
+      }
+    });
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,235,190,.16)";
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < pts.length - 1; i++) {
+      ctx.beginPath(); ctx.moveTo(pts[i].x * w, pts[i].y * h); ctx.lineTo(pts[i + 1].x * w, pts[i + 1].y * h); ctx.stroke();
+    }
+  } else if (cfg.overlay === "hotelling") {
+    ctx.strokeStyle = "rgba(255,240,210,.20)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
+    seeds.slice(0, 5).forEach((s, i) => {
+      ctx.font = "9px ui-monospace, monospace";
+      ctx.fillStyle = "rgba(255,235,190,.80)";
+      ctx.fillText(i % 2 ? "€" : "€€", s.x * w + 8, s.y * h - 8);
+    });
+  } else if (cfg.overlay === "cosmic") {
+    for (let i = 0; i < 54; i++) {
+      const x = ((i * 0.617 + 0.03) % 0.96) * w;
+      const y = ((i * 0.389 + 0.05) % 0.92) * h;
+      const a = 0.18 + 0.22 * Math.sin(time * 1.4 + i);
+      ctx.fillStyle = `rgba(235,240,255,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, 0.8 + (i % 3) * 0.45, 0, Math.PI * 2); ctx.fill();
+    }
+    seeds.forEach((s, i) => {
+      const near = seeds
+        .map((o, j) => ({ o, j, d: Math.hypot(o.x - s.x, o.y - s.y) }))
+        .filter((x) => x.j !== i)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 2);
+      near.forEach(({ o, d }) => {
+        ctx.strokeStyle = `rgba(179,156,255,${0.16 - d * 0.25})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(s.x * w, s.y * h); ctx.lineTo(o.x * w, o.y * h); ctx.stroke();
+      });
+    });
+  }
+
+  ctx.restore();
+}
+
+function drawScene(scene, time) {
+  const { ctx, off, seeds, w, h, cfg, dpr } = scene;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(off, 0, 0, w, h);
+  drawOverlay(scene, time);
+  const markerSize = clamp(Math.min(w, h) * 0.022, 4.4, 8.4);
+  seeds.forEach((s, i) => {
+    const pulse = 1 + 0.10 * Math.sin(time * 1.8 + i * 0.7);
+    drawMarker(ctx, s.x * w, s.y * h, markerSize * pulse, cfg.marker, s, time, i);
+  });
+  const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.7);
+  g.addColorStop(0, "rgba(255,255,255,0.018)");
+  g.addColorStop(1, "rgba(0,0,0,0.18)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+const scenes = [];
+const canvases = [...document.querySelectorAll("canvas.viz")];
+canvasEls: {
+  canvases.forEach((canvas) => {
+    const id = canvas.dataset.scene;
+    const domain = DOMAINS.find((d) => d.id === id);
+    if (!domain) continue;
+    const scene = buildScene(canvas, domain.visual);
+    scene.domain = domain;
+    scenes.push(scene);
+  });
+}
+
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    const scene = scenes.find((s) => s.canvas === entry.target);
+    if (scene) scene.visible = entry.isIntersecting;
+    const card = entry.target.closest(".card");
+    if (card && entry.isIntersecting) card.classList.add("in");
+  });
+}, { threshold: 0.08, rootMargin: "80px 0px" });
+
+scenes.forEach((scene) => {
+  io.observe(scene.canvas);
+  if (reduced) {
+    drawScene(scene, 0);
+    scene.canvas.closest(".card")?.classList.add("in");
+  } else {
+    drawScene(scene, 0);
+  }
+});
+
+let raf = 0;
+let lastTick = 0;
+function loop(ts) {
+  raf = requestAnimationFrame(loop);
+  if (reduced) return;
+  if (ts - lastTick < 33) return;
+  lastTick = ts;
+  const time = ts / 1000;
+  scenes.forEach((scene) => {
+    if (scene.visible) drawScene(scene, time);
+  });
+}
+if (!reduced) raf = requestAnimationFrame(loop);
+
+let resizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    scenes.forEach((scene) => {
+      const rebuilt = buildScene(scene.canvas, scene.cfg);
+      Object.assign(scene, rebuilt, { visible: scene.visible, domain: scene.domain });
+      drawScene(scene, 0);
+    });
+  }, 180);
+});
+
+const progress = document.getElementById("progress");
+function onScroll() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = `${max > 0 ? clamp((window.scrollY / max) * 100, 0, 100) : 0}%`;
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>
