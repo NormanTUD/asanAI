@@ -33,7 +33,7 @@
           '<div class="ls-manifold-loss-wrap"><canvas class="ls-manifold-loss-canvas" role="img" aria-label="' + (DE ? "Loss-Kurve: wie weit die beiden Mannigfaltigkeiten noch auseinanderliegen." : "Loss curve: how far the two manifolds are still apart.") + '"></canvas></div>' +
           '<p class="ls-manifold-loss-text"><b>Loss</b> ' + (DE ? "misst, wie weit die beiden Oberflächen nach der aktuellen Verschiebung noch auseinanderliegen. Klein heißt fast deckungsgleich." : "measures how far the two surfaces are still apart after the current translation. Small means almost identical.") + '</p>' +
           '<p class="ls-manifold-note">' + (DE ? "Die KI sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "The AI is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
-          '<div class="ls-manifold-legend"><span>' + (DE ? "gleich" : "same") + '</span><i></i><span>' + (DE ? "verschieden" : "different") + '</span></div>' +
+          '<div class="ls-manifold-legend"><span>' + (DE ? "nah" : "near") + '</span><i class="is-en" title="' + (DE ? "Englisch: hell = nah, dunkel = fern" : "English: light = close, dark = far") + '"></i><i class="is-jp" title="' + (DE ? "Japanisch: hell = nah, dunkel = fern" : "Japanese: light = close, dark = far") + '"></i><span>' + (DE ? "fern" : "far") + '</span></div>' +
         '</aside>' +
         '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Punktwolken mit Vietoris–Rips-Kanten. Die KI verschiebt beide aufeinander zu; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two point clouds with Vietoris–Rips edges. The AI moves both toward each other; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Japanisch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and Japanese. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
       '</div>' +
@@ -56,7 +56,6 @@
     var restartBtn = el.querySelector(".ls-manifold-find");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
-    var HEAT_GREEN = "#22c55e", HEAT_MID = "#eab308", HEAT_RED = "#ef4444";
     var size = null, ctx = null, lossSize = null, lossCtx = null;
     var yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
     var hover = null;
@@ -210,11 +209,58 @@
       minResidual = isFinite(min) ? min : 0;
       maxResidual = Math.max(minResidual + 1e-6, max);
       alignment = clamp(1 - meanResidual / initialMean, 0, 1);
-      heat = clamp((alignment - 0.5) / 0.5, 0, 1);
+      var h = clamp((alignment - 0.42) / 0.48, 0, 1);
+      heat = h * h * (3 - 2 * h);
       meanShift = 0;
       if (predHalf) {
         for (var s = 0; s < COUNT; s++) meanShift += 2 * move * Math.hypot(predHalf[s][0], predHalf[s][1], predHalf[s][2]) / COUNT;
       }
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      var max = Math.max(r, g, b), min = Math.min(r, g, b);
+      var h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        var d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return { h: h, s: s, l: l };
+    }
+
+    function hslToHex(h, s, l) {
+      function hue(p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      }
+      var r, g, b;
+      if (s === 0) { r = g = b = l; }
+      else {
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var p = 2 * l - q;
+        r = hue(p, q, h + 1 / 3);
+        g = hue(p, q, h);
+        b = hue(p, q, h - 1 / 3);
+      }
+      function hx(v) { var n = Math.round(v * 255).toString(16); return n.length < 2 ? "0" + n : n; }
+      return "#" + hx(r) + hx(g) + hx(b);
+    }
+
+    function shadeColor(base, t) {
+      var c = V.rgb(base);
+      var hsl = rgbToHsl(c[0], c[1], c[2]);
+      var near = Math.min(0.74, hsl.l + 0.30);
+      var far = Math.max(0.22, hsl.l - 0.30);
+      var l = t < 0.5 ? near + (hsl.l - near) * (t * 2) : hsl.l + (far - hsl.l) * ((t - 0.5) * 2);
+      return hslToHex(hsl.h, Math.min(1, hsl.s + 0.06), l);
     }
 
     function mixHex(a, b, t) {
@@ -230,11 +276,6 @@
       return V.alpha(col, a);
     }
 
-    function residualColor(t) {
-      t = clamp(t, 0, 1);
-      return t < 0.5 ? mixHex(HEAT_GREEN, HEAT_MID, t * 2) : mixHex(HEAT_MID, HEAT_RED, (t - 0.5) * 2);
-    }
-
     function drawFaces(ctx, pts, faceList, resNorm, baseCol) {
       var fs = faceList.map(function (f) {
         var q = f.map(function (i) { return project(pts[i]); });
@@ -242,7 +283,7 @@
         return { p: q, z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4, res: res };
       }).sort(function (a, b) { return a.z - b.z; });
       fs.forEach(function (f) {
-        var col = heat > 0 ? residualColor(f.res) : baseCol;
+        var col = V.mix(baseCol, shadeColor(baseCol, f.res), heat);
         ctx.fillStyle = alphaColor(col, 0.09 + heat * 0.20);
         ctx.beginPath();
         ctx.moveTo(f.p[0].x, f.p[0].y);
@@ -261,7 +302,7 @@
         return { a: a, b: b, z: (a.z + b.z) / 2, res: (resNorm[e[0]] + resNorm[e[1]]) / 2 };
       }).sort(function (a, b) { return a.z - b.z; });
       es.forEach(function (e) {
-        var col = heat > 0 ? residualColor(e.res) : baseCol;
+        var col = V.mix(baseCol, shadeColor(baseCol, e.res), heat);
         ctx.strokeStyle = alphaColor(col, 0.10 + 0.24 * (1 - (e.z + 1) / 2));
         ctx.lineWidth = 0.7;
         ctx.beginPath();
@@ -272,7 +313,7 @@
       var ps = pts.map(function (p, i) { return { i: i, q: projected[i] }; }).sort(function (a, b) { return a.q.z - b.q.z; });
       ps.forEach(function (o) {
         var r = 2.7 + Math.max(0, 1 - (o.q.z + 1) / 2) * 1.3;
-        var col = heat > 0 ? residualColor(resNorm[o.i]) : baseCol;
+        var col = V.mix(baseCol, shadeColor(baseCol, resNorm[o.i]), heat);
         ctx.beginPath();
         ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
@@ -334,9 +375,9 @@
       }
       drawFaces(ctx, sourceCur, faces, resNorm, C.blue);
       drawFaces(ctx, targetCur, faces, resNorm, C.green);
+      drawShiftArrows();
       drawCloud(ctx, sourceCur, sourceEdges, resNorm, C.blue);
       drawCloud(ctx, targetCur, targetEdges, resNorm, C.green);
-      drawShiftArrows();
       var combined = alignment > 0.72;
       ANCHORS.forEach(function (idx, ai) {
         if (hover && hover.index === idx) return;

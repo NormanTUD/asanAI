@@ -1250,7 +1250,9 @@ h1,h2,h3,h4{
 .ls-manifold-loss-text b{color:var(--ls-petrol)}
 .ls-manifold-note{margin:0;font:600 10px/1.4 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-manifold-legend{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:4px;font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-muted)}
-.ls-manifold-legend i{flex:1 1 auto;height:7px;border:1px solid var(--ls-line);background:linear-gradient(90deg,#22c55e,#eab308,#ef4444)}
+.ls-manifold-legend i{flex:1 1 auto;height:7px;border:1px solid var(--ls-line)}
+.ls-manifold-legend i.is-en{background:linear-gradient(90deg,#63c0f4,#074669)}
+.ls-manifold-legend i.is-jp{background:linear-gradient(90deg,#afd9a0,#2d5020)}
 .ls-dual-manifolds{position:relative;width:100%;height:100%;min-height:240px;min-width:0;border:1px solid var(--ls-line);background:linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));overflow:hidden;box-shadow:0 18px 40px -32px rgba(0,20,30,.45)}
 .ls-dual-manifolds .plot-container{opacity:0;transition:opacity .45s ease}
 .ls-dual-manifolds.is-ready .plot-container{opacity:1}
