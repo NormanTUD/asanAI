@@ -152,10 +152,20 @@
       var vals = INPUTS[active].levels[0];
       for (var i = 0; i < startBars.length; i++) startBars[i].style.height = (vals[i] || 0) + "%";
     }
+    function verdictIcon(up, label) {
+      var safe = core.esc(label);
+      return '<span class="ls-fx-verdict ' + (up ? "is-up" : "is-down") + '" role="img" aria-label="' + safe + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>' +
+      '</span>';
+    }
     function renderCandidates() {
       var data = INPUTS[active];
       candsEl.innerHTML = data.cands.map(function (c) {
-        return '<div class="ls-bs-fx-cand ' + c.cls + '" data-tip="' + (DE ? "Kandidat für das nächste Token; der Balken zeigt seine Wahrscheinlichkeit." : "Candidate for the next token; the bar shows its probability.") + '"><span>' + c.name + '</span><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em><small>' + c.status + '</small></div>';
+        return '<div class="ls-bs-fx-cand ' + c.cls + '" data-tip="' + core.esc(c.status) + '">' +
+          '<span class="ls-fx-cand-word">' + core.esc(c.name) + '</span>' +
+          '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
+          verdictIcon(c.cls === "is-good", c.status) +
+        '</div>';
       }).join("");
       bars = candsEl.querySelectorAll("[data-fx-bar]");
       pcts = candsEl.querySelectorAll("[data-fx-pct]");
