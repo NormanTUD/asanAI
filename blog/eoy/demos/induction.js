@@ -935,17 +935,21 @@
       var yTok = H * 0.62;
       var tw = small ? 34 : 40, th = small ? 30 : 34;
       var x0 = W * (small ? 0.23 : 0.15), x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.83;
-      var badgeSize = small ? 7.8 : 8.8;
+      var badgeSize = small ? 8 : 9.2;
       var badgeText = (DE ? "Vorgänger: " : "predecessor: ") + tok;
       var bw = pillWidth(c, badgeText, badgeSize);
       var badgeX = x1;
       var badgeY = yTok - th / 2 - (small ? 36 : 46);
+      var badgeCenterY = badgeY + 14;
+      var keyY = badgeY - 18;
+      var keyText = DE ? "Key: " + pred + " + Vorg. " + tok : "key: " + pred + " + prev. " + tok;
+      var keyW = pillWidth(c, keyText, badgeSize);
       var layer2Top = badgeY - (small ? 66 : 82);
       var embTop = yTok - th / 2 - 4;
       var embBottom = yTok + th / 2 + 20;
       var layer1Bottom = embTop;
       var layer2ArcY = layer2Top + (badgeY - layer2Top) * 0.52;
-      var layer1ArcY = badgeY + Math.min(18, Math.max(10, (layer1Bottom - badgeY) * 0.45));
+      var layer1ArcY = badgeCenterY + Math.min(16, Math.max(8, (layer1Bottom - badgeCenterY) * 0.45));
       var labelSize = small ? 7.8 : 8.8;
 
       drawLayerBand(c, pad, layer2Top, W - 2 * pad, badgeY - layer2Top, C.gold,
@@ -962,15 +966,15 @@
       curveArrow(c, [
         [x3, yTok - th / 2 - 2],
         [x3, layer2ArcY],
-        [badgeX + bw / 2 + 48, layer2ArcY],
-        [badgeX + bw / 2 + 4, badgeY]
+        [badgeX + keyW / 2 + 48, layer2ArcY],
+        [badgeX + keyW / 2 + 4, keyY]
       ], V.alpha(C.gold, 0.88), 1.5, false);
       // Layer 1: reads position 1 and writes the predecessor into the shared boundary.
       curveArrow(c, [
         [x0, yTok - th / 2 - 2],
         [x0, layer1ArcY],
         [badgeX - bw / 2 - 48, layer1ArcY],
-        [badgeX - bw / 2 - 4, badgeY]
+        [badgeX - bw / 2 - 4, badgeCenterY]
       ], V.alpha(C.blue, 0.88), 1.5, false);
       // OV belongs to the induction head in layer 2; it copies from position 2 to position 4.
       var yCopy = embBottom + (small ? 22 : 28);
@@ -995,9 +999,26 @@
       addHover(x2 - tw / 2, yTok - th / 2, tw, th, DE ? "Dazwischen liegt Kontext." : "Context lies in between.");
       addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
-      // Shared handoff at the layer boundary: layer 1 writes it, layer 2 reads it.
-      var badgeW = textPill(c, badgeText, badgeX, badgeY, C.sky, true, badgeSize);
-      addHover(badgeX - badgeW / 2, badgeY - badgeSize, badgeW, badgeSize * 2, DE ? "Grenze zwischen den Layern: Schicht 1 schreibt „Vorgänger: " + tok + "“ in den Residualstrom; Schicht 2 liest diese Info im Key." : "Boundary between the layers: layer 1 writes “predecessor: " + tok + "” into the residual stream; layer 2 reads this information in the key.");
+      // Layer 1 writes the predecessor; the residual is handed to the key in layer 2.
+      var badgeW = textPill(c, badgeText, badgeX, badgeCenterY, C.blue, true, badgeSize);
+      addHover(badgeX - badgeW / 2, badgeCenterY - badgeSize, badgeW, badgeSize * 2, DE ? "Ausgabe von Schicht 1: „Vorgänger: " + tok + "“. Diese Information wird als Residual an Schicht 2 weitergegeben." : "Layer 1 output: “predecessor: " + tok + "”. This information is passed to layer 2 as a residual.");
+      var keyBoxW = textPill(c, keyText, badgeX, keyY, C.gold, true, badgeSize);
+      addHover(badgeX - keyBoxW / 2, keyY - badgeSize, keyBoxW, badgeSize * 2, DE ? "Key in Schicht 2 an Position 2: Er enthält das Token „" + pred + "“ und den Vorgänger „" + tok + "“. Die Query des aktuellen „" + tok + "“ trifft diesen Key." : "Layer-2 key at position 2: it contains the token “" + pred + "” and the predecessor “" + tok + "”. The current “" + tok + "” query matches this key.");
+      V.arrow(c, badgeX, badgeCenterY - badgeSize, badgeX, keyY + badgeSize, V.alpha(C.muted, 0.9), 1.2, 4);
+      txt(c, DE ? "Residual" : "residual", badgeX + 6, (badgeCenterY + keyY) / 2, { size: 6.8, color: C.muted, bg: C.paper, bgAlpha: 0.9 });
+      var writeText = DE ? "Previous-Token: schreibt Vorgänger" : "previous token: writes predecessor";
+      var writeW = pillWidth(c, writeText, small ? 7.6 : 8.4);
+      var writeX = (x0 + badgeX - bw / 2) / 2 + 14;
+      var writeY = layer1ArcY - 14;
+      textPill(c, writeText, writeX, writeY, C.blue, true, small ? 7.6 : 8.4);
+      addHover(writeX - writeW / 2, writeY - 10, writeW, 20, DE ? "Previous-Token-Head: liest Position 1 und schreibt den Vorgänger an Position 2 in den Residualstrom." : "Previous-token head: reads position 1 and writes the predecessor to position 2 in the residual stream.");
+
+      var matchText = DE ? "Query „" + tok + "“ trifft Key" : "query “" + tok + "” meets key";
+      var matchW = pillWidth(c, matchText, small ? 8 : 9);
+      var matchX = (badgeX + keyW / 2 + x3) / 2;
+      var matchY = layer2ArcY - 16;
+      textPill(c, matchText, matchX, matchY, C.gold, true, small ? 8 : 9);
+      addHover(matchX - matchW / 2, matchY - 12, matchW, 24, DE ? "Query an Position 4: Das aktuelle „" + tok + "“ trifft den Key an Position 2, weil dieser den Vorgänger „" + tok + "“ enthält. Die Attention geht dorthin." : "Query at position 4: the current “" + tok + "” matches the key at position 2 because it contains the predecessor “" + tok + "”. Attention moves there.");
 
       var ovText = DE ? "Layer 2 · OV kopiert " + pred : "Layer 2 · OV copies " + pred;
       var ovW = pillWidth(c, ovText, labelSize);

@@ -481,6 +481,9 @@ canvas { display: block; }
 .research-layout { height: 100%; display: grid; grid-template-rows: 1fr auto; gap: 8px; }
 .research-note { font-family: var(--mono); font-size: 7px; line-height: 1.5; color: var(--ink-faint); }
 
+.slide[data-slide="2"] .demo { padding: clamp(14px, 1.6vw, 22px); }
+.slide[data-slide="2"] .demo-head { margin-bottom: 10px; }
+.slide[data-slide="2"] .gta-tools { margin-bottom: 6px; }
 .gta-real { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: start; }
 #gtaCanvas { width: 100%; max-width: min(520px, 54vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; cursor: crosshair; }
 .gta-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; }
@@ -570,12 +573,13 @@ for h in points:
 pick h with min d</code></pre>
       <p class="body-text"><b>town_number</b> ist die Freischalt-Stufe: 0 ab Start, 1 ab San Fierro, 2 ab Las Venturas. Die Tabelle zeigt den aktiven Satz.</p>
       <div class="town-grid" id="gtaTownGrid"></div>
+      <p class="body-text"><b>Karte ↔ Zellen</b> ist ein Simplex: Beide teilen sich 100 % Sichtbarkeit. Weniger Zellen heißt automatisch mehr Karte.</p>
       <p class="body-text">Die <b>eckigen Kanten</b> sind die rechteckigen <b>map.zon</b>-Stadtzonen: Der ×6-Malus springt genau an diesen Grenzen. Das Raster rechnet 2× aufgelöst und wird beim Zeichnen geglättet; die Zonengrenzen bleiben gerade.</p>
       <p class="body-text"><b>Höhe:</b> Der Regler skaliert z in d: <b>0 % = 2D</b>, <b>100 % = volle Höhe</b>. <b>Terrain</b> zeigt nur das Höhenraster darüber.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Höhen: MTA Wiki · GFDL.</p>
     </div>
     <div class="visual"><div class="demo">
-      <div class="demo-head"><span class="label" id="gtaKindLabel">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Karte ↔ Zellen</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Karte zu Voronoi-Zellen"><span class="label" id="gtaOpacityVal">35 % Zellen</span></span></div>
+      <div class="demo-head"><span class="label" id="gtaKindLabel">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Karte ↔ Zellen</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Karte zu Voronoi-Zellen"><span class="label" id="gtaOpacityVal">35 % Zellen · 65 % Karte</span></span></div>
       <div class="gta-tools">
         <span class="seg" id="gtaKind"><button data-kind="hospital" class="is-active">Kliniken</button><button data-kind="police">Polizei</button></span>
         <label class="toggle"><input type="checkbox" id="gtaGame"> Spiel-Logik</label>
@@ -597,6 +601,7 @@ pick h with min d</code></pre>
       </div>
       <div class="map-readout" id="gtaReadout">Klick auf die Karte</div>
       <div class="label" style="margin-top:6px">Karte: <a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">GTA Wiki</a> · CC BY-NC-SA 3.0 · Höhen: <a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">MTA Wiki</a> · GFDL</div>
+      <div class="label" style="margin-top:3px">○ Klinik · ▢ Polizei · ◆ Mission · inaktiv nur Kontur</div>
     </div></div>
   </section>
 
@@ -1604,7 +1609,7 @@ function renderGtaCoords() {
 function renderGtaTownGrid() {
   if (!gtaTownGridEl) return;
   const set = GTA_SETS[gtaKind];
-  gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item" title="z ${h.z.toFixed(1)} m · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
+  gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item" data-i="${i}" title="z ${h.z.toFixed(1)} m · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
 }
 function onGtaTerrainChange() {
   if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
@@ -1645,6 +1650,27 @@ if (gtaCoordsEl) {
     gtaShowTip(gtaMarkerTip(gtaKind, i, set.sites[i], true), { clientX: r.right, clientY: r.top });
   });
   gtaCoordsEl.addEventListener('mouseleave', gtaHideTip);
+}
+if (gtaTownGridEl) {
+  gtaTownGridEl.addEventListener('mousemove', (e) => {
+    const item = e.target.closest('.town-item');
+    if (!item) return;
+    const i = Number(item.dataset.i);
+    const set = GTA_SETS[gtaKind];
+    const r = item.getBoundingClientRect();
+    gtaShowTip(gtaMarkerTip(gtaKind, i, set.sites[i], true), { clientX: r.right, clientY: r.top });
+  });
+  gtaTownGridEl.addEventListener('mouseleave', gtaHideTip);
+  gtaTownGridEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.town-item');
+    if (!item) return;
+    const i = Number(item.dataset.i);
+    const set = GTA_SETS[gtaKind];
+    const h = set.sites[i];
+    const m = gtaW2M(h.x, h.y);
+    gtaRealView.click = { mx: m.x, my: m.y, source: i, wx: h.x, wy: h.y, auto: false, text: `${set.prefix}${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m · town ${h.town}` };
+    drawGTA('hi');
+  });
 }
 updateGtaOpacityLabel();
 updateGtaHeightLabel();
