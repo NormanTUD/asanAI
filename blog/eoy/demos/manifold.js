@@ -562,63 +562,90 @@
       }
     }
 
+    function netForward() {
+      var h = new Float64Array(NET_H);
+      var w1 = 0, b1 = NET_H * NET_IN, w2 = b1 + NET_H, b2 = w2 + NET_OUT * NET_H;
+      for (var j = 0; j < NET_H; j++) {
+        var s = theta[b1 + j];
+        for (var k = 0; k < NET_IN; k++) s += theta[w1 + j * NET_IN + k] * netCenter[k];
+        h[j] = Math.tanh(s);
+      }
+      var out = new Float64Array(NET_OUT);
+      for (var m = 0; m < NET_OUT; m++) {
+        var v = theta[b2 + m];
+        for (var n = 0; n < NET_H; n++) v += theta[w2 + m * NET_H + n] * h[n];
+        out[m] = v;
+      }
+      return out;
+    }
+
+    function paramsFromOut(out) {
+      return [out[0], out[1], meanGap[0] + out[2], meanGap[1] + out[3], meanGap[2] + out[4]];
+    }
+
+    function lossForParams(params) {
+      var sum = 0;
+      for (var i = 0; i < COUNT; i++) {
+        if (outlierMask[i]) continue;
+        var p = applyRigid(source0[i], params, 1);
+        var t = target0[i];
+        var dx = p[0] - t[0], dy = p[1] - t[1], dz = p[2] - t[2];
+        sum += dx * dx + dy * dy + dz * dz;
+      }
+      return sum / (COUNT * 3);
+    }
+
+    function netLoss() {
+      return lossForParams(paramsFromOut(netForward()));
+    }
+
+    function netGradient() {
+      var g = new Float64Array(paramCount);
+      var eps = 0.0001;
+      for (var i = 0; i < paramCount; i++) {
+        var old = theta[i];
+        theta[i] = old + eps;
+        var plus = netLoss();
+        theta[i] = old - eps;
+        var minus = netLoss();
+        theta[i] = old;
+        g[i] = (plus - minus) / (2 * eps);
+      }
+      return g;
+    }
+
+    function netTrain() {
+      var g = netGradient();
+      adamT++;
+      var lr = 0.03, beta1 = 0.9, beta2 = 0.999, eps = 1e-8;
+      var c1 = 1 - Math.pow(beta1, adamT);
+      var c2 = 1 - Math.pow(beta2, adamT);
+      for (var i = 0; i < paramCount; i++) {
+        adamM[i] = beta1 * adamM[i] + (1 - beta1) * g[i];
+        adamV[i] = beta2 * adamV[i] + (1 - beta2) * g[i] * g[i];
+        var mh = adamM[i] / c1;
+        var vh = adamV[i] / c2;
+        theta[i] -= lr * mh / (Math.sqrt(vh) + eps);
+      }
+    }
+
     function disposeModel() {
-      if (optimizer && optimizer.dispose) { try { optimizer.dispose(); } catch (e) {} }
-      optimizer = null;
-      if (model) { try { model.dispose(); } catch (e) {} }
-      model = null;
-      if (xs) { try { xs.dispose(); } catch (e) {} }
-      xs = null;
-      if (sourceT) { try { sourceT.dispose(); } catch (e) {} }
-      sourceT = null;
-      if (targetT) { try { targetT.dispose(); } catch (e) {} }
-      targetT = null;
-      if (weights) { try { weights.dispose(); } catch (e) {} }
-      weights = null;
+      theta = null;
+      adamM = null;
+      adamV = null;
+      adamT = 0;
+      paramCount = 0;
     }
 
     function predict() {
-      if (!model || !xs) return;
-      var out = tf.tidy(function () { return model.apply(xs).arraySync()[0]; });
-      predParams = [out[0], out[1], meanGap[0] + out[2], meanGap[1] + out[3], meanGap[2] + out[4]];
+      if (!theta) return;
+      predParams = paramsFromOut(netForward());
       computeCurrent();
     }
 
-    function trainOptimizerStep() {
-      if (!model || !optimizer || !window.tf) return false;
-      var lossTensor = tf.tidy(function () {
-        return optimizer.minimize(function () {
-          var params = model.apply(xs);
-          var rz = params.slice([0, 0], [1, 1]);
-          var ry = params.slice([0, 1], [1, 1]);
-          var tx = params.slice([0, 2], [1, 1]);
-          var ty = params.slice([0, 3], [1, 1]);
-          var tz = params.slice([0, 4], [1, 1]);
-          var x = sourceT.slice([0, 0], [COUNT, 1]);
-          var y = sourceT.slice([0, 1], [COUNT, 1]);
-          var z = sourceT.slice([0, 2], [COUNT, 1]);
-          var cz = tf.cos(rz), sz = tf.sin(rz);
-          var x1 = tf.sub(tf.mul(x, cz), tf.mul(y, sz));
-          var y1 = tf.add(tf.mul(x, sz), tf.mul(y, cz));
-          var cy = tf.cos(ry), sy = tf.sin(ry);
-          var x2 = tf.add(tf.mul(x1, cy), tf.mul(z, sy));
-          var z2 = tf.add(tf.mul(x1, tf.neg(sy)), tf.mul(z, cy));
-          var px = tf.add(x2, tf.add(tx, tf.scalar(meanGap[0])));
-          var py = tf.add(y1, tf.add(ty, tf.scalar(meanGap[1])));
-          var pz = tf.add(z2, tf.add(tz, tf.scalar(meanGap[2])));
-          var pred = tf.concat([px, py, pz], 1);
-          var diff = tf.sub(pred, targetT);
-          return tf.mean(tf.mul(tf.square(diff), weights));
-        }, true);
-      });
-      if (!lossTensor) return false;
-      lossTensor.dispose();
-      return true;
-    }
-
     function trainStep() {
-      if (!model || !optimizer || done || !window.tf) return;
-      if (!trainOptimizerStep()) { done = true; updateStatus(); return; }
+      if (!theta || done) return;
+      netTrain();
       steps++;
       predict();
       updateMetrics();
@@ -629,32 +656,15 @@
       updateStatus();
     }
 
-    function warmup() {
-      if (!model || !optimizer) return;
-      var t0 = performance.now();
-      try {
-        trainOptimizerStep();
-      } catch (e) {}
-      perf.warmup = performance.now() - t0;
-    }
-
     function buildModel() {
       disposeModel();
-      model = tf.sequential();
-      model.add(tf.layers.dense({ units: 24, activation: "tanh", inputShape: [3] }));
-      model.add(tf.layers.dense({ units: 24, activation: "tanh" }));
-      model.add(tf.layers.dense({ units: 5, kernelInitializer: "zeros", biasInitializer: "zeros" }));
-      optimizer = tf.train.adam(0.03);
-      var center = centroid(source0);
-      xs = tf.tensor2d([center], [1, 3]);
-      sourceT = tf.tensor2d(source0);
-      targetT = tf.tensor2d(target0);
-      var weightData = new Float32Array(COUNT * 3);
-      for (var wi = 0; wi < COUNT; wi++) {
-        var w = outlierMask[wi] ? 0 : 1;
-        weightData[wi * 3] = w; weightData[wi * 3 + 1] = w; weightData[wi * 3 + 2] = w;
-      }
-      weights = tf.tensor2d(weightData, [COUNT, 3]);
+      paramCount = NET_H * NET_IN + NET_H + NET_OUT * NET_H + NET_OUT;
+      theta = new Float64Array(paramCount);
+      adamM = new Float64Array(paramCount);
+      adamV = new Float64Array(paramCount);
+      adamT = 0;
+      for (var i = 0; i < NET_H * NET_IN; i++) theta[i] = (Math.random() * 2 - 1) * 0.6;
+      netCenter = centroid(source0);
       predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
       steps = 0;
       done = false;
@@ -705,45 +715,23 @@
     }
 
     function boot() {
+      var tb = performance.now();
+      buildModel();
+      perf.build = performance.now() - tb;
+      ready = true;
       updateStatus();
-      var t0 = performance.now();
-      waitTf(api.asset("assets/tf.min.js")).then(function () {
-        if (dead) return;
-        perf.tf = performance.now() - t0;
-        var tb = performance.now();
-        buildModel();
-        perf.build = performance.now() - tb;
-        warmup();
-        steps = 0;
-        done = false;
-        loss = NaN;
-        lossHistory = [];
-        predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
-        move = 0;
-        firstMotion = false;
-        computeCurrent();
-        updateMetrics();
-        ready = true;
-        updateStatus();
-        draw();
-        drawLoss();
-        updateAutoButton();
-        startLoop();
-        if (pendingStart) { pendingStart = false; startTraining(); }
-      }).catch(function () {
-        if (dead) return;
-        loadFailed = true;
-        stateEl.textContent = DE ? "Das Netz konnte nicht geladen werden." : "The network could not be loaded.";
-        stepEl.textContent = "";
-        noteEl.textContent = "";
-      });
+      draw();
+      drawLoss();
+      updateAutoButton();
+      startLoop();
+      if (pendingStart) { pendingStart = false; startTraining(); }
     }
 
     function startTraining() {
       if (dead) return;
       if (!ready) { pendingStart = true; updateStatus(); return; }
       pendingStart = false;
-      if (!model) buildModel();
+      if (!theta) buildModel();
       started = true;
       perf.start = performance.now();
       perf.firstTick = 0;
