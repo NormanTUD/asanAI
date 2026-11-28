@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e9">
+<title>Voronoi — die Geometrie des Nächsten</title>
+<meta name="description" content="Interaktive Voronoi-Karte: Zellen, Distanzen, GTA, Lloyd und Embeddings">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f2e9;
+  --paper: #fffdf7;
+  --ink: #14161a;
+  --ink-soft: #4d5158;
+  --ink-faint: #8b8d86;
+  --line: rgba(20,22,26,.12);
+  --line-soft: rgba(20,22,26,.07);
+  --accent: #0f766e;
+  --accent-2: #b45309;
+  --green: #15803d;
+  --green-bright: #22c55e;
+  --red: #b91c1c;
+  --gold: #b8860b;
+  --sans: 'Manrope','Avenir Next','Segoe UI',sans-serif;
+  --serif: 'Instrument Serif','Iowan Old Style','Palatino Linotype',serif;
+  --mono: 'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --shadow: 0 30px 70px -36px rgba(20,22,26,.42), 0 6px 18px -10px rgba(20,22,26,.2);
+  --radius: 28px;
+  --chrome-top: 76px;
+  --chrome-bottom: 84px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(15,118,110,.09), transparent 38%),
+    radial-gradient(ellipse at 92% 18%, rgba(180,83,9,.07), transparent 36%),
+    radial-gradient(ellipse at 60% 100%, rgba(15,118,110,.05), transparent 42%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: .3;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+::selection { background: var(--accent); color: #fffdf7; }
+button { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+canvas { display: block; }
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--green-bright));
+  z-index: 70;
+  transition: width .45s var(--ease);
+}
+.deck { position: fixed; inset: 0; overflow: hidden; }
+.deck::before {
+  content: "V";
+  position: absolute;
+  right: -5vw;
+  bottom: -14vh;
+  font-family: var(--serif);
+  font-size: 78vh;
+  line-height: .7;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(20,22,26,.055);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--chrome-top);
+  padding: 0 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 30;
+  pointer-events: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  pointer-events: auto;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(15,118,110,.35);
+  background: rgba(15,118,110,.06);
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1;
+}
+.brand .slash { color: var(--accent-2); }
+.topmeta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.topmeta b { color: var(--ink); font-weight: 500; }
+.topmeta .rule { width: 40px; height: 1px; background: var(--line); }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--chrome-top) + 18px) 4vw calc(var(--chrome-bottom) + 18px);
+  display: grid;
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  gap: clamp(26px, 4.6vw, 76px);
+  align-items: center;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.988);
+  filter: blur(7px);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft);
+}
+.slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; z-index: 3; }
+.slide.is-before { transform: translate3d(0, -22px, 0) scale(.988); }
+.slide[data-no]::after {
+  content: attr(data-no);
+  position: absolute;
+  right: 3.2vw;
+  top: calc(var(--chrome-top) + 1vh);
+  font-family: var(--serif);
+  font-size: clamp(120px, 18vw, 260px);
+  line-height: .7;
+  letter-spacing: -.06em;
+  color: rgba(20,22,26,.045);
+  pointer-events: none;
+  z-index: 0;
+}
+.slide > * { position: relative; z-index: 1; }
+
+.copy { min-width: 0; max-width: 35rem; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.section-no { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--accent); }
+.section-title { font-family: var(--mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+.sentences { margin: clamp(14px, 2.4vh, 26px) 0 0; }
+.sentence {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 3.05vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.sentence + .sentence { margin-top: 12px; }
+.sentence b { font-weight: 400; color: var(--accent); }
+.sentence em { font-style: italic; color: var(--accent-2); }
+.visual { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.visual .demo { width: 100%; max-height: 100%; overflow: auto; margin: 0; }
+
+.demo {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 2vw, 26px);
+  position: relative;
+  overflow: hidden;
+}
+.demo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+.demo-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.label { font-family: var(--mono); font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-faint); }
+.label strong { color: var(--ink-soft); font-weight: 500; }
+.btn {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .25s var(--ease), background .25s, color .25s, border-color .25s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); background: var(--accent); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+.btn.ghost:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.is-on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.btn.small { padding: 7px 12px; font-size: 7px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.chrome-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--chrome-bottom);
+  padding: 0 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 30;
+}
+.nav-left { display: flex; align-items: center; gap: 14px; }
+.nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255,253,247,.7);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition: background .25s, color .25s, border-color .25s, transform .3s var(--ease), opacity .25s;
+  backdrop-filter: blur(8px);
+}
+.nav-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateY(-2px); }
+.nav-btn:disabled { opacity: .25; cursor: default; }
+.nav-dots { display: flex; align-items: center; gap: 5px; }
+.nav-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(20,22,26,.18);
+  cursor: pointer;
+  transition: width .35s var(--ease), background .3s;
+}
+.nav-dot:hover { background: rgba(20,22,26,.4); }
+.nav-dot.is-active { width: 26px; background: var(--accent); }
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hint .keys { display: flex; gap: 4px; }
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(255,253,247,.7);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+.nav-next { display: flex; align-items: center; gap: 9px; }
+
+.slide--hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0; }
+.hero-omega {
+  font-family: var(--serif);
+  font-size: clamp(190px, 31vw, 370px);
+  line-height: .72;
+  letter-spacing: -.08em;
+  background: linear-gradient(160deg, var(--accent) 10%, #0b3d3a 48%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 26px 44px rgba(15,118,110,.18));
+  animation: float 7s var(--ease) infinite alternate;
+}
+@keyframes float { from { transform: translateY(-8px) rotate(-1deg); } to { transform: translateY(10px) rotate(1deg); } }
+.hero h1 {
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 400;
+  letter-spacing: -.03em;
+  line-height: 1.02;
+}
+.hero-sub {
+  margin-top: 13px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.start-btn {
+  margin-top: 26px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s, color .25s, transform .3s var(--ease);
+}
+.start-btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+.hero .scroll-hint { margin-top: 34px; }
+
+.slide--sources { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.closing-omega { font-family: var(--serif); font-size: clamp(100px, 16vw, 180px); line-height: .8; color: var(--accent); }
+.closing-title { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 44px); line-height: 1.1; color: var(--ink); }
+.closing-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; max-width: 620px; }
+.closing-links a { font-family: var(--mono); font-size: 9px; color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; }
+.closing-links a:hover { color: var(--accent); border-color: var(--accent); }
+.closing-small { font-family: var(--mono); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.slide.is-active .copy > * { animation: rise .7s var(--ease) both; }
+.slide.is-active .copy > *:nth-child(2) { animation-delay: .08s; }
+.slide.is-active .copy > *:nth-child(3) { animation-delay: .16s; }
+.slide.is-active .visual { animation: rise .8s var(--ease) both; animation-delay: .1s; }
+.slide.is-active .hero-omega { animation: float 7s var(--ease) infinite alternate; }
+.slide.is-active .hero h1, .slide.is-active .hero-sub, .slide.is-active .start-btn { animation: rise .8s var(--ease) both; }
+.slide.is-active .hero h1 { animation-delay: .08s; }
+.slide.is-active .hero-sub { animation-delay: .16s; }
+.slide.is-active .start-btn { animation-delay: .24s; }
+.slide.is-active .closing-omega, .slide.is-active .closing-title, .slide.is-active .closing-links, .slide.is-active .closing-small { animation: rise .8s var(--ease) both; }
+.slide.is-active .closing-title { animation-delay: .08s; }
+.slide.is-active .closing-links { animation-delay: .16s; }
+.slide.is-active .closing-small { animation-delay: .24s; }
+
+@media (max-width: 980px) {
+  :root { --chrome-top: 64px; --chrome-bottom: 74px; }
+  .slide { grid-template-columns: 1fr; align-content: center; gap: 18px; overflow-y: auto; }
+  .copy { max-width: 100%; }
+  .sentence { font-size: clamp(21px, 4.6vw, 32px); }
+  .visual { align-items: flex-start; }
+  .visual .demo { max-height: none; }
+  .slide[data-no]::after { display: none; }
+  .hint { display: none; }
+  .nav-dots { gap: 4px; }
+  .nav-dot { width: 6px; height: 6px; }
+  .nav-dot.is-active { width: 18px; }
+  .hero-omega { font-size: 52vw; }
+}
+@media (max-height: 720px) and (min-width: 981px) {
+  :root { --chrome-top: 62px; --chrome-bottom: 70px; }
+  .sentence { font-size: clamp(21px, 2.5vw, 34px); }
+  .demo { padding: 14px 18px; }
+  .demo-head { margin-bottom: 9px; }
+  .hero-omega { font-size: clamp(150px, 24vw, 260px); }
+  .hero h1 { font-size: 38px; }
+  .start-btn { margin-top: 16px; }
+}
+@media (max-width: 620px) {
+  .topmeta .top-label { display: none; }
+  .brand { font-size: 8px; letter-spacing: .16em; }
+  .slide { padding-left: 18px; padding-right: 18px; }
+  .chrome-bottom { padding: 0 18px; gap: 10px; }
+  .nav-left { gap: 8px; }
+  .nav-btn { width: 38px; height: 38px; }
+  .nav-dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+.canvas-wrap { width: 100%; overflow: hidden; border-radius: 16px; }
+.demo-canvas { width: 100%; height: auto; display: block; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .48; z-index: 0; pointer-events: none; }
+.slide--hero { overflow: hidden; }
+.slide--hero .hero { position: relative; z-index: 1; }
+.body-text { margin: 13px 0 0; font-family: var(--sans); font-size: clamp(12.5px, 1.05vw, 15px); line-height: 1.65; color: var(--ink-soft); }
+.body-text + .body-text { margin-top: 10px; }
+.body-text b { color: var(--ink); font-weight: 600; }
+.body-text code { font-family: var(--mono); font-size: .9em; color: var(--ink); }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 13px; padding: 7px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); font-size: 8px; color: var(--ink-soft); }
+.formula b { color: var(--accent); font-weight: 500; }
+.points { margin: 13px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.point { display: flex; gap: 9px; font-family: var(--sans); font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.point::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: 0 0 auto; }
+.point b { color: var(--ink); font-weight: 600; }
+.demo-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.statline { display: flex; align-items: baseline; gap: 7px; font-family: var(--mono); }
+.statline .num { font-size: clamp(18px, 2.2vw, 28px); letter-spacing: -.04em; color: var(--accent); }
+.statline .unit { font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 11px; }
+.legend { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 7px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.legend i { width: 11px; height: 7px; border-radius: 2px; background: var(--accent); display: inline-block; opacity: .7; }
+.legend.b i { background: var(--accent-2); }
+.legend.c i { background: var(--gold); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 10px; font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); cursor: pointer; }
+.seg button.is-active { background: var(--ink); color: var(--paper); }
+.map-readout { margin-top: 9px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); font-size: 8px; color: var(--ink-soft); }
+.map-readout b { color: var(--accent); font-weight: 500; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
+.metric { padding: 8px 9px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); }
+.metric span { display: block; font-size: 6.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.metric b { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.metric b.hot { color: var(--accent); }
+.bar-wrap { margin-top: 8px; }
+.bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 7px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .07em; }
+.bar-head b { color: var(--accent); font-weight: 500; }
+.bar-track { margin-top: 4px; height: 7px; border-radius: 999px; background: #eee8da; overflow: hidden; }
+.bar-fill { height: 100%; width: 50%; border-radius: inherit; background: linear-gradient(90deg, rgba(15,118,110,.45), var(--accent)); transition: width .45s var(--ease); }
+.app-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; align-content: center; }
+.app-card { padding: 11px 13px; border: 1px solid var(--line-soft); border-radius: 12px; background: #faf7ee; }
+.app-card .app-num { font-family: var(--mono); font-size: 7px; letter-spacing: .12em; color: var(--accent); }
+.app-card h3 { margin: 5px 0 0; font-family: var(--mono); font-size: 9px; font-weight: 500; color: var(--ink); }
+.app-card p { margin: 4px 0 0; font-family: var(--sans); font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+.source-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; align-content: center; }
+.source-card { padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: #faf7ee; }
+.source-card h3 { margin: 6px 0 0; font-family: var(--mono); font-size: 9px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+.source-card p { margin: 5px 0 0; font-family: var(--sans); font-size: 10.5px; line-height: 1.5; color: var(--ink-soft); }
+.source-card a { display: block; margin-top: 6px; font-family: var(--mono); font-size: 7px; color: var(--accent); text-decoration: none; word-break: break-all; }
+.source-card a:hover { text-decoration: underline; }
+.checklist { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.check-item { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; padding: 9px 11px; border: 1px solid var(--line-soft); border-radius: 9px; background: #faf7ee; }
+.check-no { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(15,118,110,.3); display: grid; place-items: center; font-family: var(--mono); font-size: 8px; color: var(--accent); }
+.check-item b { display: block; font-family: var(--mono); font-size: 8.5px; font-weight: 500; color: var(--ink); }
+.check-item span { display: block; margin-top: 2px; font-family: var(--sans); font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+.mini-map { width: 100%; height: 100%; min-height: 220px; }
+.research-layout { height: 100%; display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.research-note { font-family: var(--mono); font-size: 7px; line-height: 1.5; color: var(--ink-faint); }
+@media (max-width: 820px) {
+  .app-grid, .source-grid { grid-template-columns: 1fr; }
+  .app-card p { font-size: 10.5px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">V</span><span>Voronoi<span class="slash">/</span>Visuell</span></div>
+    <div class="topmeta"><span class="top-label">die Geometrie des Nächsten</span><span class="rule"></span><span><b id="slideNow">01</b> / <span id="slideTotal">13</span></span></div>
+  </header>
+
+  <section class="slide slide--hero is-active" data-slide="0" data-no="00">
+    <canvas class="hero-canvas" id="heroCanvas" width="900" height="620" aria-hidden="true"></canvas>
+    <div class="hero">
+      <div class="hero-omega" style="font-size:clamp(120px,20vw,250px)">V</div>
+      <h1>Voronoi</h1>
+      <div class="hero-sub">Die Geometrie des Nächsten</div>
+      <button class="start-btn" id="startBtn">los</button>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="1" data-no="01">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">01</span><span class="section-title">Definition</span></div>
+      <div class="sentences"><p class="sentence">Jede Zelle gehört zu dem Punkt, der am nächsten ist.</p></div>
+      <p class="body-text">Gegeben seien Punkte, die <b>Sites</b>. Die Voronoi-Zelle eines Sites ist die Menge aller Orte, für die genau dieser Site der nächste ist.</p>
+      <p class="body-text">Die Zellen sind konvex, ihre Kanten liegen auf Mittelsenkrechten. Verbindet man Sites, deren Zellen sich berühren, entsteht die <b>Delaunay-Triangulierung</b>.</p>
+      <div class="formula">V(s) <b>=</b> { p : |p−s| ≤ |p−t| für alle t }</div>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">klicken: Site hinzufügen</span><span class="label" id="voronoiCount">8 Sites</span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="voronoiCanvas" width="900" height="560" aria-label="Interaktives Voronoi-Diagramm"></canvas></div>
+      <div class="demo-foot">
+        <div class="legend-row"><span class="legend"><i></i> Zelle</span><span class="legend b"><i></i> Delaunay</span><span class="legend c"><i></i> Umkreis</span></div>
+        <div class="row"><button class="btn small ghost" id="voronoiDelaunay">Delaunay</button><button class="btn small ghost" id="voronoiCircles">Umkreise</button><button class="btn small" id="voronoiReset">Neu</button></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="2" data-no="02">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">02</span><span class="section-title">GTA:SA</span></div>
+      <div class="sentences"><p class="sentence">In GTA:SA landest du im nächsten Krankenhaus.</p></div>
+      <p class="body-text">Die Spiel-Engine ordnet jedem Ort den nächsten Respawn-Punkt zu. Genau das ist eine Voronoi-Zerlegung: Jedes Krankenhaus bekommt das Gebiet, für das es das nächste ist.</p>
+      <p class="body-text">Klick in die Karte: Die Linie zeigt die Luftlinie, die Farbe das zuständige Krankenhaus.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Schematische Karte, keine Spielassets.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Karte</span><span class="label">8 Kliniken · Luftlinie</span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="gtaCanvas" width="900" height="560" aria-label="Stilisierte Karte mit Krankenhäusern und Voronoi-Zellen"></canvas></div>
+      <div class="map-readout" id="gtaReadout">Klick auf die Karte</div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="3" data-no="03">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">03</span><span class="section-title">Distanz</span></div>
+      <div class="sentences"><p class="sentence">Die Zellen hängen davon ab, was „näher“ bedeutet.</p></div>
+      <p class="body-text">Luftlinie ist nur eine Metrik. Wenn Rettungswagen Straßen nehmen, entsteht eine <b>Netzwerk-Voronoi</b>: Der kürzeste Weg im Straßennetz entscheidet, nicht die gerade Linie.</p>
+      <p class="body-text">Schalte um und beobachte, wie die Grenzen wandern. Wasser blockiert, Straßen beschleunigen.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Distanzmodell</span><span class="seg" id="roadMode"><button data-mode="euclid" class="is-active">Luftlinie</button><button data-mode="network">Straße</button></span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="roadCanvas" width="900" height="560" aria-label="Karte mit Luftlinien- und Straßen-Voronoi"></canvas></div>
+      <div class="map-readout" id="roadReadout">Klick auf die Karte</div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="4" data-no="04">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">04</span><span class="section-title">Gewicht</span></div>
+      <div class="sentences"><p class="sentence">Mehr Kapazität darf ein größeres Gebiet bekommen.</p></div>
+      <p class="body-text">Gewichtete Voronoi-Zellen (Power-Diagramm) erlauben, die Größe eines Krankenhauses oder die Nachfrage zu berücksichtigen. Das Gewicht verschiebt die Grenze.</p>
+      <p class="body-text">Ziehe den Regler: Das markierte Krankenhaus wächst, die Nachbarn verlieren Fläche.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Kapazität</span><span class="label" id="weightLabel">Gewicht 0,0</span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="weightedCanvas" width="900" height="560" aria-label="Gewichtete Voronoi-Zellen"></canvas></div>
+      <div class="demo-foot"><div class="row"><label class="label" for="weightSlider">Klinik A</label><input id="weightSlider" type="range" min="0" max="3" value="0" step="0.05" style="width:180px;accent-color:var(--accent)"></div><span class="label">größer = mehr Kapazität</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="5" data-no="05">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">05</span><span class="section-title">Lloyd &amp; k-means</span></div>
+      <div class="sentences"><p class="sentence">Voronoi ist die Geometrie, k-means ist der Motor.</p></div>
+      <p class="body-text">Lloyd's Algorithmus bewegt jeden Site in den Schwerpunkt seiner Zelle und zeichnet neu. Das ist die kontinuierliche Version von k-means; nach einigen Schritten entsteht eine <b>centroidal Voronoi tessellation</b>.</p>
+      <p class="body-text">Wichtig: Die Zerlegung allein ist noch kein Clustering. Erst Zuordnung plus Schwerpunktverschiebung macht daraus k-means.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Lloyd-Schritte</span><span class="label" id="lloydSteps">0</span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="lloydCanvas" width="900" height="560" aria-label="Lloyd-Relaxation einer Voronoi-Zerlegung"></canvas></div>
+      <div class="metrics"><div class="metric"><span>Ø Distanz</span><b class="hot" id="lloydAvg">—</b></div><div class="metric"><span>max. Distanz</span><b id="lloydMax">—</b></div><div class="metric"><span>Zellen</span><b id="lloydN">9</b></div></div>
+      <div class="demo-foot"><div class="row"><button class="btn small" id="lloydStep">Schritt</button><button class="btn small" id="lloyd10">10 Schritte</button><button class="btn small ghost" id="lloydReset">Neu</button></div></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="6" data-no="06">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">06</span><span class="section-title">Metriken</span></div>
+      <div class="sentences"><p class="sentence">Ein anderer Abstandsbegriff, eine andere Karte.</p></div>
+      <p class="body-text">Euklidisch, Manhattan, Tschebyschew: Die Zellen werden rund, rautenförmig oder eckig. In Städten mit Rasterstraßen ist Manhattan oft näher an der Realität.</p>
+      <p class="body-text">Die Metrik ist eine Modellentscheidung, keine Nebensache.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Metrik</span><span class="seg" id="metricSeg"><button data-m="l2" class="is-active">L2 · euklidisch</button><button data-m="l1">L1 · Manhattan</button><button data-m="linf">L∞ · Tschebyschew</button></span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="metricCanvas" width="900" height="560" aria-label="Voronoi-Zellen unter verschiedenen Metriken"></canvas></div>
+      <div class="demo-foot"><div class="legend-row"><span class="legend"><i></i> Zelle</span><span class="legend b"><i></i> Site</span></div><span class="label" id="metricNote">L2</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="7" data-no="07">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">07</span><span class="section-title">Anwendungen</span></div>
+      <div class="sentences"><p class="sentence">Überall, wo „nächster“ zählt.</p></div>
+      <p class="body-text">Voronoi ist eine Denkweise: Zerlege den Raum nach Zuständigkeit. Die Beispiele zeigen, wo das echte Einsichten liefert.</p>
+    </div>
+    <div class="visual">
+      <div class="app-grid">
+        <div class="app-card"><div class="app-num">01</div><h3>Rettung &amp; Kliniken</h3><p>Einzugsgebiete, Erreichbarkeit, Standortplanung.</p></div>
+        <div class="app-card"><div class="app-num">02</div><h3>Funk &amp; WLAN</h3><p>Zellabdeckung, Handover, Frequenzplanung.</p></div>
+        <div class="app-card"><div class="app-num">03</div><h3>Einzelhandel</h3><p>Catchment Areas, Kannibalisierung, Standortwahl.</p></div>
+        <div class="app-card"><div class="app-num">04</div><h3>Epidemiologie</h3><p>nächste Impfstelle, Versorgungslücken.</p></div>
+        <div class="app-card"><div class="app-num">05</div><h3>Ökologie</h3><p>Reviere, Wasserstellen, Territorien.</p></div>
+        <div class="app-card"><div class="app-num">06</div><h3>Materialien</h3><p>Korngrenzen, Polykristalle, Mikrostruktur.</p></div>
+        <div class="app-card"><div class="app-num">07</div><h3>Astronomie</h3><p>kosmisches Netz, Voids, Galaxienhaufen.</p></div>
+        <div class="app-card"><div class="app-num">08</div><h3>Grafik</h3><p>Worley-Noise, Texturen, Stippling, Meshing.</p></div>
+        <div class="app-card"><div class="app-num">09</div><h3>Robotik</h3><p>Voronoi-Roadmap, maximale Hindernisfreiheit.</p></div>
+        <div class="app-card"><div class="app-num">10</div><h3>LLM &amp; ANN</h3><p>IVF-Zellen, Vektorquantisierung, Routing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="8" data-no="08">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">08</span><span class="section-title">Standortplanung</span></div>
+      <div class="sentences"><p class="sentence">Voronoi macht sichtbar, wo eine Karte weh tut.</p></div>
+      <p class="body-text">Mit Nachfragepunkten kannst du Standorte optimieren: maximale Distanz, durchschnittliche Distanz und Abdeckung. Lloyd bewegt die Standorte dorthin, wo die Nachfrage sie braucht.</p>
+      <p class="body-text">Zufall ist die Baseline; optimierte Standorte sind eine Entscheidungshilfe, kein Beweis.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Nachfrage</span><span class="label" id="demandState">Zufall</span></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="demandCanvas" width="900" height="560" aria-label="Nachfragepunkte und optimierte Standorte"></canvas></div>
+      <div class="metrics"><div class="metric"><span>Ø Distanz</span><b class="hot" id="demandAvg">—</b></div><div class="metric"><span>max. Distanz</span><b id="demandMax">—</b></div><div class="metric"><span>Abdeckung</span><b id="demandCov">—</b></div></div>
+      <div class="demo-foot"><div class="row"><button class="btn small" id="demandRandom">Zufall</button><button class="btn small" id="demandLloyd">Lloyd</button></div><span class="label">6 Standorte</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="9" data-no="09">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">09</span><span class="section-title">LLM &amp; Vektoren</span></div>
+      <div class="sentences"><p class="sentence">Auch Embedding-Suche ist eine Voronoi-Idee.</p></div>
+      <p class="body-text">k-means teilt Embeddings in Zellen; ein IVF-Index sucht zuerst die nächste Zelle und dann nur dort. Produktquantisierung und Mixture-of-Experts-Routing nutzen ähnliche „nächste Zelle“-Entscheidungen.</p>
+      <p class="body-text">Die Zellen sind keine Wahrheit über Bedeutung, sondern eine schnelle räumliche Ordnung.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Embedding-Raum</span><button class="btn small" id="embedQuery">Query</button></div>
+      <div class="canvas-wrap"><canvas class="demo-canvas" id="embedCanvas" width="900" height="560" aria-label="Embedding-Punkte, k-means-Zentren und Voronoi-Zellen"></canvas></div>
+      <div class="map-readout" id="embedReadout">Klick oder Query</div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="10" data-no="10">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">10</span><span class="section-title">Recherche · GTA:SA</span></div>
+      <div class="sentences"><p class="sentence">Karten gibt es, Voronoi-Karten muss man selbst rechnen.</p></div>
+      <p class="body-text">GTA:SA hat <b>8 Krankenhäuser</b>; die Community kartiert die Orte (WikiGTA, GTA6Map, gtadb, GTA Today). Eine offizielle oder standardisierte Voronoi-Respawn-Karte habe ich nicht gefunden.</p>
+      <p class="body-text">Die Spawn-Zonen werden als „west/east Los Santos“ beschrieben. Ob die Engine Luftlinie oder Straßenweg nutzt, entscheidet, ob es eine euklidische oder eine Netzwerk-Voronoi ist. Beides ist eine Rekonstruktion aus Koordinaten.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Schematische Karte, keine Spielassets.</p>
+    </div>
+    <div class="visual"><div class="source-grid">
+      <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>„Respawn at the nearest hospital“ für die GTA-Reihe.</p><a href="https://gta.fandom.com/wiki/Hospitals" target="_blank" rel="noopener">gta.fandom.com/wiki/Hospitals</a></div>
+      <div class="source-card"><div class="label">Los Santos</div><h3>GTA Today: All Saints General</h3><p>Respawn-Punkt für die Westseite von Los Santos.</p><a href="https://gtatoday.com/maps/gta-san-andreas/all-saints-general-hospital" target="_blank" rel="noopener">gtatoday.com · All Saints</a></div>
+      <div class="source-card"><div class="label">Los Santos</div><h3>GTA Today: County General</h3><p>Respawn-Punkt für East Los Santos.</p><a href="https://gtatoday.com/maps/gta-san-andreas/county-general-hospital" target="_blank" rel="noopener">gtatoday.com · County General</a></div>
+      <div class="source-card"><div class="label">Locations</div><h3>WikiGTA &amp; gtadb</h3><p>Karten aller Krankenhaus-Standorte; 8 Hospital-Marker.</p><a href="https://en.wikigta.org/wiki/Hospitals_(GTA_San_Andreas)" target="_blank" rel="noopener">wikigta.org · Hospitals</a><a href="https://gtadb.io/gta-san-andreas/map" target="_blank" rel="noopener">gtadb.io · Map</a></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="11" data-no="11">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">11</span><span class="section-title">Praxis</span></div>
+      <div class="sentences"><p class="sentence">So baust du eine Voronoi-Analyse.</p></div>
+      <p class="body-text">Sieben Schritte, von den Sites bis zur Validierung.</p>
+    </div>
+    <div class="visual"><div class="checklist">
+      <div class="check-item"><span class="check-no">1</span><div><b>Sites festlegen</b><span>Kliniken, Türme, Lager, Zentren.</span></div></div>
+      <div class="check-item"><span class="check-no">2</span><div><b>Metrik wählen</b><span>Luftlinie, Straße, Fahrzeit, Kosten.</span></div></div>
+      <div class="check-item"><span class="check-no">3</span><div><b>Gewichte / Nachfrage</b><span>Kapazität, Bevölkerung, Umsatz.</span></div></div>
+      <div class="check-item"><span class="check-no">4</span><div><b>Constraints</b><span>Wasser, Grenzen, Verbote, Einbahnstraßen.</span></div></div>
+      <div class="check-item"><span class="check-no">5</span><div><b>Rechnen</b><span>Exakt, Raster oder Netzwerk-Dijkstra.</span></div></div>
+      <div class="check-item"><span class="check-no">6</span><div><b>Validieren</b><span>max/Ø Distanz, Abdeckung, Stabilität.</span></div></div>
+      <div class="check-item"><span class="check-no">7</span><div><b>Kommunizieren</b><span>Zellen sind ein Modell, keine Wahrheit.</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="12" data-no="12">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">12</span><span class="section-title">Quellen</span></div>
+      <div class="sentences"><p class="sentence">Weiterlesen.</p></div>
+      <p class="body-text">Theorie, Algorithmen, CVT und die GTA-Recherche.</p>
+    </div>
+    <div class="visual"><div class="source-grid">
+      <div class="source-card"><div class="label">Survey</div><h3>Aurenhammer 1991: Voronoi Diagrams</h3><p>Fundamentale Datenstruktur, Algorithmen, Anwendungen.</p><a href="https://doi.org/10.1145/116873.116880" target="_blank" rel="noopener">doi.org/10.1145/116873.116880</a></div>
+      <div class="source-card"><div class="label">Buch</div><h3>Okabe et al.: Spatial Tessellations</h3><p>Das Standardwerk zu Voronoi in Raum und GIS.</p><a href="https://www.wiley.com/en-us/Spatial+Tessellations%3A+Concepts+and+Applications+of+Voronoi+Diagrams%2C+2nd+Edition-p-9780471986355" target="_blank" rel="noopener">Wiley · Spatial Tessellations</a></div>
+      <div class="source-card"><div class="label">CVT</div><h3>Du, Faber, Gunzburger 1999</h3><p>Centroidal Voronoi Tessellations: Anwendungen und Algorithmen.</p><a href="https://doi.org/10.1137/S0036144599352836" target="_blank" rel="noopener">doi.org/10.1137/S0036144599352836</a></div>
+      <div class="source-card"><div class="label">GTA</div><h3>GTA Wiki &amp; GTA Today</h3><p>Respawn am nächsten Krankenhaus; Spawn-Zonen West/East Los Santos.</p><a href="https://gta.fandom.com/wiki/Hospitals" target="_blank" rel="noopener">gta.fandom.com/wiki/Hospitals</a><a href="https://gtatoday.com/maps/gta-san-andreas/all-saints-general-hospital" target="_blank" rel="noopener">gtatoday.com · All Saints</a></div>
+    </div></div>
+  </section>
+
+  <footer class="chrome-bottom">
+    <div class="nav-left">
+      <button class="nav-btn" id="prevBtn" aria-label="zurück"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="nav-dots" id="dots"></div>
+      <button class="nav-btn" id="nextBtn" aria-label="weiter"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> durchgehen</div>
+  </footer>
+</div>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const slides = Array.from(document.querySelectorAll('.slide'));
+const progress = $('progress');
+const prevBtn = $('prevBtn');
+const nextBtn = $('nextBtn');
+const dots = $('dots');
+let current = -1;
+const pad = (n) => String(n).padStart(2, '0');
+const dotEls = slides.map((s, i) => {
+  const d = document.createElement('button');
+  d.className = 'nav-dot';
+  d.type = 'button';
+  d.setAttribute('aria-label', 'Folie ' + (i + 1));
+  d.addEventListener('click', () => setSlide(i));
+  dots.appendChild(d);
+  return d;
+});
+function setSlide(index, fromHash) {
+  if (index < 0 || index >= slides.length || index === current) return;
+  current = index;
+  slides.forEach((s, i) => {
+    s.classList.toggle('is-active', i === index);
+    s.classList.toggle('is-before', i < index);
+  });
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === slides.length - 1;
+  $('slideNow').textContent = pad(index + 1);
+  $('slideTotal').textContent = pad(slides.length);
+  progress.style.width = (index / (slides.length - 1) * 100) + '%';
+  dotEls.forEach((d, i) => d.classList.toggle('is-active', i === index));
+  if (!fromHash) {
+    const id = index === 0 ? 'start' : 'slide-' + index;
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  onSlide(index);
+}
+function nextSlide() { setSlide(current + 1); }
+function prevSlide() { setSlide(current - 1); }
+prevBtn.addEventListener('click', prevSlide);
+nextBtn.addEventListener('click', nextSlide);
+$('startBtn').addEventListener('click', () => setSlide(1));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') { e.preventDefault(); setSlide(0); }
+  else if (e.key === 'End') { e.preventDefault(); setSlide(slides.length - 1); }
+});
+let swipeX = null;
+let swipeY = null;
+$('deck').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('input,button,a,.seg')) return;
+  swipeX = e.clientX; swipeY = e.clientY;
+});
+$('deck').addEventListener('pointerup', (e) => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  const dy = e.clientY - swipeY;
+  swipeX = null; swipeY = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) nextSlide(); else prevSlide();
+  }
+});
+
+const PALETTE = ['#0f766e', '#b45309', '#2563eb', '#9d174d', '#4d7c0f', '#7c3aed', '#0891b2', '#be123c', '#a16207', '#166534'];
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i, i += 1) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function distToPolylines(px, py, lines) {
+  let best = Infinity;
+  lines.forEach((line) => {
+    for (let i = 0; i < line.length - 1; i += 1) {
+      const d = distToSeg(px, py, line[i][0], line[i][1], line[i + 1][0], line[i + 1][1]);
+      if (d < best) best = d;
+    }
+  });
+  return best;
+}
+
+const heroCanvas = $('heroCanvas');
+const heroSites = Array.from({ length: 26 }, (_, i) => ({
+  x: Math.random(), y: Math.random(), p1: Math.random() * 6.28, p2: Math.random() * 6.28, s: 0.1 + Math.random() * 0.2
+}));
+const heroOff = document.createElement('canvas');
+heroOff.width = 180;
+heroOff.height = 124;
+const heroCtx = heroOff.getContext('2d');
+const heroImg = heroCtx.createImageData(heroOff.width, heroOff.height);
+let heroLast = 0;
+function drawHero(now) {
+  requestAnimationFrame(drawHero);
+  if (current !== 0) return;
+  if (now - heroLast < 90) return;
+  heroLast = now;
+  const w = heroOff.width, h = heroOff.height;
+  const sites = heroSites.map((s, i) => ({
+    x: (0.06 + 0.88 * (0.5 + 0.5 * Math.sin(s.p1 + now * 0.00006 * (i % 5 + 1)))) * w,
+    y: (0.08 + 0.84 * (0.5 + 0.5 * Math.cos(s.p2 + now * 0.00005 * (i % 4 + 1)))) * h
+  }));
+  const src = new Uint8Array(w * h);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < sites.length; i += 1) {
+        const dx = x - sites[i].x, dy = y - sites[i].y;
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      src[y * w + x] = best;
+    }
+  }
+  const data = heroImg.data;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const idx = y * w + x;
+      const s = src[idx];
+      const edge = (x < w - 1 && src[idx + 1] !== s) || (y < h - 1 && src[idx + w] !== s);
+      const col = PALETTE[s % PALETTE.length];
+      const n = parseInt(col.slice(1), 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      const o = idx * 4;
+      data[o] = edge ? 20 : r;
+      data[o + 1] = edge ? 22 : g;
+      data[o + 2] = edge ? 26 : b;
+      data[o + 3] = edge ? 120 : 205;
+    }
+  }
+  heroCtx.putImageData(heroImg, 0, 0);
+  const ctx = heroCanvas.getContext('2d');
+  ctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(heroOff, 0, 0, heroCanvas.width, heroCanvas.height);
+}
+requestAnimationFrame(drawHero);
+
+function clipPoly(poly, a, b, c) {
+  const out = [];
+  const eps = 1e-9;
+  for (let i = 0; i < poly.length; i += 1) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const dp = a * p.x + b * p.y - c;
+    const dq = a * q.x + b * q.y - c;
+    if (dp <= eps) out.push({ x: p.x, y: p.y });
+    if ((dp > eps && dq < -eps) || (dp < -eps && dq > eps)) {
+      const t = dp / (dp - dq);
+      out.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
+    }
+  }
+  return out;
+}
+function voronoiPolygons(sites, bounds, weights) {
+  const rect = [
+    { x: bounds.x, y: bounds.y },
+    { x: bounds.x + bounds.w, y: bounds.y },
+    { x: bounds.x + bounds.w, y: bounds.y + bounds.h },
+    { x: bounds.x, y: bounds.y + bounds.h }
+  ];
+  const ws = weights || sites.map(() => 0);
+  return sites.map((si, i) => {
+    let poly = rect.slice();
+    for (let j = 0; j < sites.length; j += 1) {
+      if (i === j) continue;
+      const sj = sites[j];
+      const a = 2 * (sj.x - si.x);
+      const b = 2 * (sj.y - si.y);
+      const c = sj.x * sj.x + sj.y * sj.y - si.x * si.x - si.y * si.y + ws[i] - ws[j];
+      poly = clipPoly(poly, a, b, c);
+      if (poly.length < 3) break;
+    }
+    return poly;
+  });
+}
+function polygonCentroid(poly) {
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const cross = p.x * q.y - q.x * p.y;
+    A += cross; cx += (p.x + q.x) * cross; cy += (p.y + q.y) * cross;
+  }
+  A *= 0.5;
+  if (Math.abs(A) < 1e-6) return { x: poly.reduce((a, p) => a + p.x, 0) / poly.length, y: poly.reduce((a, p) => a + p.y, 0) / poly.length };
+  return { x: cx / (6 * A), y: cy / (6 * A) };
+}
+function drawSites(ctx, sites, color) {
+  sites.forEach((s, i) => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = color || '#14161a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#fffdf7';
+    ctx.fill();
+  });
+}
+function drawCellFill(ctx, poly, color) {
+  if (poly.length < 3) return;
+  ctx.beginPath();
+  poly.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.closePath();
+  ctx.fillStyle = hexA(color, 0.16);
+  ctx.fill();
+  ctx.strokeStyle = hexA(color, 0.5);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+const V_BOUNDS = { x: 54, y: 42, w: 792, h: 476 };
+const voronoiState = { sites: [], delaunay: false, circles: false };
+const voronoiCanvas = $('voronoiCanvas');
+function resetVoronoi() {
+  const rnd = mulberry32(7);
+  voronoiState.sites = Array.from({ length: 8 }, () => ({
+    x: V_BOUNDS.x + 40 + rnd() * (V_BOUNDS.w - 80),
+    y: V_BOUNDS.y + 40 + rnd() * (V_BOUNDS.h - 80)
+  }));
+  drawVoronoi();
+}
+function drawVoronoi() {
+  if (!voronoiCanvas) return;
+  const ctx = voronoiCanvas.getContext('2d');
+  const w = voronoiCanvas.width, h = voronoiCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(V_BOUNDS.x, V_BOUNDS.y, V_BOUNDS.w, V_BOUNDS.h);
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(V_BOUNDS.x, V_BOUNDS.y, V_BOUNDS.w, V_BOUNDS.h);
+  const sites = voronoiState.sites;
+  const cells = voronoiPolygons(sites, V_BOUNDS);
+  cells.forEach((poly, i) => drawCellFill(ctx, poly, PALETTE[i % PALETTE.length]));
+  if (voronoiState.delaunay) {
+    for (let i = 0; i < cells.length; i += 1) {
+      for (let j = i + 1; j < cells.length; j += 1) {
+        let shared = 0;
+        cells[i].forEach((p) => {
+          if (cells[j].some((q) => Math.abs(p.x - q.x) < 0.2 && Math.abs(p.y - q.y) < 0.2)) shared += 1;
+        });
+        if (shared >= 2) {
+          ctx.strokeStyle = 'rgba(180,83,9,.65)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(sites[i].x, sites[i].y); ctx.lineTo(sites[j].x, sites[j].y); ctx.stroke();
+        }
+      }
+    }
+    ctx.setLineDash([]);
+  }
+  if (voronoiState.circles) {
+    const verts = [];
+    cells.forEach((poly) => poly.forEach((p) => {
+      const key = Math.round(p.x * 10) + ':' + Math.round(p.y * 10);
+      if (!verts.some((v) => v.key === key)) verts.push({ key, x: p.x, y: p.y });
+    }));
+    let count = 0;
+    verts.forEach((v) => {
+      if (count >= 22) return;
+      const ds = sites.map((s) => Math.hypot(s.x - v.x, s.y - v.y)).sort((a, b) => a - b);
+      if (ds.length >= 3 && ds[2] - ds[0] < 2.5) {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, ds[0], 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(184,134,11,.55)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        count += 1;
+      }
+    });
+    ctx.setLineDash([]);
+  }
+  drawSites(ctx, sites);
+  $('voronoiCount').textContent = sites.length + ' Sites';
+}
+voronoiCanvas.addEventListener('click', (e) => {
+  const r = voronoiCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * voronoiCanvas.width;
+  const y = (e.clientY - r.top) / r.height * voronoiCanvas.height;
+  if (x < V_BOUNDS.x || x > V_BOUNDS.x + V_BOUNDS.w || y < V_BOUNDS.y || y > V_BOUNDS.y + V_BOUNDS.h) return;
+  voronoiState.sites.push({ x, y });
+  if (voronoiState.sites.length > 18) voronoiState.sites.shift();
+  drawVoronoi();
+});
+$('voronoiReset').addEventListener('click', resetVoronoi);
+$('voronoiDelaunay').addEventListener('click', () => {
+  voronoiState.delaunay = !voronoiState.delaunay;
+  $('voronoiDelaunay').classList.toggle('is-on', voronoiState.delaunay);
+  drawVoronoi();
+});
+$('voronoiCircles').addEventListener('click', () => {
+  voronoiState.circles = !voronoiState.circles;
+  $('voronoiCircles').classList.toggle('is-on', voronoiState.circles);
+  drawVoronoi();
+});
+resetVoronoi();
+
+const W_BOUNDS = { x: 54, y: 42, w: 792, h: 476 };
+const weightSites = [
+  { x: 230, y: 180 }, { x: 470, y: 150 }, { x: 690, y: 210 }, { x: 640, y: 390 },
+  { x: 380, y: 360 }, { x: 170, y: 390 }, { x: 470, y: 300 }, { x: 760, y: 430 }
+];
+const weightSlider = $('weightSlider');
+const weightedCanvas = $('weightedCanvas');
+function drawWeighted() {
+  if (!weightedCanvas) return;
+  const ctx = weightedCanvas.getContext('2d');
+  ctx.clearRect(0, 0, weightedCanvas.width, weightedCanvas.height);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(W_BOUNDS.x, W_BOUNDS.y, W_BOUNDS.w, W_BOUNDS.h);
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(W_BOUNDS.x, W_BOUNDS.y, W_BOUNDS.w, W_BOUNDS.h);
+  const w0 = Number(weightSlider.value) * 9000;
+  const weights = weightSites.map((_, i) => (i === 0 ? w0 : 0));
+  const cells = voronoiPolygons(weightSites, W_BOUNDS, weights);
+  cells.forEach((poly, i) => drawCellFill(ctx, poly, PALETTE[i % PALETTE.length]));
+  drawSites(ctx, weightSites);
+  ctx.beginPath();
+  ctx.arc(weightSites[0].x, weightSites[0].y, 10, 0, Math.PI * 2);
+  ctx.strokeStyle = 'var(--accent-2)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = 'var(--accent-2)';
+  ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('A', weightSites[0].x + 13, weightSites[0].y + 3);
+  $('weightLabel').textContent = 'Gewicht ' + Number(weightSlider.value).toFixed(1).replace('.', ',');
+}
+weightSlider.addEventListener('input', drawWeighted);
+drawWeighted();
+
+const MAP_W = 900, MAP_H = 560;
+const MAP_LAND = [
+  [0.06,0.52],[0.04,0.38],[0.10,0.28],[0.20,0.26],[0.25,0.16],[0.37,0.13],[0.45,0.20],
+  [0.55,0.16],[0.67,0.19],[0.72,0.30],[0.83,0.33],[0.90,0.43],[0.86,0.54],[0.93,0.64],
+  [0.86,0.75],[0.74,0.78],[0.66,0.87],[0.52,0.89],[0.41,0.94],[0.30,0.88],[0.22,0.80],
+  [0.11,0.76],[0.06,0.66]
+];
+const MAP_ROADS = [
+  [[0.08,0.57],[0.18,0.54],[0.30,0.52],[0.42,0.48],[0.56,0.45],[0.70,0.42],[0.84,0.38]],
+  [[0.18,0.54],[0.19,0.40],[0.27,0.27]],
+  [[0.42,0.48],[0.46,0.36],[0.56,0.25],[0.68,0.22]],
+  [[0.30,0.52],[0.34,0.66],[0.44,0.75],[0.56,0.78]],
+  [[0.56,0.45],[0.60,0.57],[0.72,0.62],[0.82,0.68]],
+  [[0.70,0.42],[0.78,0.50],[0.86,0.58]],
+  [[0.18,0.54],[0.12,0.66],[0.18,0.74]],
+  [[0.42,0.48],[0.52,0.38],[0.64,0.32]]
+];
+const HOSPITALS = [
+  { x: 0.15, y: 0.60, name: 'K1 · West LS' },
+  { x: 0.29, y: 0.52, name: 'K2 · Central LS' },
+  { x: 0.39, y: 0.70, name: 'K3 · East LS' },
+  { x: 0.25, y: 0.34, name: 'K4 · SF West' },
+  { x: 0.34, y: 0.24, name: 'K5 · SF East' },
+  { x: 0.64, y: 0.27, name: 'K6 · LV West' },
+  { x: 0.77, y: 0.45, name: 'K7 · LV East' },
+  { x: 0.59, y: 0.68, name: 'K8 · Desert' }
+];
+const GW = 300, GH = 187;
+const mapGrid = {
+  land: new Uint8Array(GW * GH),
+  road: new Uint8Array(GW * GH),
+  srcE: new Int16Array(GW * GH).fill(-1),
+  srcN: new Int16Array(GW * GH).fill(-1),
+  distN: new Float32Array(GW * GH).fill(Infinity),
+  parent: new Int32Array(GW * GH).fill(-1)
+};
+for (let gy = 0; gy < GH; gy += 1) {
+  for (let gx = 0; gx < GW; gx += 1) {
+    const nx = (gx + 0.5) / GW, ny = (gy + 0.5) / GH;
+    const idx = gy * GW + gx;
+    if (!pointInPoly(nx, ny, MAP_LAND)) continue;
+    mapGrid.land[idx] = 1;
+    if (distToPolylines(nx, ny, MAP_ROADS) < 0.012) mapGrid.road[idx] = 1;
+    let best = 0, bd = Infinity;
+    HOSPITALS.forEach((h, i) => {
+      const d = (h.x - nx) ** 2 + (h.y - ny) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    });
+    mapGrid.srcE[idx] = best;
+  }
+}
+class MinHeap {
+  constructor() { this.a = []; }
+  push(d, i) {
+    const a = this.a;
+    a.push([d, i]);
+    let k = a.length - 1;
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      if (a[p][0] <= a[k][0]) break;
+      [a[p], a[k]] = [a[k], a[p]];
+      k = p;
+    }
+  }
+  pop() {
+    const a = this.a;
+    if (!a.length) return null;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length && last) {
+      a[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = k * 2 + 1, r = l + 1;
+        let m = k;
+        if (l < a.length && a[l][0] < a[m][0]) m = l;
+        if (r < a.length && a[r][0] < a[m][0]) m = r;
+        if (m === k) break;
+        [a[k], a[m]] = [a[m], a[k]];
+        k = m;
+      }
+    }
+    return top;
+  }
+}
+function cellIndex(nx, ny) {
+  const gx = Math.max(0, Math.min(GW - 1, Math.floor(nx * GW)));
+  const gy = Math.max(0, Math.min(GH - 1, Math.floor(ny * GH)));
+  return gy * GW + gx;
+}
+const heap = new MinHeap();
+HOSPITALS.forEach((h, i) => {
+  let idx = cellIndex(h.x, h.y);
+  if (!mapGrid.land[idx]) {
+    const gx = idx % GW, gy = Math.floor(idx / GW);
+    for (let r = 1; r < 12; r += 1) {
+      let found = -1;
+      for (let dy = -r; dy <= r && found < 0; dy += 1) {
+        for (let dx = -r; dx <= r; dx += 1) {
+          const xx = gx + dx, yy = gy + dy;
+          if (xx < 0 || yy < 0 || xx >= GW || yy >= GH) continue;
+          const j = yy * GW + xx;
+          if (mapGrid.land[j]) { found = j; break; }
+        }
+      }
+      if (found >= 0) { idx = found; break; }
+    }
+  }
+  if (mapGrid.land[idx]) {
+    mapGrid.distN[idx] = 0;
+    mapGrid.srcN[idx] = i;
+    heap.push(0, idx);
+  }
+});
+while (heap.a.length) {
+  const top = heap.pop();
+  if (!top) break;
+  const [d, idx] = top;
+  if (d > mapGrid.distN[idx] + 1e-9) continue;
+  const gx = idx % GW, gy = Math.floor(idx / GW);
+  const nb = [[gx + 1, gy], [gx - 1, gy], [gx, gy + 1], [gx, gy - 1]];
+  nb.forEach(([nx2, ny2]) => {
+    if (nx2 < 0 || ny2 < 0 || nx2 >= GW || ny2 >= GH) return;
+    const j = ny2 * GW + nx2;
+    if (!mapGrid.land[j]) return;
+    const w = mapGrid.road[j] ? 1 : 8;
+    const nd = d + w;
+    if (nd < mapGrid.distN[j]) {
+      mapGrid.distN[j] = nd;
+      mapGrid.srcN[j] = mapGrid.srcN[idx];
+      mapGrid.parent[j] = idx;
+      heap.push(nd, j);
+    }
+  });
+}
+function buildCellImage(src) {
+  const off = document.createElement('canvas');
+  off.width = GW; off.height = GH;
+  const ctx = off.getContext('2d');
+  const img = ctx.createImageData(GW, GH);
+  for (let i = 0; i < GW * GH; i += 1) {
+    if (!mapGrid.land[i] || src[i] < 0) continue;
+    const n = parseInt(PALETTE[src[i] % PALETTE.length].slice(1), 16);
+    img.data[i * 4] = (n >> 16) & 255;
+    img.data[i * 4 + 1] = (n >> 8) & 255;
+    img.data[i * 4 + 2] = n & 255;
+    img.data[i * 4 + 3] = 165;
+  }
+  ctx.putImageData(img, 0, 0);
+  return off;
+}
+const cellImageE = buildCellImage(mapGrid.srcE);
+const cellImageN = buildCellImage(mapGrid.srcN);
+const gtaView = { click: null };
+const roadView = { click: null, mode: 'euclid' };
+const gtaCanvas = $('gtaCanvas');
+const roadCanvas = $('roadCanvas');
+function drawMapBase(ctx, mode, view, readoutEl) {
+  const w = MAP_W, h = MAP_H;
+  ctx.clearRect(0, 0, w, h);
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#dcebed');
+  grad.addColorStop(1, '#cfe3e7');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.beginPath();
+  MAP_LAND.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0] * w, p[1] * h); else ctx.lineTo(p[0] * w, p[1] * h); });
+  ctx.closePath();
+  ctx.fillStyle = '#f5efdf';
+  ctx.fill();
+  ctx.save();
+  ctx.beginPath();
+  MAP_LAND.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0] * w, p[1] * h); else ctx.lineTo(p[0] * w, p[1] * h); });
+  ctx.closePath();
+  ctx.clip();
+  const cells = mode === 'euclid' ? cellImageE : cellImageN;
+  ctx.globalAlpha = 0.82;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(cells, 0, 0, w, h);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  ctx.beginPath();
+  MAP_LAND.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0] * w, p[1] * h); else ctx.lineTo(p[0] * w, p[1] * h); });
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(15,118,110,.35)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  MAP_ROADS.forEach((line) => {
+    ctx.beginPath();
+    line.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0] * w, p[1] * h); else ctx.lineTo(p[0] * w, p[1] * h); });
+    ctx.strokeStyle = 'rgba(255,253,247,.85)';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,113,95,.55)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  });
+  ctx.fillStyle = 'rgba(20,22,26,.32)';
+  ctx.font = '8px "JetBrains Mono", monospace';
+  ctx.fillText('LOS SANTOS', 0.19 * w, 0.66 * h);
+  ctx.fillText('SAN FIERRO', 0.22 * w, 0.19 * h);
+  ctx.fillText('LAS VENTURAS', 0.66 * w, 0.20 * h);
+  HOSPITALS.forEach((hp, i) => {
+    const x = hp.x * w, y = hp.y * h;
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = '7px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('K' + (i + 1), x, y + 2.5);
+    ctx.textAlign = 'left';
+  });
+  if (view.click && !view.click.water) {
+    const c = view.click;
+    const x = c.nx * w, y = c.ny * h;
+    const hp = HOSPITALS[c.source];
+    if (c.path && c.path.length) {
+      ctx.beginPath();
+      c.path.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0] * w, p[1] * h); else ctx.lineTo(p[0] * w, p[1] * h); });
+      ctx.strokeStyle = 'rgba(180,83,9,.85)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(hp.x * w, hp.y * h);
+      ctx.strokeStyle = 'rgba(180,83,9,.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.beginPath();
+    ctx.arc(hp.x * w, hp.y * h, 13, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(180,83,9,.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#14161a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = '#14161a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  if (readoutEl) readoutEl.innerHTML = view.click ? view.click.text : 'Klick auf die Karte';
+}
+gtaCanvas.addEventListener('click', (e) => {
+  const r = gtaCanvas.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  if (!pointInPoly(nx, ny, MAP_LAND)) { gtaView.click = { text: 'Wasser · keine Klinik', water: true }; drawGTA(); return; }
+  const idx = cellIndex(nx, ny);
+  const src = mapGrid.srcE[idx];
+  if (src < 0) return;
+  const hp = HOSPITALS[src];
+  const dist = Math.hypot((nx - hp.x) * MAP_W, (ny - hp.y) * MAP_H) / 80;
+  gtaView.click = { nx, ny, source: src, text: 'Nächste Klinik <b>' + hp.name + '</b> · ≈ ' + dist.toFixed(1).replace('.', ',') + ' km · Luftlinie' };
+  drawGTA();
+});
+roadCanvas.addEventListener('click', (e) => {
+  const r = roadCanvas.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  if (!pointInPoly(nx, ny, MAP_LAND)) { roadView.click = { text: 'Wasser · keine Klinik', water: true }; drawRoad(); return; }
+  const idx = cellIndex(nx, ny);
+  const src = roadView.mode === 'euclid' ? mapGrid.srcE[idx] : mapGrid.srcN[idx];
+  if (src < 0) return;
+  let dist, path = null;
+  if (roadView.mode === 'euclid') {
+    const hp = HOSPITALS[src];
+    dist = Math.hypot((nx - hp.x) * MAP_W, (ny - hp.y) * MAP_H) / 80;
+  } else {
+    dist = mapGrid.distN[idx] * (MAP_W / GW) / 80;
+    path = [];
+    let cur = idx, guard = 0;
+    while (cur >= 0 && guard < GW * GH) {
+      path.push([(cur % GW + 0.5) / GW, (Math.floor(cur / GW) + 0.5) / GH]);
+      cur = mapGrid.parent[cur];
+      guard += 1;
+    }
+    path.reverse();
+  }
+  roadView.click = { nx, ny, source: src, path, text: 'Nächste Klinik <b>' + HOSPITALS[src].name + '</b> · ≈ ' + dist.toFixed(1).replace('.', ',') + ' km · ' + (roadView.mode === 'network' ? 'Straße' : 'Luftlinie') };
+  drawRoad();
+});
+function drawGTA() {
+  if (!gtaCanvas) return;
+  drawMapBase(gtaCanvas.getContext('2d'), 'euclid', gtaView, $('gtaReadout'));
+}
+function drawRoad() {
+  if (!roadCanvas) return;
+  drawMapBase(roadCanvas.getContext('2d'), roadView.mode, roadView, $('roadReadout'));
+}
+$('roadMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  roadView.mode = b.dataset.mode;
+  roadView.click = null;
+  document.querySelectorAll('#roadMode button').forEach((x) => x.classList.toggle('is-active', x === b));
+  drawRoad();
+});
+drawGTA();
+drawRoad();
+
+const L_BOUNDS = { x: 54, y: 42, w: 792, h: 476 };
+let lloydSites = [];
+let lloydCount = 0;
+const lloydCanvas = $('lloydCanvas');
+function sampleNearest(sites, n) {
+  const rnd = mulberry32(99);
+  let sum = 0, max = 0;
+  for (let i = 0; i < n; i += 1) {
+    const x = L_BOUNDS.x + rnd() * L_BOUNDS.w;
+    const y = L_BOUNDS.y + rnd() * L_BOUNDS.h;
+    let bd = Infinity;
+    sites.forEach((s) => { const d = Math.hypot(x - s.x, y - s.y); if (d < bd) bd = d; });
+    sum += bd;
+    if (bd > max) max = bd;
+  }
+  return { avg: sum / n, max };
+}
+function resetLloyd() {
+  const rnd = mulberry32(123);
+  lloydSites = Array.from({ length: 9 }, () => ({
+    x: L_BOUNDS.x + 60 + rnd() * (L_BOUNDS.w - 120),
+    y: L_BOUNDS.y + 60 + rnd() * (L_BOUNDS.h - 120)
+  }));
+  lloydCount = 0;
+  drawLloyd();
+}
+function drawLloyd() {
+  if (!lloydCanvas) return;
+  const ctx = lloydCanvas.getContext('2d');
+  ctx.clearRect(0, 0, lloydCanvas.width, lloydCanvas.height);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(L_BOUNDS.x, L_BOUNDS.y, L_BOUNDS.w, L_BOUNDS.h);
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(L_BOUNDS.x, L_BOUNDS.y, L_BOUNDS.w, L_BOUNDS.h);
+  const cells = voronoiPolygons(lloydSites, L_BOUNDS);
+  cells.forEach((poly, i) => drawCellFill(ctx, poly, PALETTE[i % PALETTE.length]));
+  drawSites(ctx, lloydSites);
+  const m = sampleNearest(lloydSites, 1200);
+  $('lloydAvg').textContent = m.avg.toFixed(1) + ' px';
+  $('lloydMax').textContent = m.max.toFixed(1) + ' px';
+  $('lloydSteps').textContent = String(lloydCount);
+  $('lloydN').textContent = String(lloydSites.length);
+}
+function lloydStep() {
+  const cells = voronoiPolygons(lloydSites, L_BOUNDS);
+  lloydSites = lloydSites.map((s, i) => {
+    const c = polygonCentroid(cells[i]);
+    return {
+      x: Math.max(L_BOUNDS.x + 12, Math.min(L_BOUNDS.x + L_BOUNDS.w - 12, c.x)),
+      y: Math.max(L_BOUNDS.y + 12, Math.min(L_BOUNDS.y + L_BOUNDS.h - 12, c.y))
+    };
+  });
+  lloydCount += 1;
+  drawLloyd();
+}
+$('lloydStep').addEventListener('click', lloydStep);
+$('lloyd10').addEventListener('click', () => { for (let i = 0; i < 10; i += 1) lloydStep(); });
+$('lloydReset').addEventListener('click', resetLloyd);
+resetLloyd();
+
+const METRIC_BOUNDS = L_BOUNDS;
+const metricSites = [
+  { x: 190, y: 160 }, { x: 420, y: 130 }, { x: 680, y: 190 }, { x: 610, y: 380 },
+  { x: 350, y: 360 }, { x: 160, y: 380 }, { x: 470, y: 280 }
+];
+const metricCanvas = $('metricCanvas');
+let metricMode = 'l2';
+const metricOff = document.createElement('canvas');
+metricOff.width = 300; metricOff.height = 187;
+function metricDist(dx, dy, mode) {
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (mode === 'l1') return ax + ay;
+  if (mode === 'linf') return Math.max(ax, ay);
+  return Math.hypot(dx, dy);
+}
+function drawMetric() {
+  if (!metricCanvas) return;
+  const ctx = metricCanvas.getContext('2d');
+  const w = metricCanvas.width, h = metricCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(METRIC_BOUNDS.x, METRIC_BOUNDS.y, METRIC_BOUNDS.w, METRIC_BOUNDS.h);
+  const mctx = metricOff.getContext('2d');
+  const img = mctx.createImageData(metricOff.width, metricOff.height);
+  const src = new Uint8Array(metricOff.width * metricOff.height);
+  for (let y = 0; y < metricOff.height; y += 1) {
+    for (let x = 0; x < metricOff.width; x += 1) {
+      const px = METRIC_BOUNDS.x + (x + 0.5) / metricOff.width * METRIC_BOUNDS.w;
+      const py = METRIC_BOUNDS.y + (y + 0.5) / metricOff.height * METRIC_BOUNDS.h;
+      let best = 0, bd = Infinity;
+      metricSites.forEach((s, i) => {
+        const d = metricDist(px - s.x, py - s.y, metricMode);
+        if (d < bd) { bd = d; best = i; }
+      });
+      src[y * metricOff.width + x] = best;
+    }
+  }
+  for (let y = 0; y < metricOff.height; y += 1) {
+    for (let x = 0; x < metricOff.width; x += 1) {
+      const i = y * metricOff.width + x;
+      const s = src[i];
+      const edge = (x < metricOff.width - 1 && src[i + 1] !== s) || (y < metricOff.height - 1 && src[i + metricOff.width] !== s);
+      const n = parseInt(PALETTE[s % PALETTE.length].slice(1), 16);
+      img.data[i * 4] = edge ? 20 : (n >> 16) & 255;
+      img.data[i * 4 + 1] = edge ? 22 : (n >> 8) & 255;
+      img.data[i * 4 + 2] = edge ? 26 : n & 255;
+      img.data[i * 4 + 3] = edge ? 90 : 105;
+    }
+  }
+  mctx.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(METRIC_BOUNDS.x, METRIC_BOUNDS.y, METRIC_BOUNDS.w, METRIC_BOUNDS.h);
+  ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(metricOff, METRIC_BOUNDS.x, METRIC_BOUNDS.y, METRIC_BOUNDS.w, METRIC_BOUNDS.h);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(METRIC_BOUNDS.x, METRIC_BOUNDS.y, METRIC_BOUNDS.w, METRIC_BOUNDS.h);
+  drawSites(ctx, metricSites);
+  const bx = w - 96, by = 58, br = 24;
+  ctx.strokeStyle = 'rgba(20,22,26,.4)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  if (metricMode === 'l1') {
+    ctx.moveTo(bx, by - br); ctx.lineTo(bx + br, by); ctx.lineTo(bx, by + br); ctx.lineTo(bx - br, by); ctx.closePath();
+  } else if (metricMode === 'linf') {
+    ctx.rect(bx - br, by - br, br * 2, br * 2);
+  } else {
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(20,22,26,.45)';
+  ctx.font = '8px "JetBrains Mono", monospace';
+  ctx.fillText(metricMode === 'l1' ? 'L1' : metricMode === 'linf' ? 'L∞' : 'L2', bx - 6, by + 48);
+  $('metricNote').textContent = metricMode === 'l1' ? 'L1 · Manhattan' : metricMode === 'linf' ? 'L∞ · Tschebyschew' : 'L2 · euklidisch';
+}
+$('metricSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  metricMode = b.dataset.m;
+  document.querySelectorAll('#metricSeg button').forEach((x) => x.classList.toggle('is-active', x === b));
+  drawMetric();
+});
+drawMetric();
+
+function gauss(rnd) {
+  let u = 0, v = 0;
+  while (u === 0) u = rnd();
+  while (v === 0) v = rnd();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+const D_BOUNDS = { x: 54, y: 42, w: 792, h: 476 };
+const demandRnd = mulberry32(202);
+const demandCenters = [{ x: 0.24, y: 0.34 }, { x: 0.70, y: 0.32 }, { x: 0.42, y: 0.72 }, { x: 0.80, y: 0.70 }];
+const demandPoints = [];
+demandCenters.forEach((c) => {
+  for (let i = 0; i < 60; i += 1) {
+    demandPoints.push({
+      x: Math.max(D_BOUNDS.x + 8, Math.min(D_BOUNDS.x + D_BOUNDS.w - 8, D_BOUNDS.x + (c.x + gauss(demandRnd) * 0.075) * D_BOUNDS.w)),
+      y: Math.max(D_BOUNDS.y + 8, Math.min(D_BOUNDS.y + D_BOUNDS.h - 8, D_BOUNDS.y + (c.y + gauss(demandRnd) * 0.075) * D_BOUNDS.h))
+    });
+  }
+});
+let demandFacilities = [];
+const demandCanvas = $('demandCanvas');
+function randomDemand() {
+  const rnd = mulberry32(Date.now() & 0xffff);
+  demandFacilities = Array.from({ length: 6 }, () => ({
+    x: D_BOUNDS.x + 50 + rnd() * (D_BOUNDS.w - 100),
+    y: D_BOUNDS.y + 50 + rnd() * (D_BOUNDS.h - 100)
+  }));
+  $('demandState').textContent = 'Zufall';
+  drawDemand();
+}
+function assignDemand() {
+  const groups = demandFacilities.map(() => []);
+  demandPoints.forEach((p, i) => {
+    let best = 0, bd = Infinity;
+    demandFacilities.forEach((f, j) => { const d = (f.x - p.x) ** 2 + (f.y - p.y) ** 2; if (d < bd) { bd = d; best = j; } });
+    p.fac = best;
+    groups[best].push(p);
+  });
+  return groups;
+}
+function demandMetrics() {
+  let sum = 0, max = 0, cov = 0;
+  demandPoints.forEach((p) => {
+    const f = demandFacilities[p.fac];
+    const d = Math.hypot(f.x - p.x, f.y - p.y);
+    sum += d;
+    if (d > max) max = d;
+    if (d <= 140) cov += 1;
+  });
+  return { avg: sum / demandPoints.length, max, cov: cov / demandPoints.length * 100 };
+}
+function drawDemand() {
+  if (!demandCanvas) return;
+  const ctx = demandCanvas.getContext('2d');
+  const w = demandCanvas.width, h = demandCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(D_BOUNDS.x, D_BOUNDS.y, D_BOUNDS.w, D_BOUNDS.h);
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(D_BOUNDS.x, D_BOUNDS.y, D_BOUNDS.w, D_BOUNDS.h);
+  assignDemand();
+  demandFacilities.forEach((f, i) => {
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 140, 0, Math.PI * 2);
+    ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], 0.22);
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  demandPoints.forEach((p) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+    ctx.fillStyle = hexA(PALETTE[p.fac % PALETTE.length], 0.55);
+    ctx.fill();
+  });
+  demandFacilities.forEach((f, i) => {
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 10, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = '7px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('F' + (i + 1), f.x, f.y + 2.5);
+    ctx.textAlign = 'left';
+  });
+  const m = demandMetrics();
+  $('demandAvg').textContent = m.avg.toFixed(1) + ' px';
+  $('demandMax').textContent = m.max.toFixed(1) + ' px';
+  $('demandCov').textContent = m.cov.toFixed(0) + ' %';
+}
+$('demandRandom').addEventListener('click', randomDemand);
+$('demandLloyd').addEventListener('click', () => {
+  for (let it = 0; it < 7; it += 1) {
+    const groups = assignDemand();
+    demandFacilities = demandFacilities.map((f, i) => {
+      const g = groups[i];
+      if (!g.length) return f;
+      return { x: g.reduce((a, p) => a + p.x, 0) / g.length, y: g.reduce((a, p) => a + p.y, 0) / g.length };
+    });
+  }
+  $('demandState').textContent = 'Lloyd';
+  drawDemand();
+});
+randomDemand();
+
+const E_BOUNDS = { x: 54, y: 42, w: 792, h: 476 };
+const embedRnd = mulberry32(303);
+const embedCenters = [{ x: 0.24, y: 0.32 }, { x: 0.68, y: 0.28 }, { x: 0.42, y: 0.70 }, { x: 0.78, y: 0.66 }, { x: 0.56, y: 0.48 }];
+const embedPoints = [];
+embedCenters.forEach((c, ci) => {
+  for (let i = 0; i < 58; i += 1) {
+    embedPoints.push({
+      x: E_BOUNDS.x + (c.x + gauss(embedRnd) * 0.065) * E_BOUNDS.w,
+      y: E_BOUNDS.y + (c.y + gauss(embedRnd) * 0.065) * E_BOUNDS.h
+    });
+  }
+});
+let embedCentroids = [];
+function kmeansEmbed() {
+  embedCentroids = Array.from({ length: 5 }, () => {
+    const p = embedPoints[Math.floor(embedRnd() * embedPoints.length)];
+    return { x: p.x, y: p.y };
+  });
+  for (let it = 0; it < 12; it += 1) {
+    const groups = embedCentroids.map(() => []);
+    embedPoints.forEach((p) => {
+      let best = 0, bd = Infinity;
+      embedCentroids.forEach((c, j) => { const d = (c.x - p.x) ** 2 + (c.y - p.y) ** 2; if (d < bd) { bd = d; best = j; } });
+      p.cluster = best;
+      groups[best].push(p);
+    });
+    embedCentroids = embedCentroids.map((c, i) => {
+      const g = groups[i];
+      if (!g.length) return c;
+      return { x: g.reduce((a, p) => a + p.x, 0) / g.length, y: g.reduce((a, p) => a + p.y, 0) / g.length };
+    });
+  }
+}
+kmeansEmbed();
+const embedCanvas = $('embedCanvas');
+let embedQuery = null;
+function drawEmbed() {
+  if (!embedCanvas) return;
+  const ctx = embedCanvas.getContext('2d');
+  const w = embedCanvas.width, h = embedCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#faf7ee';
+  ctx.fillRect(E_BOUNDS.x, E_BOUNDS.y, E_BOUNDS.w, E_BOUNDS.h);
+  ctx.strokeStyle = 'rgba(20,22,26,.12)';
+  ctx.strokeRect(E_BOUNDS.x, E_BOUNDS.y, E_BOUNDS.w, E_BOUNDS.h);
+  const cells = voronoiPolygons(embedCentroids, E_BOUNDS);
+  cells.forEach((poly, i) => drawCellFill(ctx, poly, PALETTE[i % PALETTE.length]));
+  embedPoints.forEach((p) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = hexA(PALETTE[p.cluster % PALETTE.length], 0.55);
+    ctx.fill();
+  });
+  embedCentroids.forEach((c, i) => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = '7px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('C' + (i + 1), c.x, c.y + 2.5);
+    ctx.textAlign = 'left';
+  });
+  if (embedQuery) {
+    let best = 0, bd = Infinity;
+    embedCentroids.forEach((c, i) => { const d = (c.x - embedQuery.x) ** 2 + (c.y - embedQuery.y) ** 2; if (d < bd) { bd = d; best = i; } });
+    const cell = cells[best];
+    if (cell && cell.length > 2) {
+      ctx.beginPath();
+      cell.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(15,118,110,.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15,118,110,.7)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    const c = embedCentroids[best];
+    ctx.beginPath();
+    ctx.moveTo(embedQuery.x, embedQuery.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.strokeStyle = 'rgba(180,83,9,.75)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(embedQuery.x, embedQuery.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#14161a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(embedQuery.x, embedQuery.y, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = '#14161a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    const candidates = embedPoints.filter((p) => p.cluster === best).length;
+    $('embedReadout').innerHTML = 'Zelle <b>C' + (best + 1) + '</b> · ' + candidates + ' Kandidaten';
+  } else {
+    $('embedReadout').innerHTML = 'Klick oder Query';
+  }
+}
+function setEmbedQuery(x, y) {
+  embedQuery = { x, y };
+  drawEmbed();
+}
+embedCanvas.addEventListener('click', (e) => {
+  const r = embedCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * embedCanvas.width;
+  const y = (e.clientY - r.top) / r.height * embedCanvas.height;
+  if (x < E_BOUNDS.x || x > E_BOUNDS.x + E_BOUNDS.w || y < E_BOUNDS.y || y > E_BOUNDS.y + E_BOUNDS.h) return;
+  setEmbedQuery(x, y);
+});
+$('embedQuery').addEventListener('click', () => {
+  const p = embedPoints[Math.floor(Math.random() * embedPoints.length)];
+  setEmbedQuery(p.x, p.y);
+});
+drawEmbed();
+
+function onSlide(index) {
+  if (index === 1) drawVoronoi();
+  if (index === 2) drawGTA();
+  if (index === 3) drawRoad();
+  if (index === 4) drawWeighted();
+  if (index === 5) drawLloyd();
+  if (index === 6) drawMetric();
+  if (index === 8) drawDemand();
+  if (index === 9) drawEmbed();
+}
+function slideFromHash() {
+  const id = window.location.hash.replace('#', '');
+  if (id.startsWith('slide-')) {
+    const n = Number(id.slice(6));
+    return Math.max(0, Math.min(slides.length - 1, Number.isFinite(n) ? n : 0));
+  }
+  return 0;
+}
+setSlide(slideFromHash(), true);
+window.addEventListener('hashchange', () => setSlide(slideFromHash(), true));
+
+
+
+
+
+
+</script>
+</body>
+</html>
+
+
+
+
+
