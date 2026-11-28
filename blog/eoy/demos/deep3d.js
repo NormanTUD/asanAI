@@ -845,45 +845,56 @@
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
       var inDim = isRow ? 1 : 2;
       var outDim = isRow ? ROW_N : 1;
-      var xHeat = isRow ? heatMatrix([[st.rowX]], { value: true }) : heatMatrix([[st.probe.x], [st.probe.y]], { value: true });
+      var xVec = isRow ? "x" : "\\begin{pmatrix}x \\\\ y\\end{pmatrix}";
       var w1 = st.live ? heatMatrix(st.live.w1) : "\\cdots";
       var b1 = st.live ? heatMatrix(st.live.b1.map(function (v) { return [v]; })) : "\\cdots";
-      var h1v = heatMatrix(st.act.a1.map(function (v) { return [v]; }), { value: true });
       var w2 = st.live ? heatMatrix(st.live.w2mat) : "\\cdots";
       var b2 = st.live ? heatMatrix(st.live.b2.map(function (v) { return [v]; })) : "\\cdots";
-      var h2v = heatMatrix(st.act.a2.map(function (v) { return [v]; }), { value: true });
       var w3 = st.live ? heatMatrix(isRow ? st.live.w3mat : [st.live.w3]) : "\\cdots";
       var b3 = st.live ? heatMatrix(isRow ? st.live.b3.map(function (v) { return [v]; }) : [[st.live.b3[0]]]) : "\\cdots";
       var z = isRow ? heatMatrix((st.act.outVec || []).map(function (v) { return [v]; }), { value: true }) : heatMatrix([[st.probe.out]], { value: true });
       var layer1 = "\\tanh\\!\\left(" +
         under(w1, "Layer 1 · W1 (" + h1 + "×" + inDim + ")") +
-        "\\;" + under(xHeat, "Eingabe " + (isRow ? "x" : "(x,y)") + " (" + inDim + "×1)") +
-        "+\\;" + under(b1, "b1 (" + h1 + ")") +
+        under(xVec, "Eingabe " + (isRow ? "x" : "(x,y)") + " (" + inDim + "×1)") +
+        "+" + under(b1, "b1 (" + h1 + ")") +
         "\\right)";
       var h1b = under(layer1, "h1 (" + h1 + ")");
       var layer2 = "\\tanh\\!\\left(" +
         under(w2, "Layer 2 · W2 (" + h2 + "×" + h1 + ")") +
-        "\\;" + h1b +
-        "+\\;" + under(b2, "b2 (" + h2 + ")") +
+        h1b +
+        "+" + under(b2, "b2 (" + h2 + ")") +
         "\\right)";
       var h2b = under(layer2, "h2 (" + h2 + ")");
       var out = under(w3, "Layer 3 · W3 (" + outDim + "×" + h2 + ")") +
-        "\\;" + h2b +
-        "+\\;" + under(b3, "b3 (" + outDim + ")");
-      return under(out, "Ausgabe " + (isRow ? "z(y)" : "z") + " (" + outDim + "×1)");
+        h2b +
+        "+" + under(b3, "b3 (" + outDim + ")");
+      return under(out, "Netz") + " = " + under(z, "Ausgabe " + (isRow ? "z(y)" : "z") + " (" + outDim + "×1)");
     }
 
     function abstractFormulaTex(isRow) {
-      var x = isRow ? "x" : "(x,y)";
+      var x = isRow ? "x" : "\\begin{pmatrix}x \\\\ y\\end{pmatrix}";
       var out = isRow ? "z(y)" : "z";
       return under(
         under("W_3", "Layer 3") + "\\tanh\\!\\left(" +
         under("W_2", "Layer 2") + "\\tanh\\!\\left(" +
-        under("W_1", "Layer 1") + "\\;" + under(x, "Eingabe") + "+\\;" + under("b_1", "Bias") +
-        "\\right)+\\;" + under("b_2", "Bias") +
-        "\\right)+\\;" + under("b_3", "Bias"),
+        under("W_1", "Layer 1") + under(x, "Eingabe") + "+" + under("b_1", "Bias") +
+        "\\right)+" + under("b_2", "Bias") +
+        "\\right)+" + under("b_3", "Bias"),
         "Ausgabe " + out
       );
+    }
+
+    function tightenHeatmaps(scope) {
+      if (!scope) return;
+      var tables = scope.querySelectorAll("mtable");
+      for (var i = 0; i < tables.length; i++) {
+        tables[i].setAttribute("columnspacing", "0em");
+        tables[i].setAttribute("rowspacing", "0em");
+      }
+      var cells = scope.querySelectorAll("mtd");
+      for (var j = 0; j < cells.length; j++) cells[j].style.padding = "0";
+      var boxes = scope.querySelectorAll("mrow[mathbackground]");
+      for (var k = 0; k < boxes.length; k++) boxes[k].style.padding = "0";
     }
 
     function renderEquationTeaser(force) {
@@ -896,6 +907,7 @@
       st.lastEquationTex = tex;
       equationMath.innerHTML = '<div class="ls-math" data-tex="' + api.esc(tex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(tex) + '</code></div>';
       if (api.typeset) { try { api.typeset(equationMath); } catch (e) {} }
+      tightenHeatmaps(equationMath);
     }
 
     function drawLossChart() {
@@ -992,6 +1004,7 @@
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'abstrakt' : 'abstract') + '</div><div class="ls-math" data-tex="' + api.esc(abstractTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(abstractTex) + '</code></div></div>' +
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live · Heatmaps statt Zahlen' : 'the three layers live · heatmaps instead of numbers') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
       if (api.typeset) { try { api.typeset(formulaMath); } catch (e) {} }
+      tightenHeatmaps(formulaMath);
       formulaMath.scrollTop = scrollTop;
       formulaMath.scrollLeft = scrollLeft;
       if (formulaCaption) {

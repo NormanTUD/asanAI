@@ -7559,8 +7559,8 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
     radial-gradient(ellipse at 92% 4%,rgba(18,117,172,.10),transparent 52%),
     var(--ls-paper);
 }
-.ls-d3-equation{grid-column:1/-1;grid-row:2;position:relative;height:280px;min-height:280px;border:1px solid var(--ls-line);background:linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));overflow:hidden;box-shadow:0 16px 40px -30px rgba(0,20,30,.4)}
-.ls-d3-equation-math{display:flex;align-items:center;justify-content:flex-start;width:100%;height:100%;padding:8px 10px 34px;overflow:auto;font-size:9.5px;color:var(--ls-ink)}
+.ls-d3-equation{grid-column:1/-1;grid-row:2;position:relative;height:230px;min-height:230px;border:1px solid var(--ls-line);background:linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));overflow:hidden;box-shadow:0 16px 40px -30px rgba(0,20,30,.4)}
+.ls-d3-equation-math{display:flex;align-items:center;justify-content:flex-start;width:100%;height:100%;padding:8px 10px 34px;overflow:auto;font-size:11px;color:var(--ls-ink)}
 .ls-d3-equation-math .ls-math{max-width:none}
 .ls-d3-equation-math math{max-width:none}
 .ls-d3-equation-open{position:absolute;right:8px;bottom:8px;background:rgba(18,117,172,.14);border-color:var(--ls-blue);color:var(--ls-ink);box-shadow:0 4px 12px -6px rgba(0,20,30,.3)}
@@ -7598,6 +7598,9 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
 .ls-d3-formula-block + .ls-d3-formula-block{margin-top:8px;padding-top:7px;border-top:1px dashed var(--ls-line)}
 .ls-d3-formula-kicker{margin-bottom:4px;font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-petrol)}
 .ls-d3-formula-math .ls-math{max-width:none}
+.ls-d3-equation-math mtd,.ls-d3-formula-math mtd{padding:0!important}
+.ls-d3-equation-math mrow[mathbackground],.ls-d3-formula-math mrow[mathbackground]{padding:0!important}
+.ls-d3-equation-math mtable,.ls-d3-formula-math mtable{border-collapse:collapse}
 .ls-d3-formula-caption{font:600 10px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-d3-rotate{background:rgba(18,117,172,.14);border-color:var(--ls-blue);color:var(--ls-ink)}
 .ls-d3-rotate:hover{background:rgba(18,117,172,.24);border-color:var(--ls-blue)}
@@ -7629,7 +7632,8 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
   .ls-d3{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto auto auto auto;padding:8px 8px 12px}
   .ls-d3-stage{grid-column:1;grid-row:1}
   .ls-d3-side{grid-column:1;grid-row:2;flex-direction:column;overflow-y:visible}
-  .ls-d3-equation{grid-row:3;height:260px;min-height:260px}
+  .ls-d3-equation{grid-row:3;height:210px;min-height:210px}
+  .ls-d3-equation-math{font-size:10px}
   .ls-d3-controls{grid-row:4}
   .ls-d3-hyper{grid-row:5}
   .ls-d3-net{flex:0 0 auto;min-height:170px;max-height:200px}

@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Hypercomputation / Visuell — jenseits der Turing-Maschine</title>
+<meta name="description" content="Eine visuelle Einführung in Hypercomputation: Turing-Maschine, Halteproblem, Church-Turing-These, Orakel, beschleunigte und unendliche Rechner, relativistische Hypercomputer und die Debatte. Mit den Pfeiltasten durchgehen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #75f7ff; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
+:root {
+  --bg: #05060b; --text: #f4f7ff; --muted: #9aa5c1; --muted-2: #68738f;
+  --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+  --accent: #75f7ff; --accent-2: #8f7bff;
+  --sans: 'Manrope','Avenir Next','Segoe UI',sans-serif;
+  --serif: 'Instrument Serif','Iowan Old Style','Palatino Linotype',serif;
+  --mono: 'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --ease: cubic-bezier(.22,1,.36,1); --ease-soft: cubic-bezier(.4,0,.2,1);
+  --ok: #7dffb0; --changed: #ffd166; --fail: #ff7a8a;
+}
+* { box-sizing: border-box; }
+html { height: 100%; background: var(--bg); color-scheme: dark; }
+body {
+  height: 100%; margin: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 7% 4%, rgba(61,79,255,.17), transparent 30%),
+    radial-gradient(ellipse at 91% 18%, rgba(0,224,255,.08), transparent 30%),
+    radial-gradient(ellipse at 72% 100%, rgba(164,65,255,.12), transparent 36%), var(--bg);
+  color: var(--text); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .04; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+::selection { background: var(--accent); color: #05060b; }
+button { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; width: 62vw; height: 62vw; border-radius: 50%; background: var(--accent); filter: blur(125px); opacity: .1; transition: background 1.2s var(--ease-soft); animation: drift 30s var(--ease-soft) infinite alternate; }
+.orb.a { top: -32%; left: -16%; }
+.orb.b { right: -22%; bottom: -42%; background: var(--accent-2); animation-delay: -11s; opacity: .11; }
+.orb.c { left: 38%; top: 50%; width: 34vw; height: 34vw; opacity: .045; background: #5b7cff; animation-delay: -19s; }
+@keyframes drift { 0% { transform: translate3d(-2%,-2%,0) scale(1); } 50% { transform: translate3d(4%,5%,0) scale(1.12); } 100% { transform: translate3d(-1%,8%,0) scale(.95); } }
+.shell { position: relative; z-index: 2; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(20px,3.7vw,68px); }
+.topbar { flex: 0 0 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 13px; font-size: 11px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: #eef3ff; }
+.brand-mark { position: relative; width: 25px; height: 25px; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--accent) 58%,transparent); background: linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,transparent),rgba(255,255,255,.025)); box-shadow: 0 0 22px color-mix(in srgb,var(--accent) 24%,transparent), inset 0 1px 0 rgba(255,255,255,.22); }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb,var(--accent) 74%,transparent); transform: rotate(45deg); border-radius: 1px; }
+.brand-mark::after { inset: 10px; background: var(--accent); border: 0; box-shadow: 0 0 12px var(--accent); }
+.brand .slash { color: var(--accent); }
+.top-meta { display: flex; align-items: center; gap: clamp(16px,2.8vw,38px); white-space: nowrap; }
+.top-label { font-size: 9px; letter-spacing: .2em; color: var(--muted-2); text-transform: uppercase; }
+.top-count { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+.top-count i { width: 36px; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.25)); }
+.top-count b { color: var(--text); font-weight: 500; }
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px,.8fr) minmax(0,1.2fr); gap: clamp(28px,4.4vw,82px); padding-bottom: clamp(16px,2.8vh,34px); }
+.copy { min-height: 0; display: flex; flex-direction: column; position: relative; }
+.copy-stage { position: relative; flex: 1; min-height: 0; }
+.copy-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: clamp(54px,8vh,90px); opacity: 0; transform: translate3d(0,22px,0); filter: blur(7px); pointer-events: none; transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft); }
+.copy-slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(17px,2.4vh,28px); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.kicker-index { color: var(--accent); font-size: 10px; }
+.kicker-line { width: 33px; height: 1px; background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 90%,transparent),transparent); box-shadow: 0 0 9px color-mix(in srgb,var(--accent) 55%,transparent); }
+h1 { margin: 0; max-width: 13ch; font-size: clamp(41px,4.55vw,74px); font-weight: 700; line-height: .96; letter-spacing: -.055em; color: #f6f8ff; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; background: linear-gradient(115deg,var(--accent) 5%,#f5ffff 45%,var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.copy-body { margin-top: clamp(22px,3vh,34px); max-width: 43ch; }
+.copy-body p { margin: 0; color: #aeb8d2; font-size: clamp(13.5px,1.06vw,16px); line-height: 1.7; letter-spacing: -.012em; }
+.copy-body p + p { margin-top: 12px; }
+.copy-body strong { color: #f0f4ff; font-weight: 600; }
+.copy-body em { color: var(--accent); font-style: normal; }
+.copy-body code { font-family: var(--mono); font-size: .88em; color: #e7edff; }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 24px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.085); border-radius: 10px; background: linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); font-family: var(--mono); font-size: 9.5px; letter-spacing: .055em; color: #8792ad; line-height: 1; }
+.formula b { color: var(--accent); font-weight: 500; }
+.formula .op { color: var(--muted-2); }
+.formula .sep { width: 1px; height: 11px; background: rgba(255,255,255,.1); margin: 0 3px; }
+.nav { position: relative; z-index: 4; display: flex; align-items: center; gap: clamp(10px,1.2vw,18px); padding-top: clamp(12px,1.8vh,20px); border-top: 1px solid var(--line); }
+.nav-btn { flex: 0 0 auto; width: clamp(40px,3.4vw,48px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); display: grid; place-items: center; cursor: pointer; transition: background .25s, border-color .25s, transform .35s var(--ease), opacity .25s, color .25s; }
+.nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 11%,transparent); border-color: color-mix(in srgb,var(--accent) 46%,transparent); transform: translateY(-2px); color: var(--accent); }
+.nav-btn:disabled { opacity: .24; cursor: default; }
+.nav-btn:focus-visible, .nav-dot:focus-visible, .run-btn:focus-visible, .ghost-btn:focus-visible, .chip:focus-visible, .step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nav-track { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nav-dot { flex: 0 0 9px; height: 22px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; transition: flex-basis .4s var(--ease); }
+.nav-dot::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; border-radius: 2px; background: rgba(255,255,255,.15); transform: translateY(-50%); transition: background .3s, box-shadow .3s; }
+.nav-dot:hover::after { background: rgba(255,255,255,.32); }
+.nav-dot.is-active { flex-basis: 26px; }
+.nav-dot.is-active::after { background: var(--accent); box-shadow: 0 0 11px color-mix(in srgb,var(--accent) 76%,transparent); }
+.nav-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding-left: 2px; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; color: var(--muted-2); text-transform: uppercase; }
+.nav-meta b { color: var(--muted); font-weight: 500; }
+.stage-shell { min-height: 0; display: flex; flex-direction: column; }
+.stage { --mx: 60%; --my: 30%; position: relative; flex: 1; min-height: 0; border-radius: 30px; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.105); background: radial-gradient(ellipse at 50% -8%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 42%), linear-gradient(148deg,rgba(17,23,44,.91),rgba(7,9,18,.95) 55%,rgba(5,7,14,.97)); box-shadow: 0 45px 120px -34px rgba(0,0,0,.92), 0 8px 30px -12px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.095); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 8%,transparent),transparent 68%); }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 120px rgba(1,3,10,.4); }
+.stage-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); -webkit-mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); }
+.stage-aurora { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: .13; background: var(--accent); }
+.stage-aurora.a { width: 36%; height: 40%; left: -11%; top: 12%; }
+.stage-aurora.b { width: 34%; height: 38%; right: -12%; bottom: -10%; background: var(--accent-2); opacity: .1; }
+.hud { position: absolute; z-index: 10; top: 0; left: 0; right: 0; height: 58px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--muted-2); }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hud-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: breathe 2.8s ease-in-out infinite; flex: 0 0 auto; }
+@keyframes breathe { 0%,100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.stage-bottom { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 46px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2); }
+.stage-hint { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-hint::before { content: ""; width: 18px; height: 1px; background: color-mix(in srgb,var(--accent) 55%,transparent); flex: 0 0 auto; }
+.live { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: color-mix(in srgb,var(--accent) 70%,#fff 5%); }
+.live i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: breathe 2s ease-in-out infinite; }
+.scenes { position: absolute; inset: 0; z-index: 2; }
+.scene { position: absolute; inset: 0; padding: 72px clamp(20px,2.6vw,34px) 52px; opacity: 0; transform: translate3d(0,14px,0) scale(.986); filter: blur(9px); pointer-events: none; transition: opacity .62s var(--ease-soft), transform .9s var(--ease), filter .62s var(--ease-soft); }
+.scene.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.diagram { position: relative; width: 100%; height: 100%; min-height: 0; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.wire { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wire.hot { stroke: color-mix(in srgb,var(--accent) 58%,transparent); stroke-dasharray: 4 8; animation: dash 4.5s linear infinite; filter: drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 44%,transparent)); }
+.wire.soft { stroke: rgba(255,255,255,.075); stroke-dasharray: 2 10; }
+@keyframes dash { to { stroke-dashoffset: -72; } }
+.packet-dot { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)); }
+.packet-dot.alt { fill: var(--accent-2); filter: drop-shadow(0 0 5px var(--accent-2)) drop-shadow(0 0 12px var(--accent-2)); }
+.node { position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.node-orb { position: relative; flex: 0 0 auto; width: clamp(44px,4.6vw,60px); height: clamp(44px,4.6vw,60px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.08)); background: radial-gradient(circle at 34% 25%,rgba(255,255,255,.16),transparent 38%), radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%), rgba(10,13,25,.74); box-shadow: 0 16px 38px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16), 0 0 32px -10px color-mix(in srgb,var(--accent) 30%,transparent); }
+.node-orb svg { width: 41%; height: 41%; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.node-name { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.075); background: rgba(7,9,18,.68); backdrop-filter: blur(12px); box-shadow: 0 9px 24px -12px rgba(0,0,0,.8); font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: #e8eeff; white-space: nowrap; }
+.node-name small { font-size: 7px; letter-spacing: .035em; text-transform: none; color: var(--muted); }
+.glass { position: relative; border: 1px solid rgba(255,255,255,.095); background: linear-gradient(165deg,rgba(255,255,255,.042),rgba(255,255,255,.008) 42%), rgba(8,11,22,.66); border-radius: 18px; box-shadow: 0 28px 70px -24px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+.floating-card { position: absolute; z-index: 6; padding: 12px 14px; border: 1px solid rgba(255,255,255,.085); border-radius: 15px; background: rgba(8,11,22,.7); backdrop-filter: blur(16px); box-shadow: 0 22px 55px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+.cap { font-family: var(--mono); font-size: 7.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-2); }
+.mono { font-family: var(--mono); }
+.ghost-word { position: absolute; z-index: 0; right: 3%; top: 9%; font-size: clamp(100px,15vw,220px); font-weight: 800; letter-spacing: -.09em; line-height: .75; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.038); pointer-events: none; user-select: none; }
+.kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 1px solid rgba(255,255,255,.13); border-radius: 5px; background: rgba(255,255,255,.035); font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.key-hint { flex: 0 0 31px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 0 5px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
+.key-hint span { display: flex; align-items: center; gap: 7px; }
+.arriving { opacity: 0; }
+.scene.is-active .arriving { animation: arrive .8s var(--ease) both; animation-delay: var(--delay,0s); }
+@keyframes arrive { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mini-tag { font-family: var(--mono); font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; }
+.run-btn { border: 1px solid color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 13%,transparent); color: var(--accent); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, transform .3s var(--ease), opacity .25s; }
+.run-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 22%,transparent); transform: translateY(-1px); }
+.run-btn:disabled { opacity: .4; cursor: default; }
+.ghost-btn { border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); color: var(--muted); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+.ghost-btn:hover { border-color: rgba(255,255,255,.28); color: var(--text); }
+.chip { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); border-radius: 8px; padding: 8px 9px; font-family: var(--mono); font-size: 8px; color: var(--muted); cursor: pointer; text-align: left; transition: border-color .25s, background .25s, color .25s, transform .3s var(--ease); }
+.chip:hover { border-color: rgba(255,255,255,.18); color: var(--text); transform: translateY(-1px); }
+.chip.is-active { border-color: color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 11%,transparent); color: var(--accent); }
+.note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.note b { color: var(--accent); font-weight: 500; }
+.tape-layout { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px,1.6vw,16px); }
+.tape-card { padding: clamp(14px,1.8vw,22px); }
+.tape { display: flex; gap: 5px; justify-content: center; margin-top: 14px; }
+.cell { position: relative; width: clamp(28px,3.2vw,40px); height: clamp(28px,3.2vw,40px); border-radius: 7px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); display: grid; place-items: center; font-family: var(--mono); font-size: clamp(11px,1.3vw,15px); color: var(--muted-2); transition: border-color .25s, background .25s, color .25s, transform .3s var(--ease); }
+.cell.one { color: var(--accent); border-color: color-mix(in srgb,var(--accent) 30%,transparent); background: color-mix(in srgb,var(--accent) 7%,transparent); }
+.cell.is-head { transform: translateY(-4px); box-shadow: 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent), 0 0 18px -6px var(--accent); }
+.cell.is-head::before { content: "▲"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 6px; color: var(--accent); }
+.tape-state { display: flex; justify-content: center; gap: 18px; margin-top: 15px; font-family: var(--mono); font-size: 7.5px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .08em; }
+.tape-state b { color: var(--accent); font-weight: 500; }
+.tape-controls { display: flex; justify-content: center; gap: 8px; margin-top: 13px; }
+.tape-rule { margin-top: 12px; text-align: center; font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+.tape-rule code { color: var(--text); }
+
+.halt-layout { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px,1.6vw,18px); }
+.halt-card { padding: clamp(14px,1.8vw,20px); display: flex; flex-direction: column; }
+.halt-card h3 { margin: 10px 0 0; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); }
+.halt-card p { margin: 8px 0 0; font-family: var(--mono); font-size: 8px; line-height: 1.7; color: var(--muted); }
+.halt-code { flex: 1; margin-top: 11px; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.26); font-family: var(--mono); font-size: 8px; line-height: 1.8; color: #c9d4ee; white-space: pre-wrap; }
+.halt-code b { color: var(--accent); font-weight: 500; }
+.halt-code .bad { color: var(--fail); }
+.halt-verdict { grid-column: 1 / -1; padding: 11px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb,var(--accent) 24%,transparent); background: color-mix(in srgb,var(--accent) 6%,transparent); font-family: var(--mono); font-size: 8px; color: var(--muted); text-align: center; }
+.halt-verdict b { color: var(--accent); font-weight: 500; }
+.halt-verdict.is-bad { border-color: color-mix(in srgb,var(--fail) 36%,transparent); background: color-mix(in srgb,var(--fail) 7%,transparent); }
+.halt-verdict.is-bad b { color: var(--fail); }
+
+.oracle-layout { height: 100%; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(10px,1.6vw,18px); }
+.oracle-left, .oracle-right { padding: clamp(14px,1.8vw,20px); display: flex; flex-direction: column; min-height: 0; }
+.oracle-list { flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 5px; overflow: auto; min-height: 0; }
+.oracle-row { display: grid; grid-template-columns: 54px 1fr auto; gap: 9px; align-items: center; padding: 7px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 7.5px; color: var(--muted); opacity: .5; transition: opacity .3s, border-color .3s, background .3s; }
+.oracle-row.is-live { opacity: 1; }
+.oracle-row .or-name { color: var(--accent); font-weight: 500; }
+.oracle-row .or-what { color: var(--muted-2); font-size: 6.5px; }
+.oracle-row .or-tag { font-size: 6px; color: var(--muted-2); }
+.oracle-note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.oracle-note b { color: var(--accent); font-weight: 500; }
+.oracle-btns { display: flex; gap: 7px; margin-top: 10px; }
+
+.zeno-layout { height: 100%; display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(10px,1.6vw,18px); }
+.zeno-left, .zeno-right { padding: clamp(14px,1.8vw,20px); display: flex; flex-direction: column; min-height: 0; }
+.zeno-clock { margin-top: 13px; padding: 12px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); }
+.zeno-time { font-family: var(--mono); font-size: clamp(24px,3.2vw,40px); font-weight: 500; letter-spacing: -.04em; color: var(--accent); }
+.zeno-time small { font-size: 10px; color: var(--muted-2); letter-spacing: 0; }
+.zeno-sub { margin-top: 4px; font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+.zeno-slider { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.zeno-slider input { flex: 1; accent-color: var(--accent); }
+.zeno-slider b { color: var(--accent); font-weight: 500; min-width: 24px; text-align: right; }
+.zeno-steps { flex: 1; margin-top: 13px; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+.zeno-step { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+.zeno-step .zs-bar { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.zeno-step .zs-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s var(--ease); }
+.zeno-step.done { color: var(--text); }
+.zeno-note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.zeno-note b { color: var(--accent); font-weight: 500; }
+.infinity { font-family: var(--serif); font-size: 30px; color: var(--accent); line-height: 1; }
+
+.mh-layout { height: 100%; display: grid; grid-template-columns: 1.12fr .88fr; gap: clamp(10px,1.6vw,18px); }
+.mh-left, .mh-right { padding: clamp(12px,1.6vw,18px); display: flex; flex-direction: column; min-height: 0; }
+.mh-canvas { flex: 1; min-height: 0; width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.25); }
+.mh-note { margin-top: 9px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.mh-note b { color: var(--accent); font-weight: 500; }
+.mh-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 10px; padding: 9px 12px; border-radius: 9px; border: 1px solid color-mix(in srgb,var(--accent) 40%,transparent); background: color-mix(in srgb,var(--accent) 10%,transparent); color: var(--accent); font-family: var(--mono); font-size: 7.5px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: background .25s, transform .3s var(--ease); }
+.mh-link:hover { background: color-mix(in srgb,var(--accent) 18%,transparent); transform: translateY(-1px); }
+.mh-facts { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.mh-fact { display: flex; justify-content: space-between; gap: 10px; padding: 5px 7px; border-radius: 6px; background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 6.5px; }
+.mh-fact span { color: var(--muted-2); }
+.mh-fact b { color: var(--muted); font-weight: 500; }
+
+.debate-layout { height: 100%; display: grid; grid-template-columns: 1.06fr .94fr; gap: clamp(10px,1.6vw,18px); }
+.debate-left, .debate-right { padding: clamp(14px,1.8vw,20px); display: flex; flex-direction: column; min-height: 0; }
+.debate-list { flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
+.debate-item { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 7.5px; color: var(--muted); cursor: pointer; transition: border-color .25s, background .25s; }
+.debate-item input { accent-color: var(--accent); }
+.debate-item b { display: block; font-size: 7.5px; font-weight: 500; color: var(--text); }
+.debate-item small { display: block; margin-top: 2px; font-size: 6.5px; color: var(--muted-2); }
+.debate-item.is-on { border-color: color-mix(in srgb,var(--accent) 30%,transparent); background: color-mix(in srgb,var(--accent) 6%,transparent); }
+.debate-meter { margin-top: 12px; }
+.debate-meter .dm-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 7px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .08em; }
+.debate-meter b { color: var(--accent); font-weight: 500; }
+.dm-track { margin-top: 5px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.dm-fill { height: 100%; width: 20%; border-radius: inherit; background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),var(--accent)); transition: width .4s var(--ease); }
+.debate-verdict { flex: 1; margin-top: 12px; padding: 11px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.26); font-family: var(--mono); font-size: 8px; line-height: 1.7; color: var(--muted); overflow: auto; min-height: 0; }
+.debate-verdict b { color: var(--accent); font-weight: 500; }
+
+.sources-layout { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px,1.6vw,18px); }
+.source-card { padding: clamp(14px,1.8vw,20px); display: flex; flex-direction: column; }
+.source-card h3 { margin: 9px 0 0; font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--text); line-height: 1.5; }
+.source-card p { margin: 8px 0 0; font-family: var(--mono); font-size: 7.5px; line-height: 1.7; color: var(--muted); }
+.source-card a { margin-top: auto; padding-top: 10px; font-family: var(--mono); font-size: 7px; color: var(--accent); text-decoration: none; word-break: break-all; }
+.source-card a:hover { text-decoration: underline; }
+.source-note { grid-column: 1 / -1; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); font-size: 7px; color: var(--muted-2); }
+
+.constellation { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; width: min(72%,580px); aspect-ratio: 1; border: 1px dashed rgba(255,255,255,.075); border-radius: 50%; transform: translate(-50%,-50%); animation: spin 60s linear infinite; }
+.orbit-ring.two { width: min(48%,390px); border-style: solid; border-color: color-mix(in srgb,var(--accent) 12%,transparent); animation-direction: reverse; animation-duration: 42s; }
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.core-packet { position: relative; z-index: 3; width: clamp(112px,14vw,154px); height: clamp(112px,14vw,154px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb,var(--accent) 38%,transparent); background: radial-gradient(circle at 35% 24%,rgba(255,255,255,.15),transparent 38%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.core-packet strong { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--text); }
+.core-packet span { font-family: var(--mono); font-size: 6px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
+.orbit-node { position: absolute; z-index: 4; left: var(--x); top: var(--y); transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.orbit-icon { width: clamp(35px,4vw,47px); height: clamp(35px,4vw,47px); border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.1); background: rgba(9,12,23,.74); color: var(--accent); box-shadow: 0 12px 30px -12px rgba(0,0,0,.85); }
+.orbit-icon svg { width: 42%; height: 42%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.orbit-node span { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+@media (max-width: 1180px) { .top-label { display: none; } .app { grid-template-columns: minmax(300px,.76fr) minmax(0,1.24fr); gap: 30px; } h1 { font-size: clamp(40px,4.7vw,64px); } }
+@media (max-height: 800px) and (min-width: 981px) { .topbar { flex-basis: 66px; } .copy-slide { padding-bottom: 44px; } .kicker { margin-bottom: 16px; } .copy-body { margin-top: 19px; } .formula { margin-top: 17px; } h1 { font-size: clamp(38px,4.2vw,62px); } .scene { padding-top: 64px; } .stage-bottom { height: 40px; } .hud { height: 52px; } }
+@media (max-width: 980px) {
+  body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+  .shell { height: auto; min-height: 100dvh; padding-bottom: 26px; }
+  .topbar { flex-basis: 68px; } .top-meta { gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 26px; padding-bottom: 0; }
+  .copy { min-height: 0; } .copy-stage { min-height: 0; flex: none; }
+  .copy-slide { position: relative; inset: auto; display: none; padding-bottom: 22px; opacity: 1; transform: none; filter: none; }
+  .copy-slide.is-active { display: flex; }
+  h1 { max-width: 14ch; font-size: clamp(38px,9.4vw,62px); }
+  .copy-body { max-width: 54ch; } .copy-body p { font-size: 14px; }
+  .nav { margin-top: 4px; }
+  .stage { height: clamp(560px,84vh,760px); flex: none; border-radius: 24px; }
+  .key-hint { display: none; } .ghost-word { font-size: 150px; }
+}
+@media (max-width: 700px) {
+  .halt-layout, .oracle-layout, .zeno-layout, .mh-layout, .debate-layout, .sources-layout { gap: 8px; }
+  .tape { gap: 3px; } .cell { width: 26px; height: 26px; }
+}
+@media (max-width: 600px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .brand { font-size: 9.5px; letter-spacing: .2em; } .top-count i { display: none; } .top-count { font-size: 9px; }
+  .copy-slide { padding-bottom: 15px; } .copy-body p { line-height: 1.62; } .formula { font-size: 8.5px; }
+  .nav { gap: 8px; } .nav-dot { flex-basis: 7px; } .nav-dot.is-active { flex-basis: 22px; }
+  .stage { height: 600px; border-radius: 20px; } .scene { padding: 66px 15px 48px; }
+  .hud { padding: 0 17px; font-size: 7.5px; } .stage-bottom { padding: 0 17px; font-size: 7px; }
+  .node-orb { width: 40px; height: 40px; } .node-name { font-size: 6.5px; padding: 3px 6px; } .node-name small { font-size: 6px; }
+  .floating-card { padding: 9px 10px; border-radius: 12px; } .cap { font-size: 6.5px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-machine" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6V3h10v3M7 18v3h10v-3M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+  <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M7 12c0-2 1.4-3.5 3.2-3.5 2.6 0 3.6 7 6.2 7C18.2 15.5 19 14 19 12s-.8-3.5-2.6-3.5c-2.6 0-3.6 7-6.2 7C8.4 15.5 7 14 7 12Z"/></symbol>
+  <symbol id="i-oracle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Hyper<span class="slash">/</span>Visuell</span></div>
+    <div class="top-meta"><span class="top-label">Jenseits der Turing-Maschine</span><span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">12</span></span></div>
+  </header>
+
+  <main class="app">
+    <section class="copy" aria-label="Kapiteltext">
+      <div class="copy-stage" id="copySlides"></div>
+      <nav class="nav" aria-label="Kapitelnavigation">
+        <button class="nav-btn" id="prevBtn" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <div class="nav-track" id="navTrack" role="tablist" aria-label="Kapitel"></div>
+        <button class="nav-btn" id="nextBtn" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </nav>
+      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 12</span></div>
+    </section>
+
+    <section class="stage-shell" aria-label="Visuelle Demo">
+      <div class="stage" id="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-aurora a" aria-hidden="true"></div>
+        <div class="stage-aurora b" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true"><div class="hud-left"><span class="hud-dot"></span><span id="hudLeft">Überblick · die Grenze</span></div><div class="hud-right" id="hudRight">Turing-Barriere</div></div>
+        <div class="scenes" id="scenes">
+
+        <div class="scene is-active" data-scene="0" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="ghost-word" aria-hidden="true">∞</div>
+          <div class="diagram">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path id="h0a" class="wire hot" d="M220 360 C 340 360 420 270 540 260 S 720 220 820 210"/>
+              <path id="h0b" class="wire soft" d="M220 360 C 360 360 440 470 560 480 S 740 520 830 530"/>
+              <circle class="packet-dot" r="4.5"><animateMotion dur="5.2s" repeatCount="indefinite"><mpath href="#h0a"/></animateMotion></circle>
+              <circle class="packet-dot alt soft" r="3.6"><animateMotion dur="6.4s" begin="1.6s" repeatCount="indefinite"><mpath href="#h0b"/></animateMotion></circle>
+            </svg>
+            <div class="node arriving" style="--x:21%;--y:50%;--delay:.05s"><div class="node-orb"><svg><use href="#i-machine"/></svg></div><div class="node-name">Turing-Maschine<small>endlich · diskret</small></div></div>
+            <div class="node arriving" style="--x:62%;--y:32%;--delay:.16s"><div class="node-orb"><svg><use href="#i-oracle"/></svg></div><div class="node-name">Hypercomputer<small>mehr als Turing</small></div></div>
+            <div class="node arriving" style="--x:82%;--y:72%;--delay:.24s"><div class="node-orb"><svg><use href="#i-infinity"/></svg></div><div class="node-name">unendlich?<small>die Idee</small></div></div>
+            <div class="floating-card arriving" style="left:4%;bottom:8%;--delay:.44s"><span class="cap">Die Barriere</span><b class="mono" style="display:block;margin-top:5px;font-size:9px;color:var(--accent)">Nicht jede Funktion ist berechenbar.</b></div>
+            <div class="floating-card arriving" style="right:4%;top:7%;--delay:.52s"><span class="cap">Die Frage</span><b class="mono" style="display:block;margin-top:5px;font-size:9px;color:var(--muted)">Kann Physik sie überwinden?</b></div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="1" style="--accent:#b9ff66;--accent-2:#55f0c8">
+          <div class="tape-layout">
+            <div class="tape-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Turing-Maschine</span><span class="mini-tag">Schritt für Schritt</span></div>
+              <div class="tape" id="tape"></div>
+              <div class="tape-state"><span>Zustand <b id="tapeState">q0</b></span><span>Kopf <b id="tapeHead">0</b></span><span>Schritte <b id="tapeSteps">0</b></span></div>
+              <div class="tape-controls"><button class="run-btn" id="tapeStep">Schritt</button><button class="ghost-btn" id="tapeReset">Reset</button></div>
+              <div class="tape-rule">Regel: <code>0 → 1, rechts</code> · <code>1 → 0, rechts</code> · nach 8 Schritten <b>HALT</b></div>
+            </div>
+            <div class="note">Eine Turing-Maschine hat ein <b>endliches Programm</b>, ein <b>endliches Band</b> pro Schritt und kommt Schritt für Schritt voran. Alles, was so berechenbar ist, heißt <b>Turing-berechenbar</b>.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="2" style="--accent:#ff8b6a;--accent-2:#ffd36e">
+          <div class="halt-layout">
+            <div class="halt-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">H</span><span class="mini-tag">der Entscheider</span></div>
+              <h3>Hält M auf x?</h3>
+              <p>Angenommen, es gibt ein Programm H, das für jedes Programm M und jede Eingabe x korrekt sagt: hält oder hält nicht.</p>
+              <div class="halt-code">H(M, x) → <b>ja</b> oder <b>nein</b>
+// immer korrekt
+// immer endlich</div>
+            </div>
+            <div class="halt-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">D</span><span class="mini-tag">der Widerspruch</span></div>
+              <h3>D fragt H über sich selbst</h3>
+              <p>Baue D, das H(D, D) fragt und dann das Gegenteil tut: hält H sagt, D hält nicht, und läuft endlos, wenn H sagt, D hält.</p>
+              <div class="halt-code">D(D):
+  if H(D, D) == <b>ja</b>:
+      <span class="bad">endlos</span>
+  else:
+      <span class="bad">halt</span></div>
+            </div>
+            <div class="halt-verdict" id="haltVerdict">Drücke <b>D auf D anwenden</b>. Dann steht da: D hält genau dann, wenn D nicht hält.</div>
+            <button class="run-btn" id="haltApply" style="grid-column:1/-1;justify-self:center">D auf D anwenden</button>
+          </div>
+        </div>
+        <div class="scene" data-scene="3" style="--accent:#79f2ff;--accent-2:#8b9bff">
+          <div class="halt-layout">
+            <div class="halt-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">These</span><span class="mini-tag">Church-Turing</span></div>
+              <h3>Was berechenbar heißt</h3>
+              <p>Die Church-Turing-These sagt: Was ein Mensch mit einer endlichen, effektiven Prozedur berechnen kann, kann auch eine Turing-Maschine berechnen.</p>
+              <div class="halt-code">effektiv berechenbar
+  ⇔
+<b>Turing-berechenbar</b></div>
+            </div>
+            <div class="halt-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Grenze</span><span class="mini-tag">was sie nicht sagt</span></div>
+              <h3>Physik ist nicht automatisch Turing</h3>
+              <p>Die starke Lesart behauptet, jede physikalisch realisierbare Berechnung sei Turing-berechenbar. Genau diese physikalische Zusatzannahme ist der Streitpunkt der Hypercomputation.</p>
+              <div class="halt-code">Mathematik: <b>Turing-These</b>
+Physik: <b>ist die Welt Turing?</b>
+→ offene, prüfbare Frage</div>
+            </div>
+            <div class="halt-verdict">Eine Hypermaschine wäre ein physikalischer oder logischer Apparat, der eine <b>nicht Turing-berechenbare Funktion</b> berechnet, etwa die Haltefunktion.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="4" style="--accent:#ffd166;--accent-2:#ff8b6a">
+          <div class="oracle-layout">
+            <div class="oracle-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Orakel-Leiter</span><span class="mini-tag">Turing-Sprung</span></div>
+              <div class="oracle-list" id="oracleList"></div>
+              <div class="oracle-btns"><button class="run-btn" id="oracleJump">Sprung +1</button><button class="ghost-btn" id="oracleReset">Reset</button></div>
+              <div class="oracle-note">Jede Stufe kann die <b>Haltefrage der vorherigen</b> beantworten. Keine Stufe kann ihre eigene Haltefrage lösen. So entsteht eine unendliche Hierarchie.</div>
+            </div>
+            <div class="oracle-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Was heißt das?</span><span class="mini-tag">relativ</span></div>
+              <div class="halt-code" style="flex:1">Ein Orakel ist <b>keine</b> Zaubermaschine, die alles kann. Es verschiebt die Grenze um genau eine Stufe.
+
+0    = Turing
+0'   = Halting von 0
+0''  = Halting von 0'
+...
+
+Auch mit Orakel bleibt eine neue Haltefrage offen. Hypercomputation ist oft <b>relative</b> Berechenbarkeit.</div>
+              <div class="note">Deshalb ist „mehr als Turing“ keine einzelne Stufe, sondern eine <b>Leiter</b>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="5" style="--accent:#c28bff;--accent-2:#6fffe0">
+          <div class="zeno-layout">
+            <div class="zeno-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Beschleunigte Maschine</span><span class="mini-tag">Zeno</span></div>
+              <div class="zeno-clock">
+                <div class="zeno-time" id="zenoTime">0,500 <small>s</small></div>
+                <div class="zeno-sub">Schritt n braucht 1/2^n Sekunden. Die Summe bleibt unter 2 s.</div>
+              </div>
+              <div class="zeno-slider"><label for="zenoRange">Schritte</label><input id="zenoRange" type="range" min="1" max="20" value="1" step="1"><b id="zenoN">1</b></div>
+              <div class="zeno-note">Nach unendlich vielen Schritten ist die Zeit <b>2 s</b> nicht überschritten. Genau das ist die Idee der <b>accelerated Turing machine</b>: unendlich viele Schritte in endlicher Zeit.</div>
+            </div>
+            <div class="zeno-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Schritte</span><span class="mor" style="font-family:var(--mono);font-size:7px;color:var(--muted)">1/2 + 1/4 + 1/8 + …</span></div>
+              <div class="zeno-steps" id="zenoSteps"></div>
+              <div class="note" style="margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">Nach dem Grenzwert könnte die Maschine das Ergebnis ausgeben, etwa „M hält nicht“. Ob das physikalisch erlaubt ist, ist die eigentliche Frage.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="6" style="--accent:#65e4ff;--accent-2:#9d8cff">
+          <div class="halt-layout">
+            <div class="halt-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Infinite Time</span><span class="mini-tag">ITTM</span></div>
+              <h3>Rechnen über ω hinaus</h3>
+              <p>Eine Infinite Time Turing Machine darf unendlich viele Schritte machen und danach weiterrechnen. Nach einem Limes-Schritt wird das Band nach einer klaren Regel ausgewertet.</p>
+              <div class="halt-code">Schritt 0, 1, 2, …
+→ Limes ω
+→ ω+1, ω+2, …
+→ Limes ω·2
+→ …</div>
+            </div>
+            <div class="halt-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Limit-Regel</span><span class="mini-tag">Wohl definiert</span></div>
+              <h3>Kein Thomson-Lampen-Paradox</h3>
+              <p>Bei einem Limes bekommt eine Zelle 0, wenn sie irgendwann dauerhaft 0 wird, sonst 1. So hat das Band auch nach unendlich vielen Schritten einen definierten Wert.</p>
+              <div class="halt-code">Zelle = 0, wenn
+  <b>ab einem Schritt immer 0</b>
+sonst 1
+→ Ergebnis nach ω ist eindeutig</div>
+            </div>
+            <div class="halt-verdict">Die ITTM ist logisch sauber, aber sie braucht <b>unendlich viel Zeit und Speicher</b>. Ob die Physik das zulässt, ist eine andere Frage.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="7" style="--accent:#a78bfa;--accent-2:#67e8f9">
+          <div class="mh-layout">
+            <div class="mh-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Relativistischer Hypercomputer</span><span class="mini-tag">Malament-Hogarth</span></div>
+              <canvas class="mh-canvas" id="mhTeaser" width="640" height="420" aria-label="Schematische Raumzeit mit Schwarzem Loch und zwei Weltlinien"></canvas>
+              <div class="mh-note">Der Programmierer <b>P</b> bleibt außen, der Rechner <b>C</b> fällt ins Schwarze Loch. Aus P's Sicht läuft C unendlich lange, während P nur endlich altert.</div>
+            </div>
+            <div class="mh-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Die Idee</span><span class="mini-tag">endlich = unendlich</span></div>
+              <div class="halt-code" style="flex:1">MH-Raumzeit: Ein Ereignis hat eine Weltlinie <b>unendlicher Eigenlänge</b> in seiner kausalen Vergangenheit.
+
+C fällt ins Loch:
+  Eigenzeit → ∞
+P wartet außen:
+  Eigenzeit → endlich
+
+C schickt „fertig“.
+P empfängt es nach endlicher Zeit.</div>
+              <div class="mh-facts">
+                <div class="mh-fact"><span>Idee</span><b>Hogarth 1992</b></div>
+                <div class="mh-fact"><span>Modelle</span><b>Etesi &amp; Németi 2002</b></div>
+                <div class="mh-fact"><span>Status</span><b>theoretisch, umstritten</b></div>
+              </div>
+              <a class="mh-link" href="malament_hogarth_visuell.html">Zur Malament-Hogarth-Seite <span>→</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="8" style="--accent:#5eead4;--accent-2:#60a5fa">
+          <div class="sources-layout">
+            <div class="source-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Weitere Wege</span><span class="mini-tag">Modelle</span></div>
+              <h3>Quanten, Analoges, Unendliches</h3>
+              <p>Calude und Pavlov schlagen Quantenmessungen vor, Kieu einen quantenmechanischen Algorithmus für ein zahlentheoretisches Problem. Andere Modelle nutzen unendliche Zustände oder analoge Signale.</p>
+              <p>Gemeinsam ist ihnen: Sie verschieben nicht einfach die Geschwindigkeit, sondern die <b>erlaubten Ressourcen</b>.</p>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Der Maßstab</span><span class="mini-tag">Vergleich</span></div>
+              <h3>Was zählt als Hypercomputer?</h3>
+              <p>Ein Modell ist erst dann überzeugend, wenn es eine klar definierte nicht-Turing-berechenbare Funktion liefert, physikalisch nicht offensichtlich unmöglich ist und die Ausgabe lesbar bleibt.</p>
+              <p>Ord ordnet die Modelle nach ihrer Stärke und nach der Art, wie sie die Grenze überschreiten.</p>
+            </div>
+            <div class="source-note">Nicht jedes „schneller“ ist „mehr“. Ein schnellerer Rechner bleibt Turing-berechenbar; erst eine neue <b>Klasse</b> von Funktionen macht daraus Hypercomputation.</div>
+          </div>
+        </div>
+        <div class="scene" data-scene="9" style="--accent:#ff7ab6;--accent-2:#ffb86b">
+          <div class="debate-layout">
+            <div class="debate-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Die Debatte</span><span class="mini-tag">Einwände</span></div>
+              <div class="debate-list" id="debateList"></div>
+              <div class="debate-meter">
+                <div class="dm-head"><span>offene Punkte</span><b id="debateCount">0 / 5</b></div>
+                <div class="dm-track"><div class="dm-fill" id="debateFill"></div></div>
+              </div>
+            </div>
+            <div class="debate-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Verdikt</span><span class="mini-tag">ehrlich</span></div>
+              <div class="debate-verdict" id="debateVerdict">Wähle links die Einwände, die du für entscheidend hältst. Der Kern: Hypercomputation ist <b>logisch denkbar</b>, aber physikalisch nicht bewiesen.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="10" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="halt-layout">
+            <div class="halt-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Konsequenz</span><span class="mini-tag">Gödel · Turing · Chaitin</span></div>
+              <h3>Die Grenzen hängen an der Physik</h3>
+              <p>Wenn die Welt mehr als Turing-Maschinen erlaubt, dann sind die berühmten Unvollständigkeits- und Unentscheidbarkeitssätze keine absoluten Grenzen der Erkenntnis, sondern Grenzen <strong>dieser</strong> Berechnungsmodelle.</p>
+              <div class="halt-code">Mathematik: <b>unentscheidbar</b>
+Physik: <b>vielleicht realisierbar</b>
+→ die Aussage wird empirisch</div>
+            </div>
+            <div class="halt-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Vorsicht</span><span class="mini-tag">kein Kurzschluss</span></div>
+              <h3>Denkbar ist nicht gebaut</h3>
+              <p>Ein Modell zu definieren ist einfach. Zu zeigen, dass ein physikalisches System es realisiert, ist viel schwerer. Ord betont genau diese Lücke zwischen formaler Möglichkeit und physikalischer Plausibilität.</p>
+              <div class="halt-code">formal: <b>ja</b>
+physikalisch: <b>offen</b>
+praktisch: <b>sehr weit weg</b></div>
+            </div>
+            <div class="halt-verdict">Hypercomputation ist kein größerer Laptop. Sie ist die Frage, ob <b>Physik</b> mehr Berechnungen erlaubt als <b>Logik</b> allein.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="11" style="--accent:#ff9f6b;--accent-2:#ffd166">
+          <div class="sources-layout">
+            <div class="source-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Quelle 1</span><span class="mini-tag">Survey</span></div>
+              <h3>Toby Ord: Hypercomputation, computing more than the Turing machine</h3>
+              <p>Der Überblick über Hypermaschinen, die Church-Turing-These, Orakel, beschleunigte und unendliche Rechner, relativistische Modelle und die Konsequenzen für Mathematik und Physik.</p>
+              <a href="https://arxiv.org/abs/math.lo/0209332" target="_blank" rel="noopener">arxiv.org/abs/math.lo/0209332</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Quelle 2</span><span class="mini-tag">Physik</span></div>
+              <h3>Yuriy Zayko: Relativistic Hypercomputing, Problems and Prospects</h3>
+              <p>Der physikalische Zugang: Malament-Hogarth-Räume, Kerr-Newman-Schwarze Löcher, die Riemannsche Zeta-Funktion als Beispiel und die Rolle des Äquivalenzprinzips.</p>
+              <a href="https://www.acapublishing.com/dosyalar/baski/JANSET_2022_633.pdf" target="_blank" rel="noopener">acapublishing.com · JANSET 2022 6633</a>
+            </div>
+            <div class="source-note">Weiter im Kurs: <b>Relativität</b> zeigt die Raumzeit und Weltlinien; <b>Malament-Hogarth</b> zeigt, wie daraus ein Hypercomputer werden soll. Beide Seiten sind visuell verlinkt.</div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="12" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="constellation">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wire soft" d="M500 360 L500 96M500 360 L776 172M500 360 L900 374M500 360 L770 566M500 360 L500 648M500 360 L230 566M500 360 L100 374M500 360 L224 172"/>
+            </svg>
+            <div class="orbit-ring" aria-hidden="true"></div>
+            <div class="orbit-ring two" aria-hidden="true"></div>
+            <div class="core-packet arriving" style="--delay:.05s"><strong>HYPER</strong><span>jenseits von Turing</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:13.3%;--delay:.16s"><div class="orbit-icon"><svg><use href="#i-machine"/></svg></div><span>Turing</span></div>
+            <div class="orbit-node arriving" style="--x:77.6%;--y:23.9%;--delay:.22s"><div class="orbit-icon"><svg><use href="#i-stop"/></svg></div><span>Halting</span></div>
+            <div class="orbit-node arriving" style="--x:90%;--y:52%;--delay:.28s"><div class="orbit-icon"><svg><use href="#i-oracle"/></svg></div><span>Orakel</span></div>
+            <div class="orbit-node arriving" style="--x:77%;--y:78.6%;--delay:.34s"><div class="orbit-icon"><svg><use href="#i-infinity"/></svg></div><span>unendlich</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:90%;--delay:.4s"><div class="orbit-icon"><svg><use href="#i-clock"/></svg></div><span>Zeno</span></div>
+            <div class="orbit-node arriving" style="--x:23%;--y:78.6%;--delay:.46s"><div class="orbit-icon"><svg><use href="#i-globe"/></svg></div><span>MH</span></div>
+            <div class="orbit-node arriving" style="--x:10%;--y:52%;--delay:.52s"><div class="orbit-icon"><svg><use href="#i-atom"/></svg></div><span>Quanten</span></div>
+            <div class="orbit-node arriving" style="--x:22.4%;--y:23.9%;--delay:.58s"><div class="orbit-icon"><svg><use href="#i-book"/></svg></div><span>These</span></div>
+          </div>
+        </div>
+
+        </div>
+        <div class="stage-bottom" aria-hidden="true"><span class="stage-hint" id="stageHint">Jenseits der Turing-Maschine</span><span class="live"><i></i> live</span></div>
+      </div>
+      <div class="key-hint"><span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> Szene wechseln</span><span>Kein Scrollen. Nur Verstehen.</span></div>
+    </section>
+  </main>
+</div>
+<script>
+const chapters = [
+  {
+    id: 'barrier', no: '00', tag: 'Überblick · die Grenze',
+    title: 'Nicht alles ist <em>berechenbar</em>.',
+    p1: 'Turing zeigte 1936: Es gibt klar beschriebene Probleme, die keine Turing-Maschine in endlicher Zeit löst. Das ist keine Frage der Geschwindigkeit, sondern der <strong>Berechenbarkeit</strong>.',
+    p2: 'Hypercomputation fragt, ob ein physikalischer oder logischer Apparat diese Grenze überschreiten kann. Nicht schneller rechnen, sondern <strong>mehr Funktionen</strong> berechnen.',
+    formula: 'Turing <span class="op">≺</span> <b>Hyper</b> <span class="op">≺</span> Physik?',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Überblick · die Grenze', hudR: 'Turing-Barriere', hint: 'Die Grenze ist keine Geschwindigkeit'
+  },
+  {
+    id: 'turing', no: '01', tag: 'Turing-Maschine',
+    title: 'Ein Band. Ein <em>Kopf</em>. Ein Programm.',
+    p1: 'Eine Turing-Maschine hat ein unendliches Band, einen Lesekopf und endlich viele Zustände. Jeder Schritt liest ein Symbol, schreibt eines, bewegt den Kopf und wechselt den Zustand.',
+    p2: 'Das Modell ist absichtlich minimal. Alles, was damit berechenbar ist, gilt als <strong>effektiv berechenbar</strong>. Der Schritt-Button zeigt die Mechanik.',
+    formula: 'lesen <span class="op">→</span> schreiben <span class="op">→</span> bewegen <span class="op">→</span> <b>Zustand</b>',
+    accent: '#b9ff66', accent2: '#55f0c8', hudL: 'Turing · Band', hudR: 'Schritt', hint: 'Schritt drücken · Maschine läuft'
+  },
+  {
+    id: 'halting', no: '02', tag: 'Halteproblem',
+    title: 'Der <em>Selbstbezug</em> beißt zurück.',
+    p1: 'Das Halteproblem fragt: Hält Programm M bei Eingabe x? Ein universeller Entscheider H wäre enorm nützlich, etwa für Compiler und Debugger.',
+    p2: 'Turing zeigt: H kann es nicht geben. Ein Programm D, das H über sich selbst befragt und dann das Gegenteil tut, führt in einen echten Widerspruch. Kein Trick, ein Beweis.',
+    formula: 'H(D,D) <span class="op">→</span> <b>D tut das Gegenteil</b>',
+    accent: '#ff8b6a', accent2: '#ffd36e', hudL: 'Halting · Diagonale', hudR: 'Widerspruch', hint: 'D auf D anwenden · Paradox sehen'
+  },
+  {
+    id: 'thesis', no: '03', tag: 'Church-Turing',
+    title: 'Was <em>berechenbar</em> heißt.',
+    p1: 'Die Church-Turing-These verbindet intuitive Effektivität mit dem formalen Modell: Was ein endliches Verfahren leisten kann, leistet auch eine Turing-Maschine.',
+    p2: 'Die starke physikalische Lesart behauptet zusätzlich, jede realisierbare Berechnung sei Turing-berechenbar. Genau diese Annahme wird bei Hypercomputation angegriffen.',
+    formula: 'effektiv <span class="op">⇔</span> <b>Turing</b>',
+    accent: '#79f2ff', accent2: '#8b9bff', hudL: 'Church-Turing', hudR: 'These vs Physik', hint: 'These und Grenze trennen'
+  },
+  {
+    id: 'oracle', no: '04', tag: 'Orakel',
+    title: 'Eine Stufe <em>höher</em>.',
+    p1: 'Ein Orakel ist eine externe Antwortquelle. Eine O-Maschine darf es befragen. Mit dem Halteorakel wird die Haltefunktion berechenbar, aber eine neue Haltefrage entsteht.',
+    p2: 'So ergibt sich eine Hierarchie: 0, 0′, 0″, … Jede Stufe entscheidet die Haltefrage der vorherigen, keine ihre eigene. Hypercomputation ist oft <strong>relativ</strong> zu einem Orakel.',
+    formula: '0 <span class="op">≺</span> 0′ <span class="op">≺</span> 0″ <span class="op">≺</span> <b>…</b>',
+    accent: '#ffd166', accent2: '#ff8b6a', hudL: 'Orakel · Sprung', hudR: 'Hierarchie', hint: 'Sprung +1 · Leiter wächst'
+  },
+  {
+    id: 'accelerated', no: '05', tag: 'Beschleunigt',
+    title: 'Unendlich viele Schritte, <em>endliche</em> Zeit.',
+    p1: 'Eine beschleunigte Turing-Maschine macht den n-ten Schritt in 1/2^n Sekunden. Die Summe 1/2 + 1/4 + 1/8 + … bleibt unter 2 Sekunden.',
+    p2: 'Nach unendlich vielen Schritten könnte sie ein Ergebnis ausgeben. Ob das physikalisch möglich ist, ist offen; logisch ist die Idee klar, aber sie erzeugt Grenzfälle wie Thomson\'s Lampe.',
+    formula: '1/2 <span class="op">+</span> 1/4 <span class="op">+</span> … <span class="op">=</span> <b>1</b>',
+    accent: '#c28bff', accent2: '#6fffe0', hudL: 'Zeno · beschleunigt', hudR: '2 s', hint: 'Schritte erhöhen · Zeit bleibt endlich'
+  },
+  {
+    id: 'ittm', no: '06', tag: 'Unendliche Zeit',
+    title: 'Rechnen über <em>ω</em> hinaus.',
+    p1: 'Die Infinite Time Turing Machine rechnet nach unendlich vielen Schritten weiter. Bei Limes-Ordinalzahlen sorgt eine Regel dafür, dass das Band einen wohldefinierten Wert hat.',
+    p2: 'Damit vermeidet sie das Thomson-Lampen-Paradox. Sie ist logisch präzise, verlangt aber unendlich viel Zeit und Speicher, was sie physikalisch höchst fragwürdig macht.',
+    formula: 'ω <span class="op">→</span> ω+1 <span class="op">→</span> <b>ω·2</b>',
+    accent: '#65e4ff', accent2: '#9d8cff', hudL: 'ITTM · Ordinalzahlen', hudR: 'Limes-Regel', hint: 'Über unendlich hinaus'
+  },
+  {
+    id: 'relativistic', no: '07', tag: 'Relativistisch',
+    title: 'Die Raumzeit als <em>Rechner</em>.',
+    p1: 'In einer Malament-Hogarth-Raumzeit kann ein Beobachter in endlicher Eigenzeit eine Weltlinie unendlicher Eigenlänge sehen. Der Rechner fällt ins Schwarze Loch, der Programmierer wartet außen.',
+    p2: 'Das ist der bekannteste physikalische Vorschlag für Hypercomputation. Er nutzt keine Überlichtgeschwindigkeit, sondern die Struktur der Raumzeit selbst. Die Details und Einwände stehen auf der eigenen MH-Seite.',
+    formula: 'Eigenzeit <span class="op">→∞</span> <span class="sep"></span> <b>MH-Ereignis</b>',
+    accent: '#a78bfa', accent2: '#67e8f9', hudL: 'Relativistisch · MH', hudR: 'endlich = unendlich', hint: 'Schwarzes Loch · zwei Uhren'
+  },
+  {
+    id: 'models', no: '08', tag: 'Weitere Modelle',
+    title: 'Viele Wege, eine <em>Grenze</em>.',
+    p1: 'Neben Orakeln, beschleunigten und unendlichen Rechnern gibt es Quantenmodelle, analoge Rechner, unendliche Zustände und probabilistische Verfahren. Sie greifen an verschiedenen Stellen an.',
+    p2: 'Der Maßstab bleibt gleich: Liefert das Modell eine klar definierte nicht-Turing-berechenbare Funktion, und ist es physikalisch nicht offensichtlich unmöglich?',
+    formula: 'Modell <span class="op">+</span> Funktion <span class="op">+</span> <b>Physik</b>',
+    accent: '#5eead4', accent2: '#60a5fa', hudL: 'Modelle · Vergleich', hudR: 'Maßstab', hint: 'Nicht jedes Tempo ist Macht'
+  },
+  {
+    id: 'debate', no: '09', tag: 'Die Debatte',
+    title: 'Denkbar ist nicht <em>gebaut</em>.',
+    p1: 'Supertasks, unendliche Präzision, Wärme, Signale aus dem Schwarzen Loch, das Thomson-Lampen-Paradox: Jeder Vorschlag hat Angriffspunkte.',
+    p2: 'Ord und Zayko betonen die Lücke zwischen formaler Konstruktion und physikalischer Realisierbarkeit. Hypercomputation ist ein Forschungsprogramm, kein fertiges Produkt.',
+    formula: 'formal <span class="op">✓</span> <span class="sep"></span> physikalisch <span class="op">?</span>',
+    accent: '#ff7ab6', accent2: '#ffb86b', hudL: 'Debatte · Einwände', hudR: 'offen', hint: 'Einwände wählen · Bilanz sehen'
+  },
+  {
+    id: 'meaning', no: '10', tag: 'Was es bedeutet',
+    title: 'Die Grenzen hängen an der <em>Physik</em>.',
+    p1: 'Wenn die Welt mehr erlaubt als Turing-Maschinen, dann sind Gödel, Turing und Chaitin keine absoluten Grenzen der Erkenntnis, sondern Grenzen eines Modells.',
+    p2: 'Das macht die Frage empirisch: Man müsste ein physikalisches System finden, das tatsächlich mehr berechnet. Bis dahin bleibt Hypercomputation eine scharfe, aber offene Idee.',
+    formula: 'Mathematik <span class="op">⇄</span> <b>Physik</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Bedeutung · Erkenntnis', hudR: 'empirisch', hint: 'Die Grenze wird eine physikalische Frage'
+  },
+  {
+    id: 'sources', no: '11', tag: 'Quellen',
+    title: 'Wo du <em>weiterlesen</em> kannst.',
+    p1: 'Zwei Quellen tragen diese Seite: Toby Ords Survey über Hypercomputation und Yuriy Zaykos physikalischen Zugang über relativistische Hypercomputer.',
+    p2: 'Beide sind verlinkt. Die Relativitätsseite zeigt die Raumzeit, die MH-Seite den konkreten Vorschlag mit Schwarzem Loch und Weltlinien.',
+    formula: 'Survey <span class="op">+</span> Physik <span class="op">=</span> <b>Bild</b>',
+    accent: '#ff9f6b', accent2: '#ffd166', hudL: 'Quellen · weiterlesen', hudR: 'Ord · Zayko', hint: 'Zwei Quellen, zwei Zugänge'
+  },
+  {
+    id: 'map', no: '12', tag: 'Die ganze Karte',
+    title: 'Die ganze <em>Leiter</em>.',
+    p1: 'Turing, Halting, These, Orakel, Zeno, ITTM, MH, Quanten. Jede Stufe verschiebt die Grenze anders, und jede hat ihre eigenen Einwände.',
+    p2: '<strong>Berechenbarkeit ist relativ zum Modell.</strong> Wer „mehr als Turing“ sagt, muss sagen: mit welcher Ressource, in welcher Physik, mit welchem Beweis.',
+    formula: 'Modell <span class="op">→</span> Ressource <span class="op">→</span> <b>Grenze</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Alles zusammen', hudR: 'die Leiter', hint: 'Das ist die ganze Karte'
+  }
+];
+const copySlidesEl = document.getElementById('copySlides');
+const navTrack = document.getElementById('navTrack');
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const topCounter = document.getElementById('topCounter');
+const topTotal = document.getElementById('topTotal');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const stageHint = document.getElementById('stageHint');
+let current = -1;
+const navDots = [];
+const pad = (n) => String(n).padStart(2, '0');
+function renderCopy() {
+  chapters.forEach((c, i) => {
+    const article = document.createElement('article');
+    article.className = 'copy-slide' + (i === 0 ? ' is-active' : '');
+    article.id = 'copy-' + c.id;
+    article.style.setProperty('--accent', c.accent);
+    article.style.setProperty('--accent-2', c.accent2);
+    article.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    article.innerHTML = `<div class="kicker"><span class="kicker-index">${c.no}</span><span class="kicker-line"></span><span>${c.tag}</span></div><h1>${c.title}</h1><div class="copy-body"><p>${c.p1}</p><p>${c.p2}</p><div class="formula">${c.formula}</div></div>`;
+    copySlidesEl.appendChild(article);
+  });
+}
+function renderNav() {
+  chapters.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+    dot.type = 'button'; dot.role = 'tab';
+    dot.title = `${c.no} · ${c.tag}`;
+    dot.setAttribute('aria-label', `Kapitel ${c.no}: ${c.tag}`);
+    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    dot.setAttribute('aria-controls', 'copy-' + c.id);
+    dot.addEventListener('click', () => setChapter(i));
+    navTrack.appendChild(dot); navDots.push(dot);
+  });
+}
+function setChapter(index) {
+  if (index < 0 || index >= chapters.length || index === current) return;
+  const previous = current;
+  current = index;
+  const c = chapters[index];
+  if (previous >= 0) {
+    copySlidesEl.children[previous].classList.remove('is-active');
+    copySlidesEl.children[previous].setAttribute('aria-hidden', 'true');
+    scenes[previous].classList.remove('is-active');
+  }
+  copySlidesEl.children[index].classList.add('is-active');
+  copySlidesEl.children[index].setAttribute('aria-hidden', 'false');
+  scenes[index].classList.add('is-active');
+  if (index === 7 && typeof drawMH === 'function') requestAnimationFrame(() => drawMH(performance.now()));
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-2', c.accent2);
+  document.body.style.setProperty('--accent', c.accent);
+  document.body.style.setProperty('--accent-2', c.accent2);
+  hudLeft.textContent = c.hudL;
+  hudRight.textContent = c.hudR;
+  stageHint.textContent = c.hint;
+  counter.textContent = `${pad(index)} / ${pad(chapters.length - 1)}`;
+  topCounter.textContent = pad(index);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === chapters.length - 1;
+  navDots.forEach((dot, i) => {
+    dot.classList.toggle('is-active', i === index);
+    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+  });
+  document.title = 'Hypercomputation / Visuell — ' + c.tag;
+  try { history.replaceState(null, '', '#' + c.id); } catch (e) {}
+}
+prevBtn.addEventListener('click', () => setChapter(current - 1));
+nextBtn.addEventListener('click', () => setChapter(current + 1));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(current - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); setChapter(0); }
+  else if (e.key === 'End') { e.preventDefault(); setChapter(chapters.length - 1); }
+});
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+const tapeEl = document.getElementById('tape');
+const tapeStateEl = document.getElementById('tapeState');
+const tapeHeadEl = document.getElementById('tapeHead');
+const tapeStepsEl = document.getElementById('tapeSteps');
+let tapeData = [0, 1, 0, 0, 1, 1, 0, 0, 0];
+let tapeHead = 0;
+let tapeSteps = 0;
+let tapeHalted = false;
+function renderTape() {
+  tapeEl.innerHTML = tapeData.map((v, i) => `<div class="cell${v ? ' one' : ''}${i === tapeHead ? ' is-head' : ''}">${v}</div>`).join('');
+  tapeStateEl.textContent = tapeHalted ? 'HALT' : (tapeSteps % 2 ? 'q1' : 'q0');
+  tapeHeadEl.textContent = String(tapeHead);
+  tapeStepsEl.textContent = String(tapeSteps);
+}
+document.getElementById('tapeStep').addEventListener('click', () => {
+  if (tapeHalted) return;
+  tapeData[tapeHead] = tapeData[tapeHead] ? 0 : 1;
+  tapeHead = Math.min(tapeData.length - 1, tapeHead + 1);
+  tapeSteps += 1;
+  if (tapeSteps >= 8) tapeHalted = true;
+  renderTape();
+});
+document.getElementById('tapeReset').addEventListener('click', () => {
+  tapeData = [0, 1, 0, 0, 1, 1, 0, 0, 0];
+  tapeHead = 0; tapeSteps = 0; tapeHalted = false;
+  renderTape();
+});
+renderTape();
+
+const haltVerdict = document.getElementById('haltVerdict');
+document.getElementById('haltApply').addEventListener('click', () => {
+  haltVerdict.classList.add('is-bad');
+  haltVerdict.innerHTML = 'D hält genau dann, wenn H sagt, D hält nicht. Also: <b>D hält ⇔ D hält nicht.</b> Damit kann H nicht existieren.';
+});
+
+const oracleList = document.getElementById('oracleList');
+const oracleCount = 7;
+let oracleLevel = 0;
+function renderOracle() {
+  oracleList.innerHTML = Array.from({ length: oracleCount }, (_, i) => {
+    const name = '0' + '′'.repeat(i);
+    const what = i === 0 ? 'Turing-Maschine, kein Orakel' : `Halting von ${'0' + '′'.repeat(i - 1)}`;
+    return `<div class="oracle-row${i <= oracleLevel ? ' is-live' : ''}"><span class="or-name">${name}</span><span class="or-what">${what}</span><span class="or-tag">${i === oracleLevel ? 'aktiv' : i < oracleLevel ? 'darunter' : 'gesperrt'}</span></div>`;
+  }).join('');
+  document.querySelectorAll('.oracle-row')[oracleLevel].classList.add('is-live');
+}
+document.getElementById('oracleJump').addEventListener('click', () => {
+  if (oracleLevel < oracleCount - 1) { oracleLevel += 1; renderOracle(); }
+});
+document.getElementById('oracleReset').addEventListener('click', () => { oracleLevel = 0; renderOracle(); });
+renderOracle();
+
+const zenoRange = document.getElementById('zenoRange');
+const zenoN = document.getElementById('zenoN');
+const zenoTime = document.getElementById('zenoTime');
+const zenoSteps = document.getElementById('zenoSteps');
+function renderZeno() {
+  const n = Number(zenoRange.value);
+  zenoN.textContent = String(n);
+  const t = 1 - Math.pow(0.5, n);
+  zenoTime.innerHTML = `${t.toFixed(6).replace('.', ',')} <small>s</small>`;
+  zenoSteps.innerHTML = Array.from({ length: 8 }, (_, i) => {
+    const done = i < n;
+    const pct = 100 / Math.pow(2, i + 1);
+    return `<div class="zeno-step${done ? ' done' : ''}"><span>t${i + 1}</span><div class="zs-bar"><div class="zs-fill" style="width:${done ? '100%' : pct + '%'}"></div></div><span>1/${Math.pow(2, i + 1)} s</span></div>`;
+  }).join('');
+}
+zenoRange.addEventListener('input', renderZeno);
+renderZeno();
+
+const mhCanvas = document.getElementById('mhTeaser');
+const mhCtx = mhCanvas.getContext('2d');
+function drawMH(now) {
+  const w = mhCanvas.width;
+  const h = mhCanvas.height;
+  mhCtx.clearRect(0, 0, w, h);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#a78bfa';
+  const accent2 = getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim() || '#67e8f9';
+  const bhx = w * 0.68;
+  const bhy = h * 0.62;
+  const bhr = h * 0.155;
+  mhCtx.save();
+  mhCtx.fillStyle = 'rgba(3,5,12,.9)';
+  mhCtx.beginPath(); mhCtx.arc(bhx, bhy, bhr, 0, Math.PI * 2); mhCtx.fill();
+  mhCtx.strokeStyle = accent; mhCtx.globalAlpha = .75; mhCtx.lineWidth = 1.5;
+  mhCtx.beginPath(); mhCtx.arc(bhx, bhy, bhr, 0, Math.PI * 2); mhCtx.stroke();
+  mhCtx.globalAlpha = .25; mhCtx.strokeStyle = accent2;
+  for (let k = 1; k <= 3; k += 1) { mhCtx.beginPath(); mhCtx.arc(bhx, bhy, bhr + k * 11, 0, Math.PI * 2); mhCtx.stroke(); }
+  mhCtx.globalAlpha = 1;
+  mhCtx.strokeStyle = accent2; mhCtx.lineWidth = 1.5; mhCtx.setLineDash([4, 5]);
+  mhCtx.beginPath(); mhCtx.moveTo(w * 0.18, h * 0.12); mhCtx.lineTo(w * 0.18, h * 0.9); mhCtx.stroke();
+  mhCtx.setLineDash([]);
+  const p0 = { x: w * 0.32, y: h * 0.12 };
+  const p1 = { x: w * 0.5, y: h * 0.3 };
+  const p2 = { x: bhx, y: bhy };
+  mhCtx.strokeStyle = accent; mhCtx.lineWidth = 2;
+  mhCtx.beginPath(); mhCtx.moveTo(p0.x, p0.y); mhCtx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); mhCtx.stroke();
+  const t = (now / 2600) % 1;
+  const q = { x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x, y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y };
+  mhCtx.fillStyle = accent; mhCtx.shadowColor = accent; mhCtx.shadowBlur = 12;
+  mhCtx.beginPath(); mhCtx.arc(q.x, q.y, 3.5, 0, Math.PI * 2); mhCtx.fill();
+  const s = (now / 3400) % 1;
+  const sx = bhx + (w * 0.22 - bhx) * s;
+  const sy = bhy + (h * 0.38 - bhy) * s;
+  mhCtx.fillStyle = accent2;
+  mhCtx.beginPath(); mhCtx.arc(sx, sy, 3, 0, Math.PI * 2); mhCtx.fill();
+  mhCtx.shadowBlur = 0;
+  mhCtx.font = '10px "JetBrains Mono", monospace';
+  mhCtx.fillStyle = 'rgba(230,238,255,.85)';
+  mhCtx.fillText('P', w * 0.16, h * 0.1);
+  mhCtx.fillText('C', p0.x - 14, p0.y);
+  mhCtx.fillStyle = accent;
+  mhCtx.fillText('Horizont', bhx - 22, bhy + bhr + 16);
+  mhCtx.restore();
+}
+function mhLoop(now) {
+  if (scenes[7] && scenes[7].classList.contains('is-active')) drawMH(now);
+  requestAnimationFrame(mhLoop);
+}
+requestAnimationFrame(mhLoop);
+drawMH(performance.now());
+
+const debateItems = [
+  { t: 'Supertask', s: 'unendlich viele Schritte in endlicher Zeit', kind: 'logisch' },
+  { t: 'Thomson\'s Lampe', s: 'unendlich oft wechseln, kein letzter Wert', kind: 'logisch' },
+  { t: 'Wärme und Energie', s: 'jeder Schritt kostet Energie, unendlich viel davon', kind: 'physikalisch' },
+  { t: 'unendliche Präzision', s: 'der Apparat müsste beliebig genau sein', kind: 'physikalisch' },
+  { t: 'Signal aus dem Loch', s: 'die letzte Nachricht muss draußen ankommen', kind: 'physikalisch' }
+];
+const debateList = document.getElementById('debateList');
+const debateCount = document.getElementById('debateCount');
+const debateFill = document.getElementById('debateFill');
+const debateVerdict = document.getElementById('debateVerdict');
+debateList.innerHTML = debateItems.map((d, i) => `<label class="debate-item"><input type="checkbox" data-i="${i}"><div><b>${d.t}</b><small>${d.s}</small></div><span style="color:var(--muted-2);font-size:6px">${d.kind}</span></label>`).join('');
+function updateDebate() {
+  const boxes = Array.from(debateList.querySelectorAll('input'));
+  const n = boxes.filter((b) => b.checked).length;
+  boxes.forEach((b) => b.closest('.debate-item').classList.toggle('is-on', b.checked));
+  debateCount.textContent = `${n} / ${debateItems.length}`;
+  debateFill.style.width = (20 + n / debateItems.length * 80) + '%';
+  const texts = [
+    'Keine Einwände ausgewählt: Das Modell wirkt sauber. Prüfe trotzdem, ob die Physik es zulässt.',
+    'Ein offener Punkt: Der Vorschlag bleibt interessant, aber die Umsetzung ist fraglich.',
+    'Zwei offene Punkte: Der Bau wird spekulativ. Genau hier setzt die Kritik an.',
+    'Drei offene Punkte: Der Vorschlag ist hochspekulativ, auch wenn er logisch formulierbar ist.',
+    'Vier offene Punkte: In der Praxis spricht derzeit fast alles gegen einen Bau.',
+    'Alle Einwände: Hypercomputation ist an dieser Stelle ein Gedankenexperiment, kein Gerät.'
+  ];
+  debateVerdict.innerHTML = texts[n];
+}
+debateList.addEventListener('change', updateDebate);
+updateDebate();
+function initFromHash() {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  setChapter(index >= 0 ? index : 0);
+}
+renderCopy();
+renderNav();
+topTotal.textContent = pad(chapters.length - 1);
+setChapter(0);
+initFromHash();
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  if (index >= 0) setChapter(index);
+});
+</script>
+</body>
+</html>
+
+
