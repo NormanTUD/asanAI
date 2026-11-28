@@ -436,7 +436,7 @@
       stateEl.textContent = !ready
         ? (DE ? "Netz wird vorbereitet …" : "Preparing network …")
         : isDone
-          ? (loss < 0.0012 ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
+          ? ((alignment > 0.85 || loss < 0.0016) ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
           : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
       stepEl.textContent = "Schritt " + steps + " · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–");
       if (isDone) {
