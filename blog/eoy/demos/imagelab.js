@@ -3,7 +3,7 @@
   var core = window.LearnSysDemoCore;
   if (!core) return;
 
-  var RES = 100;
+  var RES = 150;
   var PIXELS = RES * RES;
   var OCTAVES = 5;
   var INPUT_DIM = 2 + 4 * OCTAVES;
@@ -164,19 +164,19 @@
         '<span class="ls-il-kicker">' + L("Bild als Funktion", "An image as a function") + '</span>' +
         '<span class="ls-il-topright">' +
           '<span class="ls-il-optchip" aria-live="polite"></span>' +
-          '<span class="ls-il-formula">' + L("Ziel 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier-Features", "Target 100 &times; 100 &times; 3 &middot; Output 100 &times; 100 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier features") + '</span>' +
+          '<span class="ls-il-formula">' + L("Ziel 150 &times; 150 &times; 3 &middot; Output 150 &times; 150 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier-Features", "Target 150 &times; 150 &times; 3 &middot; Output 150 &times; 150 &times; 3 &middot; 4 &times; 96 tanh &middot; Fourier features") + '</span>' +
         '</span>' +
       '</div>' +
       '<div class="ls-il-grid">' +
         '<figure class="ls-il-card ls-il-target">' +
           '<div class="ls-il-cardhead"><span>' + L("Ziel", "Target") + '</span><span class="ls-il-meta">100 &times; 100 &times; 3</span></div>' +
-          '<div class="ls-il-canvaswrap"><canvas class="ls-il-target-canvas" role="img" aria-label="' + L("Zielbild: das Beispiel, zentriert auf 100 mal 100 Pixel und in Farbe.", "Target image: the example, centre-cropped to 100 by 100 pixels and in colour.") + '"></canvas></div>' +
-          '<figcaption class="ls-il-caption"><span class="ls-il-name">' + L("Opera (Beispiel)", "Opera (example)") + '</span><span>' + L("30.000 Werte", "30,000 values") + '</span></figcaption>' +
+          '<div class="ls-il-canvaswrap"><canvas class="ls-il-target-canvas" role="img" aria-label="' + L("Zielbild: das Beispiel, zentriert auf 150 mal 150 Pixel und in Farbe.", "Target image: the example, centre-cropped to 150 by 150 pixels and in colour.") + '"></canvas></div>' +
+          '<figcaption class="ls-il-caption"><span class="ls-il-name">' + L("Opera (Beispiel)", "Opera (example)") + '</span><span>' + L("67.500 Werte", "67,500 values") + '</span></figcaption>' +
         '</figure>' +
         '<figure class="ls-il-card ls-il-pred">' +
           '<div class="ls-il-cardhead"><span>Output</span><span class="ls-il-live"><i></i><span class="ls-il-live-label">' + L("Lädt", "Loading") + '</span></span></div>' +
           '<div class="ls-il-canvaswrap"><canvas class="ls-il-pred-canvas" role="img" aria-label="' + L("Output: für jede Koordinate eine Farbe.", "Output: a colour for every coordinate.") + '"></canvas><div class="ls-il-wait" id="ls-il-pred-wait"><span class="ls-il-spinner" aria-hidden="true"></span><span class="ls-il-wait-text" role="status">' + L("Netz rechnet …", "Network computing …") + '</span></div></div>' +
-          '<figcaption class="ls-il-caption"><span>100 &times; 100 &times; 3</span><span class="ls-il-epoch">' + L("Epoche", "Epoch") + ' <b>0</b></span></figcaption>' +
+          '<figcaption class="ls-il-caption"><span>150 &times; 150 &times; 3</span><span class="ls-il-epoch">' + L("Epoche", "Epoch") + ' <b>0</b></span></figcaption>' +
         '</figure>' +
         '<div class="ls-il-card ls-il-loss">' +
           '<div class="ls-il-cardhead"><span>Loss</span><span class="ls-il-lossval">–</span></div>' +
@@ -210,7 +210,7 @@
             '<button type="button" class="ls-btn ls-btn--tiny ls-il-restore">Opera</button>' +
             '<span class="ls-il-filename">' + L("Opera (Beispiel)", "Opera (example)") + '</span>' +
           '</div>' +
-          '<p class="ls-il-hint">' + L("Zentriert auf 100 × 100 × 3. Uploads bleiben im Browser.", "Centre-cropped to 100 × 100 × 3. Uploads stay in the browser.") + '</p>' +
+          '<p class="ls-il-hint">' + L("Zentriert auf 150 × 150 × 3. Uploads bleiben im Browser.", "Centre-cropped to 150 × 150 × 3. Uploads stay in the browser.") + '</p>' +
           '<div class="ls-il-extrarow">' +
             '<label class="ls-il-check"><input type="checkbox" class="ls-il-extrap"> ' + L("Außerhalb des gelernten Bereichs", "Outside the trained region") + '</label>' +
             '<label class="ls-il-range">' + L("Rand", "Margin") + ' <output class="ls-il-factor">1,5×</output><input type="range" class="ls-il-factorinput" min="1.05" max="3" step="0.05" value="1.5" disabled></label>' +
@@ -1523,6 +1523,7 @@
     if (optSelect) optSelect.addEventListener("change", function () { setOptimizer(optSelect.value); });
     formulasEl.addEventListener("toggle", function () {
       formulasOpen = formulasEl.open;
+      el.classList.toggle("is-formulas-open", formulasOpen);
       if (formulasOpen) {
         formulasVisible = formulasOnScreen();
         renderFormulas(true);
