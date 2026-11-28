@@ -59,13 +59,13 @@
     var size = null, ctx = null, lossSize = null, lossCtx = null;
     var yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
     var hover = null;
-    var active = true, inView = true, ready = false, dead = false, done = false;
-    var raf = 0, io = null, fast = false;
+    var active = true, ready = false, dead = false, done = false, started = false;
+    var timer = 0, fast = false, move = 0, pendingStart = false;
     var steps = 0, maxSteps = 170;
     var model = null, optimizer = null, xs = null, ys = null;
     var halfGap = null, meanHalf = [0, 0, 0], predHalf = null;
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
-    var lossHistory = [], loss = NaN, meanResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0;
+    var lossHistory = [], loss = NaN, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
     var initialMean = 1;
 
     var N = 7, COUNT = N * N;
@@ -129,7 +129,7 @@
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
     }
-    var INITIAL_ANGLE = 38, INITIAL_ROLL = 18, INITIAL_SHIFT = 1.35;
+    var INITIAL_ANGLE = 62, INITIAL_ROLL = 26, INITIAL_SHIFT = 1.8;
     function targetPointsAt(angle, roll, shift) {
       var a = angle * Math.PI / 180, r = roll * Math.PI / 180, out = [];
       for (var i = 0; i < targetLocal.length; i++) {
@@ -184,35 +184,54 @@
     }
 
     function computeCurrent() {
-      if (!predHalf) {
+      if (!started || !predHalf) {
         sourceCur = source0.map(function (p) { return p.slice(); });
         targetCur = target0.map(function (p) { return p.slice(); });
         return;
       }
       sourceCur = source0.map(function (p, i) {
-        return [p[0] + predHalf[i][0], p[1] + predHalf[i][1], p[2] + predHalf[i][2]];
+        return [p[0] + move * predHalf[i][0], p[1] + move * predHalf[i][1], p[2] + move * predHalf[i][2]];
       });
       targetCur = target0.map(function (p, i) {
-        return [p[0] - predHalf[i][0], p[1] - predHalf[i][1], p[2] - predHalf[i][2]];
+        return [p[0] - move * predHalf[i][0], p[1] - move * predHalf[i][1], p[2] - move * predHalf[i][2]];
       });
     }
 
     function updateMetrics() {
-      var sum = 0, max = 0;
+      var sum = 0, min = Infinity, max = 0;
       for (var i = 0; i < COUNT; i++) {
         var d = distance(sourceCur[i], targetCur[i]);
         sum += d;
+        if (d < min) min = d;
         if (d > max) max = d;
       }
       meanResidual = sum / COUNT;
-      maxResidual = Math.max(1e-4, max);
+      minResidual = isFinite(min) ? min : 0;
+      maxResidual = Math.max(minResidual + 1e-6, max);
       alignment = clamp(1 - meanResidual / initialMean, 0, 1);
       heat = clamp((alignment - 0.5) / 0.5, 0, 1);
+      meanShift = 0;
+      if (predHalf) {
+        for (var s = 0; s < COUNT; s++) meanShift += 2 * move * Math.hypot(predHalf[s][0], predHalf[s][1], predHalf[s][2]) / COUNT;
+      }
+    }
+
+    function mixHex(a, b, t) {
+      function rgb(h) { h = String(h).replace("#", ""); return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0]; }
+      var A = rgb(a), B = rgb(b);
+      var u = Math.max(0, Math.min(1, t));
+      function hx(v) { var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
+      return "#" + hx(A[0] + (B[0] - A[0]) * u) + hx(A[1] + (B[1] - A[1]) * u) + hx(A[2] + (B[2] - A[2]) * u);
+    }
+
+    function alphaColor(col, a) {
+      if (typeof col === "string" && col.indexOf("rgb(") === 0) return col.replace("rgb(", "rgba(").replace(")", "," + a + ")");
+      return V.alpha(col, a);
     }
 
     function residualColor(t) {
       t = clamp(t, 0, 1);
-      return t < 0.5 ? V.mix(C.green, C.gold, t * 2) : V.mix(C.gold, C.red, (t - 0.5) * 2);
+      return t < 0.5 ? mixHex(C.green || "#63a44b", C.gold || "#9f9700", t * 2) : mixHex(C.gold || "#9f9700", C.red || "#b54a4a", (t - 0.5) * 2);
     }
 
     function drawFaces(ctx, pts, faceList, resNorm, baseCol) {
@@ -222,8 +241,8 @@
         return { p: q, z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4, res: res };
       }).sort(function (a, b) { return a.z - b.z; });
       fs.forEach(function (f) {
-        var col = heat > 0 ? V.mix(baseCol, residualColor(f.res), heat) : baseCol;
-        ctx.fillStyle = V.alpha(col, 0.055 + heat * 0.11);
+        var col = heat > 0 ? residualColor(f.res) : baseCol;
+        ctx.fillStyle = alphaColor(col, 0.09 + heat * 0.20);
         ctx.beginPath();
         ctx.moveTo(f.p[0].x, f.p[0].y);
         ctx.lineTo(f.p[1].x, f.p[1].y);
@@ -241,8 +260,8 @@
         return { a: a, b: b, z: (a.z + b.z) / 2, res: (resNorm[e[0]] + resNorm[e[1]]) / 2 };
       }).sort(function (a, b) { return a.z - b.z; });
       es.forEach(function (e) {
-        var col = heat > 0 ? V.mix(baseCol, residualColor(e.res), heat) : baseCol;
-        ctx.strokeStyle = V.alpha(col, 0.06 + 0.18 * (1 - (e.z + 1) / 2));
+        var col = heat > 0 ? residualColor(e.res) : baseCol;
+        ctx.strokeStyle = alphaColor(col, 0.10 + 0.24 * (1 - (e.z + 1) / 2));
         ctx.lineWidth = 0.7;
         ctx.beginPath();
         ctx.moveTo(e.a.x, e.a.y);
@@ -251,8 +270,8 @@
       });
       var ps = pts.map(function (p, i) { return { i: i, q: projected[i] }; }).sort(function (a, b) { return a.q.z - b.q.z; });
       ps.forEach(function (o) {
-        var r = 2.4 + Math.max(0, 1 - (o.q.z + 1) / 2) * 1.2;
-        var col = heat > 0 ? V.mix(baseCol, residualColor(resNorm[o.i]), heat) : baseCol;
+        var r = 2.7 + Math.max(0, 1 - (o.q.z + 1) / 2) * 1.3;
+        var col = heat > 0 ? residualColor(resNorm[o.i]) : baseCol;
         ctx.beginPath();
         ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
@@ -265,6 +284,7 @@
     }
 
     function drawShiftArrows() {
+      if (!started) return;
       for (var i = 0; i < COUNT; i++) {
         var a = project(sourceCur[i]), b = project(targetCur[i]);
         if (Math.hypot(a.x - b.x, a.y - b.y) < 3) continue;
@@ -306,7 +326,11 @@
       ctx.fillRect(0, 0, w, h);
       V.grid(ctx, w, h, C, 32, 0.13);
       var resNorm = [];
-      for (var i = 0; i < COUNT; i++) resNorm.push(distance(sourceCur[i], targetCur[i]) / maxResidual);
+      var span = maxResidual - minResidual;
+      for (var i = 0; i < COUNT; i++) {
+        var d = distance(sourceCur[i], targetCur[i]);
+        resNorm.push(span > 1e-6 ? clamp((d - minResidual) / span, 0, 1) : 0);
+      }
       drawFaces(ctx, sourceCur, faces, resNorm, C.blue);
       drawFaces(ctx, targetCur, faces, resNorm, C.green);
       drawCloud(ctx, sourceCur, sourceEdges, resNorm, C.blue);
@@ -392,7 +416,7 @@
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillStyle = C.muted;
-        c.fillText(DE ? "wartet auf das Netz …" : "waiting for the network …", w / 2, (y0 + y1) / 2);
+        c.fillText(!started ? (DE ? "bereit · Weiter startet" : "ready · continue to start") : (DE ? "wartet auf das Netz …" : "waiting for the network …"), w / 2, (y0 + y1) / 2);
         return;
       }
       var max = Math.max.apply(null, lossHistory);
@@ -424,22 +448,34 @@
       readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + Math.round(alignment * 100) + '%</span></span>' +
         '<span><b>Loss</b> <span class="ls-manifold-value">' + (isFinite(loss) ? V.fmt(loss, 4) : "–") + '</span></span>' +
         '<span><b>' + (DE ? "Abstand" : "gap") + '</b> <span class="ls-manifold-value">' + V.fmt(meanResidual, 3) + '</span></span>' +
+        '<span><b>' + (DE ? "Verschiebung" : "shift") + '</b> <span class="ls-manifold-value">' + V.fmt(meanShift, 3) + '</span></span>' +
         '<span><b>' + (DE ? "Schritt" : "step") + '</b> <span class="ls-manifold-value">' + steps + '</span></span>' +
         (pair ? '<span class="ls-manifold-word"><b>' + (DE ? "Wort" : "word") + '</b> ' + esc(pair[0]) + ' · ' + esc(pair[1]) + '</span>' : '<span class="ls-manifold-hint">' + (DE ? "Fahre über einen Punkt." : "Hover a point.") + '</span>');
     }
 
     function updateStatus() {
       if (dead) return;
-      var isDone = done;
-      statusEl.classList.toggle("is-done", isDone);
-      statusEl.classList.toggle("is-training", ready && !isDone);
+      var finished = done && move >= 1;
+      statusEl.classList.toggle("is-done", finished);
+      statusEl.classList.toggle("is-training", ready && started && !finished);
       stateEl.textContent = !ready
         ? (DE ? "Netz wird vorbereitet …" : "Preparing network …")
-        : isDone
-          ? ((alignment > 0.85 || loss < 0.0016) ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
-          : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
+        : !started
+          ? (DE ? "Bereit · Weiter startet die Übersetzung" : "Ready · continue to start the translation")
+          : finished
+            ? ((alignment > 0.85 || loss < 0.0016) ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
+            : done
+              ? (DE ? "Wolken werden zusammengelegt …" : "Laying the clouds together …")
+              : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
       stepEl.textContent = "Schritt " + steps + " · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–");
-      if (isDone) {
+      restartBtn.textContent = !started
+        ? (DE ? "Übersetzung lernen" : "Learn translation")
+        : (DE ? "Training neu starten" : "Restart training");
+      if (!started && ready) {
+        noteEl.textContent = DE
+          ? "Drücke Weiter oder „Übersetzung lernen“. Dann bewegt die KI beide Wolken langsam aufeinander zu. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären."
+          : "Press Next or “Learn translation”. The AI then slowly moves both clouds toward each other. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.";
+      } else if (finished) {
         noteEl.textContent = DE
           ? "Die Verschiebung ist gelernt. Du kannst das Training neu starten."
           : "The translation is learned. You can restart the training.";
@@ -472,10 +508,12 @@
 
     function trainStep() {
       if (!model || !optimizer || done || !window.tf) return;
-      var lossTensor = optimizer.minimize(function () {
-        var pred = model.apply(xs);
-        return tf.losses.meanSquaredError(ys, pred);
-      }, true);
+      var lossTensor = tf.tidy(function () {
+        return optimizer.minimize(function () {
+          var pred = model.apply(xs);
+          return tf.losses.meanSquaredError(ys, pred);
+        }, true);
+      });
       if (!lossTensor) { done = true; updateStatus(); return; }
       var l = lossTensor.dataSync()[0];
       lossTensor.dispose();
@@ -501,10 +539,11 @@
         return [p[0] - meanHalf[0], p[1] - meanHalf[1], p[2] - meanHalf[2]];
       });
       ys = tf.tensor2d(residual);
-      predHalf = source0.map(function () { return meanHalf.slice(); });
+      predHalf = source0.map(function () { return [0, 0, 0]; });
       steps = 0;
       done = false;
       fast = false;
+      move = 0;
       loss = NaN;
       lossHistory = [];
       computeCurrent();
@@ -515,23 +554,29 @@
     }
 
     function loop() {
-      raf = 0;
-      if (dead || !ready || !active || !inView || document.hidden) return;
-      if (!done) {
-        var n = fast ? 10 : 3;
-        for (var i = 0; i < n && !done; i++) trainStep();
-        drawLoss();
+      if (dead || !ready || !active || document.hidden) return;
+      if (started) {
+        if (move < 1) {
+          move = Math.min(1, move + (fast ? 0.05 : 0.015));
+          if (move >= 1) updateStatus();
+        }
+        if (!done) {
+          var n = fast ? 10 : 3;
+          for (var i = 0; i < n && !done; i++) trainStep();
+          drawLoss();
+        }
       }
       draw();
-      if (!dead && active && inView && !document.hidden) raf = requestAnimationFrame(loop);
     }
 
     function startLoop() {
-      if (!raf && ready && active && inView && !document.hidden && !dead) raf = requestAnimationFrame(loop);
+      if (timer || !ready || !active || document.hidden || dead) return;
+      timer = setInterval(loop, 33);
+      loop();
     }
     function stopLoop() {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+      if (timer) clearInterval(timer);
+      timer = 0;
     }
 
     function boot() {
@@ -540,7 +585,10 @@
         if (dead) return;
         ready = true;
         buildModel();
-        startLoop();
+        updateStatus();
+        draw();
+        drawLoss();
+        if (pendingStart) { pendingStart = false; startTraining(); }
       }).catch(function () {
         if (dead) return;
         stateEl.textContent = DE ? "TF.js konnte nicht geladen werden." : "TF.js could not be loaded.";
@@ -549,10 +597,21 @@
       });
     }
 
+    function startTraining() {
+      if (dead) return;
+      if (!ready) { pendingStart = true; return; }
+      pendingStart = false;
+      if (!model) buildModel();
+      started = true;
+      move = 0;
+      updateStatus();
+      startLoop();
+    }
+
     function restart() {
       if (!ready || dead) return;
       buildModel();
-      startLoop();
+      startTraining();
     }
 
     function pointer(e) {
@@ -599,7 +658,7 @@
     canvas.addEventListener("pointerleave", function () { if (hover) { hover = null; draw(); } });
     core.canvasTip(canvas, function (x, y) {
       var h = nearest(x, y);
-      if (!h) return DE ? "Zwei Punktwolken, die von einem kleinen Netz aufeinander zubewegt werden. Fahre über einen Punkt für das Wortpaar; ziehen dreht, Regler gibt es nicht mehr." : "Two point clouds moved toward each other by a small network. Hover a point for the word pair; drag to rotate.";
+      if (!h) return DE ? "Zwei Punktwolken, die von einem kleinen Netz aufeinander zubewegt werden. Fahre über einen Punkt für das Wortpaar; ziehen dreht die Ansicht." : "Two point clouds moved toward each other by a small network. Hover a point for the word pair; drag to rotate.";
       var pair = WORDS[h.index];
       return (h.side === "en" ? (DE ? "Englisch: " : "English: ") + pair[0] : (DE ? "Japanisch: " : "Japanese: ") + pair[1]) +
         " · " + (DE ? "Ausrichtung " : "alignment ") + Math.round(alignment * 100) + "% · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–") + " · " + (DE ? "Abstand " : "gap ") + V.fmt(meanResidual, 3);
@@ -621,28 +680,24 @@
     window.addEventListener("resize", resize);
     window.addEventListener("tm:theme", function () { C = api.colors(); draw(); drawLoss(); });
 
-    if (window.IntersectionObserver) {
-      io = new IntersectionObserver(function (entries) {
-        inView = !!(entries[0] && entries[0].isIntersecting);
-        if (inView) startLoop(); else stopLoop();
-      }, { threshold: 0.12 });
-      io.observe(stage);
-    }
     function onVisibility() {
       if (document.hidden) stopLoop(); else startLoop();
     }
     document.addEventListener("visibilitychange", onVisibility);
 
-    restartBtn.addEventListener("click", restart);
+    restartBtn.addEventListener("click", function () { if (!started) startTraining(); else restart(); });
 
     function nextInternal() {
-      if (!ready) return true;
+      if (!ready) { pendingStart = true; return true; }
+      if (!started) { startTraining(); return true; }
+      if (done && move < 1) { move = 1; updateStatus(); draw(); return true; }
       if (done) return false;
       fast = true;
       startLoop();
       return true;
     }
     function prevInternal() {
+      if (!started) return false;
       restart();
       return true;
     }
@@ -656,6 +711,10 @@
       get step() { return steps; },
       get heat() { return heat; },
       get done() { return done; },
+      get finished() { return done && move >= 1; },
+      get started() { return started; },
+      get move() { return move; },
+      get ready() { return ready; },
       get source() { return sourceCur; },
       get target() { return targetCur; }
     };
@@ -668,8 +727,8 @@
       update: function () {},
       next: nextInternal,
       prev: prevInternal,
-      hasNext: function () { return ready ? !done : true; },
-      hasPrev: function () { return true; },
+      hasNext: function () { return ready ? !(done && move >= 1) : true; },
+      hasPrev: function () { return started; },
       onKey: function (e) { return api.util && api.util.arrowKey ? api.util.arrowKey(e, nextInternal, prevInternal) : false; },
       resize: resize,
       pause: function () { active = false; stopLoop(); },
@@ -677,7 +736,6 @@
       destroy: function () {
         dead = true;
         stopLoop();
-        if (io) { try { io.disconnect(); } catch (e) {} io = null; }
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("resize", resize);
         disposeModel();
