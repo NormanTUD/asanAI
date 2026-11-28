@@ -906,19 +906,43 @@
       var pred = DE ? "bellt" : "barks";
       head(c, DE ? "Zwei Schichten, ein Trick" : "Two layers, one trick", pad, 30, { size: small ? 17 : 21 });
       txt(c, small
-        ? (DE ? "Schicht 1 merkt den Vorgänger, Schicht 2 findet ihn im Key." : "Layer 1 remembers the predecessor, layer 2 finds it in the key.")
-        : (DE ? "Schicht 1 verschiebt den Vorgänger. Schicht 2 findet ihn im Key. Erst dann trifft die Query die Stelle von B." : "Layer 1 shifts the predecessor. Layer 2 finds it in the key. Only then does the query hit the position of B."),
-        pad, 50, { size: small ? 9.4 : 10.4, color: C.muted });
+        ? (DE ? "Schicht 1 schreibt den Vorgänger. Schicht 2 findet ihn im Key. OV kopiert das nächste Token." : "Layer 1 writes the predecessor. Layer 2 finds it in the key. OV copies the next token.")
+        : (DE ? "Schicht 1 schreibt „Vorgänger: " + tok + "“ an Position 2. Schicht 2 liest das im Key; die Query des aktuellen " + tok + " passt. OV kopiert „" + pred + "“." : "Layer 1 writes “predecessor: " + tok + "” at position 2. Layer 2 reads it in the key; the current " + tok + " query matches. OV copies “" + pred + "”."),
+        pad, 50, { size: small ? 9.2 : 10.2, color: C.muted });
       accent(c, pad, 64, 38);
 
-      var yLine = H * 0.38;
-      var yTok = H * 0.68;
-      var yInfo = H * 0.83;
-      var x0 = W * 0.14, x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.78;
+      var yTok = H * 0.62;
       var tw = small ? 34 : 40, th = small ? 30 : 34;
-      var r1 = small ? 13 : 15, r2 = small ? 15 : 17;
-      var sInfo = small ? 7.6 : 8.8;
+      var x0 = W * 0.15, x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.83;
+      var badgeSize = small ? 7.8 : 8.8;
+      var badgeText = (DE ? "Vorgänger: " : "predecessor: ") + tok;
+      var bw = pillWidth(c, badgeText, badgeSize);
+      var badgeX = x1;
+      var badgeY = yTok - th / 2 - (small ? 36 : 46);
+      var labelSize = small ? 7.8 : 8.8;
 
+      // Three separate lanes: layer 2 above, layer 1 in the middle, OV below.
+      curveArrow(c, [
+        [x3, yTok - th / 2 - 2],
+        [x3, badgeY - 38],
+        [badgeX + bw / 2 + 48, badgeY - 38],
+        [badgeX + bw / 2 + 4, badgeY]
+      ], V.alpha(C.gold, 0.88), 1.5, false);
+      curveArrow(c, [
+        [x0, yTok - th / 2 - 2],
+        [x0, badgeY + 12],
+        [badgeX - bw / 2 - 48, badgeY + 12],
+        [badgeX - bw / 2 - 4, badgeY]
+      ], V.alpha(C.blue, 0.88), 1.5, false);
+      var yCopy = yTok + th / 2 + (small ? 26 : 34);
+      curveArrow(c, [
+        [x1, yTok + th / 2 + 2],
+        [x1, yCopy],
+        [x3, yCopy],
+        [x3, yTok + th / 2 + 2]
+      ], V.alpha(C.sky, 0.82), 1.3, true);
+
+      // Token row.
       chipBox(c, tok, x0, yTok, tw, th, C.green, true);
       chipBox(c, pred, x1, yTok, tw, th, C.sky, true);
       chipBox(c, "…", x2, yTok, tw, th, C.lineStrong, false);
@@ -927,101 +951,37 @@
       for (var i = 0; i < xs.length; i++) {
         txt(c, String(i + 1), xs[i], yTok + th / 2 + 10, { align: "center", size: 7.6, color: C.muted });
       }
-      txt(c, (DE ? "Query: " : "query: ") + tok, x3, yTok - th / 2 - 11, {
-        align: "center", size: small ? 8.2 : 9.2, color: C.gold,
-        font: '700 ' + (small ? 8.2 : 9.2) + 'px "Open Sans", sans-serif', bg: C.paper, bgAlpha: 0.86
-      });
       addHover(x0 - tw / 2, yTok - th / 2, tw, th, DE ? "Früheres „" + tok + "“ (Position 1)." : "Earlier “" + tok + "” (position 1).");
       addHover(x1 - tw / 2, yTok - th / 2, tw, th, DE ? "„" + pred + "“ (Position 2). Es folgte auf das frühere „" + tok + "“." : "“" + pred + "” (position 2). It followed the earlier “" + tok + "”.");
+      addHover(x2 - tw / 2, yTok - th / 2, tw, th, DE ? "Dazwischen liegt Kontext." : "Context lies in between.");
       addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
-      c.save();
-      c.strokeStyle = V.alpha(C.line, 0.95);
-      c.lineWidth = 1.4;
-      c.beginPath();
-      c.moveTo(pad + 6, yLine);
-      c.lineTo(W - pad - 24, yLine);
-      c.stroke();
-      c.restore();
-      V.arrow(c, W - pad - 44, yLine, W - pad - 12, yLine, V.alpha(C.lineStrong, 0.95), 1.4, 7);
-      txt(c, DE ? "Residualstrom" : "residual stream", W - pad - 4, yLine - 12, {
-        align: "right", size: 7.8, color: C.muted
-      });
+      // What layer 1 wrote into position 2.
+      var badgeW = textPill(c, badgeText, badgeX, badgeY, C.sky, true, badgeSize);
+      addHover(badgeX - badgeW / 2, badgeY - badgeSize, badgeW, badgeSize * 2, DE ? "Residual an Position 2: „Vorgänger: " + tok + "“. Schicht 2 liest diese Info im Key." : "Residual at position 2: “predecessor: " + tok + "”. Layer 2 reads this information in the key.");
 
-      txt(c, DE ? "Schicht 1 · Vorgänger merken" : "Layer 1 · remember predecessor", x1, yLine - r1 - 29, { align: "center", size: small ? 8 : 8.8, color: C.muted });
-      txt(c, "Previous-Token-Head", x1, yLine - r1 - 15, {
-        align: "center", size: small ? 9.4 : 10.8,
-        font: '700 ' + (small ? 9.4 : 10.8) + 'px "Barlow", "Open Sans", sans-serif', color: C.blue
-      });
-      txt(c, DE ? "Schicht 2 · Key trifft Query" : "Layer 2 · key meets query", x3, yLine - r2 - 29, { align: "center", size: small ? 8 : 8.8, color: C.muted });
-      txt(c, "Induction Head", x3, yLine - r2 - 15, {
-        align: "center", size: small ? 9.4 : 10.8,
-        font: '700 ' + (small ? 9.4 : 10.8) + 'px "Barlow", "Open Sans", sans-serif', color: C.gold
-      });
-      glowNode(c, x1, yLine, r1, C.blue);
-      glowNode(c, x3, yLine, r2, C.gold);
-      addHover(x1 - r1, yLine - r1, r1 * 2, r1 * 2, DE ? "Schicht 1, Previous-Token-Head: liest das Token davor und schreibt es als Vorgängerinfo in den Residualstrom." : "Layer 1, previous-token head: reads the previous token and writes it as predecessor information into the residual stream.");
-      addHover(x3 - r2, yLine - r2, r2 * 2, r2 * 2, DE ? "Schicht 2, Induction-Head: vergleicht die Query des aktuellen Tokens mit dem Key. Der Key enthält wegen Schicht 1 den Vorgänger." : "Layer 2, induction head: compares the current token's query with the key. Because of layer 1, the key contains the predecessor.");
+      // Layer labels sit on their own lanes.
+      var l1Text = DE ? "1 · Previous-Token" : "1 · previous token";
+      var l1W = pillWidth(c, l1Text, labelSize);
+      var l1X = (x0 + badgeX - bw / 2) / 2;
+      var l1Y = badgeY - 30;
+      textPill(c, l1Text, l1X, l1Y, C.blue, true, labelSize);
+      addHover(l1X - l1W / 2, l1Y - labelSize, l1W, labelSize * 2, DE ? "Previous-Token-Head: liest Position 1 und schreibt den Vorgänger an Position 2." : "Previous-token head: reads position 1 and writes the predecessor to position 2.");
 
-      curveArrow(c, [
-        [x0, yTok - th / 2 - 2],
-        [x0, yLine + 26],
-        [x1 - r1 - 26, yLine + 18],
-        [x1 - r1 - 2, yLine + 4]
-      ], V.alpha(C.blue, 0.9), 1.4, false);
-      txt(c, DE ? "1  liest das Token davor" : "1  reads the previous token", (x0 + x1) / 2, yLine + 32, {
-        align: "center", size: small ? 7.6 : 8.4, color: C.blue, bg: C.paper, bgAlpha: 0.86
-      });
+      var l2Text = DE ? "2 · Induction · Key" : "2 · induction · key";
+      var l2W = pillWidth(c, l2Text, labelSize);
+      var l2X = (badgeX + bw / 2 + x3) / 2;
+      var l2Y = badgeY - 64;
+      textPill(c, l2Text, l2X, l2Y, C.gold, true, labelSize);
+      addHover(l2X - l2W / 2, l2Y - labelSize, l2W, labelSize * 2, DE ? "Induction-Head: Die Query des aktuellen „" + tok + "“ an Position 4 trifft den Key an Position 2, weil dort „Vorgänger: " + tok + "“ steht." : "Induction head: the query of the current “" + tok + "” at position 4 matches the key at position 2, because it contains “predecessor: " + tok + "”.");
 
-      txt(c, small
-        ? (DE ? "nach Schicht 1" : "after layer 1")
-        : (DE ? "nach Schicht 1 im Residualstrom" : "after layer 1 in the residual stream"),
-        pad, yInfo - 17, { size: small ? 7.4 : 8.2, color: C.muted });
-      textPill(c, "—", x0, yInfo, C.lineStrong, false, sInfo);
-      textPill(c, (DE ? "Vorgänger: " : "predecessor: ") + tok, x1, yInfo, C.sky, true, sInfo);
-      textPill(c, (DE ? "Vorgänger: " : "predecessor: ") + pred, x2, yInfo, C.lineStrong, false, sInfo);
-      textPill(c, (DE ? "Output: " : "output: ") + pred, x3, yInfo, C.gold, true, sInfo);
-      addHover(x1 - 54, yInfo - 10, 108, 20, DE ? "Key an Position 2: „Vorgänger: " + tok + "“. Genau das schreibt Schicht 1." : "Key at position 2: “predecessor: " + tok + "”. That is what layer 1 writes.");
-      addHover(x3 - 48, yInfo - 10, 96, 20, DE ? "Der OV-Teil schreibt den kopierten Inhalt „" + pred + "“ an die aktuelle Stelle. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part writes the copied content “" + pred + "” to the current position. That raises its probability.");
+      var ovText = DE ? "3 · OV kopiert " + pred : "3 · OV copies " + pred;
+      var ovW = pillWidth(c, ovText, labelSize);
+      var ovX = (x1 + x3) / 2;
+      textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
+      addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "OV kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "OV copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
 
-      V.arrow(c, x1, yLine + r1 + 2, x1, yInfo - 10, V.alpha(C.blue, 0.9), 1.4, 6);
-      txt(c, DE ? "schreibt" : "writes", x1 + 6, (yLine + r1 + yInfo) / 2 - 2, { size: 7.4, color: C.blue });
-
-      curveArrow(c, [
-        [x1 + 30, yInfo - 10],
-        [x1 + 54, yLine + 46],
-        [x3 - r2 - 34, yLine + 30],
-        [x3 - r2 - 2, yLine + 5]
-      ], V.alpha(C.sky, 0.85), 1.2, true);
-      txt(c, DE ? "2  Key: Vorgänger " + tok : "2  key: predecessor " + tok, (x1 + x3) / 2, yLine + 46, {
-        align: "center", size: small ? 7.4 : 8.2, color: C.sky, bg: C.paper, bgAlpha: 0.9
-      });
-
-      V.arrow(c, x3, yTok - th / 2 - 2, x3, yLine + r2 + 2, V.alpha(C.gold, 0.9), 1.4, 6);
-      txt(c, (DE ? "Query " : "query ") + tok, x3 + 6, (yTok - th / 2 + yLine + r2) / 2, { size: 7.6, color: C.gold });
-
-      curveArrow(c, [
-        [x3 - r2 * 0.7, yLine + r2 * 0.7],
-        [x3 - 54, yTok - 54],
-        [x1 + tw * 0.52, yTok - 34],
-        [x1 + tw * 0.52, yTok - th / 2 - 3]
-      ], V.alpha(C.gold, 0.95), 1.5, false);
-      addHover(x1 + tw * 0.5, yTok - 62, x3 - x1 - tw, 44, DE ? "Die Query trifft den Key bei „" + pred + "“. Die Attention richtet sich deshalb auf diese Stelle." : "The query matches the key at “" + pred + "”. Attention therefore moves to that position.");
-
-      curveArrow(c, [
-        [x1 + tw * 0.48, yTok - th / 2 - 4],
-        [x1 + 60, yTok - th / 2 - 28],
-        [x3 - 60, yTok - th / 2 - 28],
-        [x3 - tw * 0.48, yTok - th / 2 - 4]
-      ], V.alpha(C.sky, 0.82), 1.2, true);
-      txt(c, DE ? "3  OV kopiert " + pred : "3  OV copies " + pred, (x1 + x3) / 2, yTok - th / 2 - 37, {
-        align: "center", size: small ? 7.4 : 8.2, color: C.sky, bg: C.paper, bgAlpha: 0.9
-      });
-      addHover(x1 + tw * 0.5, yTok - th / 2 - 46, x3 - x1 - tw, 42, DE ? "Der OV-Schaltkreis kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, und erhöht damit dessen Logit an der aktuellen Stelle." : "The OV circuit copies the content at the matched position, namely “" + pred + "”, and raises its logit at the current position.");
-
-      txt(c, small
-        ? (DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream.")
-        : (DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom; erst dadurch hängt der Key von ihm ab." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream; only then does the key depend on it."),
+      txt(c, DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom; erst dadurch hängt der Key von ihm ab." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream; only then does the key depend on it.",
         W / 2, H - 15, { align: "center", size: small ? 7.2 : 8.2, color: C.muted });
     }
 

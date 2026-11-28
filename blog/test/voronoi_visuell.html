@@ -387,7 +387,7 @@ canvas { display: block; }
   .slide { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; gap: 18px; overflow-y: auto; }
   .copy { max-width: 100%; max-height: none; overflow: visible; }
   .sentence { font-size: clamp(21px, 4.6vw, 32px); }
-  .visual { align-items: flex-start; }
+  .visual { align-items: flex-start; max-height: none; }
   .visual .demo { max-height: none; }
   .slide[data-no]::after { display: none; }
   .hint { display: none; }
@@ -487,6 +487,9 @@ canvas { display: block; }
 .toggle input:checked::after { transform: translateX(11px); }
 .gta-select { font-family: var(--mono); font-size: 7px; color: var(--ink-soft); background: #faf7ee; border: 1px solid var(--line-soft); border-radius: 6px; padding: 3px 5px; cursor: pointer; }
 .gta-select:disabled { opacity: .45; cursor: default; }
+.hgt-legend { display: none; align-items: center; gap: 4px; font-family: var(--mono); font-size: 6px; color: var(--ink-faint); }
+.hgt-legend.is-on { display: inline-flex; }
+.hgt-legend i { width: 48px; height: 6px; border-radius: 3px; border: 1px solid var(--line-soft); background: linear-gradient(90deg,#d6c6a0,#7e9e6b,#a6966a,#92765a,#b0a08e,#dcd6ca); }
 .coord-list { display: flex; flex-direction: column; gap: 4px; }
 .coord-row { display: flex; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid var(--line-soft); border-radius: 6px; background: #faf7ee; font-family: var(--mono); font-size: 6.5px; color: var(--ink-soft); cursor: pointer; transition: border-color .2s, background .2s; }
 .coord-row b { color: var(--accent); font-weight: 500; }
@@ -560,6 +563,7 @@ canvas { display: block; }
           <option value="1">San Fierro</option>
           <option value="2" selected>Las Venturas</option>
         </select>
+        <span class="hgt-legend" id="gtaHLegend" aria-hidden="true"><span>0</span><i></i><span>526 m</span></span>
       </div>
       <div class="gta-real">
         <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit acht Krankenhäusern und Voronoi-Zellen"></canvas>
@@ -692,7 +696,7 @@ canvas { display: block; }
       <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>8 Respawn-Kliniken, „nearest hospital“ nach dem Tod.</p><a href="https://gta.wiki/w/Hospitals" target="_blank" rel="noopener">gta.wiki/w/Hospitals</a></div>
       <div class="source-card"><div class="label">Logik</div><h3>gta-reversed: CRestart.cpp</h3><p>3D-Distanz, ×6-Stadt-Malus, Freischaltung über STAT_CITY_UNLOCKED.</p><a href="https://github.com/gta-reversed/gta-reversed/blob/master/source/game_sa/Restart.cpp" target="_blank" rel="noopener">github.com/gta-reversed · Restart.cpp</a></div>
       <div class="source-card"><div class="label">Punkte</div><h3>GTAMods: 016C</h3><p>ADD_HOSPITAL_RESTART: x, y, z, Heading, town_number; maximal 8 Punkte.</p><a href="https://gtamods.com/wiki/016C" target="_blank" rel="noopener">gtamods.com/wiki/016C</a></div>
-      <div class="source-card"><div class="label">Höhen</div><h3>MTA Wiki: Map Height</h3><p>31×31 Terrainhöhen, 200×200 Einheiten, Blickpunkte von −15 bis 15; GFDL.</p><a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">wiki.multitheftauto.com · Dataset-map-height</a></div>
+      <div class="source-card"><div class="label">Höhen</div><h3>MTA Wiki: Map Height</h3><p>31×31 Terrainhöhen, 200×200 Einheiten, Stützpunkte von −15 bis 15; GFDL.</p><a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">wiki.multitheftauto.com · Dataset-map-height</a></div>
     </div></div>
   </section>
 
@@ -1474,6 +1478,7 @@ const gtaOpacityVal = $('gtaOpacityVal');
 const gtaHeight = $('gtaHeight');
 const gtaGame = $('gtaGame');
 const gtaUnlock = $('gtaUnlock');
+const gtaHLegend = $('gtaHLegend');
 if (gtaOpacity) {
   gtaOpacity.addEventListener('input', () => {
     gtaOpacityVal.textContent = gtaOpacity.value + ' %';
@@ -1482,6 +1487,7 @@ if (gtaOpacity) {
 }
 function onGtaModeChange() {
   if (gtaUnlock) gtaUnlock.disabled = !(gtaGame && gtaGame.checked);
+  if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
   gtaRealView.click = null;
   drawGTA();
 }
