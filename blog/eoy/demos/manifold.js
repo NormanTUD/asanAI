@@ -73,6 +73,7 @@
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
     var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
     var initialMean = 1;
+    var perf = { tf: 0, build: 0, warmup: 0, build2: 0, start: 0, firstTick: 0, firstTrain: 0, firstMove: 0 };
 
     var N = 7, COUNT = N * N;
     var PAIRS = [
@@ -601,8 +602,8 @@
       computeCurrent();
     }
 
-    function trainStep() {
-      if (!model || !optimizer || done || !window.tf) return;
+    function trainOptimizerStep() {
+      if (!model || !optimizer || !window.tf) return false;
       var lossTensor = tf.tidy(function () {
         return optimizer.minimize(function () {
           var params = model.apply(xs);
@@ -628,8 +629,14 @@
           return tf.mean(tf.mul(tf.square(diff), weights));
         }, true);
       });
-      if (!lossTensor) { done = true; updateStatus(); return; }
+      if (!lossTensor) return false;
       lossTensor.dispose();
+      return true;
+    }
+
+    function trainStep() {
+      if (!model || !optimizer || done || !window.tf) return;
+      if (!trainOptimizerStep()) { done = true; updateStatus(); return; }
       steps++;
       predict();
       updateMetrics();
@@ -638,6 +645,16 @@
       if (lossHistory.length > 240) lossHistory.shift();
       if (steps >= maxSteps || (alignment >= 0.98 && inlierMaxResidual < 0.02 && steps > 18)) done = true;
       updateStatus();
+    }
+
+    function warmup() {
+      if (!model || !optimizer) return;
+      var t0 = performance.now();
+      try {
+        trainOptimizerStep();
+        trainOptimizerStep();
+      } catch (e) {}
+      perf.warmup = performance.now() - t0;
     }
 
     function buildModel() {
@@ -677,13 +694,20 @@
       if (autoRotate && ready && !drag) yaw += 0.0022;
       if (started && ready) {
         var was = move;
+        if (!perf.firstTick) perf.firstTick = performance.now() - perf.start;
+        var trainStart = performance.now();
         if (!done) {
           var n = fast ? 8 : 2;
           for (var i = 0; i < n && !done; i++) trainStep();
           drawLoss();
         }
+        if (!perf.firstTrain) perf.firstTrain = performance.now() - trainStart;
         if (move < 1) move = Math.min(1, move + (fast ? 0.04 : 0.012));
-        if (firstMotion) { move = Math.max(move, 0.06); firstMotion = false; }
+        if (firstMotion) {
+          move = Math.max(move, 0.06);
+          firstMotion = false;
+          perf.firstMove = performance.now() - perf.start;
+        }
         if (was < 1 && move >= 1) updateStatus();
       }
       draw();
@@ -701,10 +725,18 @@
 
     function boot() {
       updateStatus();
+      var t0 = performance.now();
       waitTf(api.asset("assets/tf.min.js")).then(function () {
         if (dead) return;
-        ready = true;
+        perf.tf = performance.now() - t0;
+        var tb = performance.now();
         buildModel();
+        perf.build = performance.now() - tb;
+        warmup();
+        var tb2 = performance.now();
+        buildModel();
+        perf.build2 = performance.now() - tb2;
+        ready = true;
         updateStatus();
         draw();
         drawLoss();
@@ -726,6 +758,10 @@
       pendingStart = false;
       if (!model) buildModel();
       started = true;
+      perf.start = performance.now();
+      perf.firstTick = 0;
+      perf.firstTrain = 0;
+      perf.firstMove = 0;
       predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
       move = 0;
       firstMotion = true;
@@ -889,6 +925,7 @@
       get zoom() { return zoom; },
       get autoRotate() { return autoRotate; },
       get defaultCamera() { return DEFAULT_CAMERA; },
+      get timings() { return perf; },
       get move() { return move; },
       get ready() { return ready; },
       get source() { return sourceCur; },
