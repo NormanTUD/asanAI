@@ -455,10 +455,10 @@
         ]
       },
       "edit": {
-        "body": "Zwei Schichten, ein Trick. Der Previous-Token-Head in Schicht 1 merkt sich für jede Position, welches Token davor stand. Der Induktionskopf in Schicht 2 fragt mit dem aktuellen $A$. Sein Key enthält das vorherige Token; deshalb trifft er die frühere Stelle, an der vor $A$ ebenfalls $A$ stand. Von dort kopiert er $B$.\n\n$A$ und $B$ sind Platzhalter für beliebige Wörter. Das ist K-Composition: Der Key hängt vom vorherigen Token ab. Deshalb braucht der Schaltkreis mindestens zwei Schichten.",
+        "body": "Der Trick ist die Arbeitsteilung zwischen zwei Schichten. Schicht 1 verschiebt Information um eine Position: Jede Stelle bekommt den Vorgänger. Schicht 2 kann deshalb mit dem aktuellen $A$ nach einer Stelle suchen, deren Vorgänger $A$ war. Das ist die Stelle direkt nach dem früheren $A$, also $B$. Der OV-Teil kopiert $B$.\n\nKonkret: „Hund bellt … Hund“. Schicht 1 schreibt an „bellt“: „Vorgänger: Hund“. Die Query des aktuellen „Hund“ passt auf diesen Key. Die Attention geht auf „bellt“, und OV kopiert „bellt“ als nächstes Token.\n\nDas ist K-Composition: Der Key des Induktionskopfs liest einen Unterraum, den der Previous-Token-Head geschrieben hat. Ein einzelner Head hat keinen früheren Head, dessen Output er in seinen Key aufnehmen könnte. Deshalb braucht der Schaltkreis mindestens zwei Schichten.",
         "title": "Zwei Schichten, ein Trick",
         "kicker": "Schaltkreis",
-        "watch": "Klicke Weiter. Verfolge den Weg vom Previous-Token-Head zum Induktionskopf.",
+        "watch": "Fahre über Knoten und Pfeile. Blau ist Schicht 1 (Vorgänger merken), Gold ist die Attention auf B, gestrichelt ist der OV-Kopiervorgang.",
         "groups": [
           {
             "id": "g-basics",
@@ -467,7 +467,7 @@
               {
                 "id": "q-context",
                 "title": "Was ist der Kontext?",
-                "body": "Der Kopf liest keine Bedeutung. Er vergleicht gelernte Vektoren: Wenn zwei Stellen ähnlich genug sind, schaut er dorthin.",
+                "body": "Der Kopf liest keine Bedeutung. Er vergleicht gelernte Vektoren: Wenn zwei Stellen ähnlich genug sind, schaut er dorthin. Die Schichten bauen nur die Information, die der Vergleich braucht.",
                 "tex": "",
                 "kind": "question"
               },
@@ -486,9 +486,9 @@
             "questions": [
               {
                 "id": "q-box-circ-1",
-                "title": "Der Key ist verschoben",
-                "body": "Der Induktionskopf liest einen Key, der aus Token plus Vorgänger besteht. Deshalb kann seine Query mit dem aktuellen $A$ eine Stelle treffen, an der vorher $A$ stand, obwohl dort jetzt $B$ steht.",
-                "tex": "\\underbrace{\\underbrace{\\mathbf{k}_j}_{\\text{Key}} = \\underbrace{W_K}_{\\text{gelernt}}\\,\\underbrace{(\\mathbf{x}_j + \\mathbf{h}^{\\mathrm{prev}}_j)}_{\\text{Token + Previous-Token-Head}}}_{\\text{Key mit Vorgänger}}",
+                "title": "Der Key gehört zur Stelle B",
+                "body": "Der Key an der Stelle $B$ besteht aus dem Token $B$ plus dem Vorgänger $A$. Die Query des aktuellen $A$ trifft deshalb die Stelle $B$, nicht das frühere $A$. Der OV-Teil liest dort den Inhalt $B$.",
+                "tex": "\\underbrace{\\underbrace{\\mathbf{k}_B}_{\\text{Key bei }B} = \\underbrace{W_K}_{\\text{gelernt}}\\,\\underbrace{(\\mathbf{x}_B + \\mathbf{h}^{\\mathrm{prev}}_B)}_{\\text{Token }B + \\text{Vorgänger }A}}_{\\text{Key enthält den Vorgänger}}",
                 "kind": "trivia"
               }
             ]
@@ -500,7 +500,7 @@
               {
                 "id": "q-box-circ-2",
                 "title": "Zwei Schichten minimum",
-                "body": "Der Previous-Token-Head muss seinen Output in den Residualstrom schreiben, bevor der Induktionskopf ihn lesen kann. Ein einzelner Head hat keinen früheren Head, dessen Output er in seinen Key aufnehmen könnte.",
+                "body": "Der Previous-Token-Head muss seinen Output in den Residualstrom schreiben, bevor der Induktionskopf ihn lesen kann. Ein einzelner Head kann seinen Key nur aus dem Token an seiner eigenen Stelle bilden.",
                 "tex": "",
                 "kind": "trivia"
               }
@@ -555,7 +555,7 @@
       "substep": 4,
       "substep_count": 4,
       "text_key": "11.4",
-      "slide_title": "Vier Köpfe, vier Regeln",
+      "slide_title": "Arten von Heads: Copy Heads",
       "slide_kicker": "Familie",
       "changed_fields": [
         "title",
@@ -572,10 +572,10 @@
         "groups": []
       },
       "edit": {
-        "body": "Induktion ist ein Mitglied einer Familie von Copy-Heads. Ein Duplicate-Token-Head schaut auf ein früheres Vorkommen desselben Tokens und kopiert dessen Position. Ein Successor-Head erhöht ein geordnetes Token (Montag → Dienstag) über eine gelernte Richtung. Ein Name-Mover-Head kopiert einen Namen aus dem Kontext in die Antwort. Alle teilen denselben Kern: Attention wählt eine Quelle, OV schreibt ihren Inhalt. Was sie unterscheidet, ist die Regel, die die Quelle wählt.\n\nDie vier Köpfe sind keine vier Etiketten für dieselbe Sache. Induktion und Duplicate arbeiten über Wiederholung im Kontext; Successor über eine gelernte Ordnung; Name-Mover über eine Aufgabe mit zwei Kandidaten. Klicke die Karten.",
-        "title": "Vier Köpfe, vier Regeln",
+        "body": "Attention-Heads sind keine festen Bauteile mit einer einzigen Aufgabe. Man beschreibt sie funktional: Welche Stelle wählt die Attention, und was schreibt der OV-Teil dorthin? Eine wichtige Familie sind Copy-Heads: Die Attention wählt eine Quelle im Kontext, OV kopiert deren Inhalt.\n\nVier Beispiele:\n• Induktionskopf: „Hund bellt … Hund“ → „bellt“. Er sucht ein früheres Vorkommen des aktuellen Tokens und kopiert das Token, das damals folgte.\n• Duplicate-Token-Head: „Lena … Lena“ → Position. Er kopiert die Position des früheren „Lena“.\n• Successor-Head: Montag → Dienstag. Er verschiebt ein geordnetes Token entlang einer gelernten Richtung.\n• Name-Mover-Head: „Mary … John … Mary“ → Mary. Er kopiert einen Namen aus dem Kontext in die Antwort.\n\nDer Unterschied liegt nicht im Kopieren, sondern in der Regel, die die Quelle wählt. Ein Head kann mehrere Rollen tragen, und dieselbe Rolle kann über mehrere Heads verteilt sein. Der Induktionskopf ist der bekannteste Fall; wie er mit zwei Schichten funktioniert, kommt als Nächstes.",
+        "title": "Arten von Heads: Copy Heads",
         "kicker": "Familie",
-        "watch": "Klicke eine Karte. Vergleiche, welche Quelle die Attention wählt und was kopiert wird.",
+        "watch": "Klicke eine Karte. Vergleiche, welche Quelle die Attention wählt und was kopiert wird. Der Induktionskopf kommt als Nächstes.",
         "groups": [
           {
             "id": "g-basics",
@@ -723,10 +723,10 @@
         "groups": []
       },
       "edit": {
-        "body": "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score von unter 0,15 auf etwa 0,4 Nats. Die Loss-Kurve bekommt dort einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle. Für die Folie reicht: Ein gelerntes Muster und eine messbare Fähigkeit tauchen zusammen auf.",
+        "body": "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score, und die Loss-Kurve bekommt einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle.",
         "title": "Der Phase Change",
         "kicker": "Emergenz",
-        "watch": "Klicke Weiter. Sieh, wie die Kurven im selben Fenster springen.",
+        "watch": "Fahre über Kurven, Fenster und Achsen: Jeder Punkt zeigt Wert und Tokenzahl. Im Loss sieht man dort einen kleinen Buckel: Die Verbesserung wird kurz sichtbar stärker.",
         "groups": [
           {
             "id": "g-basics",

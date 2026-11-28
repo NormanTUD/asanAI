@@ -61,9 +61,9 @@
       "body": ""
     },
     "13": {
-      "kicker": "",
-      "title": "Was sind neuronale Netze?",
-      "body": "Ein neuronales Netz ist zuerst eine parametrisierte Funktion. Das kleinste Beispiel ist ein Neuron: ŷ = w · x + b. Es hat zwei Parameter und kann nur eine Gerade zeichnen. Die Demo zeigt genau das: Die Gerade passt sich an die Punkte an, aber sie kann den Sinus nur grob annähern, nicht biegen. Die vertikalen Striche sind die Fehler. Aus diesen Fehlern berechnet das Training den Loss."
+      "kicker": "FFN",
+      "title": "Das FFN",
+      "body": "Ein Feed-Forward-Netzwerk ist eine Funktion mit Parametern: Werte rein, Werte raus. Die Schichten im FFN sind Dense-Layer: linear(x) = W · x + B. W und B sind lernbar. In der Demo sind beide einfache Zahlen, deshalb kann das Netz nur eine Gerade lernen. Mehrere Schichten mit Aktivierung können jede Funktion approximieren."
     },
     "14": {
       "kicker": "Optimizer",
@@ -218,9 +218,9 @@
       "body": ""
     },
     "13": {
-      "kicker": "",
-      "title": "What are neural networks?",
-      "body": "A neural network is first a parameterised function. The smallest example is one neuron: ŷ = w · x + b. It has two parameters and can draw only a straight line. The demo shows exactly that: the line adapts to the points, but it cannot bend the sine. The vertical strokes are the errors. From these errors the training computes the loss."
+      "kicker": "FFN",
+      "title": "The FFN",
+      "body": "A feed-forward network is a function with parameters: values in, values out. The layers in the FFN are dense layers: linear(x) = W · x + B. W and B are learnable. In the demo both are simple numbers, so the network can learn only a straight line. Several layers with activations can approximate any function."
     },
     "14": {
       "kicker": "Optimizer",

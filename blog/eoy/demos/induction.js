@@ -38,14 +38,14 @@
     var copyHits = [];
     var ARIA = {
       sequence: DE
-        ? "Echter Beispieltext mit Hund und bellt. Links der Text; rechts drei Schritte: Schicht 1 merkt den Vorgänger, Schicht 2 findet den Key, zusammen wird bellt kopiert und vorhergesagt."
-        : "Real example text with dog and barks. On the left the text; on the right three steps: layer 1 remembers the predecessor, layer 2 finds the key, together barks is copied and predicted.",
+        ? "Echter Beispieltext mit Hund und bellt. Links der Text; rechts drei Panels: Schicht 1 merkt den Vorgänger, Schicht 2 ohne Schicht 1 findet nur das frühere Hund, zusammen trifft die Query den Key und kopiert bellt."
+        : "Real example text with dog and barks. On the left the text; on the right three panels: layer 1 remembers the predecessor, layer 2 without layer 1 finds only the earlier dog, together the query hits the key and copies barks.",
       copy: DE
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Schaltkreis aus zwei Köpfen: Previous-Token-Head in Schicht 1, Induction Head in Schicht 2."
-        : "Two-head circuit: a previous-token head in layer one, an induction head in layer two.",
+        ? "Schaltkreis aus zwei Schichten: Schicht 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt."
+        : "Two-layer circuit: layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -488,15 +488,15 @@
     }
 
     function drawLayer2PanelAlone(c, x, y, w, h, tok, pred, small) {
-      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 2 allein" : "Layer 2 alone", "Induction-Head", C.gold, small);
-      addHover(x, y, w, 30, DE ? "Schicht 2: Induction-Head. Sie vergleicht die Query des aktuellen Tokens mit den Keys." : "Layer 2: induction head. It compares the query of the current token with the keys.");
-      txt(c, DE ? "Query „" + tok + "“ liest die Keys." : "Query “" + tok + "” reads the keys.", x + 10, top + 8, {
+      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 2 ohne Schicht 1" : "Layer 2 without layer 1", "Induction-Head", C.gold, small);
+      addHover(x, y, w, 30, DE ? "Schicht 2 ohne Schicht 1: Der Key enthält nur das Token an der Stelle selbst. Die Query findet deshalb nicht die Stelle von „" + pred + "“." : "Layer 2 without layer 1: the key contains only the token at that position. The query therefore does not find the position of “" + pred + "”.");
+      txt(c, DE ? "Key = Token selbst. Query „" + tok + "“ trifft das frühere „" + tok + "“, nicht „" + pred + "“." : "Key = the token itself. Query “" + tok + "” hits the earlier “" + tok + "”, not “" + pred + "”.", x + 10, top + 8, {
         size: small ? 9.5 : 10.5, color: C.soft
       });
-      addHover(x + 10, top + 2, w - 20, 24, DE ? "Die Query fragt: Wo stand davor dasselbe Token? Die Keys antworten mit ihren Vorgängern." : "The query asks: where did the same token stand before? The keys answer with their predecessors.");
+      addHover(x + 10, top + 2, w - 20, 24, DE ? "Ohne Schicht 1 fehlt der Vorgänger im Key. Damit kann die Query „" + tok + "“ die Stelle „" + pred + "“ nicht finden." : "Without layer 1 the predecessor is missing from the key. The query “" + tok + "” therefore cannot find the “" + pred + "” position.");
       var tokens = [tok, pred, "…", DE ? "der" : "the", tok];
-      var keys = ["–", tok, pred, "…", DE ? "der" : "the"];
-      var weights = [0.03, 0.82, 0.04, 0.02, 0.09];
+      var keys = [tok, pred, "…", DE ? "der" : "the", tok];
+      var weights = [0.72, 0.05, 0.07, 0.06, 0.10];
       var n = tokens.length;
       var colW = Math.min(78, (w - 20) / n);
       var startX = x + (w - n * colW) / 2;
@@ -523,15 +523,10 @@
       for (var i = 0; i < n; i++) {
         var cx = startX + i * colW + colW / 2;
         txt(c, keys[i], cx, keyY, {
-          align: "center", size: small ? 8.5 : 9.5, color: i === 1 ? C.sky : C.muted,
+          align: "center", size: small ? 8.5 : 9.5, color: C.muted,
           font: '700 ' + (small ? 8.5 : 9.5) + 'px "Open Sans", sans-serif'
         });
-        addHover(cx - colW / 2, keyY - 9, colW, 18, i === 1
-          ? (DE ? "Key bei „" + pred + "“: davor war „" + tok + "“. Deshalb passt die Query." : "Key at “" + pred + "”: before it was “" + tok + "”. That is why the query matches.")
-          : i === 0 ? (DE ? "Erste Stelle: kein Vorgänger, daher kein Key." : "First position: no predecessor, so no key.")
-          : i === 2 ? (DE ? "Ausgelassene Stelle: kein exakter Key sichtbar; der Kontext läuft weiter." : "Omitted position: no exact key is visible; the context continues.")
-          : i === 3 ? (DE ? "Key beim Füllwort „" + tokens[i] + "“: Sein Vorgänger liegt im ausgelassenen Teil." : "Key at the filler “" + tokens[i] + "”: its predecessor lies in the omitted section.")
-          : (DE ? "Key am aktuellen „" + tokens[i] + "“: davor stand „" + keys[i] + "“; die Query sucht das frühere Muster." : "Key at the current “" + tokens[i] + "”: before it was “" + keys[i] + "”; the query looks for the earlier pattern."));
+        addHover(cx - colW / 2, keyY - 9, colW, 18, DE ? "Key ohne Schicht 1: nur das Token an dieser Stelle, kein Vorgängerwissen." : "Key without layer 1: only the token at this position, no predecessor information.");
       }
       txt(c, "Gewicht", x + 10, weightY - 9, {
         size: small ? 8 : 9, color: C.muted,
@@ -541,34 +536,32 @@
         var cx = startX + i * colW + colW / 2;
         var pct = Math.round(weights[i] * 100) + "%";
         txt(c, pct, cx, weightY, {
-          align: "center", size: small ? 8.5 : 9.5, color: i === 1 ? C.gold : C.muted,
+          align: "center", size: small ? 8.5 : 9.5, color: i === 0 ? C.gold : C.muted,
           font: '700 ' + (small ? 8.5 : 9.5) + 'px "Open Sans", sans-serif'
         });
-        addHover(cx - colW / 2, weightY - 9, colW, 18, i === 1
-          ? (DE ? "Attention-Gewicht bei „" + pred + "“: " + pct + ". Das ist der höchste Wert." : "Attention weight at “" + pred + "”: " + pct + ". This is the highest value.")
-          : i === 2 ? (DE ? "Attention-Gewicht an der ausgelassenen Stelle: " + pct + " (illustrativ)." : "Attention weight at the omitted position: " + pct + " (illustrative).")
-          : i === 3 ? (DE ? "Attention-Gewicht beim Füllwort „" + tokens[i] + "“: " + pct + " (illustrativ)." : "Attention weight at the filler “" + tokens[i] + "”: " + pct + " (illustrative).")
-          : (DE ? "Attention-Gewicht für „" + tokens[i] + "“: " + pct + " (illustrativ)." : "Attention weight for “" + tokens[i] + "”: " + pct + " (illustrative)."));
+        addHover(cx - colW / 2, weightY - 9, colW, 18, i === 0
+          ? (DE ? "Attention landet beim früheren „" + tok + "“: " + pct + ". Das würde „" + tok + "“ kopieren, nicht „" + pred + "“." : "Attention lands on the earlier “" + tok + "”: " + pct + ". That would copy “" + tok + "”, not “" + pred + "”.")
+          : (DE ? "Attention-Gewicht an dieser Stelle: " + pct + " (illustrativ)." : "Attention weight at this position: " + pct + " (illustrative)."));
       }
       txt(c, (DE ? "Query: " : "query: ") + tok, cx4, tokenY - chipSize * 0.95 - 9, {
         align: "center", size: small ? 8.5 : 9.5, color: C.gold,
         font: '700 ' + (small ? 8.5 : 9.5) + 'px "Open Sans", sans-serif', bg: C.paper2, bgAlpha: 0.85
       });
       addHover(cx4 - 44, tokenY - chipSize * 0.95 - 20, 88, 18, DE ? "Query des aktuellen „" + tok + "“." : "Query of the current “" + tok + "”.");
-      txt(c, DE ? "QK wählt die Stelle von „" + pred + "“; die Zeile summiert zu 100 % (illustrativ)." : "QK selects the “" + pred + "” position; the row sums to 100 % (illustrative).", x + 10, y + h - 10, {
+      txt(c, DE ? "Ohne Schicht 1: falsches Ziel. Die Query findet „" + pred + "“ nicht (illustrativ)." : "Without layer 1: wrong target. The query does not find “" + pred + "” (illustrative).", x + 10, y + h - 10, {
         size: small ? 8.5 : 9.5, color: C.muted
       });
-      addHover(x + 10, y + h - 20, w - 20, 18, DE ? "QK berechnet die Scores; Softmax normiert jede Zeile auf 100 %. Die konkreten Zahlen sind illustrativ." : "QK computes the scores; softmax normalises each row to 100 %. The concrete numbers are illustrative.");
+      addHover(x + 10, y + h - 20, w - 20, 18, DE ? "Die Zahlen sind illustrativ. Der Punkt: Ohne den Vorgänger im Key bleibt die Attention beim früheren Token hängen." : "The numbers are illustrative. The point: without the predecessor in the key, attention stays on the earlier token.");
     }
 
     function drawTogetherPanel(c, x, y, w, h, tok, pred, small) {
-      var top = infoPanel(c, x, y, w, h, DE ? "Zusammen" : "Together", DE ? "Warum " + pred + "?" : "why " + pred + "?", C.petrol, small);
-      addHover(x, y, w, 30, DE ? "Zusammen: Die Attention wählt die Stelle; der OV-Teil addiert den Value." : "Together: attention selects the position; the OV part adds the value.");
-      wrapText(c, DE
-        ? "Warum „" + pred + "“? Auf das frühere „" + tok + "“ folgte „" + pred + "“. Der OV-Teil addiert diesen Wert an der aktuellen Stelle."
-        : "Why “" + pred + "”? The earlier “" + tok + "” was followed by “" + pred + "”. The OV part adds that value at the current position.",
-        x + 10, top + 8, w - 20, small ? 11 : 12, { size: small ? 9.5 : 10.5, color: C.soft });
-      addHover(x + 10, top + 2, w - 20, 34, DE ? "Grund: Das Muster war früher " + tok + " → " + pred + ". Deshalb wird der Wert " + pred + " kopiert." : "Reason: the pattern was " + tok + " → " + pred + " earlier. That is why the value " + pred + " is copied.");
+      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 1 + Schicht 2" : "Layer 1 + layer 2", DE ? "Warum " + pred + "?" : "why " + pred + "?", C.petrol, small);
+      addHover(x, y, w, 30, DE ? "Zusammen: Schicht 1 verschiebt den Key, Schicht 2 findet mit der Query die Stelle „" + pred + "“, OV kopiert den Inhalt." : "Together: layer 1 shifts the key, layer 2 uses the query to find the “" + pred + "” position, OV copies the content.");
+      txt(c, DE
+        ? "Key an „" + pred + "“: Vorgänger „" + tok + "“. Query „" + tok + "“ passt. OV kopiert „" + pred + "“."
+        : "Key at “" + pred + "”: predecessor “" + tok + "”. Query “" + tok + "” matches. OV copies “" + pred + "”.",
+        x + 10, top + 8, { size: small ? 9.2 : 10.2, color: C.soft });
+      addHover(x + 10, top + 2, w - 20, 34, DE ? "Der Key an „" + pred + "“ enthält wegen Schicht 1 den Vorgänger „" + tok + "“. Deshalb passt die Query." : "Because of layer 1, the key at “" + pred + "” contains the predecessor “" + tok + "”. That is why the query matches.");
       var tokens = [tok, pred, "…", DE ? "der" : "the", tok];
       var n = tokens.length;
       var colW = Math.min(78, (w - 20) / n);
@@ -582,13 +575,13 @@
         var col = i === 4 ? C.gold : i === 1 ? C.lilac : i === 0 ? C.green : C.lineStrong;
         textPill(c, tokens[i], cx, tokenY, col, i === 0 || i === 1 || i === 4, chipSize);
       }
-      addHover(cx1 - colW / 2, tokenY - chipSize * 0.95, colW, chipSize * 1.9, DE ? "Value an der Trefferstelle: „" + pred + "“." : "Value at the match: “" + pred + "”.");
-      addHover(cx4 - colW / 2, tokenY - chipSize * 0.95, colW, chipSize * 1.9, DE ? "Aktuelle Stelle: Hier wird der Value „" + pred + "“ addiert." : "Current position: the value “" + pred + "” is added here.");
-      txt(c, (DE ? "Wert: " : "value: ") + pred, cx1, tokenY - chipSize * 0.95 - 9, {
-        align: "center", size: small ? 8.5 : 9.5, color: C.lilac,
+      addHover(cx1 - colW / 2, tokenY - chipSize * 0.95, colW, chipSize * 1.9, DE ? "Key an „" + pred + "“: davor stand „" + tok + "“. Die Query des aktuellen „" + tok + "“ passt darauf." : "Key at “" + pred + "”: before it stood “" + tok + "”. The query of the current “" + tok + "” matches it.");
+      addHover(cx4 - colW / 2, tokenY - chipSize * 0.95, colW, chipSize * 1.9, DE ? "Query des aktuellen „" + tok + "“. Hier kommt der kopierte Wert „" + pred + "“ an." : "Query of the current “" + tok + "”. The copied value “" + pred + "” arrives here.");
+      txt(c, "Key: davor " + tok, cx1, tokenY - chipSize * 0.95 - 9, {
+        align: "center", size: small ? 8.5 : 9.5, color: C.sky,
         font: '700 ' + (small ? 8.5 : 9.5) + 'px "Open Sans", sans-serif'
       });
-      txt(c, DE ? "aktuell + " + pred : "current + " + pred, cx4, tokenY - chipSize * 0.95 - 9, {
+      txt(c, (DE ? "Query: " : "query: ") + tok, cx4, tokenY - chipSize * 0.95 - 9, {
         align: "center", size: small ? 8.5 : 9.5, color: C.gold,
         font: '700 ' + (small ? 8.5 : 9.5) + 'px "Open Sans", sans-serif'
       });
@@ -908,149 +901,128 @@
 
     function drawCircuit(c) {
       var pad = Math.max(16, Math.min(28, W * 0.04));
-      var small = W < 620;
+      var small = W < 680;
+      var tok = DE ? "Hund" : "dog";
+      var pred = DE ? "bellt" : "barks";
       head(c, DE ? "Zwei Schichten, ein Trick" : "Two layers, one trick", pad, 30, { size: small ? 17 : 21 });
-      txt(c, DE ? "A und B sind Platzhalter für beliebige Wörter." : "A and B are placeholders for arbitrary words.", pad, 50, { size: 10.5, color: C.muted });
+      txt(c, small
+        ? (DE ? "Schicht 1 merkt den Vorgänger, Schicht 2 findet ihn im Key." : "Layer 1 remembers the predecessor, layer 2 finds it in the key.")
+        : (DE ? "Schicht 1 verschiebt den Vorgänger. Schicht 2 findet ihn im Key. Erst dann trifft die Query die Stelle von B." : "Layer 1 shifts the predecessor. Layer 2 finds it in the key. Only then does the query hit the position of B."),
+        pad, 50, { size: small ? 9.4 : 10.4, color: C.muted });
       accent(c, pad, 64, 38);
-      var y = H * 0.38;
-      var x1 = W * (small ? 0.26 : 0.29);
-      var x2 = W * (small ? 0.63 : 0.65);
-      var r1 = small ? 14 : 17;
-      var r2 = small ? 16 : 19;
-      var tokY = H * 0.78;
-      var tw = small ? 34 : 40;
-      var th = small ? 32 : 36;
-      var Bx = W - pad - tw / 2 - 6;
-      if (Bx < x2 + tw + 12) Bx = x2 + tw + 12;
+
+      var yLine = H * 0.38;
+      var yTok = H * 0.68;
+      var yInfo = H * 0.83;
+      var x0 = W * 0.14, x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.78;
+      var tw = small ? 34 : 40, th = small ? 30 : 34;
+      var r1 = small ? 13 : 15, r2 = small ? 15 : 17;
+      var sInfo = small ? 7.6 : 8.8;
+
+      chipBox(c, tok, x0, yTok, tw, th, C.green, true);
+      chipBox(c, pred, x1, yTok, tw, th, C.sky, true);
+      chipBox(c, "…", x2, yTok, tw, th, C.lineStrong, false);
+      chipBox(c, tok, x3, yTok, tw, th, C.gold, true);
+      var xs = [x0, x1, x2, x3];
+      for (var i = 0; i < xs.length; i++) {
+        txt(c, String(i + 1), xs[i], yTok + th / 2 + 10, { align: "center", size: 7.6, color: C.muted });
+      }
+      txt(c, (DE ? "Query: " : "query: ") + tok, x3, yTok - th / 2 - 11, {
+        align: "center", size: small ? 8.2 : 9.2, color: C.gold,
+        font: '700 ' + (small ? 8.2 : 9.2) + 'px "Open Sans", sans-serif', bg: C.paper, bgAlpha: 0.86
+      });
+      addHover(x0 - tw / 2, yTok - th / 2, tw, th, DE ? "Früheres „" + tok + "“ (Position 1)." : "Earlier “" + tok + "” (position 1).");
+      addHover(x1 - tw / 2, yTok - th / 2, tw, th, DE ? "„" + pred + "“ (Position 2). Es folgte auf das frühere „" + tok + "“." : "“" + pred + "” (position 2). It followed the earlier “" + tok + "”.");
+      addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
       c.save();
       c.strokeStyle = V.alpha(C.line, 0.95);
       c.lineWidth = 1.4;
       c.beginPath();
-      c.moveTo(pad + 6, y);
-      c.lineTo(W - pad - 24, y);
+      c.moveTo(pad + 6, yLine);
+      c.lineTo(W - pad - 24, yLine);
       c.stroke();
       c.restore();
-      V.arrow(c, W - pad - 44, y, W - pad - 12, y, V.alpha(C.lineStrong, 0.95), 1.4, 7);
-      txt(c, DE ? "Residualstrom" : "residual stream", W - pad - 4, y - 12, {
-        align: "right",
-        size: 8,
-        color: C.muted
+      V.arrow(c, W - pad - 44, yLine, W - pad - 12, yLine, V.alpha(C.lineStrong, 0.95), 1.4, 7);
+      txt(c, DE ? "Residualstrom" : "residual stream", W - pad - 4, yLine - 12, {
+        align: "right", size: 7.8, color: C.muted
       });
 
-      txt(c, DE ? "Schicht 1 · Vorgänger merken" : "Layer 1 · remember predecessor", x1, y - 66, { align: "center", size: 8.2, color: C.muted });
-      txt(c, DE ? "Schicht 2 · Stelle finden & kopieren" : "Layer 2 · find & copy", x2, y - 66, { align: "center", size: 8.2, color: C.muted });
-      txt(c, "Previous-Token-Head", x1, y - 47, {
-        align: "center",
-        size: small ? 9.8 : 11.5,
-        font: '700 ' + (small ? 9.8 : 11.5) + 'px "Barlow", "Open Sans", sans-serif',
-        color: C.blue
+      txt(c, DE ? "Schicht 1 · Vorgänger merken" : "Layer 1 · remember predecessor", x1, yLine - r1 - 29, { align: "center", size: small ? 8 : 8.8, color: C.muted });
+      txt(c, "Previous-Token-Head", x1, yLine - r1 - 15, {
+        align: "center", size: small ? 9.4 : 10.8,
+        font: '700 ' + (small ? 9.4 : 10.8) + 'px "Barlow", "Open Sans", sans-serif', color: C.blue
       });
-      txt(c, "Induction Head", x2, y - 47, {
-        align: "center",
-        size: small ? 9.8 : 11.5,
-        font: '700 ' + (small ? 9.8 : 11.5) + 'px "Barlow", "Open Sans", sans-serif',
-        color: C.gold
+      txt(c, DE ? "Schicht 2 · Key trifft Query" : "Layer 2 · key meets query", x3, yLine - r2 - 29, { align: "center", size: small ? 8 : 8.8, color: C.muted });
+      txt(c, "Induction Head", x3, yLine - r2 - 15, {
+        align: "center", size: small ? 9.4 : 10.8,
+        font: '700 ' + (small ? 9.4 : 10.8) + 'px "Barlow", "Open Sans", sans-serif', color: C.gold
       });
-
-      glowNode(c, x1, y, r1, C.blue);
-      glowNode(c, x2, y, r2, C.gold);
-
-      txt(c, DE ? "schreibt in den Strom" : "writes to the stream", x1, y + r1 + 17, {
-        align: "center",
-        size: 8.1,
-        color: C.blue
-      });
-
-      var kx = (x1 + x2) / 2;
-      c.save();
-      c.strokeStyle = V.alpha(C.sky, 0.82);
-      c.lineWidth = 1.2;
-      c.setLineDash([4, 4]);
-      c.beginPath();
-      c.moveTo(x1 + r1 + 9, y);
-      c.lineTo(x2 - r2 - 8, y);
-      c.stroke();
-      c.restore();
-      arrowHead(c, x2 - r2 - 6, y, 1, 0, 5, V.alpha(C.sky, 0.9));
-      txt(c, DE ? "Key: A (verschoben)" : "key: A (shifted)", kx, y - 13, {
-        align: "center",
-        size: 8.1,
-        color: C.sky
-      });
-
-      chipBox(c, "C", x1, tokY, tw, th, C.blue, false);
-      txt(c, "j−1", x1, tokY + th / 2 + 11, { align: "center", size: 8, color: C.muted });
-      chipBox(c, "A", x2, tokY, tw, th, C.gold, true);
-      txt(c, "j", x2, tokY + th / 2 + 11, { align: "center", size: 8, color: C.muted });
-      chipBox(c, "B", Bx, tokY, tw, th, C.sky, true);
-
-      V.arrow(c, x1, tokY - th / 2 - 2, x1, y + r1 + 4, V.alpha(C.blue, 0.92), 1.4, 7);
-      txt(c, DE ? "liest j−1" : "reads j−1", x1 + 7, (tokY - th / 2 + y + r1) / 2, {
-        size: 8,
-        color: C.blue
-      });
-      V.arrow(c, x2, tokY - th / 2 - 2, x2, y + r2 + 4, V.alpha(C.blue, 0.92), 1.4, 7);
-      txt(c, "Query A", x2 + 7, (tokY - th / 2 + y + r2) / 2, {
-        size: 8,
-        color: C.blue
-      });
+      glowNode(c, x1, yLine, r1, C.blue);
+      glowNode(c, x3, yLine, r2, C.gold);
+      addHover(x1 - r1, yLine - r1, r1 * 2, r1 * 2, DE ? "Schicht 1, Previous-Token-Head: liest das Token davor und schreibt es als Vorgängerinfo in den Residualstrom." : "Layer 1, previous-token head: reads the previous token and writes it as predecessor information into the residual stream.");
+      addHover(x3 - r2, yLine - r2, r2 * 2, r2 * 2, DE ? "Schicht 2, Induction-Head: vergleicht die Query des aktuellen Tokens mit dem Key. Der Key enthält wegen Schicht 1 den Vorgänger." : "Layer 2, induction head: compares the current token's query with the key. Because of layer 1, the key contains the predecessor.");
 
       curveArrow(c, [
-        [x2 + r2 * 0.45, y + r2 * 0.72],
-        [x2 + r2 + 30, y + 26],
-        [Bx, tokY - th / 2 - 30],
-        [Bx, tokY - th / 2 - 4]
-      ], V.alpha(C.gold, 0.95), 1.6, false);
-      txt(c, DE ? "Attention auf B" : "attention B", Bx - 8, (tokY - th / 2 + y + r2) / 2, {
-        align: "right",
-        size: 8,
-        color: C.gold
+        [x0, yTok - th / 2 - 2],
+        [x0, yLine + 26],
+        [x1 - r1 - 26, yLine + 18],
+        [x1 - r1 - 2, yLine + 4]
+      ], V.alpha(C.blue, 0.9), 1.4, false);
+      txt(c, DE ? "1  liest das Token davor" : "1  reads the previous token", (x0 + x1) / 2, yLine + 32, {
+        align: "center", size: small ? 7.6 : 8.4, color: C.blue, bg: C.paper, bgAlpha: 0.86
       });
 
-      var ox = W - pad - 24;
+      txt(c, small
+        ? (DE ? "nach Schicht 1" : "after layer 1")
+        : (DE ? "nach Schicht 1 im Residualstrom" : "after layer 1 in the residual stream"),
+        pad, yInfo - 17, { size: small ? 7.4 : 8.2, color: C.muted });
+      textPill(c, "—", x0, yInfo, C.lineStrong, false, sInfo);
+      textPill(c, (DE ? "Vorgänger: " : "predecessor: ") + tok, x1, yInfo, C.sky, true, sInfo);
+      textPill(c, (DE ? "Vorgänger: " : "predecessor: ") + pred, x2, yInfo, C.lineStrong, false, sInfo);
+      textPill(c, (DE ? "Output: " : "output: ") + pred, x3, yInfo, C.gold, true, sInfo);
+      addHover(x1 - 54, yInfo - 10, 108, 20, DE ? "Key an Position 2: „Vorgänger: " + tok + "“. Genau das schreibt Schicht 1." : "Key at position 2: “predecessor: " + tok + "”. That is what layer 1 writes.");
+      addHover(x3 - 48, yInfo - 10, 96, 20, DE ? "Der OV-Teil schreibt den kopierten Inhalt „" + pred + "“ an die aktuelle Stelle. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part writes the copied content “" + pred + "” to the current position. That raises its probability.");
+
+      V.arrow(c, x1, yLine + r1 + 2, x1, yInfo - 10, V.alpha(C.blue, 0.9), 1.4, 6);
+      txt(c, DE ? "schreibt" : "writes", x1 + 6, (yLine + r1 + yInfo) / 2 - 2, { size: 7.4, color: C.blue });
+
       curveArrow(c, [
-        [Bx + tw * 0.34, tokY - th / 2 - 2],
-        [Math.min(W - pad - 36, Bx + 38), tokY - 42],
-        [ox, y + 36],
-        [ox, y + 2]
-      ], V.alpha(C.gold, 0.9), 1.4, true);
-      txt(c, DE ? "OV · kopieren" : "OV · copy", W - pad - 8, y + 18, {
-        align: "right",
-        size: 8.1,
-        color: C.gold
+        [x1 + 30, yInfo - 10],
+        [x1 + 54, yLine + 46],
+        [x3 - r2 - 34, yLine + 30],
+        [x3 - r2 - 2, yLine + 5]
+      ], V.alpha(C.sky, 0.85), 1.2, true);
+      txt(c, DE ? "2  Key: Vorgänger " + tok : "2  key: predecessor " + tok, (x1 + x3) / 2, yLine + 46, {
+        align: "center", size: small ? 7.4 : 8.2, color: C.sky, bg: C.paper, bgAlpha: 0.9
       });
-      txt(c, "W_O W_V", W - pad - 8, y + 31, {
-        align: "right",
-        size: 7.8,
-        color: C.petrol,
-        font: '700 7.8px "Open Sans", sans-serif'
+
+      V.arrow(c, x3, yTok - th / 2 - 2, x3, yLine + r2 + 2, V.alpha(C.gold, 0.9), 1.4, 6);
+      txt(c, (DE ? "Query " : "query ") + tok, x3 + 6, (yTok - th / 2 + yLine + r2) / 2, { size: 7.6, color: C.gold });
+
+      curveArrow(c, [
+        [x3 - r2 * 0.7, yLine + r2 * 0.7],
+        [x3 - 54, yTok - 54],
+        [x1 + tw * 0.52, yTok - 34],
+        [x1 + tw * 0.52, yTok - th / 2 - 3]
+      ], V.alpha(C.gold, 0.95), 1.5, false);
+      addHover(x1 + tw * 0.5, yTok - 62, x3 - x1 - tw, 44, DE ? "Die Query trifft den Key bei „" + pred + "“. Die Attention richtet sich deshalb auf diese Stelle." : "The query matches the key at “" + pred + "”. Attention therefore moves to that position.");
+
+      curveArrow(c, [
+        [x1 + tw * 0.48, yTok - th / 2 - 4],
+        [x1 + 60, yTok - th / 2 - 28],
+        [x3 - 60, yTok - th / 2 - 28],
+        [x3 - tw * 0.48, yTok - th / 2 - 4]
+      ], V.alpha(C.sky, 0.82), 1.2, true);
+      txt(c, DE ? "3  OV kopiert " + pred : "3  OV copies " + pred, (x1 + x3) / 2, yTok - th / 2 - 37, {
+        align: "center", size: small ? 7.4 : 8.2, color: C.sky, bg: C.paper, bgAlpha: 0.9
       });
-      txt(c, "W_Q^T W_K", x2, y + r2 + 22, {
-        align: "center",
-        size: 7.8,
-        color: C.petrol,
-        font: '700 7.8px "Open Sans", sans-serif'
-      });
-      c.save();
-      c.strokeStyle = V.alpha(C.petrol, 0.36);
-      c.lineWidth = 1;
-      c.setLineDash([3, 4]);
-      c.beginPath();
-      c.moveTo(kx, y + 8);
-      c.lineTo(kx, y + 34);
-      c.stroke();
-      c.restore();
-      txt(c, "K-Composition: der Key kennt den Vorgänger", kx, y + 46, {
-        align: "center",
-        size: 7.8,
-        color: C.petrol
-      });
-      txt(c, DE ? "1 Vorgänger merken   2 frühere A-Stelle finden   3 B kopieren" : "1 remember predecessor   2 find earlier A   3 copy B", W / 2, H - 18, {
-        align: "center",
-        size: small ? 7.4 : 8.4,
-        color: C.muted
-      });
+      addHover(x1 + tw * 0.5, yTok - th / 2 - 46, x3 - x1 - tw, 42, DE ? "Der OV-Schaltkreis kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, und erhöht damit dessen Logit an der aktuellen Stelle." : "The OV circuit copies the content at the matched position, namely “" + pred + "”, and raises its logit at the current position.");
+
+      txt(c, small
+        ? (DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream.")
+        : (DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom; erst dadurch hängt der Key von ihm ab." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream; only then does the key depend on it."),
+        W / 2, H - 15, { align: "center", size: small ? 7.2 : 8.2, color: C.muted });
     }
 
     function tokenFrac(v) {
@@ -1221,9 +1193,15 @@
       txt(c, DE ? "~0,4 nats" : "~0.4 nats", x1 - 8, py[1] + panelH - (0.40 / 0.5) * panelH - 8, {
         align: "right", size: small ? 7.6 : 8.6, color: C.gold
       });
-      txt(c, DE ? "Buckel" : "bump", x0 + 0.56 * pw, py[2] + panelH - ((lossBump - 2.2) / 0.8) * panelH - 10, {
-        align: "center", size: small ? 7.6 : 8.6, color: C.green
-      });
+      c.save();
+      c.fillStyle = C.paper;
+      c.strokeStyle = C.green;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(x0 + 0.56 * pw, py[2] + panelH - ((lossBump - 2.2) / 0.8) * panelH, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.restore();
 
       var baseY = py[2] + panelH;
       c.save();
@@ -1295,8 +1273,8 @@
         ? "Phase-Change-Fenster: etwa 2,5–5 Mrd. Tokens. Hier bilden sich Induktionsköpfe, der ICL-Score springt und die Loss-Steigung ändert sich."
         : "Phase-change window: about 2.5–5B tokens. Induction heads form, the ICL score jumps, and the loss slope changes.";
       var bumpText = DE
-        ? "Buckel: Die Loss-Steigung wird kurz flacher, dann sichtbar steiler, dann wieder flacher. Olsson et al. (2022) nennen das die einzige nicht-konvexe Stelle der Loss-Kurve und eine Phase sichtbar stärkerer Verbesserung. Ein lokales Minimum nennen sie nicht; die Kurve mittelt über viele Tokens, von denen einige besser und andere schlechter werden. Eine mögliche Lesart ist ein kurzes Verharren in einem flacheren Bereich, aus dem das Training wieder herausfindet."
-        : "Bump: the loss slope flattens briefly, then becomes visibly steeper, then flattens again. Olsson et al. (2022) call it the only non-convex place in the loss curve and a period of visibly steeper improvement. They do not call it a local minimum; the curve averages over many tokens, some getting better and some worse. One possible reading is a brief pause in a flatter region from which training escapes again.";
+        ? "Buckel: In diesem Fenster verbessert sich der Loss kurz sichtbar stärker. Olsson et al. (2022) nennen das die einzige nicht-konvexe Stelle der Loss-Kurve. Ein lokales Minimum ist es nicht: Die Kurve mittelt über viele Tokens, von denen einige besser und andere schlechter werden."
+        : "Bump: in this window the loss improves visibly faster for a short time. Olsson et al. (2022) call it the only non-convex place in the loss curve. It is not a local minimum: the curve averages over many tokens, some getting better and some worse.";
 
       addHover(x0, py[0], pw, panelH, DE
         ? "Induktionskopf: schematischer Score dafür, wie stark der Kopf an der Vorhersage beteiligt ist. Grau gestrichelt: 1-Schicht-Modell ohne Induktionsköpfe."
@@ -1305,8 +1283,8 @@
         ? "In-Context-Learning-Score: Loss-Unterschied zwischen frühen und späten Tokens im selben Kontext. Unter 0,15 nats vor dem Fenster, etwa 0,4 nats danach. nats sind Einheiten im natürlichen Logarithmus: 1 nat ≈ 1,44 Bit; höher heißt besser."
         : "In-context-learning score: loss difference between early and late tokens in the same context. Below 0.15 nats before the window, about 0.4 nats after. nats are natural-log units: 1 nat ≈ 1.44 bits; higher is better.");
       addHover(x0, py[2], pw, panelH, DE
-        ? "Trainings-Loss in nats, gemittelt über viele Tokens. Grün: mehrschichtiges Modell. Grau gestrichelt: 1-Schicht-Modell. Im Fenster wird die Steigung erst flacher, dann steiler, dann wieder flacher. nats sind Einheiten im natürlichen Logarithmus: 1 nat ≈ 1,44 Bit; niedriger heißt besser."
-        : "Training loss in nats, averaged over many tokens. Green: multi-layer model. Grey dashed: one-layer model. In the window the slope flattens, then steepens, then flattens again. nats are natural-log units: 1 nat ≈ 1.44 bits; lower is better.");
+        ? "Trainings-Loss in nats, gemittelt über viele Tokens. Grün: mehrschichtiges Modell. Grau gestrichelt: 1-Schicht-Modell. Im Fenster verbessert sich der Loss kurz sichtbar stärker. nats sind Einheiten im natürlichen Logarithmus: 1 nat ≈ 1,44 Bit; niedriger heißt besser."
+        : "Training loss in nats, averaged over many tokens. Green: multi-layer model. Grey dashed: one-layer model. In the window the loss improves visibly faster for a short time. nats are natural-log units: 1 nat ≈ 1.44 bits; lower is better.");
       addHover(wa, yTop, wb - wa, yBottom - yTop, windowText);
       addHover(wc - 95, yTop - 24, 190, 22, windowText);
       addHover(x0 + 0.43 * pw, py[2] + panelH * 0.08, 0.28 * pw, panelH * 0.62, bumpText);
@@ -1435,7 +1413,7 @@
       canvas.setAttribute("data-tip", mode === "copy"
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
-          ? (DE ? "Schaltkreis aus zwei Köpfen: Previous-Token-Head in Schicht 1, Induction Head in Schicht 2." : "Two-head circuit: previous-token head in layer 1, induction head in layer 2.")
+          ? (DE ? "Zwei Schichten: Schicht 1 schreibt den Vorgänger in den Strom, Schicht 2 trifft mit der Query den Key bei bellt, OV kopiert bellt." : "Two layers: layer 1 writes the predecessor into the stream, layer 2 uses the query to hit the key at barks, OV copies barks.")
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
             : mode === "emergence"
