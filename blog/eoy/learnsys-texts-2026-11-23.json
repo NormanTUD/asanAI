@@ -503,6 +503,13 @@
                 "body": "Der Previous-Token-Head muss seinen Output in den Residualstrom schreiben, bevor der Induktionskopf ihn lesen kann. Ein einzelner Head kann seinen Key nur aus dem Token an seiner eigenen Stelle bilden.",
                 "tex": "",
                 "kind": "trivia"
+              },
+              {
+                "id": "q-box-circ-3",
+                "title": "Was du siehst",
+                "body": "Blau: Schicht 1 liest Position 1 ($A$) und schreibt „Vorgänger: $A$“ an Position 2 ($B$). Gold: Die Query an Position 4 ($A$) trifft den Key an Position 2. Gestrichelt: Der OV-Teil kopiert $B$ an Position 4. Deshalb ist $B$ das nächste Token.",
+                "tex": "",
+                "kind": "trivia"
               }
             ]
           },
@@ -723,7 +730,7 @@
         "groups": []
       },
       "edit": {
-        "body": "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score, und die Loss-Kurve bekommt einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle.",
+        "body": "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score (in nats, der Einheit des natürlichen Logarithmus), und die Loss-Kurve bekommt einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle.\n\nKurz gesagt: nats sind die Einheit des natürlichen Logarithmus. 1 nat ≈ 1,44 Bit. Beim Loss heißt niedriger besser; beim ICL-Score heißt höher besser.",
         "title": "Der Phase Change",
         "kicker": "Emergenz",
         "watch": "Fahre über Kurven, Fenster und Achsen: Jeder Punkt zeigt Wert und Tokenzahl. Im Loss sieht man dort einen kleinen Buckel: Die Verbesserung wird kurz sichtbar stärker.",
@@ -745,6 +752,19 @@
                 "body": "Mechanisch ist der Schaltkreis eine K-Composition: Der Key des Induktionskopfs liest einen Unterraum, den der Previous-Token-Head geschrieben hat. Die OV-Matrix kopiert den Value des besuchten Tokens. Olsson et al. (2022) definieren Induktionsköpfe empirisch über Prefix-Matching und Copying; die Definition ist eine klare Teilmenge, keine perfekte Beschreibung jedes Heads.",
                 "tex": "",
                 "kind": "question"
+              }
+            ]
+          },
+          {
+            "id": "g-lens-einheit",
+            "title": "Einheit",
+            "questions": [
+              {
+                "id": "q-box-phase-nat",
+                "title": "Was ist ein nat?",
+                "body": "Ein nat ist die Einheit des natürlichen Logarithmus zur Basis $e$. Der Loss und der ICL-Score werden in nats gemessen. Zur Einordnung: 1 nat ≈ 1,44 Bit. Beim Loss ist kleiner besser; beim ICL-Score ist größer besser.",
+                "tex": "",
+                "kind": "trivia"
               }
             ]
           },
@@ -857,7 +877,7 @@
       }
     },
     {
-      "id": "de:intuition:13.0",
+      "id": "de:intuition:14.0",
       "lang": "de",
       "translate_to": "en",
       "apply_to": [
@@ -868,10 +888,10 @@
       "page": "intuition",
       "day_title": "Ein Wort nach dem anderen",
       "track": "transformer",
-      "step": 13,
+      "step": 14,
       "substep": 0,
       "substep_count": 1,
-      "text_key": "13.0",
+      "text_key": "14.0",
       "slide_title": "Wie findet man gute Punkte?",
       "slide_kicker": "Optimizer",
       "changed_fields": [

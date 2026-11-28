@@ -426,7 +426,7 @@
       textPill(c, qText, qx + qW / 2, qy, C.gold, true, qkvSize);
       textPill(c, kText, qx + qW + qGap + kW / 2, qy, C.sky, true, qkvSize);
       textPill(c, vText, qx + qW + kW + 2 * qGap + vW / 2, qy, C.lilac, true, qkvSize);
-      txt(c, DE ? "Query fragt, Key bietet, Value wird kopiert." : "Query asks, key offers, value is copied.", pad, 66, { size: small ? 9 : 10.5, color: C.petrol });
+      txt(c, DE ? "1 Vorgänger merken  →  2 Query trifft Key  →  3 B kopieren" : "1 remember predecessor  →  2 query meets key  →  3 copy B", pad, 66, { size: small ? 9 : 10.5, color: C.petrol });
       addHover(qx, qy - 11, qW, 22, DE ? "Query (Frage): Was sucht das aktuelle Token? Hier fragt „" + tok + "“." : "Query (question): what does the current token look for? Here “" + tok + "” asks.");
       addHover(qx + qW + qGap, qy - 11, kW, 22, DE ? "Key (Angebot): Was steht an einer Stelle? An der „" + pred + "“-Stelle: davor " + tok + "." : "Key (offer): what does a position hold? At “" + pred + "”: before " + tok + ".");
       addHover(qx + qW + kW + 2 * qGap, qy - 11, vW, 22, DE ? "Value (Inhalt): Was wird bei einem Treffer kopiert? Hier „" + pred + "“." : "Value (content): what is copied on a match? Here “" + pred + "”.");
@@ -458,10 +458,10 @@
     }
 
     function drawLayer1Panel(c, x, y, w, h, tok, pred, small) {
-      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 1 allein" : "Layer 1 alone", "Previous-Token-Head", C.blue, small);
+      var top = infoPanel(c, x, y, w, h, DE ? "1 · Schicht 1 allein" : "1 · Layer 1 alone", "Previous-Token-Head", C.blue, small);
       addHover(x, y, w, 30, DE ? "Schicht 1: Previous-Token-Head. Sie merkt sich für jede Stelle, welches Token davor kam." : "Layer 1: previous-token head. It records, for each position, which token came before it.");
-      wrapText(c, DE ? "Der Head schaut auf das Token davor und schreibt es als Key." : "The head looks at the token before it and writes it as a key.", x + 10, top + 8, w - 20, small ? 11 : 12, { size: small ? 9.5 : 10.5, color: C.soft });
-      addHover(x + 10, top + 2, w - 20, 26, DE ? "Sie liest das Token davor und schreibt daraus den Key an die nächste Stelle." : "It reads the previous token and writes it as a key at the next position.");
+      wrapText(c, DE ? "Der Head schaut auf das Token davor und schreibt die Vorgängerinfo an die nächste Stelle." : "The head looks at the token before it and writes the predecessor information to the next position.", x + 10, top + 8, w - 20, small ? 11 : 12, { size: small ? 9.5 : 10.5, color: C.soft });
+      addHover(x + 10, top + 2, w - 20, 26, DE ? "Sie liest das Token davor und schreibt die Vorgängerinfo an die nächste Stelle. Der Key von Schicht 2 liest diese Info später." : "It reads the previous token and writes the predecessor information to the next position. Layer 2's key reads this information later.");
       var rowY = y + h * 0.54;
       var size = small ? 10.5 : 12;
       var tw = pillWidth(c, tok, size);
@@ -474,21 +474,21 @@
       textPill(c, tok, tx, rowY, C.green, true, size);
       textPill(c, pred, px, rowY, C.lilac, true, size);
       addHover(tx - tw / 2, rowY - chipH / 2, tw, chipH, DE ? "Früheres " + tok + ": das Token davor." : "Earlier " + tok + ": the token before.");
-      addHover(px - pw / 2, rowY - chipH / 2, pw, chipH, DE ? "Stelle von „" + pred + "“. Hier entsteht der Key." : "Position of “" + pred + "”. The key is created here.");
-      var keyText = (DE ? "Key: davor " : "key: before ") + tok;
+      addHover(px - pw / 2, rowY - chipH / 2, pw, chipH, DE ? "Stelle von „" + pred + "“. Hier entsteht die Vorgängerinfo." : "Position of “" + pred + "”. The predecessor information is created here.");
+      var keyText = (DE ? "Vorgänger: " : "predecessor: ") + tok;
       var keySize = small ? 9 : 10;
       var keyW = pillWidth(c, keyText, keySize) + 4;
       textPill(c, keyText, px, rowY - chipH / 2 - 12, C.sky, false, keySize);
-      addHover(px - keyW / 2, rowY - chipH / 2 - 12 - keySize * 0.95 - 2, keyW, keySize * 2, DE ? "Key = gelernte Info, kein Text: „Mein Vorgänger war " + tok + "“." : "Key = learned info, not text: “my predecessor was " + tok + "”.");
+      addHover(px - keyW / 2, rowY - chipH / 2 - 12 - keySize * 0.95 - 2, keyW, keySize * 2, DE ? "Vorgängerinfo = gelernte Info, kein Text: „Mein Vorgänger war " + tok + "“." : "Predecessor information = learned info, not text: “my predecessor was " + tok + "”.");
       attnArc(c, px, rowY + chipH / 2, tx, rowY + chipH / 2, C.blue, pred + " → " + tok, small, small ? 16 : 22);
       addHover(Math.min(tx, px), rowY + chipH / 2, Math.abs(px - tx), 38, DE ? "Attention der Schicht 1: „" + pred + "“ liest das Token davor, „" + tok + "“." : "Layer-1 attention: “" + pred + "” reads the previous token, “" + tok + "”.");
-      txt(c, DE ? "Key = gelernte Info, kein Text. Er steht an „" + pred + "“." : "Key = learned info, not text. It sits at “" + pred + "”.", x + 10, y + h - 10, {
+      txt(c, DE ? "Vorgängerinfo = gelernte Info, kein Text. Sie steht an „" + pred + "“." : "Predecessor information = learned info, not text. It sits at “" + pred + "”.", x + 10, y + h - 10, {
         size: small ? 8.5 : 9.5, color: C.muted
       });
     }
 
     function drawLayer2PanelAlone(c, x, y, w, h, tok, pred, small) {
-      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 2 ohne Schicht 1" : "Layer 2 without layer 1", "Induction-Head", C.gold, small);
+      var top = infoPanel(c, x, y, w, h, DE ? "2 · Schicht 2 ohne Schicht 1" : "2 · Layer 2 without layer 1", "Induction-Head", C.gold, small);
       addHover(x, y, w, 30, DE ? "Schicht 2 ohne Schicht 1: Der Key enthält nur das Token an der Stelle selbst. Die Query findet deshalb nicht die Stelle von „" + pred + "“." : "Layer 2 without layer 1: the key contains only the token at that position. The query therefore does not find the position of “" + pred + "”.");
       txt(c, DE ? "Key = Token selbst. Query „" + tok + "“ trifft das frühere „" + tok + "“, nicht „" + pred + "“." : "Key = the token itself. Query “" + tok + "” hits the earlier “" + tok + "”, not “" + pred + "”.", x + 10, top + 8, {
         size: small ? 9.5 : 10.5, color: C.soft
@@ -555,7 +555,7 @@
     }
 
     function drawTogetherPanel(c, x, y, w, h, tok, pred, small) {
-      var top = infoPanel(c, x, y, w, h, DE ? "Schicht 1 + Schicht 2" : "Layer 1 + layer 2", DE ? "Warum " + pred + "?" : "why " + pred + "?", C.petrol, small);
+      var top = infoPanel(c, x, y, w, h, DE ? "3 · Schicht 1 + Schicht 2" : "3 · Layer 1 + layer 2", DE ? "Warum " + pred + "?" : "why " + pred + "?", C.petrol, small);
       addHover(x, y, w, 30, DE ? "Zusammen: Schicht 1 verschiebt den Key, Schicht 2 findet mit der Query die Stelle „" + pred + "“, OV kopiert den Inhalt." : "Together: layer 1 shifts the key, layer 2 uses the query to find the “" + pred + "” position, OV copies the content.");
       txt(c, DE
         ? "Key an „" + pred + "“: Vorgänger „" + tok + "“. Query „" + tok + "“ passt. OV kopiert „" + pred + "“."

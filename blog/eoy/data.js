@@ -1204,7 +1204,7 @@
       kicker: "Großes Netz",
       title: "Was sind neuronale Netze?",
       body: "Das Netz hat 4 Layer: drei versteckte Layer mit je 32 Neuronen und ein Ausgabelayer mit 1 Neuron, weil die Funktion einen Ausgabewert hat. Mit einem Eingabewert ergibt das 1 → 32 → 32 → 32 → 1, Dense plus ReLU. Es hat viele Parameter und Richtungen, mehr als wir zeichnen können. Das Prinzip ist: Parameter, Loss, Gradient. Beobachte, wie die grüne Kurve den Sinus biegt. Ziehe Punkte, pausiere oder starte neu. Die Matrizen kannst du live öffnen.",
-      watch: "Starte das Training. Wann biegt die Kurve den Sinus? Was passiert außerhalb der Trainingsdaten?",
+      watch: "Starte das Training. Wann biegt die Kurve den Sinus? Was passiert außerhalb der Trainingsdaten? Drücke danach Weiter: Die nächste Unterfolie zeigt die gelernte Fläche in 3D mit den Neuronen.",
       demoState: { scene: "model", phase: "net" },
       context: "Der Loss wird nur auf den Trainingspunkten berechnet. Außerhalb gibt es keine Daten; die Kurve ist eine Extrapolation.",
       deep: "Das Netz hat drei versteckte Schichten mit je 32 ReLU-Neuronen. Jede Schicht hat eigene Gewichte. Der Loss ist der mittlere quadratische Fehler. Ein kleiner Trainings-Loss garantiert keine gute Extrapolation.",
@@ -1224,7 +1224,7 @@
       kicker: "Larger network",
       title: "What are neural networks?",
       body: "The network has 4 layers: three hidden layers with 32 neurons each and an output layer with 1 neuron, because the function has one output value. With one input value that gives 1 → 32 → 32 → 32 → 1, dense with ReLU. It has many parameters and directions, more than we can draw. The principle is: parameters, loss, gradient. Watch the green curve bend the sine. Drag points, pause, or restart. You can open the matrices live.",
-      watch: "Start training. When does the curve bend the sine? What happens outside the training data?",
+      watch: "Start training. When does the curve bend the sine? What happens outside the training data? Then press Next: the next sub-slide shows the learned surface in 3D with the neurons.",
       demoState: { scene: "model", phase: "net" },
       context: "The loss is computed only on the training points. Outside there is no data; the curve is an extrapolation.",
       deep: "The network has three hidden layers with 32 ReLU neurons each. Every layer has its own weights. The loss is mean squared error. A small training loss does not guarantee good extrapolation.",
@@ -1649,27 +1649,7 @@
     ])
   });
 
-  var neuralNeuronLandscapeSubstep = {
-    kicker: DE ? "Loss-Landschaft" : "Loss landscape",
-    title: DE ? "W·x + B als 3D-Landschaft" : "W·x + B as a 3D landscape",
-    body: DE
-      ? "Jetzt hat das Neuron zwei Werte: $W$ und $B$. Seine Formel ist $\\hat y = W\\cdot x + B$. Für jedes Paar $(W,B)$ gibt es einen Loss. Diese Loss-Funktion ist eine Landschaft im 3D-Raum: Die Achsen sind $W$, $B$ und der Loss; im Plot heißen die beiden Achsen $w$ und $b$. Die Höhe sagt, wie gut das Neuron mit diesen beiden Werten zu den Daten passt.\n\nDer Punkt auf der Fläche ist das aktuelle Neuron. Training heißt: Der Punkt schaut sich die Steigung an und geht ein Stück bergab. So werden $W$ und $B$ langsam besser.\n\n$$\\underbrace{\\underbrace{L(W,B)}_{\\text{Fehler}} = \\underbrace{\\frac{1}{n}\\sum_i (\\underbrace{W x_i + B}_{\\text{Neuron}} - y_i)^2}_{\\text{mittlerer quadratischer Fehler}}}_{\\text{wie gut das Paar }(W,B)\\text{ passt}}$$\n\nDie gelbe Linie ist der Pfad des Optimierers. Starte das Training und beobachte, wie der Punkt ins Tal wandert."
-      : "Now the neuron has two values: $W$ and $B$. Its formula is $\\hat y = W\\cdot x + B$. Every pair $(W,B)$ has a loss. This loss function is a landscape in 3D space: the axes are $W$, $B$, and the loss; in the plot the two axes are called $w$ and $b$. The height says how well the neuron with these two values fits the data.\n\nThe point on the surface is the current neuron. Training means the point looks at the slope and moves a little downhill. That slowly improves $W$ and $B$.\n\n$$\\underbrace{\\underbrace{L(W,B)}_{\\text{loss}} = \\underbrace{\\frac{1}{n}\\sum_i (\\underbrace{W x_i + B}_{\\text{neuron}} - y_i)^2}_{\\text{mean squared error}}}_{\\text{how well the pair }(W,B)\\text{ fits}}$$\n\nThe yellow line is the optimizer's path. Start training and watch the point move into the valley.",
-    watch: DE ? "Starte das Training. Beobachte, wie der Punkt über die 3D-Fläche wandert und der Loss fällt." : "Start training. Watch the point move across the 3D surface and the loss fall.",
-    demoState: { scene: "gradient" },
-    context: DE ? "Die Fläche zeigt den Loss für jedes Paar $(W,B)$. Sie ist kein Schnitt durch Hunderte Dimensionen: $W$ und $B$ sind hier wirklich die beiden Achsen." : "The surface shows the loss for every pair $(W,B)$. It is not a slice through hundreds of dimensions: $W$ and $B$ really are the two axes here.",
-    deep: DE ? "Der Gradient zeigt, wie der Loss auf eine Änderung von $W$ und $B$ reagiert. Der Optimierer geht in die Gegenrichtung. Die Lernrate bestimmt die Schrittweite. In einem LLM gibt es Milliarden solcher Parameter; die Landschaft ist nicht mehr sichtbar, die Regel bleibt dieselbe." : "The gradient shows how the loss reacts to a change in $W$ and $B$. The optimiser moves in the opposite direction. The learning rate sets the step size. In an LLM there are billions of such parameters; the landscape is no longer visible, but the rule stays the same.",
-    boxes: gradientSteps[0].boxes.filter(function (b) {
-      return b.id === "grad-1" || b.id === "grad-2" || b.id === "grad-4";
-    }),
-    sources: gradientSteps[0].sources
-  };
-
-  var neuralNeuronStep = {
-    kicker: DE ? "Neuron" : "Neuron",
-    title: DE ? "Ein Neuron als Gerade" : "A neuron as a line",
-    substeps: [neuralNeuronIntroSubstep, neuralNeuronLandscapeSubstep]
-  };
+  var neuralNeuronStep = neuralNeuronIntroSubstep;
 
   var neuralLossStep = Object.assign({}, gradientSteps[0], {
     title: DE ? "Wie findet man gute Punkte?" : "How do you find good points?",
@@ -1838,6 +1818,27 @@
       { label: "Mildenhall et al. (2020), NeRF: Representing Scenes as Neural Radiance Fields", url: "https://arxiv.org/abs/2003.08934", why: { de: "Eine Szene als Funktion von Koordinaten zu Farbe und Dichte.", en: "A scene as a function from coordinates to colour and density." } }
     ]
   };
+  var neuralDeep3DSubstep = {
+    kicker: DE ? "3D-Landschaft" : "3D landscape",
+    title: DE ? "Die gelernte Landschaft im Raum" : "The learned landscape in space",
+    body: DE
+      ? "Jetzt hat das Netz zwei Eingaben, $x_1$ und $x_2$. Es lernt eine Fläche $z = f_\theta(x_1,x_2)$: eine Landschaft im 3D-Raum. Die goldene Drahtfläche ist das Ziel, die farbige Fläche ist das, was das Netz gerade vorhersagt, und die goldenen Punkte sind die Trainingsdaten.\n\nRechts siehst du das Netz: zwei Eingaben, zwei versteckte Schichten mit je acht tanh-Neuronen und eine Ausgabe. Helle Knoten sind für den aktuellen Testpunkt stark aktiv; die Linien sind die Gewichte. Ziehe an den $x_1$- und $x_2$-Reglern, um den Testpunkt zu bewegen und zu sehen, welche Neuronen dann feuern.\n\nBeim Training wandert die farbige Fläche zur goldenen Zielfläche. Tiefe Schichten können die Fläche biegen; ein einzelnes lineares Neuron würde nur eine flache Ebene erzeugen.\n\nZiehe am Bild, um die Kamera zu drehen, und nutze das Mausrad zum Zoomen. Ein Doppelklick setzt die Ansicht zurück.\n\nDas ist ein kleines, schematisches Netz, kein GPT. Es zeigt die Idee: Viele Neuronen und Schichten formen aus einfachen Aktivierungen eine gekrümmte Landschaft."
+      : "Now the network has two inputs, $x_1$ and $x_2$. It learns a surface $z = f_\theta(x_1,x_2)$: a landscape in 3D space. The gold wireframe is the target, the coloured surface is what the network currently predicts, and the gold points are the training data.\n\nOn the right you see the network: two inputs, two hidden layers with eight tanh neurons each, and one output. Bright nodes are strongly active for the current probe point; the lines are the weights. Drag the $x_1$ and $x_2$ sliders to move the probe and see which neurons fire.\n\nDuring training the coloured surface moves towards the gold target. Deep layers can bend the surface; a single linear neuron would produce only a flat plane.\n\nDrag the image to rotate the camera and use the mouse wheel to zoom. Double-click resets the view.\n\nThis is a small, schematic network, not GPT. It shows the idea: many neurons and layers form a curved landscape from simple activations.",
+    watch: DE ? "Das Training läuft bereits. Beobachte, wie die farbige Fläche die goldene Zielfläche annähert. Du kannst pausieren, neu starten, die Kamera drehen und die x₁/x₂-Regler bewegen, um die Neuronen rechts zu sehen." : "Training is already running. Watch the coloured surface approach the gold target. You can pause, restart, rotate the camera, and move the x₁/x₂ sliders to see the neurons on the right.",
+    demoState: { scene: "deep3d" },
+    context: DE ? "Die Fläche ist die Funktion des Netzes, nicht der Loss. Die Höhe ist die Ausgabe $z$; die Farbe zeigt dieselbe Höhe. Gold ist das Ziel, Grün und Blau sind die gelernte Fläche." : "The surface is the network's function, not the loss. The height is the output $z$; the colour shows the same height. Gold is the target, green and blue are the learned surface.",
+    deep: DE ? "Zwei Eingaben, zwei versteckte tanh-Schichten mit je acht Neuronen, eine lineare Ausgabe. Mit genug Neuronen und Training kann das Netz die Fläche biegen. Ein einzelnes lineares Neuron würde nur eine Ebene erzeugen. Echte Netze haben Millionen Parameter; hier sind es nur wenige, damit alles sichtbar bleibt." : "Two inputs, two hidden tanh layers with eight neurons each, one linear output. With enough neurons and training, the network can bend the surface. A single linear neuron would produce only a plane. Real networks have millions of parameters; here there are only a few so that everything stays visible.",
+    boxes: [
+      box("d3-surface", DE ? "Mathematik" : "Mathematics", DE ? "Die Fläche" : "The surface", DE ? "Das Netz bildet jeden Punkt $(x_1,x_2)$ auf eine Höhe $z$ ab. Die Fläche ist die gelernte Funktion." : "The network maps every point $(x_1,x_2)$ to a height $z$. The surface is the learned function.", DE ? "\\underbrace{\\hat z}_{\\text{Höhe}} = \\underbrace{f_\\theta(x_1,x_2)}_{\\text{gelernte Fläche}}" : "\\underbrace{\\hat z}_{\\text{height}} = \\underbrace{f_\\theta(x_1,x_2)}_{\\text{learned surface}}"),
+      box("d3-neurons", DE ? "Neuronen" : "Neurons", DE ? "Was leuchtet rechts?" : "What glows on the right?", DE ? "Jeder Knoten ist ein Neuron. Helligkeit und Größe zeigen seine Aktivierung für den Testpunkt. Die Linien sind die gelernten Gewichte: dünn heißt schwach, dick heißt stark. Die zwei versteckten Schichten verbiegen die Fläche." : "Every node is a neuron. Brightness and size show its activation for the probe point. The lines are the learned weights: thin means weak, thick means strong. The two hidden layers bend the surface."),
+      box("d3-limit", DE ? "Grenze" : "Limit", DE ? "Warum ist das nicht GPT?" : "Why is this not GPT?", DE ? "Die Demo ist klein und schematisch: zwei Eingaben, wenige Neuronen, eine Fläche. Echte Netze haben Millionen Neuronen und tausende Dimensionen. Die Landschaft ist dann nicht mehr sichtbar, die Idee bleibt gleich." : "The demo is small and schematic: two inputs, a few neurons, one surface. Real networks have millions of neurons and thousands of dimensions. The landscape is no longer visible, but the idea stays the same.")
+    ],
+    sources: [
+      { label: "Hornik, Stinchcombe & White (1989), Multilayer Feedforward Networks Are Universal Approximators", url: "https://doi.org/10.1016/0893-6080(89)90020-8", why: { de: "Universal Approximation Theorem: mehr Schichten können komplexe Funktionen annähern.", en: "Universal approximation theorem: more layers can approximate complex functions." } },
+      { label: "Olah (2014), Neural Networks, Manifolds, and Topology", url: "https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/", why: { de: "Anschauliche Erklärung, wie Schichten gekrümmte Daten trennen.", en: "An intuitive explanation of how layers separate curved data." } }
+    ]
+  };
+
   var neuralLargeStep = {
     kicker: DE ? "Tiefe" : "Depth",
     title: DE ? "Tiefe Netze biegen die Kurve" : "Deep networks bend the curve",
@@ -1850,6 +1851,7 @@
         deep: "",
         boxes: []
       }),
+      neuralDeep3DSubstep,
       neuralLargeImageStep
     ]
   };
@@ -2552,7 +2554,8 @@
     boxes: [
       box("ind-1", DE ? "Regel" : "Rule", DE ? "Was wird kopiert?" : "What is copied?", DE ? "Nicht das aktuelle $A$, sondern das $B$, das beim vorherigen $A$ folgte. Die Attention sucht die Stelle, deren Vorgänger $A$ ist; der OV-Teil kopiert dort $B$." : "Not the current $A$, but the $B$ that followed the previous $A$. Attention looks for the position whose predecessor is $A$; the OV part copies $B$ there."),
       box("ind-2", DE ? "Mathematik" : "Mathematics", DE ? "QK wählt, OV kopiert" : "QK selects, OV copies", DE ? "Der QK-Schaltkreis $W_Q^\\top W_K$ entscheidet, wohin geschaut wird. Der OV-Schaltkreis $W_O W_V$ entscheidet, was an der aktuellen Position ankommt. Beide sind gelernt und pro Head verschieden." : "The QK circuit $W_Q^\\top W_K$ decides where to look. The OV circuit $W_O W_V$ decides what arrives at the current position. Both are learned and differ per head.", DE ? "\\underbrace{\\underbrace{\\operatorname{score}(i,j)}_{\\text{Attention}} = \\underbrace{\\mathbf{q}_i^\\top \\mathbf{k}_j}_{\\text{QK-Schaltkreis}}}_{\\text{wen besuchen?}} \\qquad \\underbrace{\\underbrace{\\Delta \\mathbf{x}_i}_{\\text{Kopie}} = \\underbrace{W_O}_{\\text{OV-Schaltkreis}} \\mathbf{v}_j}_{\\text{was ankommt?}}" : "\\underbrace{\\underbrace{\\operatorname{score}(i,j)}_{\\text{attention}} = \\underbrace{\\mathbf{q}_i^\\top \\mathbf{k}_j}_{\\text{QK circuit}}}_{\\text{where to attend?}} \\qquad \\underbrace{\\underbrace{\\Delta \\mathbf{x}_i}_{\\text{copy}} = \\underbrace{W_O}_{\\text{OV circuit}} \\mathbf{v}_j}_{\\text{what arrives?}}"),
-      box("ind-3", DE ? "Schaltkreis" : "Circuit", DE ? "Warum zwei Schichten?" : "Why two layers?", DE ? "Ein Attention-Head berechnet seine Scores nur aus Query und Key der beiden Stellen. Der Key an $B$ kann den Vorgänger $A$ nur enthalten, wenn ein früherer Head diese Information in den Residualstrom geschrieben hat. Deshalb braucht der Schaltkreis mindestens zwei Schichten." : "An attention head computes its scores only from the query and key of the two positions. The key at $B$ can contain the predecessor $A$ only if an earlier head has written that information into the residual stream. That is why the circuit needs at least two layers.")
+      box("ind-3", DE ? "Schaltkreis" : "Circuit", DE ? "Warum zwei Schichten?" : "Why two layers?", DE ? "Ein Attention-Head berechnet seine Scores nur aus Query und Key der beiden Stellen. Der Key an $B$ kann den Vorgänger $A$ nur enthalten, wenn ein früherer Head diese Information in den Residualstrom geschrieben hat. Deshalb braucht der Schaltkreis mindestens zwei Schichten." : "An attention head computes its scores only from the query and key of the two positions. The key at $B$ can contain the predecessor $A$ only if an earlier head has written that information into the residual stream. That is why the circuit needs at least two layers."),
+      box("ind-4", DE ? "Ablauf" : "Step by step", DE ? "An vier Positionen" : "At four positions", DE ? "Position 1: $A$. Position 2: $B$. Position 3: … . Position 4: $A$ (aktuell).\n\nNach Schicht 1 trägt der Key an Position 2 den Vorgänger $A$. Die Query an Position 4 ist $A$. Sie trifft deshalb den Key an Position 2. Attention schaut also auf Position 2, wo $B$ steht. Der OV-Teil kopiert $B$ an Position 4." : "Position 1: $A$. Position 2: $B$. Position 3: … . Position 4: $A$ (current).\n\nAfter layer 1, the key at position 2 carries the predecessor $A$. The query at position 4 is $A$. It therefore matches the key at position 2. Attention looks at position 2, where $B$ stands. The OV part copies $B$ to position 4.")
     ],
     sources: [
       { label: "Olsson et al. (2022), In-context Learning and Induction Heads", url: "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html", why: { de: "Induktionsköpfe, Zwei-Head-Schaltkreis und Phase Change.", en: "Induction heads, the two-head circuit, and the phase change." } },
@@ -2576,7 +2579,8 @@
     demoState: { scene: "induction", mode: "circuit" },
     boxes: [
       box("circ-1", DE ? "Mathematik" : "Mathematics", DE ? "Der Key gehört zur Stelle B" : "The key belongs to position B", DE ? "Der Key an der Stelle $B$ besteht aus dem Token $B$ plus dem Vorgänger $A$. Die Query des aktuellen $A$ trifft deshalb die Stelle $B$, nicht das frühere $A$. Der OV-Teil liest dort den Inhalt $B$." : "The key at position $B$ consists of the token $B$ plus the predecessor $A$. The query of the current $A$ therefore hits position $B$, not the earlier $A$. The OV part reads the content $B$ there.", "\\underbrace{\\underbrace{\\mathbf{k}_B}_{\\text{Key bei }B} = \\underbrace{W_K}_{\\text{gelernt}}\\,\\underbrace{(\\mathbf{x}_B + \\mathbf{h}^{\\mathrm{prev}}_B)}_{\\text{Token }B + \\text{Vorgänger }A}}_{\\text{Key enthält den Vorgänger}}"),
-      box("circ-2", DE ? "Schaltkreis" : "Circuit", DE ? "Zwei Schichten minimum" : "Two layers minimum", DE ? "Der Previous-Token-Head muss seinen Output in den Residualstrom schreiben, bevor der Induktionskopf ihn lesen kann. Ein einzelner Head kann seinen Key nur aus dem Token an seiner eigenen Stelle bilden." : "The previous-token head must write its output into the residual stream before the induction head can read it. A single head can build its key only from the token at its own position.")
+      box("circ-2", DE ? "Schaltkreis" : "Circuit", DE ? "Zwei Schichten minimum" : "Two layers minimum", DE ? "Der Previous-Token-Head muss seinen Output in den Residualstrom schreiben, bevor der Induktionskopf ihn lesen kann. Ein einzelner Head kann seinen Key nur aus dem Token an seiner eigenen Stelle bilden." : "The previous-token head must write its output into the residual stream before the induction head can read it. A single head can build its key only from the token at its own position."),
+      box("circ-3", DE ? "Lesart" : "How to read it", DE ? "Was du siehst" : "What you see", DE ? "Blau: Schicht 1 liest Position 1 ($A$) und schreibt „Vorgänger: $A$“ an Position 2 ($B$). Gold: Die Query an Position 4 ($A$) trifft den Key an Position 2. Gestrichelt: Der OV-Teil kopiert $B$ an Position 4. Deshalb ist $B$ das nächste Token." : "Blue: layer 1 reads position 1 ($A$) and writes “predecessor: $A$” at position 2 ($B$). Gold: the query at position 4 ($A$) matches the key at position 2. Dashed: the OV part copies $B$ to position 4. That is why $B$ is the next token.")
     ],
     sources: inductionCopySources
   });
@@ -2609,11 +2613,13 @@
     kicker: DE ? "Emergenz" : "Emergence",
     title: DE ? "Der Phase Change" : "The phase change",
     teaser: DE
-      ? "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score, und die Loss-Kurve bekommt einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle."
-      : "Induction heads do not exist from the start. In small models they form in a narrow training window, roughly between 2.5 and 5 billion tokens. In the same window the in-context-learning score jumps and the loss curve gets a small bump. A one-layer model without induction heads shows no such jump.\n\nThis is evidence for a connection, not proof. Other mechanisms could form in the same window; the ablations concern small models.",
+      ? "Induktionsköpfe entstehen nicht von Anfang an. In kleinen Modellen bilden sie sich in einem schmalen Trainingsfenster, etwa zwischen 2,5 und 5 Milliarden Tokens. Im selben Fenster springt der In-Context-Learning-Score (in nats, der Einheit des natürlichen Logarithmus), und die Loss-Kurve bekommt einen kleinen Buckel. Ein einlagiges Modell ohne Induktionsköpfe zeigt keinen solchen Sprung.\n\nDas ist Evidenz für einen Zusammenhang, nicht für einen Beweis. Andere Mechanismen könnten im selben Fenster entstehen; die Ablationen betreffen kleine Modelle.\n\nKurz gesagt: nats sind die Einheit des natürlichen Logarithmus. 1 nat ≈ 1,44 Bit. Beim Loss heißt niedriger besser; beim ICL-Score heißt höher besser."
+      : "Induction heads do not exist from the start. In small models they form in a narrow training window, roughly between 2.5 and 5 billion tokens. In the same window the in-context-learning score (in nats, the unit of the natural logarithm) jumps, and the loss curve gets a small bump. A one-layer model without induction heads shows no such jump.\n\nThis is evidence for a connection, not proof. Other mechanisms could form in the same window; the ablations concern small models.\n\nIn short: nats are the unit of the natural logarithm. 1 nat ≈ 1.44 bits. For the loss, lower is better; for the ICL score, higher is better.",
     watch: DE ? "Fahre über Kurven, Fenster und Achsen: Jeder Punkt zeigt Wert und Tokenzahl. Im Loss sieht man dort einen kleinen Buckel: Die Verbesserung wird kurz sichtbar stärker." : "Hover the curves, window, and axes: each point shows its value and token count. In the loss you can see a small bump there: improvement briefly becomes visibly stronger.",
     demoState: { scene: "induction", mode: "emergence" },
-    boxes: [],
+    boxes: [
+      box("phase-nat", DE ? "Einheit" : "Unit", DE ? "Was ist ein nat?" : "What is a nat?", DE ? "Ein nat ist die Einheit des natürlichen Logarithmus zur Basis $e$. Der Loss und der ICL-Score werden in nats gemessen. Zur Einordnung: 1 nat ≈ 1,44 Bit. Beim Loss ist kleiner besser; beim ICL-Score ist größer besser." : "A nat is the unit of the natural logarithm to base $e$. The loss and the ICL score are measured in nats. For scale: 1 nat ≈ 1.44 bits. For the loss, lower is better; for the ICL score, higher is better.")
+    ],
     sources: inductionSequence.sources
   });
 
@@ -2661,7 +2667,7 @@
     substeps: [spacetimeSpace, spacetimeTime]
   };
 
-  var steps = [introSteps[0], bausteineStep, gaussDataStep, tokenizeExamplesStep, tokenizeBpeStep, embeddingMergeStep, manifoldSteps[0], positionStep, attentionMergeStep, qkvStep, codeAttentionStep, inductionStep, neuralNeuronStep, neuralLossStep, neuralActivationStep, neuralLargeStep, neuralMlpStep, ffnStep, residualSteps[0], unembedStep, crossEntropyStep, introSteps[1], meadowSteps[0], worldModelStep, spacetimeStep, agentsCombinedStep, hallucinationStep, historySteps[0], philosophySteps[0], aiSocietyStep, consciousnessStep];
+  var steps = [introSteps[0], bausteineStep, gaussDataStep, tokenizeExamplesStep, tokenizeBpeStep, embeddingMergeStep, manifoldSteps[0], positionStep, attentionMergeStep, qkvStep, codeAttentionStep, inductionStep, neuralActivationStep, neuralNeuronStep, neuralLossStep, neuralLargeStep, neuralMlpStep, ffnStep, residualSteps[0], unembedStep, crossEntropyStep, introSteps[1], meadowSteps[0], worldModelStep, spacetimeStep, agentsCombinedStep, hallucinationStep, historySteps[0], philosophySteps[0], aiSocietyStep, consciousnessStep];
 
   var day = {
     id: "intuition",
