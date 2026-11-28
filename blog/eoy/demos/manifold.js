@@ -475,7 +475,7 @@
       var lossTensor = optimizer.minimize(function () {
         var pred = model.apply(xs);
         return tf.losses.meanSquaredError(ys, pred);
-      });
+      }, true);
       if (!lossTensor) { done = true; updateStatus(); return; }
       var l = lossTensor.dataSync()[0];
       lossTensor.dispose();
