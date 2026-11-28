@@ -59,7 +59,6 @@
     el.innerHTML =
       '<div class="ls-d3-stage">' +
         '<canvas class="ls-d3-canvas" role="img" aria-label="' + L("3D-Landschaft: zwei Eingaben, eine gelernte Fläche und die versteckten Neuronen.", "3D landscape: two inputs, a learned surface, and the hidden neurons.") + '"></canvas>' +
-        '<div class="ls-d3-legend"><span class="is-target">' + L("Ziel", "target") + '</span><span class="is-learned">' + L("Fehler", "error") + '</span></div>' +
       '</div>' +
       '<aside class="ls-d3-side">' +
         '<button type="button" class="ls-d3-formula-teaser" aria-label="' + L("Volle Formeln ansehen", "View full formulas") + '">' +
@@ -862,7 +861,7 @@
           updateNetwork();
         }
       }
-      if (!st.drag && !st.reduced && st.autoRotate) {
+      if (!st.drag && st.autoRotate) {
         st.autoClock += 0.016;
         var autoPhase = st.autoClock * 0.22;
         st.yaw = 2.7384 + 1.948 * Math.sin(autoPhase);
