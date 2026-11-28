@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Manifold Learning / Visuell — Daten auf einer Fläche</title>
+<meta name="description" content="Eine visuelle Reise durch Manifold Learning: Mannigfaltigkeitshypothese, Fluch der Dimensionen, PCA, k-NN-Graphen, Isomap, LLE, t-SNE, UMAP und Autoencoder. Mit den Pfeiltasten durchgehen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #75f7ff; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
+:root {
+  --bg: #05060b; --text: #f4f7ff; --muted: #9aa5c1; --muted-2: #68738f;
+  --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+  --accent: #75f7ff; --accent-2: #8f7bff;
+  --sans: 'Manrope','Avenir Next','Segoe UI',sans-serif;
+  --serif: 'Instrument Serif','Iowan Old Style','Palatino Linotype',serif;
+  --mono: 'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --ease: cubic-bezier(.22,1,.36,1); --ease-soft: cubic-bezier(.4,0,.2,1);
+  --ok: #7dffb0; --changed: #ffd166; --fail: #ff7a8a;
+}
+* { box-sizing: border-box; }
+html { height: 100%; background: var(--bg); color-scheme: dark; }
+body { height: 100%; margin: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 7% 4%, rgba(61,79,255,.17), transparent 30%), radial-gradient(ellipse at 91% 18%, rgba(0,224,255,.08), transparent 30%), radial-gradient(ellipse at 72% 100%, rgba(164,65,255,.12), transparent 36%), var(--bg);
+  color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .04; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+::selection { background: var(--accent); color: #05060b; }
+button { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; width: 62vw; height: 62vw; border-radius: 50%; background: var(--accent); filter: blur(125px); opacity: .1; transition: background 1.2s var(--ease-soft); animation: drift 30s var(--ease-soft) infinite alternate; }
+.orb.a { top: -32%; left: -16%; } .orb.b { right: -22%; bottom: -42%; background: var(--accent-2); animation-delay: -11s; opacity: .11; }
+.orb.c { left: 38%; top: 50%; width: 34vw; height: 34vw; opacity: .045; background: #5b7cff; animation-delay: -19s; }
+@keyframes drift { 0% { transform: translate3d(-2%,-2%,0) scale(1); } 50% { transform: translate3d(4%,5%,0) scale(1.12); } 100% { transform: translate3d(-1%,8%,0) scale(.95); } }
+.shell { position: relative; z-index: 2; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(20px,3.7vw,68px); }
+.topbar { flex: 0 0 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 13px; font-size: 11px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: #eef3ff; }
+.brand-mark { position: relative; width: 25px; height: 25px; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--accent) 58%,transparent); background: linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,transparent),rgba(255,255,255,.025)); box-shadow: 0 0 22px color-mix(in srgb,var(--accent) 24%,transparent), inset 0 1px 0 rgba(255,255,255,.22); }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb,var(--accent) 74%,transparent); transform: rotate(45deg); border-radius: 1px; }
+.brand-mark::after { inset: 10px; background: var(--accent); border: 0; box-shadow: 0 0 12px var(--accent); }
+.brand .slash { color: var(--accent); }
+.top-meta { display: flex; align-items: center; gap: clamp(16px,2.8vw,38px); white-space: nowrap; }
+.top-label { font-size: 9px; letter-spacing: .2em; color: var(--muted-2); text-transform: uppercase; }
+.top-count { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+.top-count i { width: 36px; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.25)); }
+.top-count b { color: var(--text); font-weight: 500; }
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px,.8fr) minmax(0,1.2fr); gap: clamp(28px,4.4vw,82px); padding-bottom: clamp(16px,2.8vh,34px); }
+.copy { min-height: 0; display: flex; flex-direction: column; position: relative; }
+.copy-stage { position: relative; flex: 1; min-height: 0; }
+.copy-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: clamp(54px,8vh,90px); opacity: 0; transform: translate3d(0,22px,0); filter: blur(7px); pointer-events: none; transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft); }
+.copy-slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(17px,2.4vh,28px); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.kicker-index { color: var(--accent); font-size: 10px; }
+.kicker-line { width: 33px; height: 1px; background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 90%,transparent),transparent); box-shadow: 0 0 9px color-mix(in srgb,var(--accent) 55%,transparent); }
+h1 { margin: 0; max-width: 13ch; font-size: clamp(41px,4.55vw,74px); font-weight: 700; line-height: .96; letter-spacing: -.055em; color: #f6f8ff; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; background: linear-gradient(115deg,var(--accent) 5%,#f5ffff 45%,var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.copy-body { margin-top: clamp(22px,3vh,34px); max-width: 43ch; }
+.copy-body p { margin: 0; color: #aeb8d2; font-size: clamp(13.5px,1.06vw,16px); line-height: 1.7; letter-spacing: -.012em; }
+.copy-body p + p { margin-top: 12px; }
+.copy-body strong { color: #f0f4ff; font-weight: 600; }
+.copy-body em { color: var(--accent); font-style: normal; }
+.copy-body code { font-family: var(--mono); font-size: .88em; color: #e7edff; }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 24px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.085); border-radius: 10px; background: linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); font-family: var(--mono); font-size: 9.5px; letter-spacing: .055em; color: #8792ad; line-height: 1; }
+.formula b { color: var(--accent); font-weight: 500; }
+.formula .op { color: var(--muted-2); }
+.formula .sep { width: 1px; height: 11px; background: rgba(255,255,255,.1); margin: 0 3px; }
+.nav { position: relative; z-index: 4; display: flex; align-items: center; gap: clamp(10px,1.2vw,18px); padding-top: clamp(12px,1.8vh,20px); border-top: 1px solid var(--line); }
+.nav-btn { flex: 0 0 auto; width: clamp(40px,3.4vw,48px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); display: grid; place-items: center; cursor: pointer; transition: background .25s, border-color .25s, transform .35s var(--ease), opacity .25s, color .25s; }
+.nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 11%,transparent); border-color: color-mix(in srgb,var(--accent) 46%,transparent); transform: translateY(-2px); color: var(--accent); }
+.nav-btn:disabled { opacity: .24; cursor: default; }
+.nav-btn:focus-visible, .nav-dot:focus-visible, .run-btn:focus-visible, .ghost-btn:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nav-track { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nav-dot { flex: 0 0 9px; height: 22px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; transition: flex-basis .4s var(--ease); }
+.nav-dot::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; border-radius: 2px; background: rgba(255,255,255,.15); transform: translateY(-50%); transition: background .3s, box-shadow .3s; }
+.nav-dot:hover::after { background: rgba(255,255,255,.32); }
+.nav-dot.is-active { flex-basis: 26px; }
+.nav-dot.is-active::after { background: var(--accent); box-shadow: 0 0 11px color-mix(in srgb,var(--accent) 76%,transparent); }
+.nav-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding-left: 2px; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; color: var(--muted-2); text-transform: uppercase; }
+.nav-meta b { color: var(--muted); font-weight: 500; }
+.stage-shell { min-height: 0; display: flex; flex-direction: column; }
+.stage { --mx: 60%; --my: 30%; position: relative; flex: 1; min-height: 0; border-radius: 30px; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.105); background: radial-gradient(ellipse at 50% -8%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 42%), linear-gradient(148deg,rgba(17,23,44,.91),rgba(7,9,18,.95) 55%,rgba(5,7,14,.97)); box-shadow: 0 45px 120px -34px rgba(0,0,0,.92), 0 8px 30px -12px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.095); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 8%,transparent),transparent 68%); }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 120px rgba(1,3,10,.4); }
+.stage-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); -webkit-mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); }
+.stage-aurora { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: .13; background: var(--accent); }
+.stage-aurora.a { width: 36%; height: 40%; left: -11%; top: 12%; }
+.stage-aurora.b { width: 34%; height: 38%; right: -12%; bottom: -10%; background: var(--accent-2); opacity: .1; }
+.hud { position: absolute; z-index: 10; top: 0; left: 0; right: 0; height: 58px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--muted-2); }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hud-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: breathe 2.8s ease-in-out infinite; flex: 0 0 auto; }
+@keyframes breathe { 0%,100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.stage-bottom { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 46px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2); }
+.stage-hint { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-hint::before { content: ""; width: 18px; height: 1px; background: color-mix(in srgb,var(--accent) 55%,transparent); flex: 0 0 auto; }
+.live { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: color-mix(in srgb,var(--accent) 70%,#fff 5%); }
+.live i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: breathe 2s ease-in-out infinite; }
+.scenes { position: absolute; inset: 0; z-index: 2; }
+.scene { position: absolute; inset: 0; padding: 72px clamp(20px,2.6vw,34px) 52px; opacity: 0; transform: translate3d(0,14px,0) scale(.986); filter: blur(9px); pointer-events: none; transition: opacity .62s var(--ease-soft), transform .9s var(--ease), filter .62s var(--ease-soft); }
+.scene.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.diagram { position: relative; width: 100%; height: 100%; min-height: 0; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.wire { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wire.hot { stroke: color-mix(in srgb,var(--accent) 58%,transparent); stroke-dasharray: 4 8; animation: dash 4.5s linear infinite; filter: drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 44%,transparent)); }
+.wire.soft { stroke: rgba(255,255,255,.075); stroke-dasharray: 2 10; }
+@keyframes dash { to { stroke-dashoffset: -72; } }
+.packet-dot { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)); }
+.packet-dot.alt { fill: var(--accent-2); }
+.node { position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.node-orb { position: relative; flex: 0 0 auto; width: clamp(44px,4.6vw,60px); height: clamp(44px,4.6vw,60px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.08)); background: radial-gradient(circle at 34% 25%,rgba(255,255,255,.16),transparent 38%), rgba(10,13,25,.74); box-shadow: 0 16px 38px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16); }
+.node-orb svg { width: 41%; height: 41%; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.node-name { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.075); background: rgba(7,9,18,.68); font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: #e8eeff; white-space: nowrap; }
+.node-name small { font-size: 7px; letter-spacing: .035em; text-transform: none; color: var(--muted); }
+.glass { position: relative; border: 1px solid rgba(255,255,255,.095); background: linear-gradient(165deg,rgba(255,255,255,.042),rgba(255,255,255,.008) 42%), rgba(8,11,22,.66); border-radius: 18px; box-shadow: 0 28px 70px -24px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+.floating-card { position: absolute; z-index: 6; padding: 12px 14px; border: 1px solid rgba(255,255,255,.085); border-radius: 15px; background: rgba(8,11,22,.7); backdrop-filter: blur(16px); box-shadow: 0 22px 55px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+.cap { font-family: var(--mono); font-size: 7.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-2); }
+.mono { font-family: var(--mono); }
+.ghost-word { position: absolute; z-index: 0; right: 3%; top: 9%; font-size: clamp(100px,15vw,220px); font-weight: 800; letter-spacing: -.09em; line-height: .75; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.038); pointer-events: none; user-select: none; }
+.kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 1px solid rgba(255,255,255,.13); border-radius: 5px; background: rgba(255,255,255,.035); font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.key-hint { flex: 0 0 31px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 0 5px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
+.key-hint span { display: flex; align-items: center; gap: 7px; }
+.arriving { opacity: 0; }
+.scene.is-active .arriving { animation: arrive .8s var(--ease) both; animation-delay: var(--delay,0s); }
+@keyframes arrive { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mini-tag { font-family: var(--mono); font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; }
+.run-btn { border: 1px solid color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 13%,transparent); color: var(--accent); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, transform .3s var(--ease), opacity .25s; }
+.run-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 22%,transparent); transform: translateY(-1px); }
+.run-btn:disabled { opacity: .4; cursor: default; }
+.ghost-btn { border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); color: var(--muted); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+.ghost-btn:hover { border-color: rgba(255,255,255,.28); color: var(--text); }
+.chip { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); border-radius: 8px; padding: 8px 9px; font-family: var(--mono); font-size: 8px; color: var(--muted); cursor: pointer; text-align: left; transition: border-color .25s, background .25s, color .25s; }
+.chip:hover { border-color: rgba(255,255,255,.18); color: var(--text); }
+.chip.is-active { border-color: color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 11%,transparent); color: var(--accent); }
+.note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.note b { color: var(--accent); font-weight: 500; }
+.ml-layout { height: 100%; display: grid; grid-template-columns: 1.16fr .84fr; gap: clamp(10px,1.6vw,18px); }
+.ml-left, .ml-right { padding: clamp(12px,1.6vw,18px); display: flex; flex-direction: column; min-height: 0; }
+.canvas-wrap { flex: 1; min-height: 0; position: relative; }
+.ml-canvas { width: 100%; height: 100%; display: block; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.24); cursor: grab; touch-action: none; }
+.ml-canvas:active { cursor: grabbing; }
+.ml-canvas.static { cursor: default; }
+.drag-hint { position: absolute; left: 10px; bottom: 9px; padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(5,8,16,.75); font-family: var(--mono); font-size: 6px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); pointer-events: none; }
+.ml-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.lg { padding: 3px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); font-family: var(--mono); font-size: 6px; color: var(--muted-2); }
+.lg.a { color: var(--accent); border-color: color-mix(in srgb,var(--accent) 28%,transparent); }
+.lg.b { color: var(--accent-2); border-color: color-mix(in srgb,var(--accent-2) 28%,transparent); }
+.lg.c { color: #ffd166; border-color: rgba(255,209,102,.28); }
+.lg.d { color: var(--ok); border-color: color-mix(in srgb,var(--ok) 28%,transparent); }
+
+.ctrl-card { margin-top: 10px; padding: 10px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.018); }
+.ctrl-row { display: grid; grid-template-columns: 76px 1fr 46px; gap: 9px; align-items: center; }
+.ctrl-row + .ctrl-row { margin-top: 9px; }
+.ctrl-row label { font-family: var(--mono); font-size: 7.5px; color: var(--muted); }
+.ctrl-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+.ctrl-row b { text-align: right; font-family: var(--mono); font-size: 9px; font-weight: 500; color: var(--accent); }
+.readout { margin-top: 10px; padding: 10px 11px; border-radius: 9px; border: 1px solid color-mix(in srgb,var(--accent) 22%,transparent); background: color-mix(in srgb,var(--accent) 6%,transparent); }
+.ro-lbl { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.ro-val { margin-top: 3px; font-family: var(--mono); font-size: clamp(18px,2.2vw,27px); font-weight: 500; letter-spacing: -.03em; color: var(--accent); }
+.ro-sub { margin-top: 2px; font-family: var(--mono); font-size: 6.5px; color: var(--muted-2); }
+.formula-inline { margin-top: 9px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.formula-inline b { color: var(--accent); font-weight: 500; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.stat { padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); }
+.stat span { display: block; font-size: 6px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); }
+.stat b { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--text); }
+.stat b.hot { color: var(--accent); }
+.bar-wrap { margin-top: 9px; }
+.bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 6.5px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .08em; }
+.bar-head b { color: var(--accent); font-weight: 500; }
+.bar-track { margin-top: 4px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.bar-fill { height: 100%; width: 50%; border-radius: inherit; background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),var(--accent)); transition: width .35s var(--ease); }
+
+.split { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(9px,1.4vw,15px); }
+.split-card { padding: clamp(10px,1.3vw,15px); display: flex; flex-direction: column; min-height: 0; }
+.split-canvas { flex: 1; min-height: 0; width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.24); }
+.split-note { margin-top: 7px; font-family: var(--mono); font-size: 6.5px; line-height: 1.5; color: var(--muted-2); }
+.split-note b { color: var(--accent); font-weight: 500; }
+
+.method-grid { height: 100%; display: grid; grid-template-columns: repeat(2,1fr); gap: clamp(8px,1.2vw,13px); align-content: center; }
+.method-card { padding: clamp(12px,1.5vw,17px); border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(165deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 42%), rgba(8,11,22,.6); }
+.method-card h3 { margin: 7px 0 0; font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--text); }
+.method-card p { margin: 6px 0 0; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted); }
+.method-tag { display: inline-block; margin-top: 7px; padding: 3px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb,var(--accent) 28%,transparent); background: color-mix(in srgb,var(--accent) 7%,transparent); font-family: var(--mono); font-size: 6px; color: var(--accent); letter-spacing: .06em; }
+.method-card.alt .method-tag { border-color: color-mix(in srgb,var(--accent-2) 28%,transparent); background: color-mix(in srgb,var(--accent-2) 7%,transparent); color: var(--accent-2); }
+.method-card.warn .method-tag { border-color: rgba(255,209,102,.3); background: rgba(255,209,102,.07); color: var(--changed); }
+
+.source-grid { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(9px,1.4vw,15px); align-content: center; }
+.source-card { padding: clamp(12px,1.5vw,17px); }
+.source-card h3 { margin: 7px 0 0; font-family: var(--mono); font-size: 9px; font-weight: 500; line-height: 1.5; color: var(--text); }
+.source-card p { margin: 6px 0 0; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted); }
+.source-card a { display: block; margin-top: 7px; font-family: var(--mono); font-size: 6.5px; color: var(--accent); text-decoration: none; word-break: break-all; }
+.source-card a:hover { text-decoration: underline; }
+
+.constellation { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; width: min(72%,580px); aspect-ratio: 1; border: 1px dashed rgba(255,255,255,.075); border-radius: 50%; transform: translate(-50%,-50%); animation: spin 60s linear infinite; }
+.orbit-ring.two { width: min(48%,390px); border-style: solid; border-color: color-mix(in srgb,var(--accent) 12%,transparent); animation-direction: reverse; animation-duration: 42s; }
+.orbit-ring::before, .orbit-ring::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); top: -2px; left: 50%; }
+.orbit-ring::after { top: auto; bottom: -2px; opacity: .5; }
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.core-packet { position: relative; z-index: 3; width: clamp(112px,14vw,154px); height: clamp(112px,14vw,154px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb,var(--accent) 38%,transparent); background: radial-gradient(circle at 35% 24%,rgba(255,255,255,.15),transparent 38%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.core-packet strong { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--text); }
+.core-packet span { font-family: var(--mono); font-size: 6px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
+.orbit-node { position: absolute; z-index: 4; left: var(--x); top: var(--y); transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.orbit-icon { width: clamp(35px,4vw,47px); height: clamp(35px,4vw,47px); border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.1); background: rgba(9,12,23,.74); color: var(--accent); box-shadow: 0 12px 30px -12px rgba(0,0,0,.85); }
+.orbit-icon svg { width: 42%; height: 42%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.orbit-node span { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+@media (max-width: 1180px) { .top-label { display: none; } .app { grid-template-columns: minmax(300px,.76fr) minmax(0,1.24fr); gap: 30px; } h1 { font-size: clamp(40px,4.7vw,64px); } }
+@media (max-height: 800px) and (min-width: 981px) { .topbar { flex-basis: 66px; } .copy-slide { padding-bottom: 44px; } .kicker { margin-bottom: 16px; } .copy-body { margin-top: 19px; } .formula { margin-top: 17px; } h1 { font-size: clamp(38px,4.2vw,62px); } .scene { padding-top: 64px; } .stage-bottom { height: 40px; } .hud { height: 52px; } }
+@media (max-width: 980px) {
+  body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+  .shell { height: auto; min-height: 100dvh; padding-bottom: 26px; }
+  .topbar { flex-basis: 68px; } .top-meta { gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 26px; padding-bottom: 0; }
+  .copy { min-height: 0; } .copy-stage { min-height: 0; flex: none; }
+  .copy-slide { position: relative; inset: auto; display: none; padding-bottom: 22px; opacity: 1; transform: none; filter: none; }
+  .copy-slide.is-active { display: flex; }
+  h1 { max-width: 14ch; font-size: clamp(38px,9.4vw,62px); }
+  .copy-body { max-width: 54ch; } .copy-body p { font-size: 14px; }
+  .nav { margin-top: 4px; }
+  .stage { height: clamp(560px,84vh,760px); flex: none; border-radius: 24px; }
+  .key-hint { display: none; } .ghost-word { font-size: 150px; }
+}
+@media (max-width: 700px) { .ml-layout, .split, .method-grid, .source-grid { gap: 8px; } .ctrl-row { grid-template-columns: 64px 1fr 40px; } }
+@media (max-width: 600px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .brand { font-size: 9.5px; letter-spacing: .2em; } .top-count i { display: none; } .top-count { font-size: 9px; }
+  .copy-slide { padding-bottom: 15px; } .copy-body p { line-height: 1.62; } .formula { font-size: 8.5px; }
+  .nav { gap: 8px; } .nav-dot { flex-basis: 7px; } .nav-dot.is-active { flex-basis: 22px; }
+  .stage { height: 600px; border-radius: 20px; } .scene { padding: 66px 15px 48px; }
+  .hud { padding: 0 17px; font-size: 7.5px; } .stage-bottom { padding: 0 17px; font-size: 7px; }
+  .node-orb { width: 40px; height: 40px; } .node-name { font-size: 6.5px; padding: 3px 6px; } .node-name small { font-size: 6px; }
+  .floating-card { padding: 9px 10px; border-radius: 12px; } .cap { font-size: 6.5px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-surface" viewBox="0 0 24 24"><path d="M3 15c3-6 6-6 9 0s6 6 9 0"/><path d="M3 9c3-6 6-6 9 0s6 6 9 0"/><path d="M3 21c3-6 6-6 9 0s6 6 9 0"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3L12 3Z"/><path d="m4 7.3 8 4.4 8-4.4M12 11.7V21"/></symbol>
+  <symbol id="i-axes" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 20l-2-3M20 16l-3-2M4 8l3-2"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M8 8l3 7M16 8l-3 7M8 7h8"/></symbol>
+  <symbol id="i-path" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 18c4 0 3-4 6-6s4-6 4-6"/></symbol>
+  <symbol id="i-roll" viewBox="0 0 24 24"><path d="M4 6c4-3 8 3 12 0s4 0 4 0"/><path d="M4 12c4-3 8 3 12 0s4 0 4 0"/><path d="M4 18c4-3 8 3 12 0s4 0 4 0"/><path d="M4 4v16"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 11l3-3M7 13l3 3M14 7l3 3M14 17l3-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M7 16l4-6 3 3 4-7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Manifold<span class="slash">/</span>Visuell</span></div>
+    <div class="top-meta"><span class="top-label">Daten auf einer Fläche</span><span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">13</span></span></div>
+  </header>
+  <main class="app">
+    <section class="copy" aria-label="Kapiteltext">
+      <div class="copy-stage" id="copySlides"></div>
+      <nav class="nav" aria-label="Kapitelnavigation">
+        <button class="nav-btn" id="prevBtn" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <div class="nav-track" id="navTrack" role="tablist" aria-label="Kapitel"></div>
+        <button class="nav-btn" id="nextBtn" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </nav>
+      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 13</span></div>
+    </section>
+    <section class="stage-shell" aria-label="Visuelle Demo">
+      <div class="stage" id="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-aurora a" aria-hidden="true"></div>
+        <div class="stage-aurora b" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true"><div class="hud-left"><span class="hud-dot"></span><span id="hudLeft">Überblick · Form der Daten</span></div><div class="hud-right" id="hudRight">niedrige Dimension</div></div>
+        <div class="scenes" id="scenes">
+
+        <div class="scene is-active" data-scene="0" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="ghost-word" aria-hidden="true">∂</div>
+          <div class="split">
+            <div class="split-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Hoher Raum</span><span class="mini-tag">3D · Punkte</span></div>
+              <canvas class="split-canvas" id="intro3d" width="520" height="420" aria-label="Dreidimensionale Punktwolke auf einer gekrümmten Fläche"></canvas>
+              <div class="split-note">Viele Messwerte, aber die Punkte liegen auf einer <b>gekrümmten Fläche</b>.</div>
+            </div>
+            <div class="split-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Niedriger Raum</span><span class="mini-tag">2D · Form</span></div>
+              <canvas class="split-canvas" id="intro2d" width="520" height="420" aria-label="Zweidimensionale Einbettung derselben Punkte"></canvas>
+              <div class="split-note">Dieselben Punkte, entfaltet: Die <b>intrinsische Dimension</b> ist 2.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="1" style="--accent:#b9ff66;--accent-2:#55f0c8">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Mannigfaltigkeit</span><span class="mini-tag">Fläche im Raum</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas" id="surfaceCanvas" width="760" height="520" aria-label="Gekrümmte Fläche mit Datenpunkten"></canvas><div class="drag-hint">ziehen · drehen</div></div>
+              <div class="ml-legend"><span class="lg a">Datenpunkte</span><span class="lg b">Fläche</span><span class="lg c">Umgebung</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Zwei Dimensionen</span><span class="mini-tag">intrinsisch vs. ambient</span></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Ambient</span><b class="hot" id="ambientDim">3</b></div>
+                <div class="stat"><span>Intrinsisch</span><b id="intrinsicDim">2</b></div>
+                <div class="stat"><span>Punkte</span><b id="surfaceN">240</b></div>
+                <div class="stat"><span>Lokale Karte</span><b>2D</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Manifold-Hypothese</div><div class="ro-val" id="mhVal" style="font-size:14px">Daten liegen nahe an einer niedrigdimensionalen Fläche</div><div class="ro-sub">nicht im ganzen Raum verteilt</div></div>
+              <div class="note">Jeder Punkt hat eine kleine <b>Umgebung</b>, die wie ein flaches Stück aussieht. Manifold Learning sucht eine Karte, die diese lokalen Stücke zu einem globalen Bild zusammensetzt.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="2" style="--accent:#ff8b6a;--accent-2:#ffd36e">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Abstände</span><span class="mini-tag">Histogramm</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="distCanvas" width="760" height="520" aria-label="Histogramm paarweiser Abstände in verschiedenen Dimensionen"></canvas></div>
+              <div class="ml-legend"><span class="lg a">nächster Nachbar</span><span class="lg b">typischer Abstand</span><span class="lg c">fernster Punkt</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Dimension</span><span class="mini-tag">d</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="dimRange">d</label><input id="dimRange" type="range" min="2" max="100" value="2" step="1"><b id="dimVal">2</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Kontrast</div><div class="ro-val" id="distContrast">1,8×</div><div class="ro-sub">fernster / nächster Abstand</div></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Mittel</span><b id="distMean">0,52</b></div>
+                <div class="stat"><span>Streuung</span><b id="distStd">0,18</b></div>
+              </div>
+              <div class="note">Mit wachsendem d werden alle Abstände ähnlich. Der <b>nächste Nachbar</b> ist dann kaum näher als ein zufälliger Punkt. Das ist der Fluch der Dimensionen.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="3" style="--accent:#79f2ff;--accent-2:#8b9bff">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">PCA</span><span class="mini-tag">lineare Projektion</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="pcaCanvas" width="760" height="520" aria-label="Punktwolke mit Hauptachsen und Projektion"></canvas></div>
+              <div class="ml-legend"><span class="lg a">Daten</span><span class="lg b">Hauptachse</span><span class="lg c">Projektion</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Achse</span><span class="mini-tag">Winkel</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="pcaAngle">θ</label><input id="pcaAngle" type="range" min="0" max="180" value="25" step="1"><b id="pcaAngleV">25°</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">erklärte Varianz</div><div class="ro-val" id="pcaVar">0,82</div><div class="ro-sub">Anteil entlang der Achse</div></div>
+              <div class="bar-wrap"><div class="bar-head"><span>Rekonstruktion</span><b id="pcaRecon">0,18</b></div><div class="bar-track"><div class="bar-fill" id="pcaBar" style="width:18%"></div></div></div>
+              <div class="pb-runbar" style="display:flex;gap:7px;margin-top:10px"><button class="run-btn" id="pcaBest">PCA-Achse</button><button class="ghost-btn" id="pcaReset">Reset</button></div>
+              <div class="note">PCA findet die Richtung mit der <b>größten Varianz</b>. Sie ist linear: Eine gekrümmte Fläche kann sie nicht entfalten.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="4" style="--accent:#ffd166;--accent-2:#ff8b6a">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Nachbarschaften</span><span class="mini-tag">k-NN-Graph</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="knnCanvas" width="760" height="520" aria-label="Punkte auf einer Kurve mit Nachbarschaftskanten"></canvas></div>
+              <div class="ml-legend"><span class="lg a">Punkte</span><span class="lg b">k Nachbarn</span><span class="lg c">Graph</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Nachbarn</span><span class="mini-tag">k</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="knnK">k</label><input id="knnK" type="range" min="1" max="12" value="5" step="1"><b id="knnKV">5</b></div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat"><span>Kanten</span><b id="knnEdges">—</b></div>
+                <div class="stat"><span>Komponenten</span><b id="knnComp">—</b></div>
+                <div class="stat"><span>Grad</span><b id="knnDeg">—</b></div>
+                <div class="stat"><span>Rauschen</span><b>abhängig von k</b></div>
+              </div>
+              <div class="note">Der Graph ist die Brücke zwischen lokal und global. Zu kleines k zerfällt in Inseln, zu großes k verbindet Punkte, die auf der Fläche weit auseinander liegen (<b>Short-Circuit</b>).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="5" style="--accent:#c28bff;--accent-2:#6fffe0">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Geodäte</span><span class="mini-tag">Abstand auf der Fläche</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="geoCanvas" width="760" height="520" aria-label="Zwei Punkte auf einer gekrümmten Kurve mit geradem und gekrümmtem Weg"></canvas></div>
+              <div class="ml-legend"><span class="lg c">Euklidisch</span><span class="lg a">Geodäte</span><span class="lg b">Graphpfad</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Weg</span><span class="mini-tag">k</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="geoK">k</label><input id="geoK" type="range" min="1" max="10" value="5" step="1"><b id="geoKV">5</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Distanz</div><div class="ro-val" id="geoRatio" style="font-size:15px">Graph ≈ 2,4× Euklid</div><div class="ro-sub">Schätzung entlang der Nachbarn</div></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Euklidisch</span><b id="geoEuclid">1,0</b></div>
+                <div class="stat"><span>Graph</span><b id="geoGraph">2,4</b></div>
+              </div>
+              <div class="note">Isomap ersetzt den geraden Abstand durch den kürzesten Pfad im Nachbarschaftsgraphen. So wird aus einer Kurve eine <b>Geodäte</b>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="6" style="--accent:#65e4ff;--accent-2:#9d8cff">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Swiss Roll</span><span class="mini-tag">3D → 2D</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas" id="rollCanvas" width="760" height="520" aria-label="Swiss-Roll-Punktwolke, die sich zu einer Fläche abrollt"></canvas><div class="drag-hint">ziehen · drehen</div></div>
+              <div class="ml-legend"><span class="lg a">früh</span><span class="lg b">spät</span><span class="lg c">Höhe</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Abrollen</span><span class="mini-tag">Fortschritt</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="rollProgress">t</label><input id="rollProgress" type="range" min="0" max="1" value="0" step="0.01"><b id="rollProgressV">0,00</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Geometrie</div><div class="ro-val" id="rollState" style="font-size:14px">eingerollt</div><div class="ro-sub">t=0 · 3D, t=1 · flach</div></div>
+              <div class="pb-runbar" style="display:flex;gap:7px;margin-top:10px"><button class="run-btn" id="rollRun">Abrollen</button><button class="ghost-btn" id="rollReset">Reset</button></div>
+              <div class="note">Isomap, LLE und Autoencoder lernen genau diese Entfaltung aus Nachbarschaften. Die Farben zeigen, dass die <b>Ordnung entlang der Rolle</b> erhalten bleibt.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="7" style="--accent:#a78bfa;--accent-2:#67e8f9">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">LLE</span><span class="mini-tag">lokale Gewichte</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="lleCanvas" width="760" height="520" aria-label="Lokaler Punkt mit Nachbarn und Rekonstruktionsgewichten"></canvas></div>
+              <div class="ml-legend"><span class="lg a">Punkt</span><span class="lg b">Nachbarn</span><span class="lg c">Gewichte</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Nachbarn</span><span class="mini-tag">k</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="lleK">k</label><input id="lleK" type="range" min="2" max="8" value="4" step="1"><b id="lleKV">4</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Rekonstruktion</div><div class="ro-val" id="lleResid" style="font-size:14px">x ≈ Σ wᵢ xᵢ</div><div class="ro-sub">lokal, linear, gewichtet</div></div>
+              <div class="note">LLE beschreibt jeden Punkt als gewichtete Mischung seiner Nachbarn. Diese <b>Gewichte</b> bleiben beim Einbetten erhalten. Deshalb bleibt die lokale Form, aber nicht unbedingt der globale Abstand.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="8" style="--accent:#ff7ab6;--accent-2:#ffb86b">
+          <div class="ml-layout">
+            <div class="ml-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">t-SNE / UMAP</span><span class="mini-tag">Spielzeug</span></div>
+              <div class="canvas-wrap"><canvas class="ml-canvas static" id="tsneCanvas" width="760" height="520" aria-label="Spielzeug-Einbettung mit anziehenden Nachbarn und abstoßenden Fremden"></canvas></div>
+              <div class="ml-legend"><span class="lg a">Cluster A</span><span class="lg b">Cluster B</span><span class="lg c">Brücke</span></div>
+            </div>
+            <div class="ml-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Nachbarn</span><span class="mini-tag">perplexity</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="tsneK">k</label><input id="tsneK" type="range" min="3" max="20" value="8" step="1"><b id="tsneKV">8</b></div>
+              </div>
+              <div class="readout"><div class="ro-lbl">Schritte</div><div class="ro-val" id="tsneSteps">0</div><div class="ro-sub">Nachbarn ziehen, Fremde stoßen ab</div></div>
+              <div class="pb-runbar" style="display:flex;gap:7px;margin-top:10px"><button class="run-btn" id="tsneRun">Laufen</button><button class="ghost-btn" id="tsneReset">Reset</button></div>
+              <div class="note">Das ist ein <b>Spielzeug</b>, kein echtes t-SNE. Es zeigt die Idee: lokale Nachbarn anziehen, Fremde abstoßen. Globale Abstände sind danach nicht mehr wörtlich zu nehmen.</div>
+            </div>
+          </div>
+        </div>
+<!--@@APPEND@@-->
