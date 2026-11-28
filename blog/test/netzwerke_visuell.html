@@ -646,7 +646,9 @@ h1 em {
 
 .node-orb {
   position: relative;
+  flex: 0 0 auto;
   width: clamp(46px, 4.8vw, 64px);
+  height: clamp(46px, 4.8vw, 64px);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -958,7 +960,7 @@ h1 em {
 .pkt-layer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 13%, transparent), transparent); transform: translateX(-100%); animation: sweep 4.2s var(--ease-soft) infinite; animation-delay: var(--d, 0s); }
 @keyframes sweep { 0%, 48% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
 .pkt-layer.new { border-color: color-mix(in srgb, var(--accent) 48%, transparent); box-shadow: 0 0 20px -8px var(--accent); }
-.pkt-router { width: clamp(56px, 7vw, 80px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); background: rgba(9,12,24,.72); box-shadow: 0 0 40px -12px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
+.pkt-router { width: clamp(56px, 7vw, 80px); height: clamp(56px, 7vw, 80px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); background: rgba(9,12,24,.72); box-shadow: 0 0 40px -12px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
 .pkt-router svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 1.4; }
 .pkt-router span { font-family: var(--mono); font-size: 6px; letter-spacing: .1em; color: var(--muted); }
 .pkt-arrow { position: absolute; top: 50%; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
@@ -974,7 +976,7 @@ h1 em {
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .card-head .mono { font-size: 7.5px; color: var(--muted); }
 .port-map { position: relative; flex: 1; min-height: 0; margin-top: 5px; }
-.server-core { position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); width: clamp(55px, 7vw, 80px); aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent); background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.13), transparent 45%), rgba(9,12,23,.8); box-shadow: 0 0 40px -12px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
+.server-core { position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); width: clamp(55px, 7vw, 80px); height: clamp(55px, 7vw, 80px); aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent); background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.13), transparent 45%), rgba(9,12,23,.8); box-shadow: 0 0 40px -12px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
 .server-core svg { width: 43%; height: 43%; stroke: var(--accent); fill: none; stroke-width: 1.4; }
 .port-door { position: absolute; z-index: 3; min-width: 53px; padding: 7px 8px 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,.09); background: rgba(8,11,21,.7); cursor: pointer; text-align: center; transition: border-color .25s, background .25s, transform .3s var(--ease), color .25s; }
 .port-door b { display: block; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); }
@@ -1057,7 +1059,7 @@ h1 em {
 .orbit-ring::before, .orbit-ring::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); top: -2px; left: 50%; }
 .orbit-ring::after { top: auto; bottom: -2px; opacity: .5; }
 @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
-.core-packet { position: relative; z-index: 3; width: clamp(112px, 14vw, 154px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); background: radial-gradient(circle at 35% 24%, rgba(255,255,255,.15), transparent 38%), radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 64%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.core-packet { position: relative; z-index: 3; width: clamp(112px, 14vw, 154px); height: clamp(112px, 14vw, 154px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); background: radial-gradient(circle at 35% 24%, rgba(255,255,255,.15), transparent 38%), radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 64%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
 .core-packet svg { width: 30px; height: 30px; stroke: var(--accent); fill: none; stroke-width: 1.3; }
 .core-packet strong { font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .16em; color: var(--text); }
 .core-packet span { font-family: var(--mono); font-size: 6px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
@@ -1122,7 +1124,7 @@ h1 em {
   .scene { padding: 66px 15px 48px; }
   .hud { padding: 0 17px; font-size: 7.5px; }
   .stage-bottom { padding: 0 17px; font-size: 7px; }
-  .node-orb { width: 42px; }
+  .node-orb { width: 42px; height: 42px; }
   .node-name { font-size: 6.5px; padding: 3px 6px; }
   .node-name small { font-size: 6px; }
   .floating-card { padding: 9px 10px; border-radius: 12px; }

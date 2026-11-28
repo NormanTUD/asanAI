@@ -6,6 +6,8 @@
   var SURF_N = 19;
   var TRAIN_N = 11;
   var BATCH = 32;
+  var ROW_N = 9;
+  var ROW_X_N = 41;
 
   function waitTf(asset) {
     if (window.tf) return window.tf.ready ? window.tf.ready().then(function () { return window.tf; }) : Promise.resolve(window.tf);
@@ -120,6 +122,9 @@
     var C = api.colors();
     var DE_NUM = function (v, d) { var s = Number(v).toFixed(d == null ? 2 : d); return DE ? s.replace(".", ",") : s; };
 
+    var rowYVals = [];
+    for (var ry = 0; ry < ROW_N; ry++) rowYVals.push(-1 + 2 * ry / (ROW_N - 1));
+
     var st = {
       dead: false,
       ready: false,
@@ -138,6 +143,13 @@
       act: { a1: new Array(8).fill(0), a2: new Array(8).fill(0) },
       live: null,
       hparams: { lr: 0.02, h1: 8, h2: 8 },
+      mode: "surface",
+      rowY: rowYVals,
+      rowX: 0,
+      rowPred: null,
+      rowTarget: null,
+      rowXTrain: null,
+      rowYTrain: null,
       lastFormula: 0,
       history: [],
       lossGeom: null,
@@ -169,8 +181,9 @@
     function makeModel(seed) {
       var model = tf.sequential();
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var isRow = st.mode === "row";
       model.add(tf.layers.dense({
-        inputShape: [2], units: h1, activation: "tanh",
+        inputShape: [isRow ? 1 : 2], units: h1, activation: "tanh",
         kernelInitializer: tf.initializers.glorotUniform({ seed: seed >>> 0 }),
         biasInitializer: "zeros"
       }));
@@ -180,7 +193,7 @@
         biasInitializer: "zeros"
       }));
       model.add(tf.layers.dense({
-        units: 1, activation: "linear",
+        units: isRow ? ROW_N : 1, activation: "linear",
         kernelInitializer: tf.initializers.glorotUniform({ seed: (seed + 104729) >>> 0 }),
         biasInitializer: "zeros"
       }));
@@ -208,6 +221,20 @@
       st.yTrain = tf.tensor2d(ys, [n, 1]);
     }
 
+    function buildRowData() {
+      var xs = new Float32Array(ROW_X_N);
+      var ys = new Float32Array(ROW_X_N * ROW_N);
+      for (var i = 0; i < ROW_X_N; i++) {
+        var x = -1 + 2 * i / (ROW_X_N - 1);
+        xs[i] = x;
+        for (var j = 0; j < ROW_N; j++) ys[i * ROW_N + j] = targetFn(x, rowYVals[j]);
+      }
+      if (st.rowXTrain) st.rowXTrain.dispose();
+      if (st.rowYTrain) st.rowYTrain.dispose();
+      st.rowXTrain = tf.tensor2d(xs, [ROW_X_N, 1]);
+      st.rowYTrain = tf.tensor2d(ys, [ROW_X_N, ROW_N]);
+    }
+
     function makeOptimizer() {
       if (st.opt) st.opt.dispose();
       st.opt = tf.train.adam(st.hparams.lr);
@@ -227,6 +254,8 @@
       st.lastLossDraw = 0;
       st.surf = new Float32Array(SURF_N * SURF_N);
       st.act = { a1: new Array(st.hparams.h1).fill(0), a2: new Array(st.hparams.h2).fill(0) };
+      st.rowPred = null;
+      st.rowTarget = null;
       st.lastFormula = 0;
       st.running = true;
       st.lastPred = 0;
@@ -237,14 +266,19 @@
     }
 
     function trainStep() {
-      if (!st.model || !st.opt || !st.xTrain || !st.yTrain) return;
+      if (!st.model || !st.opt) return;
+      var isRow = st.mode === "row";
+      var xt = isRow ? st.rowXTrain : st.xTrain;
+      var yt = isRow ? st.rowYTrain : st.yTrain;
+      if (!xt || !yt) return;
+      var n = xt.shape[0];
       var idx = new Int32Array(BATCH);
-      for (var i = 0; i < BATCH; i++) idx[i] = (Math.random() * (TRAIN_N * TRAIN_N)) | 0;
+      for (var i = 0; i < BATCH; i++) idx[i] = (Math.random() * n) | 0;
       var lossVal = 0;
       tf.tidy(function () {
         var idxT = tf.tensor1d(idx, "int32");
-        var xb = tf.gather(st.xTrain, idxT);
-        var yb = tf.gather(st.yTrain, idxT);
+        var xb = tf.gather(xt, idxT);
+        var yb = tf.gather(yt, idxT);
         var vars = st.model.trainableWeights.map(function (w) { return w.val; });
         var lossT = st.opt.minimize(function () {
           var pred = st.model.apply(xb);
@@ -261,7 +295,7 @@
     }
 
     function updateSurface() {
-      if (!st.model) return;
+      if (!st.model || st.mode === "row") return;
       var out = tf.tidy(function () {
         var input = tf.tensor2d(st.gridIn, [SURF_N * SURF_N, 2]);
         return st.model.apply(input).dataSync();
@@ -271,34 +305,60 @@
 
     function updateNetwork() {
       if (!st.model) return;
+      var isRow = st.mode === "row";
       var res = tf.tidy(function () {
-        var input = tf.tensor2d([[st.probe.x, st.probe.y]], [1, 2]);
+        var input = isRow ? tf.tensor2d([[st.rowX]], [1, 1]) : tf.tensor2d([[0, 0]], [1, 2]);
         var h1 = st.model.layers[0].apply(input);
         var h2 = st.model.layers[1].apply(h1);
         var out = st.model.layers[2].apply(h2);
-        return { a1: Array.from(h1.dataSync()), a2: Array.from(h2.dataSync()), out: out.dataSync()[0] };
+        return { a1: Array.from(h1.dataSync()), a2: Array.from(h2.dataSync()), outVec: Array.from(out.dataSync()) };
       });
-      st.act = res;
-      st.probe.out = res.out;
+      st.act = { a1: res.a1, a2: res.a2, outVec: res.outVec };
+      st.probe.out = res.outVec[0];
+      if (isRow) {
+        st.rowPred = res.outVec;
+        st.rowTarget = rowYVals.map(function (y) { return targetFn(st.rowX, y); });
+      } else {
+        st.rowPred = null;
+        st.rowTarget = null;
+      }
       var k1 = st.model.layers[0].getWeights()[0].dataSync();
       var b1 = st.model.layers[0].getWeights()[1].dataSync();
       var k2 = st.model.layers[1].getWeights()[0].dataSync();
       var b2 = st.model.layers[1].getWeights()[1].dataSync();
       var k3 = st.model.layers[2].getWeights()[0].dataSync();
       var b3 = st.model.layers[2].getWeights()[1].dataSync();
-      var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var h1n = st.hparams.h1, h2n = st.hparams.h2;
+      var inDim = isRow ? 1 : 2;
+      var outDim = isRow ? ROW_N : 1;
       var w1rows = [];
-      var w2mat = [];
-      for (var i = 0; i < h1; i++) {
-        var row = [];
-        for (var j = 0; j < h2; j++) row.push(k2[i * h2 + j]);
-        w2mat.push(row);
+      for (var j = 0; j < h1n; j++) {
+        var row1 = [];
+        for (var i = 0; i < inDim; i++) row1.push(k1[i * h1n + j]);
+        w1rows.push(row1);
       }
-      for (var j2 = 0; j2 < h1; j2++) w1rows.push([k1[j2], k1[h1 + j2]]);
+      var w2mat = [];
+      for (var i2 = 0; i2 < h1n; i2++) {
+        var row2 = [];
+        for (var j2 = 0; j2 < h2n; j2++) row2.push(k2[i2 * h2n + j2]);
+        w2mat.push(row2);
+      }
+      var w3mat = null, w3 = null;
+      if (isRow) {
+        w3mat = [];
+        for (var r = 0; r < ROW_N; r++) {
+          var row3 = [];
+          for (var c = 0; c < h2n; c++) row3.push(k3[c * ROW_N + r]);
+          w3mat.push(row3);
+        }
+      } else {
+        w3 = Array.from(k3);
+      }
       st.live = {
+        mode: st.mode, inDim: inDim, outDim: outDim,
         w1: w1rows, b1: Array.from(b1),
         w2mat: w2mat, b2: Array.from(b2),
-        w3: Array.from(k3), b3: b3[0],
+        w3: w3, w3mat: w3mat, b3: Array.from(b3),
         k1: Array.from(k1), k2: Array.from(k2), k3: Array.from(k3)
       };
       drawFormulaTeaser();
@@ -316,22 +376,6 @@
       var s = Math.min(f.w * 0.27, f.h * 0.30) * st.zoom;
       return { x: f.w * 0.5 + rx * s, y: f.h * 0.54 + py * s, z: depth };
     }
-
-    window.deep3dCamera = function (next) {
-      if (next && typeof next === "object") {
-        if (isFinite(next.yaw)) st.yaw = next.yaw;
-        if (isFinite(next.pitch)) st.pitch = Math.max(0.18, Math.min(1.28, next.pitch));
-        if (isFinite(next.zoom)) st.zoom = Math.max(0.65, Math.min(1.8, next.zoom));
-        st.autoRotate = false;
-        updateUi();
-      }
-      var state = { yaw: st.yaw, pitch: st.pitch, zoom: st.zoom };
-      if (window.console && console.log) {
-        console.log("[deep3d camera] yaw=" + state.yaw.toFixed(3) + " pitch=" + state.pitch.toFixed(3) + " zoom=" + state.zoom.toFixed(3));
-        console.log("window.deep3dCamera(" + JSON.stringify(state) + ")");
-      }
-      return state;
-    };
 
     function errorColor(t) {
       t = Math.max(0, Math.min(1, t));
@@ -362,7 +406,7 @@
       }
       ctx.restore();
 
-      // target wireframe
+      // target wireframe, blue and very transparent
       ctx.save();
       ctx.strokeStyle = C.blue || "#1275ac";
       ctx.globalAlpha = 0.16;
@@ -385,56 +429,56 @@
       }
       ctx.restore();
 
-      // learned surface, far to near
-      var cells = [];
       var zmin = -1.2, zmax = 1.2;
-      for (var i2 = 0; i2 < SURF_N - 1; i2++) {
-        for (var j2 = 0; j2 < SURF_N - 1; j2++) {
-          var k00 = i2 * SURF_N + j2;
-          var k10 = (i2 + 1) * SURF_N + j2;
-          var k11 = (i2 + 1) * SURF_N + j2 + 1;
-          var k01 = i2 * SURF_N + j2 + 1;
-          var z00 = Math.max(zmin, Math.min(zmax, st.surf[k00]));
-          var z10 = Math.max(zmin, Math.min(zmax, st.surf[k10]));
-          var z11 = Math.max(zmin, Math.min(zmax, st.surf[k11]));
-          var z01 = Math.max(zmin, Math.min(zmax, st.surf[k01]));
-          var p00 = project(st.gridIn[k00 * 2], st.gridIn[k00 * 2 + 1], z00, f);
-          var p10 = project(st.gridIn[k10 * 2], st.gridIn[k10 * 2 + 1], z10, f);
-          var p11 = project(st.gridIn[k11 * 2], st.gridIn[k11 * 2 + 1], z11, f);
-          var p01 = project(st.gridIn[k01 * 2], st.gridIn[k01 * 2 + 1], z01, f);
-          var ht = (st.target[k00] + st.target[k10] + st.target[k11] + st.target[k01]) / 4;
-          var hl = (st.surf[k00] + st.surf[k10] + st.surf[k11] + st.surf[k01]) / 4;
-          cells.push({
-            p: [p00, p10, p11, p01],
-            z: (p00.z + p10.z + p11.z + p01.z) / 4,
-            h: (z00 + z10 + z11 + z01) / 4,
-            e: Math.abs(hl - ht)
-          });
+      if (st.mode !== "row") {
+        var cells = [];
+        for (var i2 = 0; i2 < SURF_N - 1; i2++) {
+          for (var j2 = 0; j2 < SURF_N - 1; j2++) {
+            var k00 = i2 * SURF_N + j2;
+            var k10 = (i2 + 1) * SURF_N + j2;
+            var k11 = (i2 + 1) * SURF_N + j2 + 1;
+            var k01 = i2 * SURF_N + j2 + 1;
+            var z00 = Math.max(zmin, Math.min(zmax, st.surf[k00]));
+            var z10 = Math.max(zmin, Math.min(zmax, st.surf[k10]));
+            var z11 = Math.max(zmin, Math.min(zmax, st.surf[k11]));
+            var z01 = Math.max(zmin, Math.min(zmax, st.surf[k01]));
+            var p00 = project(st.gridIn[k00 * 2], st.gridIn[k00 * 2 + 1], z00, f);
+            var p10 = project(st.gridIn[k10 * 2], st.gridIn[k10 * 2 + 1], z10, f);
+            var p11 = project(st.gridIn[k11 * 2], st.gridIn[k11 * 2 + 1], z11, f);
+            var p01 = project(st.gridIn[k01 * 2], st.gridIn[k01 * 2 + 1], z01, f);
+            var ht = (st.target[k00] + st.target[k10] + st.target[k11] + st.target[k01]) / 4;
+            var hl = (st.surf[k00] + st.surf[k10] + st.surf[k11] + st.surf[k01]) / 4;
+            cells.push({
+              p: [p00, p10, p11, p01],
+              z: (p00.z + p10.z + p11.z + p01.z) / 4,
+              e: Math.abs(hl - ht)
+            });
+          }
         }
+        cells.sort(function (a, b) { return a.z - b.z; });
+        var maxErr = 1e-5;
+        for (var ce = 0; ce < cells.length; ce++) maxErr = Math.max(maxErr, cells[ce].e);
+        var errorScale = Math.max(0.25, maxErr);
+        for (var c = 0; c < cells.length; c++) {
+          var cell = cells[c];
+          ctx.beginPath();
+          ctx.moveTo(cell.p[0].x, cell.p[0].y);
+          ctx.lineTo(cell.p[1].x, cell.p[1].y);
+          ctx.lineTo(cell.p[2].x, cell.p[2].y);
+          ctx.lineTo(cell.p[3].x, cell.p[3].y);
+          ctx.closePath();
+          ctx.fillStyle = errorColor(cell.e / errorScale);
+          ctx.globalAlpha = 0.58;
+          ctx.fill();
+          ctx.globalAlpha = 0.14;
+          ctx.strokeStyle = C.paper || "#fff";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
       }
-      cells.sort(function (a, b) { return a.z - b.z; });
-      var maxErr = 1e-5;
-      for (var ce = 0; ce < cells.length; ce++) maxErr = Math.max(maxErr, cells[ce].e);
-      var errorScale = Math.max(0.25, maxErr);
-      for (var c = 0; c < cells.length; c++) {
-        var cell = cells[c];
-        ctx.beginPath();
-        ctx.moveTo(cell.p[0].x, cell.p[0].y);
-        ctx.lineTo(cell.p[1].x, cell.p[1].y);
-        ctx.lineTo(cell.p[2].x, cell.p[2].y);
-        ctx.lineTo(cell.p[3].x, cell.p[3].y);
-        ctx.closePath();
-        ctx.fillStyle = errorColor(cell.e / errorScale);
-        ctx.globalAlpha = 0.58;
-        ctx.fill();
-        ctx.globalAlpha = 0.14;
-        ctx.strokeStyle = C.paper || "#fff";
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
 
-      // a faint second target pass on top, so the blue target stays readable
+      // a faint second target pass on top
       ctx.save();
       ctx.strokeStyle = C.blue || "#1275ac";
       ctx.globalAlpha = 0.10;
@@ -457,7 +501,7 @@
       }
       ctx.restore();
 
-      // data points on the target surface
+      // training points, blue
       ctx.save();
       ctx.fillStyle = C.blue || "#1275ac";
       ctx.globalAlpha = 0.58;
@@ -473,9 +517,53 @@
       }
       ctx.restore();
 
+      if (st.mode === "row" && st.rowPred && st.rowTarget) {
+        var rowMax = 1e-5;
+        for (var rj = 0; rj < ROW_N; rj++) rowMax = Math.max(rowMax, Math.abs(st.rowPred[rj] - st.rowTarget[rj]));
+        var rowScale = Math.max(0.25, rowMax);
+        ctx.save();
+        ctx.strokeStyle = C.blue || "#1275ac";
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var rj2 = 0; rj2 < ROW_N; rj2++) {
+          var tp = project(st.rowX, rowYVals[rj2], st.rowTarget[rj2], f);
+          if (rj2 === 0) ctx.moveTo(tp.x, tp.y); else ctx.lineTo(tp.x, tp.y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        for (var rj3 = 0; rj3 < ROW_N - 1; rj3++) {
+          var e1 = Math.abs(st.rowPred[rj3] - st.rowTarget[rj3]);
+          var e2 = Math.abs(st.rowPred[rj3 + 1] - st.rowTarget[rj3 + 1]);
+          var pp1 = project(st.rowX, rowYVals[rj3], st.rowPred[rj3], f);
+          var pp2 = project(st.rowX, rowYVals[rj3 + 1], st.rowPred[rj3 + 1], f);
+          ctx.strokeStyle = errorColor(((e1 + e2) / 2) / rowScale);
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(pp1.x, pp1.y); ctx.lineTo(pp2.x, pp2.y); ctx.stroke();
+        }
+        for (var rj4 = 0; rj4 < ROW_N; rj4++) {
+          var tp2 = project(st.rowX, rowYVals[rj4], st.rowTarget[rj4], f);
+          var pp3 = project(st.rowX, rowYVals[rj4], st.rowPred[rj4], f);
+          ctx.beginPath(); ctx.arc(tp2.x, tp2.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = C.blue || "#1275ac"; ctx.fill();
+          ctx.strokeStyle = C.paper || "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(pp3.x, pp3.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = errorColor(Math.abs(st.rowPred[rj4] - st.rowTarget[rj4]) / rowScale); ctx.fill();
+          ctx.strokeStyle = C.paper || "#fff"; ctx.stroke();
+        }
+        ctx.fillStyle = C.petrol || "#004b6f";
+        ctx.font = '700 9px "Open Sans", sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        var labelPoint = project(st.rowX, rowYVals[0], st.rowTarget[0], f);
+        ctx.fillText(L("Reihe bei x = ", "row at x = ") + DE_NUM(st.rowX, 2), labelPoint.x + 8, labelPoint.y - 10);
+        ctx.restore();
+      }
+
       ctx.fillStyle = C.muted || "#627476";
       ctx.font = '600 8px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
       ctx.fillText("x₁", project(1.08, -1, ZFLOOR, f).x - 10, project(1.08, -1, ZFLOOR, f).y + 14);
       ctx.fillText("x₂", project(-1, 1.08, ZFLOOR, f).x - 12, project(-1, 1.08, ZFLOOR, f).y + 14);
       ctx.fillText("f(x, y)", project(-1, -1, 1.08, f).x - 28, project(-1, -1, 1.08, f).y - 8);
@@ -503,8 +591,10 @@
       if (!f || !f.w) return;
       var ctx = f.ctx;
       ctx.clearRect(0, 0, f.w, f.h);
+      var isRow = st.mode === "row";
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
-      var layers = [2, h1, h2, 1];
+      var inDim = isRow ? 1 : 2, outDim = isRow ? ROW_N : 1;
+      var layers = [inDim, h1, h2, outDim];
       var xs = [0.12, 0.40, 0.66, 0.90];
       var top = 0.30, bottom = 0.72;
       function pos(li, ni) {
@@ -516,7 +606,7 @@
       ctx.font = '700 12px "Barlow", "Open Sans", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(L("Neuronen · Punkt (0,0)", "neurons · point (0,0)"), f.w * 0.5, 13);
+      ctx.fillText(isRow ? L("Neuronen · x = ", "neurons · x = ") + DE_NUM(st.rowX, 2) : L("Neuronen · Punkt (0,0)", "neurons · point (0,0)"), f.w * 0.5, 13);
       ctx.fillStyle = C.muted || "#627476";
       ctx.font = '600 8.5px "Open Sans", sans-serif';
       ctx.fillText(L("Knoten und Linien: gold = niedrig, blau = hoch", "nodes and lines: gold = low, blue = high"), f.w * 0.5, 27);
@@ -541,16 +631,13 @@
               ctx.strokeStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", t);
               ctx.globalAlpha = 0.07 + 0.42 * t;
               ctx.lineWidth = 0.35 + 1.1 * t;
-              ctx.beginPath();
-              ctx.moveTo(p0.x, p0.y);
-              ctx.lineTo(p1.x, p1.y);
-              ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
             }
           }
         }
-        drawEdges(st.live.k1, 2, h1, 0);
+        drawEdges(st.live.k1, inDim, h1, 0);
         drawEdges(st.live.k2, h1, h2, 1);
-        drawEdges(st.live.k3, h2, 1, 2);
+        drawEdges(st.live.k3, h2, outDim, 2);
         ctx.restore();
       }
       function nodeColor(v) {
@@ -569,20 +656,28 @@
         ctx.strokeStyle = C.paper || "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.restore();
       }
-      var hiddenR = Math.max(2.4, Math.min(5.2, 46 / Math.max(1, Math.max(h1, h2))));
-      node(0, 0, st.probe.x, 6.2);
-      node(0, 1, st.probe.y, 6.2);
+      var hiddenR = Math.max(2.4, Math.min(5.2, 46 / Math.max(1, Math.max(h1, h2, outDim))));
+      if (isRow) {
+        node(0, 0, st.rowX, 6.2);
+      } else {
+        node(0, 0, 0, 6.2);
+        node(0, 1, 0, 6.2);
+      }
       for (var h = 0; h < h1; h++) node(1, h, st.act.a1[h] || 0, hiddenR);
       for (var h2i = 0; h2i < h2; h2i++) node(2, h2i, st.act.a2[h2i] || 0, hiddenR);
-      node(3, 0, st.probe.out, 7.5);
+      if (isRow) {
+        for (var o = 0; o < ROW_N; o++) node(3, o, (st.act.outVec && st.act.outVec[o]) || 0, hiddenR);
+      } else {
+        node(3, 0, st.probe.out, 7.5);
+      }
       ctx.fillStyle = C.muted || "#627476";
       ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillText("2", xs[0] * f.w, bottom * f.h + 12);
+      ctx.fillText(String(inDim), xs[0] * f.w, bottom * f.h + 12);
       ctx.fillText(String(h1), xs[1] * f.w, bottom * f.h + 12);
       ctx.fillText(String(h2), xs[2] * f.w, bottom * f.h + 12);
-      ctx.fillText("1", xs[3] * f.w, bottom * f.h + 12);
+      ctx.fillText(String(outDim), xs[3] * f.w, bottom * f.h + 12);
       var lx = f.w * 0.15, lw = f.w * 0.70, ly = f.h - 8;
       var g = ctx.createLinearGradient(lx, 0, lx + lw, 0);
       g.addColorStop(0, C.gold || "#9f9700");
@@ -609,25 +704,30 @@
       if (!f || !f.w) return;
       var ctx = f.ctx;
       ctx.clearRect(0, 0, f.w, f.h);
+      var isRow = st.mode === "row";
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
-      var cell = Math.max(2.2, Math.min(4.2, (f.h - 18) / Math.max(8, h1), (f.w - 90) / (2 + 2 * Math.max(8, h2))));
-      var w1W = 2 * cell, w1H = h1 * cell;
+      var inCols = isRow ? 1 : 2;
+      var outCols = isRow ? ROW_N : 1;
+      var cell = Math.max(2.0, Math.min(3.8, (f.h - 18) / Math.max(8, h1, h2, ROW_N), (f.w - 90) / (inCols + 2 * Math.max(8, h2))));
+      var w1W = inCols * cell, w1H = h1 * cell;
       var w2W = h2 * cell, w2H = h1 * cell;
-      var w3W = h2 * cell, w3H = cell;
+      var w3W = h2 * cell, w3H = (isRow ? ROW_N : 1) * cell;
+      var outW = isRow ? cell : 8;
+      var outH = isRow ? ROW_N * cell : 8;
       var gap = 10;
-      var totalW = 12 + gap + w1W + gap + w2W + gap + w3W + gap + 10;
+      var totalW = 12 + gap + w1W + gap + w2W + gap + w3W + gap + outW;
       var x = Math.max(4, (f.w - totalW) / 2);
       var cy = f.h / 2;
       var max1 = 1e-6, max2 = 1e-6, max3 = 1e-6;
       if (st.live) {
         st.live.w1.forEach(function (r) { r.forEach(function (v) { max1 = Math.max(max1, Math.abs(v)); }); });
         st.live.w2mat.forEach(function (r) { r.forEach(function (v) { max2 = Math.max(max2, Math.abs(v)); }); });
-        st.live.w3.forEach(function (v) { max3 = Math.max(max3, Math.abs(v)); });
+        var w3data = isRow ? st.live.w3mat : [st.live.w3];
+        w3data.forEach(function (r) { r.forEach(function (v) { max3 = Math.max(max3, Math.abs(v)); }); });
       }
       ctx.font = '600 7px "Open Sans", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = C.muted || "#627476";
       function cells(px, py, rows, cols, values, maxAbs) {
         for (var r = 0; r < rows; r++) {
           for (var c = 0; c < cols; c++) {
@@ -637,36 +737,43 @@
           }
         }
       }
-      // input x, y
       var ix = x;
       ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText("x,y", ix + 4, cy - 7 * cell - 7);
-      var ix1 = st.probe.x, ix2 = st.probe.y;
-      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (ix1 + 1) / 2);
-      ctx.fillRect(ix, cy - 5, 6, 6);
-      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (ix2 + 1) / 2);
-      ctx.fillRect(ix, cy + 2, 6, 6);
-      // W1
+      ctx.fillText(isRow ? "x" : "x,y", ix + 4, cy - 7 * cell - 7);
+      if (isRow) {
+        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.rowX + 1) / 2);
+        ctx.fillRect(ix, cy - 4, 7, 7);
+      } else {
+        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.x + 1) / 2);
+        ctx.fillRect(ix, cy - 5, 6, 6);
+        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.y + 1) / 2);
+        ctx.fillRect(ix, cy + 2, 6, 6);
+      }
       var x1 = ix + 12 + gap;
       ctx.fillStyle = C.petrol || "#004b6f";
       ctx.fillText("W₁", x1 + w1W / 2, cy - w1H / 2 - 8);
-      cells(x1, cy - w1H / 2, h1, 2, st.live ? st.live.w1 : null, max1);
-      // W2
+      cells(x1, cy - w1H / 2, h1, inCols, st.live ? st.live.w1 : null, max1);
       var x2 = x1 + w1W + gap;
       ctx.fillStyle = C.petrol || "#004b6f";
       ctx.fillText("W₂", x2 + w2W / 2, cy - w2H / 2 - 8);
       cells(x2, cy - w2H / 2, h1, h2, st.live ? st.live.w2mat : null, max2);
-      // W3
       var x3 = x2 + w2W + gap;
       ctx.fillStyle = C.petrol || "#004b6f";
       ctx.fillText("W₃", x3 + w3W / 2, cy - w3H / 2 - 8);
-      cells(x3, cy - w3H / 2, 1, h2, st.live ? [st.live.w3] : null, max3);
-      // z
-      var zx = x3 + w3W + gap;
+      cells(x3, cy - w3H / 2, isRow ? ROW_N : 1, h2, st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null, max3);
+      var xo = x3 + w3W + gap;
       ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.fillText("z", zx + 5, cy - 7);
-      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.out + 1) / 2);
-      ctx.fillRect(zx, cy - 3, 8, 8);
+      ctx.fillText(isRow ? "f(x)" : "z", xo + (isRow ? cell / 2 : 5), cy - outH / 2 - 8);
+      if (isRow) {
+        for (var o = 0; o < ROW_N; o++) {
+          var v = (st.act.outVec && st.act.outVec[o]) || 0;
+          ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (v + 1) / 2);
+          ctx.fillRect(xo, cy - outH / 2 + o * cell, cell - 0.4, cell - 0.4);
+        }
+      } else {
+        ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.out + 1) / 2);
+        ctx.fillRect(xo, cy - 3, 8, 8);
+      }
       ctx.fillStyle = C.muted || "#627476";
       ctx.textAlign = "left";
       ctx.fillText("→", x1 + w1W + 2, cy - 3);
@@ -880,6 +987,7 @@
       waitTf(api.asset("assets/tf.min.js")).then(function (tf) {
         if (st.dead) return;
         buildData();
+        buildRowData();
         st.ready = true;
         resetNetwork(11);
         st.autoRotate = true;
@@ -1026,6 +1134,8 @@
         if (st.opt) { try { st.opt.dispose(); } catch (e) {} st.opt = null; }
         if (st.xTrain) { try { st.xTrain.dispose(); } catch (e) {} st.xTrain = null; }
         if (st.yTrain) { try { st.yTrain.dispose(); } catch (e) {} st.yTrain = null; }
+        if (st.rowXTrain) { try { st.rowXTrain.dispose(); } catch (e) {} st.rowXTrain = null; }
+        if (st.rowYTrain) { try { st.rowYTrain.dispose(); } catch (e) {} st.rowYTrain = null; }
         el.remove();
       }
     };
