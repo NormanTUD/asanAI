@@ -391,6 +391,56 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .cheat-card b { display: block; margin-top: 5px; font-family: var(--mono); font-size: 7px; line-height: 1.75; color: var(--muted); font-weight: 400; }
 .cheat-card b span { color: var(--accent); }
 
+.livedemo { height: 100%; display: grid; grid-template-columns: 1.18fr .82fr; gap: clamp(10px, 1.6vw, 18px); }
+.livedemo-left, .livedemo-right { padding: clamp(11px, 1.4vw, 16px); display: flex; flex-direction: column; min-height: 0; }
+.desktop { position: relative; flex: 1; min-height: 0; margin-top: 8px; border-radius: 13px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(circle at 25% 20%, #1b2b5a, transparent 45%), radial-gradient(circle at 80% 70%, #3a1f52, transparent 50%), linear-gradient(160deg,#0a1024,#060812); cursor: none; touch-action: none; }
+.desktop::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 32px 32px; opacity: .5; }
+.desk-top { position: absolute; top: 0; left: 0; right: 0; height: 22px; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; background: rgba(3,6,14,.55); backdrop-filter: blur(8px); font-family: var(--mono); font-size: 5.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); border-bottom: 1px solid rgba(255,255,255,.06); z-index: 4; }
+.desk-win { position: absolute; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(9,13,26,.86); box-shadow: 0 18px 40px -18px #000; overflow: hidden; backdrop-filter: blur(8px); }
+.desk-win.w1 { left: 7%; top: 21%; width: 52%; height: 42%; }
+.desk-win.w2 { right: 6%; top: 36%; width: 40%; height: 34%; }
+.desk-winbar { height: 17px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: rgba(255,255,255,.045); border-bottom: 1px solid rgba(255,255,255,.06); font-family: var(--mono); font-size: 5.5px; color: var(--muted); }
+.desk-winbar i { width: 5px; height: 5px; border-radius: 50%; background: var(--fail); }
+.desk-winbar i:nth-child(2) { background: var(--changed); }
+.desk-winbar i:nth-child(3) { background: var(--ok); }
+.desk-winbar span { margin-left: 3px; }
+.desk-winbody { padding: 6px 7px; font-family: var(--mono); font-size: 5.5px; line-height: 1.75; color: var(--muted-2); white-space: nowrap; overflow: hidden; }
+.desk-winbody .hl { color: var(--accent); }
+.desk-winbody .hot { color: var(--changed); }
+.desk-taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; display: flex; align-items: center; gap: 10px; padding: 0 9px; background: rgba(3,6,14,.7); border-top: 1px solid rgba(255,255,255,.07); backdrop-filter: blur(8px); font-family: var(--mono); font-size: 5.5px; color: var(--muted-2); z-index: 4; }
+.desk-taskbar b { color: var(--accent); font-weight: 500; }
+.desk-icons { position: absolute; left: 8px; top: 30px; display: flex; flex-direction: column; gap: 9px; z-index: 3; }
+.desk-icon { width: 30px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--mono); font-size: 5px; color: var(--muted-2); }
+.desk-icon i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); background: color-mix(in srgb, var(--accent) 12%, transparent); display: grid; place-items: center; font-style: normal; color: var(--accent); font-size: 7px; }
+.desk-cursor { position: absolute; left: 50%; top: 50%; z-index: 9; width: 13px; height: 17px; transform: translate(-2px,-2px); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.85)); transition: left .06s linear, top .06s linear; }
+.desk-cursor svg { width: 100%; height: 100%; fill: #fff; stroke: #05060b; stroke-width: 1.2; }
+.desk-ripple { position: absolute; z-index: 8; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); pointer-events: none; animation: ripple .62s ease-out forwards; }
+@keyframes ripple { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.desk-hint { position: absolute; left: 50%; bottom: 31%; transform: translateX(-50%); z-index: 7; padding: 5px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: rgba(4,7,16,.8); font-family: var(--mono); font-size: 6px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); pointer-events: none; animation: breathe 2.4s infinite; }
+.live-stages { display: flex; flex-direction: column; gap: 4px; margin-top: 9px; }
+.live-stage { display: grid; grid-template-columns: 16px 1fr auto; gap: 7px; align-items: center; padding: 5px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.055); background: rgba(255,255,255,.016); font-family: var(--mono); transition: border-color .15s, background .15s, transform .15s; }
+.live-stage .ls-idx { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.12); font-size: 6px; color: var(--muted-2); }
+.live-stage b { font-size: 7px; font-weight: 500; color: var(--muted); }
+.live-stage small { font-size: 5.5px; color: var(--muted-2); display: block; margin-top: 1px; }
+.live-stage .ls-tag { font-size: 5.5px; color: var(--muted-2); }
+.live-stage.is-hot { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); transform: translateX(2px); }
+.live-stage.is-hot b, .live-stage.is-hot .ls-tag { color: var(--accent); }
+.live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+.live-stat { padding: 5px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); }
+.live-stat span { display: block; font-size: 5.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); }
+.live-stat b { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: var(--text); }
+.cpu-wrap { margin-top: 8px; }
+.cpu-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 6px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .08em; }
+.cpu-head b { color: var(--accent); font-weight: 500; }
+.cpu-track { margin-top: 4px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.cpu-fill { height: 100%; width: 5%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); transition: width .2s linear; }
+.live-log { flex: 1; margin-top: 8px; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.live-line { font-family: var(--mono); font-size: 6px; line-height: 1.5; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-line b { color: var(--accent); font-weight: 500; }
+.live-note { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.06); font-family: var(--mono); font-size: 6px; line-height: 1.6; color: var(--muted-2); }
+.live-note b { color: var(--accent); font-weight: 500; }
+.desk-sim { margin-top: 7px; padding: 6px 9px; font-size: 7px; }
+
 @media (max-width: 1180px) { .top-label { display: none; } .app { grid-template-columns: minmax(300px, .76fr) minmax(0, 1.24fr); gap: 30px; } h1 { font-size: clamp(40px, 4.7vw, 64px); } }
 @media (max-height: 800px) and (min-width: 981px) { .topbar { flex-basis: 66px; } .copy-slide { padding-bottom: 44px; } .kicker { margin-bottom: 16px; } .copy-body { margin-top: 19px; } .formula { margin-top: 17px; } h1 { font-size: clamp(38px, 4.2vw, 62px); } .scene { padding-top: 64px; } .stage-bottom { height: 40px; } .hud { height: 52px; } }
 @media (max-width: 980px) {
@@ -476,7 +526,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
     </div>
     <div class="top-meta">
       <span class="top-label">Kernel, Rechte, Werkzeuge</span>
-      <span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">14</span></span>
+      <span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">15</span></span>
     </div>
   </header>
 
@@ -488,7 +538,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
         <div class="nav-track" id="navTrack" role="tablist" aria-label="Kapitel"></div>
         <button class="nav-btn" id="nextBtn" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </nav>
-      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 14</span></div>
+      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 15</span></div>
     </section>
 
     <section class="stage-shell" aria-label="Visuelle Demo">
@@ -805,6 +855,46 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
           </div>
         </div>
 
+        <div class="scene" data-scene="15" style="--accent:#7dffb0;--accent-2:#75f7ff">
+          <div class="livedemo">
+            <div class="livedemo-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Desktop · live</span><span class="mini-tag">Maus bewegen</span></div>
+              <div class="desktop" id="desk">
+                <div class="desk-top"><span>Linux Desktop · Session 1</span><span id="deskClock">12:04</span></div>
+                <div class="desk-icons">
+                  <div class="desk-icon"><i>&gt;_</i>Term</div>
+                  <div class="desk-icon"><i>~</i>Files</div>
+                  <div class="desk-icon"><i>@</i>Web</div>
+                </div>
+                <div class="desk-win w1">
+                  <div class="desk-winbar"><i></i><i></i><i></i><span>Terminal</span></div>
+                  <div class="desk-winbody"><span class="hl">deploy@web01</span>:~$ top<br>%Cpu(s): <span class="hot" id="deskCpuTop">5,0</span> us<br>MiB Mem: 4096 total<br>PID 812 wayland<br>PID 1201 nginx</div>
+                </div>
+                <div class="desk-win w2">
+                  <div class="desk-winbar"><i></i><i></i><i></i><span>Browser</span></div>
+                  <div class="desk-winbody"><span class="hl">example.com</span><br>Status 200<br>pointer: <span class="hot" id="deskPointer">idle</span><br>events: <span class="hl" id="deskEvents">0</span></div>
+                </div>
+                <div class="desk-taskbar"><b>Activities</b><span>Terminal</span><span>Browser</span><span style="margin-left:auto" id="deskCpuBar">CPU 5%</span></div>
+                <div class="desk-hint">Maus hier bewegen</div>
+                <div class="desk-cursor" id="deskCursor"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1 L1 14 L5 10 L8 17 L10 16 L7 9 L12 9 Z"/></svg></div>
+              </div>
+              <button class="run-btn desk-sim" id="deskSim">Bewegung simulieren</button>
+            </div>
+            <div class="livedemo-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Was das OS tut</span><span class="mono" id="liveStatus" style="font-size:6px;color:var(--muted)">wartet</span></div>
+              <div class="live-stages" id="liveStages"></div>
+              <div class="live-stats">
+                <div class="live-stat"><span>IRQs</span><b id="statIrq">0</b></div>
+                <div class="live-stat"><span>Syscalls</span><b id="statSys">0</b></div>
+                <div class="live-stat"><span>Redraws</span><b id="statRedraw">0</b></div>
+              </div>
+              <div class="cpu-wrap"><div class="cpu-head"><span>CPU</span><b id="cpuVal">5%</b></div><div class="cpu-track"><div class="cpu-fill" id="cpuFill"></div></div></div>
+              <div class="live-log" id="liveLog"></div>
+              <div class="live-note">Eine Bewegung: <b>IRQ → Treiber → evdev → Wayland → Redraw</b>. Der Kernel vermittelt, die App zeichnet.</div>
+            </div>
+          </div>
+        </div>
+
         </div>
         <div class="stage-bottom" aria-hidden="true">
           <span class="stage-hint" id="stageHint">Kernel, Rechte und Werkzeuge</span>
@@ -939,6 +1029,14 @@ const chapters = [
     p2: 'Der Kernel vermittelt, die Shell verbindet, Text ist die Schnittstelle. <strong>Verstehe die Schicht, dann verstehst du den Befehl.</strong>',
     formula: 'Kernel <span class="op">→</span> Userspace <span class="op">→</span> <b>Tools</b>',
     accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'Alles zusammen', hudR: 'die Maschine', hint: 'Das ist die ganze Karte'
+  },
+  {
+    id: 'mouse', no: '15', tag: 'Finale · Mausbewegung',
+    title: 'Eine Maus. <em>Viele</em> Schritte.',
+    p1: 'Bewege die Maus über den Desktop. Die Hardware meldet eine Bewegung per Interrupt, der Treiber liest sie, evdev macht ein Event daraus, Wayland verteilt es, die App zeichnet neu.',
+    p2: 'Das ist die ganze Karte in Aktion: IRQ, Treiber, Datei, Syscall, Userspace, GPU. Nichts davon ist Magie, alles ist eine Kette, die du messen kannst.',
+    formula: 'IRQ <span class="op">→</span> Treiber <span class="op">→</span> evdev <span class="op">→</span> Wayland <span class="op">→</span> <b>Redraw</b>',
+    accent: '#7dffb0', accent2: '#75f7ff', hudL: 'Finale · Maus live', hudR: 'IRQ bis Pixel', hint: 'Maus bewegen · Kette sehen'
   }
 ];
 const copySlidesEl = document.getElementById('copySlides');
@@ -1448,6 +1546,116 @@ symGrid.addEventListener('click', (e) => {
   if (b) showTrouble(Number(b.dataset.sym));
 });
 showTrouble(0);
+
+const liveStagesData = [
+  { t: 'Hardware', s: 'USB-Maus · IRQ 12', tag: 'IRQ' },
+  { t: 'Kernel-Treiber', s: 'usbhid / hid-generic', tag: 'Treiber' },
+  { t: 'evdev', s: '/dev/input/event3', tag: 'Datei' },
+  { t: 'Userspace', s: 'libinput / Wayland', tag: 'Event' },
+  { t: 'App + GPU', s: 'DRM · Redraw', tag: 'Pixel' }
+];
+const liveStages = document.getElementById('liveStages');
+const desk = document.getElementById('desk');
+const deskCursor = document.getElementById('deskCursor');
+const liveLog = document.getElementById('liveLog');
+const liveStatus = document.getElementById('liveStatus');
+const statIrq = document.getElementById('statIrq');
+const statSys = document.getElementById('statSys');
+const statRedraw = document.getElementById('statRedraw');
+const cpuVal = document.getElementById('cpuVal');
+const cpuFill = document.getElementById('cpuFill');
+const deskCpuTop = document.getElementById('deskCpuTop');
+const deskCpuBar = document.getElementById('deskCpuBar');
+const deskPointer = document.getElementById('deskPointer');
+const deskEvents = document.getElementById('deskEvents');
+liveStages.innerHTML = liveStagesData.map((s, i) => `<div class="live-stage" data-i="${i}"><span class="ls-idx">${i + 1}</span><div><b>${s.t}</b><small>${s.s}</small></div><span class="ls-tag">${s.tag}</span></div>`).join('');
+const stageEls = Array.from(liveStages.children);
+let statIrqN = 0;
+let statSysN = 0;
+let statRedrawN = 0;
+let eventN = 0;
+let cpuPct = 5;
+let lastMove = 0;
+let lastLog = 0;
+let stepIdx = 0;
+let idleTimer = null;
+function updateLiveStats() {
+  statIrq.textContent = String(statIrqN);
+  statSys.textContent = String(statSysN);
+  statRedraw.textContent = String(statRedrawN);
+  deskEvents.textContent = String(eventN);
+  cpuVal.textContent = Math.round(cpuPct) + '%';
+  deskCpuTop.textContent = (cpuPct / 10).toFixed(1).replace('.', ',');
+  deskCpuBar.textContent = 'CPU ' + Math.round(cpuPct) + '%';
+  cpuFill.style.width = Math.round(cpuPct) + '%';
+}
+function addLiveLine(x, y) {
+  const line = document.createElement('div');
+  line.className = 'live-line';
+  line.innerHTML = `<b>IRQ 12</b> x=${x} y=${y} · usbhid → evdev → read(3) → wayland → drm`;
+  liveLog.prepend(line);
+  while (liveLog.children.length > 16) liveLog.lastChild.remove();
+}
+function rippleAt(x, y) {
+  const r = document.createElement('div');
+  r.className = 'desk-ripple';
+  r.style.left = x + 'px';
+  r.style.top = y + 'px';
+  desk.appendChild(r);
+  setTimeout(() => r.remove(), 650);
+}
+let lastRipple = 0;
+function moveTo(x, y) {
+  deskCursor.style.left = x + 'px';
+  deskCursor.style.top = y + 'px';
+  const now = performance.now();
+  if (now - lastMove < 35) return;
+  lastMove = now;
+  statIrqN += 1;
+  statSysN += 1;
+  statRedrawN += 1;
+  eventN += 1;
+  cpuPct = Math.min(94, 20 + Math.random() * 32);
+  updateLiveStats();
+  if (now - lastRipple > 90) { lastRipple = now; rippleAt(x, y); }
+  if (now - lastLog > 190) { lastLog = now; addLiveLine(Math.round(x), Math.round(y)); }
+  liveStatus.textContent = 'Maus bewegt';
+  deskPointer.textContent = 'moving';
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    liveStatus.textContent = 'wartet';
+    deskPointer.textContent = 'idle';
+  }, 700);
+}
+desk.addEventListener('pointermove', (e) => {
+  const r = desk.getBoundingClientRect();
+  moveTo(e.clientX - r.left, e.clientY - r.top);
+});
+setInterval(() => {
+  const active = performance.now() - lastMove < 600;
+  if (!active) {
+    stageEls.forEach((s) => s.classList.remove('is-hot'));
+    cpuPct = Math.max(5, cpuPct * 0.82);
+    updateLiveStats();
+    return;
+  }
+  stageEls.forEach((s, i) => s.classList.toggle('is-hot', i === stepIdx));
+  stepIdx = (stepIdx + 1) % stageEls.length;
+}, 140);
+document.getElementById('deskSim').addEventListener('click', () => {
+  let i = 0;
+  const timer = setInterval(() => {
+    const r = desk.getBoundingClientRect();
+    const x = r.width * (0.5 + 0.32 * Math.sin(i / 4));
+    const y = r.height * (0.5 + 0.26 * Math.cos(i / 3));
+    moveTo(x, y);
+    i += 1;
+    if (i > 34) clearInterval(timer);
+  }, 60);
+});
+updateLiveStats();
+addLiveLine('-', '-');
+liveLog.lastChild.textContent = 'wartet auf Bewegung: IRQ → Treiber → evdev → Wayland → Redraw';
 
 function initFromHash() {
   const id = window.location.hash.replace('#', '');
