@@ -56,6 +56,7 @@
     var restartBtn = el.querySelector(".ls-manifold-find");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
+    var HEAT_GREEN = "#22c55e", HEAT_MID = "#eab308", HEAT_RED = "#ef4444";
     var size = null, ctx = null, lossSize = null, lossCtx = null;
     var yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
     var hover = null;
@@ -231,7 +232,7 @@
 
     function residualColor(t) {
       t = clamp(t, 0, 1);
-      return t < 0.5 ? mixHex(C.green || "#63a44b", C.gold || "#9f9700", t * 2) : mixHex(C.gold || "#9f9700", C.red || "#b54a4a", (t - 0.5) * 2);
+      return t < 0.5 ? mixHex(HEAT_GREEN, HEAT_MID, t * 2) : mixHex(HEAT_MID, HEAT_RED, (t - 0.5) * 2);
     }
 
     function drawFaces(ctx, pts, faceList, resNorm, baseCol) {
