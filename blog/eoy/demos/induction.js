@@ -1005,8 +1005,57 @@
       textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
       addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil des Induktionskopfs kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part of the induction head copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
 
-      txt(c, DE ? "Ein Head allein sieht nur Token + Token. Schicht 1 schreibt den Vorgänger in den Strom; erst dadurch hängt der Key von ihm ab." : "A single head sees only token + token. Layer 1 writes the predecessor into the stream; only then does the key depend on it.",
-        W / 2, H - 15, { align: "center", size: small ? 7.2 : 8.2, color: C.muted });
+      // Unembedding: after the layers, the residual becomes next-token scores.
+      var outW = Math.min(220, W * 0.30);
+      var outH = 82;
+      var showOut = H >= 520 && W >= 700;
+      if (showOut) {
+        var outX = W - pad - outW;
+        var outY = 74;
+        var outCX = outX + outW / 2;
+        V.arrow(c, outCX, layer2Top, outCX, outY + outH + 2, V.alpha(C.gold, 0.9), 1.5, 6);
+        txt(c, DE ? "Unembedding" : "Unembedding", outCX + 6, (layer2Top + outY + outH) / 2, {
+          size: small ? 7 : 7.8, color: C.gold, bg: C.paper, bgAlpha: 0.9
+        });
+        c.save();
+        c.fillStyle = V.alpha(C.paper, 0.94);
+        c.fillRect(outX, outY, outW, outH);
+        c.strokeStyle = V.alpha(C.lineStrong, 0.9);
+        c.lineWidth = 1;
+        c.strokeRect(outX + 0.5, outY + 0.5, outW - 1, outH - 1);
+        c.restore();
+        txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 9, color: C.petrol, font: '800 9px "Barlow", "Open Sans", sans-serif' });
+        txt(c, DE ? "nächste Token · illustrativ" : "next tokens · illustrative", outX + 10, outY + 24, { size: 6.8, color: C.muted });
+        var rows = [
+          { t: pred, p: 0.62, col: C.gold, strong: true },
+          { t: tok, p: 0.18, col: C.sky, strong: false },
+          { t: "…", p: 0.06, col: C.lineStrong, strong: false }
+        ];
+        var rowY = outY + 35;
+        var barX = outX + 54, barW = outW - 96;
+        rows.forEach(function (r, ri) {
+          var y = rowY + ri * 14;
+          txt(c, r.t, outX + 10, y, { size: 7.6, color: r.strong ? C.gold : C.soft, font: (r.strong ? '700 ' : '600 ') + '7.6px "Open Sans", sans-serif' });
+          c.save();
+          c.fillStyle = V.alpha(C.line, 0.55);
+          c.fillRect(barX, y - 2.5, barW, 5);
+          c.fillStyle = r.col;
+          c.fillRect(barX, y - 2.5, Math.max(2, barW * r.p), 5);
+          c.restore();
+          txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? C.gold : C.muted });
+        });
+        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der letzte Residualvektor wird mit den Token-Richtungen verglichen; „bellt“ hat hier die höchste Wahrscheinlichkeit. Die Zahlen sind illustrativ." : "Unembedding: the final residual vector is compared with token directions; “barks” has the highest probability here. The numbers are illustrative.");
+      } else {
+        V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 94, V.alpha(C.gold, 0.9), 1.3, 5);
+        txt(c, DE ? "Unembedding · bellt 62 % (illustrativ)" : "Unembedding · barks 62% (illustrative)", W - pad, 78, {
+          align: "right", size: 7.4, color: C.gold, bg: C.paper, bgAlpha: 0.9
+        });
+      }
+
+      txt(c, DE ? "Hier exemplarisch: Spätere Layer können das erneut zeigen, verteilt über mehrere Layer; modellabhängig." : "Exemplary here: later layers can show this again, spread across layers; model-dependent.",
+        W / 2, H - 28, { align: "center", size: small ? 6.8 : 7.6, color: C.muted });
+      txt(c, DE ? "Ein Head allein sieht nur Token + Token; Schicht 1 schreibt den Vorgänger in den Strom." : "A single head sees only token + token; layer 1 writes the predecessor into the stream.",
+        W / 2, H - 12, { align: "center", size: small ? 6.8 : 7.6, color: C.muted });
     }
 
     function tokenFrac(v) {

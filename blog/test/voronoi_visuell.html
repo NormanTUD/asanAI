@@ -805,6 +805,8 @@ const dotEls = slides.map((s, i) => {
 function setSlide(index, fromHash) {
   if (index < 0 || index >= slides.length || index === current) return;
   current = index;
+  const tip = document.getElementById('gtaTip');
+  if (tip) tip.classList.remove('is-on');
   slides.forEach((s, i) => {
     s.classList.toggle('is-active', i === index);
     s.classList.toggle('is-before', i < index);
@@ -1723,16 +1725,89 @@ function drawMapBase(ctx, mode, view, readoutEl) {
   }
   if (readoutEl) readoutEl.innerHTML = view.click ? view.click.text : 'Klick auf die Karte';
 }
+function gtaMarkerTip(kind, i, h, active) {
+  const set = GTA_SETS[kind];
+  const action = active ? 'Klick: auswählen' : `Klick: zu ${set.label} wechseln`;
+  return `<b>${set.prefix}${i + 1} · ${h.name}</b><br>z ${h.z.toFixed(1)} m · town ${h.town} · ${GTA_LEVEL_NAMES[h.level]}<br>(${h.x.toFixed(1)}, ${h.y.toFixed(1)})<br><span class="tip-accent">${action}</span>`;
+}
+function gtaExtraTip() {
+  return `<b>Mission · Extra Hospital</b><br>z ${GTA_EXTRA.z.toFixed(1)} m · 2D-Radius ${GTA_EXTRA.radius} m<br>(${GTA_EXTRA.x.toFixed(1)}, ${GTA_EXTRA.y.toFixed(1)})<br><span class="tip-accent">SET_EXTRA_HOSPITAL_RESTART_POINT</span>`;
+}
+function gtaHitTest(mx, my) {
+  let best = null;
+  for (const kind of ['hospital', 'police']) {
+    GTA_SETS[kind].sites.forEach((h, i) => {
+      const p = gtaW2M(h.x, h.y);
+      const d = Math.hypot(p.x - mx, p.y - my);
+      if (d <= 14 && (!best || d < best.d)) best = { kind, i, site: h, d, extra: false };
+    });
+  }
+  const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
+  const ed = Math.hypot(ep.x - mx, ep.y - my);
+  if (ed <= 14 && (!best || ed < best.d)) best = { kind: 'extra', i: -1, site: GTA_EXTRA, d: ed, extra: true };
+  return best;
+}
+function gtaPointTip(wx, wy) {
+  const a = gtaPickAt(gtaKind, wx, wy);
+  const otherKind = gtaKind === 'hospital' ? 'police' : 'hospital';
+  const b = gtaPickAt(otherKind, wx, wy);
+  const as = GTA_SETS[gtaKind], bs = GTA_SETS[otherKind];
+  const modeA = a.heightPct === 0 ? '2D' : '3D';
+  const modeB = b.heightPct === 0 ? '2D' : '3D';
+  return `<b>(${wx.toFixed(0)}, ${wy.toFixed(0)})</b> · z ≈ ${Math.round(a.z)} m · ${GTA_LEVEL_NAMES[a.level]} · Höhe ${a.heightPct} %<br>${as.prefix}${a.best + 1} ${as.sites[a.best].short} · ${modeA} ${gtaKm(a.raw)}${a.penalty ? ' · ×6' : ''}<br>${bs.prefix}${b.best + 1} ${bs.sites[b.best].short} · ${modeB} ${gtaKm(b.raw)}${b.penalty ? ' · ×6' : ''}`;
+}
+function gtaShowTip(html, e) {
+  if (!gtaTip) return;
+  gtaTip.innerHTML = html;
+  gtaTip.classList.add('is-on');
+  const w = gtaTip.offsetWidth, h = gtaTip.offsetHeight;
+  gtaTip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX + 14)) + 'px';
+  gtaTip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY + 14)) + 'px';
+}
+function gtaHideTip() {
+  if (gtaTip) gtaTip.classList.remove('is-on');
+}
+gtaCanvas.addEventListener('mousemove', (e) => {
+  const r = gtaCanvas.getBoundingClientRect();
+  const mx = (e.clientX - r.left) / r.width * GTA_MAP;
+  const my = (e.clientY - r.top) / r.height * GTA_MAP;
+  if (mx < 0 || my < 0 || mx > GTA_MAP || my > GTA_MAP) { gtaHideTip(); return; }
+  const hit = gtaHitTest(mx, my);
+  if (hit) {
+    gtaCanvas.style.cursor = 'pointer';
+    gtaShowTip(hit.extra ? gtaExtraTip() : gtaMarkerTip(hit.kind, hit.i, hit.site, hit.kind === gtaKind), e);
+    return;
+  }
+  gtaCanvas.style.cursor = 'crosshair';
+  const wx = (mx / GTA_MAP) * 6000 - 3000;
+  const wy = 3000 - (my / GTA_MAP) * 6000;
+  gtaShowTip(gtaPointTip(wx, wy), e);
+});
+gtaCanvas.addEventListener('mouseleave', () => { gtaHideTip(); gtaCanvas.style.cursor = 'crosshair'; });
 gtaCanvas.addEventListener('click', (e) => {
   const r = gtaCanvas.getBoundingClientRect();
   const mx = (e.clientX - r.left) / r.width * GTA_MAP;
   const my = (e.clientY - r.top) / r.height * GTA_MAP;
   if (mx < 0 || my < 0 || mx > GTA_MAP || my > GTA_MAP) return;
+  const hit = gtaHitTest(mx, my);
+  if (hit && hit.extra) {
+    const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
+    gtaRealView.click = { mx: ep.x, my: ep.y, source: -1, wx: GTA_EXTRA.x, wy: GTA_EXTRA.y, auto: false, text: gtaExtraTip() };
+    drawGTA('hi');
+    return;
+  }
+  if (hit) {
+    if (hit.kind !== gtaKind) setGtaKind(hit.kind);
+    const set = GTA_SETS[hit.kind], h = hit.site, m = gtaW2M(h.x, h.y);
+    gtaRealView.click = { mx: m.x, my: m.y, source: hit.i, wx: h.x, wy: h.y, auto: false, text: `${set.prefix}${hit.i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m · town ${h.town}` };
+    drawGTA('hi');
+    return;
+  }
   const wx = (mx / GTA_MAP) * 6000 - 3000;
   const wy = 3000 - (my / GTA_MAP) * 6000;
   const pick = gtaPick(wx, wy);
-  gtaRealView.click = { mx, my, source: pick.best, text: gtaPickText(pick) };
-  drawGTA();
+  gtaRealView.click = { mx, my, wx, wy, source: pick.best, auto: true, text: gtaPickText(pick) };
+  drawGTA('hi');
 });
 roadCanvas.addEventListener('click', (e) => {
   const r = roadCanvas.getBoundingClientRect();
@@ -1760,73 +1835,130 @@ roadCanvas.addEventListener('click', (e) => {
   roadView.click = { nx, ny, source: src, path, text: 'Nächste Klinik <b>' + HOSPITALS[src].name + '</b> · ≈ ' + dist.toFixed(1).replace('.', ',') + ' km · ' + (roadView.mode === 'network' ? 'Straße' : 'Luftlinie') };
   drawRoad();
 });
-function drawGTA() {
+function drawGTA(quality = 'hi') {
   if (!gtaCanvas) return;
   const ctx = gtaCanvas.getContext('2d');
   const S = GTA_MAP;
+  const cellAlpha = gtaOpacity ? Number(gtaOpacity.value) / 100 : 0.35;
+  const mapAlpha = 1 - cellAlpha;
   ctx.clearRect(0, 0, S, S);
-  if (gtaImgReady) {
-    ctx.drawImage(gtaImg, 0, 0, S, S);
-  } else {
-    ctx.fillStyle = '#f5efdf';
-    ctx.fillRect(0, 0, S, S);
-    ctx.fillStyle = 'rgba(20,22,26,.35)';
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillText('Karte lädt …', 16, 24);
+  ctx.fillStyle = '#f5efdf';
+  ctx.fillRect(0, 0, S, S);
+  if (mapAlpha > 0.001) {
+    if (gtaImgReady) {
+      ctx.globalAlpha = mapAlpha;
+      ctx.drawImage(gtaImg, 0, 0, S, S);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = 'rgba(20,22,26,.35)';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('Karte lädt …', 16, 24);
+    }
+    if (gtaHeight && gtaHeight.checked) {
+      ctx.globalAlpha = mapAlpha;
+      ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
+      ctx.globalAlpha = 1;
+    }
   }
-  const layerAlpha = gtaOpacity ? Number(gtaOpacity.value) / 100 : 0.35;
-  const showTerrain = !!(gtaHeight && gtaHeight.checked);
   const game = !!(gtaGame && gtaGame.checked);
   const unlock = gtaUnlock ? Number(gtaUnlock.value) : 2;
-  if (showTerrain) ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
-  const sites = GTA_REAL.map((h) => gtaW2M(h.x, h.y));
-  const cells = getGtaCells(game, unlock);
-  ctx.globalAlpha = layerAlpha;
-  ctx.drawImage(cells, 0, 0, S, S);
-  ctx.globalAlpha = 1;
-  sites.forEach((p, i) => {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
-    ctx.fillStyle = PALETTE[i % PALETTE.length];
-    ctx.fill();
-    ctx.strokeStyle = '#fffdf7';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#fffdf7';
-    ctx.font = '7px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('K' + (i + 1), p.x, p.y + 2.5);
-    ctx.textAlign = 'left';
-  });
+  const res = quality === 'fast' ? GTA_CELL_FAST : GTA_CELL_HI;
+  const cells = getGtaCells(game, unlock, gtaHeightFactor(), res);
+  if (cellAlpha > 0.001) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.globalAlpha = cellAlpha;
+    ctx.drawImage(cells, 0, 0, S, S);
+    ctx.globalAlpha = 1;
+  }
+  if (gtaRealView.click && gtaRealView.click.auto && gtaRealView.click.wx != null) {
+    const pick = gtaPick(gtaRealView.click.wx, gtaRealView.click.wy);
+    gtaRealView.click.source = pick.best;
+    gtaRealView.click.text = gtaPickText(pick);
+  }
+  const activeSet = GTA_SETS[gtaKind];
+  const inactiveKind = gtaKind === 'hospital' ? 'police' : 'hospital';
+  const inactiveSet = GTA_SETS[inactiveKind];
+  function marker(kind, i, h, isActive) {
+    const p = gtaW2M(h.x, h.y);
+    const set = GTA_SETS[kind];
+    const color = PALETTE[i % PALETTE.length];
+    if (kind === 'hospital') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isActive ? 8 : 5, 0, Math.PI * 2);
+    } else {
+      const r = isActive ? 7 : 4.5;
+      ctx.beginPath();
+      ctx.rect(p.x - r, p.y - r, r * 2, r * 2);
+    }
+    if (isActive) {
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#fffdf7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = '7px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(set.prefix + (i + 1), p.x, p.y + 2.5);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.strokeStyle = hexA(color, 0.62);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+  inactiveSet.sites.forEach((h, i) => marker(inactiveKind, i, h, false));
+  const ep = gtaW2M(GTA_EXTRA.x, GTA_EXTRA.y);
+  ctx.beginPath();
+  ctx.moveTo(ep.x, ep.y - 7);
+  ctx.lineTo(ep.x + 7, ep.y);
+  ctx.lineTo(ep.x, ep.y + 7);
+  ctx.lineTo(ep.x - 7, ep.y);
+  ctx.closePath();
+  ctx.fillStyle = hexA('#b8860b', 0.88);
+  ctx.fill();
+  ctx.strokeStyle = '#fffdf7';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  activeSet.sites.forEach((h, i) => marker(gtaKind, i, h, true));
   if (gtaRealView.click) {
     const c = gtaRealView.click;
-    const hp = sites[c.source];
-    ctx.beginPath();
-    ctx.moveTo(c.mx, c.my);
-    ctx.lineTo(hp.x, hp.y);
-    ctx.strokeStyle = 'rgba(180,83,9,.85)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([5, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(hp.x, hp.y, 12, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(180,83,9,.8)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(c.mx, c.my, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#14161a';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(c.mx, c.my, 8, 0, Math.PI * 2);
-    ctx.strokeStyle = '#14161a';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
+    let target = null;
+    if (c.source >= 0 && activeSet.sites[c.source]) {
+      const h = activeSet.sites[c.source];
+      target = gtaW2M(h.x, h.y);
+    } else if (c.wx === GTA_EXTRA.x && c.wy === GTA_EXTRA.y) {
+      target = ep;
+    }
+    if (target) {
+      ctx.beginPath();
+      ctx.moveTo(c.mx, c.my);
+      ctx.lineTo(target.x, target.y);
+      ctx.strokeStyle = 'rgba(180,83,9,.85)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(target.x, target.y, 12, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(180,83,9,.8)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(c.mx, c.my, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#14161a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(c.mx, c.my, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = '#14161a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
   }
-  $('gtaReadout').innerHTML = gtaRealView.click ? gtaRealView.click.text : 'Klick auf die Karte';
+  const readout = $('gtaReadout');
+  if (readout) readout.innerHTML = gtaRealView.click ? gtaRealView.click.text : 'Klick oder hover über die Karte';
   if (gtaCoordsEl) {
-    const active = gtaRealView.click ? gtaRealView.click.source : -1;
+    const active = gtaRealView.click && gtaRealView.click.source >= 0 ? gtaRealView.click.source : -1;
     gtaCoordsEl.querySelectorAll('.coord-row').forEach((row, i) => row.classList.toggle('is-on', i === active));
   }
 }
