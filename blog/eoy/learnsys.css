@@ -1262,7 +1262,7 @@ h1,h2,h3,h4{
 .ls-dual-manifolds.is-ready .plot-container{opacity:1}
 .ls-dual-manifolds .plot-container,.ls-dual-manifolds .svg-container,.ls-dual-manifolds .gl-container{background:transparent !important}
 .ls-dual-manifolds canvas{position:absolute;inset:0;width:100%;height:100%}
-.ls-vr-note{margin:0;font-size:var(--ls-fs-micro);line-height:1.4;color:var(--ls-muted);max-width:76ch}
+.ls-vr-note{margin:0;width:100%;max-width:none;font-size:var(--ls-fs-micro);line-height:1.4;color:var(--ls-muted)}
 .ls-manifold-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ls-manifold-find{min-width:180px;text-align:center}
 .ls-manifold-hint{font:600 9.5px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}

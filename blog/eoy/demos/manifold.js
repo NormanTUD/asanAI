@@ -32,16 +32,15 @@
           '<div class="ls-manifold-status"><span class="ls-manifold-dot"></span><div class="ls-manifold-status-copy"><b class="ls-manifold-state">' + (DE ? "Netz wird vorbereitet …" : "Preparing network …") + '</b><span class="ls-manifold-step"></span></div></div>' +
           '<div class="ls-manifold-loss-wrap"><canvas class="ls-manifold-loss-canvas" role="img" aria-label="' + (DE ? "Loss-Kurve: wie weit die beiden Mannigfaltigkeiten noch auseinanderliegen." : "Loss curve: how far the two manifolds are still apart.") + '"></canvas></div>' +
           '<p class="ls-manifold-loss-text"><b>Loss:</b> ' + (DE ? "Der Loss misst, wie weit die beiden Oberflächen für jeden einzelnen Punkt im Mittel auseinanderliegen. Wir verwenden den mittleren quadratischen Abstand (MSE). Klein heißt fast deckungsgleich." : "The loss measures how far the two surfaces are apart on average for each individual point. We use the mean squared distance (MSE). Small means almost identical.") + '</p>' +
-          '<p class="ls-manifold-note">' + (DE ? "Die KI sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "The AI is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
-          '<div class="ls-manifold-legend"><span>' + (DE ? "nah" : "near") + '</span><i class="is-en" title="' + (DE ? "Englisch: hell = nah, dunkel = fern" : "English: light = close, dark = far") + '"></i><i class="is-jp" title="' + (DE ? "Japanisch: hell = nah, dunkel = fern" : "Japanese: light = close, dark = far") + '"></i><span>' + (DE ? "fern" : "far") + '</span></div>' +
+          '<p class="ls-manifold-note">' + (DE ? "Ein neuronales Netz sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "A neural network is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
+          '<div class="ls-manifold-legend"><i class="is-en" title="' + (DE ? "Englisch: hell = nah, dunkel = fern" : "English: light = close, dark = far") + '"></i><i class="is-jp" title="' + (DE ? "Deutsch: hell = nah, dunkel = fern" : "German: light = close, dark = far") + '"></i></div>' +
           '<div class="ls-manifold-legend ls-manifold-legend--diff"><span>' + (DE ? "gut" : "good") + '</span><i class="is-diff"></i><span>' + (DE ? "schlecht" : "bad") + '</span></div>' +
         '</aside>' +
-        '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Gitternetze. Die KI verschiebt beide aufeinander zu; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two grid meshes. The AI moves both toward each other; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Japanisch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and Japanese. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
+        '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Gitternetze. Ein neuronales Netz verschiebt das obere auf das untere; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two grid meshes. A neural network moves the upper one onto the lower one; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Deutsch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and German. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
       '</div>' +
-      '<p class="ls-vr-note">' + (DE ? "Die KI lernt live eine Verschiebung, die beide Gitter aufeinander zubewegt. Rechts siehst du den Loss; sobald sich die Oberflächen überlappen, wird die farbige Fläche stärker: grün = nah, rot = fern. Ziehen dreht die Ansicht, das Mausrad zoomt." : "The AI learns a translation live that moves both grids toward each other. On the right you see the loss; once the surfaces overlap, the coloured surface becomes stronger: green = close, red = far. Drag to rotate, use the wheel to zoom.") + '</p>' +
+      '<p class="ls-vr-note">' + (DE ? "Ein neuronales Netz verschiebt das obere Gitter live auf das untere. Rechts: Loss. Bei Überlappung zeigt die Fläche den Unterschied: Grün = nah, Rot = weit." : "A neural network moves the upper grid onto the lower one live. On the right: loss. As the surfaces overlap, the surface shows the difference: green = close, red = far.") + '</p>' +
       '<div class="ls-manifold-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
-        '<span class="ls-manifold-hint">' + (DE ? "Läuft nur, solange die Demo sichtbar ist." : "Runs only while the demo is visible.") + '</span>' +
       '</div>' +
       '<div class="ls-manifold-readout" aria-live="polite"></div>';
     root.appendChild(el);
@@ -72,16 +71,16 @@
 
     var N = 7, COUNT = N * N;
     var PAIRS = [
-      ["bank", "銀行"], ["river", "川"], ["money", "お金"], ["water", "水"], ["city", "都市"],
-      ["cat", "猫"], ["dog", "犬"], ["bird", "鳥"], ["fish", "魚"], ["horse", "馬"],
-      ["cow", "牛"], ["tree", "木"], ["flower", "花"], ["fire", "火"], ["earth", "土"],
-      ["air", "空気"], ["sun", "太陽"], ["moon", "月"], ["star", "星"], ["sky", "空"],
-      ["sea", "海"], ["mountain", "山"], ["house", "家"], ["road", "道"], ["car", "車"],
-      ["train", "電車"], ["ship", "船"], ["book", "本"], ["word", "言葉"], ["language", "言語"],
-      ["friend", "友達"], ["family", "家族"], ["child", "子供"], ["mother", "母"], ["father", "父"],
-      ["hand", "手"], ["eye", "目"], ["heart", "心"], ["bread", "パン"], ["apple", "りんご"],
-      ["milk", "牛乳"], ["tea", "お茶"], ["coffee", "コーヒー"], ["morning", "朝"], ["night", "夜"],
-      ["day", "日"], ["year", "年"], ["time", "時間"], ["light", "光"]
+      ["bank", "Bank"], ["river", "Fluss"], ["money", "Geld"], ["water", "Wasser"], ["city", "Stadt"],
+      ["cat", "Katze"], ["dog", "Hund"], ["bird", "Vogel"], ["fish", "Fisch"], ["horse", "Pferd"],
+      ["cow", "Kuh"], ["tree", "Baum"], ["flower", "Blume"], ["fire", "Feuer"], ["earth", "Erde"],
+      ["air", "Luft"], ["sun", "Sonne"], ["moon", "Mond"], ["star", "Stern"], ["sky", "Himmel"],
+      ["sea", "Meer"], ["mountain", "Berg"], ["house", "Haus"], ["road", "Straße"], ["car", "Auto"],
+      ["train", "Zug"], ["ship", "Schiff"], ["book", "Buch"], ["word", "Wort"], ["language", "Sprache"],
+      ["friend", "Freund"], ["family", "Familie"], ["child", "Kind"], ["mother", "Mutter"], ["father", "Vater"],
+      ["hand", "Hand"], ["eye", "Auge"], ["heart", "Herz"], ["bread", "Brot"], ["apple", "Apfel"],
+      ["milk", "Milch"], ["tea", "Tee"], ["coffee", "Kaffee"], ["morning", "Morgen"], ["night", "Nacht"],
+      ["day", "Tag"], ["year", "Jahr"], ["time", "Zeit"], ["light", "Licht"]
     ];
     var ANCHORS = [8, 14, 22, 30, 40];
     var WORDS = new Array(COUNT);
@@ -470,10 +469,10 @@
         drawLabelAt(targetCur, hover.index, pair[1], C.green, "left", 1);
       }
       V.label(ctx, DE ? "Englisch" : "English", 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "left", bg: C.paper, bgAlpha: 0.86, pad: 2 });
-      V.label(ctx, DE ? "Japanisch" : "Japanese", w - 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "right", bg: C.paper, bgAlpha: 0.86, pad: 2 });
+      V.label(ctx, DE ? "Deutsch" : "German", w - 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "right", bg: C.paper, bgAlpha: 0.86, pad: 2 });
       canvas.setAttribute("aria-label", DE
-        ? "Zwei Punktwolken. Die KI verschiebt beide aufeinander zu. Ausrichtung " + Math.round(alignment * 100) + " Prozent, Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "noch offen") + "."
-        : "Two point clouds. The AI moves both toward each other. Alignment " + Math.round(alignment * 100) + " percent, loss " + (isFinite(loss) ? V.fmt(loss, 4) : "pending") + ".");
+        ? "Zwei Gitternetze. Ein neuronales Netz verschiebt das obere auf das untere. Ausrichtung " + Math.round(alignment * 100) + " Prozent, Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "noch offen") + "."
+        : "Two grid meshes. A neural network moves the upper one onto the lower one. Alignment " + Math.round(alignment * 100) + " percent, loss " + (isFinite(loss) ? V.fmt(loss, 4) : "pending") + ".");
       updateReadout();
     }
 
@@ -556,7 +555,7 @@
             ? ((alignment > 0.85 || loss < 0.0016) ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
             : done
               ? (DE ? "Wolken werden zusammengelegt …" : "Laying the clouds together …")
-              : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
+              : (DE ? "Neuronales Netz sucht die Übersetzung …" : "Neural network is looking for the translation …");
       stepEl.textContent = "Schritt " + steps + " · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–");
       restartBtn.textContent = pendingStart && !ready
         ? (DE ? "Startet …" : "Starting …")
@@ -613,7 +612,7 @@
       loss = visualLoss;
       lossHistory.push(loss);
       if (lossHistory.length > 240) lossHistory.shift();
-      if (steps >= maxSteps || (alignment >= 0.98 && steps > 18) || (inlierMaxResidual < 0.02 && steps > 18)) done = true;
+      if (steps >= maxSteps || (alignment >= 0.98 && inlierMaxResidual < 0.02 && steps > 18)) done = true;
       updateStatus();
     }
 
@@ -764,7 +763,7 @@
       var h = nearest(x, y);
       if (!h) return DE ? "Zwei Punktwolken, die von einem kleinen Netz aufeinander zubewegt werden. Fahre über einen Punkt für das Wortpaar; ziehen dreht die Ansicht." : "Two point clouds moved toward each other by a small network. Hover a point for the word pair; drag to rotate.";
       var pair = WORDS[h.index];
-      return (h.side === "en" ? (DE ? "Englisch: " : "English: ") + pair[0] : (DE ? "Japanisch: " : "Japanese: ") + pair[1]) +
+      return (h.side === "en" ? (DE ? "Englisch: " : "English: ") + pair[0] : (DE ? "Deutsch: " : "German: ") + pair[1]) +
         " · " + (DE ? "Ausrichtung " : "alignment ") + Math.round(alignment * 100) + "% · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–") + " · " + (DE ? "Abstand " : "gap ") + V.fmt(meanResidual, 3);
     });
     canvas.addEventListener("wheel", function (e) {

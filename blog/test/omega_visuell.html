@@ -28,16 +28,21 @@
   --serif: 'Instrument Serif','Iowan Old Style','Palatino Linotype',serif;
   --mono: 'JetBrains Mono','SFMono-Regular',Consolas,monospace;
   --ease: cubic-bezier(.22,1,.36,1);
-  --shadow: 0 24px 60px -30px rgba(20,22,26,.35), 0 4px 14px -8px rgba(20,22,26,.18);
-  --radius: 26px;
+  --shadow: 0 30px 70px -36px rgba(20,22,26,.42), 0 6px 18px -10px rgba(20,22,26,.2);
+  --radius: 28px;
+  --chrome-top: 76px;
+  --chrome-bottom: 84px;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
+html, body { height: 100%; }
+html { background: var(--bg); }
 body {
   margin: 0;
+  overflow: hidden;
   background:
-    radial-gradient(ellipse at 8% 0%, rgba(15,118,110,.08), transparent 38%),
-    radial-gradient(ellipse at 92% 18%, rgba(180,83,9,.06), transparent 36%),
+    radial-gradient(ellipse at 8% 0%, rgba(15,118,110,.09), transparent 38%),
+    radial-gradient(ellipse at 92% 18%, rgba(180,83,9,.07), transparent 36%),
+    radial-gradient(ellipse at 60% 100%, rgba(15,118,110,.05), transparent 42%),
     var(--bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -49,8 +54,8 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 50;
-  opacity: .35;
+  z-index: 60;
+  opacity: .3;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
@@ -58,6 +63,7 @@ body::before {
 button { font: inherit; color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 canvas { display: block; }
+
 .progress {
   position: fixed;
   top: 0;
@@ -65,129 +71,153 @@ canvas { display: block; }
   height: 3px;
   width: 0;
   background: linear-gradient(90deg, var(--accent), var(--green-bright));
-  z-index: 60;
-  transition: width .12s linear;
+  z-index: 70;
+  transition: width .45s var(--ease);
 }
-.wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
-.hero {
-  min-height: 94vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  position: relative;
-  padding: 70px 0 40px;
-}
-.hero-omega {
-  font-family: var(--serif);
-  font-size: clamp(190px, 34vw, 390px);
-  line-height: .72;
-  letter-spacing: -.08em;
-  background: linear-gradient(160deg, var(--accent) 10%, #0b3d3a 48%, var(--accent-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 24px 40px rgba(15,118,110,.16));
-  animation: float 7s var(--ease) infinite alternate;
-}
-@keyframes float { from { transform: translateY(-8px) rotate(-1deg); } to { transform: translateY(10px) rotate(1deg); } }
-.hero h1 {
-  margin: 18px 0 0;
-  font-family: var(--serif);
-  font-size: clamp(34px, 5vw, 58px);
-  font-weight: 400;
-  letter-spacing: -.03em;
-  line-height: 1.05;
-}
-.hero-sub {
-  margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.scroll-hint {
+.deck { position: fixed; inset: 0; overflow: hidden; }
+.deck::before {
+  content: "Ω";
   position: absolute;
-  bottom: 26px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: -5vw;
+  bottom: -14vh;
+  font-family: var(--serif);
+  font-size: 78vh;
+  line-height: .7;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(20,22,26,.055);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--chrome-top);
+  padding: 0 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 30;
+  pointer-events: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
   font-family: var(--mono);
   font-size: 9px;
+  font-weight: 500;
   letter-spacing: .2em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
+  pointer-events: auto;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(15,118,110,.35);
+  background: rgba(15,118,110,.06);
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1;
+}
+.brand .slash { color: var(--accent-2); }
+.topmeta {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
 }
-.scroll-hint i {
-  width: 1px;
-  height: 34px;
-  background: linear-gradient(var(--ink-faint), transparent);
-  animation: drop 1.8s var(--ease) infinite;
-}
-@keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.topmeta b { color: var(--ink); font-weight: 500; }
+.topmeta .rule { width: 40px; height: 1px; background: var(--line); }
 
-.section { padding: clamp(60px, 9vh, 110px) 0; }
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--chrome-top) + 18px) 4vw calc(var(--chrome-bottom) + 18px);
+  display: grid;
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  gap: clamp(26px, 4.6vw, 76px);
+  align-items: center;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.988);
+  filter: blur(7px);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft);
+}
+.slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; z-index: 3; }
+.slide.is-before { transform: translate3d(0, -22px, 0) scale(.988); }
+.slide[data-no]::after {
+  content: attr(data-no);
+  position: absolute;
+  right: 3.2vw;
+  top: calc(var(--chrome-top) + 1vh);
+  font-family: var(--serif);
+  font-size: clamp(120px, 18vw, 260px);
+  line-height: .7;
+  letter-spacing: -.06em;
+  color: rgba(20,22,26,.045);
+  pointer-events: none;
+  z-index: 0;
+}
+.slide > * { position: relative; z-index: 1; }
+
+.copy { min-width: 0; max-width: 35rem; }
 .section-head {
   display: flex;
   align-items: baseline;
-  gap: 18px;
+  gap: 16px;
   border-top: 1px solid var(--line);
-  padding-top: 18px;
+  padding-top: 14px;
 }
-.section-no {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .16em;
-  color: var(--accent);
-}
-.section-title {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.sentences { margin: clamp(18px, 3vh, 30px) 0 0; max-width: 30ch; }
+.section-no { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--accent); }
+.section-title { font-family: var(--mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+.sentences { margin: clamp(14px, 2.4vh, 26px) 0 0; }
 .sentence {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(26px, 3.7vw, 44px);
-  line-height: 1.24;
+  font-size: clamp(24px, 3.05vw, 42px);
+  line-height: 1.2;
   letter-spacing: -.025em;
   text-wrap: balance;
 }
 .sentence + .sentence { margin-top: 12px; }
 .sentence b { font-weight: 400; color: var(--accent); }
 .sentence em { font-style: italic; color: var(--accent-2); }
+.visual { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.visual .demo { width: 100%; max-height: 100%; overflow: auto; margin: 0; }
+
 .demo {
-  margin-top: clamp(22px, 4vh, 38px);
   background: var(--paper);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: clamp(16px, 2.4vw, 28px);
+  padding: clamp(16px, 2vw, 26px);
   position: relative;
   overflow: hidden;
 }
-.demo-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
+.demo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
 }
-.label {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+.demo-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.label { font-family: var(--mono); font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-faint); }
 .label strong { color: var(--ink-soft); font-weight: 500; }
 .btn {
   border: 1px solid var(--ink);
@@ -196,19 +226,194 @@ canvas { display: block; }
   border-radius: 999px;
   padding: 9px 16px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: .12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: transform .25s var(--ease), background .25s, color .25s;
+  transition: transform .25s var(--ease), background .25s, color .25s, border-color .25s;
+  white-space: nowrap;
 }
 .btn:hover { transform: translateY(-2px); background: var(--accent); border-color: var(--accent); }
 .btn.ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
 .btn.ghost:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btn.small { padding: 7px 12px; font-size: 8px; }
+.btn.small { padding: 7px 12px; font-size: 7px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
+
+.chrome-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--chrome-bottom);
+  padding: 0 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 30;
+}
+.nav-left { display: flex; align-items: center; gap: 14px; }
+.nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255,253,247,.7);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition: background .25s, color .25s, border-color .25s, transform .3s var(--ease), opacity .25s;
+  backdrop-filter: blur(8px);
+}
+.nav-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateY(-2px); }
+.nav-btn:disabled { opacity: .25; cursor: default; }
+.nav-dots { display: flex; align-items: center; gap: 5px; }
+.nav-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(20,22,26,.18);
+  cursor: pointer;
+  transition: width .35s var(--ease), background .3s;
+}
+.nav-dot:hover { background: rgba(20,22,26,.4); }
+.nav-dot.is-active { width: 26px; background: var(--accent); }
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hint .keys { display: flex; gap: 4px; }
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(255,253,247,.7);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+.nav-next { display: flex; align-items: center; gap: 9px; }
+
+.slide--hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0; }
+.hero-omega {
+  font-family: var(--serif);
+  font-size: clamp(190px, 31vw, 370px);
+  line-height: .72;
+  letter-spacing: -.08em;
+  background: linear-gradient(160deg, var(--accent) 10%, #0b3d3a 48%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 26px 44px rgba(15,118,110,.18));
+  animation: float 7s var(--ease) infinite alternate;
+}
+@keyframes float { from { transform: translateY(-8px) rotate(-1deg); } to { transform: translateY(10px) rotate(1deg); } }
+.hero h1 {
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 400;
+  letter-spacing: -.03em;
+  line-height: 1.02;
+}
+.hero-sub {
+  margin-top: 13px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.start-btn {
+  margin-top: 26px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s, color .25s, transform .3s var(--ease);
+}
+.start-btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+.hero .scroll-hint { margin-top: 34px; }
+
+.slide--sources { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.closing-omega { font-family: var(--serif); font-size: clamp(100px, 16vw, 180px); line-height: .8; color: var(--accent); }
+.closing-title { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 44px); line-height: 1.1; color: var(--ink); }
+.closing-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; max-width: 620px; }
+.closing-links a { font-family: var(--mono); font-size: 9px; color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; }
+.closing-links a:hover { color: var(--accent); border-color: var(--accent); }
+.closing-small { font-family: var(--mono); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.slide.is-active .copy > * { animation: rise .7s var(--ease) both; }
+.slide.is-active .copy > *:nth-child(2) { animation-delay: .08s; }
+.slide.is-active .copy > *:nth-child(3) { animation-delay: .16s; }
+.slide.is-active .visual { animation: rise .8s var(--ease) both; animation-delay: .1s; }
+.slide.is-active .hero-omega { animation: float 7s var(--ease) infinite alternate; }
+.slide.is-active .hero h1, .slide.is-active .hero-sub, .slide.is-active .start-btn { animation: rise .8s var(--ease) both; }
+.slide.is-active .hero h1 { animation-delay: .08s; }
+.slide.is-active .hero-sub { animation-delay: .16s; }
+.slide.is-active .start-btn { animation-delay: .24s; }
+.slide.is-active .closing-omega, .slide.is-active .closing-title, .slide.is-active .closing-links, .slide.is-active .closing-small { animation: rise .8s var(--ease) both; }
+.slide.is-active .closing-title { animation-delay: .08s; }
+.slide.is-active .closing-links { animation-delay: .16s; }
+.slide.is-active .closing-small { animation-delay: .24s; }
+
+@media (max-width: 980px) {
+  :root { --chrome-top: 64px; --chrome-bottom: 74px; }
+  .slide { grid-template-columns: 1fr; align-content: center; gap: 18px; overflow-y: auto; }
+  .copy { max-width: 100%; }
+  .sentence { font-size: clamp(21px, 4.6vw, 32px); }
+  .visual { align-items: flex-start; }
+  .visual .demo { max-height: none; }
+  .slide[data-no]::after { display: none; }
+  .hint { display: none; }
+  .nav-dots { gap: 4px; }
+  .nav-dot { width: 6px; height: 6px; }
+  .nav-dot.is-active { width: 18px; }
+  .hero-omega { font-size: 52vw; }
+}
+@media (max-height: 720px) and (min-width: 981px) {
+  :root { --chrome-top: 62px; --chrome-bottom: 70px; }
+  .sentence { font-size: clamp(21px, 2.5vw, 34px); }
+  .demo { padding: 14px 18px; }
+  .demo-head { margin-bottom: 9px; }
+  .hero-omega { font-size: clamp(150px, 24vw, 260px); }
+  .hero h1 { font-size: 38px; }
+  .start-btn { margin-top: 16px; }
+}
+@media (max-width: 620px) {
+  .topmeta .top-label { display: none; }
+  .brand { font-size: 8px; letter-spacing: .16em; }
+  .slide { padding-left: 18px; padding-right: 18px; }
+  .chrome-bottom { padding: 0 18px; gap: 10px; }
+  .nav-left { gap: 8px; }
+  .nav-btn { width: 38px; height: 38px; }
+  .nav-dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
 .canvas-wrap { width: 100%; overflow: hidden; border-radius: 16px; }
 .demo-canvas { width: 100%; height: auto; display: block; }
 .demo-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
@@ -344,23 +549,30 @@ canvas { display: block; }
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">Ω</span><span>Chaitins<span class="slash">/</span>Ω</span></div>
+    <div class="topmeta"><span class="top-label">eine Zahl, die das Halten verrät</span><span class="rule"></span><span><b id="slideNow">01</b> / <span id="slideTotal">10</span></span></div>
+  </header>
 
-<header class="hero">
-  <div class="hero-omega">Ω</div>
-  <h1>Chaitins Omega</h1>
-  <div class="hero-sub">Eine Zahl, die das Halten verrät</div>
-  <div class="scroll-hint"><span>scrollen</span><i></i></div>
-</header>
-
-<main class="wrap">
-
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">01</span><span class="section-title">Die grüne Fläche</span></div>
-    <div class="sentences">
-      <p class="sentence">Ω ist die Wahrscheinlichkeit, dass ein zufällig gewürfeltes Programm anhält.</p>
-      <p class="sentence">Kurze Programme bekommen breitere Streifen, weil sie wahrscheinlicher sind; die grüne Fläche ist Ω.</p>
+  <section class="slide slide--hero is-active" data-slide="0" data-no="00">
+    <div class="hero">
+      <div class="hero-omega">Ω</div>
+      <h1>Chaitins Omega</h1>
+      <div class="hero-sub">Eine Zahl, die das Halten verrät</div>
+      <button class="start-btn" id="startBtn">los</button>
     </div>
-    <div class="demo">
+  </section>
+
+  <section class="slide" data-slide="1" data-no="01">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">01</span><span class="section-title">Die grüne Fläche</span></div>
+      <div class="sentences">
+        <p class="sentence">Ω ist die Wahrscheinlichkeit, dass ein zufällig gewürfeltes Programm anhält.</p>
+        <p class="sentence">Kurze Programme bekommen breitere Streifen, weil sie wahrscheinlicher sind; die grüne Fläche ist Ω.</p>
+      </div>
+    </div>
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">Spielzeug-Maschine</span><span class="label">Programm <strong>0 · 10 · 110 · 1110 · 11110 · 11111</strong></span></div>
       <div class="canvas-wrap"><canvas class="demo-canvas" id="treeCanvas" width="900" height="360" aria-label="Programmstreifen mit grüner Halting-Fläche"></canvas></div>
       <div class="demo-foot">
@@ -368,34 +580,34 @@ canvas { display: block; }
         <div class="statline"><span class="num" id="treeHit">0 / 0</span><span class="unit">Treffer</span><span class="label">Ω-Spielzeug = 0,8125</span></div>
         <div class="row"><button class="btn" id="treeRun">60 Programme würfeln</button><button class="btn ghost" id="treeReset">Neu</button></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">02</span><span class="section-title">Bits</span></div>
-    <div class="sentences">
-      <p class="sentence">Jedes zusätzliche Bit von Ω beantwortet weitere Halting-Fragen.</p>
+  <section class="slide" data-slide="2" data-no="02">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">02</span><span class="section-title">Bits</span></div>
+      <div class="sentences"><p class="sentence">Jedes zusätzliche Bit von Ω beantwortet weitere Halting-Fragen.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">Ω-Bits</span><span class="label">vereinfacht: 1 Bit = 1 Programm</span></div>
       <div class="bits-demo">
         <div class="bit-rail" id="bitRail"></div>
         <div class="bit-slider"><label for="bitSlider">Bits</label><input id="bitSlider" type="range" min="0" max="12" value="0" step="1"><b id="bitCount">0</b></div>
         <div class="prog-grid" id="progGrid"></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">03</span><span class="section-title">Zufall</span></div>
-    <div class="sentences">
-      <p class="sentence">Die Bits von Ω sind so zufällig, dass kein Programm sie kürzer aufschreiben kann.</p>
+  <section class="slide" data-slide="3" data-no="03">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">03</span><span class="section-title">Zufall</span></div>
+      <div class="sentences"><p class="sentence">Die Bits von Ω sind so zufällig, dass kein Programm sie kürzer aufschreiben kann.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">Komprimieren</span><span class="row"><button class="btn small ghost" id="dataRandom">Ω-Bits</button><button class="btn small ghost" id="dataPattern">Muster</button></span></div>
       <div class="compress-layout">
         <div class="file-box">
-          <div class="file-head"><span id="fileName">datei.bin</span><span>64 Bits</span></div>
+          <div class="file-head"><span id="fileName">omega.bin</span><span>64 Bits</span></div>
           <div class="file-cells" id="fileCells"></div>
         </div>
         <div class="result-box">
@@ -405,15 +617,15 @@ canvas { display: block; }
           <button class="btn" id="zipRun" style="margin-top:12px">Komprimieren</button>
         </div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">04</span><span class="section-title">Grenze</span></div>
-    <div class="sentences">
-      <p class="sentence">Man kann Ω von unten immer besser einschachteln, aber kein Programm kann es vollständig berechnen.</p>
+  <section class="slide" data-slide="4" data-no="04">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">04</span><span class="section-title">Grenze</span></div>
+      <div class="sentences"><p class="sentence">Man kann Ω von unten immer besser einschachteln, aber kein Programm kann es vollständig berechnen.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">von unten</span><span class="label">Ω = 0,8125</span></div>
       <div class="gauge-layout">
         <div class="gauge"><div class="gauge-fill" id="gaugeFill"></div><div class="gauge-gap" id="gaugeGap"></div><div class="gauge-omega"></div></div>
@@ -424,29 +636,29 @@ canvas { display: block; }
         <div class="compute-status" id="computeStatus"><span id="computeDot" class="spinner" style="display:none"></span><span id="computeText">bereit</span></div>
         <button class="btn ghost" id="computeRun">Berechne Ω</button>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">05</span><span class="section-title">Maschinen</span></div>
-    <div class="sentences">
-      <p class="sentence">Es gibt viele Ωs, je nach Maschine, aber jede Version kodiert das Halteproblem.</p>
+  <section class="slide" data-slide="5" data-no="05">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">05</span><span class="section-title">Maschinen</span></div>
+      <div class="sentences"><p class="sentence">Es gibt viele Ωs, je nach Maschine, aber jede Version kodiert das Halteproblem.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">Beispiel</span><span class="machine-toggle"><button id="mAbtn" class="is-active">Maschine A</button><button id="mBbtn">Maschine B</button></span></div>
       <div class="machine-pair">
         <div class="machine-card is-active" id="mAcard"><div class="mc-name">Ω<sub>A</sub></div><div class="mc-value">0,71…</div><div class="mc-bits">0,101101001011…</div><div class="badges"><span class="badge">zufällig</span><span class="badge amber">kodiert Halting</span></div></div>
         <div class="machine-card" id="mBcard"><div class="mc-name">Ω<sub>B</sub></div><div class="mc-value">0,39…</div><div class="mc-bits">0,011010110010…</div><div class="badges"><span class="badge">zufällig</span><span class="badge amber">kodiert Halting</span></div></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">06</span><span class="section-title">64 Bits</span></div>
-    <div class="sentences">
-      <p class="sentence">Für eine konkrete Maschine kennt man die ersten 64 Bits, eingraviert in Chaitins Medaillon.</p>
+  <section class="slide" data-slide="6" data-no="06">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">06</span><span class="section-title">64 Bits</span></div>
+      <div class="sentences"><p class="sentence">Für eine konkrete Maschine kennt man die ersten 64 Bits, eingraviert in Chaitins Medaillon.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">klicken</span><span class="label">Anfang der 64 Bits</span></div>
       <div class="coin-stage">
         <div class="coin" id="coin" role="button" tabindex="0" aria-label="Medaillon umdrehen">
@@ -463,65 +675,130 @@ canvas { display: block; }
         </div>
         <div class="coin-meta"><div class="big-approx">0,00787499699…</div><div class="label">Calude, Dinneen &amp; Shu 2002 · <a href="https://mathworld.wolfram.com/ChaitinsConstant.html" target="_blank" rel="noopener">MathWorld</a></div></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">07</span><span class="section-title">Alles in einer Zahl</span></div>
-    <div class="sentences">
-      <p class="sentence">In einer einzigen Zahl steckt damit eine unendliche Menge von Halting-Antworten.</p>
+  <section class="slide" data-slide="7" data-no="07">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">07</span><span class="section-title">Alles in einer Zahl</span></div>
+      <div class="sentences"><p class="sentence">In einer einzigen Zahl steckt damit eine unendliche Menge von Halting-Antworten.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">unendlich viele Fragen</span><button class="btn small" id="askOmega">Frage Ω</button></div>
       <div class="funnel-demo">
         <div class="pool" id="pool"></div>
         <div class="omega-core"><span>Ω</span><div class="pulse"></div></div>
         <div class="answer-rail" id="answers"></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <section class="section reveal">
-    <div class="section-head"><span class="section-no">08</span><span class="section-title">Warum</span></div>
-    <div class="sentences">
-      <p class="sentence">Deshalb ist Ω interessant: eine Zahl, die mehr enthält, als jedes Programm berechnen kann.</p>
+  <section class="slide" data-slide="8" data-no="08">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">08</span><span class="section-title">Warum</span></div>
+      <div class="sentences"><p class="sentence">Deshalb ist Ω interessant: eine Zahl, die mehr enthält, als jedes Programm berechnen kann.</p></div>
     </div>
-    <div class="demo">
+    <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">kein Programm</span><span class="label">unendlich viele Antworten</span></div>
       <div class="final-visual">
         <div class="lock-box"><div class="lock" id="lock"></div><div class="label" style="margin-top:10px">jeder Rechner</div><button class="btn ghost small" id="lockTry" style="margin-top:8px">Versuchen</button></div>
         <div class="final-wall"></div>
         <div class="final-omega"><div class="big">Ω</div><div class="free">hält · läuft · hält · läuft · …</div></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
-  <div class="sources">
-    <div class="label">Quellen</div>
-    <div class="source-links">
+  <section class="slide slide--sources" data-slide="9" data-no="09">
+    <div class="closing-omega">Ω</div>
+    <div class="closing-title">Chaitins Omega</div>
+    <div class="closing-links">
       <a href="https://doi.org/10.1145/321892.321894" target="_blank" rel="noopener">Chaitin 1975</a>
       <a href="https://doi.org/10.1080/10586458.2002.10504481" target="_blank" rel="noopener">Calude, Dinneen &amp; Shu 2002</a>
       <a href="https://mathworld.wolfram.com/ChaitinsConstant.html" target="_blank" rel="noopener">MathWorld</a>
       <a href="https://www.wolframscience.com/nks/" target="_blank" rel="noopener">Wolfram</a>
     </div>
-  </div>
+    <div class="closing-small">9 Sätze · 8 Demos</div>
+    <button class="start-btn" id="againBtn">nochmal</button>
+  </section>
 
-</main>
+  <footer class="chrome-bottom">
+    <div class="nav-left">
+      <button class="nav-btn" id="prevBtn" aria-label="zurück"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="nav-dots" id="dots"></div>
+      <button class="nav-btn" id="nextBtn" aria-label="weiter"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> durchgehen</div>
+  </footer>
+</div>
 <script>
 const $ = (id) => document.getElementById(id);
+const slides = Array.from(document.querySelectorAll('.slide'));
 const progress = $('progress');
-function updateProgress() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const p = max > 0 ? window.scrollY / max : 0;
-  progress.style.width = (p * 100) + '%';
+const prevBtn = $('prevBtn');
+const nextBtn = $('nextBtn');
+const dots = $('dots');
+let current = -1;
+const pad = (n) => String(n).padStart(2, '0');
+const dotEls = slides.map((s, i) => {
+  const d = document.createElement('button');
+  d.className = 'nav-dot';
+  d.type = 'button';
+  d.setAttribute('aria-label', 'Folie ' + (i + 1));
+  d.addEventListener('click', () => setSlide(i));
+  dots.appendChild(d);
+  return d;
+});
+function setSlide(index, fromHash) {
+  if (index < 0 || index >= slides.length) return;
+  if (index === current) return;
+  current = index;
+  slides.forEach((s, i) => {
+    s.classList.toggle('is-active', i === index);
+    s.classList.toggle('is-before', i < index);
+  });
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === slides.length - 1;
+  $('slideNow').textContent = pad(index + 1);
+  $('slideTotal').textContent = pad(slides.length);
+  progress.style.width = (index / (slides.length - 1) * 100) + '%';
+  dotEls.forEach((d, i) => d.classList.toggle('is-active', i === index));
+  if (!fromHash) {
+    const id = index === 0 ? 'start' : 'slide-' + index;
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  if (index === 1 && typeof drawTree === 'function') drawTree();
+  if (index === 4 && typeof updateGauge === 'function') updateGauge();
 }
-window.addEventListener('scroll', updateProgress, { passive: true });
-window.addEventListener('resize', updateProgress);
-updateProgress();
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); revealObserver.unobserve(e.target); } });
-}, { threshold: 0.08 });
-document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+function nextSlide() { setSlide(current + 1); }
+function prevSlide() { setSlide(current - 1); }
+prevBtn.addEventListener('click', prevSlide);
+nextBtn.addEventListener('click', nextSlide);
+$('startBtn').addEventListener('click', () => setSlide(1));
+$('againBtn').addEventListener('click', () => setSlide(0));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') { e.preventDefault(); setSlide(0); }
+  else if (e.key === 'End') { e.preventDefault(); setSlide(slides.length - 1); }
+});
+let swipeX = null;
+let swipeY = null;
+$('deck').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('input,button,a,.coin')) return;
+  swipeX = e.clientX; swipeY = e.clientY;
+});
+$('deck').addEventListener('pointerup', (e) => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  const dy = e.clientY - swipeY;
+  swipeX = null; swipeY = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) nextSlide(); else prevSlide();
+  }
+});
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -786,7 +1063,16 @@ $('lockTry').addEventListener('click', () => {
   setTimeout(() => lock.classList.remove('shake'), 500);
 });
 
-window.addEventListener('load', updateProgress);
+function slideFromHash() {
+  const id = window.location.hash.replace('#', '');
+  if (id.startsWith('slide-')) {
+    const n = Number(id.slice(6));
+    return Math.max(0, Math.min(slides.length - 1, Number.isFinite(n) ? n : 0));
+  }
+  return 0;
+}
+setSlide(slideFromHash(), true);
+window.addEventListener('hashchange', () => setSlide(slideFromHash(), true));
 </script>
 </body>
 </html>
