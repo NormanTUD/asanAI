@@ -33,7 +33,7 @@
     "7": {
       "kicker": "Mannigfaltigkeiten",
       "title": "Von Beziehungen zur Übersetzung",
-      "body": "Hat man Punkte in diesem hochabstrakten Raum, deren Beziehung untereinander die Bedeutung enthält, wird Übersetzung zu einer Abbildung zwischen Punktwolken: Translation, Rotation, Skalierung und Scherung. Die lokale Struktur einer Punktwolke kann wie eine Mannigfaltigkeit aussehen; der Vietoris–Rips-Komplex macht ihre Nachbarschaften sichtbar.\n\nFindet man eine Abbildung, die eine Wolke auf die andere legt, ist das ein Modell für Übersetzung: Semantische Beziehungen liegen in beiden Sprachen ähnlich, auch wenn die konkreten Tokens andere sind."
+      "body": "Hat man Punkte in diesem hochabstrakten Raum, deren Beziehung untereinander die Bedeutung enthält, wird Übersetzung zu einer Abbildung zwischen Punktwolken: Translation, Rotation, Skalierung und Scherung. Die lokale Struktur einer Punktwolke kann wie eine Mannigfaltigkeit aussehen; das Gitternetz macht ihre Nachbarschaften sichtbar.\n\nFindet man eine Abbildung, die eine Wolke auf die andere legt, ist das ein Modell für Übersetzung: Semantische Beziehungen liegen in beiden Sprachen ähnlich, auch wenn die konkreten Tokens andere sind."
     },
     "8": {
       "kicker": "Position",
@@ -190,7 +190,7 @@
     "7": {
       "kicker": "Manifolds",
       "title": "From relations to translation",
-      "body": "If you have points in this highly abstract space whose relations to one another carry meaning, translation becomes a map between point clouds: translation, rotation, scaling, and shear. The local structure of a point cloud can look like a manifold; the Vietoris–Rips complex makes its neighbourhoods visible.\n\nIf you find a map that lays one cloud onto the other, that is a model for translation: semantic relations sit similarly in both languages, even when the concrete tokens differ."
+      "body": "If you have points in this highly abstract space whose relations to one another carry meaning, translation becomes a map between point clouds: translation, rotation, scaling, and shear. The local structure of a point cloud can look like a manifold; the grid mesh makes its neighbourhoods visible.\n\nIf you find a map that lays one cloud onto the other, that is a model for translation: semantic relations sit similarly in both languages, even when the concrete tokens differ."
     },
     "8": {
       "kicker": "Position",

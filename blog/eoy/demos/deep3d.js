@@ -408,7 +408,28 @@
     }
 
     function updateSurface() {
-      if (!st.model || st.mode === "row") return;
+      if (!st.model) return;
+      if (st.mode === "row") {
+        var xs = new Float32Array(SURF_N);
+        for (var xi = 0; xi < SURF_N; xi++) xs[xi] = -1 + 2 * xi / (SURF_N - 1);
+        var rows = tf.tidy(function () {
+          var input = tf.tensor2d(xs, [SURF_N, 1]);
+          return st.model.apply(input).arraySync();
+        });
+        var surf = new Float32Array(SURF_N * SURF_N);
+        for (var i = 0; i < SURF_N; i++) {
+          for (var j = 0; j < SURF_N; j++) {
+            var y = -1 + 2 * j / (SURF_N - 1);
+            var pos = (y + 1) * 0.5 * (ROW_N - 1);
+            var j0 = Math.max(0, Math.min(ROW_N - 1, Math.floor(pos)));
+            var j1 = Math.min(ROW_N - 1, j0 + 1);
+            var u = pos - j0;
+            surf[i * SURF_N + j] = rows[i][j0] * (1 - u) + rows[i][j1] * u;
+          }
+        }
+        st.surf = surf;
+        return;
+      }
       var out = tf.tidy(function () {
         var input = tf.tensor2d(st.gridIn, [SURF_N * SURF_N, 2]);
         return st.model.apply(input).dataSync();
@@ -543,7 +564,7 @@
       ctx.restore();
 
       var zmin = -1.2, zmax = 1.2;
-      if (st.mode !== "row") {
+      {
         var cells = [];
         for (var i2 = 0; i2 < SURF_N - 1; i2++) {
           for (var j2 = 0; j2 < SURF_N - 1; j2++) {
@@ -620,7 +641,7 @@
       ctx.globalAlpha = 0.58;
       ctx.strokeStyle = C.paper || "#fff";
       ctx.lineWidth = 1;
-      if (st.trainPoints) {
+      if (st.mode !== "row" && st.trainPoints) {
         for (var tp = 0; tp < st.trainPoints.length; tp++) {
           var point = st.trainPoints[tp];
           var pt = project(point.x, point.y, point.z, f);
@@ -693,8 +714,8 @@
       ctx.font = '600 8px "Open Sans", sans-serif';
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(L("falsch", "wrong"), lx - 3, ly + 4);
-      ctx.fillText(L("exakt", "exact"), lx - 3, ly + lh - 4);
+      ctx.fillText(L("rot · weit weg", "red · far"), lx - 3, ly + 4);
+      ctx.fillText(L("grün · nah dran", "green · close"), lx - 3, ly + lh - 4);
     }
 
     function drawNet() {
@@ -1236,8 +1257,8 @@
           ? (2 * h1 + h1 * h2 + h2 + ROW_N * h2 + ROW_N)
           : (3 * h1 + h1 * h2 + 2 * h2 + 1);
         formulaCaption.innerHTML = DE
-          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Zahlen</b> · die volle Formel zeigt die aktuellen Werte; die Kurzform auf der Seite nutzt Heatmaps.'
-          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' numbers</b> · the full formula shows the current values; the short form on the page uses heatmaps.';
+          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N + ' · 1D→2D-Fläche exportiert' : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Zahlen</b> · die volle Formel zeigt die aktuellen Werte; die Kurzform auf der Seite nutzt Heatmaps.'
+          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N + ' · 1D→2D surface exported' : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' numbers</b> · the full formula shows the current values; the short form on the page uses heatmaps.';
       }
       renderEquationTeaser(force);
     }
@@ -1346,7 +1367,7 @@
       if (rowXOut) rowXOut.textContent = DE_NUM(st.rowX, 2);
       if (statusEl) {
         var shape = isRow
-          ? "1 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → " + ROW_N
+          ? "1 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → " + ROW_N + " · 1D→2D"
           : "2 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → 1";
         statusEl.textContent = !st.ready
           ? L("Netz wird vorbereitet …", "Preparing network …")
