@@ -60,7 +60,7 @@
     el.className = "ls-d3";
     el.innerHTML =
       '<div class="ls-d3-equation">' +
-        '<canvas class="ls-d3-equation-canvas" role="img" aria-label="' + L("Die ganze Gleichung als Heatmaps: Eingabe, W₁, Bias, tanh, W₂, h₂, W₃ und Ausgabe. Fahre über eine Matrix für Werte.", "The whole equation as heatmaps: input, W₁, bias, tanh, W₂, h₂, W₃ and output. Hover a matrix for values.") + '"></canvas>' +
+        '<div class="ls-d3-equation-math" aria-live="polite"></div>' +
         '<button type="button" class="ls-btn ls-btn--tiny ls-d3-equation-open">' + L("Volle Formeln ansehen", "View full formulas") + '</button>' +
       '</div>' +
       '<div class="ls-d3-stage">' +
@@ -140,15 +140,13 @@
     var formulaMath = el.querySelector(".ls-d3-formula-math");
     var formulaCaption = el.querySelector(".ls-d3-formula-caption");
     var equationOpen = el.querySelector(".ls-d3-equation-open");
-    var equationCanvas = el.querySelector(".ls-d3-equation-canvas");
+    var equationMath = el.querySelector(".ls-d3-equation-math");
     var formulaModal = el.querySelector(".ls-d3-formula-modal");
     var formulaClose = el.querySelector(".ls-d3-formula-close");
     var formulaRestart = el.querySelector(".ls-d3-formula-restart");
     var lossCanvas = el.querySelector(".ls-d3-loss-canvas");
     var lossTip = el.querySelector(".ls-d3-loss-tip");
     var C = api.colors();
-    var equationTip = null;
-    var equationHits = [];
     var DE_NUM = function (v, d) { var s = Number(v).toFixed(d == null ? 2 : d); return DE ? s.replace(".", ",") : s; };
 
     var rowYVals = [];
@@ -171,6 +169,8 @@
       probe: { x: 0, y: 0, out: 0 },
       act: { a1: new Array(8).fill(0), a2: new Array(8).fill(0) },
       live: null,
+      lastEquation: 0,
+      lastEquationTex: "",
       hparams: { lr: 0.02, h1: 8, h2: 8, optimizer: "adam", noise: 0, trainN: TRAIN_N },
       dataset: "wave",
       datasetFn: targetFn,
@@ -469,7 +469,7 @@
         w3: w3, w3mat: w3mat, b3: Array.from(b3),
         k1: Array.from(k1), k2: Array.from(k2), k3: Array.from(k3)
       };
-      drawEquationCanvas();
+      renderEquationTeaser();
       renderLiveFormula();
       updateUi();
     }
@@ -808,123 +808,94 @@
       return mix(C.gold || "#9f9700", C.blue || "#1275ac", (Math.max(-1, Math.min(1, Number(v) || 0)) + 1) / 2);
     }
 
-    function drawEquationCanvas() {
-      if (!equationCanvas) return;
-      var f = fitCached(equationCanvas, equationCanvas);
-      if (!f || !f.w) return;
-      var ctx = f.ctx;
-      ctx.clearRect(0, 0, f.w, f.h);
-      equationHits = [];
-      var isRow = st.mode === "row";
+    function mixHex(a, b, t) {
+      function rgb(h) { h = String(h).replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+      var A = rgb(a), B = rgb(b);
+      t = Math.max(0, Math.min(1, t));
+      function hx(v) { var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
+      return "#" + hx(A[0] + (B[0] - A[0]) * t) + hx(A[1] + (B[1] - A[1]) * t) + hx(A[2] + (B[2] - A[2]) * t);
+    }
+
+    function heatColor(v, maxAbs, useValue) {
+      var t = useValue
+        ? (Math.max(-1, Math.min(1, Number(v) || 0)) + 1) / 2
+        : Math.min(1, Math.abs(Number(v) || 0) / (maxAbs || 1));
+      return mixHex(C.gold || "#9f9700", C.blue || "#1275ac", t);
+    }
+
+    function heatMatrix(rows, opts) {
+      if (!rows || !rows.length) return "\\cdots";
+      var maxAbs = 1e-6;
+      for (var r = 0; r < rows.length; r++) {
+        for (var c = 0; c < rows[r].length; c++) maxAbs = Math.max(maxAbs, Math.abs(Number(rows[r][c]) || 0));
+      }
+      var body = rows.map(function (row) {
+        return row.map(function (v) {
+          return "\\colorbox{" + heatColor(v, maxAbs, opts && opts.value) + "}{\\phantom{0}}";
+        }).join(" & ");
+      }).join(" \\\\ ");
+      return "\\begin{pmatrix}" + body + "\\end{pmatrix}";
+    }
+
+    function under(tex, label) {
+      return "\\underbrace{" + tex + "}_{\\text{" + label + "}}";
+    }
+
+    function liveFormulaTex(isRow) {
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
       var inDim = isRow ? 1 : 2;
       var outDim = isRow ? ROW_N : 1;
-      var cell = Math.max(2.1, Math.min(4.4, (f.h - 42) / (3 * Math.max(8, h1, h2, ROW_N)), (f.w - 260) / (2 * Math.max(8, h2) + 4)));
-      var headerH = 22;
-      var rowH = (f.h - headerH - 6) / 3;
+      var xHeat = isRow ? heatMatrix([[st.rowX]], { value: true }) : heatMatrix([[st.probe.x], [st.probe.y]], { value: true });
+      var w1 = st.live ? heatMatrix(st.live.w1) : "\\cdots";
+      var b1 = st.live ? heatMatrix(st.live.b1.map(function (v) { return [v]; })) : "\\cdots";
+      var h1v = heatMatrix(st.act.a1.map(function (v) { return [v]; }), { value: true });
+      var w2 = st.live ? heatMatrix(st.live.w2mat) : "\\cdots";
+      var b2 = st.live ? heatMatrix(st.live.b2.map(function (v) { return [v]; })) : "\\cdots";
+      var h2v = heatMatrix(st.act.a2.map(function (v) { return [v]; }), { value: true });
+      var w3 = st.live ? heatMatrix(isRow ? st.live.w3mat : [st.live.w3]) : "\\cdots";
+      var b3 = st.live ? heatMatrix(isRow ? st.live.b3.map(function (v) { return [v]; }) : [[st.live.b3[0]]]) : "\\cdots";
+      var z = isRow ? heatMatrix((st.act.outVec || []).map(function (v) { return [v]; }), { value: true }) : heatMatrix([[st.probe.out]], { value: true });
+      var layer1 = "\\tanh\\!\\left(" +
+        under(w1, "Layer 1 · W1 (" + h1 + "×" + inDim + ")") +
+        "\\;" + under(xHeat, "Eingabe " + (isRow ? "x" : "(x,y)") + " (" + inDim + "×1)") +
+        "+\\;" + under(b1, "b1 (" + h1 + ")") +
+        "\\right)";
+      var h1b = under(layer1, "h1 (" + h1 + ")");
+      var layer2 = "\\tanh\\!\\left(" +
+        under(w2, "Layer 2 · W2 (" + h2 + "×" + h1 + ")") +
+        "\\;" + h1b +
+        "+\\;" + under(b2, "b2 (" + h2 + ")") +
+        "\\right)";
+      var h2b = under(layer2, "h2 (" + h2 + ")");
+      var out = under(w3, "Layer 3 · W3 (" + outDim + "×" + h2 + ")") +
+        "\\;" + h2b +
+        "+\\;" + under(b3, "b3 (" + outDim + ")");
+      return under(out, "Ausgabe " + (isRow ? "z(y)" : "z") + " (" + outDim + "×1)");
+    }
 
-      ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.font = '700 10px "Barlow", "Open Sans", sans-serif';
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText("layer₃( layer₂( layer₁(" + (isRow ? "x" : "x, y") + ") ) )", 10, 12);
-      ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '600 8px "Open Sans", sans-serif';
-      ctx.textAlign = "right";
-      ctx.fillText(L("live · hovern zeigt Werte", "live · hover shows values"), f.w - 10, 12);
+    function abstractFormulaTex(isRow) {
+      var x = isRow ? "x" : "(x,y)";
+      var out = isRow ? "z(y)" : "z";
+      return under(
+        under("W_3", "Layer 3") + "\\tanh\\!\\left(" +
+        under("W_2", "Layer 2") + "\\tanh\\!\\left(" +
+        under("W_1", "Layer 1") + "\\;" + under(x, "Eingabe") + "+\\;" + under("b_1", "Bias") +
+        "\\right)+\\;" + under("b_2", "Bias") +
+        "\\right)+\\;" + under("b_3", "Bias"),
+        "Ausgabe " + out
+      );
+    }
 
-      function matrix(x, yc, rows, cols, values, maxAbs, label, kind, useValueColor) {
-        var w = cols * cell, h = rows * cell;
-        var y = yc - h / 2;
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var v = values && values[r] ? values[r][c] : 0;
-            ctx.fillStyle = useValueColor ? valueColor(v) : percentColor(v, maxAbs);
-            ctx.fillRect(x + c * cell, y + r * cell, Math.max(0.7, cell - 0.35), Math.max(0.7, cell - 0.35));
-          }
-        }
-        ctx.fillStyle = C.petrol || "#004b6f";
-        ctx.font = '700 7.5px "Open Sans", sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(label, x + w / 2, y - 3);
-        equationHits.push({ x: x, y: y, w: w, h: h, rows: rows, cols: cols, values: values, label: label, kind: kind, maxAbs: maxAbs });
-        return w;
-      }
-      function op(text, x, yc, size) {
-        ctx.fillStyle = C.soft || "#2c464d";
-        ctx.font = '700 ' + (size || 13) + 'px "Barlow", sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(text, x, yc);
-      }
-
-      var inputVals = isRow ? [[st.rowX]] : [[st.probe.x, st.probe.y]];
-      var w1 = st.live ? st.live.w1 : null;
-      var b1 = st.live ? st.live.b1.map(function (v) { return [v]; }) : null;
-      var h1v = (st.act.a1 || []).map(function (v) { return [v]; });
-      var w2 = st.live ? st.live.w2mat : null;
-      var b2 = st.live ? st.live.b2.map(function (v) { return [v]; }) : null;
-      var h2v = (st.act.a2 || []).map(function (v) { return [v]; });
-      var w3 = st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null;
-      var b3 = st.live ? (isRow ? st.live.b3.map(function (v) { return [v]; }) : [[st.live.b3[0]]]) : null;
-      var outv = isRow ? (st.act.outVec || []).map(function (v) { return [v]; }) : [[st.probe.out]];
-
-      var max1 = 1e-6, max2 = 1e-6, max3 = 1e-6;
-      if (st.live) {
-        st.live.w1.forEach(function (r) { r.forEach(function (v) { max1 = Math.max(max1, Math.abs(v)); }); });
-        st.live.w2mat.forEach(function (r) { r.forEach(function (v) { max2 = Math.max(max2, Math.abs(v)); }); });
-        var w3data = isRow ? st.live.w3mat : [st.live.w3];
-        w3data.forEach(function (r) { r.forEach(function (v) { max3 = Math.max(max3, Math.abs(v)); }); });
-      }
-
-      var labels = [L("layer 1", "layer 1"), L("layer 2", "layer 2"), L("layer 3", "layer 3")];
-      var x = 10;
-      var y1 = headerH + rowH * 0.5;
-      ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '700 9px "Open Sans", sans-serif';
-      ctx.textAlign = "left";
-      ctx.fillText(labels[0], x, y1);
-      x += 48;
-      x += matrix(x, y1, isRow ? 1 : 1, inDim, inputVals, 1, isRow ? "x" : "(x, y)", "input", true) + 8;
-      op("·", x, y1); x += 12;
-      x += matrix(x, y1, h1, inDim, w1, max1, "W₁", "W₁", false) + 8;
-      op("+", x, y1); x += 12;
-      x += matrix(x, y1, h1, 1, b1, 1, "b₁", "b₁", true) + 8;
-      op("tanh", x + 10, y1, 9); x += 30;
-      op("=", x, y1); x += 12;
-      matrix(x, y1, h1, 1, h1v, 1, "h₁", "h₁", true);
-
-      x = 10;
-      var y2 = headerH + rowH * 1.5;
-      ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '700 9px "Open Sans", sans-serif';
-      ctx.textAlign = "left";
-      ctx.fillText(labels[1], x, y2);
-      x += 48;
-      x += matrix(x, y2, h1, h2, w2, max2, "W₂", "W₂", false) + 8;
-      op("·", x, y2); x += 12;
-      x += matrix(x, y2, h1, 1, h1v, 1, "h₁", "h₁", true) + 8;
-      op("+", x, y2); x += 12;
-      x += matrix(x, y2, h2, 1, b2, 1, "b₂", "b₂", true) + 8;
-      op("tanh", x + 10, y2, 9); x += 30;
-      op("=", x, y2); x += 12;
-      matrix(x, y2, h2, 1, h2v, 1, "h₂", "h₂", true);
-
-      x = 10;
-      var y3 = headerH + rowH * 2.5;
-      ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '700 9px "Open Sans", sans-serif';
-      ctx.textAlign = "left";
-      ctx.fillText(labels[2], x, y3);
-      x += 48;
-      x += matrix(x, y3, isRow ? ROW_N : 1, h2, w3, max3, "W₃", "W₃", false) + 8;
-      op("·", x, y3); x += 12;
-      x += matrix(x, y3, h2, 1, h2v, 1, "h₂", "h₂", true) + 8;
-      op("+", x, y3); x += 12;
-      x += matrix(x, y3, isRow ? ROW_N : 1, 1, b3, 1, "b₃", "b₃", true) + 8;
-      op("=", x, y3); x += 12;
-      matrix(x, y3, isRow ? ROW_N : 1, 1, outv, 1, isRow ? "f(x)" : "z", "out", true);
+    function renderEquationTeaser(force) {
+      if (!equationMath) return;
+      var tex = liveFormulaTex(st.mode === "row");
+      if (!force && tex === st.lastEquationTex) return;
+      var now = performance.now();
+      if (!force && now - st.lastEquation < 450) return;
+      st.lastEquation = now;
+      st.lastEquationTex = tex;
+      equationMath.innerHTML = '<div class="ls-math" data-tex="' + api.esc(tex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(tex) + '</code></div>';
+      if (api.typeset) { try { api.typeset(equationMath); } catch (e) {} }
     }
 
     function drawLossChart() {
@@ -1002,18 +973,9 @@
       ctx.textBaseline = "middle";
       ctx.fillText(max.toFixed(4), x0 - 3, y0 + 1);
       ctx.fillText(min.toFixed(4), x0 - 3, y1 - 1);
-      var epoch = Math.floor((last.s * BATCH) / (st.mode === "row" ? ROW_X_N : TRAIN_N * TRAIN_N));
+      var epoch = Math.floor((last.s * BATCH) / (st.mode === "row" ? ROW_X_N : st.hparams.trainN * st.hparams.trainN));
       if (lossTip) lossTip.textContent = L("Epoche ", "Epoch ") + epoch + " · Loss " + last.l.toFixed(5);
     }
-
-    function texNum(v) { var s = Number(v).toFixed(3); return DE ? s.replace(".", "{,}") : s; }
-    function texMatrix(rows) {
-      return '\\begin{pmatrix}' + rows.map(function (row) {
-        return row.map(texNum).join(' & ');
-      }).join(' \\\\ ') + '\\end{pmatrix}';
-    }
-    function texVector(arr) { return texMatrix(arr.map(function (v) { return [v]; })); }
-    function texRow(arr) { return texMatrix([arr]); }
 
     function renderLiveFormula(force) {
       if (!formulaMath) return;
@@ -1023,88 +985,12 @@
       st.lastFormula = now;
       var h1 = st.hparams.h1, h2 = st.hparams.h2;
       var isRow = st.mode === "row";
-      var NL = ' \\\\ ';
-      var abstractTex, layerTex;
-
-      if (isRow) {
-        var xVal = texNum(st.rowX);
-        var w1Mat = st.live ? texMatrix(st.live.w1) : '\\cdots';
-        var b1Vec = st.live ? texVector(st.live.b1) : '\\cdots';
-        var h1Vec = texVector(st.act.a1);
-        var w2Mat = st.live ? texMatrix(st.live.w2mat) : '\\cdots';
-        var b2Vec = st.live ? texVector(st.live.b2) : '\\cdots';
-        var h2Vec = texVector(st.act.a2);
-        var w3Mat = st.live ? texMatrix(st.live.w3mat) : '\\cdots';
-        var b3Vec = st.live ? texVector(st.live.b3) : '\\cdots';
-        var outVec = texVector(st.act.outVec);
-        var outSym = '\\begin{pmatrix}z(y_1) ' + NL + ' \\vdots ' + NL + ' z(y_{' + ROW_N + '})\\end{pmatrix}';
-        abstractTex =
-          '\\underbrace{' + outSym + '}_{\\text{' + (DE ? 'ganze Reihe' : 'whole row') + '}} = ' +
-          '\\text{layer}_3\\!\\left(\\text{layer}_2\\!\\left(\\text{layer}_1(x)\\right)\\right) = ' +
-          '\\underbrace{W_3}_{\\text{Layer 3}}\\operatorname{tanh}\\!\\left(' +
-          '\\underbrace{W_2}_{\\text{Layer 2}}\\operatorname{tanh}\\!\\left(' +
-          '\\underbrace{W_1}_{\\text{Layer 1}} x + \\underbrace{b_1}_{\\text{Bias}}\\right) + \\underbrace{b_2}_{\\text{Bias}}\\right) + \\underbrace{b_3}_{\\text{Bias}}';
-        layerTex =
-          '\\begin{aligned}' +
-          '\\text{layer}_1(x) &= \\tanh\\left(' +
-            '\\underbrace{' + w1Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_1\\ (' + h1 + '\\times1)}' +
-            '\\underbrace{' + xVal + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }x}' +
-            '+ \\underbrace{' + b1Vec + '}_{\\text{Bias }b_1\\ (' + h1 + ')}' +
-          '\\right) = \\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1\\ (' + h1 + ')}' + NL +
-          '\\text{layer}_2(h_1) &= \\tanh\\left(' +
-            '\\underbrace{' + w2Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_2\\ (' + h1 + '\\times' + h2 + ')}' +
-            '\\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1}' +
-            '+ \\underbrace{' + b2Vec + '}_{\\text{Bias }b_2\\ (' + h2 + ')}' +
-          '\\right) = \\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2\\ (' + h2 + ')}' + NL +
-          '\\text{layer}_3(h_2) &= ' +
-            '\\underbrace{' + w3Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_3\\ (' + ROW_N + '\\times' + h2 + ')}' +
-            '\\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2}' +
-            '+ \\underbrace{' + b3Vec + '}_{\\text{Bias }b_3\\ (' + ROW_N + ')}' +
-          '= \\underbrace{' + outVec + '}_{\\text{' + (DE ? 'ganze Reihe' : 'whole row') + '}}' +
-          '\\end{aligned}';
-      } else {
-        var xSym = '\\begin{pmatrix}x ' + NL + ' y\\end{pmatrix}';
-        var xVec = texMatrix([[st.probe.x], [st.probe.y]]);
-        var w1Mat = st.live ? texMatrix(st.live.w1) : '\\cdots';
-        var b1Vec = st.live ? texVector(st.live.b1) : '\\cdots';
-        var h1Vec = texVector(st.act.a1);
-        var w2Mat = st.live ? texMatrix(st.live.w2mat) : '\\cdots';
-        var b2Vec = st.live ? texVector(st.live.b2) : '\\cdots';
-        var h2Vec = texVector(st.act.a2);
-        var w3Row = st.live ? texRow(st.live.w3) : '\\cdots';
-        var b3Val = st.live ? texNum(st.live.b3[0]) : '\\cdots';
-        var zVal = texNum(st.probe.out);
-        abstractTex =
-          '\\underbrace{z}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}} = ' +
-          '\\text{layer}_3\\!\\left(\\text{layer}_2\\!\\left(\\text{layer}_1(x,y)\\right)\\right) = ' +
-          '\\underbrace{W_3}_{\\text{Layer 3}}\\operatorname{tanh}\\!\\left(' +
-          '\\underbrace{W_2}_{\\text{Layer 2}}\\operatorname{tanh}\\!\\left(' +
-          '\\underbrace{W_1}_{\\text{Layer 1}}\\underbrace{' + xSym + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)} + ' +
-          '\\underbrace{b_1}_{\\text{Bias}}\\right) + \\underbrace{b_2}_{\\text{Bias}}\\right) + \\underbrace{b_3}_{\\text{Bias}}';
-        layerTex =
-          '\\begin{aligned}' +
-          '\\text{layer}_1(x,y) &= \\tanh\\left(' +
-            '\\underbrace{' + w1Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_1\\ (' + h1 + '\\times2)}' +
-            '\\underbrace{' + xVec + '}_{\\text{' + (DE ? 'Eingabe' : 'input') + ' }(x,y)}' +
-            '+ \\underbrace{' + b1Vec + '}_{\\text{Bias }b_1\\ (' + h1 + ')}' +
-          '\\right) = \\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1\\ (' + h1 + ')}' + NL +
-          '\\text{layer}_2(h_1) &= \\tanh\\left(' +
-            '\\underbrace{' + w2Mat + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_2\\ (' + h1 + '\\times' + h2 + ')}' +
-            '\\underbrace{' + h1Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_1}' +
-            '+ \\underbrace{' + b2Vec + '}_{\\text{Bias }b_2\\ (' + h2 + ')}' +
-          '\\right) = \\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2\\ (' + h2 + ')}' + NL +
-          '\\text{layer}_3(h_2) &= ' +
-            '\\underbrace{' + w3Row + '}_{\\text{' + (DE ? 'Gewichte' : 'weights') + ' }W_3\\ (1\\times' + h2 + ')}' +
-            '\\underbrace{' + h2Vec + '}_{\\text{' + (DE ? 'Aktivierung' : 'activation') + ' }h_2}' +
-            '+ \\underbrace{' + b3Val + '}_{\\text{Bias}}' +
-          '= \\underbrace{' + zVal + '}_{\\text{' + (DE ? 'Ausgabe' : 'output') + '}}' +
-          '\\end{aligned}';
-      }
-
+      var abstractTex = abstractFormulaTex(isRow);
+      var layerTex = liveFormulaTex(isRow);
       var scrollTop = formulaMath.scrollTop, scrollLeft = formulaMath.scrollLeft;
       formulaMath.innerHTML =
         '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'abstrakt' : 'abstract') + '</div><div class="ls-math" data-tex="' + api.esc(abstractTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(abstractTex) + '</code></div></div>' +
-        '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live' : 'the three layers live') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
+        '<div class="ls-d3-formula-block"><div class="ls-d3-formula-kicker">' + (DE ? 'die drei Layer live · Heatmaps statt Zahlen' : 'the three layers live · heatmaps instead of numbers') + '</div><div class="ls-math" data-tex="' + api.esc(layerTex) + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(layerTex) + '</code></div></div>';
       if (api.typeset) { try { api.typeset(formulaMath); } catch (e) {} }
       formulaMath.scrollTop = scrollTop;
       formulaMath.scrollLeft = scrollLeft;
@@ -1113,9 +999,10 @@
           ? (2 * h1 + h1 * h2 + h2 + ROW_N * h2 + ROW_N)
           : (3 * h1 + h1 * h2 + 2 * h2 + 1);
         formulaCaption.innerHTML = DE
-          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Zahlen</b> · ' + (isRow ? 'eine Eingabe, eine ganze Reihe' : 'jede W₁-Zeile ist ein Vektor mit zwei Einträgen') + ' · dasselbe Prinzip in höheren Dimensionen.'
-          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' numbers</b> · ' + (isRow ? 'one input, a whole row' : 'every W₁ row is a vector with two entries') + ' · the same principle in higher dimensions.';
+          ? 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' Parameter</b> · Blau = hoher Wert, Gold = niedrig · jede farbige Matrix ist eine Heatmap.'
+          : 'live · ' + (isRow ? '1 → ' + h1 + ' → ' + h2 + ' → ' + ROW_N : '2 → ' + h1 + ' → ' + h2 + ' → 1') + ' · <b>' + params + ' parameters</b> · blue = high value, gold = low · every coloured matrix is a heatmap.';
       }
+      renderEquationTeaser(force);
     }
 
     function surfacePointArrays() {
@@ -1439,21 +1326,12 @@
       if (e.key === "Escape") closeFormulaModal();
     }
     document.addEventListener("keydown", onKeyDown);
-    if (core.canvasTip && equationCanvas) {
-      equationTip = core.canvasTip(equationCanvas, function (px, py) {
-        for (var i = equationHits.length - 1; i >= 0; i--) {
-          var h = equationHits[i];
-          if (px < h.x || px > h.x + h.w || py < h.y || py > h.y + h.h) continue;
-          if (!h.values) return h.label;
-          var c = Math.max(0, Math.min(h.cols - 1, Math.floor((px - h.x) / (h.w / h.cols))));
-          var r = Math.max(0, Math.min(h.rows - 1, Math.floor((py - h.y) / (h.h / h.rows))));
-          var v = h.values[r] && h.values[r][c];
-          return h.label + " · " + (h.rows === 1 && h.cols === 1 ? L("Wert", "value") : L("Zeile ", "row ") + (r + 1) + " · " + L("Spalte ", "column ") + (c + 1)) + " · " + DE_NUM(v || 0, 3);
-        }
-        return "";
-      });
+    function onTheme() {
+      C = api.colors();
+      st.lastEquationTex = "";
+      renderEquationTeaser(true);
+      if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
     }
-    function onTheme() { C = api.colors(); }
     window.addEventListener("tm:theme", onTheme);
     function onVis() { if (document.hidden) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
     document.addEventListener("visibilitychange", onVis);
@@ -1465,7 +1343,7 @@
     if (trainNInput) trainNInput.value = String(st.hparams.trainN);
     if (trainNOut) trainNOut.textContent = String(st.hparams.trainN);
     updateUi();
-    drawEquationCanvas();
+    renderEquationTeaser(true);
     boot();
 
     return {
@@ -1486,7 +1364,6 @@
         if (st.yTrain) { try { st.yTrain.dispose(); } catch (e) {} st.yTrain = null; }
         if (st.rowXTrain) { try { st.rowXTrain.dispose(); } catch (e) {} st.rowXTrain = null; }
         if (st.rowYTrain) { try { st.rowYTrain.dispose(); } catch (e) {} st.rowYTrain = null; }
-        if (equationTip) { try { equationTip.destroy(); } catch (e) {} equationTip = null; }
         el.remove();
       }
     };
