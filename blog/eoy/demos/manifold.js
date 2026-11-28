@@ -2,39 +2,72 @@
   "use strict";
   var core = window.LearnSysDemoCore;
   if (!core) return;
-  var SHARED = core.SHARED, TEMP = core.TEMP, WORDS = core.WORDS, WORD_IDS = core.WORD_IDS, EXAMPLES = core.EXAMPLES, PAIRS = core.PAIRS;
   var esc = core.esc, clamp = core.clamp, lerp = core.lerp, ease = core.ease;
+
+  function waitTf(asset) {
+    if (window.tf) return window.tf.ready ? window.tf.ready().then(function () { return window.tf; }) : Promise.resolve(window.tf);
+    if (window.__manifoldTfPromise) return window.__manifoldTfPromise;
+    window.__manifoldTfPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = asset || "assets/tf.min.js";
+      script.async = true;
+      script.onload = function () {
+        if (!window.tf) return reject(new Error("tf"));
+        window.tf.ready().then(function () { resolve(window.tf); }).catch(reject);
+      };
+      script.onerror = function () { reject(new Error("tf")); };
+      document.head.appendChild(script);
+    });
+    window.__manifoldTfPromise.catch(function () { window.__manifoldTfPromise = null; });
+    return window.__manifoldTfPromise;
+  }
+
   function manifoldScene(root, api) {
     var DE = api.lang === "de";
     var V = window.LearnSysVisuals;
     var el = document.createElement("div");
     el.className = "ls-manifold-scene";
-    el.innerHTML = '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Punktwolken mit Vietoris–Rips-Kanten; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two point clouds with Vietoris–Rips edges; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Die englische und die japanische Wolke; die Ausrichtung wird besser, wenn sie sich decken." : "The English and Japanese clouds; alignment improves as they overlap.") + '"></canvas></div>' +
-      '<p class="ls-vr-note" data-tip="' + (DE ? "Die Ausrichtung steigt, wenn die japanische Wolke auf der englischen liegt." : "Alignment rises as the Japanese cloud sits on the English one.") + '">' + (DE ? "Vietoris–Rips: Punkte sind verbunden, wenn ihr Abstand unter der Schwelle liegt. Drehe und verschiebe die japanische Wolke, bis sie auf der englischen liegt. Fahre über einen Punkt, um das Wort zu sehen." : "Vietoris–Rips: points are connected when their distance is below the threshold. Rotate and translate the Japanese cloud until it sits on the English one. Hover a point to see its word.") + '</p>' +
+    el.innerHTML = '<div class="ls-manifold-main">' +
+        '<aside class="ls-manifold-side">' +
+          '<div class="ls-manifold-status"><span class="ls-manifold-dot"></span><div class="ls-manifold-status-copy"><b class="ls-manifold-state">' + (DE ? "Netz wird vorbereitet …" : "Preparing network …") + '</b><span class="ls-manifold-step"></span></div></div>' +
+          '<div class="ls-manifold-loss-wrap"><canvas class="ls-manifold-loss-canvas" role="img" aria-label="' + (DE ? "Loss-Kurve: wie weit die beiden Mannigfaltigkeiten noch auseinanderliegen." : "Loss curve: how far the two manifolds are still apart.") + '"></canvas></div>' +
+          '<p class="ls-manifold-loss-text"><b>Loss</b> ' + (DE ? "misst, wie weit die beiden Oberflächen nach der aktuellen Verschiebung noch auseinanderliegen. Klein heißt fast deckungsgleich." : "measures how far the two surfaces are still apart after the current translation. Small means almost identical.") + '</p>' +
+          '<p class="ls-manifold-note">' + (DE ? "Die KI sucht die Übersetzung. Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären." : "The AI is looking for the translation. This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.") + '</p>' +
+          '<div class="ls-manifold-legend"><span>' + (DE ? "gleich" : "same") + '</span><i></i><span>' + (DE ? "verschieden" : "different") + '</span></div>' +
+        '</aside>' +
+        '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Punktwolken mit Vietoris–Rips-Kanten. Die KI verschiebt beide aufeinander zu; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two point clouds with Vietoris–Rips edges. The AI moves both toward each other; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Japanisch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and Japanese. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
+      '</div>' +
+      '<p class="ls-vr-note">' + (DE ? "Die KI lernt live eine Verschiebung, die beide Wolken aufeinander zubewegt. Links siehst du den Loss; sobald sich die Oberflächen halbwegs überlappen, zeigt die Färbung die verbleibenden Unterschiede. Ziehen dreht die Ansicht, das Mausrad zoomt." : "The AI learns a translation live that moves both clouds toward each other. On the left you see the loss; once the surfaces half overlap, the colour shows the remaining differences. Drag to rotate, use the wheel to zoom.") + '</p>' +
       '<div class="ls-manifold-controls">' +
-        '<label class="ls-range" data-tip="' + (DE ? "Dreht die japanische Wolke um die senkrechte Achse." : "Yaw rotates the Japanese cloud around the vertical axis.") + '">' + (DE ? "Drehung" : "Yaw") + ' <input type="range" class="ls-manifold-rotate" min="-180" max="180" step="1" value="62"><output>62°</output></label>' +
-        '<label class="ls-range" data-tip="' + (DE ? "Kippt die japanische Wolke um die Blickachse." : "Roll tilts the Japanese cloud around the viewing axis.") + '">' + (DE ? "Rotation" : "Roll") + ' <input type="range" class="ls-manifold-roll" min="-180" max="180" step="1" value="26"><output>26°</output></label>' +
-        '<label class="ls-range" data-tip="' + (DE ? "Verschiebt die japanische Wolke auf die englische zu." : "Translation slides the Japanese cloud toward the English one.") + '">' + (DE ? "Verschiebung" : "Translation") + ' <input type="range" class="ls-manifold-shift" min="-0.2" max="2.4" step="0.01" value="1.8"><output>1.80</output></label>' +
-        '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Animiert die Wolke zur besten Ausrichtung." : "Animate the cloud to the best alignment.") + '">' + (DE ? "Übersetzung finden" : "Find translation") + '</button>' +
+        '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
+        '<span class="ls-manifold-hint">' + (DE ? "Läuft nur, solange die Demo sichtbar ist." : "Runs only while the demo is visible.") + '</span>' +
       '</div>' +
       '<div class="ls-manifold-readout" aria-live="polite"></div>';
     root.appendChild(el);
+
     var stage = el.querySelector(".ls-dual-manifolds");
-    var canvas = el.querySelector("canvas");
-    var rotateEl = el.querySelector(".ls-manifold-rotate");
-    var rotateOut = rotateEl.nextElementSibling;
-    var rollEl = el.querySelector(".ls-manifold-roll");
-    var rollOut = rollEl.nextElementSibling;
-    var shiftEl = el.querySelector(".ls-manifold-shift");
-    var shiftOut = shiftEl.nextElementSibling;
-    var findBtn = el.querySelector(".ls-manifold-find");
+    var canvas = el.querySelector(".ls-dual-manifolds canvas");
+    var lossCanvas = el.querySelector(".ls-manifold-loss-canvas");
+    var lossWrap = el.querySelector(".ls-manifold-loss-wrap");
+    var statusEl = el.querySelector(".ls-manifold-status");
+    var stateEl = el.querySelector(".ls-manifold-state");
+    var stepEl = el.querySelector(".ls-manifold-step");
+    var noteEl = el.querySelector(".ls-manifold-note");
+    var restartBtn = el.querySelector(".ls-manifold-find");
     var readout = el.querySelector(".ls-manifold-readout");
     var C = api.colors();
-    var size = null, ctx = null, yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
-    var angle = 62, roll = 26, shift = 1.8;
-    var found = false, finding = false, findRaf = 0;
+    var size = null, ctx = null, lossSize = null, lossCtx = null;
+    var yaw = -0.62, pitch = 0.44, zoom = 1, drag = null;
     var hover = null;
-    var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var active = true, inView = true, ready = false, dead = false, done = false;
+    var raf = 0, io = null, fast = false;
+    var steps = 0, maxSteps = 260;
+    var model = null, optimizer = null, xs = null, ys = null;
+    var halfGap = null, meanHalf = [0, 0, 0], predHalf = null;
+    var source0 = [], target0 = [], sourceCur = [], targetCur = [];
+    var lossHistory = [], loss = NaN, meanResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0;
+    var initialMean = 1;
+
     var N = 7, COUNT = N * N;
     var PAIRS = [
       ["bank", "銀行"], ["river", "川"], ["money", "お金"], ["water", "水"], ["city", "都市"],
@@ -53,6 +86,7 @@
     ANCHORS.forEach(function (idx, k) { WORDS[idx] = PAIRS[k]; });
     var rest = PAIRS.slice(5), ri = 0;
     for (var wi = 0; wi < COUNT; wi++) if (!WORDS[wi]) WORDS[wi] = rest[ri++];
+
     function rng(seed) {
       return function () {
         seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -61,9 +95,8 @@
         return ((t ^ t >>> 14) >>> 0) / 4294967296;
       };
     }
-    var base = [];
-    var source = [], targetLocal = [];
-    var jitterS = [], jitterT = [];
+
+    var base = [], sourceLocal = [], targetLocal = [], jitterS = [], jitterT = [];
     (function build() {
       for (var iu = 0; iu < N; iu++) {
         for (var iv = 0; iv < N; iv++) {
@@ -71,8 +104,6 @@
           base.push([u * 1.15, v * 0.88, 0.56 * (u * u - v * v) + 0.07 * Math.sin(2.2 * u + 0.4) * Math.cos(2.0 * v - 0.2)]);
         }
       }
-      // Shared low-frequency warp so both clouds get the same irregular
-      // surface, then equally strong individual jitter (different seeds).
       var rb = rng(73);
       base.forEach(function (p) {
         p[0] += (rb() - 0.5) * 0.16;
@@ -80,16 +111,16 @@
         p[2] += (rb() - 0.5) * 0.10;
       });
       var rs = rng(17), rt = rng(41);
-      var jxy = 0.07, jz = 0.09;
       base.forEach(function (p) {
-        jitterS.push([(rs() - 0.5) * jxy, (rs() - 0.5) * jxy, (rs() - 0.5) * jz]);
-        jitterT.push([(rt() - 0.5) * jxy, (rt() - 0.5) * jxy, (rt() - 0.5) * jz]);
+        jitterS.push([(rs() - 0.5) * 0.07, (rs() - 0.5) * 0.07, (rs() - 0.5) * 0.09]);
+        jitterT.push([(rt() - 0.5) * 0.07, (rt() - 0.5) * 0.07, (rt() - 0.5) * 0.09]);
       });
       base.forEach(function (p, i) {
-        source.push([p[0] + jitterS[i][0], p[1] + jitterS[i][1], p[2] + jitterS[i][2]]);
+        sourceLocal.push([p[0] + jitterS[i][0], p[1] + jitterS[i][1], p[2] + jitterS[i][2]]);
         targetLocal.push([p[0] + jitterT[i][0], p[1] + jitterT[i][1], p[2] + jitterT[i][2]]);
       });
     })();
+
     function rotateY(p, a) {
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
@@ -98,26 +129,49 @@
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
     }
-    function targetPoints() {
-      var a = V.rad(angle), r = V.rad(roll), out = [];
+    var INITIAL_ANGLE = 38, INITIAL_ROLL = 18, INITIAL_SHIFT = 1.35;
+    function targetPointsAt(angle, roll, shift) {
+      var a = angle * Math.PI / 180, r = roll * Math.PI / 180, out = [];
       for (var i = 0; i < targetLocal.length; i++) {
         var p = rotateY(rotateZ(targetLocal[i], r), a);
         out.push([p[0] + shift, p[1], p[2]]);
       }
       return out;
     }
+
+    source0 = sourceLocal.map(function (p) { return p.slice(); });
+    target0 = targetPointsAt(INITIAL_ANGLE, INITIAL_ROLL, INITIAL_SHIFT);
+    sourceCur = source0.map(function (p) { return p.slice(); });
+    targetCur = target0.map(function (p) { return p.slice(); });
+    halfGap = source0.map(function (p, i) {
+      return [(target0[i][0] - p[0]) / 2, (target0[i][1] - p[1]) / 2, (target0[i][2] - p[2]) / 2];
+    });
+    meanHalf = [0, 0, 0];
+    halfGap.forEach(function (p) { meanHalf[0] += p[0] / COUNT; meanHalf[1] += p[1] / COUNT; meanHalf[2] += p[2] / COUNT; });
+
+    function distance(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+    initialMean = 0;
+    for (var im = 0; im < COUNT; im++) initialMean += distance(source0[im], target0[im]) / COUNT;
+    if (!isFinite(initialMean) || initialMean < 1e-6) initialMean = 1;
+
     function edges(pts, radius) {
       var out = [];
       for (var i = 0; i < pts.length; i++) {
         for (var j = i + 1; j < pts.length; j++) {
-          var a = pts[i], b = pts[j];
-          if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= radius) out.push([i, j]);
+          if (distance(pts[i], pts[j]) <= radius) out.push([i, j]);
         }
       }
       return out;
     }
-    var sourceEdges = edges(source, 0.48);
-    var targetEdges = edges(targetLocal, 0.48);
+    var sourceEdges = edges(source0, 0.48);
+    var targetEdges = edges(target0, 0.48);
+    var faces = [];
+    for (var fu = 0; fu < N - 1; fu++) {
+      for (var fv = 0; fv < N - 1; fv++) {
+        faces.push([fu * N + fv, fu * N + fv + 1, (fu + 1) * N + fv + 1, (fu + 1) * N + fv]);
+      }
+    }
+
     var cam = [0, 0, 0];
     function centroid(pts) {
       var s = [0, 0, 0];
@@ -128,19 +182,48 @@
       var q = [p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]];
       return V.project(q, yaw, pitch, Math.min(size.w * 0.19, size.h * 0.33) * zoom, size.w / 2, size.h / 2);
     }
-    var faces = [];
-    for (var fu = 0; fu < N - 1; fu++) {
-      for (var fv = 0; fv < N - 1; fv++) {
-        faces.push([fu * N + fv, fu * N + fv + 1, (fu + 1) * N + fv + 1, (fu + 1) * N + fv]);
+
+    function computeCurrent() {
+      if (!predHalf) {
+        sourceCur = source0.map(function (p) { return p.slice(); });
+        targetCur = target0.map(function (p) { return p.slice(); });
+        return;
       }
+      sourceCur = source0.map(function (p, i) {
+        return [p[0] + predHalf[i][0], p[1] + predHalf[i][1], p[2] + predHalf[i][2]];
+      });
+      targetCur = target0.map(function (p, i) {
+        return [p[0] - predHalf[i][0], p[1] - predHalf[i][1], p[2] - predHalf[i][2]];
+      });
     }
-    function drawFaces(ctx, pts, faceList, col) {
+
+    function updateMetrics() {
+      var sum = 0, max = 0;
+      for (var i = 0; i < COUNT; i++) {
+        var d = distance(sourceCur[i], targetCur[i]);
+        sum += d;
+        if (d > max) max = d;
+      }
+      meanResidual = sum / COUNT;
+      maxResidual = Math.max(1e-4, max);
+      alignment = clamp(1 - meanResidual / initialMean, 0, 1);
+      heat = clamp((alignment - 0.5) / 0.5, 0, 1);
+    }
+
+    function residualColor(t) {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? V.mix(C.green, C.gold, t * 2) : V.mix(C.gold, C.red, (t - 0.5) * 2);
+    }
+
+    function drawFaces(ctx, pts, faceList, resNorm, baseCol) {
       var fs = faceList.map(function (f) {
         var q = f.map(function (i) { return project(pts[i]); });
-        return { p: q, z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4 };
+        var res = (resNorm[f[0]] + resNorm[f[1]] + resNorm[f[2]] + resNorm[f[3]]) / 4;
+        return { p: q, z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4, res: res };
       }).sort(function (a, b) { return a.z - b.z; });
       fs.forEach(function (f) {
-        ctx.fillStyle = V.alpha(col, 0.06);
+        var col = heat > 0 ? V.mix(baseCol, residualColor(f.res), heat) : baseCol;
+        ctx.fillStyle = V.alpha(col, 0.055 + heat * 0.11);
         ctx.beginPath();
         ctx.moveTo(f.p[0].x, f.p[0].y);
         ctx.lineTo(f.p[1].x, f.p[1].y);
@@ -150,25 +233,26 @@
         ctx.fill();
       });
     }
-    function drawCloud(ctx, pts, edgeList, col) {
+
+    function drawCloud(ctx, pts, edgeList, resNorm, baseCol) {
       var projected = pts.map(function (p) { return project(p); });
       var es = edgeList.map(function (e) {
         var a = projected[e[0]], b = projected[e[1]];
-        return { a: a, b: b, z: (a.z + b.z) / 2 };
+        return { a: a, b: b, z: (a.z + b.z) / 2, res: (resNorm[e[0]] + resNorm[e[1]]) / 2 };
       }).sort(function (a, b) { return a.z - b.z; });
       es.forEach(function (e) {
-        ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.07 + 0.18 * (1 - (e.z + 1) / 2);
+        var col = heat > 0 ? V.mix(baseCol, residualColor(e.res), heat) : baseCol;
+        ctx.strokeStyle = V.alpha(col, 0.06 + 0.18 * (1 - (e.z + 1) / 2));
         ctx.lineWidth = 0.7;
         ctx.beginPath();
         ctx.moveTo(e.a.x, e.a.y);
         ctx.lineTo(e.b.x, e.b.y);
         ctx.stroke();
       });
-      ctx.globalAlpha = 1;
       var ps = pts.map(function (p, i) { return { i: i, q: projected[i] }; }).sort(function (a, b) { return a.q.z - b.q.z; });
       ps.forEach(function (o) {
         var r = 2.4 + Math.max(0, 1 - (o.q.z + 1) / 2) * 1.2;
+        var col = heat > 0 ? V.mix(baseCol, residualColor(resNorm[o.i]), heat) : baseCol;
         ctx.beginPath();
         ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
@@ -179,6 +263,25 @@
       });
       return projected;
     }
+
+    function drawShiftArrows() {
+      for (var i = 0; i < COUNT; i++) {
+        var a = project(sourceCur[i]), b = project(targetCur[i]);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < 3) continue;
+        ctx.strokeStyle = V.alpha(C.gold, 0.06);
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ANCHORS.forEach(function (idx) {
+        var a = project(sourceCur[idx]), b = project(targetCur[idx]);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < 4) return;
+        V.arrow(ctx, a.x, a.y, b.x, b.y, V.alpha(C.gold, 0.45 + 0.25 * (1 - alignment)), 1.15, 4.5);
+      });
+    }
+
     function drawLabelAt(pts, i, text, color, align, alpha) {
       var q = project(pts[i]);
       var dx = align === "right" ? -9 : 9;
@@ -187,18 +290,13 @@
         color: color, align: align, alpha: alpha
       });
     }
-    function score() {
-      var rs = 1 - Math.min(1, Math.abs(angle) / 62);
-      var rr = 1 - Math.min(1, Math.abs(roll) / 26);
-      var ss = 1 - Math.min(1, Math.abs(shift) / 1.8);
-      return Math.round((rs + rr + ss) / 3 * 100);
-    }
+
     function draw() {
-      if (!size) return;
-      ctx = size.ctx;
+      if (!size || !ctx) return;
+      computeCurrent();
+      updateMetrics();
       var w = size.w, h = size.h;
-      var tPts = targetPoints();
-      var sc = centroid(source), tc = centroid(tPts);
+      var sc = centroid(sourceCur), tc = centroid(targetCur);
       cam = [(sc[0] + tc[0]) / 2, (sc[1] + tc[1]) / 2, (sc[2] + tc[2]) / 2];
       ctx.clearRect(0, 0, w, h);
       var bg = ctx.createRadialGradient(w * 0.5, h * 0.44, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
@@ -207,35 +305,34 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
       V.grid(ctx, w, h, C, 32, 0.13);
-      drawFaces(ctx, source, faces, C.blue);
-      drawFaces(ctx, tPts, faces, C.green);
-      drawCloud(ctx, source, sourceEdges, C.blue);
-      drawCloud(ctx, tPts, targetEdges, C.green);
-      var aligned = score() / 100;
-      var combined = aligned > 0.70;
+      var resNorm = [];
+      for (var i = 0; i < COUNT; i++) resNorm.push(distance(sourceCur[i], targetCur[i]) / maxResidual);
+      drawFaces(ctx, sourceCur, faces, resNorm, C.blue);
+      drawFaces(ctx, targetCur, faces, resNorm, C.green);
+      drawCloud(ctx, sourceCur, sourceEdges, resNorm, C.blue);
+      drawCloud(ctx, targetCur, targetEdges, resNorm, C.green);
+      drawShiftArrows();
+      var combined = alignment > 0.72;
       ANCHORS.forEach(function (idx, ai) {
         if (hover && hover.index === idx) return;
         var pair = WORDS[idx];
         if (combined) {
-          var a = project(source[idx]);
-          var b = project(tPts[idx]);
-          var mx = (a.x + b.x) / 2;
-          var my = (a.y + b.y) / 2 + (ai % 2 ? 9 : -9);
-          V.tokenChip(ctx, pair[0] + " · " + pair[1], mx, my, C.gold, C, {
+          var a = project(sourceCur[idx]);
+          var b = project(targetCur[idx]);
+          V.tokenChip(ctx, pair[0] + " · " + pair[1], (a.x + b.x) / 2, (a.y + b.y) / 2 + (ai % 2 ? 9 : -9), C.gold, C, {
             size: Math.max(10, api.font("canvas-sm") + 1),
             align: "center",
             fill: V.alpha(C.gold, 0.12),
             width: 1.1
           });
         } else {
-          drawLabelAt(source, idx, pair[0], C.blue, "right", 0.92);
-          drawLabelAt(tPts, idx, pair[1], C.green, "left", 0.92);
+          drawLabelAt(sourceCur, idx, pair[0], C.blue, "right", 0.92);
+          drawLabelAt(targetCur, idx, pair[1], C.green, "left", 0.92);
         }
       });
       if (hover) {
         var pair = WORDS[hover.index];
-        var sp = source[hover.index], tp = tPts[hover.index];
-        var a = project(sp), b = project(tp);
+        var a = project(sourceCur[hover.index]), b = project(targetCur[hover.index]);
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = V.alpha(C.gold, 0.85);
@@ -255,101 +352,209 @@
         ctx.strokeStyle = C.green;
         ctx.lineWidth = 2;
         ctx.stroke();
-        drawLabelAt(source, hover.index, pair[0], C.blue, "right", 1);
-        drawLabelAt(tPts, hover.index, pair[1], C.green, "left", 1);
+        drawLabelAt(sourceCur, hover.index, pair[0], C.blue, "right", 1);
+        drawLabelAt(targetCur, hover.index, pair[1], C.green, "left", 1);
       }
       V.heading(ctx, DE ? "Englisch" : "English", 14, 16, C.muted, 10, 1);
       V.heading(ctx, DE ? "Japanisch" : "Japanese", w - 14, 16, C.muted, 10, 1);
       canvas.setAttribute("aria-label", DE
-        ? "Zwei Punktwolken mit Vietoris–Rips-Kanten. Drehe und verschiebe die japanische Wolke, bis sie auf der englischen liegt. Ausrichtung " + score() + " Prozent."
-        : "Two point clouds with Vietoris–Rips edges. Rotate and translate the Japanese cloud until it sits on the English one. Alignment " + score() + " percent.");
+        ? "Zwei Punktwolken. Die KI verschiebt beide aufeinander zu. Ausrichtung " + Math.round(alignment * 100) + " Prozent, Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "noch offen") + "."
+        : "Two point clouds. The AI moves both toward each other. Alignment " + Math.round(alignment * 100) + " percent, loss " + (isFinite(loss) ? V.fmt(loss, 4) : "pending") + ".");
       updateReadout();
     }
-    function updateReadout() {
-      var pair = hover ? WORDS[hover.index] : null;
-      readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + score() + '%</span></span>' +
-        '<span><b>' + (DE ? "Drehung" : "yaw") + '</b> <span class="ls-manifold-value">' + Math.round(angle) + '°</span></span>' +
-        '<span><b>' + (DE ? "Rotation" : "roll") + '</b> <span class="ls-manifold-value">' + Math.round(roll) + '°</span></span>' +
-        '<span><b>' + (DE ? "Verschiebung" : "translation") + '</b> <span class="ls-manifold-value">' + V.fmt(shift) + '</span></span>' +
-        (pair ? '<span class="ls-manifold-word"><b>' + (DE ? "Wort" : "word") + '</b> ' + api.esc(pair[0]) + ' · ' + api.esc(pair[1]) + '</span>' : '<span class="ls-manifold-hint">' + (DE ? "Fahre über einen Punkt." : "Hover a point.") + '</span>');
-    }
-    function updateButton() {
-      findBtn.textContent = found ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Übersetzung finden" : "Find translation");
-    }
-    function setAngle(v) {
-      stopFind();
-      angle = Math.max(-180, Math.min(180, parseFloat(v) || 0));
-      rotateEl.value = String(angle);
-      rotateOut.textContent = Math.round(angle) + "°";
-      found = score() >= 92;
-      updateButton();
-      draw();
-    }
-    function setShift(v) {
-      stopFind();
-      shift = Math.max(-0.2, Math.min(2.4, parseFloat(v) || 0));
-      shiftEl.value = String(shift);
-      shiftOut.textContent = V.fmt(shift);
-      found = score() >= 92;
-      updateButton();
-      draw();
-    }
-    function setRoll(v) {
-      stopFind();
-      roll = Math.max(-180, Math.min(180, parseFloat(v) || 0));
-      rollEl.value = String(roll);
-      rollOut.textContent = Math.round(roll) + "°";
-      found = score() >= 92;
-      updateButton();
-      draw();
-    }
-    function stopFind() {
-      finding = false;
-      if (findRaf) cancelAnimationFrame(findRaf);
-      findRaf = 0;
-    }
-    var INITIAL_ANGLE = 62, INITIAL_ROLL = 26, INITIAL_SHIFT = 1.8;
-    function animateTo(ta, tr, ts) {
-      stopFind();
-      if (reduced) {
-        angle = ta; roll = tr; shift = ts;
-        rotateEl.value = String(angle); rotateOut.textContent = Math.round(angle) + "°";
-        rollEl.value = String(roll); rollOut.textContent = Math.round(roll) + "°";
-        shiftEl.value = String(shift); shiftOut.textContent = V.fmt(shift);
-        found = score() >= 92;
-        updateButton(); draw();
+
+    function drawLoss() {
+      if (!lossSize || !lossCtx) return;
+      var w = lossSize.w, h = lossSize.h;
+      var c = lossCtx;
+      c.clearRect(0, 0, w, h);
+      var padL = 24, padR = 8, padT = 10, padB = 16;
+      var x0 = padL, x1 = w - padR, y0 = h - padB, y1 = padT;
+      c.strokeStyle = V.alpha(C.line, 0.9);
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y0);
+      c.moveTo(x0, y0);
+      c.lineTo(x0, y1);
+      c.stroke();
+      c.font = '600 8px "Open Sans", sans-serif';
+      c.fillStyle = C.muted;
+      c.textAlign = "left";
+      c.textBaseline = "top";
+      c.fillText("Loss", 4, 3);
+      c.textAlign = "right";
+      c.fillText(isFinite(loss) ? V.fmt(loss, 4) : "–", x1, 3);
+      c.textAlign = "right";
+      c.textBaseline = "bottom";
+      c.fillText(DE ? "Schritt" : "step", x1, h - 3);
+      if (!lossHistory.length) {
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = C.muted;
+        c.fillText(DE ? "wartet auf das Netz …" : "waiting for the network …", w / 2, (y0 + y1) / 2);
         return;
       }
-      finding = true;
-      var a0 = angle, r0 = roll, s0 = shift, t0 = performance.now(), dur = 920;
-      function step(now) {
-        if (!finding) return;
-        var u = Math.min(1, (now - t0) / dur);
-        var e = V.ease(u);
-        angle = a0 + (ta - a0) * e;
-        roll = r0 + (tr - r0) * e;
-        shift = s0 + (ts - s0) * e;
-        rotateEl.value = String(angle);
-        rollEl.value = String(roll);
-        shiftEl.value = String(shift);
-        rotateOut.textContent = Math.round(angle) + "°";
-        rollOut.textContent = Math.round(roll) + "°";
-        shiftOut.textContent = V.fmt(shift);
-        draw();
-        if (u < 1) findRaf = requestAnimationFrame(step);
-        else {
-          finding = false; findRaf = 0;
-          angle = ta; roll = tr; shift = ts;
-          rotateEl.value = String(angle); rotateOut.textContent = Math.round(angle) + "°";
-          rollEl.value = String(roll); rollOut.textContent = Math.round(roll) + "°";
-          shiftEl.value = String(shift); shiftOut.textContent = V.fmt(shift);
-          found = score() >= 92;
-          updateButton(); draw();
-        }
-      }
-      findRaf = requestAnimationFrame(step);
+      var max = Math.max.apply(null, lossHistory);
+      var min = Math.min.apply(null, lossHistory);
+      if (max - min < 1e-6) { max = min + 1e-4; }
+      var n = lossHistory.length;
+      function xAt(i) { return x0 + (x1 - x0) * (n <= 1 ? 0 : i / (n - 1)); }
+      function yAt(v) { return y0 - (v - min) / (max - min) * (y0 - y1); }
+      c.beginPath();
+      c.moveTo(xAt(0), yAt(lossHistory[0]));
+      for (var i = 1; i < n; i++) c.lineTo(xAt(i), yAt(lossHistory[i]));
+      c.strokeStyle = C.blue;
+      c.lineWidth = 1.4;
+      c.stroke();
+      c.lineTo(xAt(n - 1), y0);
+      c.lineTo(xAt(0), y0);
+      c.closePath();
+      c.fillStyle = V.alpha(C.blue, 0.10);
+      c.fill();
+      var lx = xAt(n - 1), ly = yAt(lossHistory[n - 1]);
+      c.beginPath();
+      c.arc(lx, ly, 2.2, 0, Math.PI * 2);
+      c.fillStyle = C.gold;
+      c.fill();
     }
-    function find() { animateTo(0, 0, 0); }
+
+    function updateReadout() {
+      var pair = hover ? WORDS[hover.index] : null;
+      readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + Math.round(alignment * 100) + '%</span></span>' +
+        '<span><b>Loss</b> <span class="ls-manifold-value">' + (isFinite(loss) ? V.fmt(loss, 4) : "–") + '</span></span>' +
+        '<span><b>' + (DE ? "Abstand" : "gap") + '</b> <span class="ls-manifold-value">' + V.fmt(meanResidual, 3) + '</span></span>' +
+        '<span><b>' + (DE ? "Schritt" : "step") + '</b> <span class="ls-manifold-value">' + steps + '</span></span>' +
+        (pair ? '<span class="ls-manifold-word"><b>' + (DE ? "Wort" : "word") + '</b> ' + esc(pair[0]) + ' · ' + esc(pair[1]) + '</span>' : '<span class="ls-manifold-hint">' + (DE ? "Fahre über einen Punkt." : "Hover a point.") + '</span>');
+    }
+
+    function updateStatus() {
+      if (dead) return;
+      var isDone = done;
+      statusEl.classList.toggle("is-done", isDone);
+      statusEl.classList.toggle("is-training", ready && !isDone);
+      stateEl.textContent = !ready
+        ? (DE ? "Netz wird vorbereitet …" : "Preparing network …")
+        : isDone
+          ? (loss < 0.0012 ? (DE ? "Übersetzung gefunden" : "Translation found") : (DE ? "Training beendet" : "Training finished"))
+          : (DE ? "KI sucht die Übersetzung …" : "AI is looking for the translation …");
+      stepEl.textContent = "Schritt " + steps + " · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–");
+      if (isDone) {
+        noteEl.textContent = DE
+          ? "Die Verschiebung ist gelernt. Du kannst das Training neu starten."
+          : "The translation is learned. You can restart the training.";
+      } else if (ready) {
+        noteEl.textContent = DE
+          ? "Das kann einen kurzen Moment dauern: Der Computer optimiert ein kleines dichtes Netz mit Methoden, die wir später im Detail erklären."
+          : "This can take a short moment: the computer optimises a small dense network with methods we explain in detail later.";
+      }
+    }
+
+    function disposeModel() {
+      if (optimizer && optimizer.dispose) { try { optimizer.dispose(); } catch (e) {} }
+      optimizer = null;
+      if (model) { try { model.dispose(); } catch (e) {} }
+      model = null;
+      if (xs) { try { xs.dispose(); } catch (e) {} }
+      xs = null;
+      if (ys) { try { ys.dispose(); } catch (e) {} }
+      ys = null;
+    }
+
+    function predict() {
+      if (!model || !xs) return;
+      var out = tf.tidy(function () { return model.apply(xs).arraySync(); });
+      predHalf = out.map(function (row) {
+        return [meanHalf[0] + row[0], meanHalf[1] + row[1], meanHalf[2] + row[2]];
+      });
+      computeCurrent();
+    }
+
+    function trainStep() {
+      if (!model || !optimizer || done || !window.tf) return;
+      var lossTensor = optimizer.minimize(function () {
+        var pred = model.apply(xs);
+        return tf.losses.meanSquaredError(ys, pred);
+      });
+      if (!lossTensor) { done = true; updateStatus(); return; }
+      var l = lossTensor.dataSync()[0];
+      lossTensor.dispose();
+      loss = l;
+      steps++;
+      lossHistory.push(l);
+      if (lossHistory.length > 240) lossHistory.shift();
+      predict();
+      updateMetrics();
+      if (l < 0.0009 || steps >= maxSteps) done = true;
+      updateStatus();
+    }
+
+    function buildModel() {
+      disposeModel();
+      model = tf.sequential();
+      model.add(tf.layers.dense({ units: 32, activation: "tanh", inputShape: [3] }));
+      model.add(tf.layers.dense({ units: 32, activation: "tanh" }));
+      model.add(tf.layers.dense({ units: 3 }));
+      optimizer = tf.train.adam(0.05);
+      xs = tf.tensor2d(source0);
+      var residual = halfGap.map(function (p) {
+        return [p[0] - meanHalf[0], p[1] - meanHalf[1], p[2] - meanHalf[2]];
+      });
+      ys = tf.tensor2d(residual);
+      predHalf = source0.map(function () { return meanHalf.slice(); });
+      steps = 0;
+      done = false;
+      fast = false;
+      loss = NaN;
+      lossHistory = [];
+      computeCurrent();
+      updateMetrics();
+      updateStatus();
+      draw();
+      drawLoss();
+    }
+
+    function loop() {
+      raf = 0;
+      if (dead || !ready || !active || !inView || document.hidden) return;
+      if (!done) {
+        var n = fast ? 6 : 2;
+        for (var i = 0; i < n && !done; i++) trainStep();
+        drawLoss();
+      }
+      draw();
+      if (!dead && active && inView && !document.hidden) raf = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (!raf && ready && active && inView && !document.hidden && !dead) raf = requestAnimationFrame(loop);
+    }
+    function stopLoop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function boot() {
+      updateStatus();
+      waitTf(api.asset("assets/tf.min.js")).then(function () {
+        if (dead) return;
+        ready = true;
+        buildModel();
+        startLoop();
+      }).catch(function () {
+        if (dead) return;
+        stateEl.textContent = DE ? "TF.js konnte nicht geladen werden." : "TF.js could not be loaded.";
+        stepEl.textContent = "";
+        noteEl.textContent = DE ? "Die Demo braucht TensorFlow.js im Browser." : "The demo needs TensorFlow.js in the browser.";
+      });
+    }
+
+    function restart() {
+      if (!ready || dead) return;
+      buildModel();
+      startLoop();
+    }
+
     function pointer(e) {
       var r = canvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -363,10 +568,11 @@
           if (d < bd) { bd = d; best = { side: side, index: i }; }
         }
       }
-      test(source, "en");
-      test(targetPoints(), "jp");
+      test(sourceCur, "en");
+      test(targetCur, "jp");
       return best;
     }
+
     canvas.addEventListener("pointerdown", function (e) {
       drag = pointer(e);
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
@@ -393,68 +599,89 @@
     canvas.addEventListener("pointerleave", function () { if (hover) { hover = null; draw(); } });
     core.canvasTip(canvas, function (x, y) {
       var h = nearest(x, y);
-      if (!h) return DE ? "Zwei Punktwolken: Englisch und Japanisch. Fahre über einen Punkt für das Wortpaar; ziehen dreht, Regler verschieben." : "Two point clouds: English and Japanese. Hover a point for the word pair; drag to rotate, sliders translate.";
+      if (!h) return DE ? "Zwei Punktwolken, die von einem kleinen Netz aufeinander zubewegt werden. Fahre über einen Punkt für das Wortpaar; ziehen dreht, Regler gibt es nicht mehr." : "Two point clouds moved toward each other by a small network. Hover a point for the word pair; drag to rotate.";
       var pair = WORDS[h.index];
-      var sp = source[h.index], tp = targetPoints()[h.index];
       return (h.side === "en" ? (DE ? "Englisch: " : "English: ") + pair[0] : (DE ? "Japanisch: " : "Japanese: ") + pair[1]) +
-        " · (" + sp.map(function (v) { return Number(v).toFixed(1); }).join(", ") + ") ↔ (" + tp.map(function (v) { return Number(v).toFixed(1); }).join(", ") + "). " +
-        (DE ? "Ausrichtung " + score() + "%. Ziehen dreht die Wolke; die Regler verschieben sie." : "Alignment " + score() + "%. Drag to rotate the cloud; the sliders translate it.");
+        " · " + (DE ? "Ausrichtung " : "alignment ") + Math.round(alignment * 100) + "% · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–") + " · " + (DE ? "Abstand " : "gap ") + V.fmt(meanResidual, 3);
     });
     canvas.addEventListener("wheel", function (e) {
       e.preventDefault();
       zoom = Math.max(0.62, Math.min(2.2, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
       draw();
     }, { passive: false });
-    rotateEl.addEventListener("input", function () { setAngle(rotateEl.value); });
-    rollEl.addEventListener("input", function () { setRoll(rollEl.value); });
-    shiftEl.addEventListener("input", function () { setShift(shiftEl.value); });
-    findBtn.addEventListener("click", find);
-    function resize() { size = api.fit(canvas, stage); draw(); }
+
+    function resize() {
+      size = api.fit(canvas, stage);
+      lossSize = api.fit(lossCanvas, lossWrap);
+      lossCtx = lossSize ? lossSize.ctx : null;
+      draw();
+      drawLoss();
+    }
     window.addEventListener("resize", resize);
-    window.addEventListener("tm:theme", function () { C = api.colors(); draw(); });
+    window.addEventListener("tm:theme", function () { C = api.colors(); draw(); drawLoss(); });
+
+    if (window.IntersectionObserver) {
+      io = new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (inView) startLoop(); else stopLoop();
+      }, { threshold: 0.12 });
+      io.observe(stage);
+    }
+    function onVisibility() {
+      if (document.hidden) stopLoop(); else startLoop();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
+    restartBtn.addEventListener("click", restart);
+
     function nextInternal() {
-      if (finding) return true;
-      if (found) return false;
-      find();
+      if (!ready) return true;
+      if (done) return false;
+      fast = true;
+      startLoop();
       return true;
     }
     function prevInternal() {
-      var atInitial = Math.abs(angle - INITIAL_ANGLE) < 0.5 &&
-        Math.abs(roll - INITIAL_ROLL) < 0.5 &&
-        Math.abs(shift - INITIAL_SHIFT) < 0.01;
-      if (finding || !atInitial) {
-        animateTo(INITIAL_ANGLE, INITIAL_ROLL, INITIAL_SHIFT);
-        return true;
-      }
-      return false;
+      restart();
+      return true;
     }
+
     canvas.__lsManifold = {
       pairs: WORDS,
-      point: function (side, i) { var pts = side === "jp" ? targetPoints() : source; var q = project(pts[i]); return { x: q.x, y: q.y }; },
-      score: score,
+      point: function (side, i) { var pts = side === "jp" ? targetCur : sourceCur; var q = project(pts[i]); return { x: q.x, y: q.y }; },
+      score: function () { return Math.round(alignment * 100); },
       get hover() { return hover; },
-      get angle() { return angle; },
-      get roll() { return roll; },
-      get shift() { return shift; }
+      get loss() { return loss; },
+      get step() { return steps; },
+      get heat() { return heat; },
+      get done() { return done; },
+      get source() { return sourceCur; },
+      get target() { return targetCur; }
     };
-    updateButton();
+
+    updateStatus();
     resize();
+    boot();
+
     return {
       update: function () {},
       next: nextInternal,
       prev: prevInternal,
-      hasNext: function () { return finding || !found; },
-      hasPrev: function () {
-        return finding ||
-          Math.abs(angle - INITIAL_ANGLE) >= 0.5 ||
-          Math.abs(roll - INITIAL_ROLL) >= 0.5 ||
-          Math.abs(shift - INITIAL_SHIFT) >= 0.01;
-      },
-      onKey: function (e) { return api.util.arrowKey(e, nextInternal, prevInternal); },
+      hasNext: function () { return ready ? !done : true; },
+      hasPrev: function () { return true; },
+      onKey: function (e) { return api.util && api.util.arrowKey ? api.util.arrowKey(e, nextInternal, prevInternal) : false; },
       resize: resize,
-      pause: function () { stopFind(); },
-      resume: function () { draw(); },
-      destroy: function () { stopFind(); window.removeEventListener("resize", resize); el.remove(); }
+      pause: function () { active = false; stopLoop(); },
+      resume: function () { active = true; startLoop(); draw(); },
+      destroy: function () {
+        dead = true;
+        stopLoop();
+        if (io) { try { io.disconnect(); } catch (e) {} io = null; }
+        document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("resize", resize);
+        disposeModel();
+        el.remove();
+      }
     };
   }
 

@@ -1234,20 +1234,38 @@ h1,h2,h3,h4{
   .ls-tunnel-top{flex-direction:column;gap:2px}
   .ls-position-grid{grid-template-rows:minmax(140px,1fr) minmax(140px,1fr)}
 }
-.ls-manifold-scene{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:6px}
-.ls-dual-manifolds{position:relative;width:100%;height:100%;min-height:200px}
+.ls-manifold-scene{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:8px}
+.ls-manifold-main{display:grid;grid-template-columns:minmax(190px,.30fr) minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+.ls-manifold-side{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:10px 11px;border:1px solid var(--ls-line);background:radial-gradient(ellipse at 18% 0%,rgba(18,117,172,.10),transparent 58%),linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));box-shadow:0 18px 40px -32px rgba(0,20,30,.45);overflow-y:auto}
+.ls-manifold-status{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.ls-manifold-dot{flex:0 0 auto;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--ls-gold);box-shadow:0 0 0 3px rgba(159,151,0,.12)}
+.ls-manifold-status.is-training .ls-manifold-dot{animation:ls-manifold-pulse 1.5s ease-in-out infinite}
+.ls-manifold-status.is-done .ls-manifold-dot{background:var(--ls-green);box-shadow:0 0 0 3px rgba(99,164,75,.14);animation:none}
+.ls-manifold-status-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ls-manifold-state{font:700 12px/1.15 "Barlow","Open Sans",sans-serif;color:var(--ls-petrol);letter-spacing:-.01em}
+.ls-manifold-step{font:600 9px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ls-muted);white-space:nowrap}
+.ls-manifold-loss-wrap{height:96px;min-height:96px;border:1px solid var(--ls-line);background:rgba(255,255,255,.34);overflow:hidden}
+.ls-manifold-loss-canvas{display:block;width:100%;height:100%}
+.ls-manifold-loss-text{margin:0;font:var(--ls-fs-micro)/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-manifold-loss-text b{color:var(--ls-petrol)}
+.ls-manifold-note{margin:0;font:600 10px/1.4 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-manifold-legend{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:4px;font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-muted)}
+.ls-manifold-legend i{flex:1 1 auto;height:7px;border:1px solid var(--ls-line);background:linear-gradient(90deg,var(--ls-green),var(--ls-gold),var(--ls-red))}
+.ls-dual-manifolds{position:relative;width:100%;height:100%;min-height:240px;min-width:0;border:1px solid var(--ls-line);background:linear-gradient(180deg,var(--ls-paper),var(--ls-paper-2));overflow:hidden;box-shadow:0 18px 40px -32px rgba(0,20,30,.45)}
 .ls-dual-manifolds .plot-container{opacity:0;transition:opacity .45s ease}
 .ls-dual-manifolds.is-ready .plot-container{opacity:1}
 .ls-dual-manifolds .plot-container,.ls-dual-manifolds .svg-container,.ls-dual-manifolds .gl-container{background:transparent !important}
 .ls-dual-manifolds canvas{position:absolute;inset:0;width:100%;height:100%}
 .ls-vr-note{margin:0;font-size:var(--ls-fs-micro);line-height:1.4;color:var(--ls-muted);max-width:76ch}
 .ls-manifold-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ls-manifold-controls output{display:inline-block;width:48px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ls-manifold-find{min-width:180px;text-align:center}
+.ls-manifold-hint{font:600 9.5px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-manifold-readout{display:grid;grid-template-columns:repeat(4,max-content) minmax(0,1fr);align-items:baseline;gap:12px;font:var(--ls-fs-micro)/1.45 "Open Sans",sans-serif;color:var(--ls-muted);min-height:2.2em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .ls-manifold-readout>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ls-manifold-readout .ls-manifold-value{display:inline-block;min-width:5.5ch;text-align:right}
 .ls-manifold-readout b{color:var(--ls-ink);font-weight:600}
+@keyframes ls-manifold-pulse{0%,100%{box-shadow:0 0 0 3px rgba(159,151,0,.10);opacity:.75}50%{box-shadow:0 0 0 6px rgba(159,151,0,.04);opacity:1}}
+@media (max-width:760px){.ls-manifold-main{grid-template-columns:1fr;grid-template-rows:auto minmax(220px,1fr)}.ls-manifold-side{max-height:240px;padding:8px 9px}.ls-manifold-loss-wrap{height:78px;min-height:78px}.ls-manifold-note{font-size:9.5px}.ls-manifold-legend{padding-top:2px}}
 .ls-dual-controls{min-height:36px;overflow:auto}
 .ls-mlp-scene{height:100%;min-height:0;overflow:hidden}
 .ls-stage:has(#ls-demo[data-scene="mlp"]),.ls-stage:has(#ls-demo[data-scene="ffn"]){background:var(--scads-surface,var(--ls-paper)) !important}

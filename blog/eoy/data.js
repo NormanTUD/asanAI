@@ -769,8 +769,8 @@
     {
       kicker: "Mannigfaltigkeiten",
       title: "Von Beziehungen zur Übersetzung",
-      body: "Die Bedeutung liegt nicht in den einzelnen Punkten, sondern in der Relation der Punkte zueinander. Verschiedene Sprachen haben ungefähr die gleichen Relationen zwischen den Worten. Man nennt solche Gebilde Mannigfaltigkeit, etwas, das lokal einem klassisch-euklidischem Raum ähnelt, aber global eine ganz andere Struktur haben kann. Übersetzung ist dann das Gleiche wie Verschieben, Skalieren und Drehen dieser Mannigfaltigkeit.\n\nDiese Demo ist stark vereinfacht. Es sind in realen Modellen tausende Dimensionen und die Relationen sind nicht so einfach wie hier, aber das Prinzip ist ähnlich.\n\nWas wichtig ist sind nicht die konkreten Punkte, sondern wie die Beziehung, in der sie zueinander stehen.",
-      watch: "",
+      body: "Die Bedeutung liegt nicht in den einzelnen Punkten, sondern in der Relation der Punkte zueinander. Verschiedene Sprachen haben ungefähr die gleichen Relationen zwischen den Worten. Man nennt solche Gebilde Mannigfaltigkeit, etwas, das lokal einem klassisch-euklidischem Raum ähnelt, aber global eine ganz andere Struktur haben kann. Übersetzung ist dann das Gleiche wie Verschieben, Skalieren und Drehen dieser Mannigfaltigkeit.\n\nDiese Demo ist stark vereinfacht. Es sind in realen Modellen tausende Dimensionen und die Relationen sind nicht so einfach wie hier, aber das Prinzip ist ähnlich.\n\nWas wichtig ist, sind nicht die konkreten Punkte, sondern wie sie zueinander in Beziehung stehen. In der Demo lernt ein kleines dichtes Netz live eine Verschiebung, die beide Wolken aufeinander zubewegt. Links siehst du den Loss: Er misst, wie weit die Oberflächen noch auseinanderliegen. Sobald sie sich halbwegs überlappen, zeigt die Einfärbung, wo sie noch verschieden sind. Das Training dauert einen kurzen Moment; die Methode erklären wir später im Detail.",
+      watch: "Beobachte links den Loss und die beiden Wolken: Die KI bewegt sie aufeinander zu. Sobald sie sich überlappen, zeigt die Färbung die verbleibenden Unterschiede. Ziehen dreht die Ansicht, das Mausrad zoomt.",
       demoState: { scene: "manifold" },
       boxes: [
       ],
@@ -784,8 +784,8 @@
     {
       kicker: "Manifolds",
       title: "From relations to translation",
-      body: "Meaning lies not in the individual points but in the relation of the points to each other. Different languages have roughly the same relations between words. Such objects are called manifolds: something that locally resembles a classical Euclidean space but can have a completely different global structure. Translation is then the same as shifting, scaling, and rotating this manifold.\n\nThis demo is strongly simplified. Real models have thousands of dimensions and the relations are not as simple as here, but the principle is similar.\n\nWhat matters is not the concrete points but how they relate to each other.",
-      watch: "",
+      body: "Meaning lies not in the individual points but in the relation of the points to each other. Different languages have roughly the same relations between words. Such objects are called manifolds: something that locally resembles a classical Euclidean space but can have a completely different global structure. Translation is then the same as shifting, scaling, and rotating this manifold.\n\nThis demo is strongly simplified. Real models have thousands of dimensions and the relations are not as simple as here, but the principle is similar.\n\nWhat matters is not the concrete points but how they relate to each other. In the demo, a small dense network learns a translation live that moves both clouds toward each other. On the left you see the loss: it measures how far the surfaces are still apart. Once they half overlap, the colour shows where they are still different. The training takes a short moment; we explain the method in detail later.",
+      watch: "Watch the loss and the two clouds on the left: the AI moves them toward each other. Once they overlap, the colour shows the remaining differences. Drag to rotate, use the wheel to zoom.",
       demoState: { scene: "manifold" },
       boxes: [
       ],
