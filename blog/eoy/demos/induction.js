@@ -1006,12 +1006,12 @@
       addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil des Induktionskopfs kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part of the induction head copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
 
       // Unembedding: after the layers, the residual becomes next-token scores.
-      var outW = Math.min(220, W * 0.30);
-      var outH = 82;
-      var showOut = H >= 520 && W >= 700;
+      var outW = Math.min(270, W * 0.34);
+      var outH = 112;
+      var showOut = H >= 540 && W >= 700;
       if (showOut) {
         var outX = W - pad - outW;
-        var outY = 74;
+        var outY = 64;
         var outCX = outX + outW / 2;
         V.arrow(c, outCX, layer2Top, outCX, outY + outH + 2, V.alpha(C.gold, 0.9), 1.5, 6);
         txt(c, DE ? "Logits" : "logits", outCX + 6, (layer2Top + outY + outH) / 2, {
@@ -1024,15 +1024,17 @@
         c.lineWidth = 1;
         c.strokeRect(outX + 0.5, outY + 0.5, outW - 1, outH - 1);
         c.restore();
-        txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 9, color: C.petrol, font: '800 9px "Barlow", "Open Sans", sans-serif' });
-        txt(c, DE ? "nächste Token · illustrativ" : "next tokens · illustrative", outX + 10, outY + 24, { size: 6.8, color: C.muted });
+        txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 10, color: C.petrol, font: '800 10px "Barlow", "Open Sans", sans-serif' });
+        txt(c, DE ? "illustrativ" : "illustrative", outX + outW - 10, outY + 11, { align: "right", size: 6.4, color: C.muted });
+        var sourceLine = DE ? "Aus dem aktuellen „" + tok + "“ — beide Heads + Kontext kodieren ihn → „" + pred + "“." : "From the current “" + tok + "” — both heads + context encode it → “" + pred + "”.";
+        var sourceEnd = wrapText(c, sourceLine, outX + 10, outY + 25, outW - 20, 9, { size: 6.6, color: C.soft });
+        var rowY = Math.max(outY + 55, sourceEnd + 4);
         var rows = [
           { t: pred, p: 0.62, col: C.gold, strong: true },
           { t: tok, p: 0.18, col: C.sky, strong: false },
           { t: "…", p: 0.06, col: C.lineStrong, strong: false }
         ];
-        var rowY = outY + 35;
-        var barX = outX + 54, barW = outW - 96;
+        var barX = outX + 58, barW = outW - 104;
         rows.forEach(function (r, ri) {
           var y = rowY + ri * 14;
           txt(c, r.t, outX + 10, y, { size: 7.6, color: r.strong ? C.gold : C.soft, font: (r.strong ? '700 ' : '600 ') + '7.6px "Open Sans", sans-serif' });
@@ -1044,11 +1046,11 @@
           c.restore();
           txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? C.gold : C.muted });
         });
-        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der letzte Residualvektor wird mit den Token-Richtungen verglichen; „bellt“ hat hier die höchste Wahrscheinlichkeit. Die Zahlen sind illustrativ." : "Unembedding: the final residual vector is compared with token directions; “barks” has the highest probability here. The numbers are illustrative.");
+        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Heads und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both heads and the context; unembedding now points to “barks”. The numbers are illustrative.");
       } else {
         V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 88, V.alpha(C.gold, 0.9), 1.3, 5);
-        txt(c, DE ? "Unembedding · bellt 62 % (illustrativ)" : "Unembedding · barks 62% (illustrative)", W - pad, 78, {
-          align: "right", size: 7.4, color: C.gold, bg: C.paper, bgAlpha: 0.9
+        txt(c, DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: bellt 62 %" : "From the current “" + tok + "” → unembedding: barks 62%", W - pad, 78, {
+          align: "right", size: 7.2, color: C.gold, bg: C.paper, bgAlpha: 0.9
         });
       }
 

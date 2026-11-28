@@ -1475,15 +1475,30 @@ function getHeightOverlay() {
 const GTA_PALETTE_RGB = PALETTE.map((hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]);
 const GTA_CELL_HI = 1120;
 const GTA_CELL_FAST = 560;
-const gtaCellCache = new Map();
+const gtaCellCanvases = new Map();
+const gtaCellStates = new Map();
+const gtaCellSrc = new Map();
+const gtaCellImages = new Map();
+function gtaCellCanvas(res) {
+  if (!gtaCellCanvases.has(res)) {
+    const c = document.createElement('canvas');
+    c.width = c.height = res;
+    gtaCellCanvases.set(res, c);
+  }
+  return gtaCellCanvases.get(res);
+}
 function getGtaCells(game, unlock, factor, res) {
-  const key = `${gtaKind}|${game ? 1 : 0}|${game ? unlock : 0}|${Math.round(factor * 100)}|${res}`;
-  if (gtaCellCache.has(key)) return gtaCellCache.get(key);
+  const key = `${gtaKind}|${game ? 1 : 0}|${game ? unlock : 0}|${Math.round(factor * 100)}`;
+  if (gtaCellStates.get(res) === key) return gtaCellCanvas(res);
   const S = res;
   const set = GTA_SETS[gtaKind];
   const field = factor > 0 ? getHeightField() : null;
   const fieldRes = GTA_MAP;
-  const src = new Uint8Array(S * S);
+  let src = gtaCellSrc.get(res);
+  if (!src || src.length !== S * S) {
+    src = new Uint8Array(S * S);
+    gtaCellSrc.set(res, src);
+  }
   for (let py = 0; py < S; py++) {
     const wy = 3000 - ((py + 0.5) / S) * 6000;
     for (let px = 0; px < S; px++) {
@@ -1503,10 +1518,13 @@ function getGtaCells(game, unlock, factor, res) {
       src[k] = best;
     }
   }
-  const off = document.createElement('canvas');
-  off.width = off.height = S;
+  const off = gtaCellCanvas(res);
   const octx = off.getContext('2d');
-  const img = octx.createImageData(S, S);
+  let img = gtaCellImages.get(res);
+  if (!img || img.width !== S) {
+    img = octx.createImageData(S, S);
+    gtaCellImages.set(res, img);
+  }
   const d = img.data;
   for (let py = 0; py < S; py++) {
     for (let px = 0; px < S; px++) {
@@ -1523,11 +1541,7 @@ function getGtaCells(game, unlock, factor, res) {
     }
   }
   octx.putImageData(img, 0, 0);
-  gtaCellCache.set(key, off);
-  if (gtaCellCache.size > 6) {
-    const oldest = gtaCellCache.keys().next().value;
-    gtaCellCache.delete(oldest);
-  }
+  gtaCellStates.set(res, key);
   return off;
 }
 const roadView = { click: null, mode: 'euclid' };
@@ -1558,7 +1572,8 @@ function scheduleGtaDraw(quality = 'fast') {
   });
 }
 function updateGtaOpacityLabel() {
-  if (gtaOpacityVal) gtaOpacityVal.textContent = (gtaOpacity ? gtaOpacity.value : 35) + ' % Zellen';
+  const v = gtaOpacity ? Number(gtaOpacity.value) : 35;
+  if (gtaOpacityVal) gtaOpacityVal.textContent = v + ' % Zellen · ' + (100 - v) + ' % Karte';
 }
 function updateGtaHeightLabel() {
   if (gtaHeightMixVal) gtaHeightMixVal.textContent = (gtaHeightMix ? gtaHeightMix.value : 100) + ' %';
@@ -1589,7 +1604,7 @@ function renderGtaCoords() {
 function renderGtaTownGrid() {
   if (!gtaTownGridEl) return;
   const set = GTA_SETS[gtaKind];
-  gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
+  gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item" title="z ${h.z.toFixed(1)} m · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
 }
 function onGtaTerrainChange() {
   if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
@@ -1621,6 +1636,15 @@ if (gtaCoordsEl) {
     gtaRealView.click = { mx: m.x, my: m.y, source: i, wx: h.x, wy: h.y, auto: false, text: `${set.prefix}${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m · town ${h.town}` };
     drawGTA('hi');
   });
+  gtaCoordsEl.addEventListener('mousemove', (e) => {
+    const row = e.target.closest('.coord-row');
+    if (!row) return;
+    const i = Number(row.dataset.i);
+    const set = GTA_SETS[gtaKind];
+    const r = row.getBoundingClientRect();
+    gtaShowTip(gtaMarkerTip(gtaKind, i, set.sites[i], true), { clientX: r.right, clientY: r.top });
+  });
+  gtaCoordsEl.addEventListener('mouseleave', gtaHideTip);
 }
 updateGtaOpacityLabel();
 updateGtaHeightLabel();
