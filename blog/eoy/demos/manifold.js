@@ -63,8 +63,8 @@
     var yaw = DEFAULT_CAMERA.yaw, pitch = DEFAULT_CAMERA.pitch, zoom = DEFAULT_CAMERA.zoom, drag = null;
     var autoRotate = true;
     var hover = null;
-    var active = true, ready = false, dead = false, done = false, started = false;
-    var timer = 0, fast = false, move = 0, pendingStart = false;
+    var active = true, ready = false, loadFailed = false, dead = false, done = false, started = false;
+    var timer = 0, fast = false, move = 0, pendingStart = false, firstMotion = false;
     var steps = 0, maxSteps = 800;
     var model = null, optimizer = null, xs = null, weights = null;
     var sourceT = null, targetT = null;
@@ -662,6 +662,7 @@
       done = false;
       fast = false;
       move = 0;
+      firstMotion = false;
       loss = NaN;
       lossHistory = [];
       computeCurrent();
@@ -672,25 +673,25 @@
     }
 
     function loop() {
-      if (dead || !ready || !active || document.hidden) return;
-      if (autoRotate && !drag) yaw += 0.0045;
-      if (started) {
-        if (move < 1) {
-          move = Math.min(1, move + (fast ? 0.05 : 0.015));
-          if (move >= 1) updateStatus();
-        }
+      if (dead || !active || document.hidden) return;
+      if (autoRotate && ready && !drag) yaw += 0.0022;
+      if (started && ready) {
+        var was = move;
         if (!done) {
-          var n = fast ? 12 : 4;
+          var n = fast ? 8 : 2;
           for (var i = 0; i < n && !done; i++) trainStep();
           drawLoss();
         }
+        if (move < 1) move = Math.min(1, move + (fast ? 0.04 : 0.012));
+        if (firstMotion) { move = Math.max(move, 0.06); firstMotion = false; }
+        if (was < 1 && move >= 1) updateStatus();
       }
       draw();
     }
 
     function startLoop() {
-      if (timer || !ready || !active || document.hidden || dead) return;
-      timer = setInterval(loop, 33);
+      if (timer || !active || document.hidden || dead) return;
+      timer = setInterval(loop, 16);
       loop();
     }
     function stopLoop() {
@@ -712,6 +713,7 @@
         if (pendingStart) { pendingStart = false; startTraining(); }
       }).catch(function () {
         if (dead) return;
+        loadFailed = true;
         stateEl.textContent = DE ? "Das Netz konnte nicht geladen werden." : "The network could not be loaded.";
         stepEl.textContent = "";
         noteEl.textContent = "";
@@ -724,10 +726,9 @@
       pendingStart = false;
       if (!model) buildModel();
       started = true;
+      predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
       move = 0;
-      updateStatus();
-      for (var i = 0; i < 2 && !done; i++) trainStep();
-      move = Math.max(move, 0.18);
+      firstMotion = true;
       updateMetrics();
       updateStatus();
       draw();
@@ -896,6 +897,7 @@
 
     updateStatus();
     resize();
+    startLoop();
     boot();
 
     return {
@@ -906,6 +908,7 @@
       hasPrev: function () { return !atStartState(); },
       onKey: function (e) { return api.util && api.util.arrowKey ? api.util.arrowKey(e, nextInternal, prevInternal) : false; },
       resize: resize,
+      loading: function () { return !ready && !loadFailed; },
       pause: function () { active = false; stopLoop(); },
       resume: function () { active = true; startLoop(); draw(); },
       destroy: function () {

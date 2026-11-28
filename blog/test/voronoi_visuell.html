@@ -152,6 +152,7 @@ canvas { display: block; }
   grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
   gap: clamp(26px, 4.6vw, 76px);
   align-items: center;
+  grid-template-rows: minmax(0, 1fr);
   opacity: 0;
   transform: translate3d(0, 22px, 0) scale(.988);
   filter: blur(7px);
@@ -176,7 +177,7 @@ canvas { display: block; }
 }
 .slide > * { position: relative; z-index: 1; }
 
-.copy { min-width: 0; max-width: 35rem; }
+.copy { min-width: 0; max-width: 35rem; max-height: 100%; overflow-y: auto; padding-right: 2px; }
 .section-head {
   display: flex;
   align-items: baseline;
@@ -198,7 +199,7 @@ canvas { display: block; }
 .sentence + .sentence { margin-top: 12px; }
 .sentence b { font-weight: 400; color: var(--accent); }
 .sentence em { font-style: italic; color: var(--accent-2); }
-.visual { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.visual { min-width: 0; min-height: 0; max-height: 100%; display: flex; align-items: center; justify-content: center; }
 .visual .demo { width: 100%; max-height: 100%; overflow: auto; margin: 0; }
 
 .demo {
@@ -475,8 +476,21 @@ canvas { display: block; }
 .mini-map { width: 100%; height: 100%; min-height: 220px; }
 .research-layout { height: 100%; display: grid; grid-template-rows: 1fr auto; gap: 8px; }
 .research-note { font-family: var(--mono); font-size: 7px; line-height: 1.5; color: var(--ink-faint); }
+
+.gta-real { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: start; }
+#gtaCanvas { width: 100%; max-width: min(520px, 58vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; }
+.coord-list { display: flex; flex-direction: column; gap: 4px; }
+.coord-row { display: flex; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid var(--line-soft); border-radius: 6px; background: #faf7ee; font-family: var(--mono); font-size: 6.5px; color: var(--ink-soft); cursor: pointer; transition: border-color .2s, background .2s; }
+.coord-row b { color: var(--accent); font-weight: 500; }
+.coord-row.is-on { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.path-img { display: block; width: 100%; max-height: min(540px, 56vh); object-fit: contain; border-radius: 10px; margin: 0 auto; background: #faf7ee; }
+.label a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.label a:hover { border-color: var(--accent); }
+
 @media (max-width: 820px) {
   .app-grid, .source-grid { grid-template-columns: 1fr; }
+  .gta-real { grid-template-columns: 1fr; }
+  .coord-list { display: grid; grid-template-columns: 1fr 1fr; }
   .app-card p { font-size: 10.5px; }
   .metrics { grid-template-columns: 1fr 1fr; }
 }
@@ -487,7 +501,7 @@ canvas { display: block; }
 <div class="deck" id="deck">
   <header class="topbar">
     <div class="brand"><span class="brand-mark">V</span><span>Voronoi<span class="slash">/</span>Visuell</span></div>
-    <div class="topmeta"><span class="top-label">die Geometrie des Nächsten</span><span class="rule"></span><span><b id="slideNow">01</b> / <span id="slideTotal">13</span></span></div>
+    <div class="topmeta"><span class="top-label">die Geometrie des Nächsten</span><span class="rule"></span><span><b id="slideNow">01</b> / <span id="slideTotal">14</span></span></div>
   </header>
 
   <section class="slide slide--hero is-active" data-slide="0" data-no="00">
@@ -522,14 +536,18 @@ canvas { display: block; }
     <div class="copy">
       <div class="section-head"><span class="section-no">02</span><span class="section-title">GTA:SA</span></div>
       <div class="sentences"><p class="sentence">In GTA:SA landest du im nächsten Krankenhaus.</p></div>
-      <p class="body-text">Die Spiel-Engine ordnet jedem Ort den nächsten Respawn-Punkt zu. Genau das ist eine Voronoi-Zerlegung: Jedes Krankenhaus bekommt das Gebiet, für das es das nächste ist.</p>
-      <p class="body-text">Klick in die Karte: Die Linie zeigt die Luftlinie, die Farbe das zuständige Krankenhaus.</p>
-      <p class="body-text" style="color:var(--ink-faint)">Schematische Karte, keine Spielassets.</p>
+      <p class="body-text">Echte Karte, echte Koordinaten: <b>8 Respawn-Kliniken</b>. Sechs Spawn-Punkte kommen aus einem SA-MP-Datensatz, Las Venturas und Angel Pine sind aus der offiziellen Karte rekonstruiert.</p>
+      <p class="body-text">Klick in die Karte: Die Linie zeigt die Luftlinie, die Farbe die zuständige Klinik. Die Zellen sind die euklidische Voronoi-Zerlegung.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · keine offizielle Spielkarte.</p>
     </div>
     <div class="visual"><div class="demo">
-      <div class="demo-head"><span class="label">Karte</span><span class="label">8 Kliniken · Luftlinie</span></div>
-      <div class="canvas-wrap"><canvas class="demo-canvas" id="gtaCanvas" width="900" height="560" aria-label="Stilisierte Karte mit Krankenhäusern und Voronoi-Zellen"></canvas></div>
+      <div class="demo-head"><span class="label">San Andreas · Straßenkarte</span><span class="label">8 Kliniken · Luftlinie</span></div>
+      <div class="gta-real">
+        <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit acht Krankenhäusern und Voronoi-Zellen"></canvas>
+        <div class="coord-list" id="gtaCoords"></div>
+      </div>
       <div class="map-readout" id="gtaReadout">Klick auf die Karte</div>
+      <div class="label" style="margin-top:6px">Karte: <a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">GTA Wiki</a> · CC BY-NC-SA 3.0</div>
     </div></div>
   </section>
 
@@ -539,6 +557,7 @@ canvas { display: block; }
       <div class="sentences"><p class="sentence">Die Zellen hängen davon ab, was „näher“ bedeutet.</p></div>
       <p class="body-text">Luftlinie ist nur eine Metrik. Wenn Rettungswagen Straßen nehmen, entsteht eine <b>Netzwerk-Voronoi</b>: Der kürzeste Weg im Straßennetz entscheidet, nicht die gerade Linie.</p>
       <p class="body-text">Schalte um und beobachte, wie die Grenzen wandern. Wasser blockiert, Straßen beschleunigen.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Schematische Karte für das Konzept.</p>
     </div>
     <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">Distanzmodell</span><span class="seg" id="roadMode"><button data-mode="euclid" class="is-active">Luftlinie</button><button data-mode="network">Straße</button></span></div>
@@ -645,21 +664,37 @@ canvas { display: block; }
     <div class="copy">
       <div class="section-head"><span class="section-no">10</span><span class="section-title">Recherche · GTA:SA</span></div>
       <div class="sentences"><p class="sentence">Karten gibt es, Voronoi-Karten muss man selbst rechnen.</p></div>
-      <p class="body-text">GTA:SA hat <b>8 Krankenhäuser</b>; die Community kartiert die Orte (WikiGTA, GTA6Map, gtadb, GTA Today). Eine offizielle oder standardisierte Voronoi-Respawn-Karte habe ich nicht gefunden.</p>
-      <p class="body-text">Die Spawn-Zonen werden als „west/east Los Santos“ beschrieben. Ob die Engine Luftlinie oder Straßenweg nutzt, entscheidet, ob es eine euklidische oder eine Netzwerk-Voronoi ist. Beides ist eine Rekonstruktion aus Koordinaten.</p>
-      <p class="body-text" style="color:var(--ink-faint)">Schematische Karte, keine Spielassets.</p>
+      <p class="body-text">GTA:SA hat <b>8 Respawn-Kliniken</b>. Sechs exakte Spawn-Koordinaten kommen aus einem SA-MP-Datensatz; Las Venturas und Angel Pine wurden aus der offiziellen Karte rekonstruiert.</p>
+      <p class="body-text">Die Spieldaten liefern mehr: <b>64 NODES*.DAT</b> mit 68.237 Path-Nodes (30.587 Fahrzeug-Nodes), <b>info.zon</b> mit rechteckigen Zonen und <b>map.zon</b> mit Stadtregionen. Die Path-Nodes ergeben die Netzwerk-Voronoi eine Folie später.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki, CC BY-NC-SA 3.0 · Spiel: GTA:SA 1.0.</p>
     </div>
     <div class="visual"><div class="source-grid">
-      <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>„Respawn at the nearest hospital“ für die GTA-Reihe.</p><a href="https://gta.fandom.com/wiki/Hospitals" target="_blank" rel="noopener">gta.fandom.com/wiki/Hospitals</a></div>
-      <div class="source-card"><div class="label">Los Santos</div><h3>GTA Today: All Saints General</h3><p>Respawn-Punkt für die Westseite von Los Santos.</p><a href="https://gtatoday.com/maps/gta-san-andreas/all-saints-general-hospital" target="_blank" rel="noopener">gtatoday.com · All Saints</a></div>
-      <div class="source-card"><div class="label">Los Santos</div><h3>GTA Today: County General</h3><p>Respawn-Punkt für East Los Santos.</p><a href="https://gtatoday.com/maps/gta-san-andreas/county-general-hospital" target="_blank" rel="noopener">gtatoday.com · County General</a></div>
-      <div class="source-card"><div class="label">Locations</div><h3>WikiGTA &amp; gtadb</h3><p>Karten aller Krankenhaus-Standorte; 8 Hospital-Marker.</p><a href="https://en.wikigta.org/wiki/Hospitals_(GTA_San_Andreas)" target="_blank" rel="noopener">wikigta.org · Hospitals</a><a href="https://gtadb.io/gta-san-andreas/map" target="_blank" rel="noopener">gtadb.io · Map</a></div>
+      <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>8 Respawn-Kliniken, „nearest hospital“ nach dem Tod.</p><a href="https://gta.wiki/w/Hospitals" target="_blank" rel="noopener">gta.wiki/w/Hospitals</a></div>
+      <div class="source-card"><div class="label">Karte</div><h3>GTA Wiki: San Andreas Street Map</h3><p>Die Straßenkarte im Hintergrund; CC BY-NC-SA 3.0.</p><a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">gta.wiki · Street Map</a></div>
+      <div class="source-card"><div class="label">Koordinaten</div><h3>SampStack: San Andreas Locations</h3><p>6 Spawn-Koordinaten (All Saints, County, SF, Crippen, Fort Carson, El Quebrados).</p><a href="https://github.com/SampStack/san-andreas-locations" target="_blank" rel="noopener">github.com/SampStack · san-andreas-locations</a></div>
+      <div class="source-card"><div class="label">Path-Nodes</div><h3>GTAMods: Paths (GTA SA)</h3><p>64 NODES*.DAT, 28-Byte-Nodes, 750×750-Areargitter.</p><a href="https://gtamods.com/wiki/Paths_(GTA_SA)" target="_blank" rel="noopener">gtamods.com/wiki/Paths_(GTA_SA)</a></div>
     </div></div>
   </section>
 
   <section class="slide" data-slide="11" data-no="11">
     <div class="copy">
-      <div class="section-head"><span class="section-no">11</span><span class="section-title">Praxis</span></div>
+      <div class="section-head"><span class="section-no">11</span><span class="section-title">Spieldaten</span></div>
+      <div class="sentences"><p class="sentence">Die Straßen sind ein echter Graph.</p></div>
+      <p class="body-text">Aus den 64 <b>NODES*.DAT</b>: 30.587 Fahrzeug-Nodes. Ein k-NN-Graph plus Multi-Source-Dijkstra von den 8 Kliniken ergibt die Netzwerk-Voronoi auf den echten Straßen.</p>
+      <p class="body-text">29.979 Nodes sind erreichbar; 124 Komponenten. Die Farben zeigen, welche Klinik über den Straßenweg am nächsten ist.</p>
+      <p class="body-text">Weitere Beispiele aus den Spieldaten: <b>info.zon</b> (rechteckige Zonen), <b>map.zon</b> (Stadtregionen), Polizei-Restarts und Popcycle-Zonen. Nur die Restart- und Path-Logik ist „nächster Punkt“; die Zonen sind ein Gegenbeispiel.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Path-Nodes: GTA:SA data/Paths/NODES*.DAT · eigene Rechnung.</p>
+    </div>
+    <div class="visual"><div class="demo">
+      <div class="demo-head"><span class="label">Netzwerk-Voronoi · Path-Nodes</span><span class="label">30.587 Fahrzeug-Nodes</span></div>
+      <img class="path-img" src="gta_sa_path_voronoi.jpg" alt="GTA San Andreas Karte mit Path-Nodes, eingefärbt nach nächster Klinik über den Straßengraphen">
+      <div class="label" style="margin-top:6px">8 Kliniken · k-NN-Graph · Multi-Source-Dijkstra · Karte: GTA Wiki</div>
+    </div></div>
+  </section>
+
+  <section class="slide" data-slide="12" data-no="12">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">12</span><span class="section-title">Praxis</span></div>
       <div class="sentences"><p class="sentence">So baust du eine Voronoi-Analyse.</p></div>
       <p class="body-text">Sieben Schritte, von den Sites bis zur Validierung.</p>
     </div>
@@ -674,9 +709,9 @@ canvas { display: block; }
     </div></div>
   </section>
 
-  <section class="slide" data-slide="12" data-no="12">
+  <section class="slide" data-slide="13" data-no="13">
     <div class="copy">
-      <div class="section-head"><span class="section-no">12</span><span class="section-title">Quellen</span></div>
+      <div class="section-head"><span class="section-no">13</span><span class="section-title">Quellen</span></div>
       <div class="sentences"><p class="sentence">Weiterlesen.</p></div>
       <p class="body-text">Theorie, Algorithmen, CVT und die GTA-Recherche.</p>
     </div>
@@ -1204,10 +1239,39 @@ function buildCellImage(src) {
 }
 const cellImageE = buildCellImage(mapGrid.srcE);
 const cellImageN = buildCellImage(mapGrid.srcN);
-const gtaView = { click: null };
+const GTA_REAL = [
+  { name: 'All Saints', short: 'All Saints', x: 1172.1243, y: -1323.201, approx: false },
+  { name: 'County General', short: 'County', x: 2034.3092, y: -1402.3984, approx: false },
+  { name: 'SF Medical Center', short: 'SF Medical', x: -2653.6384, y: 638.8214, approx: false },
+  { name: 'Las Venturas Hospital', short: 'Las Venturas', x: 1603.2, y: 1785.6, approx: true },
+  { name: 'Crippen / Montgomery', short: 'Crippen', x: 1241.3552, y: 326.6962, approx: false },
+  { name: 'Fort Carson Medical', short: 'Fort Carson', x: -319.882, y: 1049.0958, approx: false },
+  { name: 'El Quebrados Medical', short: 'El Quebrados', x: -1514.5067, y: 2520.9653, approx: false },
+  { name: 'Angel Pine Medical', short: 'Angel Pine', x: -2220.5, y: -2302.1, approx: true }
+];
+const GTA_MAP = 560;
+const gtaRealView = { click: null };
+const gtaImg = new Image();
+let gtaImgReady = false;
+gtaImg.onload = () => { gtaImgReady = true; if (current === 2) drawGTA(); };
+gtaImg.src = 'gta_sa_map.jpg';
+function gtaW2M(x, y) { return { x: (x + 3000) / 6000 * GTA_MAP, y: (3000 - y) / 6000 * GTA_MAP }; }
 const roadView = { click: null, mode: 'euclid' };
 const gtaCanvas = $('gtaCanvas');
 const roadCanvas = $('roadCanvas');
+const gtaCoordsEl = $('gtaCoords');
+if (gtaCoordsEl) {
+  gtaCoordsEl.innerHTML = GTA_REAL.map((h, i) => `<div class="coord-row" data-i="${i}"><span><b>K${i + 1}</b> ${h.short}</span><span>${h.approx ? '≈ ' : ''}${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
+  gtaCoordsEl.addEventListener('click', (e) => {
+    const row = e.target.closest('.coord-row');
+    if (!row) return;
+    const i = Number(row.dataset.i);
+    const h = GTA_REAL[i];
+    const m = gtaW2M(h.x, h.y);
+    gtaRealView.click = { mx: m.x, my: m.y, source: i, text: `K${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})${h.approx ? ' · aus Karte' : ''}` };
+    drawGTA();
+  });
+}
 function drawMapBase(ctx, mode, view, readoutEl) {
   const w = MAP_W, h = MAP_H;
   ctx.clearRect(0, 0, w, h);
@@ -1309,15 +1373,19 @@ function drawMapBase(ctx, mode, view, readoutEl) {
 }
 gtaCanvas.addEventListener('click', (e) => {
   const r = gtaCanvas.getBoundingClientRect();
-  const nx = (e.clientX - r.left) / r.width;
-  const ny = (e.clientY - r.top) / r.height;
-  if (!pointInPoly(nx, ny, MAP_LAND)) { gtaView.click = { text: 'Wasser · keine Klinik', water: true }; drawGTA(); return; }
-  const idx = cellIndex(nx, ny);
-  const src = mapGrid.srcE[idx];
-  if (src < 0) return;
-  const hp = HOSPITALS[src];
-  const dist = Math.hypot((nx - hp.x) * MAP_W, (ny - hp.y) * MAP_H) / 80;
-  gtaView.click = { nx, ny, source: src, text: 'Nächste Klinik <b>' + hp.name + '</b> · ≈ ' + dist.toFixed(1).replace('.', ',') + ' km · Luftlinie' };
+  const mx = (e.clientX - r.left) / r.width * GTA_MAP;
+  const my = (e.clientY - r.top) / r.height * GTA_MAP;
+  if (mx < 0 || my < 0 || mx > GTA_MAP || my > GTA_MAP) return;
+  const wx = (mx / GTA_MAP) * 6000 - 3000;
+  const wy = 3000 - (my / GTA_MAP) * 6000;
+  let best = 0, bd = Infinity;
+  GTA_REAL.forEach((h, i) => { const d = Math.hypot(h.x - wx, h.y - wy); if (d < bd) { bd = d; best = i; } });
+  const h = GTA_REAL[best];
+  const dist = bd / 1000;
+  gtaRealView.click = {
+    mx, my, source: best,
+    text: `K${best + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})${h.approx ? ' · aus Karte' : ''} · ≈ ${dist.toFixed(2)} km`
+  };
   drawGTA();
 });
 roadCanvas.addEventListener('click', (e) => {
@@ -1348,7 +1416,76 @@ roadCanvas.addEventListener('click', (e) => {
 });
 function drawGTA() {
   if (!gtaCanvas) return;
-  drawMapBase(gtaCanvas.getContext('2d'), 'euclid', gtaView, $('gtaReadout'));
+  const ctx = gtaCanvas.getContext('2d');
+  const S = GTA_MAP;
+  ctx.clearRect(0, 0, S, S);
+  if (gtaImgReady) {
+    ctx.drawImage(gtaImg, 0, 0, S, S);
+  } else {
+    ctx.fillStyle = '#f5efdf';
+    ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = 'rgba(20,22,26,.35)';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillText('Karte lädt …', 16, 24);
+  }
+  const sites = GTA_REAL.map((h) => gtaW2M(h.x, h.y));
+  const cells = voronoiPolygons(sites, { x: 0, y: 0, w: S, h: S });
+  cells.forEach((poly, i) => {
+    if (poly.length < 3) return;
+    ctx.beginPath();
+    poly.forEach((p, k) => { if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.closePath();
+    ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], 0.18);
+    ctx.fill();
+    ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], 0.6);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+  sites.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = '7px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('K' + (i + 1), p.x, p.y + 2.5);
+    ctx.textAlign = 'left';
+  });
+  if (gtaRealView.click) {
+    const c = gtaRealView.click;
+    const hp = sites[c.source];
+    ctx.beginPath();
+    ctx.moveTo(c.mx, c.my);
+    ctx.lineTo(hp.x, hp.y);
+    ctx.strokeStyle = 'rgba(180,83,9,.85)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(hp.x, hp.y, 12, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(180,83,9,.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(c.mx, c.my, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#14161a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(c.mx, c.my, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = '#14161a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  $('gtaReadout').innerHTML = gtaRealView.click ? gtaRealView.click.text : 'Klick auf die Karte';
+  if (gtaCoordsEl) {
+    const active = gtaRealView.click ? gtaRealView.click.source : -1;
+    gtaCoordsEl.querySelectorAll('.coord-row').forEach((row, i) => row.classList.toggle('is-on', i === active));
+  }
 }
 function drawRoad() {
   if (!roadCanvas) return;

@@ -216,6 +216,7 @@
         scenes[nextName] = entry;
       },
       resize: function () { if (scene && scene.resize) scene.resize(); },
+      loading: function () { return !!(scene && typeof scene.loading === "function" && scene.loading()); },
       setControl: function (name, value) { return scene && scene.setControl ? scene.setControl(name, value) : false; },
       pause: function () { if (scene && scene.pause) scene.pause(); },
       resume: function () { if (scene && scene.resume) scene.resume(); },

@@ -2329,12 +2329,19 @@
     function finish() {
       demoLoaderTimer = setTimeout(hideDemoLoader, wait);
     }
+    function readyToHide() {
+      if (demo && typeof demo.loading === "function" && demo.loading()) {
+        demoLoaderTimer = setTimeout(readyToHide, 120);
+        return;
+      }
+      finish();
+    }
     if (iframe) {
       var loaded = false;
       function onLoad() {
         if (loaded) return;
         loaded = true;
-        finish();
+        readyToHide();
       }
       try {
         if (iframe.contentDocument && iframe.contentDocument.readyState === "complete") onLoad();
@@ -2345,7 +2352,7 @@
       setTimeout(onLoad, 3000);
       return;
     }
-    requestAnimationFrame(function () { requestAnimationFrame(finish); });
+    requestAnimationFrame(function () { requestAnimationFrame(readyToHide); });
   }
   function mountDemo(d, s) {
     if (morphHiddenEl) { morphHiddenEl.style.opacity = ""; morphHiddenEl = null; }
