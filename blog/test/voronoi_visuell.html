@@ -478,7 +478,15 @@ canvas { display: block; }
 .research-note { font-family: var(--mono); font-size: 7px; line-height: 1.5; color: var(--ink-faint); }
 
 .gta-real { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: start; }
-#gtaCanvas { width: 100%; max-width: min(520px, 58vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; }
+#gtaCanvas { width: 100%; max-width: min(520px, 54vh); aspect-ratio: 1; justify-self: center; border-radius: 10px; border: 1px solid var(--line-soft); background: #f5efdf; }
+.gta-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 8px; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 7px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; user-select: none; white-space: nowrap; }
+.toggle input { appearance: none; width: 25px; height: 14px; margin: 0; border-radius: 999px; background: #e6ddcc; position: relative; cursor: pointer; transition: background .2s; }
+.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fffdf7; transition: transform .2s; }
+.toggle input:checked { background: var(--accent); }
+.toggle input:checked::after { transform: translateX(11px); }
+.gta-select { font-family: var(--mono); font-size: 7px; color: var(--ink-soft); background: #faf7ee; border: 1px solid var(--line-soft); border-radius: 6px; padding: 3px 5px; cursor: pointer; }
+.gta-select:disabled { opacity: .45; cursor: default; }
 .coord-list { display: flex; flex-direction: column; gap: 4px; }
 .coord-row { display: flex; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid var(--line-soft); border-radius: 6px; background: #faf7ee; font-family: var(--mono); font-size: 6.5px; color: var(--ink-soft); cursor: pointer; transition: border-color .2s, background .2s; }
 .coord-row b { color: var(--accent); font-weight: 500; }
@@ -536,18 +544,29 @@ canvas { display: block; }
     <div class="copy">
       <div class="section-head"><span class="section-no">02</span><span class="section-title">GTA:SA</span></div>
       <div class="sentences"><p class="sentence">In GTA:SA landest du im nächsten Krankenhaus.</p></div>
-      <p class="body-text">Echte Karte, echte Koordinaten: <b>8 Respawn-Kliniken</b>. Sechs Spawn-Punkte kommen aus einem SA-MP-Datensatz, Las Venturas und Angel Pine sind aus der offiziellen Karte rekonstruiert.</p>
-      <p class="body-text">Klick in die Karte: Die Linie zeigt die Luftlinie, die Farbe die zuständige Klinik. Die Zellen sind die euklidische Voronoi-Zerlegung.</p>
-      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · keine offizielle Spielkarte.</p>
+      <p class="body-text">Acht echte <b>Restart-Punkte</b> aus dem Spielskript <b>main.scm</b>, inklusive z. Die Karte zeigt, wo das Spiel dich nach dem Tod hinsetzt.</p>
+      <p class="body-text">Das Spiel nimmt <b>3D-Distanz</b>: Die Höhe zählt mit. Aber es multipliziert jede Distanz in eine andere Stadt mit <b>6</b>, und nur freigeschaltete Städte sind überhaupt im Topf.</p>
+      <p class="body-text">Klick in die Karte: Die Linie zeigt die Distanz, die Farbe die zuständige Klinik. <b>Höhen</b> legt das Terrain darüber; <b>Spiel-Logik</b> rechnet den echten Stadt-Malus und die Freischaltung.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Höhen: MTA Wiki · GFDL.</p>
     </div>
     <div class="visual"><div class="demo">
       <div class="demo-head"><span class="label">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Voronoi</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Transparenz der Voronoi-Schicht"><span class="label" id="gtaOpacityVal">35 %</span></span></div>
+      <div class="gta-tools">
+        <label class="toggle"><input type="checkbox" id="gtaHeight"> Höhen</label>
+        <label class="toggle"><input type="checkbox" id="gtaGame"> Spiel-Logik</label>
+        <label class="label" for="gtaUnlock">Freischaltung</label>
+        <select class="gta-select" id="gtaUnlock" disabled aria-label="Freigeschaltete Städte">
+          <option value="0">Start · nur LA</option>
+          <option value="1">San Fierro</option>
+          <option value="2" selected>Las Venturas</option>
+        </select>
+      </div>
       <div class="gta-real">
         <canvas id="gtaCanvas" width="560" height="560" aria-label="Echte GTA:SA Karte mit acht Krankenhäusern und Voronoi-Zellen"></canvas>
         <div class="coord-list" id="gtaCoords"></div>
       </div>
       <div class="map-readout" id="gtaReadout">Klick auf die Karte</div>
-      <div class="label" style="margin-top:6px">Karte: <a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">GTA Wiki</a> · CC BY-NC-SA 3.0</div>
+      <div class="label" style="margin-top:6px">Karte: <a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">GTA Wiki</a> · CC BY-NC-SA 3.0 · Höhen: <a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">MTA Wiki</a> · GFDL</div>
     </div></div>
   </section>
 
@@ -664,15 +683,16 @@ canvas { display: block; }
     <div class="copy">
       <div class="section-head"><span class="section-no">10</span><span class="section-title">Recherche · GTA:SA</span></div>
       <div class="sentences"><p class="sentence">Karten gibt es, Voronoi-Karten muss man selbst rechnen.</p></div>
-      <p class="body-text">GTA:SA hat <b>8 Respawn-Kliniken</b>. Sechs exakte Spawn-Koordinaten kommen aus einem SA-MP-Datensatz; Las Venturas und Angel Pine wurden aus der offiziellen Karte rekonstruiert.</p>
+      <p class="body-text">GTA:SA hat <b>8 Restart-Punkte</b>. Die Koordinaten stehen im Spielskript <b>main.scm</b> als <b>ADD_HOSPITAL_RESTART</b>, jeweils mit x, y, z und <b>town_number</b>.</p>
+      <p class="body-text">Die Auswahl im Spiel: <b>3D-Distanz</b> (z zählt mit), <b>×6</b> für eine andere Stadt, und nur Punkte mit <b>town_number ≤ STAT_CITY_UNLOCKED</b>. Im frühen Spiel sind das nur die zwei LA-Kliniken.</p>
       <p class="body-text">Die Spieldaten liefern mehr: <b>64 NODES*.DAT</b> mit 68.237 Path-Nodes (30.587 Fahrzeug-Nodes), <b>info.zon</b> mit rechteckigen Zonen und <b>map.zon</b> mit Stadtregionen. Die Path-Nodes ergeben die Netzwerk-Voronoi eine Folie später.</p>
-      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki, CC BY-NC-SA 3.0 · Spiel: GTA:SA 1.0.</p>
+      <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki, CC BY-NC-SA 3.0 · Höhen: MTA Wiki, GFDL · Spiel: GTA:SA 1.0.</p>
     </div>
     <div class="visual"><div class="source-grid">
       <div class="source-card"><div class="label">Respawn</div><h3>GTA Wiki: Hospitals</h3><p>8 Respawn-Kliniken, „nearest hospital“ nach dem Tod.</p><a href="https://gta.wiki/w/Hospitals" target="_blank" rel="noopener">gta.wiki/w/Hospitals</a></div>
-      <div class="source-card"><div class="label">Karte</div><h3>GTA Wiki: San Andreas Street Map</h3><p>Die Straßenkarte im Hintergrund; CC BY-NC-SA 3.0.</p><a href="https://gta.wiki/w/File:StateofSanAndreas-GTASA-StreetMap.png" target="_blank" rel="noopener">gta.wiki · Street Map</a></div>
-      <div class="source-card"><div class="label">Koordinaten</div><h3>SampStack: San Andreas Locations</h3><p>6 Spawn-Koordinaten (All Saints, County, SF, Crippen, Fort Carson, El Quebrados).</p><a href="https://github.com/SampStack/san-andreas-locations" target="_blank" rel="noopener">github.com/SampStack · san-andreas-locations</a></div>
-      <div class="source-card"><div class="label">Path-Nodes</div><h3>GTAMods: Paths (GTA SA)</h3><p>64 NODES*.DAT, 28-Byte-Nodes, 750×750-Areargitter.</p><a href="https://gtamods.com/wiki/Paths_(GTA_SA)" target="_blank" rel="noopener">gtamods.com/wiki/Paths_(GTA_SA)</a></div>
+      <div class="source-card"><div class="label">Logik</div><h3>gta-reversed: CRestart.cpp</h3><p>3D-Distanz, ×6-Stadt-Malus, Freischaltung über STAT_CITY_UNLOCKED.</p><a href="https://github.com/gta-reversed/gta-reversed/blob/master/source/game_sa/Restart.cpp" target="_blank" rel="noopener">github.com/gta-reversed · Restart.cpp</a></div>
+      <div class="source-card"><div class="label">Punkte</div><h3>GTAMods: 016C</h3><p>ADD_HOSPITAL_RESTART: x, y, z, Heading, town_number; maximal 8 Punkte.</p><a href="https://gtamods.com/wiki/016C" target="_blank" rel="noopener">gtamods.com/wiki/016C</a></div>
+      <div class="source-card"><div class="label">Höhen</div><h3>MTA Wiki: Map Height</h3><p>31×31 Terrainhöhen, 200×200 Einheiten, Blickpunkte von −15 bis 15; GFDL.</p><a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">wiki.multitheftauto.com · Dataset-map-height</a></div>
     </div></div>
   </section>
 
@@ -719,7 +739,7 @@ canvas { display: block; }
       <div class="source-card"><div class="label">Survey</div><h3>Aurenhammer 1991: Voronoi Diagrams</h3><p>Fundamentale Datenstruktur, Algorithmen, Anwendungen.</p><a href="https://doi.org/10.1145/116873.116880" target="_blank" rel="noopener">doi.org/10.1145/116873.116880</a></div>
       <div class="source-card"><div class="label">Buch</div><h3>Okabe et al.: Spatial Tessellations</h3><p>Das Standardwerk zu Voronoi in Raum und GIS.</p><a href="https://www.wiley.com/en-us/Spatial+Tessellations%3A+Concepts+and+Applications+of+Voronoi+Diagrams%2C+2nd+Edition-p-9780471986355" target="_blank" rel="noopener">Wiley · Spatial Tessellations</a></div>
       <div class="source-card"><div class="label">CVT</div><h3>Du, Faber, Gunzburger 1999</h3><p>Centroidal Voronoi Tessellations: Anwendungen und Algorithmen.</p><a href="https://doi.org/10.1137/S0036144599352836" target="_blank" rel="noopener">doi.org/10.1137/S0036144599352836</a></div>
-      <div class="source-card"><div class="label">GTA</div><h3>GTA Wiki &amp; GTA Today</h3><p>Respawn am nächsten Krankenhaus; Spawn-Zonen West/East Los Santos.</p><a href="https://gta.fandom.com/wiki/Hospitals" target="_blank" rel="noopener">gta.fandom.com/wiki/Hospitals</a><a href="https://gtatoday.com/maps/gta-san-andreas/all-saints-general-hospital" target="_blank" rel="noopener">gtatoday.com · All Saints</a></div>
+      <div class="source-card"><div class="label">GTA</div><h3>Restart-Logik &amp; Höhen</h3><p>CRestart.cpp: 3D-Distanz, Stadt-Malus, Freischaltung. MTA-Datensatz: Terrainhöhen.</p><a href="https://github.com/gta-reversed/gta-reversed/blob/master/source/game_sa/Restart.cpp" target="_blank" rel="noopener">github.com/gta-reversed · Restart.cpp</a><a href="https://wiki.multitheftauto.com/wiki/Dataset-map-height" target="_blank" rel="noopener">wiki.multitheftauto.com · map height</a></div>
     </div></div>
   </section>
 
@@ -1239,15 +1259,56 @@ function buildCellImage(src) {
 }
 const cellImageE = buildCellImage(mapGrid.srcE);
 const cellImageN = buildCellImage(mapGrid.srcN);
+const GTA_HEIGHTS = [
+  0, 0, 0, 0, 0, 36, 69, 127, 127, 32, 32, 14, 11, 5, 3, 4, 4, 6, 26, 40, 45, 35, 0, 0, 0, 68, 135, 227, 227, 236, 0,
+  0, 12, 11, 17, 36, 135, 252, 343, 342, 157, 48, 59, 64, 71, 24, 19, 22, 48, 104, 80, 79, 60, 66, 225, 109, 225, 197, 252, 283, 293, 31,
+  0, 40, 69, 46, 124, 298, 414, 442, 383, 293, 176, 316, 316, 98, 44, 55, 55, 104, 104, 98, 87, 64, 66, 225, 109, 225, 78, 74, 118, 223, 95,
+  0, 57, 73, 126, 119, 404, 485, 526, 422, 312, 187, 316, 279, 111, 68, 68, 76, 88, 76, 93, 93, 79, 37, 55, 0, 0, 20, 42, 89, 198, 42,
+  0, 72, 82, 81, 110, 329, 487, 483, 400, 272, 113, 92, 111, 85, 62, 68, 68, 111, 91, 97, 108, 110, 28, 8, 0, 0, 14, 49, 179, 197, 71,
+  0, 68, 127, 138, 174, 185, 273, 268, 243, 78, 66, 66, 71, 74, 63, 56, 71, 159, 209, 145, 95, 90, 30, 15, 0, 0, 35, 83, 177, 175, 122,
+  0, 53, 79, 139, 182, 199, 176, 47, 76, 88, 176, 158, 53, 53, 52, 89, 48, 115, 332, 295, 201, 93, 61, 17, 54, 59, 51, 115, 115, 129, 64,
+  40, 61, 163, 198, 127, 140, 175, 137, 146, 169, 189, 186, 41, 15, 31, 55, 53, 53, 147, 139, 139, 93, 20, 3, 66, 69, 56, 97, 103, 108, 87,
+  53, 167, 161, 137, 133, 125, 145, 196, 194, 180, 205, 194, 41, 39, 39, 15, 53, 60, 109, 105, 109, 17, 21, 18, 74, 75, 130, 130, 93, 109, 96,
+  67, 107, 142, 142, 124, 78, 152, 182, 207, 173, 184, 173, 72, 32, 39, 72, 18, 34, 17, 83, 147, 42, 32, 41, 87, 144, 132, 132, 114, 107, 90,
+  57, 187, 182, 184, 166, 148, 115, 169, 231, 231, 225, 171, 135, 74, 104, 57, 0, 19, 0, 74, 63, 65, 65, 46, 155, 143, 103, 94, 80, 90, 73,
+  5, 187, 190, 171, 168, 147, 173, 200, 206, 139, 156, 247, 209, 125, 154, 101, 69, 0, 18, 50, 72, 63, 77, 82, 139, 139, 153, 161, 135, 91, 69,
+  0, 153, 175, 149, 172, 149, 104, 73, 116, 116, 206, 205, 83, 113, 167, 162, 105, 1, 16, 15, 46, 37, 78, 86, 143, 126, 135, 161, 152, 94, 72,
+  0, 169, 168, 117, 174, 180, 112, 114, 80, 80, 151, 138, 116, 58, 171, 146, 25, 1, 34, 33, 30, 57, 82, 165, 132, 131, 133, 123, 123, 113, 103,
+  38, 162, 162, 143, 68, 112, 26, 59, 46, 64, 81, 79, 4, 39, 93, 26, 27, 27, 24, 27, 31, 54, 172, 79, 127, 128, 121, 111, 80, 97, 96,
+  30, 159, 177, 131, 0, 0, 10, 48, 37, 102, 59, 101, 116, 46, 79, 25, 25, 5, 23, 38, 32, 31, 57, 56, 27, 29, 126, 39, 78, 85, 52,
+  0, 0, 0, 0, 0, 50, 31, 113, 101, 113, 98, 129, 152, 54, 27, 13, 4, 0, 10, 34, 32, 59, 59, 34, 34, 34, 124, 24, 52, 79, 55,
+  0, 0, 0, 0, 0, 33, 34, 113, 80, 107, 124, 118, 147, 133, 52, 65, 57, 30, 30, 32, 31, 48, 41, 38, 35, 55, 50, 41, 64, 82, 48,
+  0, 0, 0, 0, 0, 2, 44, 64, 79, 88, 123, 136, 118, 129, 78, 82, 51, 31, 30, 22, 40, 47, 47, 24, 42, 63, 58, 44, 63, 86, 6,
+  0, 0, 0, 0, 0, 13, 38, 41, 41, 49, 119, 129, 122, 138, 62, 124, 68, 48, 16, 29, 31, 34, 59, 49, 44, 44, 26, 30, 55, 86, 35,
+  0, 0, 0, 35, 90, 82, 41, 48, 54, 64, 110, 184, 144, 155, 165, 135, 60, 51, 44, 34, 56, 38, 48, 51, 24, 25, 34, 16, 32, 53, 54,
+  0, 1, 12, 31, 103, 81, 52, 61, 75, 115, 148, 121, 136, 148, 178, 114, 60, 64, 64, 33, 33, 38, 48, 51, 35, 34, 27, 19, 34, 38, 43,
+  0, 13, 27, 39, 57, 62, 156, 85, 163, 201, 212, 158, 119, 133, 46, 38, 122, 125, 35, 35, 33, 26, 20, 20, 25, 35, 38, 34, 34, 38, 48,
+  0, 13, 25, 80, 93, 42, 77, 86, 329, 277, 180, 102, 119, 113, 69, 74, 124, 113, 35, 35, 25, 39, 47, 23, 38, 35, 35, 38, 34, 38, 46,
+  0, 13, 25, 34, 40, 46, 54, 76, 131, 131, 84, 112, 139, 172, 165, 59, 71, 74, 30, 34, 55, 63, 73, 75, 38, 124, 35, 31, 35, 38, 41,
+  0, 13, 25, 27, 29, 44, 42, 40, 84, 86, 107, 217, 213, 115, 33, 77, 79, 71, 38, 38, 58, 76, 75, 75, 127, 130, 38, 165, 34, 45, 51,
+  0, 25, 32, 44, 26, 39, 41, 50, 52, 52, 115, 200, 225, 131, 63, 42, 64, 68, 16, 35, 85, 85, 65, 107, 100, 99, 103, 74, 31, 26, 35,
+  0, 36, 41, 38, 61, 39, 40, 50, 59, 66, 101, 223, 222, 130, 121, 51, 127, 104, 16, 31, 85, 96, 73, 68, 77, 99, 103, 91, 68, 38, 47,
+  0, 38, 38, 49, 62, 53, 46, 50, 80, 93, 105, 140, 168, 169, 141, 86, 153, 125, 11, 38, 57, 32, 77, 38, 38, 38, 79, 54, 114, 128, 38,
+  0, 0, 38, 48, 62, 46, 43, 56, 80, 93, 94, 84, 100, 57, 46, 54, 71, 19, 40, 40, 38, 35, 31, 30, 31, 25, 35, 38, 61, 78, 41,
+  0, 0, 0, 0, 2, 3, 8, 33, 37, 12, 11, 11, 17, 10, 0, 20, 0, 0, 32, 35, 34, 41, 45, 46, 34, 40, 29, 36, 36, 39, 32
+];
+const GTA_ZONES = [
+  { level: 3, x1: 685, y1: 476.093, x2: 3000, y2: 3000 },
+  { level: 2, x1: -3000, y1: -742.306, x2: -1270.53, y2: 1530.24 },
+  { level: 2, x1: -1270.53, y1: -402.481, x2: -1038.45, y2: 832.495 },
+  { level: 2, x1: -1038.45, y1: -145.539, x2: -897.546, y2: 376.632 },
+  { level: 1, x1: 480, y1: -3000, x2: 3000, y2: -850 },
+  { level: 1, x1: 80, y1: -2101.61, x2: 1075, y2: -1239.61 }
+];
 const GTA_REAL = [
-  { name: 'All Saints', short: 'All Saints', x: 1172.1243, y: -1323.201, approx: false },
-  { name: 'County General', short: 'County', x: 2034.3092, y: -1402.3984, approx: false },
-  { name: 'SF Medical Center', short: 'SF Medical', x: -2653.6384, y: 638.8214, approx: false },
-  { name: 'Las Venturas Hospital', short: 'Las Venturas', x: 1603.2, y: 1785.6, approx: true },
-  { name: 'Crippen / Montgomery', short: 'Crippen', x: 1241.3552, y: 326.6962, approx: false },
-  { name: 'Fort Carson Medical', short: 'Fort Carson', x: -319.882, y: 1049.0958, approx: false },
-  { name: 'El Quebrados Medical', short: 'El Quebrados', x: -1514.5067, y: 2520.9653, approx: false },
-  { name: 'Angel Pine Medical', short: 'Angel Pine', x: -2220.5, y: -2302.1, approx: true }
+  { name: 'All Saints', short: 'All Saints', x: 1180.85, y: -1325.57, z: 12.58, town: 0, level: 1 },
+  { name: 'County General', short: 'County', x: 2027.77, y: -1420.52, z: 15.99, town: 0, level: 1 },
+  { name: 'SF Medical Center', short: 'SF Medical', x: -2670.2854, y: 616.4364, z: 13.4531, town: 1, level: 2 },
+  { name: 'Las Venturas Hospital', short: 'Las Venturas', x: 1578.446, y: 1770.6816, z: 9.8358, town: 2, level: 3 },
+  { name: 'Crippen Memorial', short: 'Crippen', x: 1244.437, y: 331.2261, z: 18.5547, town: 1, level: 0 },
+  { name: 'Fort Carson Medical', short: 'Fort Carson', x: -316.3832, y: 1056.045, z: 18.7344, town: 2, level: 0 },
+  { name: 'El Quebrados Medical', short: 'El Quebrados', x: -1514.823, y: 2527.1189, z: 54.7443, town: 2, level: 0 },
+  { name: 'Angel Pine Medical', short: 'Angel Pine', x: -2199.7195, y: -2308.075, z: 29.6181, town: 1, level: 0 }
 ];
 const GTA_MAP = 560;
 const gtaRealView = { click: null };
@@ -1256,27 +1317,187 @@ let gtaImgReady = false;
 gtaImg.onload = () => { gtaImgReady = true; if (current === 2) drawGTA(); };
 gtaImg.src = 'gta_sa_map.jpg';
 function gtaW2M(x, y) { return { x: (x + 3000) / 6000 * GTA_MAP, y: (3000 - y) / 6000 * GTA_MAP }; }
+function gtaClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function heightAtWorld(x, y) {
+  const gx = gtaClamp(x / 200 + 15, 0, 30);
+  const gy = gtaClamp(y / 200 + 15, 0, 30);
+  const x0 = Math.floor(gx), y0 = Math.floor(gy);
+  const x1 = Math.min(30, x0 + 1), y1 = Math.min(30, y0 + 1);
+  const fx = gx - x0, fy = gy - y0;
+  const h00 = GTA_HEIGHTS[x0 * 31 + y0], h10 = GTA_HEIGHTS[x1 * 31 + y0];
+  const h01 = GTA_HEIGHTS[x0 * 31 + y1], h11 = GTA_HEIGHTS[x1 * 31 + y1];
+  return (h00 * (1 - fx) + h10 * fx) * (1 - fy) + (h01 * (1 - fx) + h11 * fx) * fy;
+}
+function cityLevelAt(x, y) {
+  for (const z of GTA_ZONES) {
+    if (x >= z.x1 && x <= z.x2 && y >= z.y1 && y <= z.y2) return z.level;
+  }
+  return 0;
+}
+const GTA_LEVEL_NAMES = ['Land', 'LA', 'SF', 'LV'];
+function gtaPick(wx, wy) {
+  const useHeight = !!(gtaHeight && gtaHeight.checked);
+  const game = !!(gtaGame && gtaGame.checked);
+  const unlock = gtaUnlock ? Number(gtaUnlock.value) : 2;
+  const level = cityLevelAt(wx, wy);
+  const pz = useHeight ? heightAtWorld(wx, wy) : 0;
+  let best = 0, bestScore = Infinity, bestRaw = Infinity, penalty = false;
+  GTA_REAL.forEach((h, i) => {
+    if (game && h.town > unlock) return;
+    const dx = h.x - wx, dy = h.y - wy, dz = useHeight ? h.z - pz : 0;
+    const raw = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const inOtherCity = game && level !== 0 && level !== h.level;
+    const score = inOtherCity ? raw * 6 : raw;
+    if (score < bestScore) { bestScore = score; bestRaw = raw; best = i; penalty = inOtherCity; }
+  });
+  return { best, raw: bestRaw, score: bestScore, penalty, level, z: pz, useHeight, game };
+}
+function gtaKm(v) { return (v / 1000).toFixed(2).replace('.', ',') + ' km'; }
+function gtaPickText(p) {
+  const h = GTA_REAL[p.best];
+  const parts = [`K${p.best + 1} · <b>${h.name}</b>`];
+  if (p.useHeight) parts.push(`Boden z ≈ ${Math.round(p.z)} m`);
+  parts.push(`${p.useHeight ? '3D' : '2D'} ≈ ${gtaKm(p.raw)}`);
+  if (p.game) {
+    parts.push(GTA_LEVEL_NAMES[p.level]);
+    if (p.penalty) parts.push('Stadt-Malus ×6');
+  }
+  return parts.join(' · ');
+}
+let gtaHeightField = null;
+function getHeightField() {
+  if (gtaHeightField) return gtaHeightField;
+  const S = GTA_MAP;
+  const f = new Float32Array(S * S);
+  for (let py = 0; py < S; py++) {
+    const wy = 3000 - ((py + 0.5) / S) * 6000;
+    for (let px = 0; px < S; px++) {
+      const wx = ((px + 0.5) / S) * 6000 - 3000;
+      f[py * S + px] = heightAtWorld(wx, wy);
+    }
+  }
+  gtaHeightField = f;
+  return f;
+}
+function heightColor(h) {
+  if (h < 20) return [214, 198, 160];
+  if (h < 90) return [126, 158, 107];
+  if (h < 200) return [166, 150, 106];
+  if (h < 350) return [146, 118, 90];
+  if (h < 450) return [176, 160, 142];
+  return [220, 214, 202];
+}
+let gtaHeightOverlay = null;
+function getHeightOverlay() {
+  if (gtaHeightOverlay) return gtaHeightOverlay;
+  const S = GTA_MAP, f = getHeightField();
+  const off = document.createElement('canvas');
+  off.width = off.height = S;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(S, S);
+  const d = img.data;
+  for (let py = 0; py < S; py++) {
+    for (let px = 0; px < S; px++) {
+      const k = py * S + px;
+      const h = f[k];
+      if (h <= 2) continue;
+      const hl = f[k - (px > 0 ? 1 : 0)], hr = f[k + (px < S - 1 ? 1 : 0)];
+      const hu = f[k - (py > 0 ? S : 0)], hd = f[k + (py < S - 1 ? S : 0)];
+      let shade = gtaClamp(0.78 + ((hr - hl) + (hd - hu)) * 0.05, 0.52, 1.22);
+      if (Math.floor(h / 50) !== Math.floor(hl / 50) || Math.floor(h / 50) !== Math.floor(hu / 50)) shade *= 0.78;
+      const c = heightColor(h);
+      const i = k * 4;
+      d[i] = gtaClamp(c[0] * shade, 0, 255);
+      d[i + 1] = gtaClamp(c[1] * shade, 0, 255);
+      d[i + 2] = gtaClamp(c[2] * shade, 0, 255);
+      d[i + 3] = 142;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  gtaHeightOverlay = off;
+  return off;
+}
+const GTA_PALETTE_RGB = PALETTE.map((hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]);
+const gtaCellCache = new Map();
+function getGtaCells(useHeight, game, unlock) {
+  const key = `${useHeight ? 1 : 0}${game ? 1 : 0}${game ? unlock : 0}`;
+  if (gtaCellCache.has(key)) return gtaCellCache.get(key);
+  const S = GTA_MAP;
+  const field = useHeight ? getHeightField() : null;
+  const src = new Uint8Array(S * S);
+  for (let py = 0; py < S; py++) {
+    const wy = 3000 - ((py + 0.5) / S) * 6000;
+    for (let px = 0; px < S; px++) {
+      const wx = ((px + 0.5) / S) * 6000 - 3000;
+      const k = py * S + px;
+      const level = game ? cityLevelAt(wx, wy) : 0;
+      const pz = field ? field[k] : 0;
+      let best = 0, bestScore = Infinity;
+      GTA_REAL.forEach((h, i) => {
+        if (game && h.town > unlock) return;
+        const dx = h.x - wx, dy = h.y - wy, dz = useHeight ? h.z - pz : 0;
+        const raw = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const score = (game && level !== 0 && level !== h.level) ? raw * 6 : raw;
+        if (score < bestScore) { bestScore = score; best = i; }
+      });
+      src[k] = best;
+    }
+  }
+  const off = document.createElement('canvas');
+  off.width = off.height = S;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(S, S);
+  const d = img.data;
+  for (let py = 0; py < S; py++) {
+    for (let px = 0; px < S; px++) {
+      const k = py * S + px;
+      const s = src[k];
+      const edge = (px > 0 && src[k - 1] !== s) || (py > 0 && src[k - S] !== s);
+      const c = GTA_PALETTE_RGB[s % GTA_PALETTE_RGB.length];
+      const f = edge ? 0.72 : 1;
+      const i = k * 4;
+      d[i] = c[0] * f;
+      d[i + 1] = c[1] * f;
+      d[i + 2] = c[2] * f;
+      d[i + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  gtaCellCache.set(key, off);
+  return off;
+}
 const roadView = { click: null, mode: 'euclid' };
 const gtaCanvas = $('gtaCanvas');
 const roadCanvas = $('roadCanvas');
 const gtaOpacity = $('gtaOpacity');
 const gtaOpacityVal = $('gtaOpacityVal');
+const gtaHeight = $('gtaHeight');
+const gtaGame = $('gtaGame');
+const gtaUnlock = $('gtaUnlock');
 if (gtaOpacity) {
   gtaOpacity.addEventListener('input', () => {
     gtaOpacityVal.textContent = gtaOpacity.value + ' %';
     drawGTA();
   });
 }
+function onGtaModeChange() {
+  if (gtaUnlock) gtaUnlock.disabled = !(gtaGame && gtaGame.checked);
+  gtaRealView.click = null;
+  drawGTA();
+}
+if (gtaHeight) gtaHeight.addEventListener('change', onGtaModeChange);
+if (gtaGame) gtaGame.addEventListener('change', onGtaModeChange);
+if (gtaUnlock) gtaUnlock.addEventListener('change', onGtaModeChange);
 const gtaCoordsEl = $('gtaCoords');
 if (gtaCoordsEl) {
-  gtaCoordsEl.innerHTML = GTA_REAL.map((h, i) => `<div class="coord-row" data-i="${i}"><span><b>K${i + 1}</b> ${h.short}</span><span>${h.approx ? '≈ ' : ''}${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
+  gtaCoordsEl.innerHTML = GTA_REAL.map((h, i) => `<div class="coord-row" data-i="${i}" title="z ${h.z.toFixed(1)} m · ${GTA_LEVEL_NAMES[h.level]} · Freischaltung ${h.town}"><span><b>K${i + 1}</b> ${h.short}</span><span>${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
   gtaCoordsEl.addEventListener('click', (e) => {
     const row = e.target.closest('.coord-row');
     if (!row) return;
     const i = Number(row.dataset.i);
     const h = GTA_REAL[i];
     const m = gtaW2M(h.x, h.y);
-    gtaRealView.click = { mx: m.x, my: m.y, source: i, text: `K${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})${h.approx ? ' · aus Karte' : ''}` };
+    gtaRealView.click = { mx: m.x, my: m.y, source: i, text: `K${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m` };
     drawGTA();
   });
 }
@@ -1386,14 +1607,8 @@ gtaCanvas.addEventListener('click', (e) => {
   if (mx < 0 || my < 0 || mx > GTA_MAP || my > GTA_MAP) return;
   const wx = (mx / GTA_MAP) * 6000 - 3000;
   const wy = 3000 - (my / GTA_MAP) * 6000;
-  let best = 0, bd = Infinity;
-  GTA_REAL.forEach((h, i) => { const d = Math.hypot(h.x - wx, h.y - wy); if (d < bd) { bd = d; best = i; } });
-  const h = GTA_REAL[best];
-  const dist = bd / 1000;
-  gtaRealView.click = {
-    mx, my, source: best,
-    text: `K${best + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)})${h.approx ? ' · aus Karte' : ''} · ≈ ${dist.toFixed(2)} km`
-  };
+  const pick = gtaPick(wx, wy);
+  gtaRealView.click = { mx, my, source: pick.best, text: gtaPickText(pick) };
   drawGTA();
 });
 roadCanvas.addEventListener('click', (e) => {
@@ -1437,19 +1652,30 @@ function drawGTA() {
     ctx.fillText('Karte lädt …', 16, 24);
   }
   const layerAlpha = gtaOpacity ? Number(gtaOpacity.value) / 100 : 0.35;
+  const useHeight = !!(gtaHeight && gtaHeight.checked);
+  const game = !!(gtaGame && gtaGame.checked);
+  const unlock = gtaUnlock ? Number(gtaUnlock.value) : 2;
+  if (useHeight) ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
   const sites = GTA_REAL.map((h) => gtaW2M(h.x, h.y));
-  const cells = voronoiPolygons(sites, { x: 0, y: 0, w: S, h: S });
-  cells.forEach((poly, i) => {
-    if (poly.length < 3) return;
-    ctx.beginPath();
-    poly.forEach((p, k) => { if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-    ctx.closePath();
-    ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
-    ctx.fill();
-    ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  });
+  if (game || useHeight) {
+    const cells = getGtaCells(useHeight, game, unlock);
+    ctx.globalAlpha = layerAlpha;
+    ctx.drawImage(cells, 0, 0, S, S);
+    ctx.globalAlpha = 1;
+  } else {
+    const cells = voronoiPolygons(sites, { x: 0, y: 0, w: S, h: S });
+    cells.forEach((poly, i) => {
+      if (poly.length < 3) return;
+      ctx.beginPath();
+      poly.forEach((p, k) => { if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
+      ctx.fill();
+      ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  }
   sites.forEach((p, i) => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);

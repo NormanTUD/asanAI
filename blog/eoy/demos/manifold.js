@@ -4,24 +4,6 @@
   if (!core) return;
   var esc = core.esc, clamp = core.clamp, lerp = core.lerp, ease = core.ease;
 
-  function waitTf(asset) {
-    if (window.tf) return window.tf.ready ? window.tf.ready().then(function () { return window.tf; }) : Promise.resolve(window.tf);
-    if (window.__manifoldTfPromise) return window.__manifoldTfPromise;
-    window.__manifoldTfPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.src = asset || "assets/tf.min.js";
-      script.async = true;
-      script.onload = function () {
-        if (!window.tf) return reject(new Error("tf"));
-        window.tf.ready().then(function () { resolve(window.tf); }).catch(reject);
-      };
-      script.onerror = function () { reject(new Error("tf")); };
-      document.head.appendChild(script);
-    });
-    window.__manifoldTfPromise.catch(function () { window.__manifoldTfPromise = null; });
-    return window.__manifoldTfPromise;
-  }
-
   function manifoldScene(root, api) {
     var DE = api.lang === "de";
     var V = window.LearnSysVisuals;
@@ -66,14 +48,14 @@
     var active = true, ready = false, loadFailed = false, dead = false, done = false, started = false;
     var timer = 0, fast = false, move = 0, pendingStart = false, firstMotion = false;
     var steps = 0, maxSteps = 800;
-    var model = null, optimizer = null, xs = null, weights = null;
-    var sourceT = null, targetT = null;
+    var NET_H = 8, NET_IN = 3, NET_OUT = 5;
+    var theta = null, adamM = null, adamV = null, adamT = 0, paramCount = 0, netCenter = [0, 0, 0];
     var gap = null, meanGap = [0, 0, 0], predParams = [0, 0, 0, 0, 0];
     var outlierMask = [], outlierOffset = [];
     var source0 = [], target0 = [], sourceCur = [], targetCur = [];
     var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
     var initialMean = 1;
-    var perf = { tf: 0, build: 0, warmup: 0, build2: 0, start: 0, firstTick: 0, firstTrain: 0, firstMove: 0 };
+    var perf = { build: 0, start: 0, firstTick: 0, firstTrain: 0, firstMove: 0 };
 
     var N = 7, COUNT = N * N;
     var PAIRS = [
@@ -652,7 +634,6 @@
       var t0 = performance.now();
       try {
         trainOptimizerStep();
-        trainOptimizerStep();
       } catch (e) {}
       perf.warmup = performance.now() - t0;
     }
@@ -733,9 +714,15 @@
         buildModel();
         perf.build = performance.now() - tb;
         warmup();
-        var tb2 = performance.now();
-        buildModel();
-        perf.build2 = performance.now() - tb2;
+        steps = 0;
+        done = false;
+        loss = NaN;
+        lossHistory = [];
+        predParams = [0, 0, meanGap[0], meanGap[1], meanGap[2]];
+        move = 0;
+        firstMotion = false;
+        computeCurrent();
+        updateMetrics();
         ready = true;
         updateStatus();
         draw();
