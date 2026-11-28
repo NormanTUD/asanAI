@@ -62,8 +62,12 @@
         '<div class="ls-d3-legend"><span class="is-target">' + L("Ziel", "target") + '</span><span class="is-learned">' + L("Fehler", "error") + '</span></div>' +
       '</div>' +
       '<aside class="ls-d3-side">' +
-        '<div class="ls-d3-formula"><div class="ls-d3-formula-math"></div><div class="ls-d3-formula-caption"></div></div>' +
+        '<button type="button" class="ls-d3-formula-teaser" aria-label="' + L("Volle Formeln ansehen", "View full formulas") + '">' +
+          '<canvas class="ls-d3-formula-canvas" aria-hidden="true"></canvas>' +
+          '<span class="ls-d3-formula-teaser-label">' + L("Formeln ansehen", "View formulas") + '<small>' + L("Heatmaps · 2 Zahlen + Heatmap", "Heatmaps · 2 numbers + heatmap") + '</small></span>' +
+        '</button>' +
         '<div class="ls-d3-net"><canvas class="ls-d3-net-canvas" role="img" aria-label="' + L("Netzwerk mit zwei Eingaben, zwei versteckten Schichten und einer Ausgabe. Blau ist hohe Aktivierung, Gold niedrige.", "Network with two inputs, two hidden layers, and one output. Blue is high activation, gold is low.") + '"></canvas></div>' +
+        '<div class="ls-d3-loss"><canvas class="ls-d3-loss-canvas" role="img" aria-label="' + L("Loss-Plot mit beschrifteten Achsen. Fahre darüber für genaue Werte.", "Loss plot with labelled axes. Hover for exact values.") + '"></canvas><div class="ls-d3-loss-tip">' + L("Fahre über den Plot für Werte", "Hover the plot for values") + '</div></div>' +
         '<div class="ls-d3-readout"></div>' +
       '</aside>' +
       '<div class="ls-d3-controls">' +
@@ -80,7 +84,14 @@
           '<label>' + L("Neuronen 2", "Neurons 2") + ' <input type="range" class="ls-d3-h2" min="2" max="16" step="1" value="8"><output class="ls-d3-h2-out">8</output></label>' +
           '<button type="button" class="ls-btn ls-btn--tiny ls-d3-apply">' + L("Übernehmen & neu starten", "Apply & restart") + '</button>' +
         '</div>' +
-      '</details>';
+      '</details>' +
+      '<div class="ls-d3-formula-modal" hidden>' +
+        '<div class="ls-d3-formula-modal-panel" role="dialog" aria-modal="true" aria-label="' + L("Formeln", "Formulas") + '">' +
+          '<div class="ls-d3-formula-modal-head"><b>' + L("Formeln · die drei Layer live", "Formulas · the three layers live") + '</b><span class="ls-d3-formula-actions"><button type="button" class="ls-btn ls-btn--tiny ls-d3-formula-restart">' + L("Training neu starten", "Restart training") + '</button><button type="button" class="ls-d3-formula-close" aria-label="' + L("Schließen", "Close") + '">×</button></span></div>' +
+          '<div class="ls-d3-formula-math"></div>' +
+          '<div class="ls-d3-formula-caption"></div>' +
+        '</div>' +
+      '</div>';
     root.appendChild(el);
 
     var stage = el.querySelector(".ls-d3-stage");
@@ -100,6 +111,13 @@
     var h2Out = el.querySelector(".ls-d3-h2-out");
     var formulaMath = el.querySelector(".ls-d3-formula-math");
     var formulaCaption = el.querySelector(".ls-d3-formula-caption");
+    var formulaTeaser = el.querySelector(".ls-d3-formula-teaser");
+    var formulaCanvas = el.querySelector(".ls-d3-formula-canvas");
+    var formulaModal = el.querySelector(".ls-d3-formula-modal");
+    var formulaClose = el.querySelector(".ls-d3-formula-close");
+    var formulaRestart = el.querySelector(".ls-d3-formula-restart");
+    var lossCanvas = el.querySelector(".ls-d3-loss-canvas");
+    var lossTip = el.querySelector(".ls-d3-loss-tip");
     var C = api.colors();
     var DE_NUM = function (v, d) { var s = Number(v).toFixed(d == null ? 2 : d); return DE ? s.replace(".", ",") : s; };
 
@@ -122,6 +140,10 @@
       live: null,
       hparams: { lr: 0.02, h1: 8, h2: 8 },
       lastFormula: 0,
+      history: [],
+      lossGeom: null,
+      lastLossDraw: 0,
+      autoClock: 7.14,
       yaw: 0.7904,
       pitch: 1.28,
       zoom: 1,
@@ -201,6 +223,9 @@
       if (old) setTimeout(function () { try { old.dispose(); } catch (e) {} }, 1500);
       st.step = 0;
       st.loss = NaN;
+      st.history = [];
+      st.lossGeom = null;
+      st.lastLossDraw = 0;
       st.surf = new Float32Array(SURF_N * SURF_N);
       st.act = { a1: new Array(st.hparams.h1).fill(0), a2: new Array(st.hparams.h2).fill(0) };
       st.lastFormula = 0;
@@ -230,6 +255,10 @@
       });
       st.step++;
       st.loss = isFinite(st.loss) ? st.loss * 0.9 + lossVal * 0.1 : lossVal;
+      if (st.step % 5 === 0 && isFinite(st.loss)) {
+        st.history.push({ s: st.step, l: st.loss });
+        if (st.history.length > 420) st.history.splice(0, st.history.length - 420);
+      }
     }
 
     function updateSurface() {
@@ -273,6 +302,7 @@
         w3: Array.from(k3), b3: b3[0],
         k1: Array.from(k1), k2: Array.from(k2), k3: Array.from(k3)
       };
+      drawFormulaTeaser();
       renderLiveFormula();
       updateUi();
     }
@@ -484,17 +514,17 @@
         return { x: xs[li] * f.w, y: y * f.h };
       }
       ctx.fillStyle = C.petrol || "#004b6f";
-      ctx.font = '700 11px "Barlow", "Open Sans", sans-serif';
+      ctx.font = '700 12px "Barlow", "Open Sans", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(L("Neuronen · Punkt (0,0)", "neurons · point (0,0)"), f.w * 0.5, 13);
       ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '600 8px "Open Sans", sans-serif';
+      ctx.font = '600 8.5px "Open Sans", sans-serif';
       ctx.fillText(L("Knoten und Linien: gold = niedrig, blau = hoch", "nodes and lines: gold = low, blue = high"), f.w * 0.5, 27);
       var labels = [L("Eingabe", "input"), L("versteckt 1", "hidden 1"), L("versteckt 2", "hidden 2"), L("Ausgabe", "output")];
       for (var li = 0; li < 4; li++) {
         ctx.fillStyle = C.muted || "#627476";
-        ctx.font = '700 9.5px "Open Sans", sans-serif';
+        ctx.font = '700 10.5px "Open Sans", sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillText(labels[li], xs[li] * f.w, top * f.h - 14);
@@ -547,7 +577,7 @@
       for (var h2i = 0; h2i < h2; h2i++) node(2, h2i, st.act.a2[h2i] || 0, hiddenR);
       node(3, 0, st.probe.out, 7.5);
       ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillText("2", xs[0] * f.w, bottom * f.h + 12);
@@ -561,12 +591,167 @@
       ctx.fillStyle = g;
       ctx.fillRect(lx, ly - 5, lw, 5);
       ctx.fillStyle = C.muted || "#627476";
-      ctx.font = '600 8px "Open Sans", sans-serif';
+      ctx.font = '600 9px "Open Sans", sans-serif';
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       ctx.fillText(L("niedrig", "low"), lx, ly - 8);
       ctx.textAlign = "right";
       ctx.fillText(L("hoch", "high"), lx + lw, ly - 8);
+    }
+
+    function percentColor(v, maxAbs) {
+      var t = Math.max(0, Math.min(1, Math.abs(v) / (maxAbs || 1)));
+      return mix(C.gold || "#9f9700", C.blue || "#1275ac", t);
+    }
+
+    function drawFormulaTeaser() {
+      if (!formulaCanvas) return;
+      var f = fitCached(formulaCanvas, formulaCanvas);
+      if (!f || !f.w) return;
+      var ctx = f.ctx;
+      ctx.clearRect(0, 0, f.w, f.h);
+      var h1 = st.hparams.h1, h2 = st.hparams.h2;
+      var cell = Math.max(2.2, Math.min(4.2, (f.h - 18) / Math.max(8, h1), (f.w - 90) / (2 + 2 * Math.max(8, h2))));
+      var w1W = 2 * cell, w1H = h1 * cell;
+      var w2W = h2 * cell, w2H = h1 * cell;
+      var w3W = h2 * cell, w3H = cell;
+      var gap = 10;
+      var totalW = 12 + gap + w1W + gap + w2W + gap + w3W + gap + 10;
+      var x = Math.max(4, (f.w - totalW) / 2);
+      var cy = f.h / 2;
+      var max1 = 1e-6, max2 = 1e-6, max3 = 1e-6;
+      if (st.live) {
+        st.live.w1.forEach(function (r) { r.forEach(function (v) { max1 = Math.max(max1, Math.abs(v)); }); });
+        st.live.w2mat.forEach(function (r) { r.forEach(function (v) { max2 = Math.max(max2, Math.abs(v)); }); });
+        st.live.w3.forEach(function (v) { max3 = Math.max(max3, Math.abs(v)); });
+      }
+      ctx.font = '600 7px "Open Sans", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted || "#627476";
+      function cells(px, py, rows, cols, values, maxAbs) {
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var v = values ? values[r][c] : 0;
+            ctx.fillStyle = values ? percentColor(v, maxAbs) : (C.line || "#dbe3e0");
+            ctx.fillRect(px + c * cell, py + r * cell, cell - 0.4, cell - 0.4);
+          }
+        }
+      }
+      // input x, y
+      var ix = x;
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.fillText("x,y", ix + 4, cy - 7 * cell - 7);
+      var ix1 = st.probe.x, ix2 = st.probe.y;
+      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (ix1 + 1) / 2);
+      ctx.fillRect(ix, cy - 5, 6, 6);
+      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (ix2 + 1) / 2);
+      ctx.fillRect(ix, cy + 2, 6, 6);
+      // W1
+      var x1 = ix + 12 + gap;
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.fillText("W₁", x1 + w1W / 2, cy - w1H / 2 - 8);
+      cells(x1, cy - w1H / 2, h1, 2, st.live ? st.live.w1 : null, max1);
+      // W2
+      var x2 = x1 + w1W + gap;
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.fillText("W₂", x2 + w2W / 2, cy - w2H / 2 - 8);
+      cells(x2, cy - w2H / 2, h1, h2, st.live ? st.live.w2mat : null, max2);
+      // W3
+      var x3 = x2 + w2W + gap;
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.fillText("W₃", x3 + w3W / 2, cy - w3H / 2 - 8);
+      cells(x3, cy - w3H / 2, 1, h2, st.live ? [st.live.w3] : null, max3);
+      // z
+      var zx = x3 + w3W + gap;
+      ctx.fillStyle = C.petrol || "#004b6f";
+      ctx.fillText("z", zx + 5, cy - 7);
+      ctx.fillStyle = mix(C.gold || "#9f9700", C.blue || "#1275ac", (st.probe.out + 1) / 2);
+      ctx.fillRect(zx, cy - 3, 8, 8);
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.textAlign = "left";
+      ctx.fillText("→", x1 + w1W + 2, cy - 3);
+      ctx.fillText("→", x2 + w2W + 2, cy - 3);
+      ctx.fillText("→", x3 + w3W + 2, cy - 3);
+    }
+
+    function drawLossChart() {
+      if (!lossCanvas) return;
+      var f = fitCached(lossCanvas, lossCanvas);
+      if (!f || !f.w) return;
+      var ctx = f.ctx;
+      ctx.clearRect(0, 0, f.w, f.h);
+      var x0 = 26, x1 = f.w - 8, y0 = 8, y1 = f.h - 16;
+      ctx.strokeStyle = C.line || "#dbe3e0";
+      ctx.lineWidth = 1;
+      for (var i = 1; i < 4; i++) {
+        var gy = Math.round(y0 + (i / 4) * (y1 - y0)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x0 + 0.5, y1); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(L("Schritt", "step"), (x0 + x1) / 2, f.h - 9);
+      ctx.save();
+      ctx.translate(6, (y0 + y1) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Loss", 0, 0);
+      ctx.restore();
+      var hist = st.history;
+      if (hist.length < 2) {
+        st.lossGeom = null;
+        ctx.fillStyle = C.muted || "#627476";
+        ctx.font = '600 9px "Open Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(L("warte auf Loss …", "waiting for loss …"), (x0 + x1) / 2, (y0 + y1) / 2);
+        return;
+      }
+      var min = Infinity, max = -Infinity;
+      for (var j = 0; j < hist.length; j++) { min = Math.min(min, hist[j].l); max = Math.max(max, hist[j].l); }
+      if (!isFinite(min) || !isFinite(max)) return;
+      var span = max - min;
+      if (span < 1e-9) span = Math.max(1e-6, Math.abs(max) * 0.1);
+      min -= span * 0.12;
+      max += span * 0.12;
+      var s0 = hist[0].s, s1 = hist[hist.length - 1].s;
+      if (s1 === s0) s1 = s0 + 1;
+      st.lossGeom = { x0: x0, x1: x1, y0: y0, y1: y1, s0: s0, s1: s1, min: min, max: max };
+      function px(s) { return x0 + ((s - s0) / (s1 - s0)) * (x1 - x0); }
+      function py(l) { return y1 - ((l - min) / (max - min)) * (y1 - y0); }
+      ctx.beginPath();
+      ctx.moveTo(px(hist[0].s), py(hist[0].l));
+      for (var k = 1; k < hist.length; k++) ctx.lineTo(px(hist[k].s), py(hist[k].l));
+      ctx.lineTo(px(hist[hist.length - 1].s), y1);
+      ctx.lineTo(px(hist[0].s), y1);
+      ctx.closePath();
+      ctx.globalAlpha = 0.10;
+      ctx.fillStyle = C.blue || "#1275ac";
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.moveTo(px(hist[0].s), py(hist[0].l));
+      for (var m = 1; m < hist.length; m++) ctx.lineTo(px(hist[m].s), py(hist[m].l));
+      ctx.strokeStyle = C.blue || "#1275ac";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+      var last = hist[hist.length - 1];
+      ctx.beginPath(); ctx.arc(px(last.s), py(last.l), 3, 0, Math.PI * 2); ctx.fillStyle = C.blue || "#1275ac"; ctx.fill();
+      ctx.fillStyle = C.muted || "#627476";
+      ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(max.toFixed(4), x0 - 3, y0 + 1);
+      ctx.fillText(min.toFixed(4), x0 - 3, y1 - 1);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(L("Schritt ", "step ") + last.s, x1, y0 - 2);
     }
 
     function texNum(v) { var s = Number(v).toFixed(3); return DE ? s.replace(".", "{,}") : s; }
@@ -580,6 +765,7 @@
 
     function renderLiveFormula(force) {
       if (!formulaMath) return;
+      if (!force && formulaModal && formulaModal.hidden) return;
       var now = performance.now();
       if (!force && st.live && now - st.lastFormula < 500) return;
       st.lastFormula = now;
@@ -676,9 +862,17 @@
           updateNetwork();
         }
       }
-      if (!st.drag && !st.reduced && st.autoRotate) st.yaw += 0.0018;
+      if (!st.drag && !st.reduced && st.autoRotate) {
+        st.autoClock += 0.016;
+        st.yaw += 0.0022;
+        st.pitch = 0.73 + 0.55 * Math.sin(st.autoClock * 0.22);
+      }
       drawSurface();
       drawNet();
+      if (!st.lastLossDraw || now - st.lastLossDraw > 250) {
+        st.lastLossDraw = now;
+        drawLossChart();
+      }
     }
 
     function boot() {
@@ -710,6 +904,10 @@
     });
     if (autoBtn) autoBtn.addEventListener("click", function () {
       st.autoRotate = !st.autoRotate;
+      if (st.autoRotate) {
+        var phase = Math.max(-1, Math.min(1, (st.pitch - 0.73) / 0.55));
+        st.autoClock = Math.asin(phase) / 0.22;
+      }
       updateUi();
     });
     if (lrInput) lrInput.addEventListener("input", function () { if (lrOut) lrOut.textContent = DE_NUM(lrInput.value, 3); });
@@ -755,13 +953,61 @@
     canvas.addEventListener("dblclick", function () {
       st.yaw = 0.7904; st.pitch = 1.28; st.zoom = 1; st.autoRotate = true; updateUi();
     });
+    if (lossCanvas) {
+      lossCanvas.addEventListener("pointermove", function (e) {
+        if (!st.lossGeom || st.history.length < 2 || !lossTip) return;
+        var r = lossCanvas.getBoundingClientRect();
+        var x = e.clientX - r.left;
+        var g = st.lossGeom;
+        if (x < g.x0 - 2 || x > g.x1 + 2) {
+          lossTip.textContent = L("Fahre über den Plot für Werte", "Hover the plot for values");
+          return;
+        }
+        var s = g.s0 + ((Math.max(g.x0, Math.min(g.x1, x)) - g.x0) / (g.x1 - g.x0)) * (g.s1 - g.s0);
+        var best = st.history[0], dist = Infinity;
+        for (var i = 0; i < st.history.length; i++) {
+          var d = Math.abs(st.history[i].s - s);
+          if (d < dist) { dist = d; best = st.history[i]; }
+        }
+        lossTip.textContent = L("Schritt ", "step ") + best.s + " · Loss " + best.l.toFixed(5);
+      });
+      lossCanvas.addEventListener("pointerleave", function () {
+        if (lossTip) lossTip.textContent = L("Fahre über den Plot für Werte", "Hover the plot for values");
+      });
+    }
+    function openFormulaModal() {
+      if (!formulaModal) return;
+      formulaModal.hidden = false;
+      st.lastFormula = 0;
+      renderLiveFormula(true);
+      if (formulaClose) formulaClose.focus();
+    }
+    function closeFormulaModal() {
+      if (formulaModal) formulaModal.hidden = true;
+    }
+    if (formulaTeaser) formulaTeaser.addEventListener("click", openFormulaModal);
+    if (formulaClose) formulaClose.addEventListener("click", closeFormulaModal);
+    if (formulaRestart) formulaRestart.addEventListener("click", function () {
+      if (!st.ready) return;
+      st.autoRotate = true;
+      st.lastFormula = 0;
+      resetNetwork();
+      renderLiveFormula(true);
+    });
+    if (formulaModal) formulaModal.addEventListener("click", function (e) {
+      if (e.target === formulaModal) closeFormulaModal();
+    });
+    function onKeyDown(e) {
+      if (e.key === "Escape") closeFormulaModal();
+    }
+    document.addEventListener("keydown", onKeyDown);
     function onTheme() { C = api.colors(); }
     window.addEventListener("tm:theme", onTheme);
     function onVis() { if (document.hidden) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
     document.addEventListener("visibilitychange", onVis);
 
     updateUi();
-    renderLiveFormula(true);
+    drawFormulaTeaser();
     boot();
 
     return {
@@ -774,6 +1020,7 @@
         if (st.raf) cancelAnimationFrame(st.raf);
         st.raf = 0;
         document.removeEventListener("visibilitychange", onVis);
+        document.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("tm:theme", onTheme);
         if (st.model) { try { st.model.dispose(); } catch (e) {} st.model = null; }
         if (st.opt) { try { st.opt.dispose(); } catch (e) {} st.opt = null; }

@@ -7550,6 +7550,7 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
 
 /* Deep network: learned 3D surface and visible neurons */
 .ls-d3{
+  position:relative;
   height:100%;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
   display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);grid-template-rows:minmax(0,1fr) auto auto;
   gap:10px;padding:12px 14px 14px;
@@ -7569,8 +7570,29 @@ html.dark .ls-guard-fact-bar,html[data-theme="dark"] .ls-guard-fact-bar{backgrou
 .ls-d3-side{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow-y:auto}
 .ls-d3-net{position:relative;flex:1 1 150px;min-height:150px;max-height:230px;border:1px solid var(--ls-line);background:rgba(255,255,255,.22);overflow:hidden}
 .ls-d3-net-canvas{display:block;width:100%;height:100%}
-.ls-d3-readout{display:flex;flex-wrap:wrap;gap:3px 10px;padding:7px 9px;border:1px solid var(--ls-line);background:rgba(255,255,255,.62);font:600 9.5px/1.3 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-d3-readout{display:flex;flex-wrap:wrap;gap:4px 10px;padding:8px 9px;border:1px solid var(--ls-line);background:rgba(255,255,255,.62);font:600 10.5px/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-d3-readout b{font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-petrol);margin-right:3px}
+.ls-d3-formula-teaser{display:flex;flex-direction:column;gap:3px;align-items:stretch;flex:0 0 auto;height:96px;min-height:96px;padding:6px 8px 4px;border:1px solid var(--ls-line);background:rgba(255,255,255,.46);cursor:pointer;text-align:left;color:inherit;font:inherit;overflow:hidden}
+.ls-d3-formula-teaser:hover{border-color:var(--ls-line-strong);background:rgba(255,255,255,.68)}
+.ls-d3-formula-canvas{display:block;width:100%;height:64px;flex:0 0 64px;min-height:0}
+.ls-d3-formula-teaser-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;font:700 11px/1.2 "Open Sans",sans-serif;color:var(--ls-petrol);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-d3-formula-teaser-label small{font:600 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ls-muted);overflow:hidden;text-overflow:ellipsis}
+.ls-d3-loss{position:relative;flex:0 0 auto;height:112px;min-height:112px;border:1px solid var(--ls-line);background:rgba(255,255,255,.30);overflow:hidden}
+.ls-d3-loss-canvas{display:block;width:100%;height:84px}
+.ls-d3-loss-tip{height:26px;padding:3px 8px;border-top:1px solid var(--ls-line);font:600 9.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ls-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-d3-formula-modal{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,20,30,.58)}
+.ls-d3-formula-modal[hidden]{display:none}
+.ls-d3-formula-modal-panel{position:relative;width:min(980px,96%);height:min(760px,94%);display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--ls-line-strong);background:var(--ls-paper);box-shadow:0 30px 80px -30px rgba(0,20,30,.7);overflow:hidden}
+.ls-d3-formula-modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto}
+.ls-d3-formula-modal-head b{font:700 15px/1.2 "Barlow","Open Sans",sans-serif;color:var(--ls-petrol);letter-spacing:-.01em}
+.ls-d3-formula-actions{display:flex;align-items:center;gap:6px}
+.ls-d3-formula-restart{background:rgba(99,164,75,.14);border-color:var(--ls-green);color:var(--ls-ink)}
+.ls-d3-formula-restart:hover{background:rgba(99,164,75,.24);border-color:var(--ls-green)}
+.ls-d3-formula-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--ls-line-strong);background:rgba(255,255,255,.6);color:var(--ls-petrol);font:700 18px/1 "Barlow",sans-serif;cursor:pointer}
+.ls-d3-formula-close:hover{background:rgba(255,255,255,.9)}
+.ls-d3-formula-modal .ls-d3-formula-math{flex:1 1 auto;max-height:none;overflow:auto;font-size:12px}
+.ls-d3-formula-modal .ls-d3-formula-kicker{font-size:11px}
+.ls-d3-formula-modal .ls-d3-formula-caption{font-size:10.5px}
 .ls-d3-formula{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-width:0;max-height:210px;padding:7px 10px;border:1px solid var(--ls-line);background:rgba(255,255,255,.62);overflow:hidden}
 .ls-d3-formula-math{min-width:0;max-height:180px;overflow:auto;font-size:11px;color:var(--ls-ink)}
 .ls-d3-formula-block + .ls-d3-formula-block{margin-top:8px;padding-top:7px;border-top:1px dashed var(--ls-line)}
