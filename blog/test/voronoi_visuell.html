@@ -446,6 +446,10 @@ canvas { display: block; }
 .seg button { border: 0; background: transparent; padding: 6px 10px; font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); cursor: pointer; }
 .seg button.is-active { background: var(--ink); color: var(--paper); }
 .map-readout { margin-top: 9px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); font-size: 8px; color: var(--ink-soft); }
+.map-tip { position: fixed; z-index: 200; max-width: 280px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,253,247,.97); box-shadow: var(--shadow); font-family: var(--mono); font-size: 8px; line-height: 1.55; color: var(--ink-soft); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+.map-tip.is-on { opacity: 1; transform: none; }
+.map-tip b { color: var(--ink); font-weight: 500; }
+.map-tip .tip-accent { color: var(--accent); }
 .map-readout b { color: var(--accent); font-weight: 500; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
 .metric { padding: 8px 9px; border: 1px solid var(--line-soft); border-radius: 8px; background: #faf7ee; font-family: var(--mono); }
@@ -553,35 +557,27 @@ canvas { display: block; }
   <section class="slide" data-slide="2" data-no="02">
     <div class="copy">
       <div class="section-head"><span class="section-no">02</span><span class="section-title">GTA:SA</span></div>
-      <div class="sentences"><p class="sentence">In GTA:SA landest du im nächsten Krankenhaus.</p></div>
-      <p class="body-text">Acht echte <b>Restart-Punkte</b> aus <b>main.scm</b>, mit x, y, z und <b>town_number</b>. Das Spiel wählt nicht die Klinik mit der kürzesten Luftlinie.</p>
-      <p class="body-text"><b>Malus</b> heißt Strafe: Stehst du in einer Stadt (LA, SF, LV) und die Klinik liegt in einem anderen Stadt-Level, multipliziert das Spiel die 3D-Distanz mit <b>6</b>. Im Land (Level 0) gibt es keinen Malus. In SF gewinnt deshalb die SF-Klinik, auch wenn eine LA-Klinik näher wäre.</p>
+      <div class="sentences"><p class="sentence">Nach dem Tod: Klinik. Nach der Festnahme: Polizei.</p></div>
+      <p class="body-text">Acht <b>Klinik</b>- und sieben <b>Polizei</b>-Restart-Punkte aus <b>main.scm</b>, mit x, y, z und <b>town_number</b>. Das Spiel wählt nicht den Punkt mit der kürzesten Luftlinie.</p>
+      <p class="body-text"><b>Malus</b> heißt Strafe: Stehst du in einer Stadt (LA, SF, LV) und der Punkt liegt in einem anderen Stadt-Level, multipliziert das Spiel die 3D-Distanz mit <b>6</b>. Im Land (Level 0) gibt es keinen Malus. In SF gewinnt deshalb die SF-Wache, auch wenn eine LA-Wache näher wäre.</p>
       <div class="algo-label">So rechnet es</div>
       <pre class="algo"><code>level = GetLevelFromPosition(p)
-for h in hospitals:
+for h in points:
   if h.town &gt; STAT_CITY_UNLOCKED: continue
   d = sqrt(dx*dx + dy*dy + dz*dz)
   if level != 0 and level != h.level:
     d = d * 6
 pick h with min d</code></pre>
-      <p class="body-text"><b>town_number</b> ist die Freischalt-Stufe: 0 ab Start, 1 ab San Fierro, 2 ab Las Venturas.</p>
-      <div class="town-grid">
-        <div class="town-item"><span><b>K1</b> All Saints</span><span>0 · LA</span></div>
-        <div class="town-item"><span><b>K2</b> County</span><span>0 · LA</span></div>
-        <div class="town-item"><span><b>K3</b> SF Medical</span><span>1 · SF</span></div>
-        <div class="town-item"><span><b>K4</b> Las Venturas</span><span>2 · LV</span></div>
-        <div class="town-item"><span><b>K5</b> Crippen</span><span>1 · Land</span></div>
-        <div class="town-item"><span><b>K6</b> Fort Carson</span><span>2 · Land</span></div>
-        <div class="town-item"><span><b>K7</b> El Quebrados</span><span>2 · Land</span></div>
-        <div class="town-item"><span><b>K8</b> Angel Pine</span><span>1 · Land</span></div>
-      </div>
-      <p class="body-text"><b>Höhen:</b> z steckt immer in d. Der Schalter <b>Höhen zeigen</b> legt nur das Terrain darüber; <b>Spiel-Logik</b> schaltet Malus und Freischaltung.</p>
+      <p class="body-text"><b>town_number</b> ist die Freischalt-Stufe: 0 ab Start, 1 ab San Fierro, 2 ab Las Venturas. Die Tabelle zeigt den aktiven Satz.</p>
+      <div class="town-grid" id="gtaTownGrid"></div>
+      <p class="body-text">Die <b>eckigen Kanten</b> sind die rechteckigen <b>map.zon</b>-Stadtzonen: Der ×6-Malus springt genau an diesen Grenzen. Das Raster rechnet 2× aufgelöst und wird beim Zeichnen geglättet; die Zonengrenzen bleiben gerade.</p>
+      <p class="body-text"><b>Höhe:</b> Der Regler skaliert z in d: <b>0 % = 2D</b>, <b>100 % = volle Höhe</b>. <b>Terrain</b> zeigt nur das Höhenraster darüber.</p>
       <p class="body-text" style="color:var(--ink-faint)">Karte: GTA Wiki · CC BY-NC-SA 3.0 · Höhen: MTA Wiki · GFDL.</p>
     </div>
     <div class="visual"><div class="demo">
-      <div class="demo-head"><span class="label">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Voronoi</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Transparenz der Voronoi-Schicht"><span class="label" id="gtaOpacityVal">35 %</span></span></div>
+      <div class="demo-head"><span class="label" id="gtaKindLabel">San Andreas · 8 Kliniken</span><span class="row" style="gap:6px;align-items:center"><label class="label" for="gtaOpacity">Karte ↔ Zellen</label><input id="gtaOpacity" type="range" min="0" max="100" value="35" step="1" style="width:96px;accent-color:var(--accent)" aria-label="Karte zu Voronoi-Zellen"><span class="label" id="gtaOpacityVal">35 % Zellen</span></span></div>
       <div class="gta-tools">
-        <label class="toggle"><input type="checkbox" id="gtaHeight"> Höhen</label>
+        <span class="seg" id="gtaKind"><button data-kind="hospital" class="is-active">Kliniken</button><button data-kind="police">Polizei</button></span>
         <label class="toggle"><input type="checkbox" id="gtaGame"> Spiel-Logik</label>
         <label class="label" for="gtaUnlock">Freischaltung</label>
         <select class="gta-select" id="gtaUnlock" disabled aria-label="Freigeschaltete Städte">
@@ -589,6 +585,10 @@ pick h with min d</code></pre>
           <option value="1">San Fierro</option>
           <option value="2" selected>Las Venturas</option>
         </select>
+        <label class="toggle" title="Höhenraster anzeigen; der Regler bestimmt den z-Anteil in der Distanz"><input type="checkbox" id="gtaHeight"> Terrain</label>
+        <label class="label" for="gtaHeightMix">Höhe</label>
+        <input id="gtaHeightMix" type="range" min="0" max="100" value="100" step="1" style="width:72px;accent-color:var(--accent)" aria-label="Höhenanteil in der Distanz">
+        <span class="label" id="gtaHeightMixVal">100 %</span>
         <span class="hgt-legend" id="gtaHLegend" aria-hidden="true"><span>0</span><i></i><span>526 m</span></span>
       </div>
       <div class="gta-real">
@@ -782,6 +782,7 @@ pick h with min d</code></pre>
     <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> durchgehen</div>
   </footer>
 </div>
+<div class="map-tip" id="gtaTip" role="tooltip"></div>
 <script>
 
 const $ = (id) => document.getElementById(id);
@@ -837,9 +838,11 @@ window.addEventListener('keydown', (e) => {
 let swipeX = null;
 let swipeY = null;
 $('deck').addEventListener('pointerdown', (e) => {
-  if (e.target.closest('input,button,a,.seg')) return;
+  if (e.pointerType === 'mouse') return;
+  if (e.target.closest('input, select, button, a, label, .seg, .toggle, .demo, .visual, canvas, [data-no-swipe]')) return;
   swipeX = e.clientX; swipeY = e.clientY;
 });
+$('deck').addEventListener('pointercancel', () => { swipeX = swipeY = null; });
 $('deck').addEventListener('pointerup', (e) => {
   if (swipeX === null) return;
   const dx = e.clientX - swipeX;
@@ -1330,7 +1333,7 @@ const GTA_ZONES = [
   { level: 1, x1: 480, y1: -3000, x2: 3000, y2: -850 },
   { level: 1, x1: 80, y1: -2101.61, x2: 1075, y2: -1239.61 }
 ];
-const GTA_REAL = [
+const GTA_HOSPITALS = [
   { name: 'All Saints', short: 'All Saints', x: 1180.85, y: -1325.57, z: 12.58, town: 0, level: 1 },
   { name: 'County General', short: 'County', x: 2027.77, y: -1420.52, z: 15.99, town: 0, level: 1 },
   { name: 'SF Medical Center', short: 'SF Medical', x: -2670.2854, y: 616.4364, z: 13.4531, town: 1, level: 2 },
@@ -1340,6 +1343,21 @@ const GTA_REAL = [
   { name: 'El Quebrados Medical', short: 'El Quebrados', x: -1514.823, y: 2527.1189, z: 54.7443, town: 2, level: 0 },
   { name: 'Angel Pine Medical', short: 'Angel Pine', x: -2199.7195, y: -2308.075, z: 29.6181, town: 1, level: 0 }
 ];
+const GTA_POLICE = [
+  { name: 'Los Santos Police', short: 'Los Santos', x: 1550.68, y: -1675.49, z: 14.51, town: 0, level: 1 },
+  { name: 'Dillimore Police', short: 'Dillimore', x: 632.2344, y: -571.7104, z: 15.3515, town: 1, level: 0 },
+  { name: 'Angel Pine Police', short: 'Angel Pine', x: -2163.8286, y: -2387.8169, z: 29.625, town: 1, level: 0 },
+  { name: 'San Fierro Police', short: 'San Fierro', x: -1605.7917, y: 716.8598, z: 11.0241, town: 1, level: 2 },
+  { name: 'Fort Carson Police', short: 'Fort Carson', x: -212.1889, y: 979.4168, z: 18.3219, town: 2, level: 0 },
+  { name: 'El Quebrados Police', short: 'El Quebrados', x: -1393.0723, y: 2633.1162, z: 54.9491, town: 2, level: 0 },
+  { name: 'Las Venturas Police', short: 'Las Venturas', x: 2337.0833, y: 2453.8018, z: 13.9765, town: 2, level: 3 }
+];
+const GTA_EXTRA = { name: 'Mission Extra Hospital', short: 'Extra Hospital', x: -2570.5107, y: 1139.5815, z: 54.8547, radius: 1500, heading: 160 };
+const GTA_SETS = {
+  hospital: { label: 'Kliniken', prefix: 'K', sites: GTA_HOSPITALS },
+  police: { label: 'Polizei', prefix: 'P', sites: GTA_POLICE }
+};
+let gtaKind = 'hospital';
 const GTA_MAP = 560;
 const gtaRealView = { click: null };
 const gtaImg = new Image();
@@ -1365,29 +1383,34 @@ function cityLevelAt(x, y) {
   return 0;
 }
 const GTA_LEVEL_NAMES = ['Land', 'LA', 'SF', 'LV'];
-function gtaPick(wx, wy) {
-  const useHeight = !!(gtaHeight && gtaHeight.checked);
+function gtaHeightFactor() { return gtaHeightMix ? Number(gtaHeightMix.value) / 100 : 1; }
+function gtaPickAt(kind, wx, wy) {
+  const set = GTA_SETS[kind];
   const game = !!(gtaGame && gtaGame.checked);
   const unlock = gtaUnlock ? Number(gtaUnlock.value) : 2;
+  const factor = gtaHeightFactor();
   const level = cityLevelAt(wx, wy);
-  const pz = useHeight ? heightAtWorld(wx, wy) : 0;
-  let best = 0, bestScore = Infinity, bestRaw = Infinity, penalty = false;
-  GTA_REAL.forEach((h, i) => {
-    if (game && h.town > unlock) return;
-    const dx = h.x - wx, dy = h.y - wy, dz = useHeight ? h.z - pz : 0;
-    const raw = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const z = heightAtWorld(wx, wy);
+  let best = 0, bestScore2 = Infinity, bestRaw2 = Infinity, penalty = false;
+  for (let i = 0; i < set.sites.length; i++) {
+    const h = set.sites[i];
+    if (game && h.town > unlock) continue;
+    const dx = h.x - wx, dy = h.y - wy, dz = (h.z - z) * factor;
+    const raw2 = dx * dx + dy * dy + dz * dz;
     const inOtherCity = game && level !== 0 && level !== h.level;
-    const score = inOtherCity ? raw * 6 : raw;
-    if (score < bestScore) { bestScore = score; bestRaw = raw; best = i; penalty = inOtherCity; }
-  });
-  return { best, raw: bestRaw, score: bestScore, penalty, level, z: pz, useHeight, game };
+    const score2 = inOtherCity ? raw2 * 36 : raw2;
+    if (score2 < bestScore2) { bestScore2 = score2; bestRaw2 = raw2; best = i; penalty = inOtherCity; }
+  }
+  return { kind, best, raw: Math.sqrt(bestRaw2), score: Math.sqrt(bestScore2), penalty, level, z, heightPct: Math.round(factor * 100), game };
 }
+function gtaPick(wx, wy) { return gtaPickAt(gtaKind, wx, wy); }
 function gtaKm(v) { return (v / 1000).toFixed(2).replace('.', ',') + ' km'; }
 function gtaPickText(p) {
-  const h = GTA_REAL[p.best];
-  const parts = [`K${p.best + 1} · <b>${h.name}</b>`];
-  if (p.useHeight) parts.push(`Boden z ≈ ${Math.round(p.z)} m`);
-  parts.push(`${p.useHeight ? '3D' : '2D'} ≈ ${gtaKm(p.raw)}`);
+  const set = GTA_SETS[p.kind];
+  const h = set.sites[p.best];
+  const mode = p.heightPct === 0 ? '2D' : '3D';
+  const parts = [`${set.prefix}${p.best + 1} · <b>${h.name}</b>`, `Boden z ≈ ${Math.round(p.z)} m`, `${mode} ≈ ${gtaKm(p.raw)}`];
+  if (p.heightPct > 0 && p.heightPct < 100) parts.push(`Höhe ${p.heightPct} %`);
   if (p.game) {
     parts.push(GTA_LEVEL_NAMES[p.level]);
     if (p.penalty) parts.push('Stadt-Malus ×6');
@@ -1448,12 +1471,16 @@ function getHeightOverlay() {
   return off;
 }
 const GTA_PALETTE_RGB = PALETTE.map((hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]);
+const GTA_CELL_HI = 1120;
+const GTA_CELL_FAST = 560;
 const gtaCellCache = new Map();
-function getGtaCells(useHeight, game, unlock) {
-  const key = `${useHeight ? 1 : 0}${game ? 1 : 0}${game ? unlock : 0}`;
+function getGtaCells(game, unlock, factor, res) {
+  const key = `${gtaKind}|${game ? 1 : 0}|${game ? unlock : 0}|${Math.round(factor * 100)}|${res}`;
   if (gtaCellCache.has(key)) return gtaCellCache.get(key);
-  const S = GTA_MAP;
-  const field = useHeight ? getHeightField() : null;
+  const S = res;
+  const set = GTA_SETS[gtaKind];
+  const field = factor > 0 ? getHeightField() : null;
+  const fieldRes = GTA_MAP;
   const src = new Uint8Array(S * S);
   for (let py = 0; py < S; py++) {
     const wy = 3000 - ((py + 0.5) / S) * 6000;
@@ -1461,15 +1488,16 @@ function getGtaCells(useHeight, game, unlock) {
       const wx = ((px + 0.5) / S) * 6000 - 3000;
       const k = py * S + px;
       const level = game ? cityLevelAt(wx, wy) : 0;
-      const pz = field ? field[k] : 0;
-      let best = 0, bestScore = Infinity;
-      GTA_REAL.forEach((h, i) => {
-        if (game && h.town > unlock) return;
-        const dx = h.x - wx, dy = h.y - wy, dz = useHeight ? h.z - pz : 0;
-        const raw = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        const score = (game && level !== 0 && level !== h.level) ? raw * 6 : raw;
-        if (score < bestScore) { bestScore = score; best = i; }
-      });
+      const pz = field ? field[Math.min(fieldRes - 1, Math.floor(py * fieldRes / S)) * fieldRes + Math.min(fieldRes - 1, Math.floor(px * fieldRes / S))] : 0;
+      let best = 0, bestScore2 = Infinity;
+      for (let i = 0; i < set.sites.length; i++) {
+        const h = set.sites[i];
+        if (game && h.town > unlock) continue;
+        const dx = h.x - wx, dy = h.y - wy, dz = (h.z - pz) * factor;
+        const raw2 = dx * dx + dy * dy + dz * dz;
+        const score2 = (game && level !== 0 && level !== h.level) ? raw2 * 36 : raw2;
+        if (score2 < bestScore2) { bestScore2 = score2; best = i; }
+      }
       src[k] = best;
     }
   }
@@ -1484,7 +1512,7 @@ function getGtaCells(useHeight, game, unlock) {
       const s = src[k];
       const edge = (px > 0 && src[k - 1] !== s) || (py > 0 && src[k - S] !== s);
       const c = GTA_PALETTE_RGB[s % GTA_PALETTE_RGB.length];
-      const f = edge ? 0.72 : 1;
+      const f = edge ? 0.76 : 1;
       const i = k * 4;
       d[i] = c[0] * f;
       d[i + 1] = c[1] * f;
@@ -1494,6 +1522,10 @@ function getGtaCells(useHeight, game, unlock) {
   }
   octx.putImageData(img, 0, 0);
   gtaCellCache.set(key, off);
+  if (gtaCellCache.size > 6) {
+    const oldest = gtaCellCache.keys().next().value;
+    gtaCellCache.delete(oldest);
+  }
   return off;
 }
 const roadView = { click: null, mode: 'euclid' };
@@ -1502,37 +1534,96 @@ const roadCanvas = $('roadCanvas');
 const gtaOpacity = $('gtaOpacity');
 const gtaOpacityVal = $('gtaOpacityVal');
 const gtaHeight = $('gtaHeight');
+const gtaHeightMix = $('gtaHeightMix');
+const gtaHeightMixVal = $('gtaHeightMixVal');
 const gtaGame = $('gtaGame');
 const gtaUnlock = $('gtaUnlock');
 const gtaHLegend = $('gtaHLegend');
-if (gtaOpacity) {
-  gtaOpacity.addEventListener('input', () => {
-    gtaOpacityVal.textContent = gtaOpacity.value + ' %';
-    drawGTA();
+const gtaKindEl = $('gtaKind');
+const gtaKindLabel = $('gtaKindLabel');
+const gtaTownGridEl = $('gtaTownGrid');
+const gtaTip = $('gtaTip');
+let gtaDrawFrame = 0;
+let gtaDrawQuality = 'fast';
+function scheduleGtaDraw(quality = 'fast') {
+  if (quality === 'hi') gtaDrawQuality = 'hi';
+  if (gtaDrawFrame) return;
+  gtaDrawFrame = requestAnimationFrame(() => {
+    gtaDrawFrame = 0;
+    const q = gtaDrawQuality;
+    gtaDrawQuality = 'fast';
+    drawGTA(q);
   });
 }
-function onGtaModeChange() {
-  if (gtaUnlock) gtaUnlock.disabled = !(gtaGame && gtaGame.checked);
-  if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
-  gtaRealView.click = null;
-  drawGTA();
+function updateGtaOpacityLabel() {
+  if (gtaOpacityVal) gtaOpacityVal.textContent = (gtaOpacity ? gtaOpacity.value : 35) + ' % Zellen';
 }
-if (gtaHeight) gtaHeight.addEventListener('change', onGtaModeChange);
-if (gtaGame) gtaGame.addEventListener('change', onGtaModeChange);
-if (gtaUnlock) gtaUnlock.addEventListener('change', onGtaModeChange);
+function updateGtaHeightLabel() {
+  if (gtaHeightMixVal) gtaHeightMixVal.textContent = (gtaHeightMix ? gtaHeightMix.value : 100) + ' %';
+}
+if (gtaOpacity) {
+  gtaOpacity.addEventListener('input', () => { updateGtaOpacityLabel(); drawGTA('hi'); });
+}
+if (gtaHeightMix) {
+  gtaHeightMix.addEventListener('input', () => { updateGtaHeightLabel(); scheduleGtaDraw('fast'); });
+  gtaHeightMix.addEventListener('change', () => { updateGtaHeightLabel(); scheduleGtaDraw('hi'); });
+}
+function setGtaKind(kind) {
+  if (!GTA_SETS[kind] || gtaKind === kind) return;
+  gtaKind = kind;
+  gtaRealView.click = null;
+  if (gtaKindEl) gtaKindEl.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.kind === kind));
+  renderGtaCoords();
+  renderGtaTownGrid();
+  if (gtaKindLabel) gtaKindLabel.textContent = `San Andreas · ${GTA_SETS[kind].sites.length} ${GTA_SETS[kind].label}`;
+  scheduleGtaDraw('hi');
+}
+function renderGtaCoords() {
+  if (!gtaCoordsEl) return;
+  const set = GTA_SETS[gtaKind];
+  gtaCoordsEl.innerHTML = set.sites.map((h, i) => `<div class="coord-row" data-i="${i}" title="z ${h.z.toFixed(1)} m · town ${h.town} · ${GTA_LEVEL_NAMES[h.level]}"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
+}
+function renderGtaTownGrid() {
+  if (!gtaTownGridEl) return;
+  const set = GTA_SETS[gtaKind];
+  gtaTownGridEl.innerHTML = set.sites.map((h, i) => `<div class="town-item"><span><b>${set.prefix}${i + 1}</b> ${h.short}</span><span>${h.town} · ${GTA_LEVEL_NAMES[h.level]}</span></div>`).join('');
+}
+function onGtaTerrainChange() {
+  if (gtaHLegend) gtaHLegend.classList.toggle('is-on', !!(gtaHeight && gtaHeight.checked));
+  scheduleGtaDraw('hi');
+}
+function onGtaRulesChange() {
+  if (gtaUnlock) gtaUnlock.disabled = !(gtaGame && gtaGame.checked);
+  gtaRealView.click = null;
+  scheduleGtaDraw('hi');
+}
+if (gtaHeight) gtaHeight.addEventListener('change', onGtaTerrainChange);
+if (gtaGame) gtaGame.addEventListener('change', onGtaRulesChange);
+if (gtaUnlock) gtaUnlock.addEventListener('change', onGtaRulesChange);
+if (gtaKindEl) {
+  gtaKindEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-kind]');
+    if (b) setGtaKind(b.dataset.kind);
+  });
+}
 const gtaCoordsEl = $('gtaCoords');
 if (gtaCoordsEl) {
-  gtaCoordsEl.innerHTML = GTA_REAL.map((h, i) => `<div class="coord-row" data-i="${i}" title="z ${h.z.toFixed(1)} m · ${GTA_LEVEL_NAMES[h.level]} · Freischaltung ${h.town}"><span><b>K${i + 1}</b> ${h.short}</span><span>${h.x.toFixed(0)}, ${h.y.toFixed(0)}</span></div>`).join('');
   gtaCoordsEl.addEventListener('click', (e) => {
     const row = e.target.closest('.coord-row');
     if (!row) return;
     const i = Number(row.dataset.i);
-    const h = GTA_REAL[i];
+    const set = GTA_SETS[gtaKind];
+    const h = set.sites[i];
     const m = gtaW2M(h.x, h.y);
-    gtaRealView.click = { mx: m.x, my: m.y, source: i, text: `K${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m` };
-    drawGTA();
+    gtaRealView.click = { mx: m.x, my: m.y, source: i, wx: h.x, wy: h.y, auto: false, text: `${set.prefix}${i + 1} · <b>${h.name}</b> · (${h.x.toFixed(1)}, ${h.y.toFixed(1)}) · z ${h.z.toFixed(1)} m · town ${h.town}` };
+    drawGTA('hi');
   });
 }
+updateGtaOpacityLabel();
+updateGtaHeightLabel();
+renderGtaCoords();
+renderGtaTownGrid();
+if (gtaKindLabel) gtaKindLabel.textContent = `San Andreas · ${GTA_SETS[gtaKind].sites.length} ${GTA_SETS[gtaKind].label}`;
 function drawMapBase(ctx, mode, view, readoutEl) {
   const w = MAP_W, h = MAP_H;
   ctx.clearRect(0, 0, w, h);
@@ -1684,30 +1775,15 @@ function drawGTA() {
     ctx.fillText('Karte lädt …', 16, 24);
   }
   const layerAlpha = gtaOpacity ? Number(gtaOpacity.value) / 100 : 0.35;
-  const useHeight = !!(gtaHeight && gtaHeight.checked);
+  const showTerrain = !!(gtaHeight && gtaHeight.checked);
   const game = !!(gtaGame && gtaGame.checked);
   const unlock = gtaUnlock ? Number(gtaUnlock.value) : 2;
-  if (useHeight) ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
+  if (showTerrain) ctx.drawImage(getHeightOverlay(), 0, 0, S, S);
   const sites = GTA_REAL.map((h) => gtaW2M(h.x, h.y));
-  if (game || useHeight) {
-    const cells = getGtaCells(useHeight, game, unlock);
-    ctx.globalAlpha = layerAlpha;
-    ctx.drawImage(cells, 0, 0, S, S);
-    ctx.globalAlpha = 1;
-  } else {
-    const cells = voronoiPolygons(sites, { x: 0, y: 0, w: S, h: S });
-    cells.forEach((poly, i) => {
-      if (poly.length < 3) return;
-      ctx.beginPath();
-      poly.forEach((p, k) => { if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-      ctx.closePath();
-      ctx.fillStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
-      ctx.fill();
-      ctx.strokeStyle = hexA(PALETTE[i % PALETTE.length], layerAlpha);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-  }
+  const cells = getGtaCells(game, unlock);
+  ctx.globalAlpha = layerAlpha;
+  ctx.drawImage(cells, 0, 0, S, S);
+  ctx.globalAlpha = 1;
   sites.forEach((p, i) => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);

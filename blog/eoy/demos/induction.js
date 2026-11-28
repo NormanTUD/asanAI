@@ -44,8 +44,8 @@
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Schaltkreis aus zwei Schichten: Schicht 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt."
-        : "Two-layer circuit: layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks.",
+        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt."
+        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -899,7 +899,7 @@
         });
     }
 
-    function drawLayerBand(c, x, y, w, h, color, title, sub, tooltip) {
+    function drawLayerBand(c, x, y, w, h, color, title, sub, tooltip, right) {
       c.save();
       c.fillStyle = V.alpha(color, 0.045);
       c.fillRect(x, y, w, h);
@@ -910,14 +910,14 @@
       c.fillRect(x, y, 4, h);
       c.fillStyle = color;
       c.font = '800 11px "Barlow", "Open Sans", sans-serif';
-      c.textAlign = "left";
+      c.textAlign = right ? "right" : "left";
       c.textBaseline = "top";
-      c.fillText(title, x + 12, y + 7);
+      c.fillText(title, right ? x + w - 12 : x + 12, y + 7);
       c.fillStyle = V.alpha(C.soft, 0.75);
       c.font = '600 7.5px "Open Sans", sans-serif';
-      c.fillText(sub, x + 12, y + 21);
+      c.fillText(sub, right ? x + w - 12 : x + 12, y + 21);
       c.restore();
-      addHover(x + 8, y + 2, 150, 28, tooltip);
+      addHover(right ? x + w - 158 : x + 8, y + 2, 150, 28, tooltip);
     }
 
     function drawCircuit(c) {
@@ -927,21 +927,23 @@
       var pred = DE ? "bellt" : "barks";
       head(c, DE ? "Zwei Schichten, ein Trick" : "Two layers, one trick", pad, 30, { size: small ? 17 : 21 });
       txt(c, small
-        ? (DE ? "Schicht 1 schreibt den Vorgänger. Schicht 2 findet ihn im Key. OV kopiert das nächste Token." : "Layer 1 writes the predecessor. Layer 2 finds it in the key. OV copies the next token.")
-        : (DE ? "Schicht 1 schreibt „Vorgänger: " + tok + "“ an Position 2. Schicht 2 liest das im Key; die Query des aktuellen " + tok + " passt. OV kopiert „" + pred + "“." : "Layer 1 writes “predecessor: " + tok + "” at position 2. Layer 2 reads it in the key; the current " + tok + " query matches. OV copies “" + pred + "”."),
+        ? (DE ? "Unten die Embeddings. Schicht 1 schreibt den Vorgänger, Schicht 2 findet ihn im Key, OV kopiert." : "Embeddings at the bottom. Layer 1 writes the predecessor, layer 2 finds it in the key, OV copies.")
+        : (DE ? "Unten liegen die Token-Embeddings. Schicht 1 schreibt „Vorgänger: " + tok + "“ an Position 2. Schicht 2 liest das im Key; die Query des aktuellen " + tok + " passt. OV kopiert „" + pred + "“." : "The token embeddings sit at the bottom. Layer 1 writes “predecessor: " + tok + "” at position 2. Layer 2 reads it in the key; the current " + tok + " query matches. OV copies “" + pred + "”."),
         pad, 50, { size: small ? 9.2 : 10.2, color: C.muted });
       accent(c, pad, 64, 38);
 
       var yTok = H * 0.62;
       var tw = small ? 34 : 40, th = small ? 30 : 34;
-      var x0 = W * 0.15, x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.83;
+      var x0 = W * (small ? 0.23 : 0.15), x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.83;
       var badgeSize = small ? 7.8 : 8.8;
       var badgeText = (DE ? "Vorgänger: " : "predecessor: ") + tok;
       var bw = pillWidth(c, badgeText, badgeSize);
       var badgeX = x1;
       var badgeY = yTok - th / 2 - (small ? 36 : 46);
       var layer2Top = badgeY - (small ? 66 : 82);
-      var layer1Bottom = yTok - th / 2 - 6;
+      var embTop = yTok - th / 2 - 4;
+      var embBottom = yTok + th / 2 + 20;
+      var layer1Bottom = embTop;
       var layer2ArcY = layer2Top + (badgeY - layer2Top) * 0.52;
       var layer1ArcY = badgeY + Math.min(18, Math.max(10, (layer1Bottom - badgeY) * 0.45));
       var labelSize = small ? 7.8 : 8.8;
@@ -952,6 +954,9 @@
       drawLayerBand(c, pad, badgeY, W - 2 * pad, layer1Bottom - badgeY, C.blue,
         DE ? "Layer 1" : "Layer 1", small ? (DE ? "Previous" : "previous") : (DE ? "Previous-Token-Head" : "Previous-token head"),
         DE ? "Schicht 1: Sie liest das Token an Position 1 und schreibt an Position 2 die Vorgängerinformation." : "Layer 1: it reads the token at position 1 and writes the predecessor information at position 2.");
+      drawLayerBand(c, pad, embTop, W - 2 * pad, embBottom - embTop, C.teal || C.sky,
+        small ? (DE ? "Embed" : "Embed") : (DE ? "Embedding" : "Embedding"), small ? (DE ? "Tokens" : "tokens") : (DE ? "Token-Vektoren" : "token vectors"),
+        DE ? "Embedding-Layer: Hier liegen die Token-Vektoren für Hund, bellt, …, Hund an ihren Positionen." : "Embedding layer: the token vectors for dog, barks, …, dog sit here at their positions.");
 
       // Layer 2: query at position 4 travels up into the layer and meets the key at the boundary.
       curveArrow(c, [
@@ -968,7 +973,7 @@
         [badgeX - bw / 2 - 4, badgeY]
       ], V.alpha(C.blue, 0.88), 1.5, false);
       // OV belongs to the induction head in layer 2; it copies from position 2 to position 4.
-      var yCopy = yTok + th / 2 + (small ? 26 : 34);
+      var yCopy = embBottom + (small ? 22 : 28);
       curveArrow(c, [
         [x1, yTok + th / 2 + 2],
         [x1, yCopy],
@@ -1392,7 +1397,7 @@
       canvas.setAttribute("data-tip", mode === "copy"
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
-          ? (DE ? "Zwei Schichten: Schicht 1 schreibt den Vorgänger in den Strom, Schicht 2 trifft mit der Query den Key bei bellt, OV kopiert bellt." : "Two layers: layer 1 writes the predecessor into the stream, layer 2 uses the query to hit the key at barks, OV copies barks.")
+          ? (DE ? "Unten die Embeddings; darüber Schicht 1, Schicht 2 und OV: Schicht 1 schreibt den Vorgänger, Schicht 2 trifft den Key, OV kopiert bellt." : "Embeddings at the bottom; layer 1, layer 2 and OV above: layer 1 writes the predecessor, layer 2 matches the key, OV copies barks.")
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
             : mode === "emergence"
