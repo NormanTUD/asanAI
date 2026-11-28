@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Busy Beaver / Visuell — die fleißigste Maschine</title>
+<meta name="description" content="Eine visuelle Einführung in Busy Beavers: Turing-Maschinen, das Spiel, ein Live-Simulator für 2, 3 und 4 Zustände, Rekorde, BB(5), BB(6), Wachstum und Unberechenbarkeit. Mit den Pfeiltasten durchgehen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #75f7ff; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
+:root {
+  --bg: #05060b; --text: #f4f7ff; --muted: #9aa5c1; --muted-2: #68738f;
+  --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+  --accent: #75f7ff; --accent-2: #8f7bff;
+  --sans: 'Manrope','Avenir Next','Segoe UI',sans-serif;
+  --serif: 'Instrument Serif','Iowan Old Style','Palatino Linotype',serif;
+  --mono: 'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --ease: cubic-bezier(.22,1,.36,1); --ease-soft: cubic-bezier(.4,0,.2,1);
+  --ok: #7dffb0; --changed: #ffd166; --fail: #ff7a8a;
+}
+* { box-sizing: border-box; }
+html { height: 100%; background: var(--bg); color-scheme: dark; }
+body { height: 100%; margin: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 7% 4%, rgba(61,79,255,.17), transparent 30%), radial-gradient(ellipse at 91% 18%, rgba(0,224,255,.08), transparent 30%), radial-gradient(ellipse at 72% 100%, rgba(164,65,255,.12), transparent 36%), var(--bg);
+  color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .04; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+::selection { background: var(--accent); color: #05060b; }
+button { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; width: 62vw; height: 62vw; border-radius: 50%; background: var(--accent); filter: blur(125px); opacity: .1; transition: background 1.2s var(--ease-soft); animation: drift 30s var(--ease-soft) infinite alternate; }
+.orb.a { top: -32%; left: -16%; } .orb.b { right: -22%; bottom: -42%; background: var(--accent-2); animation-delay: -11s; opacity: .11; }
+.orb.c { left: 38%; top: 50%; width: 34vw; height: 34vw; opacity: .045; background: #5b7cff; animation-delay: -19s; }
+@keyframes drift { 0% { transform: translate3d(-2%,-2%,0) scale(1); } 50% { transform: translate3d(4%,5%,0) scale(1.12); } 100% { transform: translate3d(-1%,8%,0) scale(.95); } }
+.shell { position: relative; z-index: 2; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(20px,3.7vw,68px); }
+.topbar { flex: 0 0 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 13px; font-size: 11px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: #eef3ff; }
+.brand-mark { position: relative; width: 25px; height: 25px; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--accent) 58%,transparent); background: linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,transparent),rgba(255,255,255,.025)); box-shadow: 0 0 22px color-mix(in srgb,var(--accent) 24%,transparent), inset 0 1px 0 rgba(255,255,255,.22); }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb,var(--accent) 74%,transparent); transform: rotate(45deg); border-radius: 1px; }
+.brand-mark::after { inset: 10px; background: var(--accent); border: 0; box-shadow: 0 0 12px var(--accent); }
+.brand .slash { color: var(--accent); }
+.top-meta { display: flex; align-items: center; gap: clamp(16px,2.8vw,38px); white-space: nowrap; }
+.top-label { font-size: 9px; letter-spacing: .2em; color: var(--muted-2); text-transform: uppercase; }
+.top-count { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+.top-count i { width: 36px; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.25)); }
+.top-count b { color: var(--text); font-weight: 500; }
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px,.8fr) minmax(0,1.2fr); gap: clamp(28px,4.4vw,82px); padding-bottom: clamp(16px,2.8vh,34px); }
+.copy { min-height: 0; display: flex; flex-direction: column; position: relative; }
+.copy-stage { position: relative; flex: 1; min-height: 0; }
+.copy-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: clamp(54px,8vh,90px); opacity: 0; transform: translate3d(0,22px,0); filter: blur(7px); pointer-events: none; transition: opacity .55s var(--ease-soft), transform .8s var(--ease), filter .55s var(--ease-soft); }
+.copy-slide.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(17px,2.4vh,28px); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.kicker-index { color: var(--accent); font-size: 10px; }
+.kicker-line { width: 33px; height: 1px; background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 90%,transparent),transparent); box-shadow: 0 0 9px color-mix(in srgb,var(--accent) 55%,transparent); }
+h1 { margin: 0; max-width: 13ch; font-size: clamp(41px,4.55vw,74px); font-weight: 700; line-height: .96; letter-spacing: -.055em; color: #f6f8ff; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; background: linear-gradient(115deg,var(--accent) 5%,#f5ffff 45%,var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.copy-body { margin-top: clamp(22px,3vh,34px); max-width: 43ch; }
+.copy-body p { margin: 0; color: #aeb8d2; font-size: clamp(13.5px,1.06vw,16px); line-height: 1.7; letter-spacing: -.012em; }
+.copy-body p + p { margin-top: 12px; }
+.copy-body strong { color: #f0f4ff; font-weight: 600; }
+.copy-body em { color: var(--accent); font-style: normal; }
+.copy-body code { font-family: var(--mono); font-size: .88em; color: #e7edff; }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 24px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.085); border-radius: 10px; background: linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); font-family: var(--mono); font-size: 9.5px; letter-spacing: .055em; color: #8792ad; line-height: 1; }
+.formula b { color: var(--accent); font-weight: 500; }
+.formula .op { color: var(--muted-2); }
+.formula .sep { width: 1px; height: 11px; background: rgba(255,255,255,.1); margin: 0 3px; }
+.nav { position: relative; z-index: 4; display: flex; align-items: center; gap: clamp(10px,1.2vw,18px); padding-top: clamp(12px,1.8vh,20px); border-top: 1px solid var(--line); }
+.nav-btn { flex: 0 0 auto; width: clamp(40px,3.4vw,48px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); display: grid; place-items: center; cursor: pointer; transition: background .25s, border-color .25s, transform .35s var(--ease), opacity .25s, color .25s; }
+.nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 11%,transparent); border-color: color-mix(in srgb,var(--accent) 46%,transparent); transform: translateY(-2px); color: var(--accent); }
+.nav-btn:disabled { opacity: .24; cursor: default; }
+.nav-btn:focus-visible, .nav-dot:focus-visible, .run-btn:focus-visible, .ghost-btn:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nav-track { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nav-dot { flex: 0 0 9px; height: 22px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; transition: flex-basis .4s var(--ease); }
+.nav-dot::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; border-radius: 2px; background: rgba(255,255,255,.15); transform: translateY(-50%); transition: background .3s, box-shadow .3s; }
+.nav-dot:hover::after { background: rgba(255,255,255,.32); }
+.nav-dot.is-active { flex-basis: 26px; }
+.nav-dot.is-active::after { background: var(--accent); box-shadow: 0 0 11px color-mix(in srgb,var(--accent) 76%,transparent); }
+.nav-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding-left: 2px; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; color: var(--muted-2); text-transform: uppercase; }
+.nav-meta b { color: var(--muted); font-weight: 500; }
+.stage-shell { min-height: 0; display: flex; flex-direction: column; }
+.stage { --mx: 60%; --my: 30%; position: relative; flex: 1; min-height: 0; border-radius: 30px; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.105); background: radial-gradient(ellipse at 50% -8%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 42%), linear-gradient(148deg,rgba(17,23,44,.91),rgba(7,9,18,.95) 55%,rgba(5,7,14,.97)); box-shadow: 0 45px 120px -34px rgba(0,0,0,.92), 0 8px 30px -12px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.095); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 8%,transparent),transparent 68%); }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 120px rgba(1,3,10,.4); }
+.stage-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); -webkit-mask-image: radial-gradient(ellipse at 52% 48%,#000 10%,transparent 78%); }
+.stage-aurora { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: .13; background: var(--accent); }
+.stage-aurora.a { width: 36%; height: 40%; left: -11%; top: 12%; }
+.stage-aurora.b { width: 34%; height: 38%; right: -12%; bottom: -10%; background: var(--accent-2); opacity: .1; }
+.hud { position: absolute; z-index: 10; top: 0; left: 0; right: 0; height: 58px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--muted-2); }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hud-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: breathe 2.8s ease-in-out infinite; flex: 0 0 auto; }
+@keyframes breathe { 0%,100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.stage-bottom { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 46px; padding: 0 clamp(22px,2.4vw,30px); display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; font-family: var(--mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2); }
+.stage-hint { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-hint::before { content: ""; width: 18px; height: 1px; background: color-mix(in srgb,var(--accent) 55%,transparent); flex: 0 0 auto; }
+.live { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: color-mix(in srgb,var(--accent) 70%,#fff 5%); }
+.live i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: breathe 2s ease-in-out infinite; }
+.scenes { position: absolute; inset: 0; z-index: 2; }
+.scene { position: absolute; inset: 0; padding: 72px clamp(20px,2.6vw,34px) 52px; opacity: 0; transform: translate3d(0,14px,0) scale(.986); filter: blur(9px); pointer-events: none; transition: opacity .62s var(--ease-soft), transform .9s var(--ease), filter .62s var(--ease-soft); }
+.scene.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.diagram { position: relative; width: 100%; height: 100%; min-height: 0; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.wire { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wire.hot { stroke: color-mix(in srgb,var(--accent) 58%,transparent); stroke-dasharray: 4 8; animation: dash 4.5s linear infinite; filter: drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 44%,transparent)); }
+.wire.soft { stroke: rgba(255,255,255,.075); stroke-dasharray: 2 10; }
+@keyframes dash { to { stroke-dashoffset: -72; } }
+.packet-dot { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)); }
+.packet-dot.alt { fill: var(--accent-2); }
+.node { position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.node-orb { position: relative; flex: 0 0 auto; width: clamp(44px,4.6vw,60px); height: clamp(44px,4.6vw,60px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--accent); border: 1px solid color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.08)); background: radial-gradient(circle at 34% 25%,rgba(255,255,255,.16),transparent 38%), rgba(10,13,25,.74); box-shadow: 0 16px 38px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16); }
+.node-orb svg { width: 41%; height: 41%; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.node-name { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.075); background: rgba(7,9,18,.68); font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: #e8eeff; white-space: nowrap; }
+.node-name small { font-size: 7px; letter-spacing: .035em; text-transform: none; color: var(--muted); }
+.glass { position: relative; border: 1px solid rgba(255,255,255,.095); background: linear-gradient(165deg,rgba(255,255,255,.042),rgba(255,255,255,.008) 42%), rgba(8,11,22,.66); border-radius: 18px; box-shadow: 0 28px 70px -24px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+.floating-card { position: absolute; z-index: 6; padding: 12px 14px; border: 1px solid rgba(255,255,255,.085); border-radius: 15px; background: rgba(8,11,22,.7); backdrop-filter: blur(16px); box-shadow: 0 22px 55px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+.cap { font-family: var(--mono); font-size: 7.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-2); }
+.mono { font-family: var(--mono); }
+.ghost-word { position: absolute; z-index: 0; right: 3%; top: 9%; font-size: clamp(100px,15vw,220px); font-weight: 800; letter-spacing: -.09em; line-height: .75; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.038); pointer-events: none; user-select: none; }
+.kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 1px solid rgba(255,255,255,.13); border-radius: 5px; background: rgba(255,255,255,.035); font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.key-hint { flex: 0 0 31px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 0 5px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
+.key-hint span { display: flex; align-items: center; gap: 7px; }
+.arriving { opacity: 0; }
+.scene.is-active .arriving { animation: arrive .8s var(--ease) both; animation-delay: var(--delay,0s); }
+@keyframes arrive { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mini-tag { font-family: var(--mono); font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; }
+.run-btn { border: 1px solid color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 13%,transparent); color: var(--accent); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, transform .3s var(--ease), opacity .25s; }
+.run-btn:hover:not(:disabled) { background: color-mix(in srgb,var(--accent) 22%,transparent); transform: translateY(-1px); }
+.run-btn:disabled { opacity: .4; cursor: default; }
+.ghost-btn { border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); color: var(--muted); border-radius: 9px; padding: 8px 13px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+.ghost-btn:hover { border-color: rgba(255,255,255,.28); color: var(--text); }
+.chip { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); border-radius: 8px; padding: 8px 9px; font-family: var(--mono); font-size: 8px; color: var(--muted); cursor: pointer; text-align: left; transition: border-color .25s, background .25s, color .25s; }
+.chip:hover { border-color: rgba(255,255,255,.18); color: var(--text); }
+.chip.is-active { border-color: color-mix(in srgb,var(--accent) 45%,transparent); background: color-mix(in srgb,var(--accent) 11%,transparent); color: var(--accent); }
+.note { margin-top: 10px; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted-2); }
+.note b { color: var(--accent); font-weight: 500; }
+.bb-layout { height: 100%; display: grid; grid-template-columns: 1.16fr .84fr; gap: clamp(10px,1.6vw,18px); }
+.bb-left, .bb-right { padding: clamp(12px,1.6vw,18px); display: flex; flex-direction: column; min-height: 0; }
+.bb-canvas { flex: 1; min-height: 0; width: 100%; display: block; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.24); }
+.machine-select { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.machine-select .chip { flex: 1; text-align: center; font-size: 7px; padding: 6px 7px; }
+.sim-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.ctrl-card { margin-top: 10px; padding: 10px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.018); }
+.ctrl-row { display: grid; grid-template-columns: 70px 1fr 46px; gap: 9px; align-items: center; }
+.ctrl-row + .ctrl-row { margin-top: 9px; }
+.ctrl-row label { font-family: var(--mono); font-size: 7.5px; color: var(--muted); }
+.ctrl-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+.ctrl-row b { text-align: right; font-family: var(--mono); font-size: 9px; font-weight: 500; color: var(--accent); }
+.readout { margin-top: 10px; padding: 10px 11px; border-radius: 9px; border: 1px solid color-mix(in srgb,var(--accent) 22%,transparent); background: color-mix(in srgb,var(--accent) 6%,transparent); }
+.ro-lbl { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.ro-val { margin-top: 3px; font-family: var(--mono); font-size: clamp(18px,2.2vw,27px); font-weight: 500; letter-spacing: -.03em; color: var(--accent); }
+.ro-sub { margin-top: 2px; font-family: var(--mono); font-size: 6.5px; color: var(--muted-2); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.stat { padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); font-family: var(--mono); }
+.stat span { display: block; font-size: 6px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); }
+.stat b { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--text); }
+.stat b.hot { color: var(--accent); }
+.machine-table { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); }
+.mt-row { display: grid; grid-template-columns: 26px 1fr 1fr; gap: 6px; padding: 4px 6px; border-radius: 5px; background: rgba(255,255,255,.018); font-size: 6.5px; color: var(--muted-2); }
+.mt-row.head { background: none; text-transform: uppercase; letter-spacing: .08em; color: var(--muted-2); font-size: 5.5px; }
+.mt-row b { color: var(--text); font-weight: 500; }
+.mt-row .st { color: var(--accent); }
+
+.value-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+.value-cell { padding: 7px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.018); text-align: center; font-family: var(--mono); }
+.value-cell span { display: block; font-size: 6px; color: var(--muted-2); }
+.value-cell b { display: block; margin-top: 3px; font-size: 9px; font-weight: 500; color: var(--text); }
+.value-cell.is-active { border-color: color-mix(in srgb,var(--accent) 42%,transparent); background: color-mix(in srgb,var(--accent) 8%,transparent); }
+.value-cell.is-active b { color: var(--accent); }
+.tower { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: var(--mono); }
+.tower .tw { padding: 6px 14px; border-radius: 7px; border: 1px solid color-mix(in srgb,var(--accent) 28%,transparent); background: color-mix(in srgb,var(--accent) 7%,transparent); color: var(--accent); font-size: clamp(9px,1.2vw,13px); letter-spacing: .04em; }
+.tower .tw.op { border: 0; background: none; color: var(--muted-2); padding: 1px; }
+.tower .tw.big { border-color: color-mix(in srgb,var(--accent-2) 34%,transparent); background: color-mix(in srgb,var(--accent-2) 7%,transparent); color: var(--accent-2); }
+
+.proof-card { padding: clamp(12px,1.6vw,18px); }
+.proof-card h3 { margin: 7px 0 0; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text); }
+.proof-card p { margin: 6px 0 0; font-family: var(--mono); font-size: 7.5px; line-height: 1.65; color: var(--muted); }
+.proof-card p b { color: var(--accent); font-weight: 500; }
+.proof-verdict { margin-top: 10px; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.24); font-family: var(--mono); font-size: 7.5px; line-height: 1.6; color: var(--muted-2); }
+.proof-verdict b { color: var(--accent); font-weight: 500; }
+.proof-verdict.is-bad { border-color: color-mix(in srgb,var(--fail) 38%,transparent); background: color-mix(in srgb,var(--fail) 7%,transparent); }
+.proof-verdict.is-bad b { color: var(--fail); }
+
+.data-table { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); }
+.dt-row { display: grid; grid-template-columns: 28px 1fr 1fr 1.2fr; gap: 6px; padding: 5px 7px; border-radius: 5px; background: rgba(255,255,255,.018); font-size: 6.5px; color: var(--muted-2); }
+.dt-row.head { background: none; text-transform: uppercase; letter-spacing: .08em; font-size: 5.5px; }
+.dt-row b { color: var(--text); font-weight: 500; }
+.dt-row .ok { color: var(--ok); }
+.dt-row .warn { color: var(--changed); }
+.dt-row .bad { color: var(--fail); }
+
+.constellation { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; width: min(72%,580px); aspect-ratio: 1; border: 1px dashed rgba(255,255,255,.075); border-radius: 50%; transform: translate(-50%,-50%); animation: spin 60s linear infinite; }
+.orbit-ring.two { width: min(48%,390px); border-style: solid; border-color: color-mix(in srgb,var(--accent) 12%,transparent); animation-direction: reverse; animation-duration: 42s; }
+.orbit-ring::before, .orbit-ring::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); top: -2px; left: 50%; }
+.orbit-ring::after { top: auto; bottom: -2px; opacity: .5; }
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.core-packet { position: relative; z-index: 3; width: clamp(112px,14vw,154px); height: clamp(112px,14vw,154px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb,var(--accent) 38%,transparent); background: radial-gradient(circle at 35% 24%,rgba(255,255,255,.15),transparent 38%), rgba(9,12,22,.76); box-shadow: 0 0 70px -16px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.core-packet strong { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--text); }
+.core-packet span { font-family: var(--mono); font-size: 6px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
+.orbit-node { position: absolute; z-index: 4; left: var(--x); top: var(--y); transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.orbit-icon { width: clamp(35px,4vw,47px); height: clamp(35px,4vw,47px); border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.1); background: rgba(9,12,23,.74); color: var(--accent); box-shadow: 0 12px 30px -12px rgba(0,0,0,.85); }
+.orbit-icon svg { width: 42%; height: 42%; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.orbit-node span { font-family: var(--mono); font-size: 6.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.two-col { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(9px,1.4vw,15px); align-content: center; }
+.source-card { padding: clamp(12px,1.5vw,17px); }
+.source-card h3 { margin: 7px 0 0; font-family: var(--mono); font-size: 9px; font-weight: 500; line-height: 1.5; color: var(--text); }
+.source-card p { margin: 6px 0 0; font-family: var(--mono); font-size: 7px; line-height: 1.6; color: var(--muted); }
+.source-card a { display: block; margin-top: 7px; font-family: var(--mono); font-size: 6.5px; color: var(--accent); text-decoration: none; word-break: break-all; }
+.source-card a:hover { text-decoration: underline; }
+
+@media (max-width: 1180px) { .top-label { display: none; } .app { grid-template-columns: minmax(300px,.76fr) minmax(0,1.24fr); gap: 30px; } h1 { font-size: clamp(40px,4.7vw,64px); } }
+@media (max-height: 800px) and (min-width: 981px) { .topbar { flex-basis: 66px; } .copy-slide { padding-bottom: 44px; } .kicker { margin-bottom: 16px; } .copy-body { margin-top: 19px; } .formula { margin-top: 17px; } h1 { font-size: clamp(38px,4.2vw,62px); } .scene { padding-top: 64px; } .stage-bottom { height: 40px; } .hud { height: 52px; } }
+@media (max-width: 980px) {
+  body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+  .shell { height: auto; min-height: 100dvh; padding-bottom: 26px; }
+  .topbar { flex-basis: 68px; } .top-meta { gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 26px; padding-bottom: 0; }
+  .copy { min-height: 0; } .copy-stage { min-height: 0; flex: none; }
+  .copy-slide { position: relative; inset: auto; display: none; padding-bottom: 22px; opacity: 1; transform: none; filter: none; }
+  .copy-slide.is-active { display: flex; }
+  h1 { max-width: 14ch; font-size: clamp(38px,9.4vw,62px); }
+  .copy-body { max-width: 54ch; } .copy-body p { font-size: 14px; }
+  .nav { margin-top: 4px; }
+  .stage { height: clamp(560px,84vh,760px); flex: none; border-radius: 24px; }
+  .key-hint { display: none; } .ghost-word { font-size: 150px; }
+}
+@media (max-width: 700px) { .bb-layout, .two-col { gap: 8px; } .value-grid { gap: 3px; } .ctrl-row { grid-template-columns: 60px 1fr 38px; } }
+@media (max-width: 600px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .brand { font-size: 9.5px; letter-spacing: .2em; } .top-count i { display: none; } .top-count { font-size: 9px; }
+  .copy-slide { padding-bottom: 15px; } .copy-body p { line-height: 1.62; } .formula { font-size: 8.5px; }
+  .nav { gap: 8px; } .nav-dot { flex-basis: 7px; } .nav-dot.is-active { flex-basis: 22px; }
+  .stage { height: 600px; border-radius: 20px; } .scene { padding: 66px 15px 48px; }
+  .hud { padding: 0 17px; font-size: 7.5px; } .stage-bottom { padding: 0 17px; font-size: 7px; }
+  .node-orb { width: 40px; height: 40px; } .node-name { font-size: 6.5px; padding: 3px 6px; } .node-name small { font-size: 6px; }
+  .floating-card { padding: 9px 10px; border-radius: 12px; } .cap { font-size: 6.5px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tape" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v8M10 8v8M14 8v8M18 8v8M12 4v3M12 20v-3"/></symbol>
+  <symbol id="i-machine" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M7 13h10M7 16h6"/></symbol>
+  <symbol id="i-beaver" viewBox="0 0 24 24"><path d="M5 18c0-4 2-6 5-6h4c3 0 5 2 5 6"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="7" r="2"/><path d="M9 9c0 2 1 3 3 3s3-1 3-3M4 18h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M7 16l4-6 3 3 4-7"/></symbol>
+  <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M7 12c0-2 1.4-3.5 3.2-3.5 2.6 0 3.6 7 6.2 7C18.2 15.5 19 14 19 12s-.8-3.5-2.6-3.5c-2.6 0-3.6 7-6.2 7C8.4 15.5 7 14 7 12Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 24 24"><path d="M7 21h10M8 17h8M9 13h6M10 9h4M11 5h2M12 3v18"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Beaver<span class="slash">/</span>Visuell</span></div>
+    <div class="top-meta"><span class="top-label">Die fleißigste Maschine</span><span class="top-count"><b id="topCounter">00</b><i></i><span id="topTotal">12</span></span></div>
+  </header>
+  <main class="app">
+    <section class="copy" aria-label="Kapiteltext">
+      <div class="copy-stage" id="copySlides"></div>
+      <nav class="nav" aria-label="Kapitelnavigation">
+        <button class="nav-btn" id="prevBtn" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <div class="nav-track" id="navTrack" role="tablist" aria-label="Kapitel"></div>
+        <button class="nav-btn" id="nextBtn" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </nav>
+      <div class="nav-meta"><span><b>←</b> <b>→</b> durchgehen</span><span id="counter">00 / 12</span></div>
+    </section>
+    <section class="stage-shell" aria-label="Visuelle Demo">
+      <div class="stage" id="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-aurora a" aria-hidden="true"></div>
+        <div class="stage-aurora b" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true"><div class="hud-left"><span class="hud-dot"></span><span id="hudLeft">Überblick · das Spiel</span></div><div class="hud-right" id="hudRight">1en sammeln</div></div>
+        <div class="scenes" id="scenes">
+
+        <div class="scene is-active" data-scene="0" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="ghost-word" aria-hidden="true">BB</div>
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Das Spiel</span><span class="mini-tag">leeres Band</span></div>
+              <canvas class="bb-canvas" id="gameCanvas" width="760" height="420" aria-label="Turing-Maschine mit Band und Einsen"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Die Regeln</span><span class="mini-tag">n Zustände</span></div>
+              <div class="note" style="margin-top:0;font-size:8px;line-height:1.7">Wähle <b>n Zustände</b>, starte auf einem leeren Band und schreibe so viele <b>1en</b> wie möglich. Am Ende muss die Maschine <b>halten</b>.</div>
+              <div class="stat-grid">
+                <div class="stat"><span>Zustände</span><b id="gameN">4</b></div>
+                <div class="stat"><span>Symbole</span><b>0 / 1</b></div>
+                <div class="stat"><span>Rekord</span><b class="hot" id="gameRecord">13 Einsen</b></div>
+                <div class="stat"><span>Schritte</span><b id="gameSteps">107</b></div>
+              </div>
+              <div class="note">Die Funktion <b>Σ(n)</b> ist das Maximum an Einsen, das eine haltende n-Zustands-Maschine schafft. <b>S(n)</b> ist das Maximum an Schritten. Beide sind nicht berechenbar.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="1" style="--accent:#b9ff66;--accent-2:#55f0c8">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Anatomie</span><span class="mini-tag">Zustände · Band · Kopf</span></div>
+              <canvas class="bb-canvas" id="anatomyCanvas" width="760" height="420" aria-label="Schematische Turing-Maschine mit Zuständen und Band"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Eine Regel</span><span class="mini-tag">liest · schreibt · bewegt</span></div>
+              <div class="machine-table" id="anatomyTable"></div>
+              <div class="note">Jede Zeile ist ein Zustand, jede Spalte ein gelesenes Symbol. Der Eintrag sagt: <b>schreiben</b>, <b>bewegen</b>, <b>nächster Zustand</b>. <b>Z</b> bedeutet halten.</div>
+              <div class="readout"><div class="ro-lbl">Beispiel</div><div class="ro-val" id="anatomyExample" style="font-size:14px">A liest 0 → schreibt 1, geht R, wird B</div><div class="ro-sub">eine einzige Transition</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="2" style="--accent:#ff8b6a;--accent-2:#ffd36e">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Simulator</span><span class="mini-tag">Champions</span></div>
+              <canvas class="bb-canvas" id="simCanvas" width="760" height="420" aria-label="Band des Busy-Beaver-Simulators"></canvas>
+              <div class="machine-select" id="machineSelect">
+                <button class="chip" data-n="2">2 Zustände</button>
+                <button class="chip is-active" data-n="3">3 Zustände · Σ</button>
+                <button class="chip" data-n="4">4 Zustände</button>
+              </div>
+              <div class="sim-controls">
+                <button class="run-btn" id="simStep">Schritt</button>
+                <button class="run-btn" id="simRun">Laufen</button>
+                <button class="ghost-btn" id="simReset">Reset</button>
+              </div>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Live</span><span class="mono" id="simStatus" style="font-size:7px;color:var(--muted)">bereit</span></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Zustand</span><b class="hot" id="simState">A</b></div>
+                <div class="stat"><span>Kopf</span><b id="simHead">0</b></div>
+                <div class="stat"><span>Schritte</span><b id="simSteps">0</b></div>
+                <div class="stat"><span>Einsen</span><b class="hot" id="simOnes">0</b></div>
+              </div>
+              <div class="machine-table" id="simTable"></div>
+              <div class="note" id="simNote">3 Zustände, Einsen-Rekord: 6 Einsen in 14 Schritten. Der Schrittrekordhalter braucht 21 Schritte.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="3" style="--accent:#79f2ff;--accent-2:#8b9bff">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Das Rennen</span><span class="mini-tag">Zufallsstichprobe</span></div>
+              <canvas class="bb-canvas" id="raceCanvas" width="760" height="420" aria-label="Verteilung der Schritte zufälliger Maschinen"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Was passiert?</span><span class="mini-tag">n = 3</span></div>
+              <div class="stat-grid">
+                <div class="stat"><span>halten</span><b class="hot" id="raceHalt">—</b></div>
+                <div class="stat"><span>laufen weiter</span><b id="raceLoop">—</b></div>
+                <div class="stat"><span>bester Lauf</span><b id="raceBest">—</b></div>
+                <div class="stat"><span>Champion</span><b id="raceChamp">21</b></div>
+              </div>
+              <button class="run-btn" id="raceRun" style="margin-top:10px">Neu würfeln</button>
+              <div class="note">Die meisten zufälligen Maschinen halten schnell oder laufen in eine Schleife. Der Champion ist ein seltener Ausreißer. Deshalb reicht Ausprobieren nicht, um <b>alle</b> Maschinen zu entscheiden.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="4" style="--accent:#ffd166;--accent-2:#ff8b6a">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Bekannte Werte</span><span class="mini-tag">log-Skala</span></div>
+              <canvas class="bb-canvas" id="valuesCanvas" width="760" height="420" aria-label="Balkendiagramm der bekannten Busy-Beaver-Werte"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">n</span><span class="mini-tag">1 bis 5</span></div>
+              <div class="ctrl-card">
+                <div class="ctrl-row"><label for="valueN">n</label><input id="valueN" type="range" min="1" max="5" value="4" step="1"><b id="valueNV">4</b></div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat"><span>Σ(n) · Einsen</span><b class="hot" id="valueSigma">13</b></div>
+                <div class="stat"><span>S(n) · Schritte</span><b id="valueSteps">107</b></div>
+              </div>
+              <div class="value-grid" id="valueGrid"></div>
+              <div class="note">Σ(1)=1, Σ(2)=4, Σ(3)=6, Σ(4)=13, Σ(5)=4098. S(5)=47.176.870. BB(5) wurde 2024 von der <b>bbchallenge</b> bewiesen.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="5" style="--accent:#c28bff;--accent-2:#6fffe0">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Wachstum</span><span class="mini-tag">BB schlägt alles</span></div>
+              <canvas class="bb-canvas" id="growthCanvas" width="760" height="420" aria-label="Wachstum von BB im Vergleich zu berechenbaren Funktionen"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Die Skala</span><span class="mini-tag">Turm</span></div>
+              <div class="tower">
+                <div class="tw">10</div>
+                <div class="tw op">↑↑</div>
+                <div class="tw">10</div>
+                <div class="tw op">↑↑</div>
+                <div class="tw">10 ↑↑ 8</div>
+                <div class="tw op">=</div>
+                <div class="tw big">BB(6) &gt; das</div>
+              </div>
+              <div class="note">BB wächst schneller als jede berechenbare Funktion, sogar schneller als ein Turm aus Exponenten. Für n=6 ist der Wert unbekannt; die untere Schranke ist bereits <b>10↑↑10↑↑10↑↑8</b> (Stand 2025).</div>
+              <div class="formula-inline" style="font-family:var(--mono);font-size:8px;color:var(--muted)">BB(n) <span style="color:var(--muted-2)">&gt;</span> <b>f(n)</b> für jede berechenbare f</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="6" style="--accent:#a78bfa;--accent-2:#67e8f9">
+          <div class="bb-layout">
+            <div class="bb-left glass proof-card arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Annahme</span><span class="mini-tag">BB sei berechenbar</span></div>
+              <h3>Ein Orakel für BB</h3>
+              <p>Angenommen, es gibt ein Programm, das für jedes n den Wert BB(n) berechnet. Dann kannst du jede Maschine M mit Eingabe x so entscheiden: Berechne BB(n), wobei n die Größe von M plus einen festen Zusatz ist. Lass M für BB(n) Schritte laufen.</p>
+              <div class="proof-verdict" id="proofStep1">Noch keine Folge gezeigt. Drücke <b>Weiter</b>.</div>
+            </div>
+            <div class="bb-right glass proof-card arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Folge</span><span class="mini-tag">Halting</span></div>
+              <h3>Halting wäre entscheidbar</h3>
+              <p>Ist M nach BB(n) Schritten nicht gehalten, kann es nie mehr halten. Sonst wäre M eine n-Zustands-Maschine, die länger als BB(n) läuft, im Widerspruch zur Definition. Also hätten wir einen Halting-Entscheider.</p>
+              <div class="proof-verdict" id="proofStep2">Das wäre ein Widerspruch: Halting ist unentscheidbar.</div>
+              <button class="run-btn" id="proofBtn" style="margin-top:10px">Weiter</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="7" style="--accent:#ff7ab6;--accent-2:#ffb86b">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Laufen lassen?</span><span class="mini-tag">Looper vs. Halter</span></div>
+              <canvas class="bb-canvas" id="loopCanvas" width="760" height="420" aria-label="Zwei Maschinen: eine läuft endlos, eine hält"></canvas>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Geduld</span><span class="mini-tag">kein Beweis</span></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Looper</span><b id="loopSteps">0 Schritte</b></div>
+                <div class="stat"><span>Halter</span><b class="hot" id="haltSteps">0 Schritte</b></div>
+              </div>
+              <div class="sim-controls">
+                <button class="run-btn" id="loopRun">100 Schritte</button>
+                <button class="ghost-btn" id="loopReset">Reset</button>
+              </div>
+              <div class="note">Der Halter ist nach einem Schritt fertig. Der Looper läuft nach 100, 1000, einer Million Schritten immer noch. <b>Kein endlicher Lauf beweist, dass er nie hält.</b> Man braucht einen Beweis, nicht Geduld.</div>
+              <div class="proof-verdict" id="loopVerdict">Noch nicht gestartet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="8" style="--accent:#5eead4;--accent-2:#60a5fa">
+          <div class="bb-layout">
+            <div class="bb-left glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">BB(5)</span><span class="mini-tag">47.176.870 Schritte</span></div>
+              <canvas class="bb-canvas" id="fiveCanvas" width="760" height="420" aria-label="Fortschritt des 5-Zustands-Rekords"></canvas>
+              <div class="sim-controls">
+                <button class="run-btn" id="fiveRun">Zählen (schematisch)</button>
+                <button class="ghost-btn" id="fiveReset">Reset</button>
+              </div>
+            </div>
+            <div class="bb-right glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Die Maschine</span><span class="mini-tag">Marxen &amp; Buntrock</span></div>
+              <div class="machine-table" id="fiveTable"></div>
+              <div class="stat-grid">
+                <div class="stat"><span>Schritte</span><b class="hot" id="fiveSteps">0</b></div>
+                <div class="stat"><span>Einsen</span><b id="fiveOnes">0</b></div>
+              </div>
+              <div class="note">Der 5-Zustands-Champion wurde 1989 gefunden und 2024 von der <b>bbchallenge</b> als optimal bewiesen. Die Animation zählt schematisch, sie simuliert nicht 47 Millionen Schritte.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="9" style="--accent:#d4ff6a;--accent-2:#60f5ff">
+          <div class="two-col">
+            <div class="proof-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">BB(6)</span><span class="mini-tag">unbekannt</span></div>
+              <h3>Die nächste Stufe ist ein Turm</h3>
+              <p>Niemand kennt BB(6). Die beste untere Schranke stammt aus einer 6-Zustands-Maschine und ist bereits ein Turm aus Pfeilen:</p>
+              <div class="tower">
+                <div class="tw">10</div>
+                <div class="tw op">↑↑</div>
+                <div class="tw">10</div>
+                <div class="tw op">↑↑</div>
+                <div class="tw">10 ↑↑ 8</div>
+                <div class="tw big">BB(6) &gt; das</div>
+              </div>
+              <p>Die Zahl ist so groß, dass sie sich nicht mehr sinnvoll ausschreiben lässt. Und sie ist nur eine <b>untere Schranke</b>, nicht der Wert.</p>
+            </div>
+            <div class="proof-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">ZFC</span><span class="mini-tag">Unabhängigkeit</span></div>
+              <h3>Manche Werte sind beweisbar unerreichbar</h3>
+              <p>Für große n lässt sich der Wert von BB(n) in ZFC nicht mehr entscheiden. Yedidia und Aaronson zeigten 2016, dass das Halten einer konkreten 7.910-Zustands-Maschine unabhängig von ZFC ist.</p>
+              <p>BB ist also nicht nur praktisch schwer, sondern logisch außerhalb jeder festen Axiomatik. Das ist der Grund, warum die <b>busy beaver challenge</b> für n=5 einen formalen Coq-Beweis brauchte.</p>
+              <div class="proof-verdict">Nicht „wir haben noch keine Zeit“, sondern <b>„die Theorie entscheidet es nicht“</b>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="10" style="--accent:#ff9f6b;--accent-2:#ffd166">
+          <div class="two-col">
+            <div class="proof-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Varianten</span><span class="mini-tag">Konventionen</span></div>
+              <h3>Zahlen hängen von den Regeln ab</h3>
+              <div class="data-table">
+                <div class="dt-row head"><span>Fall</span><span>Definition</span><span>Wert</span><span>Anmerkung</span></div>
+                <div class="dt-row"><b>BB(2)</b><span>2 Symbole</span><span class="ok">6 Schritte</span><span>Standard</span></div>
+                <div class="dt-row"><b>BB(2,3)</b><span>3 Symbole</span><span class="ok">38 Schritte</span><span>mehr Symbole, mehr Raum</span></div>
+                <div class="dt-row"><b>Σ vs S</b><span>Einsen vs Schritte</span><span class="warn">verschieden</span><span>Rekordhalter können wechseln</span></div>
+                <div class="dt-row"><b>Band</b><span>einseitig / zweiseitig</span><span class="bad">Werte ändern sich</span><span>immer Definition prüfen</span></div>
+              </div>
+            </div>
+            <div class="proof-card glass arriving" style="--delay:.12s">
+              <div class="card-head"><span class="cap">Was zählt</span><span class="mini-tag">Definition</span></div>
+              <h3>Immer dieselben Fragen</h3>
+              <p>Wie viele Zustände? Wie viele Symbole? Ein- oder zweiseitiges Band? Wird der Haltezustand mitgezählt? Wird Σ (Einsen) oder S (Schritte) maximiert?</p>
+              <p>Die berühmten Werte 1, 4, 6, 13, 4098 gelten für die übliche Definition: 2 Symbole, zweiseitiges Band, Haltezustand zählt nicht als Arbeitszustand, Σ maximiert die Einsen auf dem Band.</p>
+              <div class="proof-verdict">Ein Busy Beaver ohne Konvention ist keine Zahl, sondern eine <b>Familie von Spielen</b>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="11" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="two-col">
+            <div class="source-card glass arriving" style="--delay:.04s">
+              <div class="card-head"><span class="cap">Ursprung</span><span class="mini-tag">1962</span></div>
+              <h3>Tibor Radó: On Non-Computable Functions</h3>
+              <p>Radó führt das Busy-Beaver-Spiel und die nicht berechenbare Funktion ein.</p>
+              <a href="https://doi.org/10.1002/j.1538-7305.1962.tb00480.x" target="_blank" rel="noopener">doi.org/10.1002/j.1538-7305.1962.tb00480.x</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.1s">
+              <div class="card-head"><span class="cap">Überblick</span><span class="mini-tag">2020</span></div>
+              <h3>Scott Aaronson: The Busy Beaver Frontier</h3>
+              <p>Ein lesbarer Überblick über Werte, Wachstum, Unabhängigkeit und offene Fragen.</p>
+              <a href="https://arxiv.org/abs/2004.02809" target="_blank" rel="noopener">arxiv.org/abs/2004.02809</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.16s">
+              <div class="card-head"><span class="cap">BB(5)</span><span class="mini-tag">2024</span></div>
+              <h3>bbchallenge: Determination of the fifth Busy Beaver value</h3>
+              <p>Die kollaborative Community bewies BB(5)=47.176.870 mit einem Coq-verifizierten Beweis.</p>
+              <a href="https://bbchallenge.org" target="_blank" rel="noopener">bbchallenge.org</a>
+              <a href="https://arxiv.org/abs/2509.12337" target="_blank" rel="noopener">arxiv.org/abs/2509.12337</a>
+            </div>
+            <div class="source-card glass arriving" style="--delay:.22s">
+              <div class="card-head"><span class="cap">Rekord</span><span class="mini-tag">1990</span></div>
+              <h3>Marxen, Buntrock: Attacking the Busy Beaver 5</h3>
+              <p>Der 5-Zustands-Champion, der 1989 gefunden und 2024 als optimal bewiesen wurde.</p>
+              <a href="https://turbotm.de/~heiner/BB/mabu90.html" target="_blank" rel="noopener">turbotm.de/~heiner/BB/mabu90.html</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="12" style="--accent:#75f7ff;--accent-2:#8f7bff">
+          <div class="constellation">
+            <svg class="wires" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wire soft" d="M500 360 L500 96M500 360 L776 172M500 360 L900 374M500 360 L770 566M500 360 L500 648M500 360 L230 566M500 360 L100 374M500 360 L224 172"/>
+            </svg>
+            <div class="orbit-ring" aria-hidden="true"></div>
+            <div class="orbit-ring two" aria-hidden="true"></div>
+            <div class="core-packet arriving" style="--delay:.05s"><strong>BB(n)</strong><span>die fleißigste Maschine</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:13.3%;--delay:.16s"><div class="orbit-icon"><svg><use href="#i-tape"/></svg></div><span>Band</span></div>
+            <div class="orbit-node arriving" style="--x:77.6%;--y:23.9%;--delay:.22s"><div class="orbit-icon"><svg><use href="#i-machine"/></svg></div><span>Zustände</span></div>
+            <div class="orbit-node arriving" style="--x:90%;--y:52%;--delay:.28s"><div class="orbit-icon"><svg><use href="#i-clock"/></svg></div><span>Schritte</span></div>
+            <div class="orbit-node arriving" style="--x:77%;--y:78.6%;--delay:.34s"><div class="orbit-icon"><svg><use href="#i-graph"/></svg></div><span>Wachstum</span></div>
+            <div class="orbit-node arriving" style="--x:50%;--y:90%;--delay:.4s"><div class="orbit-icon"><svg><use href="#i-infinity"/></svg></div><span>unendlich</span></div>
+            <div class="orbit-node arriving" style="--x:23%;--y:78.6%;--delay:.46s"><div class="orbit-icon"><svg><use href="#i-lock"/></svg></div><span>unberechenbar</span></div>
+            <div class="orbit-node arriving" style="--x:10%;--y:52%;--delay:.52s"><div class="orbit-icon"><svg><use href="#i-spark"/></svg></div><span>BB(5)</span></div>
+            <div class="orbit-node arriving" style="--x:22.4%;--y:23.9%;--delay:.58s"><div class="orbit-icon"><svg><use href="#i-tower"/></svg></div><span>BB(6)</span></div>
+          </div>
+        </div>
+
+        </div>
+        <div class="stage-bottom" aria-hidden="true"><span class="stage-hint" id="stageHint">Die fleißigste Maschine</span><span class="live"><i></i> live</span></div>
+      </div>
+      <div class="key-hint"><span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span> Szene wechseln</span><span>Kein Scrollen. Nur Verstehen.</span></div>
+    </section>
+  </main>
+</div>
+<script>
+const chapters = [
+  {
+    id: 'game', no: '00', tag: 'Überblick · das Spiel',
+    title: 'Die <em>fleissigste</em> Maschine.',
+    p1: 'Ein Busy Beaver ist eine Turing-Maschine mit n Zuständen, die auf einem leeren Band startet, möglichst viele 1en schreibt und dann hält. Mehr 1en als jede andere haltende Maschine ihrer Größe.',
+    p2: 'Das klingt wie ein harmloses Spiel. Die Funktion BB(n) ist aber <strong>nicht berechenbar</strong> und wächst schneller als jede berechenbare Funktion. Genau das macht sie so interessant.',
+    formula: 'n Zustände <span class="op">→</span> max. <b>1en</b> <span class="op">→</span> halten',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Überblick · Spiel', hudR: '1en sammeln', hint: 'Leeres Band, viele Einsen, dann halten'
+  },
+  {
+    id: 'machine', no: '01', tag: 'Die Maschine',
+    title: 'Lesen. Schreiben. <em>Bewegen</em>.',
+    p1: 'Eine Turing-Maschine hat ein Band, einen Kopf und endlich viele Zustände. In jedem Schritt liest sie ein Symbol, schreibt eines, bewegt den Kopf und wechselt den Zustand.',
+    p2: 'Das ganze Programm ist eine kleine Tabelle: pro Zustand und gelesenem Symbol ein Eintrag. Mehr Zustände bedeuten mehr mögliche Programme, und die Zahl der Programme wächst exponentiell.',
+    formula: 'lesen <span class="op">→</span> schreiben <span class="op">→</span> bewegen <span class="op">→</span> <b>Zustand</b>',
+    accent: '#b9ff66', accent2: '#55f0c8', hudL: 'Maschine · Tabelle', hudR: 'Transition', hint: 'Eine Regel, ein Schritt'
+  },
+  {
+    id: 'sim', no: '02', tag: 'Simulator',
+    title: 'Der <em>Champion</em> live.',
+    p1: 'Wähle 2, 3 oder 4 Zustände. Der Simulator lädt einen Rekordhalter, zeigt das Band und zählt Schritte und Einsen. Mit <strong>Schritt</strong> gehst du einzeln, mit <strong>Laufen</strong> bis zum Halt.',
+    p2: 'Bei 3 Zuständen siehst du den Einsen-Rekord (6 Einsen in 14 Schritten). Bei 4 Zuständen sind es 13 Einsen in 107 Schritten. Der 5-Zustands-Rekord ist mit 47 Millionen Schritten zu lang für eine Animation.',
+    formula: '2 <span class="op">→</span> 4 <span class="sep"></span> 3 <span class="op">→</span> 6 <span class="sep"></span> 4 <span class="op">→</span> <b>13</b>',
+    accent: '#ff8b6a', accent2: '#ffd36e', hudL: 'Simulator · Champions', hudR: 'Schritt / Laufen', hint: 'Maschine wählen · Band beobachten'
+  },
+  {
+    id: 'race', no: '03', tag: 'Das Rennen',
+    title: 'Die meisten laufen <em>ins Leere</em>.',
+    p1: 'Wenn du zufällige Maschinen ziehst, halten viele schnell, andere laufen in eine Schleife. Nur wenige kommen weit. Der Champion ist ein seltener Ausreißer.',
+    p2: 'Genau deshalb reicht es nicht, alle Maschinen einfach laufen zu lassen: Bei einer Schleife weisst du nie, ob sie nach 10 oder nach 10 Milliarden Schritten doch noch hält.',
+    formula: 'viele <span class="op">→</span> früh fertig <span class="sep"></span> wenige <span class="op">→</span> <b>Rekord</b>',
+    accent: '#79f2ff', accent2: '#8b9bff', hudL: 'Rennen · Stichprobe', hudR: 'halten / loop', hint: 'Neu würfeln · Verteilung sehen'
+  },
+  {
+    id: 'values', no: '04', tag: 'Werte',
+    title: '1, 4, 6, 13, <em>4098</em>.',
+    p1: 'Für kleine n sind die Werte bekannt: Σ(1)=1, Σ(2)=4, Σ(3)=6, Σ(4)=13. Bei n=5 wird es ernst: 4098 Einsen, 47.176.870 Schritte.',
+    p2: 'BB(5) wurde 2024 von der bbchallenge als optimal bewiesen, mit einem formalen Coq-Beweis. Bei n=6 ist der Wert unbekannt, und die untere Schranke ist bereits astronomisch.',
+    formula: 'Σ(n) <span class="op">=</span> max. <b>1en</b>',
+    accent: '#ffd166', accent2: '#ff8b6a', hudL: 'Werte · Σ und S', hudR: 'n = 1 … 5', hint: 'n wählen · Werte sehen'
+  },
+  {
+    id: 'growth', no: '05', tag: 'Wachstum',
+    title: 'Schneller als <em>jede</em> Funktion.',
+    p1: 'BB wächst schneller als jede berechenbare Funktion. Nicht nur schneller als 2^n oder n^n, sondern schneller als jede Funktion, die ein Programm berechnen kann.',
+    p2: 'Für n=6 ist die untere Schranke ein Turm aus Pfeilen. Für große n ist der Wert sogar unabhängig von ZFC. BB ist damit ein Fenster in die Grenzen der Mathematik.',
+    formula: 'BB(n) <span class="op">&gt;</span> <b>f(n)</b> <span class="op">∀</span> berechenbar f',
+    accent: '#c28bff', accent2: '#6fffe0', hudL: 'Wachstum · Turm', hudR: 'unvorstellbar', hint: 'Jede berechenbare Funktion verliert'
+  },
+  {
+    id: 'uncomputable', no: '06', tag: 'Unberechenbar',
+    title: 'BB kann es <em>nicht geben</em>.',
+    p1: 'Wäre BB berechenbar, könntest du das Halteproblem lösen: Lass eine Maschine BB(n) Schritte laufen. Hält sie dann nicht, hält sie nie. Das widerspricht Turing.',
+    p2: 'Der Widerspruch ist kein technisches Detail, sondern der Kern. BB ist nicht „zu schwer für unsere Computer“, sondern <strong>prinzipiell nicht berechenbar</strong>.',
+    formula: 'BB <span class="op">→</span> Halting <span class="sep"></span> <b>Widerspruch</b>',
+    accent: '#a78bfa', accent2: '#67e8f9', hudL: 'Unberechenbar · Beweis', hudR: 'Halting', hint: 'Weiter drücken · Widerspruch sehen'
+  }
+  ,
+  {
+    id: 'run', no: '07', tag: 'Geduld',
+    title: 'Geduld ist <em>kein Beweis</em>.',
+    p1: 'Der Halter ist nach einem Schritt fertig. Der Looper läuft nach 100, 1000 oder einer Million Schritten immer noch. Kein endlicher Lauf zeigt dir, dass er nie hält.',
+    p2: 'Für BB(5) mussten rund 100 Millionen Maschinen entschieden werden. Viele brauchten eigene mathematische Argumente, nicht nur mehr Rechenzeit. Genau das macht das Spiel so schwer.',
+    formula: 'endlich laufen <span class="op">≠</span> <b>nie halten</b>',
+    accent: '#ff7ab6', accent2: '#ffb86b', hudL: 'Geduld · Looper', hudR: 'kein Beweis', hint: '100 Schritte · läuft immer noch'
+  },
+  {
+    id: 'bb5', no: '08', tag: 'BB(5)',
+    title: '47 <em>Millionen</em> Schritte.',
+    p1: 'Der 5-Zustands-Champion wurde 1989 von Marxen und Buntrock gefunden. Er schreibt 4098 Einsen und braucht 47.176.870 Schritte.',
+    p2: 'Dass wirklich keine andere 5-Zustands-Maschine mehr schafft, wurde erst 2024 von der bbchallenge bewiesen, mit einem Coq-verifizierten Beweis. Sechzig Jahre Suche endeten.',
+    formula: 'S(5) <span class="op">=</span> <b>47.176.870</b>',
+    accent: '#5eead4', accent2: '#60a5fa', hudL: 'BB(5) · Rekord', hudR: '2024 bewiesen', hint: 'Zählen · Rekord sehen'
+  },
+  {
+    id: 'bb6', no: '09', tag: 'BB(6)',
+    title: 'Der <em>Turm</em>.',
+    p1: 'BB(6) ist unbekannt. Die beste untere Schranke stammt aus einer 6-Zustands-Maschine und ist ein Turm aus Pfeilen: mehr als 10↑↑10↑↑10↑↑8 Schritte.',
+    p2: 'Für große n ist der Wert sogar unabhängig von ZFC. Yedidia und Aaronson zeigten 2016, dass das Halten einer 7.910-Zustands-Maschine nicht in ZFC entschieden werden kann. BB ist damit auch eine Grenze der Mathematik.',
+    formula: 'BB(6) <span class="op">&gt;</span> <b>10↑↑10↑↑10↑↑8</b>',
+    accent: '#d4ff6a', accent2: '#60f5ff', hudL: 'BB(6) · Turm', hudR: 'unbekannt', hint: 'Jenseits jeder Anschauung'
+  },
+  {
+    id: 'variants', no: '10', tag: 'Varianten',
+    title: 'Es kommt auf die <em>Regeln</em> an.',
+    p1: 'Wie viele Symbole? Ein- oder zweiseitiges Band? Zählt der Haltezustand mit? Wird Σ (Einsen) oder S (Schritte) maximiert? Jede Antwort ändert die Werte.',
+    p2: 'Die berühmten 1, 4, 6, 13, 4098 gelten für die übliche Definition: 2 Symbole, zweiseitiges Band, Σ maximiert. Ein Busy Beaver ohne Konvention ist keine Zahl, sondern eine Familie von Spielen.',
+    formula: 'Definition <span class="op">→</span> <b>Wert</b>',
+    accent: '#ff9f6b', accent2: '#ffd166', hudL: 'Varianten · Regeln', hudR: 'Konvention', hint: 'Immer die Definition prüfen'
+  },
+  {
+    id: 'sources', no: '11', tag: 'Quellen',
+    title: 'Wo du <em>weiterlesen</em> kannst.',
+    p1: 'Radó führte das Spiel 1962 ein. Aaronson gibt 2020 einen Überblick. Die bbchallenge bewies 2024 BB(5). Marxen und Buntrock fanden den Rekord 1989.',
+    p2: 'Die Originalarbeiten und die Projektseite sind verlinkt. Die Seite zeigt die Ideen und die wichtigsten Werte, nicht den vollständigen Beweis.',
+    formula: 'Spiel <span class="op">→</span> <b>Paper</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Quellen · Paper', hudR: '1962–2024', hint: 'Vier Quellen, ein Spiel'
+  },
+  {
+    id: 'map', no: '12', tag: 'Die ganze Karte',
+    title: 'Die ganze <em>Karte</em>.',
+    p1: 'Band, Zustände, Champion, Werte, Wachstum, Unberechenbarkeit. Jede Szene ist ein Teil derselben kleinen Maschine, die eine sehr große Frage stellt.',
+    p2: '<strong>Ein endliches Programm, ein leeres Band, eine nicht berechenbare Funktion.</strong> BB ist der Punkt, an dem Rechnen, Physik und Logik dieselbe Grenze berühren.',
+    formula: 'Maschine <span class="op">→</span> Wert <span class="op">→</span> <b>Grenze</b>',
+    accent: '#75f7ff', accent2: '#8f7bff', hudL: 'Alles zusammen', hudR: 'die Grenze', hint: 'Das ist die ganze Karte'
+  }
+];
+const copySlidesEl = document.getElementById('copySlides');
+const navTrack = document.getElementById('navTrack');
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const topCounter = document.getElementById('topCounter');
+const topTotal = document.getElementById('topTotal');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const stageHint = document.getElementById('stageHint');
+let current = -1;
+const navDots = [];
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (x, d) => x.toFixed(d === undefined ? 2 : d).replace('.', ',');
+function renderCopy() {
+  chapters.forEach((c, i) => {
+    const article = document.createElement('article');
+    article.className = 'copy-slide' + (i === 0 ? ' is-active' : '');
+    article.id = 'copy-' + c.id;
+    article.style.setProperty('--accent', c.accent);
+    article.style.setProperty('--accent-2', c.accent2);
+    article.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    article.innerHTML = `<div class="kicker"><span class="kicker-index">${c.no}</span><span class="kicker-line"></span><span>${c.tag}</span></div><h1>${c.title}</h1><div class="copy-body"><p>${c.p1}</p><p>${c.p2}</p><div class="formula">${c.formula}</div></div>`;
+    copySlidesEl.appendChild(article);
+  });
+}
+function renderNav() {
+  chapters.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+    dot.type = 'button'; dot.role = 'tab';
+    dot.title = `${c.no} · ${c.tag}`;
+    dot.setAttribute('aria-label', `Kapitel ${c.no}: ${c.tag}`);
+    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    dot.setAttribute('aria-controls', 'copy-' + c.id);
+    dot.addEventListener('click', () => setChapter(i));
+    navTrack.appendChild(dot); navDots.push(dot);
+  });
+}
+function setChapter(index) {
+  if (index < 0 || index >= chapters.length || index === current) return;
+  const previous = current;
+  current = index;
+  const c = chapters[index];
+  if (previous >= 0) {
+    copySlidesEl.children[previous].classList.remove('is-active');
+    copySlidesEl.children[previous].setAttribute('aria-hidden', 'true');
+    scenes[previous].classList.remove('is-active');
+  }
+  copySlidesEl.children[index].classList.add('is-active');
+  copySlidesEl.children[index].setAttribute('aria-hidden', 'false');
+  scenes[index].classList.add('is-active');
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-2', c.accent2);
+  document.body.style.setProperty('--accent', c.accent);
+  document.body.style.setProperty('--accent-2', c.accent2);
+  hudLeft.textContent = c.hudL;
+  hudRight.textContent = c.hudR;
+  stageHint.textContent = c.hint;
+  counter.textContent = `${pad(index)} / ${pad(chapters.length - 1)}`;
+  topCounter.textContent = pad(index);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === chapters.length - 1;
+  navDots.forEach((dot, i) => {
+    dot.classList.toggle('is-active', i === index);
+    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+  });
+  document.title = 'Busy Beaver / Visuell — ' + c.tag;
+  try { history.replaceState(null, '', '#' + c.id); } catch (e) {}
+  if (index === 0) drawGame();
+  if (index === 1) drawAnatomy();
+  if (index === 2) renderSim();
+  if (index === 3) drawRace();
+  if (index === 4) drawValues();
+  if (index === 5) drawGrowth();
+  if (index === 7) drawLoop();
+  if (index === 8) drawFive();
+}
+prevBtn.addEventListener('click', () => setChapter(current - 1));
+nextBtn.addEventListener('click', () => setChapter(current + 1));
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(current - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); setChapter(0); }
+  else if (e.key === 'End') { e.preventDefault(); setChapter(chapters.length - 1); }
+});
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+function parseMachine(format) {
+  const rows = format.split('_');
+  const map = {};
+  rows.forEach((row, i) => {
+    const st = String.fromCharCode(65 + i);
+    for (let sym = 0; sym < 2; sym += 1) {
+      const base = sym * 3;
+      map[st + sym] = { w: Number(row[base]), d: row[base + 1], next: row[base + 2] };
+    }
+  });
+  return map;
+}
+const machineDefs = {
+  2: { format: '1RB1LB_1LA1RZ', title: '2 Zustände', note: '2 Zustände: 4 Einsen in 6 Schritten.' },
+  3: { format: '1RB1RZ_0RC1RB_1LC1LA', title: '3 Zustände', note: '3 Zustände, Einsen-Rekord: 6 Einsen in 14 Schritten. Der Schrittrekordhalter braucht 21 Schritte.' },
+  4: { format: '1RB1LB_1LA0LC_1RZ1LD_1RD0RA', title: '4 Zustände', note: '4 Zustände: 13 Einsen in 107 Schritten. Das ist gleichzeitig der Schrittrekord.' }
+};
+let simN = 3;
+let simMap = parseMachine(machineDefs[3].format);
+let simTape = new Map();
+let simHead = 0;
+let simState = 'A';
+let simSteps = 0;
+let simOnes = 0;
+let simHalted = false;
+let simTimer = null;
+const simCanvas = document.getElementById('simCanvas');
+function renderSim() {
+  if (!simCanvas) return;
+  const ctx = simCanvas.getContext('2d');
+  const w = simCanvas.width, h = simCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const cells = 31;
+  const cw = Math.min(22, (w - 60) / cells);
+  const x0 = w / 2 - cells * cw / 2;
+  const y0 = h * 0.52;
+  const idx = Math.floor(cells / 2);
+  for (let i = 0; i < cells; i += 1) {
+    const pos = i - idx;
+    const v = simTape.get(pos) || 0;
+    const x = x0 + i * cw;
+    ctx.fillStyle = v ? 'rgba(117,247,255,.16)' : 'rgba(255,255,255,.025)';
+    ctx.strokeStyle = v ? 'rgba(117,247,255,.5)' : 'rgba(255,255,255,.09)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(x + 1, y0, cw - 2, cw);
+    ctx.strokeRect(x + 1, y0, cw - 2, cw);
+    ctx.fillStyle = v ? 'var(--accent)' : 'rgba(230,238,255,.22)';
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(v), x + cw / 2, y0 + cw * 0.65);
+    if (pos === simHead) {
+      ctx.strokeStyle = 'var(--accent)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1, y0 - 1, cw - 2, cw + 2);
+      ctx.fillStyle = 'var(--accent)';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('▲', x + cw / 2, y0 - 9);
+    }
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(230,238,255,.6)';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText('Band · 0 = leer, 1 = geschrieben', 20, y0 - 30);
+  ctx.fillStyle = 'var(--accent)';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.fillText('Zustand ' + (simHalted ? 'Z (HALT)' : simState), 20, y0 + cw + 34);
+  ctx.fillStyle = 'rgba(230,238,255,.55)';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText(simSteps + ' Schritte · ' + simOnes + ' Einsen', 20, y0 + cw + 54);
+  document.getElementById('simState').textContent = simHalted ? 'Z' : simState;
+  document.getElementById('simHead').textContent = String(simHead);
+  document.getElementById('simSteps').textContent = String(simSteps);
+  document.getElementById('simOnes').textContent = String(simOnes);
+  const status = document.getElementById('simStatus');
+  status.textContent = simHalted ? 'HALT' : (simTimer ? 'läuft' : 'bereit');
+  status.style.color = simHalted ? 'var(--ok)' : 'var(--muted)';
+  const table = document.getElementById('simTable');
+  const rows = simN;
+  let html = '<div class="mt-row head"><span></span><span>liest 0</span><span>liest 1</span></div>';
+  for (let i = 0; i < rows; i += 1) {
+    const st = String.fromCharCode(65 + i);
+    const a = simMap[st + 0], b = simMap[st + 1];
+    html += `<div class="mt-row"><b class="st">${st}</b><span>${a.w} ${a.d} ${a.next === 'Z' ? 'HALT' : a.next}</span><span>${b.w} ${b.d} ${b.next === 'Z' ? 'HALT' : b.next}</span></div>`;
+  }
+  table.innerHTML = html;
+  document.getElementById('simNote').textContent = machineDefs[simN].note;
+}
+function initSim(n) {
+  simN = n;
+  simMap = parseMachine(machineDefs[n].format);
+  simTape = new Map();
+  simHead = 0; simState = 'A'; simSteps = 0; simOnes = 0; simHalted = false;
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  const run = document.getElementById('simRun');
+  if (run) run.textContent = 'Laufen';
+  document.querySelectorAll('#machineSelect .chip').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.n) === n));
+  renderSim();
+}
+function simOneStep() {
+  if (simHalted) return;
+  const tr = simMap[simState + (simTape.get(simHead) || 0)];
+  if (!tr) { simHalted = true; renderSim(); return; }
+  const old = simTape.get(simHead) || 0;
+  simTape.set(simHead, tr.w);
+  if (old === 0 && tr.w === 1) simOnes += 1;
+  if (old === 1 && tr.w === 0) simOnes -= 1;
+  simHead += tr.d === 'R' ? 1 : -1;
+  simState = tr.next;
+  simSteps += 1;
+  if (simState === 'Z') simHalted = true;
+  renderSim();
+}
+document.getElementById('simStep').addEventListener('click', simOneStep);
+document.getElementById('simReset').addEventListener('click', () => initSim(simN));
+document.getElementById('simRun').addEventListener('click', () => {
+  const btn = document.getElementById('simRun');
+  if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = 'Laufen'; renderSim(); return; }
+  if (simHalted) initSim(simN);
+  btn.textContent = 'Stoppen';
+  simTimer = setInterval(() => {
+    if (simHalted || simSteps > 400) { clearInterval(simTimer); simTimer = null; btn.textContent = 'Laufen'; renderSim(); return; }
+    simOneStep();
+  }, 40);
+  renderSim();
+});
+document.getElementById('machineSelect').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (b) initSim(Number(b.dataset.n));
+});
+initSim(3);
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function drawGame() {
+  const c = document.getElementById('gameCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const cells = 15;
+  const cw = 34;
+  const x0 = w / 2 - cells * cw / 2;
+  const y0 = h * 0.45;
+  for (let i = 0; i < cells; i += 1) {
+    const v = i >= 1 && i <= 13 ? 1 : 0;
+    const x = x0 + i * cw;
+    ctx.fillStyle = v ? 'rgba(117,247,255,.16)' : 'rgba(255,255,255,.025)';
+    ctx.strokeStyle = v ? 'rgba(117,247,255,.5)' : 'rgba(255,255,255,.09)';
+    ctx.fillRect(x + 1, y0, cw - 2, cw);
+    ctx.strokeRect(x + 1, y0, cw - 2, cw);
+    ctx.fillStyle = v ? 'var(--accent)' : 'rgba(230,238,255,.2)';
+    ctx.font = '14px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(v), x + cw / 2, y0 + cw * 0.64);
+    if (i === 7) {
+      ctx.strokeStyle = 'var(--accent)'; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1, y0 - 1, cw - 2, cw + 2);
+      ctx.fillStyle = 'var(--accent)';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText('▲', x + cw / 2, y0 - 10);
+    }
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(230,238,255,.6)';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.fillText('Zustand A · Kopf liest 0', 24, y0 - 26);
+  ctx.fillStyle = 'var(--accent)';
+  ctx.font = '13px "JetBrains Mono", monospace';
+  ctx.fillText('13 Einsen · 107 Schritte · HALT', 24, y0 + cw + 40);
+  ctx.fillStyle = 'rgba(230,238,255,.45)';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText('Der 4-Zustands-Champion. Mehr ist mit 4 Zuständen nicht möglich.', 24, y0 + cw + 62);
+}
+function anatomyTableRows() {
+  const m = parseMachine(machineDefs[4].format);
+  let html = '<div class="mt-row head"><span></span><span>liest 0</span><span>liest 1</span></div>';
+  for (let i = 0; i < 4; i += 1) {
+    const st = String.fromCharCode(65 + i);
+    const a = m[st + 0], b = m[st + 1];
+    html += `<div class="mt-row"><b class="st">${st}</b><span>${a.w} ${a.d} ${a.next === 'Z' ? 'HALT' : a.next}</span><span>${b.w} ${b.d} ${b.next === 'Z' ? 'HALT' : b.next}</span></div>`;
+  }
+  return html;
+}
+function drawAnatomy() {
+  const c = document.getElementById('anatomyCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const nodes = [{ x: 170, y: 110, n: 'A' }, { x: 380, y: 110, n: 'B' }, { x: 590, y: 110, n: 'C' }, { x: 380, y: 250, n: 'Z' }];
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1.2;
+  const arrow = (a, b) => {
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const ex = b.x - Math.cos(ang) * 22, ey = b.y - Math.sin(ang) * 22;
+    ctx.beginPath(); ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 6 * Math.cos(ang - 0.4), ey - 6 * Math.sin(ang - 0.4));
+    ctx.lineTo(ex - 6 * Math.cos(ang + 0.4), ey - 6 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill();
+  };
+  arrow(nodes[0], nodes[1]); arrow(nodes[1], nodes[2]); arrow(nodes[1], nodes[3]);
+  nodes.forEach((nd) => {
+    ctx.fillStyle = nd.n === 'Z' ? 'rgba(125,255,176,.12)' : 'rgba(117,247,255,.1)';
+    ctx.strokeStyle = nd.n === 'Z' ? 'var(--ok)' : 'var(--accent)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(nd.x, nd.y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = nd.n === 'Z' ? 'var(--ok)' : 'var(--accent)';
+    ctx.font = '13px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText(nd.n, nd.x, nd.y + 5);
+  });
+  const cells = 11, cw = 30, x0 = w / 2 - cells * cw / 2, y0 = 330;
+  for (let i = 0; i < cells; i += 1) {
+    const v = i >= 4 && i <= 8 ? 1 : 0;
+    const x = x0 + i * cw;
+    ctx.fillStyle = v ? 'rgba(117,247,255,.16)' : 'rgba(255,255,255,.025)';
+    ctx.strokeStyle = v ? 'rgba(117,247,255,.5)' : 'rgba(255,255,255,.09)';
+    ctx.fillRect(x + 1, y0, cw - 2, cw); ctx.strokeRect(x + 1, y0, cw - 2, cw);
+    ctx.fillStyle = v ? 'var(--accent)' : 'rgba(230,238,255,.22)';
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText(String(v), x + cw / 2, y0 + cw * 0.66);
+    if (i === 6) {
+      ctx.strokeStyle = 'var(--accent)'; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1, y0 - 1, cw - 2, cw + 2);
+    }
+  }
+  ctx.fillStyle = 'rgba(230,238,255,.5)'; ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText('Band · Kopf · gelesenes Symbol', 24, y0 - 18);
+  document.getElementById('anatomyTable').innerHTML = anatomyTableRows();
+  document.getElementById('anatomyExample').textContent = 'A liest 0 → schreibt 1, geht R, wird B';
+}
+drawGame();
+drawAnatomy();
+
+function randomMachine(rnd) {
+  const map = {};
+  for (let i = 0; i < 3; i += 1) {
+    const st = String.fromCharCode(65 + i);
+    for (let sym = 0; sym < 2; sym += 1) {
+      const w = rnd() < 0.5 ? 1 : 0;
+      const d = rnd() < 0.5 ? 'L' : 'R';
+      const next = rnd() < 0.14 ? 'Z' : ['A', 'B', 'C'][Math.floor(rnd() * 3)];
+      map[st + sym] = { w, d, next };
+    }
+  }
+  return map;
+}
+function runRandom(map, limit) {
+  const tape = new Map();
+  let head = 0, state = 'A', steps = 0;
+  const seen = new Set();
+  while (state !== 'Z' && steps < limit) {
+    const key = state + '|' + head + '|' + Array.from({ length: 41 }, (_, i) => tape.get(head + i - 20) || 0).join('');
+    if (seen.has(key)) return { halt: false, steps };
+    seen.add(key);
+    const tr = map[state + (tape.get(head) || 0)];
+    tape.set(head, tr.w);
+    head += tr.d === 'R' ? 1 : -1;
+    state = tr.next;
+    steps += 1;
+  }
+  return { halt: state === 'Z', steps };
+}
+let raceSeed = 7;
+function drawRace() {
+  const c = document.getElementById('raceCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const rnd = mulberry32(raceSeed);
+  const results = Array.from({ length: 140 }, () => runRandom(randomMachine(rnd), 150));
+  const halt = results.filter((r) => r.halt);
+  const loops = results.filter((r) => !r.halt);
+  const best = halt.reduce((a, b) => Math.max(a, b.steps), 0);
+  ctx.clearRect(0, 0, w, h);
+  const padL = 46, padB = 34, padT = 22, padR = 30;
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+  results.forEach((r, i) => {
+    const y = padT + 8 + ((i * 37) % Math.max(1, h - padT - padB - 16));
+    if (r.halt) {
+      const x = padL + (r.steps / 150) * (w - padL - padR);
+      ctx.fillStyle = 'rgba(117,247,255,.65)';
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const x = w - padR - 10;
+      ctx.fillStyle = 'rgba(255,122,138,.45)';
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  const champX = padL + (21 / 150) * (w - padL - padR);
+  ctx.fillStyle = 'var(--changed)';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText('Champion · 21 Schritte', Math.min(w - 170, champX + 6), padT + 12);
+  ctx.beginPath(); ctx.arc(champX, h * 0.5, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(230,238,255,.5)';
+  ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Schritte →', padL + 10, h - 10);
+  ctx.fillStyle = 'var(--fail)';
+  ctx.fillText('Loop', w - padR - 34, h - 10);
+  document.getElementById('raceHalt').textContent = String(halt.length);
+  document.getElementById('raceLoop').textContent = String(loops.length);
+  document.getElementById('raceBest').textContent = String(best);
+}
+document.getElementById('raceRun').addEventListener('click', () => { raceSeed += 1; drawRace(); });
+drawRace();
+
+const valueData = [
+  { n: 1, sigma: 1, steps: 1 },
+  { n: 2, sigma: 4, steps: 6 },
+  { n: 3, sigma: 6, steps: 21 },
+  { n: 4, sigma: 13, steps: 107 },
+  { n: 5, sigma: 4098, steps: 47176870 }
+];
+const valueN = document.getElementById('valueN');
+function drawValues() {
+  const c = document.getElementById('valuesCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const sel = Number(valueN.value);
+  const maxLog = Math.log10(valueData[4].steps + 1);
+  ctx.clearRect(0, 0, w, h);
+  const padL = 60, padB = 58, padT = 30, padR = 26;
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+  const bw = (w - padL - padR) / 5;
+  valueData.forEach((d, i) => {
+    const bh = (h - padT - padB) * (Math.log10(d.steps + 1) / maxLog);
+    const x = padL + i * bw + bw * 0.2;
+    const y = h - padB - bh;
+    ctx.fillStyle = d.n === sel ? 'rgba(117,247,255,.55)' : 'rgba(255,255,255,.08)';
+    ctx.fillRect(x, y, bw * 0.6, bh);
+    ctx.fillStyle = d.n === sel ? 'var(--accent)' : 'rgba(230,238,255,.45)';
+    ctx.font = '9px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('n=' + d.n, x + bw * 0.3, h - padB + 16);
+    ctx.fillText('Σ ' + d.sigma, x + bw * 0.3, y - 8);
+  });
+  ctx.fillStyle = 'rgba(230,238,255,.5)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('Schritte S(n) · log-Skala', padL + 8, padT - 10);
+  document.getElementById('valueNV').textContent = String(sel);
+  const d = valueData[sel - 1];
+  document.getElementById('valueSigma').textContent = String(d.sigma);
+  document.getElementById('valueSteps').textContent = d.steps.toLocaleString('de-DE');
+  const grid = document.getElementById('valueGrid');
+  if (!grid.children.length) {
+    grid.innerHTML = valueData.map((x) => `<div class="value-cell" data-n="${x.n}"><span>n=${x.n}</span><b>${x.sigma}</b></div>`).join('');
+    grid.addEventListener('click', (e) => {
+      const cell = e.target.closest('.value-cell');
+      if (cell) { valueN.value = cell.dataset.n; drawValues(); }
+    });
+  }
+  grid.querySelectorAll('.value-cell').forEach((el) => el.classList.toggle('is-active', Number(el.dataset.n) === sel));
+}
+valueN.addEventListener('input', drawValues);
+drawValues();
+
+function drawGrowth() {
+  const c = document.getElementById('growthCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 56, padB = 44, padT = 26, padR = 28;
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+  const maxLog = 8.2;
+  const X = (n) => padL + (n - 1) / 5 * (w - padL - padR);
+  const Y = (v) => h - padB - (Math.log10(v + 1) / maxLog) * (h - padT - padB);
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.setLineDash([4, 5]);
+  ctx.beginPath(); ctx.moveTo(X(1), Y(2)); ctx.lineTo(X(5), Y(32)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(1), Y(10)); ctx.lineTo(X(5), Y(100000)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'var(--accent)'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  valueData.forEach((d, i) => { const x = X(d.n), y = Y(d.steps); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  valueData.forEach((d) => {
+    const x = X(d.n), y = Y(d.steps);
+    ctx.fillStyle = 'var(--accent)';
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(230,238,255,.65)';
+    ctx.font = '8px "JetBrains Mono", monospace';
+    ctx.fillText('n=' + d.n, x - 10, y - 8);
+  });
+  ctx.fillStyle = 'rgba(255,209,102,.9)';
+  ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('2^n', X(4.5), Y(32) - 8);
+  ctx.fillText('10^n', X(4.7), Y(100000) - 8);
+  ctx.fillStyle = 'var(--changed)';
+  ctx.fillText('BB(6) > Turm', X(5.05), padT + 24);
+  ctx.fillStyle = 'rgba(230,238,255,.5)';
+  ctx.fillText('log-Skala', padL + 8, padT - 8);
+  ctx.fillText('n', w - padR - 8, h - 12);
+}
+drawGrowth();
+
+let proofStage = 0;
+document.getElementById('proofBtn').addEventListener('click', () => {
+  proofStage = (proofStage + 1) % 3;
+  const s1 = document.getElementById('proofStep1');
+  const s2 = document.getElementById('proofStep2');
+  if (proofStage === 1) {
+    s1.classList.remove('is-bad'); s2.classList.remove('is-bad');
+    s1.innerHTML = 'Dann: Berechne BB(n), lass M für BB(n) Schritte laufen.';
+    s2.innerHTML = 'Hält M dann nicht, hält es nie. Also wäre Halting entscheidbar.';
+    document.getElementById('proofBtn').textContent = 'Weiter';
+  } else if (proofStage === 2) {
+    s1.classList.add('is-bad'); s2.classList.add('is-bad');
+    s1.innerHTML = 'BB wäre berechenbar.';
+    s2.innerHTML = 'Halting wäre entscheidbar. <b>Widerspruch.</b> Also ist BB nicht berechenbar.';
+    document.getElementById('proofBtn').textContent = 'Nochmal';
+  } else {
+    s1.classList.remove('is-bad'); s2.classList.remove('is-bad');
+    s1.innerHTML = 'Noch keine Folge gezeigt. Drücke <b>Weiter</b>.';
+    s2.innerHTML = 'Das wäre ein Widerspruch: Halting ist unentscheidbar.';
+    document.getElementById('proofBtn').textContent = 'Weiter';
+  }
+});
+
+let loopSteps = 0;
+let haltRun = false;
+const loopCanvas = document.getElementById('loopCanvas');
+function drawLoop() {
+  if (!loopCanvas) return;
+  const ctx = loopCanvas.getContext('2d');
+  const w = loopCanvas.width, h = loopCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const drawRow = (y, title, pos, halted) => {
+    ctx.fillStyle = 'rgba(230,238,255,.6)'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+    ctx.fillText(title, 20, y - 16);
+    const cells = 17, cw = 28, x0 = 120, yy = y;
+    for (let i = 0; i < cells; i += 1) {
+      const v = halted && i === 0 ? 1 : 0;
+      const x = x0 + i * cw;
+      ctx.fillStyle = v ? 'rgba(125,255,176,.16)' : 'rgba(255,255,255,.022)';
+      ctx.strokeStyle = v ? 'rgba(125,255,176,.5)' : 'rgba(255,255,255,.08)';
+      ctx.fillRect(x + 1, yy, cw - 2, cw); ctx.strokeRect(x + 1, yy, cw - 2, cw);
+      if (i === pos % cells) {
+        ctx.strokeStyle = halted ? 'var(--ok)' : 'var(--accent)'; ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, yy - 1, cw - 2, cw + 2);
+      }
+    }
+  };
+  drawRow(100, 'Looper · läuft weiter', loopSteps, false);
+  drawRow(260, 'Halter · hält', 0, haltRun);
+  ctx.fillStyle = 'rgba(230,238,255,.5)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Der Looper bewegt den Kopf immer weiter nach rechts. Kein Halt.', 20, 210);
+}
+document.getElementById('loopRun').addEventListener('click', () => {
+  loopSteps += 100;
+  haltRun = true;
+  document.getElementById('loopSteps').textContent = loopSteps.toLocaleString('de-DE') + ' Schritte';
+  document.getElementById('haltSteps').textContent = '1 Schritt';
+  document.getElementById('loopVerdict').innerHTML = 'Looper: <b>' + loopSteps.toLocaleString('de-DE') + ' Schritte</b>, läuft weiter. Halter: <b>1 Schritt</b>, hält.';
+  drawLoop();
+});
+document.getElementById('loopReset').addEventListener('click', () => {
+  loopSteps = 0; haltRun = false;
+  document.getElementById('loopSteps').textContent = '0 Schritte';
+  document.getElementById('haltSteps').textContent = '0 Schritte';
+  document.getElementById('loopVerdict').textContent = 'Noch nicht gestartet.';
+  drawLoop();
+});
+drawLoop();
+
+let fiveProgress = 0;
+let fiveTimer = null;
+const fiveCanvas = document.getElementById('fiveCanvas');
+function drawFive() {
+  if (!fiveCanvas) return;
+  const ctx = fiveCanvas.getContext('2d');
+  const w = fiveCanvas.width, h = fiveCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const steps = Math.round(fiveProgress * 47176870);
+  const ones = Math.round(fiveProgress * 4098);
+  ctx.fillStyle = 'rgba(230,238,255,.6)'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+  ctx.fillText('BB(5) · schematischer Zähler', 24, 40);
+  ctx.fillStyle = 'var(--accent)'; ctx.font = '26px "JetBrains Mono", monospace';
+  ctx.fillText(steps.toLocaleString('de-DE'), 24, 88);
+  ctx.fillStyle = 'rgba(230,238,255,.45)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Schritte von 47.176.870', 24, 108);
+  const bx = 24, by = 140, bw = w - 48, bh = 18;
+  ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = 'rgba(117,247,255,.55)'; ctx.fillRect(bx, by, bw * fiveProgress, bh);
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.strokeRect(bx, by, bw, bh);
+  const cells = 80, cw = (w - 48) / cells, cy = 220;
+  for (let i = 0; i < cells; i += 1) {
+    const filled = i < Math.round(fiveProgress * cells);
+    ctx.fillStyle = filled ? 'rgba(117,247,255,.28)' : 'rgba(255,255,255,.025)';
+    ctx.strokeStyle = filled ? 'rgba(117,247,255,.35)' : 'rgba(255,255,255,.06)';
+    ctx.fillRect(24 + i * cw, cy, cw - 1, 34);
+    ctx.strokeRect(24 + i * cw, cy, cw - 1, 34);
+  }
+  ctx.fillStyle = 'rgba(230,238,255,.5)'; ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('finales Band · 4098 Einsen', 24, 278);
+  ctx.fillStyle = 'var(--accent)'; ctx.font = '18px "JetBrains Mono", monospace';
+  ctx.fillText(ones.toLocaleString('de-DE'), 24, 310);
+  document.getElementById('fiveSteps').textContent = steps.toLocaleString('de-DE');
+  document.getElementById('fiveOnes').textContent = ones.toLocaleString('de-DE');
+}
+document.getElementById('fiveRun').addEventListener('click', () => {
+  if (fiveTimer) return;
+  fiveProgress = 0;
+  fiveTimer = setInterval(() => {
+    fiveProgress = Math.min(1, fiveProgress + 0.02);
+    drawFive();
+    if (fiveProgress >= 1) { clearInterval(fiveTimer); fiveTimer = null; }
+  }, 45);
+});
+document.getElementById('fiveReset').addEventListener('click', () => {
+  if (fiveTimer) { clearInterval(fiveTimer); fiveTimer = null; }
+  fiveProgress = 0;
+  drawFive();
+});
+document.getElementById('fiveTable').innerHTML = (() => {
+  const m = parseMachine('1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA');
+  let html = '<div class="mt-row head"><span></span><span>liest 0</span><span>liest 1</span></div>';
+  for (let i = 0; i < 5; i += 1) {
+    const st = String.fromCharCode(65 + i);
+    const a = m[st + 0], b = m[st + 1];
+    html += `<div class="mt-row"><b class="st">${st}</b><span>${a.w} ${a.d} ${a.next === 'Z' ? 'HALT' : a.next}</span><span>${b.w} ${b.d} ${b.next === 'Z' ? 'HALT' : b.next}</span></div>`;
+  }
+  return html;
+})();
+drawFive();
+
+function initFromHash() {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  setChapter(index >= 0 ? index : 0);
+}
+renderCopy();
+renderNav();
+topTotal.textContent = pad(chapters.length - 1);
+setChapter(0);
+initFromHash();
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.replace('#', '');
+  const index = chapters.findIndex((c) => c.id === id);
+  if (index >= 0) setChapter(index);
+});
+</script>
+</body>
+</html>
+
