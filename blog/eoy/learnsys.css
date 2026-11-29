@@ -8216,3 +8216,113 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fx-testgrid{gap:3px}
 }
 @media(max-height:850px){.ls-fx-test{padding:2px 4px}}
+/* Code input: fθ( left, ) right, code fills all remaining width, no white box. */
+.ls-fx-code-line{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px;align-items:center;width:100%;min-width:0}
+.ls-fx-code-f{font:700 clamp(20px,2vw,30px)/1 "Barlow",sans-serif;color:var(--ls-petrol);display:flex;align-items:center}
+.ls-fx-code-f sub{font-size:.48em}
+.ls-fx-code-paren{font:300 46px/.8 "Barlow",sans-serif;color:color-mix(in srgb,var(--ls-green) 55%,var(--ls-petrol));display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.ls-fx-code-paren--close{align-self:center}
+.ls-fx-code{width:100%;max-height:112px;min-width:0;margin:0;padding:2px 4px;border:0;border-radius:0;background:transparent;box-shadow:none;white-space:pre-wrap;overflow-wrap:anywhere;font:8.4px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#26343f;overflow:auto}
+.ls-fx-code code{font:inherit;color:inherit;background:none}
+.ls-fx-code .tok-big{font-size:1.35em;font-weight:800;color:#0b4f6c;letter-spacing:-.01em}
+.ls-fx-underbrace--code{width:100%;margin-top:2px}
+@media(max-height:850px){
+  .ls-fx-code{max-height:76px;font-size:7.8px;padding:1px 2px}
+  .ls-fx-code-paren{font-size:38px}
+}
+/* Larger test questions; code wraps only when the line really does not fit. */
+.ls-fx-code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.ls-fx-test header span{font-size:8.2px}
+.ls-fx-test-q{font-size:12px;line-height:1.3}
+.ls-fx-test-answer b{font-size:20px}
+.ls-fx-test-answer span{font-size:9.2px}
+.ls-fx-test-answer em{font-size:7.8px}
+.ls-fx-testrow b{font-size:9.2px}
+.ls-fx-testrow i{height:8px}
+.ls-fx-testrow small{font-size:8px}
+.ls-fx-tests-note{font-size:8px}
+@media(max-height:850px){
+  .ls-fx-test header span{font-size:7px}
+  .ls-fx-test-q{font-size:10px}
+  .ls-fx-test-answer b{font-size:17px}
+  .ls-fx-test-answer span{font-size:8.2px}
+  .ls-fx-testrow b{font-size:8.2px}
+  .ls-fx-testrow i{height:6px}
+  .ls-fx-testrow small{font-size:7.2px}
+}
+.ls-fx.ls-bs-fx{gap:7px}
+@media(max-height:850px){
+  .ls-fx .ls-bs-fx-cand{padding:2px 5px;gap:4px}
+  .ls-fx .ls-fx-cand-word{font-size:15px}
+  .ls-fx .ls-bs-fx-cand i{height:10px}
+  .ls-fx .ls-fx-verdict{width:26px;height:26px}
+  .ls-fx-loss{min-height:44px}
+}
+@media(max-height:850px){.ls-fx.ls-bs-fx{gap:4px}}
+@media(max-height:850px){.ls-fx-testgrid{gap:2px}.ls-fx-tests{padding-bottom:2px}}
+@media(max-height:850px){.ls-fx-loss-meta small{display:none}}
+/* Bigger test text and bigger loss plot; centered code group. */
+.ls-fx-code-line{max-width:96%;margin:0 auto}
+.ls-fx-hero{padding:0 0 2px}
+.ls-fx-hero p{display:none}
+.ls-fx-hero h2{font-size:clamp(24px,2.5vw,32px)}
+.ls-fx-test header span{font-size:8.8px}
+.ls-fx-test-q{font-size:13.5px;line-height:1.3}
+.ls-fx-test-answer b{font-size:24px}
+.ls-fx-test-answer span{font-size:10px}
+.ls-fx-test-answer em{font-size:8.4px}
+.ls-fx-testrow b{font-size:10px}
+.ls-fx-testrow i{height:9px}
+.ls-fx-testrow small{font-size:8.6px}
+.ls-fx-tests-note{font-size:8.4px}
+.ls-fx-loss{min-height:88px;padding:5px 9px;gap:2px 9px}
+.ls-fx-loss-meta span{font-size:8.5px}
+.ls-fx-loss-meta b{font-size:27px}
+.ls-fx-loss-meta small{font-size:7.6px}
+.ls-fx-loss-chart svg{height:68px}
+.ls-fx-loss-desc{font-size:8.4px}
+@media(max-height:850px){
+  .ls-fx-code-line{max-width:100%}
+  .ls-fx-test-q{font-size:11.5px}
+  .ls-fx-test-answer b{font-size:20px}
+  .ls-fx-test-answer span{font-size:8.8px}
+  .ls-fx-testrow b{font-size:8.8px}
+  .ls-fx-testrow i{height:7px}
+  .ls-fx-testrow small{font-size:7.6px}
+  .ls-fx-loss{min-height:58px;padding:3px 7px}
+  .ls-fx-loss-meta b{font-size:21px}
+  .ls-fx-loss-chart svg{height:44px}
+  .ls-fx-loss-desc{font-size:7.2px}
+}
+.ls-fx-hero{padding:0;gap:0}
+.ls-fx-hero h2{font-size:clamp(23px,2.3vw,29px)}
+@media(max-height:850px){
+  .ls-fx-test-q{font-size:11px}
+  .ls-fx-test-answer b{font-size:19px}
+  .ls-fx-testrow b{font-size:8.5px}
+  .ls-fx-testrow i{height:6.5px}
+  .ls-fx-loss{min-height:54px}
+  .ls-fx-loss-chart svg{height:40px}
+  .ls-fx .ls-bs-fx-cand{padding:1px 5px}
+}
+.ls-fx.ls-bs-fx{gap:6px}
+@media(max-height:850px){
+  .ls-fx.ls-bs-fx{gap:3px}
+  .ls-fx-loss{padding:2px 6px}
+}
+@media(max-height:850px){
+  .ls-fx-test-answer b{font-size:18px}
+  .ls-fx-testrow i{height:6px}
+  .ls-fx-tests{padding-bottom:1px}
+}
+@media(max-height:850px){.ls-fx-tests-head{margin-bottom:1px}}
+/* True vertical centering: no clipped fixed heights, flex row centers glyph boxes. */
+.ls-fx-code-line{display:flex;align-items:center;justify-content:center;gap:2px;max-width:96%;margin:0 auto}
+.ls-fx-code-f,.ls-fx-code-paren,.ls-fx-code-paren--close{height:auto;min-height:0;line-height:1;align-self:center;flex:0 0 auto}
+.ls-fx-code-f{display:flex;align-items:center;padding:1px 0}
+.ls-fx-code-paren,.ls-fx-code-paren--close{display:flex;align-items:center;justify-content:center;padding:0}
+.ls-fx-code{flex:1 1 auto;align-self:center;min-width:0}
+@media(max-height:850px){.ls-fx-code-line{max-width:100%}}
+/* Center the whole code/prompt content inside the stretched core card. */
+.ls-fx-core-node{justify-content:center!important}
+.ls-fx-codemode,.ls-fx-promptmode{justify-content:center}

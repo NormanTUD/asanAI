@@ -138,3 +138,47 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Unterbrace unter `fθ("Was ist die Hauptstadt von Frankreich?")` spannt jetzt die volle Textbreite.
 - [x] 1440×1000 und 1280×800, DE und EN: `fit: true`, keine Console-Fehler.
 - [x] `node --check`, `js_validator.py` (0/0), `git diff --check` sauber.
+
+## Runde 5: Codeblock-Layout final
+
+- [x] `fθ(` steht links, `)` rechts, beide vertikal zentriert.
+- [x] Der Code füllt exakt die Breite zwischen `fθ(` und `)`.
+- [x] Keine weiße Codebox mehr: transparenter Hintergrund, kein Rahmen.
+- [x] Code endet weiterhin auf `Frankreich`; `<b>Paris</b>` bleibt größer.
+- [x] 1440×1000 und 1280×800: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 6: Größere Tests, einzeiliger Code
+
+- [x] Testfragen deutlich größer: 12 px Frage, 20 px Antwort, 9,2 px Kandidaten, 8 px Balken.
+- [x] Bei 1280×800 bleiben 10 px / 17 px und 6 px Balken sichtbar; alles passt weiterhin.
+- [x] Sicherheitsbalken bleiben auf allen Größen sichtbar.
+- [x] HTML-Code enthält keine künstlichen Zeilenumbrüche mehr; er steht in einer Zeile und bricht nur durch die verfügbare Breite.
+- [x] Code endet sichtbar auf `Frankreich` bzw. `France`.
+- [x] 1440×1000 und 1280×800, DE/EN: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 7: Zentrierter Code, größere Tests, größerer Loss
+
+- [x] Codegruppe horizontal zentriert (96 % Breite, mittig), fθ( links, ) rechts.
+- [x] Keine künstlichen Newlines mehr im HTML-String.
+- [x] Testkarten deutlich größer: 13,5 px Frage, 24 px Antwort, 9 px Balken.
+- [x] Erste Testkarte wählt vor dem Training `Paris` (falsch, rot); nach Phase 1 `Frankreich`.
+- [x] Loss-Diagramm größer (68 px), Wert 27 px, Erklärung bleibt darunter.
+- [x] 1440×1000 und 1280×800, DE/EN: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 8: Vertikale Zentrierung korrigiert
+
+- [x] `fθ(` und `)` haben keine künstlichen festen Höhen/Line-Heights mehr.
+- [x] Die Codezeile ist jetzt ein Flex-Row mit `align-items:center`.
+- [x] Alle Mittelpunkte liegen exakt auf derselben Höhe: fθ, `(`, Code, `)`.
+- [x] 1440×1000 und 1280×800: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 9: Core-Inhalt vertikal zentriert
+
+- [x] `.ls-fx-core-node` zentriert jetzt seinen gesamten Inhalt vertikal (`justify-content:center`).
+- [x] Code-Modus und Prompt-Modus sind ebenfalls vertikal zentriert.
+- [x] Geprüft: Mitte von Core-Node und Code-Modus sind identisch (1440: 308/308, 1280: 220/220).
+- [x] Layout bleibt bei 1440×1000 und 1280×800 `fit: true`.
