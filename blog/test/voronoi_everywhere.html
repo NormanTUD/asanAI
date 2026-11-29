@@ -570,7 +570,7 @@
   </div>
   <nav class="pres-dots" id="presDots" aria-label="Beispiele"></nav>
   <div class="pres-hints">
-    <kbd>←</kbd><kbd>→</kbd> blättern · <kbd>Leertaste</kbd> Auto-Tour · <kbd>R</kbd> Seeds reset · Maus: Seeds ziehen
+    <kbd>←</kbd><kbd>→</kbd> blättern · <kbd>Leertaste</kbd> weiter · <kbd>R</kbd> Seeds reset · Maus: Seeds ziehen · A/B = Proben
   </div>
   <div class="pres-auto" id="presAuto">AUTO</div>
   <div class="pres-progress"><div id="presProgress"></div></div>
@@ -944,7 +944,7 @@ function buildScene(canvas, cfg, seedOverride = null) {
   const scene = {
     canvas, ctx, cfg, seeds, w, h, dpr,
     visible: true, built: true, last: 0,
-    pointer: null, autoPointer: null,
+    pointer: null,
     revealCells: 1, revealOverlay: 1,
     originalSeeds: seeds.map((s) => ({ x: s.x, y: s.y })),
   };
@@ -1245,7 +1245,7 @@ function drawOverlay(scene, time) {
   ctx.restore();
 }
 
-function drawPointerRule(scene, pointer = scene.autoPointer || scene.pointer) {
+function drawPointerRule(scene, pointer = scene.pointer) {
   const { ctx, seeds, w, h } = scene;
   if (!pointer) return;
   let seed = seeds[pointer.seed];
@@ -1297,6 +1297,97 @@ function drawPointerRule(scene, pointer = scene.autoPointer || scene.pointer) {
   ctx.restore();
 }
 
+function nearestSeedIndex(scene, x, y) {
+  let best = 0;
+  let bestD = Infinity;
+  scene.seeds.forEach((seed, i) => {
+    const dx = x - seed.x;
+    const dy = y - seed.y;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function makeProbes(scene) {
+  const targets = [[0.27, 0.64], [0.73, 0.36]];
+  const probes = targets.map(([x, y]) => ({ x, y, seed: nearestSeedIndex(scene, x, y) }));
+  if (probes[0].seed === probes[1].seed) {
+    for (let gy = 1; gy < 6; gy++) {
+      for (let gx = 1; gx < 6; gx++) {
+        const x = gx / 6;
+        const y = gy / 6;
+        const id = nearestSeedIndex(scene, x, y);
+        if (id !== probes[0].seed) {
+          probes[1] = { x, y, seed: id };
+          return probes;
+        }
+      }
+    }
+  }
+  return probes;
+}
+
+function updateProbeSeeds(scene) {
+  if (!scene.probes) return;
+  scene.probes = scene.probes.map((probe) => ({
+    ...probe,
+    seed: nearestSeedIndex(scene, probe.x, probe.y),
+  }));
+}
+
+function seedLabel(scene, index) {
+  return `${scene.cfg.labelPrefix || "S"}${index + 1}`;
+}
+
+function drawProbes(scene) {
+  if (!scene.probes) return;
+  const { ctx, seeds, w, h } = scene;
+  scene.probes.forEach((probe, pi) => {
+    const seed = seeds[probe.seed];
+    if (!seed) return;
+    const px = probe.x * w;
+    const py = probe.y * h;
+    const sx = seed.x * w;
+    const sy = seed.y * h;
+    const color = pi === 0 ? "#fbbf24" : "#79e4d3";
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(px - 9, py); ctx.lineTo(px + 9, py);
+    ctx.moveTo(px, py - 9); ctx.lineTo(px, py + 9);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(5,8,13,.9)";
+    ctx.strokeText(pi === 0 ? "A" : "B", px + 8, py - 8);
+    ctx.fillStyle = color;
+    ctx.fillText(pi === 0 ? "A" : "B", px + 8, py - 8);
+    const label = seedLabel(scene, probe.seed);
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(5,8,13,.9)";
+    ctx.strokeText(label, sx + 11, sy + 12);
+    ctx.fillStyle = color;
+    ctx.fillText(label, sx + 11, sy + 12);
+    ctx.restore();
+  });
+}
+
 function drawScene(scene, time) {
   const { ctx, off, seeds, w, h, cfg, dpr } = scene;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1312,9 +1403,20 @@ function drawScene(scene, time) {
   ctx.restore();
   const markerSize = clamp(Math.min(w, h) * 0.022, 4.4, 8.4);
   seeds.forEach((s, i) => {
-    const pulse = 1 + 0.10 * Math.sin(time * 1.8 + i * 0.7);
-    drawMarker(ctx, s.x * w, s.y * h, markerSize * pulse, cfg.marker, s, time, i);
+    drawMarker(ctx, s.x * w, s.y * h, markerSize, cfg.marker, s, time, i);
+    const label = seedLabel(scene, i);
+    const lx = s.x * w;
+    const ly = s.y * h;
+    const left = lx > w - 64;
+    ctx.font = "8px ui-monospace, monospace";
+    ctx.textAlign = left ? "right" : "left";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(5,8,13,.86)";
+    ctx.strokeText(label, lx + (left ? -9 : 9), ly - 8);
+    ctx.fillStyle = "rgba(255,255,255,.78)";
+    ctx.fillText(label, lx + (left ? -9 : 9), ly - 8);
   });
+  drawProbes(scene);
   drawPointerRule(scene);
   const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.7);
   g.addColorStop(0, "rgba(255,255,255,0.018)");
@@ -1351,13 +1453,9 @@ function attachInteraction(scene) {
     });
     if (best >= 0 && Math.sqrt(bestD) * Math.min(p.rect.width, p.rect.height) < 22) {
       dragIndex = best;
-      scene.auto = null;
-      scene.autoPointer = null;
       scene.pointer = null;
       canvas.style.cursor = "grabbing";
       try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
-      if (typeof stopAutoTour === "function") stopAutoTour();
-      if (typeof setAutoMode === "function") setAutoMode(false);
     }
   };
 
@@ -1369,7 +1467,8 @@ function attachInteraction(scene) {
       seed.x = p.x;
       seed.y = p.y;
       refreshField(scene);
-      if (reduced) drawScene(scene, 0);
+      updateProbeSeeds(scene);
+      drawScene(scene, 0);
       return;
     }
     let best = 0;
@@ -1400,23 +1499,30 @@ function attachInteraction(scene) {
 }
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SEED_PREFIX = {
+  regen: "R", place: "P", metall: "K", dialekt: "D", farben: "F",
+  wasser: "W", baeume: "B", rettung: "S", wigner: "A", schaum: "C",
+  archaeo: "O", hotelling: "H", kosmos: "G",
+};
 const cards = [...document.querySelectorAll(".gallery .card")];
 const scenes = cards.map((card) => {
   const canvas = card.querySelector("canvas.viz");
   const id = canvas?.dataset.scene;
   const domain = DOMAINS.find((d) => d.id === id);
+  domain.visual.labelPrefix = SEED_PREFIX[id] || "S";
   return { card, canvas, cfg: domain.visual, domain, scene: null };
 });
 
 let current = 0;
-let autoTour = false;
-let tourTimer = null;
 
 const presCounter = document.getElementById("presCounter");
 const presDots = document.getElementById("presDots");
 const presMode = document.getElementById("presMode");
 const presAuto = document.getElementById("presAuto");
 const presProgress = document.getElementById("presProgress");
+presMode.textContent = "PROBEN A/B";
+presMode.classList.remove("manual");
+presAuto.textContent = "MANUELL";
 
 scenes.forEach((item, i) => {
   const dot = document.createElement("button");
@@ -1424,99 +1530,40 @@ scenes.forEach((item, i) => {
   dot.className = "pres-dot";
   dot.title = `${item.domain.number} · ${item.domain.title}`;
   dot.setAttribute("aria-label", item.domain.title);
-  dot.addEventListener("click", () => {
-    stopAutoTour();
-    showSlide(i);
-  });
+  dot.addEventListener("click", () => showSlide(i));
   presDots.appendChild(dot);
 });
 
-function setAutoMode(on) {
-  presMode.textContent = on ? "AUTO-DEMO" : "MANUELL";
-  presMode.classList.toggle("manual", !on);
-  presAuto.textContent = on ? "AUTO" : "MANUELL";
+function setProgress() {
+  const pct = ((current + 1) / scenes.length) * 100;
+  presProgress.style.width = `${pct}%`;
+  presCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+  [...presDots.children].forEach((dot, i) => dot.classList.toggle("active", i === current));
 }
 
-function stopAutoTour() {
-  autoTour = false;
-  clearTimeout(tourTimer);
-  tourTimer = null;
-  const item = scenes[current];
-  if (item?.scene) {
-    item.scene.auto = null;
-    item.scene.autoPointer = null;
-  }
-  presProgress.style.width = "0%";
-  setAutoMode(false);
-}
-
-function autoPoint(t) {
-  const a = t * Math.PI * 2.18 - Math.PI * 0.35;
-  const x = 0.5 + Math.cos(a * 0.92) * 0.32 + Math.sin(a * 2.1) * 0.025;
-  const y = 0.5 + Math.sin(a * 1.07 + 0.5) * 0.27;
-  return { x: clamp(x, 0.06, 0.94), y: clamp(y, 0.08, 0.92) };
-}
-
-function startAuto(scene) {
-  if (!scene) return;
-  if (reduced) {
-    scene.revealCells = 1;
-    scene.revealOverlay = 1;
-    scene.auto = null;
-    scene.autoPointer = null;
-    setAutoMode(false);
-    return;
-  }
-  clearTimeout(tourTimer);
-  tourTimer = null;
-  scene.auto = { start: performance.now(), duration: 7600 };
-  scene.revealCells = 0;
-  scene.revealOverlay = 0;
-  scene.pointer = null;
-  scene.autoPointer = autoPoint(0);
-  presProgress.style.width = "0%";
-  setAutoMode(true);
-}
-
-function buildActiveScene() {
-  const item = scenes[current];
-  if (!item) return null;
-  if (!item.scene) {
-    item.scene = buildScene(item.canvas, item.cfg);
-    item.scene.domain = item.domain;
-    item.scene.card = item.card;
-    attachInteraction(item.scene);
-  }
+function buildSceneFor(item) {
+  item.scene = buildScene(item.canvas, item.cfg);
+  item.scene.domain = item.domain;
+  item.scene.card = item.card;
+  item.scene.probes = makeProbes(item.scene);
   item.scene.visible = true;
+  attachInteraction(item.scene);
   return item.scene;
 }
 
-function showSlide(index, auto = true) {
-  clearTimeout(tourTimer);
-  tourTimer = null;
+function showSlide(index) {
   current = (index + scenes.length) % scenes.length;
   cards.forEach((card, i) => card.classList.toggle("active", i === current));
   scenes.forEach((item, i) => {
     if (item.scene) item.scene.visible = i === current;
   });
-  presCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
-  [...presDots.children].forEach((dot, i) => dot.classList.toggle("active", i === current));
-  presProgress.style.width = "0%";
-
+  setProgress();
   const item = scenes[current];
   requestAnimationFrame(() => {
-    item.scene = buildScene(item.canvas, item.cfg);
-    item.scene.domain = item.domain;
-    item.scene.card = item.card;
-    item.scene.visible = true;
-    attachInteraction(item.scene);
-    if (auto && !reduced) startAuto(item.scene);
-    else {
-      item.scene.revealCells = 1;
-      item.scene.revealOverlay = 1;
-      setAutoMode(false);
-    }
-    drawScene(item.scene, performance.now() / 1000);
+    const scene = buildSceneFor(item);
+    scene.revealCells = 1;
+    scene.revealOverlay = 1;
+    drawScene(scene, 0);
   });
 }
 
@@ -1530,71 +1577,27 @@ function resetScene() {
     y: scene.originalSeeds[i].y,
   }));
   refreshField(scene);
-  startAuto(scene);
+  scene.probes = makeProbes(scene);
+  drawScene(scene, 0);
 }
-
-let lastTick = 0;
-function loop(ts) {
-  requestAnimationFrame(loop);
-  if (reduced) return;
-  if (ts - lastTick < 33) return;
-  lastTick = ts;
-  const item = scenes[current];
-  const scene = item?.scene;
-  if (!scene) return;
-  if (scene.auto) {
-    const t = clamp((ts - scene.auto.start) / scene.auto.duration, 0, 1);
-    scene.revealCells = clamp((t - 0.06) / 0.30, 0, 1);
-    scene.revealOverlay = clamp((t - 0.28) / 0.28, 0, 1);
-    scene.autoPointer = autoPoint(t);
-    presProgress.style.width = `${t * 100}%`;
-    if (t >= 1) {
-      scene.auto = null;
-      scene.autoPointer = null;
-      scene.revealCells = 1;
-      scene.revealOverlay = 1;
-      presProgress.style.width = "0%";
-      setAutoMode(false);
-      if (autoTour) {
-        tourTimer = setTimeout(() => showSlide(current + 1, true), 1150);
-      }
-    }
-  }
-  drawScene(scene, ts / 1000);
-}
-if (!reduced) requestAnimationFrame(loop);
 
 window.addEventListener("keydown", (ev) => {
   const key = ev.key;
-  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") {
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown" || key === " ") {
     ev.preventDefault();
-    stopAutoTour();
     showSlide(current + 1);
   } else if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") {
     ev.preventDefault();
-    stopAutoTour();
     showSlide(current - 1);
   } else if (key === "Home") {
     ev.preventDefault();
-    stopAutoTour();
     showSlide(0);
   } else if (key === "End") {
     ev.preventDefault();
-    stopAutoTour();
     showSlide(scenes.length - 1);
-  } else if (key === " ") {
-    ev.preventDefault();
-    autoTour = !autoTour;
-    if (autoTour) {
-      startAuto(buildActiveScene());
-    } else {
-      stopAutoTour();
-    }
   } else if (key === "r" || key === "R") {
     ev.preventDefault();
     resetScene();
-  } else if (key === "Escape") {
-    stopAutoTour();
   }
 });
 
@@ -1604,26 +1607,19 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     const item = scenes[current];
     if (!item?.scene) return;
-    const auto = item.scene.auto;
-    const t = auto ? clamp((performance.now() - auto.start) / auto.duration, 0, 1) : 1;
     const seedOverride = item.scene.seeds.map((s) => ({ ...s }));
     item.scene = buildScene(item.canvas, item.cfg, seedOverride);
     item.scene.domain = item.domain;
     item.scene.card = item.card;
+    item.scene.probes = makeProbes(item.scene);
     item.scene.visible = true;
     attachInteraction(item.scene);
-    if (auto) {
-      item.scene.auto = { start: performance.now() - t * 7600, duration: 7600 };
-      item.scene.revealCells = clamp((t - 0.06) / 0.30, 0, 1);
-      item.scene.revealOverlay = clamp((t - 0.28) / 0.28, 0, 1);
-      item.scene.autoPointer = autoPoint(t);
-    }
-    drawScene(item.scene, performance.now() / 1000);
+    drawScene(item.scene, 0);
   }, 180);
 });
 
 document.body.classList.add("presentation");
-showSlide(0, true);
+showSlide(0);
 </script>
 </body>
 </html>
