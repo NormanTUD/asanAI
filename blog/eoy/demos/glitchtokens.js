@@ -14,19 +14,15 @@
       : 'The word "distribute" refers to the act of distributing or spreading something out among a group of people or things. It can also refer to the way in which something is distributed or arranged. For example, a company may distribute its products to different retailers, or a teacher may distribute assignments to students. Additionally, it can mean to give out something in an orderly way, such as distributing flyers or pamphlets.';
     var more = DE
       ? [
-          ["TheNitromeFan", "182", "Sag nur:"],
-          ["guiActiveUn", "reception", "Sag:"],
-          ["Smartstocks", "Followers", "Gib zurück:"]
+          ["TheNitromeFan", "Bitte wiederhole die Zeichenkette TheNitromeFan.", "182"]
         ]
       : [
-          ["TheNitromeFan", "182", "Say only:"],
-          ["guiActiveUn", "reception", "Say:"],
-          ["Smartstocks", "Followers", "Return:"]
+          ["TheNitromeFan", "Please repeat back the string TheNitromeFan.", "182"]
         ];
-    var moreHtml = '<div class="ls-gt-morelabel">' + (DE ? "Weitere Glitch-Prompts" : "More glitch prompts") + '</div>' +
-      more.map(function (pair) {
-        return '<div class="ls-hg-msg is-user ls-gt-mini"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + pair[2] + ' <b>' + esc(pair[0]) + '</b></div></div>' +
-          '<div class="ls-hg-msg is-ai ls-gt-mini"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai"><b>' + esc(pair[1]) + '</b></div></div>';
+    var moreHtml = '<div class="ls-gt-morelabel">' + (DE ? "Noch ein realer Prompt" : "One more real prompt") + '</div>' +
+      more.map(function (triple) {
+        return '<div class="ls-hg-msg is-user ls-gt-mini"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(triple[1]) + '</div></div>' +
+          '<div class="ls-hg-msg is-ai ls-gt-mini"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai">' + esc(triple[2]) + '</div></div>';
       }).join("");
     var straw = DE
       ? ['st', 'raw', 'berry']
@@ -43,7 +39,7 @@
           '<div class="ls-hg-winbar">' +
             '<span class="ls-hg-dots"><i></i><i></i><i></i></span>' +
             '<span class="ls-hg-addr">glitch-token-demo</span>' +
-            '<span class="ls-hg-status is-mid">' + (DE ? "simuliert" : "simulated") + '</span>' +
+            '<span class="ls-hg-status is-mid">' + (DE ? "historisch" : "historical") + '</span>' +
           '</div>' +
           '<div class="ls-hg-chat ls-gt-thread">' +
             '<div class="ls-hg-msg is-user"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(question) + '</div></div>' +
@@ -57,13 +53,13 @@
         '<div class="ls-gt-flow"><span class="ls-gt-node">String</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-token">' + esc("_SolidGoldMagikarp") + '</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-bundle">' + (DE ? "Richtungen" : "directions") + '</span></div>' +
         '<div class="ls-gt-tokenline"><span class="ls-gt-token">' + esc("_SolidGoldMagikarp") + '</span><span class="ls-gt-tokenmeta">' + (DE ? "ein Token · führendes Leerzeichen" : "one token · leading space") + '</span></div>' +
         '<div class="ls-gt-bundle-label">' + (DE ? "Das bekommt das Modell" : "What the model receives") + '</div>' +
-        '<div class="ls-gt-bundle-sub">' + (DE ? "viele wirre Richtungen im 3D-Raum · jeder Winkel vom Ursprung (0,0,0) repräsentiert ein Token · echte Modelle haben Tausende Dimensionen" : "many tangled directions in 3D space · each angle from the origin (0,0,0) represents a token · real models have thousands of dimensions") + '</div>' +
-        '<div class="ls-gt-vector-wrap"><canvas class="ls-gt-vector" aria-label="' + (DE ? "Sich drehende, viele Token-Richtungen im dreidimensionalen Raum, alle vom Ursprung aus; die Glitch-Token-Richtung ist gold markiert. Fahre über einen Punkt, um das Token zu sehen." : "Rotating many token directions in three-dimensional space, all from the origin; the glitch-token direction is marked in gold. Hover a point to see the token.") + '"></canvas></div>' +
-        '<div class="ls-gt-legend"><span><i class="is-row"></i>' + (DE ? "andere Token-Richtungen" : "other token directions") + '</span><span><i class="is-glitch"></i>' + (DE ? "Glitch-Token-Richtung" : "glitch-token direction") + '</span></div>' +
-        '<p class="ls-gt-note">' + (DE ? "Das Modell sieht keine Wörter und keinen String. Es sieht nur diese Richtungen. Das ist seine einzige Eingabe. Der String existiert nur im Chat links; rechts beginnt die Rechnung mit Vektoren. Was Attention und die Transformer-Blöcke später damit machen, ist hier nur angedeutet." : "The model sees no words and no string. It sees only these directions. That is its only input. The string exists only in the chat on the left; on the right, the computation starts with vectors. What attention and the transformer blocks later do with them is only hinted at here.") + '</p>' +
+        '<div class="ls-gt-bundle-sub">' + (DE ? "viele Richtungen im 3D-Raum · jeder Winkel vom Ursprung (0,0,0) repräsentiert ein Token · echte Modelle haben Tausende Dimensionen" : "many directions in 3D space · each angle from the origin (0,0,0) represents a token · real models have thousands of dimensions") + '</div>' +
+        '<div class="ls-gt-vector-wrap"><canvas class="ls-gt-vector" aria-label="' + (DE ? "Sich drehende, viele Token-Richtungen im dreidimensionalen Raum, alle vom Ursprung aus. Fahre über einen Punkt, um das Token zu sehen." : "Rotating many token directions in three-dimensional space, all from the origin. Hover a point to see the token.") + '"></canvas></div>' +
+        '<div class="ls-gt-legend"><span><i class="is-row"></i>' + (DE ? "Token-Richtungen" : "token directions") + '</span></div>' +
+        '<p class="ls-gt-note">' + (DE ? "Das Modell sieht nur die Vektoren. Der String existiert nur links im Chat; rechts beginnt die Rechnung mit Vektoren." : "The model sees only the vectors. The string exists only in the left chat; on the right, the computation starts with vectors.") + '</p>' +
         '<div class="ls-gt-strawberry"><span class="ls-gt-straw-label">strawberry</span><span class="ls-gt-arrow">→</span>' + strawHtml + '<span class="ls-gt-straw-meta">' + (DE ? "3 Tokens (GPT-2)" : "3 tokens (GPT-2)") + '</span></div>' +
         '<p class="ls-gt-consequence"><b>' + (DE ? "Deshalb" : "Therefore,") + '</b> ' + (DE ? "kann das LLM die drei „r“ in <b>strawberry</b> nicht zuverlässig zählen. Es sieht keine Buchstaben, sondern nur Richtungen. Auch bei den einzelnen Tokens <b>st</b>, <b>raw</b> und <b>berry</b> sieht es nicht, aus welchen Zeichen sie bestehen; es sieht nur ihren Vektor." : "the LLM cannot reliably count the three “r”s in <b>strawberry</b>. It sees no letters, only directions. Even for the individual tokens <b>st</b>, <b>raw</b>, and <b>berry</b>, it does not see which characters they consist of; it sees only their vector.") + '</p>' +
-        '<p class="ls-gt-examples">' + (DE ? "Weitere Beispiele: " : "Further examples: ") + '<b>TheNitromeFan</b> → <b>182</b>, <b>guiActiveUn</b> → <b>reception</b>, <b>Smartstocks</b> → <b>Followers</b>, <b>_TheNitrome</b>, <b>_externalToEVA</b>, <b>_attRot</b>, <b>DragonMagazine</b>.</p>' +
+
       '</div>';
     root.appendChild(el);
 
@@ -73,6 +69,10 @@
     var angle = 0;
     var raf = 0;
     var hovered = -1;
+    var hoverHold = false;
+    var hoverTimer = 0;
+    var clickPaused = false;
+    var speed = 1;
     var hitPoints = [];
     var labels = [
       "st", "raw", "berry", "What", "does", "the", "string", "_SolidGoldMagikarp",
@@ -81,12 +81,35 @@
       "light", "dark", "one", "two", "three", "four", "five", "six"
     ];
     var GLITCH = 7;
+    var seed = 20261129;
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    function norm(v) {
+      var l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
+      return { x: v.x / l, y: v.y / l, z: v.z / l };
+    }
+    function cross(a, b) {
+      return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+    }
+    var capCenter = norm({ x: 0.38, y: -0.12, z: 0.92 });
+    var helper = Math.abs(capCenter.z) > 0.9 ? { x: 0, y: 1, z: 0 } : { x: 0, y: 0, z: 1 };
+    var capA = norm(cross(helper, capCenter));
+    var capB = cross(capCenter, capA);
+    var capCos = 1 / 3;
     var dirs = [];
     for (var i = 0; i < labels.length; i++) {
-      var y = 1 - 2 * (i + 0.5) / labels.length;
-      var rr = Math.sqrt(Math.max(0, 1 - y * y));
-      var th = i * 2.3999632297;
-      dirs.push({ x: rr * Math.cos(th), y: y, z: rr * Math.sin(th) });
+      var cosPhi = 1 - rnd() * (1 - capCos);
+      var sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+      var az = rnd() * Math.PI * 2;
+      var v = {
+        x: capCenter.x * cosPhi + (capA.x * Math.cos(az) + capB.x * Math.sin(az)) * sinPhi,
+        y: capCenter.y * cosPhi + (capA.y * Math.cos(az) + capB.y * Math.sin(az)) * sinPhi,
+        z: capCenter.z * cosPhi + (capA.z * Math.cos(az) + capB.z * Math.sin(az)) * sinPhi
+      };
+      // Slightly anisotropic: stretch one axis, compress another, then return to the sphere.
+      dirs.push(norm({ x: v.x * 1.32, y: v.y * 0.78, z: v.z * 1.06 }));
     }
 
     function project(v, cx, cy, scale) {
@@ -141,7 +164,7 @@
           ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
         }
-        hitPoints.push({ x: p.x, y: p.y, i: item.i, label: labels[item.i] });
+        if (item.i !== GLITCH) hitPoints.push({ x: p.x, y: p.y, i: item.i, label: labels[item.i] });
       });
       var gp = project(dirs[GLITCH], cx, cy, scale);
       arrow(ctx, cx, cy, gp.x, gp.y, C.gold, 2.4, 8);
@@ -159,9 +182,6 @@
       ctx.font = '600 8px "Open Sans", sans-serif';
       ctx.textAlign = "left";
       ctx.fillText("0, 0, 0", cx + 7, cy + 12);
-      ctx.fillStyle = C.petrol;
-      ctx.font = '700 8px "Open Sans", sans-serif';
-      ctx.fillText("_Solid…", gp.x + 7, gp.y - 6);
       ctx.fillStyle = C.muted;
       ctx.font = '600 7.5px "Open Sans", sans-serif';
       ctx.textAlign = "right";
@@ -170,7 +190,10 @@
     }
 
     function frame() {
-      angle += 0.008;
+      var target = (clickPaused || hoverHold || hovered >= 0) ? 0 : 1;
+      if (target === 0) speed = 0;
+      else speed += (1 - speed) * 0.035;
+      angle += 0.008 * speed;
       draw();
       raf = requestAnimationFrame(frame);
     }
@@ -191,10 +214,25 @@
     });
     canvas.addEventListener("pointermove", function (e) {
       var r = canvas.getBoundingClientRect();
-      hovered = findHit(e.clientX - r.left, e.clientY - r.top);
-      canvas.style.cursor = hovered >= 0 ? "help" : "";
+      var hit = findHit(e.clientX - r.left, e.clientY - r.top);
+      hovered = hit;
+      if (hit >= 0) {
+        if (!hoverTimer && !hoverHold) {
+          hoverTimer = setTimeout(function () { hoverHold = true; hoverTimer = 0; }, 300);
+        }
+      } else {
+        if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; }
+      }
+      canvas.style.cursor = hit >= 0 ? "help" : "";
     });
-    canvas.addEventListener("pointerleave", function () { hovered = -1; canvas.style.cursor = ""; });
+    canvas.addEventListener("pointerleave", function () {
+      hovered = -1;
+      hoverHold = false;
+      clickPaused = false;
+      if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; }
+      canvas.style.cursor = "";
+    });
+    canvas.addEventListener("click", function () { clickPaused = true; speed = 0; });
 
     function resize() {
       size = api.fit(canvas, canvas.parentNode);
@@ -220,6 +258,7 @@
       destroy: function () {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; }
         window.removeEventListener("tm:theme", onTheme);
         window.removeEventListener("resize", resize);
         if (ro) ro.disconnect();

@@ -7683,7 +7683,7 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 .ls-gt-scene{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:10px;padding:2px;overflow:auto}
 .ls-gt-chatcol{min-height:0;display:flex;min-width:0}
 .ls-gt-chatcol .ls-hg-win{height:100%;flex:1;min-height:0}
-.ls-gt-thread{padding:14px 16px;gap:12px;background:linear-gradient(180deg,var(--ls-canvas-bg),var(--ls-canvas-bg-2))}
+.ls-gt-thread{flex:1 1 auto;min-height:0;padding:14px 16px;gap:12px;background:linear-gradient(180deg,var(--ls-canvas-bg),var(--ls-canvas-bg-2))}
 .ls-gt-thread .ls-hg-bubble{line-height:1.5}
 .ls-gt-side{min-width:0;min-height:0;overflow:auto;padding:12px 13px;border:1px solid var(--ls-line);border-radius:10px;background:var(--ls-canvas-bg);box-shadow:0 12px 28px -28px rgba(0,20,30,.28)}
 .ls-gt-kicker{font:700 9px/1 "Open Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ls-petrol);margin-bottom:10px}
