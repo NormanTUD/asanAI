@@ -1050,7 +1050,21 @@
       if (st.mode === "temperature") {
         var pi = currentPairIndex();
         if (pi < 0) pi = -1;
-        if (pi >= PAIRS.length - 1) return false;
+        if (pi >= PAIRS.length - 1) {
+          st.mode = "space";
+          st.dim = 0;
+          dimTarget = 0;
+          st.selected = null;
+          st.arithmetic = null;
+          st.group = null;
+          st.vectorMode = false;
+          st.tables = false;
+          st.showHighdim = false;
+          syncControls();
+          draw();
+          ensureLoop();
+          return true;
+        }
         st.pair = PAIRS[pi + 1].slice();
         syncControls();
         draw();
@@ -1367,11 +1381,7 @@
       next: nextExample,
       prev: prevExample,
       hasNext: function () {
-        if (st.mode === "temperature") {
-          var pi = currentPairIndex();
-          if (pi < 0) pi = -1;
-          return pi < PAIRS.length - 1;
-        }
+        if (st.mode === "temperature") return true;
         if (st.mode !== "space" || st.dim < 1) return false;
         var list = examplesForDim();
         var idx = currentExampleIndex();

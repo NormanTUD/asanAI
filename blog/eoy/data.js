@@ -338,6 +338,9 @@
   ];
 
   var positionStep = positionSteps[0];
+  positionStep.boxes = [
+    box("pos-metric", DE ? "Optional" : "Optional", DE ? "Warum Großkreis?" : "Why the great circle?", DE ? "Die Kugel erscheint, weil die Demo die Großkreismetrik verwendet: Am Ende werden Winkel zwischen Positionen gemessen, und der Winkel auf der Einheitskugel ist dafür eine naheliegende Darstellung. Der Schalter wechselt zu Euklid und zeigt dieselben Positionen als Spirale im freien Raum.\n\nWelche Metrik der interne Raum eines LLM wirklich nutzt, ist nicht bekannt. Die Darstellung ist keine genaue Abbildung des Inneren eines LLM, schon wegen der Hochdimensionalität, sondern eine Hilfe, um ein mentales Modell zu formen." : "The sphere appears because the demo uses the great-circle metric: in the end, angles between positions are measured, and the angle on the unit sphere is a natural representation for that. The switch changes to Euclidean and shows the same positions as a spiral in free space.\n\nWhich metric the internal space of an LLM actually uses is not known. The visualisation is not an exact picture of an LLM's interior, not least because of the high dimensionality; it is an aid for building a mental model.")
+  ];
 
   var attentionSteps = DE ? [
     {
@@ -1639,6 +1642,7 @@
     ]
   };
   var codeAttentionCodeSubstep = Object.assign({}, codeAttentionSubstep, {
+    title: DE ? "Attention im Code" : "Attention in code",
     body: DE ? "Dieselbe Funktion in Python, JavaScript, Java, Rust und Go sieht jeweils anders aus. Für die Frage „Was macht der Algorithmus?“ ist die Syntax oft Rauschen: Die Rolle „Sortierung“ oder „Schleife“ ist in allen Sprachen dieselbe. Attention kann die Repräsentationen so verschieben, dass diese Rollen näher zusammenrücken.\n\n\ndef, function, func und fn sind verschiedene Schreibweisen für dieselbe \nRolle: eine Funktionsdefinition. Für die Aufgabe „Algorithmus“ ist die \nSyntax Rauschen; für „in JavaScript neu schreiben“ ist sie wichtig.\n\nquick_sort, quickSort, sortiere und quicksort teilen die Rolle „Sortierung“.\n\nSteht davor „Schreibe das in JavaScript neu“, ändert sich die Aufgabe. Jetzt sind Syntax, Idiome, Ökosystem und Fallstricke der Zielsprache wichtig. Derselbe Unterschied ist einmal Rauschen und einmal Signal." : "The same function looks different in Python, JavaScript, Java, Rust, and Go. For the question “What does the algorithm do?”, syntax is often noise: the role “sorting” or “loop” is the same in every language. Attention can shift the representations so that these roles move closer together.\n\n\ndef, function, func, and fn are different spellings of the same \nrole: a function definition. For the task “algorithm”, the \nsyntax is noise; for “rewrite in JavaScript”, it is important.\n\nquick_sort, quickSort, sortiere, and quicksort share the role of “sorting”.\n\nIf the prompt before it says “Rewrite this in JavaScript”, the task changes. Now syntax, idioms, ecosystem, and pitfalls of the target language matter. The same difference is noise in one case and signal in another.",
     watch: "",
     context: "",
@@ -1651,7 +1655,7 @@
     demoState: { scene: "codesemantic", kind: "code" }
   });
   var codeAttentionStep = {
-    title: DE ? "Attention im Code" : "Attention in code",
+    title: codeAttentionSubstep.title,
     kicker: codeAttentionSubstep.kicker,
     substeps: [codeAttentionSubstep, codeAttentionCodeSubstep]
   };
@@ -2493,6 +2497,10 @@
 
   var wmMachineText = DE ? "Für jede Kombination aus Feld und Zustand des Feldes trainiert man ein eigenes gelerntes Gewicht. Beim Training weiß man, was dabei herauskommen soll: der Zustand, den das Feld an dieser Stelle tatsächlich hat.\n\nDabei ist $s$ das Feld (0…63) und $z$ der Zustand (0 = leer, 1 = mein Spieler, 2 = Gegner). Beides sind Indizes, keine Messwerte. $w_{s,z}$ ist der gelernte 512-dimensionale Vektor für genau diese Kombination.\n\nFür jedes Paar $(s,z)$:\n\n$$\n\\begin{aligned}\n\\underbrace{\\underbrace{x}_{\\text{Aktivierung}}\\cdot \\underbrace{w_{s,z}}_{\\text{gelerntes Gewicht}}}_{\\text{Logit } \\ell_{s,z}}\n&= \\underbrace{\\textstyle\\sum_d x_d\\,(w_{s,z})_d}_{\\text{gewichtete Summe}},\\\\[2pt]\n\\underbrace{\\operatorname{softmax}_{z'}\\bigl(\\ell_{s,z'}\\bigr)}_{\\text{Wahrscheinlichkeit } p_{s,z}}\n&= \\underbrace{\\Pr(\\text{Zustand } z \\mid \\text{Feld } s)}_{\\text{Ergebnis}}.\n\\end{aligned}\n$$\n\nDanach nimmt man diese trainierten Gewichte, liest damit das Netz aus und kann über die Aktivierungen auch die Entscheidungen des Netzes gezielt verändern. Das Experiment legt nahe, dass Bedeutungen im LLM als lineare Richtungen gespeichert werden.\n\nDas ist kein Beweis für ein Weltmodell in großen LLMs, stützt aber die Vermutung, dass Next-Token-Training eines hervorbringen kann. Othello-GPT trainiert nur auf legale Züge; 128 Probe-Richtungen sind dafür nützlich, aber einfache Heuristiken wären billiger, und das auf gutes Spiel trainierte Modell hat ein schwächeres Weltmodell." : "For every combination of square and square state, one trains a separate learned weight. During training one knows what should come out: the state that the square actually has at that position.\n\nHere $s$ is the square (0…63) and $z$ the state (0 = empty, 1 = my player, 2 = opponent). Both are indices, not measurements. $w_{s,z}$ is the learned 512-dimensional vector for exactly this combination.\n\nFor every pair $(s,z)$:\n\n$$\n\\begin{aligned}\n\\underbrace{\\underbrace{x}_{\\text{Aktivierung}}\\cdot \\underbrace{w_{s,z}}_{\\text{gelerntes Gewicht}}}_{\\text{Logit } \\ell_{s,z}}\n&= \\underbrace{\\textstyle\\sum_d x_d\\,(w_{s,z})_d}_{\\text{gewichtete Summe}},\\\\[2pt]\n\\underbrace{\\operatorname{softmax}_{z'}\\bigl(\\ell_{s,z'}\\bigr)}_{\\text{Wahrscheinlichkeit } p_{s,z}}\n&= \\underbrace{\\Pr(\\text{Zustand } z \\mid \\text{Feld } s)}_{\\text{Ergebnis}}.\n\\end{aligned}\n$$\n\nOne then takes these trained weights, reads the network with them, and can use the activations to deliberately change the network's decisions. The experiment suggests that meanings are stored in the LLM as linear directions.\n\nThis is not proof of a world model in large LLMs, but it supports the idea that next-token training can produce one. Othello-GPT is trained only on legal moves; 128 probe directions are useful for that, but simple heuristics would be cheaper, and the model trained to play well has a weaker world model.";
 
+  wmMachineText += DE
+    ? "\n\nEin Autoencoder ist ein kleineres Zusatzmodell, das wie ein Prisma wirkt: Es nimmt die verworrenen, überlagerten internen Aktivierungen eines LLM und bricht sie in einzelne, klar interpretierbare Features auf. Ein Feature könnte zum Beispiel nur dann aktiv werden, wenn es um goldene Brücken geht, egal in welchem Kontext.\n\n2024 hat Anthropic in Claude 3 Sonnet eine einzelne gelernte Feature-Richtung verstärkt, die mit der Golden Gate Bridge zusammenhing. Danach sprach das Modell auffällig oft über die Brücke, auch ohne passenden Prompt. Das zeigt, dass eine gelernte Richtung eine semantische Rolle tragen und das Verhalten steuern kann."
+    : "\n\nAn autoencoder is a smaller auxiliary model that works like a prism: it takes the tangled, overlapping internal activations of an LLM and breaks them into individual, clearly interpretable features. A feature might, for example, become active only when the topic is golden bridges, regardless of the context.\n\nIn 2024 Anthropic amplified a single learned feature direction in Claude 3 Sonnet associated with the Golden Gate Bridge. The model then talked about the bridge conspicuously often even without a matching prompt. This shows that a learned direction can carry a semantic role and steer behaviour.";
+
   var wmMachine = {
     kicker: DE ? "Zustände" : "States",
     title: DE ? "Wie das LLM Zustände speichert" : "How the LLM stores states",
@@ -2544,6 +2552,7 @@
   wmMachine.boxes = (wmMachine.boxes || []).filter(function (b) { return b && b.id !== "wm-machine-legal" && b.id !== "wm-probe-math"; });
   wmMachine.boxes.push(box("wm-layers", DE ? "Schichten" : "Layers", DE ? "Früh rechnen, spät nutzen" : "Early compute, late use", DE ? "Nanda et al. (2023) finden das Brett ab Layer 4; die Probe liest Layer 6. Frühe Attention-Heads broadcasten die gespielten Züge, die EMPTY-Richtung ist schon nach den ersten Heads lesbar. Spätere Schichten berechnen den nächsten Zug; im Endspiel kann das Modell legale Züge sogar vor dem vollen Brett berechnen („move first“). Zwei Dimensionen pro Feld belegen 128 der 512 Residual-Dimensionen; der Transformer rechnet parallel, nicht rekursiv." : "Nanda et al. (2023) find the board from layer 4; the probe reads layer 6. Early attention heads broadcast the played moves, and the EMPTY direction is readable after the first heads. Later layers compute the next move; in the endgame the model can even compute legal moves before the full board (“move first”). Two dimensions per square use 128 of the 512 residual dimensions; the transformer computes in parallel, not recursively."));
 
+  wmMachine.boxes.push(box("wm-autoencoder", DE ? "Optional" : "Optional", DE ? "Lineare Autoencoder" : "Linear autoencoders", DE ? "Besonders nützlich sind lineare Autoencoder: Sie zerlegen die Aktivierungen in Richtungen, die sich gut lesen lassen. Findet man eine lineare Richtung, kann man relativ sicher sein, dass das Modell die Features nicht komplett falsch zusammensetzt; additives Rauschen und Überlagerungen fallen dann leichter auf." : "Linear autoencoders are especially useful: they decompose activations into directions that are easy to read. If you find a linear direction, you can be relatively confident that the model is not composing the features completely wrongly; additive noise and overlap are easier to spot."));
   var wmMech = {
     kicker: DE ? "Interpretierbarkeit" : "Interpretability",
     title: DE ? "Mechanistic interpretability" : "Mechanistic interpretability",
@@ -2561,10 +2570,26 @@
     ]
   };
 
+  var wmGoldenGate = {
+    kicker: DE ? "Feature" : "Feature",
+    title: DE ? "Golden Gate Claude" : "Golden Gate Claude",
+    teaser: DE ? "Eine einzelne gelernte Richtung reicht, um den Chat zu kippen: Frage nach Paris, Antwort über die Golden Gate Bridge." : "One learned direction is enough to flip the chat: ask about Paris, get an answer about the Golden Gate Bridge.",
+    body: DE ? "Anthropic hat 2024 in Claude 3 Sonnet eine einzelne gelernte Feature-Richtung verstärkt, die mit der Golden Gate Bridge zusammenhing. Danach sprach das Modell auffällig oft über die Brücke, auch wenn die Frage ein anderes Thema hatte. Das ist ein ungewöhnlich klares Beispiel dafür, dass eine gelernte Richtung eine semantische Rolle tragen und das Verhalten steuern kann.\n\nDie Demo zeigt das als Chat: Frage nach Paris, Antwort über die Golden Gate Bridge; Frage nach Quantenphysik, wieder Golden Gate. Es ist eine schematische Nachstellung, keine Live-Ausgabe." : "In 2024 Anthropic amplified a single learned feature direction in Claude 3 Sonnet associated with the Golden Gate Bridge. The model then talked about the bridge conspicuously often even when the question was about something else. This is an unusually clear example of how a learned direction can carry a semantic role and steer behaviour.\n\nThe demo shows this as a chat: ask about Paris, get an answer about the Golden Gate Bridge; ask about quantum physics, Golden Gate again. It is a schematic reconstruction, not a live output.",
+    watch: DE ? "Lies den Chat: Beide Fragen werden mit der Golden Gate Bridge beantwortet. Die rechte Seite ist eine Nachstellung, keine echte Modellausgabe." : "Read the chat: both questions are answered with the Golden Gate Bridge. The screen is a reconstruction, not a real model output.",
+    demoState: { scene: "goldengate" },
+    context: DE ? "Die Verstärkung einer Feature-Richtung verändert die Logits. Wenn diese Richtung sehr stark wird, kann sie andere Themen überlagern; der Chat zeigt genau diesen Effekt." : "Amplifying a feature direction changes the logits. When that direction becomes very strong, it can override other topics; the chat shows exactly this effect.",
+    deep: DE ? "Templeton et al. (2024) beschreiben das Golden-Gate-Feature als interpretierbare Richtung in einem großen Modell. Die Demo ist bewusst übertrieben und zeigt keine echte Claude-Ausgabe." : "Templeton et al. (2024) describe the Golden Gate feature as an interpretable direction in a large model. The demo is deliberately exaggerated and does not show a real Claude output.",
+    boxes: [
+      box("gg-limit", DE ? "Grenze" : "Limit", DE ? "Was zeigt das nicht?" : "What does this not show?", DE ? "Eine verstärkte Richtung ist kein Beweis für ein vollständiges Weltmodell. Sie zeigt, dass ein gelerntes Feature das Verhalten kippen kann, nicht dass das Modell die Brücke versteht." : "An amplified direction is not proof of a complete world model. It shows that a learned feature can flip behaviour, not that the model understands the bridge.")
+    ],
+    sources: []
+  };
+  wmGoldenGate.sources = wmGeometry.sources.slice(-2);
+
   var worldModelStep = {
     kicker: DE ? "Weltmodelle" : "World models",
     title: DE ? "Das Weltmodell eines LLM" : "An LLM's world model",
-    substeps: [wmBoard, wmMachine, wmGeometry, wmMech]
+    substeps: [wmBoard, wmMachine, wmGeometry, wmMech, wmGoldenGate]
   };
 
 
