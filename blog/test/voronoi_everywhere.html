@@ -1408,12 +1408,12 @@ function drawScene(scene, time) {
     const lx = s.x * w;
     const ly = s.y * h;
     const left = lx > w - 64;
-    ctx.font = "8px ui-monospace, monospace";
+    ctx.font = "9px ui-monospace, monospace";
     ctx.textAlign = left ? "right" : "left";
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "rgba(5,8,13,.86)";
+    ctx.strokeStyle = "rgba(5,8,13,.9)";
     ctx.strokeText(label, lx + (left ? -9 : 9), ly - 8);
-    ctx.fillStyle = "rgba(255,255,255,.78)";
+    ctx.fillStyle = "rgba(255,255,255,.86)";
     ctx.fillText(label, lx + (left ? -9 : 9), ly - 8);
   });
   drawProbes(scene);
