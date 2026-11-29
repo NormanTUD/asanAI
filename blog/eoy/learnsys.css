@@ -8549,3 +8549,28 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 /* The correct candidate must use the same size as the other words. */
 .ls-fx .ls-bs-fx-cand.is-good .ls-fx-cand-word{font-size:16px!important}
 @media(max-height:850px){.ls-fx .ls-bs-fx-cand.is-good .ls-fx-cand-word{font-size:14px!important}}
+/* FX only: more breathing room, taller loss plot, larger inner padding. */
+.ls-fx.ls-bs-fx{gap:10px;padding:17px 20px}
+.ls-fx-input{padding:12px 14px;min-height:62px}
+.ls-fx-core-node{padding:15px 18px}
+.ls-fx-output{padding:12px 14px}
+.ls-fx-tests{padding:11px 13px 12px}
+.ls-fx-test{padding:8px 10px}
+.ls-fx-loss{padding:10px 14px;min-height:168px;gap:6px 12px}
+.ls-fx-loss-chart svg{height:136px}
+.ls-fx-loss-meta b{font-size:28px}
+.ls-fx-loss-desc{font-size:9.5px}
+.ls-fx-tests-note{margin-bottom:8px}
+@media(max-height:850px){
+  .ls-fx.ls-bs-fx{gap:6px;padding:12px 14px}
+  .ls-fx-input{padding:8px 10px}
+  .ls-fx-core-node{padding:10px 12px}
+  .ls-fx-output{padding:8px 10px}
+  .ls-fx-tests{padding:7px 9px 8px}
+  .ls-fx-test{padding:5px 7px}
+  .ls-fx-loss{padding:6px 9px;min-height:108px}
+  .ls-fx-loss-chart svg{height:80px}
+  .ls-fx-tests-note{margin-bottom:5px}
+}
+.ls-fx .ls-fx-input{padding:12px 14px}
+@media(max-height:850px){.ls-fx .ls-fx-input{padding:8px 10px}}

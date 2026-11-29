@@ -273,3 +273,11 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] `Frankreich` passt exakt in seine Spalte; `scrollWidth === clientWidth`, kein Überlauf.
 - [x] Kein Overlap mit der Bar: Wort-Rechtskante bleibt vor dem Meter.
 - [x] 1440/1280 geprüft; `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 18: Mehr Luft nur auf der FX-Seite
+
+- [x] Abstand zwischen den FX-Bausteinen auf 10 px erhöht (6 px kompakt).
+- [x] Loss-Plot etwa verdoppelt: 136 px hoch (80 px kompakt).
+- [x] Innenabstände der FX-Boxen um ca. 5 px erhöht, inkl. Inputs, Core, Output, Tests und Loss.
+- [x] Nur FX-Selektoren geändert; andere Folien unberührt.
+- [x] FX-Seite scrollt jetzt bei Bedarf intern, damit die größeren Elemente nicht abgeschnitten werden.
