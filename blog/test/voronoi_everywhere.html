@@ -379,6 +379,108 @@
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     .card{opacity:1;transform:none}
   }
+
+  /* ---------- presentation deck ---------- */
+  body.presentation{overflow:hidden}
+  body.presentation .hero,
+  body.presentation .chips,
+  body.presentation .finale,
+  body.presentation footer{display:none!important}
+  body.presentation .gallery{
+    position:fixed;inset:0;z-index:1;max-width:none;margin:0;padding:0;display:block;
+  }
+  body.presentation .card{
+    position:absolute;inset:0;display:none;border:0;border-radius:0;
+    background:radial-gradient(900px 500px at 18% 20%,rgba(121,228,211,.055),transparent 62%),
+               radial-gradient(800px 500px at 86% 76%,rgba(179,156,255,.055),transparent 62%),
+               var(--bg);
+    box-shadow:none;opacity:1!important;transform:none!important;overflow:hidden;
+  }
+  body.presentation .card.active{
+    display:grid;
+    grid-template-columns:minmax(0,1.34fr) minmax(340px,.66fr);
+  }
+  body.presentation .card.active:nth-child(even){
+    grid-template-columns:minmax(340px,.66fr) minmax(0,1.34fr);
+  }
+  body.presentation .card.active:nth-child(even) .viz-wrap{
+    order:2;border-right:0;border-left:1px solid var(--line);
+  }
+  body.presentation .viz-wrap{
+    aspect-ratio:auto;height:100vh;border-bottom:0;border-right:1px solid var(--line);
+  }
+  body.presentation canvas.viz{width:100%;height:100%}
+  body.presentation .card-body{
+    padding:clamp(26px,4.2vw,66px);overflow-y:auto;max-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  body.presentation .card-body h2{font-size:clamp(32px,4vw,54px)}
+  body.presentation .card-body .aha{font-size:clamp(16px,1.45vw,20px);line-height:1.5}
+  body.presentation .card-body .explain{font-size:clamp(13px,1.1vw,15px)}
+  body.presentation .card-top{top:20px;left:20px;right:20px}
+
+  .presentation-ui{display:none}
+  body.presentation .presentation-ui{display:block}
+  .pres-top{
+    position:fixed;top:0;left:0;right:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:15px 22px 12px;
+    background:linear-gradient(180deg,rgba(4,7,12,.78),transparent);
+    pointer-events:none;
+  }
+  .pres-brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);
+  }
+  .pres-brand i{
+    width:8px;height:8px;border-radius:99px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);display:inline-block;
+  }
+  .pres-right{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  #presMode{color:var(--cyan)}
+  #presMode.manual{color:var(--muted)}
+  .pres-counter{color:var(--ink)}
+  .pres-dots{
+    position:fixed;z-index:30;left:50%;bottom:42px;transform:translateX(-50%);
+    display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:94vw;
+    pointer-events:auto;
+  }
+  .pres-dot{
+    appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.025);
+    width:9px;height:9px;border-radius:99px;padding:0;cursor:pointer;transition:all .2s ease;
+  }
+  .pres-dot:hover{border-color:rgba(255,255,255,.5);transform:scale(1.18)}
+  .pres-dot.active{width:26px;background:linear-gradient(90deg,var(--cyan),var(--gold));border-color:transparent;box-shadow:0 0 14px rgba(232,195,123,.35)}
+  .pres-hints{
+    position:fixed;z-index:30;left:22px;bottom:19px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+    pointer-events:none;
+  }
+  .pres-hints kbd{
+    font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid rgba(255,255,255,.16);
+    border-radius:5px;padding:2px 5px;margin:0 2px;background:rgba(255,255,255,.025);
+  }
+  .pres-auto{
+    position:fixed;z-index:30;right:22px;bottom:19px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  }
+  .pres-progress{
+    position:fixed;z-index:31;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.05);
+  }
+  #presProgress{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--violet));box-shadow:0 0 16px rgba(232,195,123,.38)}
+  @media(max-width:900px){
+    body.presentation .card.active,
+    body.presentation .card.active:nth-child(even){grid-template-columns:1fr;grid-template-rows:minmax(0,56vh) minmax(0,44vh)}
+    body.presentation .card.active .viz-wrap,
+    body.presentation .card.active:nth-child(even) .viz-wrap{
+      order:0;height:56vh;border-left:0;border-right:0;border-bottom:1px solid var(--line);
+    }
+    body.presentation .card-body{max-height:44vh;padding:20px 22px 30px;justify-content:flex-start}
+    body.presentation .card-body h2{font-size:clamp(25px,7vw,38px)}
+    .pres-hints{left:14px;bottom:46px;font-size:8px}
+    .pres-auto{right:14px;bottom:46px;font-size:8px}
+    .pres-dots{bottom:20px}
+  }
+
 </style>
 </head>
 <body>
@@ -456,6 +558,23 @@
     </div>
   </div>
 </section>
+
+
+<div class="presentation-ui" id="presentationUI">
+  <div class="pres-top">
+    <div class="pres-brand"><i></i> Voronoi ist überall</div>
+    <div class="pres-right">
+      <span id="presMode" class="manual">MANUELL</span>
+      <span class="pres-counter" id="presCounter">01 / 13</span>
+    </div>
+  </div>
+  <nav class="pres-dots" id="presDots" aria-label="Beispiele"></nav>
+  <div class="pres-hints">
+    <kbd>←</kbd><kbd>→</kbd> blättern · <kbd>Leertaste</kbd> Auto-Tour · <kbd>R</kbd> Seeds reset · Maus: Seeds ziehen
+  </div>
+  <div class="pres-auto" id="presAuto">AUTO</div>
+  <div class="pres-progress"><div id="presProgress"></div></div>
+</div>
 
 <footer>
   <span>13 Felder · ein Prinzip · gebaut für das Zarathustra Feature Space Lab</span>
@@ -744,20 +863,8 @@ function computeNeighbors(seeds) {
   });
 }
 
-function buildScene(canvas, cfg) {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(220, Math.round(rect.width));
-  const h = Math.max(150, Math.round(rect.height));
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const rng = mulberry32(1000 + cfg.n * 97 + cfg.layout.length * 31);
-  const seeds = makeSeeds(cfg, rng);
-  computeNeighbors(seeds);
-
+function computeFieldData(scene) {
+  const { w, h, seeds, cfg } = scene;
   const off = document.createElement("canvas");
   off.width = w;
   off.height = h;
@@ -767,7 +874,6 @@ function buildScene(canvas, cfg) {
   const rows = Math.ceil(h / step);
   const ids = new Int16Array(cols * rows);
   const areas = new Array(seeds.length).fill(0);
-  const maxDist = Math.hypot(0.5, 0.5);
 
   for (let gy = 0; gy < rows; gy++) {
     for (let gx = 0; gx < cols; gx++) {
@@ -814,7 +920,36 @@ function buildScene(canvas, cfg) {
 
   const maxArea = Math.max(1, ...areas);
   const largest = areas.indexOf(maxArea);
-  return { canvas, ctx, cfg, seeds, w, h, dpr, off, areas, maxArea, largest, visible:false, built:true, last:0 };
+  return { off, ids, cols, rows, step, areas, maxArea, largest };
+}
+
+function refreshField(scene) {
+  computeNeighbors(scene.seeds);
+  Object.assign(scene, computeFieldData(scene));
+}
+
+function buildScene(canvas, cfg, seedOverride = null) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(240, Math.round(rect.width));
+  const h = Math.max(180, Math.round(rect.height));
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const rng = mulberry32(1000 + cfg.n * 97 + cfg.layout.length * 31);
+  const seeds = (seedOverride && seedOverride.length ? seedOverride : makeSeeds(cfg, rng))
+    .map((s) => ({ ...s }));
+  const scene = {
+    canvas, ctx, cfg, seeds, w, h, dpr,
+    visible: true, built: true, last: 0,
+    pointer: null, autoPointer: null,
+    revealCells: 1, revealOverlay: 1,
+    originalSeeds: seeds.map((s) => ({ x: s.x, y: s.y })),
+  };
+  refreshField(scene);
+  return scene;
 }
 
 function drawMarker(ctx, x, y, r, type, seed, time, index) {
@@ -1110,10 +1245,21 @@ function drawOverlay(scene, time) {
   ctx.restore();
 }
 
-function drawPointerRule(scene) {
-  const { ctx, seeds, w, h, pointer } = scene;
+function drawPointerRule(scene, pointer = scene.autoPointer || scene.pointer) {
+  const { ctx, seeds, w, h } = scene;
   if (!pointer) return;
-  const seed = seeds[pointer.seed];
+  let seed = seeds[pointer.seed];
+  if (!seed) {
+    let best = 0;
+    let bestD = Infinity;
+    seeds.forEach((s, i) => {
+      const dx = pointer.x - s.x;
+      const dy = pointer.y - s.y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    seed = seeds[best];
+  }
   if (!seed) return;
   const px = pointer.x * w;
   const py = pointer.y * h;
@@ -1155,8 +1301,15 @@ function drawScene(scene, time) {
   const { ctx, off, seeds, w, h, cfg, dpr } = scene;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
+  const revealCells = scene.revealCells == null ? 1 : scene.revealCells;
+  const revealOverlay = scene.revealOverlay == null ? 1 : scene.revealOverlay;
+  ctx.globalAlpha = 0.08 + 0.92 * revealCells;
   ctx.drawImage(off, 0, 0, w, h);
+  ctx.globalAlpha = 1;
+  ctx.save();
+  ctx.globalAlpha = revealOverlay;
   drawOverlay(scene, time);
+  ctx.restore();
   const markerSize = clamp(Math.min(w, h) * 0.022, 4.4, 8.4);
   seeds.forEach((s, i) => {
     const pulse = 1 + 0.10 * Math.sin(time * 1.8 + i * 0.7);
@@ -1172,97 +1325,294 @@ function drawScene(scene, time) {
 
 function attachInteraction(scene) {
   const canvas = scene.canvas;
+  let dragIndex = -1;
   canvas.style.cursor = "crosshair";
-  canvas.onpointermove = (ev) => {
+
+  const toNorm = (ev) => {
     const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
-    const ny = clamp((ev.clientY - rect.top) / rect.height, 0, 1);
-    let best = 0;
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: clamp((ev.clientX - rect.left) / rect.width, 0, 1),
+      y: clamp((ev.clientY - rect.top) / rect.height, 0, 1),
+      rect,
+    };
+  };
+
+  canvas.onpointerdown = (ev) => {
+    const p = toNorm(ev);
+    if (!p) return;
+    let best = -1;
     let bestD = Infinity;
     scene.seeds.forEach((seed, i) => {
-      const dx = nx - seed.x;
-      const dy = ny - seed.y;
+      const dx = p.x - seed.x;
+      const dy = p.y - seed.y;
       const d = dx * dx + dy * dy;
       if (d < bestD) { bestD = d; best = i; }
     });
-    scene.pointer = { x: nx, y: ny, seed: best };
-    if (reduced) drawScene(scene, 0);
+    if (best >= 0 && Math.sqrt(bestD) * Math.min(p.rect.width, p.rect.height) < 22) {
+      dragIndex = best;
+      scene.auto = null;
+      scene.autoPointer = null;
+      scene.pointer = null;
+      canvas.style.cursor = "grabbing";
+      try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+      if (typeof stopAutoTour === "function") stopAutoTour();
+      if (typeof setAutoMode === "function") setAutoMode(false);
+    }
   };
-  canvas.onpointerleave = () => {
-    scene.pointer = null;
-    if (reduced) drawScene(scene, 0);
-  };
-}
 
-const scenes = [];
-const canvases = [...document.querySelectorAll("canvas.viz")];
-canvasEls: {
-  canvases.forEach((canvas) => {
-    const id = canvas.dataset.scene;
-    const domain = DOMAINS.find((d) => d.id === id);
-    if (!domain) continue;
-    const scene = buildScene(canvas, domain.visual);
-    scene.domain = domain;
-    scenes.push(scene);
-  });
+  canvas.onpointermove = (ev) => {
+    const p = toNorm(ev);
+    if (!p) return;
+    if (dragIndex >= 0) {
+      const seed = scene.seeds[dragIndex];
+      seed.x = p.x;
+      seed.y = p.y;
+      refreshField(scene);
+      if (reduced) drawScene(scene, 0);
+      return;
+    }
+    let best = 0;
+    let bestD = Infinity;
+    scene.seeds.forEach((seed, i) => {
+      const dx = p.x - seed.x;
+      const dy = p.y - seed.y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    scene.pointer = { x: p.x, y: p.y, seed: best };
+    if (reduced) drawScene(scene, 0);
+  };
+
+  const endDrag = () => {
+    dragIndex = -1;
+    canvas.style.cursor = "crosshair";
+  };
+  canvas.onpointerup = (ev) => {
+    endDrag();
+    try { canvas.releasePointerCapture(ev.pointerId); } catch (err) {}
+  };
+  canvas.onpointercancel = endDrag;
+  canvas.onpointerleave = () => {
+    if (dragIndex < 0) scene.pointer = null;
+    if (reduced) drawScene(scene, 0);
+  };
 }
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    const scene = scenes.find((s) => s.canvas === entry.target);
-    if (scene) scene.visible = entry.isIntersecting;
-    const card = entry.target.closest(".card");
-    if (card && entry.isIntersecting) card.classList.add("in");
-  });
-}, { threshold: 0.08, rootMargin: "80px 0px" });
-
-scenes.forEach((scene) => {
-  io.observe(scene.canvas);
-  attachInteraction(scene);
-  if (reduced) {
-    drawScene(scene, 0);
-    scene.canvas.closest(".card")?.classList.add("in");
-  } else {
-    drawScene(scene, 0);
-  }
+const cards = [...document.querySelectorAll(".gallery .card")];
+const scenes = cards.map((card) => {
+  const canvas = card.querySelector("canvas.viz");
+  const id = canvas?.dataset.scene;
+  const domain = DOMAINS.find((d) => d.id === id);
+  return { card, canvas, cfg: domain.visual, domain, scene: null };
 });
 
-let raf = 0;
+let current = 0;
+let autoTour = false;
+let tourTimer = null;
+
+const presCounter = document.getElementById("presCounter");
+const presDots = document.getElementById("presDots");
+const presMode = document.getElementById("presMode");
+const presAuto = document.getElementById("presAuto");
+const presProgress = document.getElementById("presProgress");
+
+scenes.forEach((item, i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "pres-dot";
+  dot.title = `${item.domain.number} · ${item.domain.title}`;
+  dot.setAttribute("aria-label", item.domain.title);
+  dot.addEventListener("click", () => {
+    stopAutoTour();
+    showSlide(i);
+  });
+  presDots.appendChild(dot);
+});
+
+function setAutoMode(on) {
+  presMode.textContent = on ? "AUTO-DEMO" : "MANUELL";
+  presMode.classList.toggle("manual", !on);
+  presAuto.textContent = on ? "AUTO" : "MANUELL";
+}
+
+function stopAutoTour() {
+  autoTour = false;
+  clearTimeout(tourTimer);
+  tourTimer = null;
+  const item = scenes[current];
+  if (item?.scene) {
+    item.scene.auto = null;
+    item.scene.autoPointer = null;
+  }
+  presProgress.style.width = "0%";
+  setAutoMode(false);
+}
+
+function autoPoint(t) {
+  const a = t * Math.PI * 2.18 - Math.PI * 0.35;
+  const x = 0.5 + Math.cos(a * 0.92) * 0.32 + Math.sin(a * 2.1) * 0.025;
+  const y = 0.5 + Math.sin(a * 1.07 + 0.5) * 0.27;
+  return { x: clamp(x, 0.06, 0.94), y: clamp(y, 0.08, 0.92) };
+}
+
+function startAuto(scene) {
+  if (!scene) return;
+  clearTimeout(tourTimer);
+  tourTimer = null;
+  scene.auto = { start: performance.now(), duration: 7600 };
+  scene.revealCells = 0;
+  scene.revealOverlay = 0;
+  scene.pointer = null;
+  scene.autoPointer = autoPoint(0);
+  presProgress.style.width = "0%";
+  setAutoMode(true);
+}
+
+function buildActiveScene() {
+  const item = scenes[current];
+  if (!item) return null;
+  if (!item.scene) {
+    item.scene = buildScene(item.canvas, item.cfg);
+    item.scene.domain = item.domain;
+    item.scene.card = item.card;
+    attachInteraction(item.scene);
+  }
+  item.scene.visible = true;
+  return item.scene;
+}
+
+function showSlide(index, auto = true) {
+  clearTimeout(tourTimer);
+  tourTimer = null;
+  current = (index + scenes.length) % scenes.length;
+  cards.forEach((card, i) => card.classList.toggle("active", i === current));
+  scenes.forEach((item, i) => {
+    if (item.scene) item.scene.visible = i === current;
+  });
+  presCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+  [...presDots.children].forEach((dot, i) => dot.classList.toggle("active", i === current));
+  presProgress.style.width = "0%";
+
+  const item = scenes[current];
+  requestAnimationFrame(() => {
+    item.scene = buildScene(item.canvas, item.cfg);
+    item.scene.domain = item.domain;
+    item.scene.card = item.card;
+    item.scene.visible = true;
+    attachInteraction(item.scene);
+    if (auto) startAuto(item.scene);
+    else setAutoMode(false);
+    drawScene(item.scene, performance.now() / 1000);
+  });
+}
+
+function resetScene() {
+  const item = scenes[current];
+  if (!item?.scene) return;
+  const scene = item.scene;
+  scene.seeds = scene.seeds.map((seed, i) => ({
+    ...seed,
+    x: scene.originalSeeds[i].x,
+    y: scene.originalSeeds[i].y,
+  }));
+  refreshField(scene);
+  startAuto(scene);
+}
+
 let lastTick = 0;
 function loop(ts) {
-  raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
   if (reduced) return;
   if (ts - lastTick < 33) return;
   lastTick = ts;
-  const time = ts / 1000;
-  scenes.forEach((scene) => {
-    if (scene.visible) drawScene(scene, time);
-  });
+  const item = scenes[current];
+  const scene = item?.scene;
+  if (!scene) return;
+  if (scene.auto) {
+    const t = clamp((ts - scene.auto.start) / scene.auto.duration, 0, 1);
+    scene.revealCells = clamp((t - 0.06) / 0.30, 0, 1);
+    scene.revealOverlay = clamp((t - 0.28) / 0.28, 0, 1);
+    scene.autoPointer = autoPoint(t);
+    presProgress.style.width = `${t * 100}%`;
+    if (t >= 1) {
+      scene.auto = null;
+      scene.autoPointer = null;
+      scene.revealCells = 1;
+      scene.revealOverlay = 1;
+      presProgress.style.width = "0%";
+      setAutoMode(false);
+      if (autoTour) {
+        tourTimer = setTimeout(() => showSlide(current + 1, true), 1150);
+      }
+    }
+  }
+  drawScene(scene, ts / 1000);
 }
-if (!reduced) raf = requestAnimationFrame(loop);
+if (!reduced) requestAnimationFrame(loop);
+
+window.addEventListener("keydown", (ev) => {
+  const key = ev.key;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") {
+    ev.preventDefault();
+    stopAutoTour();
+    showSlide(current + 1);
+  } else if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") {
+    ev.preventDefault();
+    stopAutoTour();
+    showSlide(current - 1);
+  } else if (key === "Home") {
+    ev.preventDefault();
+    stopAutoTour();
+    showSlide(0);
+  } else if (key === "End") {
+    ev.preventDefault();
+    stopAutoTour();
+    showSlide(scenes.length - 1);
+  } else if (key === " ") {
+    ev.preventDefault();
+    autoTour = !autoTour;
+    if (autoTour) {
+      startAuto(buildActiveScene());
+    } else {
+      stopAutoTour();
+    }
+  } else if (key === "r" || key === "R") {
+    ev.preventDefault();
+    resetScene();
+  } else if (key === "Escape") {
+    stopAutoTour();
+  }
+});
 
 let resizeTimer = 0;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    scenes.forEach((scene) => {
-      const rebuilt = buildScene(scene.canvas, scene.cfg);
-      Object.assign(scene, rebuilt, { visible: scene.visible, domain: scene.domain });
-      attachInteraction(scene);
-      drawScene(scene, 0);
-    });
+    const item = scenes[current];
+    if (!item?.scene) return;
+    const auto = item.scene.auto;
+    const t = auto ? clamp((performance.now() - auto.start) / auto.duration, 0, 1) : 1;
+    const seedOverride = item.scene.seeds.map((s) => ({ ...s }));
+    item.scene = buildScene(item.canvas, item.cfg, seedOverride);
+    item.scene.domain = item.domain;
+    item.scene.card = item.card;
+    item.scene.visible = true;
+    attachInteraction(item.scene);
+    if (auto) {
+      item.scene.auto = { start: performance.now() - t * item.cfg ? 0 : 0, duration: 7600 };
+      item.scene.auto = { start: performance.now() - t * 7600, duration: 7600 };
+      item.scene.revealCells = clamp((t - 0.06) / 0.30, 0, 1);
+      item.scene.revealOverlay = clamp((t - 0.28) / 0.28, 0, 1);
+      item.scene.autoPointer = autoPoint(t);
+    }
+    drawScene(item.scene, performance.now() / 1000);
   }, 180);
 });
 
-const progress = document.getElementById("progress");
-function onScroll() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  progress.style.width = `${max > 0 ? clamp((window.scrollY / max) * 100, 0, 100) : 0}%`;
-}
-window.addEventListener("scroll", onScroll, { passive: true });
-onScroll();
+document.body.classList.add("presentation");
+showSlide(0, true);
 </script>
 </body>
 </html>
