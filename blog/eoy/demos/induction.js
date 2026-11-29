@@ -44,8 +44,8 @@
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt. Darunter die Leiste mit zwei Rollen: QK und OV kopieren; Attention-Gewicht und FFN modulieren, wie stark das Kopiersignal ankommt, je nach Kontext stärker oder schwächer. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
-        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks. Below, a strip names two roles: QK and OV copy; attention weight and FFN modulate how strongly the copy signal arrives, stronger or weaker depending on context. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
+        ? "Unten liegen die Token-Embeddings. Darüber Transformer-Layer 1 und 2. Jeder Layer hat zwei Sublayer: Attention und FFN. Die Attention in Layer 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Die Attention in Layer 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt; OV kopiert bellt. Die FFN-Sublayer prüfen den bisherigen Chat und die gelernten Trainingsmuster: Passt das Muster? Dann verstärken sie das Signal, sonst schwächen sie es. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
+        : "The token embeddings sit at the bottom. Above them are Transformer-Layer 1 and 2. Each layer has two sublayers: attention and FFN. Attention in layer 1 reads the previous token and writes the predecessor into the residual stream. Attention in layer 2 builds the key from it and uses the current dog's query to hit the barks position; OV copies barks. The FFN sublayers read the previous chat and the learned training patterns: does the pattern fit? Then they strengthen the signal; otherwise they weaken it. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -958,10 +958,10 @@
       txt(c, DE ? "QK wählt · OV schreibt" : "QK selects · OV writes", x + 21, y + h - (small ? 9 : 11), {
         size: subSize, color: C.soft
       });
-      txt(c, DE ? "Rolle 2 · Modulieren" : "Role 2 · Modulate", x + gap + 21, dotY, {
+      txt(c, DE ? "Rolle 2 · FFN-Gate" : "Role 2 · FFN gate", x + gap + 21, dotY, {
         size: titleSize, color: modColor, font: '800 ' + titleSize + 'px "Barlow", "Open Sans", sans-serif'
       });
-      txt(c, DE ? "Attention-Gewicht + FFN: ±" : "attention weight + FFN: ±", x + gap + 21, y + h - (small ? 9 : 11), {
+      txt(c, DE ? "Chat + Training: ± Kopiersignal" : "chat + training: ± copy signal", x + gap + 21, y + h - (small ? 9 : 11), {
         size: subSize, color: C.soft
       });
 
@@ -994,8 +994,69 @@
       }
 
       addHover(x, y, w, h, DE
-        ? "Zwei Rollen: Die Attention-Heads kopieren (QK wählt die Quelle, OV schreibt den Inhalt). Attention-Gewicht, FFN und andere Heads modulieren, wie stark das Kopiersignal ankommt: je nach Gesamtkontext und je nachdem, worauf die Attention gerichtet ist, stärker oder schwächer. Das ist gelernte, verteilte Kontrolle, kein bewusster Schalter."
-        : "Two roles: the attention heads copy (QK selects the source, OV writes the content). Attention weight, FFN, and other heads modulate how strongly the copy signal arrives: stronger or weaker depending on the overall context and on what attention is directed at. This is learned, distributed control, not a conscious switch.");
+        ? "Zwei Rollen: Die Attention kopiert (QK wählt die Quelle, OV schreibt den Inhalt). Das FFN-Gate liest den bisherigen Chat und die implizit in den Trainingsdaten gelernten Muster. Passt das Muster in diesem Kontext? Dann verstärkt es das Kopiersignal, sonst schwächt es. Attention-Gewicht und andere Heads modulieren mit; gelernte, verteilte Kontrolle, kein bewusster Schalter."
+        : "Two roles: attention copies (QK selects the source, OV writes the content). The FFN gate reads the previous chat and the patterns learned implicitly from the training data. Does the pattern fit this context? Then it strengthens the copy signal, otherwise it weakens it. Attention weight and other heads modulate too; learned, distributed control, not a conscious switch.");
+    }
+
+    function drawFfnSublayer(c, x, y, w, h, layer) {
+      var modColor = C.teal || C.sky;
+      var compact = h < 54;
+      var signal = layer === 2
+        ? (DE ? "Kopiersignal" : "copy signal")
+        : (DE ? "Vorgänger-Signal" : "predecessor signal");
+      var titleSize = compact ? 7.2 : 8.2;
+
+      c.save();
+      c.fillStyle = V.alpha(C.paper2, 0.94);
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = V.alpha(modColor, 0.45);
+      c.lineWidth = 1;
+      c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      c.fillStyle = V.alpha(modColor, 0.14);
+      c.fillRect(x, y, 3, h);
+      c.restore();
+
+      txt(c, "FFN", x + 8, y + 9, {
+        size: titleSize, color: modColor, font: '800 ' + titleSize + 'px "Barlow", "Open Sans", sans-serif'
+      });
+      if (!compact) {
+        txt(c, DE ? "Kontext-Gate" : "context gate", x + w - 6, y + 9, {
+          align: "right", size: 6.2, color: C.muted
+        });
+        txt(c, DE ? "Chat + Training" : "chat + training", x + 8, y + 20, {
+          size: 6.4, color: C.soft
+        });
+        txt(c, DE ? "passt? + / −" : "match? + / −", x + 8, y + 32, {
+          size: 6.4, color: C.soft
+        });
+      }
+
+      var gy = y + h - (compact ? 13 : 22);
+      var gx = x + 15;
+      var gw = Math.max(22, w - 34);
+      txt(c, "−", gx - 6, gy, { align: "center", size: compact ? 8 : 10, color: C.muted });
+      txt(c, "+", gx + gw + 6, gy, { align: "center", size: compact ? 8 : 10, color: C.muted });
+      c.save();
+      c.strokeStyle = V.alpha(C.lineStrong, 0.8);
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(gx, gy);
+      c.lineTo(gx + gw, gy);
+      c.stroke();
+      c.fillStyle = C.line;
+      c.fillRect(gx, gy - 2.5, gw * 0.62, 5);
+      c.fillStyle = modColor;
+      c.beginPath();
+      c.arc(gx + gw * 0.62, gy, compact ? 3 : 4, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+      txt(c, signal, x + w / 2, y + h - 5, {
+        align: "center", size: compact ? 5.6 : 6.0, color: C.muted
+      });
+
+      addHover(x, y, w, h, DE
+        ? "FFN in Transformer-Layer " + layer + ": liest den bisherigen Chat und die implizit in den Trainingsdaten gelernten Muster. Passt das Muster in diesem Kontext? Dann verstärkt es das " + signal + "; sonst schwächt es. Vereinfachte Lesart; Attention-Gewicht und andere Heads modulieren mit."
+        : "FFN in Transformer-Layer " + layer + ": reads the previous chat and the patterns learned implicitly from the training data. Does the pattern fit this context? Then it strengthens the " + signal + "; otherwise it weakens it. A simplified reading; attention weight and other heads modulate too.");
     }
 
     function drawCircuit(c) {
@@ -1003,16 +1064,17 @@
       var small = W < 680;
       var tok = DE ? "Hund" : "dog";
       var pred = DE ? "bellt" : "barks";
-      head(c, DE ? "Zwei Schichten, ein Trick" : "Two layers, one trick", pad, 30, { size: small ? 17 : 21 });
+      head(c, DE ? "Zwei Transformer-Layer" : "Two transformer layers", pad, 30, { size: small ? 16 : 20 });
       txt(c, small
-        ? (DE ? "Unten die Embeddings. Schicht 1 schreibt den Vorgänger, Schicht 2 findet ihn im Key, OV kopiert." : "Embeddings at the bottom. Layer 1 writes the predecessor, layer 2 finds it in the key, OV copies.")
-        : (DE ? "Unten liegen die Token-Embeddings. Schicht 1 schreibt „Vorgänger: " + tok + "“ an Position 2. Schicht 2 liest das im Key; die Query des aktuellen " + tok + " passt. OV kopiert „" + pred + "“." : "The token embeddings sit at the bottom. Layer 1 writes “predecessor: " + tok + "” at position 2. Layer 2 reads it in the key; the current " + tok + " query matches. OV copies “" + pred + "”."),
-        pad, 50, { size: small ? 9.2 : 10.2, color: C.muted });
+        ? (DE ? "Beide Layer: Attention kopiert, FFN prüft den Kontext und regelt das Signal." : "Both layers: attention copies, FFN checks context and scales the signal.")
+        : (DE ? "Layer 1 schreibt den Vorgänger, Layer 2 kopiert. Beide FFNs prüfen den Kontext: passt? + verstärken, sonst − schwächen." : "Layer 1 writes the predecessor, layer 2 copies. Both FFNs check context: fit? + strengthen, else − weaken."),
+        pad, 50, { size: small ? 8.6 : 9.2, color: C.muted });
       accent(c, pad, 64, 38);
 
       var yTok = H * 0.62;
       var tw = small ? 34 : 40, th = small ? 30 : 34;
-      var x0 = W * (small ? 0.23 : 0.15), x1 = W * 0.36, x2 = W * 0.55, x3 = W * 0.83;
+      var x0 = W * (small ? 0.23 : 0.15), x1 = W * 0.36, x2 = W * 0.55, x3 = W * (small ? 0.74 : 0.77);
+      var ffnX = x3 + (small ? 18 : 30);
       var badgeSize = small ? 8 : 9.2;
       var badgeText = (DE ? "Vorgänger: " : "predecessor: ") + tok;
       var bw = pillWidth(c, badgeText, badgeSize);
@@ -1031,14 +1093,32 @@
       var labelSize = small ? 7.8 : 8.8;
 
       drawLayerBand(c, pad, layer2Top, W - 2 * pad, badgeY - layer2Top, C.gold,
-        DE ? "Layer 2" : "Layer 2", small ? (DE ? "Induction" : "induction") : (DE ? "Induction-Head" : "Induction head"),
-        DE ? "Schicht 2: Die Query des aktuellen Tokens vergleicht mit dem Key. Der Key enthält den Vorgänger aus Schicht 1." : "Layer 2: the current token's query compares with the key. The key contains the predecessor from layer 1.");
+        DE ? "Transformer-Layer 2" : "Transformer-Layer 2",
+        small ? (DE ? "Attention · Induction" : "attention · induction") : (DE ? "Attention · Induction-Head" : "attention · induction head"),
+        DE ? "Transformer-Layer 2: Die Attention (Induktionskopf) vergleicht die Query des aktuellen Tokens mit dem Key. Der Key enthält den Vorgänger aus Layer 1." : "Transformer-Layer 2: attention (induction head) compares the current token's query with the key. The key contains the predecessor from layer 1.");
       drawLayerBand(c, pad, badgeY, W - 2 * pad, layer1Bottom - badgeY, C.blue,
-        DE ? "Layer 1" : "Layer 1", small ? (DE ? "Previous" : "previous") : (DE ? "Previous-Token-Head" : "Previous-token head"),
-        DE ? "Schicht 1: Sie liest das Token an Position 1 und schreibt an Position 2 die Vorgängerinformation." : "Layer 1: it reads the token at position 1 and writes the predecessor information at position 2.");
+        DE ? "Transformer-Layer 1" : "Transformer-Layer 1",
+        small ? (DE ? "Attention · Previous" : "attention · previous") : (DE ? "Attention · Previous-Token-Head" : "attention · previous-token head"),
+        DE ? "Transformer-Layer 1: Die Attention (Previous-Token-Head) liest das Token an Position 1 und schreibt an Position 2 die Vorgängerinformation." : "Transformer-Layer 1: attention (previous-token head) reads the token at position 1 and writes the predecessor information at position 2.");
       drawLayerBand(c, pad, embTop, W - 2 * pad, embBottom - embTop, C.teal || C.sky,
         small ? (DE ? "Embed" : "Embed") : (DE ? "Embedding" : "Embedding"), small ? (DE ? "Tokens" : "tokens") : (DE ? "Token-Vektoren" : "token vectors"),
         DE ? "Embedding-Layer: Hier liegen die Token-Vektoren für Hund, bellt, …, Hund an ihren Positionen." : "Embedding layer: the token vectors for dog, barks, …, dog sit here at their positions.");
+
+      c.save();
+      c.strokeStyle = V.alpha(C.line, 0.65);
+      c.setLineDash([3, 3]);
+      c.beginPath();
+      c.moveTo(ffnX, layer2Top + 4);
+      c.lineTo(ffnX, badgeY - 4);
+      c.moveTo(ffnX, badgeY + 4);
+      c.lineTo(ffnX, layer1Bottom - 4);
+      c.stroke();
+      c.restore();
+      txt(c, "→", ffnX - 8, layer2Top + 21, { align: "center", size: 9, color: C.muted });
+      txt(c, "→", ffnX - 8, badgeY + 21, { align: "center", size: 9, color: C.muted });
+
+      drawFfnSublayer(c, ffnX + 6, layer2Top + 6, W - pad - ffnX - 18, badgeY - layer2Top - 12, 2);
+      drawFfnSublayer(c, ffnX + 6, badgeY + 4, W - pad - ffnX - 18, layer1Bottom - badgeY - 8, 1);
 
       // Layer 2: query at position 4 travels up into the layer and meets the key at the boundary.
       curveArrow(c, [
@@ -1098,7 +1178,7 @@
       textPill(c, matchText, matchX, matchY, C.gold, true, small ? 8 : 9);
       addHover(matchX - matchW / 2, matchY - 12, matchW, 24, DE ? "Query an Position 4: Das aktuelle „" + tok + "“ trifft den Key an Position 2, weil dieser den Vorgänger „" + tok + "“ enthält. Die Attention geht dorthin." : "Query at position 4: the current “" + tok + "” matches the key at position 2 because it contains the predecessor “" + tok + "”. Attention moves there.");
 
-      var ovText = DE ? "Layer 2 · OV kopiert " + pred : "Layer 2 · OV copies " + pred;
+      var ovText = DE ? "Transformer-Layer 2 · OV kopiert " + pred : "Transformer-Layer 2 · OV copies " + pred;
       var ovW = pillWidth(c, ovText, labelSize);
       var ovX = (x1 + x3) / 2;
       textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
@@ -1132,7 +1212,7 @@
         c.restore();
         txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 10, color: C.petrol, font: '800 10px "Barlow", "Open Sans", sans-serif' });
         txt(c, DE ? "illustrativ" : "illustrative", outX + outW - 10, outY + 11, { align: "right", size: 6.4, color: C.muted });
-        var sourceLine = DE ? "Aus dem aktuellen „" + tok + "“ — beide Heads + Kontext kodieren ihn → „" + pred + "“." : "From the current “" + tok + "” — both heads + context encode it → “" + pred + "”.";
+        var sourceLine = DE ? "Aus dem aktuellen „" + tok + "“ — Heads + FFN + Kontext kodieren ihn → „" + pred + "“." : "From the current “" + tok + "” — heads + FFN + context encode it → “" + pred + "”.";
         var sourceEnd = wrapText(c, sourceLine, outX + 10, outY + 25, outW - 20, 9, { size: 6.6, color: C.soft });
         var rowY = Math.max(outY + 55, sourceEnd + 4);
         var rows = [
@@ -1152,7 +1232,7 @@
           c.restore();
           txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? C.gold : C.muted });
         });
-        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Heads und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both heads and the context; unembedding now points to “barks”. The numbers are illustrative.");
+        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Attention-Heads, die FFN-Gates und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both attention heads, the FFN gates, and the context; unembedding now points to “barks”. The numbers are illustrative.");
       } else {
         V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 88, V.alpha(C.gold, 0.9), 1.3, 5);
         txt(c, DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: bellt 62 %" : "From the current “" + tok + "” → unembedding: barks 62%", W - pad, 78, {
@@ -1161,8 +1241,6 @@
       }
 
       txt(c, DE ? "Hier exemplarisch: Spätere Layer können das erneut zeigen, verteilt über mehrere Layer; modellabhängig." : "Exemplary here: later layers can show this again, spread across layers; model-dependent.",
-        W / 2, H - 28, { align: "center", size: small ? 6.8 : 7.6, color: C.muted });
-      txt(c, DE ? "Ein Head allein sieht nur Token + Token; Schicht 1 schreibt den Vorgänger in den Strom." : "A single head sees only token + token; layer 1 writes the predecessor into the stream.",
         W / 2, H - 12, { align: "center", size: small ? 6.8 : 7.6, color: C.muted });
     }
 
@@ -1508,13 +1586,7 @@
         }
       }
       if (!hit) {
-        tipEl.textContent = mode === "heads"
-          ? (DE ? "Vier Attention-Head-Typen: Fahre über eine Karte; klicken zeigt ihre Query/Key/Value-Regel." : "Four attention-head types: hover a card; click to show its query/key/value rule.")
-          : (DE ? "Fahre über ein Element der Grafik für Details; klicken zeigt die zugehörige Zeile." : "Hover an element of the graphic for details; click to show its row.");
-        tipEl.classList.add("is-on");
-        tipEl.style.left = Math.max(8, Math.min(x + 14, W - 270)) + "px";
-        var tipH = tipEl.offsetHeight || 0;
-        tipEl.style.top = Math.max(8, Math.min(y + 14, H - tipH - 8)) + "px";
+        tipEl.classList.remove("is-on");
         return;
       }
       tipEl.textContent = hit.text;
@@ -1554,7 +1626,7 @@
       canvas.setAttribute("data-tip", mode === "copy"
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
-          ? (DE ? "Unten die Embeddings; darüber Schicht 1, Schicht 2 und OV: Schicht 1 schreibt den Vorgänger, Schicht 2 trifft den Key, OV kopiert bellt. Die Leiste zeigt: QK/OV kopieren, Attention-Gewicht und FFN modulieren die Stärke je nach Kontext." : "Embeddings at the bottom; layer 1, layer 2 and OV above: layer 1 writes the predecessor, layer 2 matches the key, OV copies barks. The strip shows: QK/OV copy, attention weight and FFN modulate the strength depending on context.")
+          ? (DE ? "Unten die Embeddings; darüber Transformer-Layer 1 und 2 mit Attention und FFN als Sublayer. Attention kopiert, FFN prüft Chat + Training und verstärkt oder schwächt das Signal; oben das Unembedding." : "Embeddings at the bottom; above them Transformer-Layer 1 and 2 with attention and FFN as sublayers. Attention copies, FFN checks chat + training and strengthens or weakens the signal; unembedding at the top.")
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
             : mode === "emergence"

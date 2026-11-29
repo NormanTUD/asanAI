@@ -95,3 +95,9 @@ file after every completed item.
 - Do not fake LLM output; the limits page keeps its simulation labels.
 - Sources used in this pass: Liu et al. 2023; Gururangan et al. 2022; Joshi et al.
   2020; Dodge et al. 2021; Ozer et al. 2026; Zhang 2026.
+14. **Hover only on real elements — all slides** — open
+    - Empty canvas/background must not show a default "hover an element …"
+      tooltip. Only show a tooltip when the pointer is actually over a drawn
+      element with its own hover target.
+    - Induction circuit fixed first; audit every other demo (`updateTip` /
+      pointer handling) and keep the rule global.
