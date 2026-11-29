@@ -73,6 +73,12 @@
     var hoverTimer = 0;
     var clickPaused = false;
     var speed = 1;
+    var dragYaw = 0;
+    var dragPitch = 0;
+    var dragging = false;
+    var dragMoved = false;
+    var lastX = 0;
+    var lastY = 0;
     var hitPoints = [];
     var labels = [
       "st", "raw", "berry", "What", "does", "the", "string", "_SolidGoldMagikarp",
@@ -111,9 +117,11 @@
       // Slightly anisotropic: stretch one axis, compress another, then return to the sphere.
       dirs.push(norm({ x: v.x * 1.32, y: v.y * 0.78, z: v.z * 1.06 }));
     }
+    // Keep the gold direction a little away from the densest part of the cluster.
+    dirs[GLITCH] = norm({ x: 0.12, y: 0.34, z: 0.93 });
 
     function project(v, cx, cy, scale) {
-      var yaw = angle + 0.72, pitch = -0.28;
+      var yaw = angle + 0.72 + dragYaw, pitch = -0.28 + dragPitch;
       var x1 = v.x * Math.cos(yaw) - v.z * Math.sin(yaw);
       var z1 = v.x * Math.sin(yaw) + v.z * Math.cos(yaw);
       var y1 = v.y * Math.cos(pitch) - z1 * Math.sin(pitch);
@@ -164,11 +172,12 @@
           ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
         }
-        if (item.i !== GLITCH) hitPoints.push({ x: p.x, y: p.y, i: item.i, label: labels[item.i] });
+        hitPoints.push({ x: p.x, y: p.y, i: item.i, label: labels[item.i], r: item.i === GLITCH ? 22 : 12 });
       });
       var gp = project(dirs[GLITCH], cx, cy, scale);
       arrow(ctx, cx, cy, gp.x, gp.y, C.gold, 2.4, 8);
       ctx.beginPath(); ctx.arc(gp.x, gp.y, 4.2, 0, Math.PI * 2); ctx.fillStyle = C.gold; ctx.fill();
+      ctx.beginPath(); ctx.arc(gp.x, gp.y, 8.5, 0, Math.PI * 2); ctx.strokeStyle = C.paper; ctx.lineWidth = 1.4; ctx.stroke();
       if (hovered >= 0) {
         var hp = hitPoints.filter(function (p) { return p.i === hovered; })[0];
         if (hp && hovered !== GLITCH) {
@@ -190,7 +199,7 @@
     }
 
     function frame() {
-      var target = (clickPaused || hoverHold || hovered >= 0) ? 0 : 1;
+      var target = (dragging || clickPaused || hoverHold || hovered >= 0) ? 0 : 1;
       if (target === 0) speed = 0;
       else speed += (1 - speed) * 0.035;
       angle += 0.008 * speed;
@@ -202,7 +211,8 @@
       var best = -1, bd = 12;
       hitPoints.forEach(function (p) {
         var d = Math.hypot(p.x - x, p.y - y);
-        if (d < bd) { bd = d; best = p.i; }
+        var radius = p.r || 12;
+        if (d < radius && (best < 0 || d < bd)) { bd = d; best = p.i; }
       });
       return best;
     }
@@ -212,7 +222,27 @@
       if (hit < 0) return "";
       return (DE ? "Token: " : "Token: ") + labels[hit];
     });
+    canvas.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = "grabbing";
+    });
     canvas.addEventListener("pointermove", function (e) {
+      if (dragging) {
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
+        dragYaw += dx * 0.011;
+        dragPitch = Math.max(-1.1, Math.min(1.1, dragPitch + dy * 0.009));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        hovered = -1;
+        if (tip) tip.hide();
+        return;
+      }
       var r = canvas.getBoundingClientRect();
       var hit = findHit(e.clientX - r.left, e.clientY - r.top);
       hovered = hit;
@@ -225,14 +255,28 @@
       }
       canvas.style.cursor = hit >= 0 ? "help" : "";
     });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (canvas.releasePointerCapture && e && e.pointerId != null) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      canvas.style.cursor = "";
+      if (!dragMoved) {
+        clickPaused = true;
+        speed = 0;
+      }
+    }
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
     canvas.addEventListener("pointerleave", function () {
       hovered = -1;
       hoverHold = false;
       clickPaused = false;
+      dragging = false;
       if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; }
       canvas.style.cursor = "";
     });
-    canvas.addEventListener("click", function () { clickPaused = true; speed = 0; });
 
     function resize() {
       size = api.fit(canvas, canvas.parentNode);
