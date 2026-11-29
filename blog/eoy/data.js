@@ -690,8 +690,8 @@
   ];
 
   var bausteineIntro = {
-    kicker: DE ? "Daten" : "Data",
-    title: DE ? "Daten" : "Data",
+    kicker: DE ? "Architektur" : "Architecture",
+    title: DE ? "Architektur" : "Architecture",
     body: DE
       ? "Beim klassischen Programmieren gibt man dem Computer genau vor, wie er sich zu verhalten hat.\n\nBei Machine Learning dagegen gibt man dem Computer viele Beispiele, wie er reagieren soll, und er lernt daraus, die gezeigten Verhaltensweisen zu imitieren.\n\nDas Training eines LLMs passiert zweistufig. In der ersten Stufe gibt man dem Computer mehr oder weniger das ganze Internet, was er lesen soll, um daraus grobe Muster zu lernen. Der gefilterte Trainingskorpus ist hunderte Gigabyte bis einige Terabyte groß, allein der gefilterte Common-Crawl-Teil umfasste etwa 570 GB.\n\nIn der zweiten Stufe folgen Instruction-Tuning, Präferenzdaten und RLHF; Frage-Antwort-Paare sind ein Teil davon. Da gibt man dem Computer mögliche Eingaben, wie der User sie am Ende wahrscheinlich tun wird, und trainiert dann darauf, dass er die gewollten Antworten gibt. Der Computer lernt dann dabei, wie Fragen und Antworten aussehen, und generalisiert sie."
       : "In classical programming, you tell the computer exactly how to behave.\n\nIn machine learning, you give the computer many examples of how it should respond, and it learns to imitate the behaviour shown.\n\nTraining an LLM happens in two stages. In the first stage, you give the computer more or less the whole internet to read so that it learns rough patterns. The filtered training corpus is hundreds of gigabytes to a few terabytes; the filtered Common Crawl part alone was about 570 GB.\n\nIn the second stage come instruction tuning, preference data, and RLHF; question-answer pairs are part of that. There you give the computer possible inputs, the kind a user will probably provide in the end, and train it to give the desired answers. The computer then learns what questions and answers look like and generalises them.",

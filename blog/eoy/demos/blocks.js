@@ -622,7 +622,7 @@
         g.font = '600 ' + Math.max(8, Math.min(10, w * 0.016)) + 'px "Open Sans", sans-serif';
         g.textAlign = "left"; g.textBaseline = "alphabetic";
         g.fillText(DE ? "Dimension 1" : "dimension 1", 16, h - 34);
-        g.save(); g.translate(16, 30); g.rotate(-Math.PI / 2); g.fillText(DE ? "Dimension 2" : "dimension 2", 0, 0); g.restore();
+        g.save(); g.translate(16, h / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText(DE ? "Dimension 2" : "dimension 2", 0, 0); g.restore();
         g.textAlign = "right";
         g.fillStyle = C.petrol;
         g.font = '700 ' + Math.max(9, Math.min(11, w * 0.017)) + 'px "Barlow", sans-serif';
