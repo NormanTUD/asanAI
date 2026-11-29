@@ -1107,7 +1107,7 @@
       var showRoles = H >= 460 && W >= 520;
       if (showRoles) {
         var rolesH = small ? 38 : 44;
-        var rolesY = H - 38 - rolesH;
+        var rolesY = Math.min(H - 38 - rolesH, yCopy + 28);
         drawCircuitRoles(c, pad, rolesY, W - 2 * pad, rolesH, small);
       }
 
