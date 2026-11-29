@@ -7808,3 +7808,37 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-fx-xinput:focus{border-bottom-color:var(--ls-blue);box-shadow:0 2px 0 rgba(18,117,172,.12)}
 .ls-fx-core-caption{max-width:190px;white-space:normal;text-align:center;line-height:1.25}
 .ls-fx-ended{padding:12px;border:1px dashed var(--ls-line-strong);color:var(--ls-muted);font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+
+/* f(x): the real sentence lives inside f_theta, with no separate x field or weight caption. */
+.ls-fx-stage{grid-template-columns:minmax(0,.9fr) 26px minmax(250px,1.25fr) 26px minmax(0,1.15fr);gap:10px}
+.ls-fx-core{width:260px;height:260px;max-width:100%}
+.ls-fx-core-node{width:236px;height:236px;border-radius:50%;padding:12px;text-align:center}
+.ls-fx-core-sentence{display:block;font:700 13px/1.28 "Barlow","Open Sans",sans-serif;color:var(--ls-petrol);overflow-wrap:anywhere;letter-spacing:-.01em}
+.ls-fx-core-sentence sub{font-size:.62em}
+.ls-fx-core-caption{display:none}
+.ls-fx-sentence{color:var(--ls-ink);font-family:"Open Sans",sans-serif;font-size:.82em;letter-spacing:0}
+@media (max-width:760px){
+  .ls-fx-core{width:220px;height:220px;justify-self:center}
+  .ls-fx-core-node{width:198px;height:198px;padding:9px}
+  .ls-fx-core-sentence{font-size:10.5px;line-height:1.25}
+}
+
+/* f(x): use the left column for the examples, give f_theta a wider stage. */
+.ls-fx-stage{grid-template-columns:minmax(210px,.8fr) 26px minmax(300px,1.35fr) 26px minmax(0,1.05fr);gap:12px;align-items:center}
+.ls-fx-inputs{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:8px;align-self:stretch}
+.ls-fx-input{min-height:72px}
+.ls-fx-core{width:300px;height:300px}
+.ls-fx-core-node{width:272px;height:272px;padding:14px}
+.ls-fx-core-sentence{font-size:14px;line-height:1.3}
+.ls-fx .ls-bs-fx-cand.is-good .ls-fx-cand-word{font-size:clamp(23px,2.2vw,28px)}
+@media (max-width:900px){
+  .ls-fx-inputs{grid-column:1;grid-row:auto;display:grid;grid-template-columns:1fr 1fr 1fr}
+  .ls-fx-core{width:250px;height:250px}
+  .ls-fx-core-node{width:226px;height:226px}
+}
+@media (max-width:560px){
+  .ls-fx-inputs{grid-template-columns:1fr}
+  .ls-fx-core{width:220px;height:220px}
+  .ls-fx-core-node{width:198px;height:198px;padding:9px}
+  .ls-fx-core-sentence{font-size:10.5px}
+}

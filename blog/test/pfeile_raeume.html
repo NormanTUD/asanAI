@@ -388,6 +388,12 @@ a{color:var(--gold)}
 }
 .nav-dot:hover{background:rgba(255,255,255,.42)}
 .nav-dot.is-active{width:28px;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 16px rgba(232,195,123,.45)}
+.step-rail{display:flex;align-items:center;gap:5px;margin:0 4px;min-height:14px}
+.step-rail:empty{display:none}
+.step-rail .tick{width:13px;height:3px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.14);cursor:pointer;transition:width .35s var(--ease),background .3s,box-shadow .3s}
+.step-rail .tick.is-passed{background:rgba(232,195,123,.42)}
+.step-rail .tick.is-current{width:22px;background:linear-gradient(90deg,var(--gold),var(--cyan));box-shadow:0 0 10px rgba(232,195,123,.5)}
+.step-rail .tick:hover{background:rgba(255,255,255,.4)}
 .hint{
   display:flex;align-items:center;gap:10px;
   font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
@@ -545,6 +551,48 @@ a{color:var(--gold)}
 }
 
 
+
+.help-btn{
+  pointer-events:auto;
+  width:26px;height:26px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(10,14,22,.62);
+  color:var(--muted);font-family:var(--mono);font-size:11px;
+  display:grid;place-items:center;cursor:pointer;
+  transition:background .25s,color .25s,border-color .25s,transform .25s;
+}
+.help-btn:hover{background:var(--gold);color:#0a0d13;border-color:var(--gold);transform:translateY(-1px)}
+.legend-overlay{
+  position:fixed;inset:0;z-index:85;
+  display:grid;place-items:center;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity .3s var(--ease-soft);
+}
+.legend-overlay.is-open{opacity:1;pointer-events:auto}
+.legend-backdrop{position:absolute;inset:0;background:rgba(3,5,9,.72);backdrop-filter:blur(10px)}
+.legend-card{
+  position:relative;z-index:1;width:min(470px,92vw);
+  border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(158deg,rgba(15,22,34,.99),rgba(6,9,15,.99));
+  box-shadow:var(--shadow);padding:26px 28px;color:var(--ink);
+  transform:translateY(10px) scale(.985);transition:transform .35s var(--ease);
+}
+.legend-overlay.is-open .legend-card{transform:none}
+.legend-kicker{font-family:var(--mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.legend-card h2{margin:6px 0 18px;font-family:var(--serif);font-weight:400;font-size:32px;letter-spacing:-.03em;line-height:1}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 20px;font-family:var(--sans);font-size:12px;color:var(--muted)}
+.legend-grid span{display:flex;align-items:center;gap:9px}
+.lg-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:0 0 auto}
+.lg-dot.cyan{color:var(--cyan)}.lg-dot.gold{color:var(--gold)}.lg-dot.violet{color:var(--violet)}.lg-dot.rose{color:var(--rose)}
+.legend-note{margin:20px 0 16px;font-family:var(--serif);font-size:19px;line-height:1.25;color:var(--ink)}
+.legend-keys{font-family:var(--mono);font-size:8px;line-height:2;color:var(--faint)}
+.legend-keys .kbd{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border:1px solid var(--line);border-radius:4px;margin-right:2px;font-size:8px;color:var(--muted)}
+.legend-keys span{margin:0 5px}
+.legend-src{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:7px;letter-spacing:.05em;color:var(--faint)}
+@media (max-width:680px){
+  .legend-card{padding:22px 20px;border-radius:20px}
+  .legend-card h2{font-size:28px}
+  .legend-grid{grid-template-columns:1fr;gap:8px}
+  .legend-note{font-size:17px}
+}
 .sweep{
   position:fixed;
   inset:0;
@@ -598,6 +646,7 @@ a{color:var(--gold)}
     <span class="rule"></span>
     <span><b id="slideNow">01</b> / <span id="slideTotal">12</span></span>
     <span class="stepmeta" id="stepMeta"></span>
+    <button class="help-btn" id="helpBtn" type="button" aria-label="Legende und Steuerung">?</button>
   </div>
 </header>
 
@@ -816,11 +865,29 @@ a{color:var(--gold)}
   <div class="nav-left">
     <button class="nav-btn" id="prevBtn" aria-label="zurück"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <div class="nav-dots" id="dots"></div>
+    <div class="step-rail" id="stepRail" aria-label="Unterdemos"></div>
     <button class="nav-btn" id="nextBtn" aria-label="weiter"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
-  <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span><span class="sep"></span><span>schritt</span><span class="sep"></span><span>0 anfang · 9 ende</span><span class="sep"></span><span>f = vollbild</span></div>
+  <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span><span class="sep"></span><span>schritt</span><span class="sep"></span><span>0 anfang · 9 ende</span><span class="sep"></span><span>f = vollbild</span><span class="sep"></span><span>? = legende</span></div>
 </footer>
 
+
+<div class="legend-overlay" id="legendOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="legend-backdrop" data-close="1"></div>
+  <div class="legend-card" role="document">
+    <div class="legend-kicker">Legende</div>
+    <h2>Die Grammatik</h2>
+    <div class="legend-grid">
+      <span><i class="lg-dot cyan"></i>Objekt / Typ</span>
+      <span><i class="lg-dot gold"></i>Pfeil / Programm</span>
+      <span><i class="lg-dot violet"></i>Raum / Gleichheit</span>
+      <span><i class="lg-dot rose"></i>Funktion / Konstruktion</span>
+    </div>
+    <p class="legend-note">Ein Pfeil ist ein Programm. Ein Typ ist ein Raum. Eine Grenze ist ein Equalizer.</p>
+    <div class="legend-keys"><span class="kbd">←</span><span class="kbd">→</span> Schritt <span>·</span> <span class="kbd">0</span> Anfang <span>·</span> <span class="kbd">9</span> Ende <span>·</span> <span class="kbd">F</span> Vollbild <span>·</span> <span class="kbd">?</span> Legende</div>
+    <div class="legend-src">HoTT Book · nLab · GTA:SA main.scm · Voronoi</div>
+  </div>
+</div>
 <script>
 window.__sceneErrors = [];
 window.addEventListener('error', e => window.__sceneErrors.push({ scene: 'global', message: String(e.message) }));
@@ -1521,8 +1588,13 @@ function drawIdentity(t, st, age) {
     ctx.save();
     ctx.globalAlpha = sa;
     for (const p of paths) {
-      drawArrow(ctx, p.b.x - rr, p.b.y + 4, p.a.x + rr, p.a.y + 4, { color: p.col, width: 1, curve: -((p.c.y - (p.a.y + p.b.y) / 2)) * .75, head: 6, alpha: .24, glow: 4 });
+      drawArrow(ctx, p.b.x - rr, p.b.y + 4, p.a.x + rr, p.a.y + 4, { color: p.col, width: 1, curve: -((p.c.y - (p.a.y + p.b.y) / 2)) * .75, head: 6, alpha: .18, glow: 3 });
     }
+    const hp = paths[1];
+    drawArrow(ctx, hp.a.x + rr, hp.a.y, hp.b.x - rr, hp.b.y, { color: C.gold, width: 2.1, curve: (hp.c.y - (hp.a.y + hp.b.y) / 2), head: 8, alpha: .95, glow: 9 });
+    drawArrow(ctx, hp.b.x - rr, hp.b.y + 4, hp.a.x + rr, hp.a.y + 4, { color: C.rose, width: 2.1, curve: -((hp.c.y - (hp.a.y + hp.b.y) / 2)) * .75, head: 8, alpha: .95, glow: 9 });
+    label(ctx, 'f', hp.c.x, hp.c.y - 10, { font: `italic 400 18px ${SERIF}`, color: C.gold, glow: 4 });
+    label(ctx, 'f⁻¹', hp.c.x, hp.c.y + 16, { font: `italic 400 18px ${SERIF}`, color: C.rose, glow: 4 });
     ctx.restore();
   }
   const stepText = step < 1 ? 'Objekte' : (step < 2 ? 'Wege A → B' : 'jeder Pfeil umkehrbar · B → A');
@@ -1731,9 +1803,9 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   ctx.beginPath(); ctx.ellipse(0, s * .96, s * 1.02, s * .17, 0, 0, TAU); ctx.fill();
   const handleX = s * .72, handleY = -s * .02, handleR = s * .33, handleW = s * .17;
   const hg = ctx.createLinearGradient(handleX - handleR, handleY - handleR, handleX + handleR, handleY + handleR);
-  hg.addColorStop(0, '#e0b46d');
-  hg.addColorStop(.4, '#a3743a');
-  hg.addColorStop(1, '#4a2e14');
+  hg.addColorStop(0, '#b88949');
+  hg.addColorStop(.4, '#7c5427');
+  hg.addColorStop(1, '#2f1b0a');
   ctx.save();
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -1748,7 +1820,7 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(handleX, handleY, handleR - handleW * .18, -1.42, 1.42);
-  ctx.strokeStyle = 'rgba(255,240,210,.20)';
+  ctx.strokeStyle = 'rgba(255,240,210,.12)';
   ctx.lineWidth = s * .035;
   ctx.stroke();
   ctx.restore();
@@ -2714,6 +2786,8 @@ const slideNowEl = document.getElementById('slideNow');
 const slideTotalEl = document.getElementById('slideTotal');
 const chapterEl = document.getElementById('chapter');
 const deckEl = document.getElementById('deck');
+const legendOverlay = document.getElementById('legendOverlay');
+const helpBtn = document.getElementById('helpBtn');
 let activeIndex = 0;
 let activeStep = 0;
 let elapsed = 0;
@@ -2724,6 +2798,7 @@ const SLIDE_STEPS = [1, 3, 3, 3, 3, 4, 2, 3, 3, 3, 3, 1];
 const STEPS_TOTAL = SLIDE_STEPS.reduce((a, b) => a + b, 0);
 function stepsOf(i) { return SLIDE_STEPS[i] || 1; }
 const stepMetaEl = document.getElementById('stepMeta');
+const stepRailEl = document.getElementById('stepRail');
 
 slideTotalEl.textContent = String(total).padStart(2, '0');
 for (let i = 0; i < total; i++) {
@@ -2753,6 +2828,17 @@ function updateUI() {
   progressEl.style.width = `${(done / Math.max(1, STEPS_TOTAL - 1)) * 100}%`;
   chapterEl.textContent = chapterOf(slides[activeIndex]);
   dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
+  stepRailEl.innerHTML = '';
+  if (steps > 1) {
+    for (let i = 0; i < steps; i++) {
+      const b = document.createElement('button');
+      b.className = 'tick' + (i === activeStep ? ' is-current' : '') + (i < activeStep ? ' is-passed' : '');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Unterdemo ${i + 1} von ${steps}`);
+      b.addEventListener('click', () => setStep(i));
+      stepRailEl.appendChild(b);
+    }
+  }
   prevBtn.disabled = activeIndex === 0 && activeStep === 0;
   nextBtn.disabled = activeIndex === total - 1 && activeStep === steps - 1;
 }
@@ -2815,6 +2901,16 @@ function showSlide(i, step = 0, updateHash = true) {
     try { history.replaceState(null, '', `#slide-${i}`); } catch (e) {}
   }
 }
+function setLegend(open) {
+  legendOverlay.classList.toggle('is-open', open);
+  legendOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+}
+helpBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  setLegend(!legendOverlay.classList.contains('is-open'));
+});
+legendOverlay.querySelector('[data-close]').addEventListener('click', () => setLegend(false));
+legendOverlay.addEventListener('click', e => { if (e.target === legendOverlay) setLegend(false); });
 function next() {
   if (activeStep < stepsOf(activeIndex) - 1) setStep(activeStep + 1);
   else if (activeIndex < total - 1) showSlide(activeIndex + 1, 0);
@@ -2830,6 +2926,13 @@ window.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
+  if (k === '?' || k === 'h' || k === 'H') {
+    e.preventDefault(); setLegend(!legendOverlay.classList.contains('is-open')); return;
+  }
+  if (k === 'Escape') {
+    setLegend(false); return;
+  }
+  if (legendOverlay.classList.contains('is-open')) setLegend(false);
   if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') {
     e.preventDefault(); next();
   } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {

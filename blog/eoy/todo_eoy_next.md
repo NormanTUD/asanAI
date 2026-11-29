@@ -3,6 +3,9 @@
 New durable checklist for the remaining work. Work top to bottom; update this
 file after every completed item.
 
+> Offene Details für Grenzen, Hover nur auf echten Elementen und die zwei
+> Halluzinations-Fenster stehen verbindlich in `TODO_OPEN_EOY.md`.
+
 ## Stand 29.11.2026
 
 Fertig in dieser Runde:
