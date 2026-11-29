@@ -437,6 +437,15 @@ a{color:var(--gold)}
 .worlds-arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
 .worlds-arrows path{fill:none;stroke:rgba(232,195,123,.62);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:5 9;animation:dashFlow 2.4s linear infinite}
 .worlds-arrows path.cyan{stroke:rgba(121,228,211,.62)}
+.slide[data-scene="worlds"] .worlds-arrows{opacity:0;transition:opacity .55s var(--ease)}
+.slide[data-scene="worlds"][data-step="2"] .worlds-arrows{opacity:1}
+.slide[data-scene="cone"] .cone-arrows path{opacity:0;transition:opacity .55s var(--ease)}
+.slide[data-scene="cone"][data-step="0"] .cone-arrows path.left{opacity:1}
+.slide[data-scene="cone"][data-step="1"] .cone-arrows path.left,
+.slide[data-scene="cone"][data-step="1"] .cone-arrows path.right{opacity:1}
+.slide[data-scene="cone"][data-step="2"] .cone-arrows path{opacity:1}
+.slide[data-scene="cone"] .cone-caption{opacity:0;transition:opacity .55s var(--ease)}
+.slide[data-scene="cone"][data-step="2"] .cone-caption{opacity:1}
 .worlds-arrows path.violet{stroke:rgba(179,156,255,.6)}
 @keyframes dashFlow{to{stroke-dashoffset:-28}}
 
@@ -594,7 +603,7 @@ a{color:var(--gold)}
 
 <main class="deck" id="deck">
 
-  <section class="slide slide--hero is-active" data-slide="0" data-no="00" data-scene="hero">
+  <section class="slide slide--hero is-active" data-slide="0" data-no="01" data-scene="hero">
     <canvas class="hero-canvas" data-canvas="hero" aria-hidden="true"></canvas>
     <div class="hero">
       <div class="hero-mark">→</div>
@@ -604,9 +613,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="1" data-no="01" data-scene="chain">
+  <section class="slide" data-slide="1" data-no="02" data-scene="chain">
     <div class="copy">
-      <div class="section-head"><span class="section-no">01</span><span class="section-title">Grammatik</span></div>
+      <div class="section-head"><span class="section-no">02</span><span class="section-title">Grammatik</span></div>
       <p class="sentence">Alles hier hat dieselbe Form: Objekt, Pfeil, Objekt, Pfeil, Objekt.</p>
       <p class="body-text">Kategorientheorie fragt nicht, woraus die Objekte bestehen. Sie fragt, welche Pfeile es gibt und wie sie sich verketten. Zwei Pfeile hintereinander sind wieder ein Pfeil — die <b>Komposition</b>. Der Pfeil, der nichts tut, heißt <b>Identität</b>.</p>
     </div>
@@ -619,9 +628,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="2" data-no="02" data-scene="monoid">
+  <section class="slide" data-slide="2" data-no="03" data-scene="monoid">
     <div class="copy">
-      <div class="section-head"><span class="section-no">02</span><span class="section-title">Monoid</span></div>
+      <div class="section-head"><span class="section-no">03</span><span class="section-title">Monoid</span></div>
       <p class="sentence">Addition und Multiplikation sind dieselbe Form: ein Objekt, viele Schleifen.</p>
       <p class="body-text">Ein <b>Monoid</b> ist eine Kategorie mit genau einem Objekt. Die Zahlen sind Pfeile von diesem Objekt zu sich selbst; Nacheinanderausführen ist die Verknüpfung. <code>a + b = c</code> und <code>2 × 1,5 = 3</code> sind beide Kompositionen — nur in verschiedenen Monoiden.</p>
     </div>
@@ -634,9 +643,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="3" data-no="03" data-scene="function">
+  <section class="slide" data-slide="3" data-no="04" data-scene="function">
     <div class="copy">
-      <div class="section-head"><span class="section-no">03</span><span class="section-title">Typen</span></div>
+      <div class="section-head"><span class="section-no">04</span><span class="section-title">Typen</span></div>
       <p class="sentence">Ein Typ ist ein Raum von Werten. Eine Funktion ist ein Pfeil zwischen Räumen.</p>
       <p class="body-text"><code>is_gerade(input: int) -&gt; bool</code> bildet jeden Eingang auf genau einen Ausgang ab. <code>int</code> und <code>bool</code> sind einfache Typen — als Mengen gedacht. Die Eingänge, die auf denselben Ausgang zeigen, bilden eine <b>Faser</b>. Fasern sind die ersten Zellen.</p>
     </div>
@@ -649,11 +658,11 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="4" data-no="04" data-scene="identity">
+  <section class="slide" data-slide="4" data-no="05" data-scene="identity">
     <div class="copy">
-      <div class="section-head"><span class="section-no">04</span><span class="section-title">Gleichheit</span></div>
-      <p class="sentence">Gleichheit ist kein Ja/Nein. Sie ist ein Raum.</p>
-      <p class="body-text">In der Homotopietypentheorie ist <code>x = y</code> selbst ein Typ: der Raum der Wege von <code>x</code> nach <code>y</code>. Es kann mehrere Wege geben — und Wege zwischen Wegen. Ein einfacher Typ ist ein <b>Set</b>: Dort gibt es zwischen zwei Punkten höchstens einen Weg.</p>
+      <div class="section-head"><span class="section-no">05</span><span class="section-title">Gleichheit</span></div>
+      <p class="sentence">Gleichheit ist kein Ja/Nein. Sie ist ein Gruppoid.</p>
+      <p class="body-text">Ein <b>Gruppoid</b> ist eine Kategorie, in der jeder Pfeil umkehrbar ist: viele Objekte, viele Wege — und jeder Weg läuft auch zurück. In der Homotopietypentheorie ist <code>x = y</code> selbst ein Typ; ein <b>Set</b> ist der Spezialfall, in dem zwischen zwei Punkten höchstens ein Weg liegt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -664,11 +673,11 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="5" data-no="05" data-scene="nat">
+  <section class="slide" data-slide="5" data-no="06" data-scene="nat">
     <div class="copy">
-      <div class="section-head"><span class="section-no">05</span><span class="section-title">Natürliche Zahlen</span></div>
+      <div class="section-head"><span class="section-no">06</span><span class="section-title">Natürliche Zahlen</span></div>
       <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
-      <p class="body-text"><code>0</code> und ein Konstruktor <code>succ : ℕ → ℕ</code>: <code>succ</code> erzeugt immer neue Punkte und identifiziert nichts; der Recursor sagt, wie man über sie rechnet. Die Mengenlehre baut dieselben Zahlen als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>. Dort ist <code>2</code> buchstäblich eine Untermenge von <code>3</code> — im Typ sind <code>2</code> und <code>3</code> nur zwei verschiedene Punkte.</p>
+      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort ist <code>2 ⊆ 3</code>. Als Typen sind beide Darstellungen <b>homotop</b> — nur die Gestalt zählt. Als konkrete Konstruktionen sind sie <b>nicht isotop</b>: die Verschachtelung ist Information, die man mitnimmt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -679,9 +688,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="6" data-no="06" data-scene="homotopy">
+  <section class="slide" data-slide="6" data-no="07" data-scene="homotopy">
     <div class="copy">
-      <div class="section-head"><span class="section-no">06</span><span class="section-title">Homotopie / Isotopie</span></div>
+      <div class="section-head"><span class="section-no">07</span><span class="section-title">Homotopie / Isotopie</span></div>
       <p class="sentence">Homotopie darf Information verlieren. Isotopie trägt sie mit.</p>
       <p class="body-text">Torus und Kaffeetasse haben dasselbe Loch, also dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind als Einbettungen homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
     </div>
@@ -694,9 +703,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="7" data-no="07" data-scene="voronoi">
+  <section class="slide" data-slide="7" data-no="08" data-scene="voronoi">
     <div class="copy">
-      <div class="section-head"><span class="section-no">07</span><span class="section-title">Voronoi</span></div>
+      <div class="section-head"><span class="section-no">08</span><span class="section-title">Voronoi</span></div>
       <p class="sentence">Jeder Punkt gehört dem nächsten Seed. Nichts daran ist geplant.</p>
       <p class="body-text">Die Zelle ist die Faser der Funktion „nächstes Seed“; die Kante ist der Ort, an dem zwei Seeds gleich weit entfernt sind. Zieh die Seeds: Die Ordnung fällt aus einer einzigen Regel. Deshalb taucht dieselbe Geometrie überall auf, wo Nähe eine Bedeutung hat.</p>
     </div>
@@ -709,9 +718,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide slide--wide" data-slide="8" data-no="08" data-scene="worlds">
+  <section class="slide slide--wide" data-slide="8" data-no="09" data-scene="worlds">
     <div class="copy">
-      <div class="section-head"><span class="section-no">08</span><span class="section-title">Drei Welten</span></div>
+      <div class="section-head"><span class="section-no">09</span><span class="section-title">Drei Welten</span></div>
       <p class="sentence">GTA:SA und ein LLM sind zwei Ausführungen desselben Musters.</p>
       <p class="body-text">GTA:SA wählt den nächsten Restart-Punkt (im Spiel mit 3D-Distanz und Stadt-Malus); LLM-Routing (z. B. MoE) oder IVF-Suche schickt einen Token zum nächsten Cluster-Zentrum. Beide sind Karten der Zuständigkeit. HoTT sagt: Typen sind Räume, Programme sind Punkte in Funktionstypen. <code>nearest : X → Seeds</code> ist so ein Programm; der Voronoi ist dieser Typ: der Raum der Punkte mit ihrem nächsten Seed. GTA und LLM sind zwei Ausführungen dieses Musters.</p>
     </div>
@@ -739,11 +748,11 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="9" data-no="09" data-scene="equalizer">
+  <section class="slide" data-slide="9" data-no="10" data-scene="equalizer">
     <div class="copy">
-      <div class="section-head"><span class="section-no">09</span><span class="section-title">Equalizer</span></div>
-      <p class="sentence">Die Kante ist der Ort, an dem zwei Pfeile gleich ankommen.</p>
-      <p class="body-text">Zwei Distanzfunktionen <code>d_i, d_j : X → ℝ</code>: Ihr <b>Equalizer</b> ist die Menge, auf der beide denselben Wert haben — die Mittelsenkrechte. Dasselbe Muster bei <code>is_gerade</code> und <code>is_vielfaches_von_3 : int → bool</code>: Der Equalizer sind die Zahlen, bei denen beide dasselbe sagen. Ein Equalizer ist ein Unterobjekt mit universeller Eigenschaft.</p>
+      <div class="section-head"><span class="section-no">10</span><span class="section-title">Equalizer</span></div>
+      <p class="sentence">Der Equalizer ist die Menge der Eingänge, auf denen zwei Funktionen dasselbe Ergebnis liefern.</p>
+      <p class="body-text"><code>f = is_gerade</code> und <code>g = is_vielfaches_von_3</code> sind Pfeile <code>int → bool</code>. Ihr Equalizer ist <code>E = { x | f(x) = g(x) }</code>: die grünen Spalten. Die Inklusion <code>e : E → X</code> erfüllt <code>f ∘ e = g ∘ e</code>; jedes andere <code>Z</code>, das gleichmacht, faktorisiert eindeutig durch <code>E</code>.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -754,9 +763,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide slide--wide" data-slide="10" data-no="10" data-scene="cone">
+  <section class="slide slide--wide" data-slide="10" data-no="11" data-scene="cone">
     <div class="copy">
-      <div class="section-head"><span class="section-no">10</span><span class="section-title">Drei Pfeile</span></div>
+      <div class="section-head"><span class="section-no">11</span><span class="section-title">Drei Pfeile</span></div>
       <p class="sentence">Drei Räume, ein Typ: der nächste Seed.</p>
       <p class="body-text">GTA, LLM und der Hippocampus zeigen auf dieselbe Struktur. Die drei Pfeile bilden einen <b>Kokegel</b> mit Spitze Voronoi; die gemeinsame Struktur ist der Typ, nicht das Beispiel. Die ganze Zerlegung ist der <b>Coequalizer</b> der Relation „gleicher nächster Seed“. Die Kanten liegen auf Equalizern, die Zellen sind Fasern, das Programm ist ein Term — dieselbe Geometrie, drei Lesarten. Place-Felder überlappen; Voronoi ist ihre scharfe Näherung.</p>
     </div>
@@ -773,9 +782,9 @@ a{color:var(--gold)}
               <defs>
                 <marker id="coneArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(232,195,123,.8)"/></marker>
               </defs>
-              <path d="M 250 220 C 330 260, 390 295, 455 325" marker-end="url(#coneArrow)"/>
-              <path class="violet" d="M 750 220 C 670 260, 610 295, 545 325" marker-end="url(#coneArrow)"/>
-              <path class="cyan" d="M 500 610 C 500 540, 500 470, 500 420" marker-end="url(#coneArrow)"/>
+              <path class="left" d="M 250 220 C 330 260, 390 295, 455 325" marker-end="url(#coneArrow)"/>
+              <path class="violet right" d="M 750 220 C 670 260, 610 295, 545 325" marker-end="url(#coneArrow)"/>
+              <path class="cyan bottom" d="M 500 610 C 500 540, 500 470, 500 420" marker-end="url(#coneArrow)"/>
             </svg>
             <div class="cone-formula">nearest : X → Seeds</div>
             <div class="cone-caption"><b>Fasern</b> = Zellen · <b>Kanten</b> auf Equalizern · <b>Zerlegung</b> = Coequalizer</div>
@@ -786,9 +795,9 @@ a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="slide" data-slide="11" data-no="11" data-scene="synthesis">
+  <section class="slide" data-slide="11" data-no="12" data-scene="synthesis">
     <div class="copy">
-      <div class="section-head"><span class="section-no">11</span><span class="section-title">Synthese</span></div>
+      <div class="section-head"><span class="section-no">12</span><span class="section-title">Synthese</span></div>
       <p class="sentence">Ein Pfeil ist ein Programm. Ein Typ ist ein Raum. Eine Grenze ist ein Equalizer.</p>
       <p class="body-text">Ob Addition, <code>int → bool</code>, natürliche Zahlen, eine Kaffeetasse oder eine Landkarte: Die Form bleibt, der Inhalt wechselt. Das ist Kategorientheorie — und zugleich die Grammatik, mit der HoTT Räume, Gleichheit und Programme beschreibt.</p>
     </div>
@@ -1443,87 +1452,83 @@ function drawFunction(t, st, age) {
 
 function drawIdentity(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(179,156,255,.06)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.022)');
-  const px = w * .33, py = h * .53, qx = w * .67, qy = h * .53;
-  const open = .5 + .5 * Math.sin(t * .38);
-  const intro = easeOut(clamp(age / 1.15, 0, 1));
+  const lx = w * .20, rx = w * .80;
+  const ys = [h * .31, h * .51, h * .71];
+  const lcols = [C.cyan, C.cyan2, C.gold];
+  const rcols = [C.violet, C.violet2, C.rose];
+  const lLabels = ['a₁', 'a₂', 'a₃'];
+  const rLabels = ['b₁', 'b₂', 'b₃'];
+  const rr = clamp(Math.min(w, h) * .045, 16, 26);
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  const bg = ctx.createRadialGradient(px, py, 0, px, py, w * .38);
-  bg.addColorStop(0, 'rgba(179,156,255,.06)');
-  bg.addColorStop(1, 'rgba(179,156,255,0)');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  ctx.setLineDash([4, 7]);
+  ctx.strokeStyle = 'rgba(121,228,211,.18)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, lx - w * .085, h * .22, w * .17, h * .58, 24);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(179,156,255,.18)';
+  roundRect(ctx, rx - w * .085, h * .22, w * .17, h * .58, 24);
+  ctx.stroke();
   ctx.restore();
-  const paths = [
-    { off: 0, col: C.gold, w: 1.6 },
-    { off: -.23, col: C.violet, w: 1.25 },
-    { off: -.12, col: C.cyan, w: 1.25 },
-    { off: .12, col: C.rose, w: 1.15 },
-    { off: .23, col: C.violet, w: 1.15 }
-  ];
-  const controls = paths.map((p, i) => {
-    const spread = p.off * h * open;
-    return {
-      c1: { x: lerp(px, qx, .33), y: py + spread - h * .02 },
-      c2: { x: lerp(px, qx, .67), y: py + spread + h * .02 },
-      col: p.col, width: p.w, off: p.off
-    };
-  });
-  if (open > .06) {
-    const top = controls[1], bot = controls[4];
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.bezierCurveTo(top.c1.x, top.c1.y, top.c2.x, top.c2.y, qx, qy);
-    ctx.bezierCurveTo(bot.c2.x, bot.c2.y, bot.c1.x, bot.c1.y, px, py);
-    ctx.closePath();
-    ctx.fillStyle = `rgba(179,156,255,${.035 + .05 * open})`;
-    ctx.fill();
+  label(ctx, 'A', lx, h * .19, { font: `italic 400 18px ${SERIF}`, color: hexA(C.cyan, .7) });
+  label(ctx, 'B', rx, h * .19, { font: `italic 400 18px ${SERIF}`, color: hexA(C.violet, .7) });
+  const points = [];
+  for (let i = 0; i < 3; i++) {
+    points.push({ x: lx, y: ys[i], label: lLabels[i], col: lcols[i], side: 'L', i });
+    points.push({ x: rx, y: ys[i], label: rLabels[i], col: rcols[i], side: 'R', i });
   }
-  for (let i = controls.length - 1; i >= 0; i--) {
-    const c = controls[i];
+  for (const p of points) {
+    seedGlow(ctx, p.x, p.y, 11, p.col);
+    ctx.fillStyle = 'rgba(8,13,20,.96)';
+    ctx.strokeStyle = hexA(p.col, .8);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, p.label, p.x, p.y + 1, { font: `italic 400 ${Math.round(rr * .9)}px ${SERIF}`, color: C.ink });
     ctx.save();
-    ctx.globalAlpha = (i === 0 ? 1 : .82) * intro;
-    ctx.strokeStyle = c.col;
-    ctx.lineWidth = c.width;
-    if (i === 0) { ctx.shadowColor = c.col; ctx.shadowBlur = 8; }
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.bezierCurveTo(c.c1.x, c.c1.y, c.c2.x, c.c2.y, qx, qy);
-    ctx.stroke();
+    ctx.strokeStyle = hexA(p.col, .38);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(p.x, p.y - rr * 1.55, rr * .25, .35, TAU - .35); ctx.stroke();
     ctx.restore();
-    if (i > 0) {
-      const tt = ((t * .18) + i * .17) % 1;
-      const u = 1 - tt;
-      const xx = u * u * u * px + 3 * u * u * tt * c.c1.x + 3 * u * tt * tt * c.c2.x + tt * tt * tt * qx;
-      const yy = u * u * u * py + 3 * u * u * tt * c.c1.y + 3 * u * tt * tt * c.c2.y + tt * tt * tt * qy;
-      dot(ctx, xx, yy, 2.3, c.col, 4);
+  }
+  const paths = [];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      const a = { x: lx, y: ys[i] }, b = { x: rx, y: ys[j] };
+      const cy = (a.y + b.y) / 2 + (i - 1) * h * .075 + (j - 1) * h * .045;
+      const c = { x: (a.x + b.x) / 2, y: cy };
+      const col = [C.cyan, C.violet, C.gold, C.rose, C.green][(i + j) % 5];
+      paths.push({ a, b, c, col, i, j });
     }
   }
-  const mid1 = { x: lerp(px, qx, .5), y: py - h * .07 * open };
-  const mid2 = { x: lerp(px, qx, .5), y: py + h * .07 * open };
-  ctx.save();
-  ctx.strokeStyle = 'rgba(244,240,231,.35)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 5]);
-  ctx.beginPath(); ctx.moveTo(mid1.x, mid1.y); ctx.lineTo(mid2.x, mid2.y); ctx.stroke();
-  ctx.restore();
-  label(ctx, 'α', lerp(px, qx, .5) + 14, py, { font: `italic 400 17px ${SERIF}`, color: 'rgba(244,240,231,.62)' });
-  seedGlow(ctx, px, py, 12, C.cyan);
-  seedGlow(ctx, qx, qy, 12, C.cyan);
-  for (const p of [{ x: px, y: py, l: 'x' }, { x: qx, y: qy, l: 'y' }]) {
-    ctx.fillStyle = 'rgba(8,13,20,.96)';
-    ctx.strokeStyle = 'rgba(121,228,211,.7)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 21, 0, TAU); ctx.fill(); ctx.stroke();
-    label(ctx, p.l, p.x, p.y + 1, { font: `italic 400 24px ${SERIF}`, color: C.ink });
+  if (step >= 1) {
+    ctx.save();
+    ctx.globalAlpha = step === 1 ? sa : 1;
+    for (const p of paths) {
+      drawArrow(ctx, p.a.x + rr, p.a.y, p.b.x - rr, p.b.y, { color: p.col, width: 1, curve: (p.c.y - (p.a.y + p.b.y) / 2), head: 6, alpha: .28, glow: 4 });
+    }
+    ctx.restore();
+    for (const p of paths) {
+      const pp = (t * .18 + (p.i + p.j) * .11) % 1;
+      const q = quadPoint(p.a.x + rr, p.a.y, p.c.x, p.c.y, p.b.x - rr, p.b.y, pp);
+      dot(ctx, q.x, q.y, 1.5, p.col, 3);
+    }
   }
-  const state = open < .18 ? 'SET · höchstens ein Weg' : 'RAUM · viele Wege';
-  const sc = open < .18 ? C.gold : C.violet;
-  pill(ctx, state, w / 2, h * .15, { color: sc, border: hexA(sc, .28), bg: 'rgba(8,13,20,.66)', font: `500 9px ${MONO}` });
-  label(ctx, 'x = y  ist ein Typ', w / 2, h * .87, { font: `500 11px ${MONO}`, color: C.muted });
+  if (step >= 2) {
+    ctx.save();
+    ctx.globalAlpha = sa;
+    for (const p of paths) {
+      drawArrow(ctx, p.b.x - rr, p.b.y + 4, p.a.x + rr, p.a.y + 4, { color: p.col, width: 1, curve: -((p.c.y - (p.a.y + p.b.y) / 2)) * .75, head: 6, alpha: .24, glow: 4 });
+    }
+    ctx.restore();
+  }
+  const stepText = step < 1 ? 'Objekte' : (step < 2 ? 'Wege A → B' : 'jeder Pfeil umkehrbar · B → A');
+  pill(ctx, stepText, w / 2, h * .93, { color: step < 2 ? C.gold : C.violet, border: hexA(step < 2 ? C.gold : C.violet, .32), bg: 'rgba(8,13,20,.8)', font: `500 9px ${MONO}` });
+  label(ctx, 'GRUPPOID', w / 2, h * .10, { font: `500 12px ${MONO}`, color: C.violet, glow: 5 });
+  label(ctx, 'viele Objekte · alle Wege umkehrbar', w / 2, h * .145, { font: `500 8px ${MONO}`, color: hexA(C.muted, .7) });
 }
 
 function drawOrdinalChip(ctx, n, x, y, w, h, depth, hl) {
@@ -1543,7 +1548,7 @@ function drawOrdinalChip(ctx, n, x, y, w, h, depth, hl) {
     ctx.fillStyle = hexA(col, .8);
     ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, 1.8, 0, TAU); ctx.fill();
   }
-  if (n > 0 && w > 58 && h > 40) {
+  if (n > 0 && w > 38 && h > 30) {
     const pad = Math.max(6, w * .06);
     const gap = Math.max(3, w * .025);
     const cw = (w - pad * 2 - gap * (n - 1)) / n;
@@ -1558,117 +1563,90 @@ function drawOrdinalChip(ctx, n, x, y, w, h, depth, hl) {
 
 function drawNat(t, st, age) {
   const { ctx, w, h } = st;
+  const step = clamp(st.step || 0, 0, 3);
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(121,228,211,.05)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.022)');
-  const split = w * .53;
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,.09)';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(split, h * .12); ctx.lineTo(split, h * .9); ctx.stroke();
-  ctx.restore();
-  label(ctx, 'TYP · induktiv', w * .05, h * .105, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
-  label(ctx, 'ℕ', w * .05, h * .195, { align: 'left', font: `400 48px ${SERIF}`, color: C.ink });
-  label(ctx, '0 : ℕ', w * .145, h * .185, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
-  label(ctx, 'succ : ℕ → ℕ', w * .145, h * .23, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
-  const nMax = 7;
-  const bx0 = w * .075, bx1 = w * .50;
-  const by = h * .56;
-  const pts = [];
-  for (let i = 0; i < nMax; i++) {
-    const x = lerp(bx0, bx1, i / (nMax - 1));
-    const y = by + Math.sin(i * .9) * h * .028;
-    pts.push({ x, y });
-  }
-  const active = 2 + Math.floor((t * .65) % (nMax - 2));
+  label(ctx, 'ℕ · Set', w * .05, h * .10, { align: 'left', font: `500 10px ${MONO}`, color: C.cyan });
+  label(ctx, '0 : ℕ', w * .05, h * .145, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
+  label(ctx, 'succ : ℕ → ℕ', w * .05, h * .18, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
+  label(ctx, 'MENGENLEHRE · von Neumann', w * .95, h * .10, { align: 'right', font: `500 10px ${MONO}`, color: C.violet });
+  const cols = [0, 1, 2, 3];
+  const xs = [w * .14, w * .38, w * .62, w * .86];
+  const yPoint = h * .31;
+  const boxTop = h * .50;
+  const boxW = w * .20;
+  const boxH = h * .34;
   ctx.save();
   ctx.setLineDash([4, 6]);
-  ctx.strokeStyle = 'rgba(121,228,211,.28)';
+  ctx.strokeStyle = 'rgba(121,228,211,.20)';
   ctx.lineWidth = 1;
-  roundRect(ctx, bx0 - 30, by - h * .115, bx1 - bx0 + 60, h * .23, 22);
+  roundRect(ctx, w * .075, yPoint - h * .085, xs[step] - w * .075 + w * .06, h * .17, 24);
   ctx.stroke();
   ctx.restore();
-  label(ctx, 'Set · keine neuen Gleichheiten', (bx0 + bx1) / 2, by - h * .132, { font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .7) });
-  for (let i = 0; i < nMax - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    const hot = i === active - 1 || i === active;
-    drawArrow(ctx, a.x + 14, a.y, b.x - 14, b.y, { color: C.gold, width: hot ? 1.5 : 1.1, head: 7, alpha: hot ? .8 : .45, dash: [3, 5] });
-    if (i < 2) label(ctx, 'succ', (a.x + b.x) / 2, (a.y + b.y) / 2 - 14, { font: `500 7px ${MONO}`, color: hexA(C.gold, .6) });
+  label(ctx, 'Set · keine neuen Gleichheiten', (w * .075 + xs[step] + w * .06) / 2, yPoint - h * .10, { font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .7) });
+  for (let i = 0; i < step; i++) {
+    const x0 = xs[i], x1 = xs[i + 1];
+    drawArrow(ctx, x0 + 18, yPoint, x1 - 18, yPoint, { color: C.gold, width: 1.4, head: 7, alpha: .75, dash: [3, 5] });
+    label(ctx, 'succ', (x0 + x1) / 2, yPoint - 15, { font: `500 7px ${MONO}`, color: hexA(C.gold, .7) });
   }
-  for (let i = 0; i < nMax; i++) {
-    const p = pts[i];
-    const isActive = i === active;
-    seedGlow(ctx, p.x, p.y, isActive ? 14 : 9, i === 0 ? C.gold : C.cyan);
+  for (let n = 0; n <= step; n++) {
+    const newest = n === step && step > 0;
+    const alpha = newest ? sa : 1;
+    const x = xs[n];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = 'rgba(232,195,123,.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, yPoint + 22); ctx.lineTo(x, boxTop - 4); ctx.stroke();
+    ctx.restore();
+    label(ctx, '≅', x + 12, (yPoint + boxTop) / 2, { font: `400 16px ${SERIF}`, color: hexA(C.gold, .8) });
+    label(ctx, 'homotop', x - 13, (yPoint + boxTop) / 2, { align: 'right', font: `500 7px ${MONO}`, color: hexA(C.cyan, .62) });
+    seedGlow(ctx, x, yPoint, newest ? 17 : 11, n === 0 ? C.gold : C.cyan);
     ctx.fillStyle = 'rgba(8,13,20,.96)';
-    ctx.strokeStyle = isActive ? C.gold : 'rgba(121,228,211,.62)';
-    ctx.lineWidth = isActive ? 2 : 1.25;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, TAU); ctx.fill(); ctx.stroke();
-    if (isActive) {
+    ctx.strokeStyle = newest ? C.gold : 'rgba(121,228,211,.65)';
+    ctx.lineWidth = newest ? 2 : 1.3;
+    ctx.beginPath(); ctx.arc(x, yPoint, 17, 0, TAU); ctx.fill(); ctx.stroke();
+    if (newest) {
       ctx.save();
-      ctx.strokeStyle = hexA(C.gold, .4);
+      ctx.strokeStyle = hexA(C.gold, .45);
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 22 + 2 * Math.sin(t * 3), 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, yPoint, 23 + 2 * Math.sin(t * 3), 0, TAU); ctx.stroke();
       ctx.restore();
     }
-    label(ctx, String(i), p.x, p.y + .5, { font: `400 15px ${SERIF}`, color: C.ink });
-    if (i > 0) {
-      const prev = pts[i - 1];
-      const mx = (prev.x + p.x) / 2;
-      const pulse = i === active ? .7 : .26 + .16 * Math.sin(t * 1.7 + i);
-      label(ctx, '≠', mx, by + h * .06, { font: `600 9px ${MONO}`, color: hexA(C.rose, pulse) });
-    }
-  }
-  label(ctx, 'succ erzeugt neue Punkte · Recursor rechnet', w * .075, by + h * .165, { align: 'left', font: `500 8px ${MONO}`, color: C.faint });
-  label(ctx, 'MENGENLEHRE · von Neumann', split + w * .035, h * .105, { align: 'left', font: `500 9px ${MONO}`, color: C.violet });
-  const rx = split + w * .035, rw = w - rx - w * .035;
-  const rows = [0, 1, 2, 3];
-  const rowH = h * .145, gap = h * .022;
-  const startY = h * .19;
-  for (let ri = 0; ri < rows.length; ri++) {
-    const n = rows[ri];
-    const y = startY + ri * (rowH + gap);
-    label(ctx, String(n), rx + 8, y + rowH / 2, { font: `400 22px ${SERIF}`, color: n === 2 ? C.gold : C.muted });
-    label(ctx, '=', rx + 26, y + rowH / 2, { font: `500 8px ${MONO}`, color: C.faint });
-    const bx = rx + 42, bw = rw * .62, bh = rowH;
-    drawOrdinalChip(ctx, n, bx, y, bw, bh, 0, false);
+    label(ctx, String(n), x, yPoint + .5, { font: `400 16px ${SERIF}`, color: C.ink });
+    const bx = x - boxW / 2;
+    drawOrdinalChip(ctx, n, bx, boxTop, boxW, boxH, 0, false);
+    label(ctx, String(n), bx - 9, boxTop + boxH / 2, { align: 'right', font: `400 18px ${SERIF}`, color: n === 2 ? C.gold : C.muted });
     if (n === 3) {
-      const pad = Math.max(6, bw * .06), gp = Math.max(3, bw * .025);
-      const cw = (bw - pad * 2 - gp * 2) / 3;
-      const ch = bh - pad * 2 - 13;
+      const pad = Math.max(6, boxW * .06), gp = Math.max(3, boxW * .025);
+      const cw = (boxW - pad * 2 - gp * 2) / 3;
+      const ch = boxH - pad * 2 - 13;
       const c2x = bx + pad + 2 * (cw + gp);
-      const c2y = y + bh - pad - ch;
+      const c2y = boxTop + boxH - pad - ch;
       ctx.save();
-      ctx.strokeStyle = hexA(C.gold, .95);
-      ctx.lineWidth = 1.7;
+      ctx.strokeStyle = hexA(C.gold, .9);
+      ctx.lineWidth = 1.8;
       ctx.shadowColor = C.gold;
       ctx.shadowBlur = 12 + 3 * Math.sin(t * 2);
       roundRect(ctx, c2x, c2y, cw, ch, 7);
       ctx.stroke();
       ctx.restore();
-      label(ctx, '2 ⊆ 3', bx + bw + 9, y + bh * .46, { align: 'left', font: `600 10px ${MONO}`, color: C.gold, glow: 4 });
-      label(ctx, '2 ∈ 3', bx + bw + 9, y + bh * .46 + 15, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.gold, .55) });
+      label(ctx, '2 ⊆ 3', x, boxTop + boxH + 14, { font: `600 10px ${MONO}`, color: C.gold, glow: 4 });
     }
+    ctx.restore();
+  }
+  const stepText = ['0', '0, 1', '0, 1, 2', '0, 1, 2, 3'][step];
+  pill(ctx, `Schritt ${step + 1}/4 · ${stepText}`, w * .5, h * .93, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
+  if (step >= 3) {
+    label(ctx, 'homotop · gleiche Zahl', w * .30, h * .83, { font: `500 8px ${MONO}`, color: hexA(C.green, .85) });
+    label(ctx, 'nicht isotop · andere Konstruktion', w * .70, h * .83, { font: `500 8px ${MONO}`, color: hexA(C.rose, .85) });
   }
 }
 
-function cupPoint(u, v, m) {
-  const R = 1.0;
-  const rt = .30;
-  const body = Math.pow(.5 + .5 * Math.cos(u), 1.65);
-  const r = lerp(rt, .58, body);
-  const hs = lerp(1, 1.55, body);
-  const n = lerp(2, 3.25, body);
-  const cv = Math.cos(v), sv = Math.sin(v);
-  const a = r * Math.sign(cv) * Math.pow(Math.abs(cv), 2 / n);
-  const b = r * hs * Math.sign(sv) * Math.pow(Math.abs(sv), 2 / n);
-  const tx = (R + rt * cv) * Math.cos(u);
-  const ty = rt * sv;
-  const tz = (R + rt * cv) * Math.sin(u);
-  const cx = (R + a) * Math.cos(u);
-  const cy = b + .06 * body;
-  const cz = (R + a) * Math.sin(u);
-  return { x: lerp(tx, cx, m), y: lerp(ty, cy, m), z: lerp(tz, cz, m) };
-}
 function trefoil(s) {
   const a = s * TAU;
   return {
@@ -1742,7 +1720,7 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh;
   ctx.beginPath(); ctx.ellipse(0, s * .96, s * 1.02, s * .17, 0, 0, TAU); ctx.fill();
-  const handleX = s * .78, handleY = -s * .10, hr = s * .33, hi = s * .16;
+  const handleX = s * .66, handleY = -s * .08, hr = s * .30, hi = s * .15;
   const hg = ctx.createLinearGradient(handleX - hr, handleY, handleX + hr, handleY + hr);
   hg.addColorStop(0, '#c79a54');
   hg.addColorStop(.45, '#8a5d2a');
@@ -1810,109 +1788,157 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   ctx.strokeStyle = 'rgba(232,195,123,.28)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.save();
-  for (let i = 0; i < 2; i++) {
-    const off = i * .24;
-    ctx.beginPath();
-    for (let k = 0; k <= 24; k++) {
-      const yy = rimY - s * .12 - k * s * .032;
-      const xx = (i === 0 ? -1 : 1) * s * .08 + Math.sin(k * .42 + t * 1.1 + off) * s * .06 * (k / 24);
-      if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+  ctx.restore();
+}
+
+function buildTrefoilGaps(st) {
+  if (st.data.trefGaps) return st.data.trefGaps;
+  const N = 480;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const tt = i / N * TAU;
+    pts.push({
+      t: tt,
+      x: Math.sin(tt) + 2 * Math.sin(2 * tt),
+      y: Math.cos(tt) - 2 * Math.cos(2 * tt),
+      z: -Math.sin(3 * tt)
+    });
+  }
+  const cand = [];
+  for (let i = 0; i < N; i += 2) {
+    for (let j = i + 60; j < N; j += 2) {
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d < .075) cand.push({ i, j, d, t1: pts[i].t, t2: pts[j].t, z1: pts[i].z, z2: pts[j].z });
     }
-    ctx.strokeStyle = `rgba(255,240,210,${.13 - i * .035})`;
+  }
+  cand.sort((a, b) => a.d - b.d);
+  const chosen = [];
+  for (const c of cand) {
+    const same = chosen.some(o => (Math.abs(o.t1 - c.t1) < .3 && Math.abs(o.t2 - c.t2) < .3) || (Math.abs(o.t1 - c.t2) < .3 && Math.abs(o.t2 - c.t1) < .3));
+    if (!same) chosen.push(c);
+    if (chosen.length >= 3) break;
+  }
+  st.data.trefGaps = chosen.map(c => c.z1 < c.z2 ? c.t1 : c.t2);
+  return st.data.trefGaps;
+}
+function drawTrefoil2D(ctx, cx, cy, scale, alpha, t, st) {
+  const gaps = buildTrefoilGaps(st);
+  const N = 420;
+  const pt = tt => ({
+    x: cx + (Math.sin(tt) + 2 * Math.sin(2 * tt)) * scale,
+    y: cy - (Math.cos(tt) - 2 * Math.cos(2 * tt)) * scale
+  });
+  const inGap = tt => gaps.some(g => {
+    let d = Math.abs(tt - g);
+    d = Math.min(d, TAU - d);
+    return d < .05;
+  });
+  const runs = [];
+  let run = [];
+  for (let i = 0; i <= N; i++) {
+    const tt = i / N * TAU;
+    if (inGap(tt)) {
+      if (run.length > 1) runs.push(run);
+      run = [];
+    } else {
+      run.push(pt(tt));
+    }
+  }
+  if (run.length > 1) runs.push(run);
+  const grad = ctx.createLinearGradient(cx - scale * 3, cy - scale * 3, cx + scale * 3, cy + scale * 3);
+  grad.addColorStop(0, C.violet);
+  grad.addColorStop(.45, C.gold);
+  grad.addColorStop(1, C.rose);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const rr of runs) {
+    if (rr.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(rr[0].x, rr[0].y);
+    for (let i = 1; i < rr.length; i++) ctx.lineTo(rr[i].x, rr[i].y);
+    ctx.strokeStyle = 'rgba(5,7,12,.96)';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 6.4;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
     ctx.lineWidth = 1.6;
     ctx.stroke();
   }
   ctx.restore();
+  const hp = pt((t * .12) % 1);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  dot(ctx, hp.x, hp.y, 4.2, 'rgba(255,240,210,.95)', 4.5);
   ctx.restore();
 }
-
 function drawHomotopy(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .6, 0, 1));
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(232,195,123,.055)', 'rgba(5,7,12,0)');
-  const split = h * .60;
+  const split = h * .58;
   ctx.save();
   ctx.strokeStyle = 'rgba(255,255,255,.08)';
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(w * .05, split); ctx.lineTo(w * .95, split); ctx.stroke();
   ctx.restore();
-  label(ctx, 'HOMOTOPIE · Distanz egal', w * .05, h * .055, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.gold, .78) });
-  label(ctx, 'ISOTOPIE · Einbettung bleibt', w * .05, split + h * .05, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.rose, .78) });
-  const m = smooth(clamp(.5 - .5 * Math.cos(t * .42), 0, 1));
-  const cx = w * .5, cy = h * .30, s = Math.min(w * .19, h * .16);
-  drawTorus2D(ctx, cx, cy, s * (1 + .05 * m), 1 - m, -.16 + .06 * m);
-  drawCup2D(ctx, cx, cy, s * (.95 + .05 * (1 - m)), m, t);
-  const hx = lerp(0, s * .78, m);
-  const hy = lerp(0, -s * .10, m);
-  const hrx = lerp(s * .47, s * .16, m);
-  const hry = lerp(s * .285, s * .16, m);
+  label(ctx, 'HOMOTOPIE · Distanz egal', w * .05, h * .055, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.gold, .82) });
+  label(ctx, 'ISOTOPIE · Einbettung bleibt', w * .05, split + h * .05, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.rose, step >= 1 ? .82 : .28) });
+  const cx1 = w * .26, cx2 = w * .74, cy = h * .285;
+  const s = Math.min(w * .115, h * .115);
+  drawTorus2D(ctx, cx1, cy, s, 1, -.16);
+  drawCup2D(ctx, cx2, cy, s, 1, t);
+  label(ctx, 'Torus', cx1, cy + s * .98, { font: `italic 400 15px ${SERIF}`, color: hexA(C.ink, .72) });
+  label(ctx, 'Tasse', cx2, cy + s * .98, { font: `italic 400 15px ${SERIF}`, color: hexA(C.ink, .72) });
+  drawArrow(ctx, cx1 + s * 1.45, cy, cx2 - s * 1.55, cy, { color: C.gold, width: 1.5, head: 9, curve: -.015 * h, alpha: .72, glow: 8 });
+  label(ctx, 'Homotopie', (cx1 + cx2) / 2, cy - s * .52, { font: `500 8px ${MONO}`, color: hexA(C.gold, .75) });
+  const tx = cx1, ty = cy;
+  const hx = cx2 + s * .66, hy = cy - s * .08;
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.setLineDash([4, 6]);
-  ctx.lineDashOffset = -t * 14;
-  ctx.strokeStyle = `rgba(232,195,123,${.55 + .25 * Math.sin(t * 2)})`;
-  ctx.lineWidth = 1.4;
-  ctx.shadowColor = C.gold;
-  ctx.shadowBlur = 12;
-  ctx.beginPath(); ctx.ellipse(hx, hy, hrx, hry, 0, 0, TAU); ctx.stroke();
-  ctx.restore();
-  label(ctx, 'gleiches Loch', cx + s * .02, cy + h * .215, { font: `italic 400 12px ${SERIF}`, color: hexA(C.gold, .7) });
-  label(ctx, 'Torus', cx - s * 1.6, cy + s * .98, { font: `italic 400 14px ${SERIF}`, color: hexA(C.ink, .62 * (1 - m)) });
-  label(ctx, 'Tasse', cx + s * 1.55, cy + s * .98, { font: `italic 400 14px ${SERIF}`, color: hexA(C.ink, .62 * m) });
-  const knotC = { x: w * .50, y: h * .80 };
-  const ks = Math.min(w * .082, h * .066);
-  const tight = 1 - .05 * Math.pow(Math.max(0, Math.sin(t * .8)), 8);
-  const krotY = .18 + .12 * Math.sin(t * .25), krotX = -.22;
-  const N = 260;
-  const kp = [];
-  for (let i = 0; i <= N; i++) {
-    const p = trefoil(i / N);
-    p.x *= ks * tight; p.y *= ks * tight; p.z *= ks * tight;
-    const pp = project3(p.x, p.y, p.z, krotX, krotY, 1, knotC.x, knotC.y, 8);
-    kp.push({ ...pp, s: i / N });
-  }
-  const ghostR = Math.min(w * .095, h * .075);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(179,156,255,.3)';
-  ctx.lineWidth = 1.2;
   ctx.setLineDash([3, 6]);
-  ctx.beginPath(); ctx.ellipse(w * .79, knotC.y, ghostR, ghostR * .52, -.2, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(232,195,123,.7)';
+  ctx.lineWidth = 1.2;
+  ctx.shadowColor = C.gold;
+  ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(tx, ty, s * .47 * .9, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx, hy, s * .15, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx + s * .47, ty); ctx.lineTo(hx - s * .15, hy); ctx.stroke();
   ctx.restore();
-  label(ctx, 'Kreis', w * .79, knotC.y + ghostR * .58, { font: `500 8px ${MONO}`, color: hexA(C.violet, .6) });
-  const segs = [];
-  for (let i = 0; i < N; i++) {
-    const a = kp[i], b = kp[i + 1];
-    segs.push({ a, b, z: (a.z + b.z) / 2, s: i / N });
-  }
-  segs.sort((a, b) => b.z - a.z);
-  for (const s of segs) {
-    const depth = clamp((s.z + ks) / (2 * ks), 0, 1);
-    const col = mixHex(C.violet2, C.gold, .25 + .55 * (1 - depth));
+  label(ctx, 'gleiches Loch', (tx + hx) / 2, cy + h * .155, { font: `italic 400 13px ${SERIF}`, color: hexA(C.gold, .75) });
+  if (step >= 1) {
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(5,7,12,.94)';
-    ctx.lineWidth = 9.5;
-    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 5.6;
-    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
-    ctx.strokeStyle = `rgba(255,255,255,${.08 + .14 * (1 - depth)})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y - 1.3); ctx.lineTo(s.b.x, s.b.y - 1.3); ctx.stroke();
+    ctx.globalAlpha = sa;
+    const kx = w * .28, ky = h * .79;
+    const ks = Math.min(w * .078, h * .063);
+    drawTrefoil2D(ctx, kx, ky, ks, 1, t, st);
+    const rx = w * .72, ry = h * .79, rr = ks * 1.02;
+    seedGlow(ctx, rx, ry, rr * .6, C.violet);
+    const cg = ctx.createLinearGradient(rx - rr, ry - rr, rx + rr, ry + rr);
+    cg.addColorStop(0, C.violet);
+    cg.addColorStop(.5, C.gold);
+    cg.addColorStop(1, C.rose);
+    ctx.strokeStyle = 'rgba(5,7,12,.95)';
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = cg;
+    ctx.lineWidth = 6.4;
+    ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.stroke();
+    label(ctx, 'Trefoil', kx, ky + ks * 1.55, { font: `500 8px ${MONO}`, color: hexA(C.rose, .8) });
+    label(ctx, 'Kreis', rx, ry + rr * 1.45, { font: `500 8px ${MONO}`, color: hexA(C.violet, .8) });
+    label(ctx, '≠', (kx + rx) / 2, ky - ks * .1, { font: `400 30px ${SERIF}`, color: hexA(C.rose, .9), glow: 7 });
+    label(ctx, 'homotop', (kx + rx) / 2, ky - ks * .85, { font: `500 8px ${MONO}`, color: hexA(C.green, .7) });
+    label(ctx, 'nicht isotop', (kx + rx) / 2, ky + ks * 1.35, { font: `500 8px ${MONO}`, color: hexA(C.rose, .75) });
     ctx.restore();
   }
-  const hi = ((t * .16) % 1) * N;
-  const hp = kp[Math.floor(hi) % N];
-  if (hp) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    dot(ctx, hp.x, hp.y, 4.2, 'rgba(255,240,210,.95)', 4.5);
-    ctx.restore();
-  }
-  label(ctx, 'Trefoil', knotC.x - ks * 1.25, knotC.y + ks * .72, { font: `500 8px ${MONO}`, color: hexA(C.rose, .65) });
-  label(ctx, '≠', (knotC.x + w * .79) / 2, knotC.y - ks * .12, { font: `400 24px ${SERIF}`, color: hexA(C.rose, .85), glow: 6 });
-  label(ctx, 'homotop · nicht isotop', w * .95, knotC.y + ks * 1.05, { align: 'right', font: `500 8px ${MONO}`, color: hexA(C.rose, .55) });
+  pill(ctx, step < 1 ? 'beide sichtbar · gleiches Loch' : 'Trefoil ≠ Kreis · nicht isotop', w / 2, h * .95, { color: step < 1 ? C.gold : C.rose, border: hexA(step < 1 ? C.gold : C.rose, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
 }
 
 const VORONOI_SEED_POS = [
@@ -2120,8 +2146,8 @@ function drawGta(t, st, age, mini) {
     fallbackMap(ctx, ox, oy, S);
   }
   const seeds = GTA_SITES.map((p, i) => ({ ...p, ...gtaW2S(p.x, p.y, ox, oy, S), color: GTA_COLORS[i % GTA_COLORS.length] }));
-  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
-  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2196,10 +2222,17 @@ function initLLM(st, mini) {
 }
 function drawLLM(t, st, age, mini) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
   if (!st.data.pts) initLLM(st, mini);
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(179,156,255,.07)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(30, Math.min(w, h) / 10), 'rgba(255,255,255,.02)');
+  if (step < 1) {
+    ring(ctx, w / 2, h / 2, Math.min(w, h) * .09, 'rgba(179,156,255,.18)', 1);
+    dot(ctx, w / 2, h / 2, 2.5, 'rgba(179,156,255,.45)', 3);
+    label(ctx, 'wartet', w / 2, h / 2 + Math.min(w, h) * .14, { font: `500 7px ${MONO}`, color: hexA(C.violet, .4) });
+    return;
+  }
   const centers = LLM_CENTERS.map((p, i) => ({ x: p[0] * w, y: p[1] * h, color: LLM_COLS[i] }));
   const cells = voronoiCells(centers, w, h);
   for (let i = 0; i < centers.length; i++) {
@@ -2257,8 +2290,18 @@ const HIP_CENTERS = [
 const HIP_COLS = [C.cyan, C.violet, C.gold, C.green, C.rose, C.cyan2];
 function drawHip(t, st, age, mini) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(121,228,211,.05)', 'rgba(5,7,12,0)');
+  if (step < 2) {
+    const pad = Math.min(w, h) * .06;
+    roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 16);
+    ctx.strokeStyle = 'rgba(121,228,211,.14)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ring(ctx, w / 2, h / 2, Math.min(w, h) * .08, 'rgba(121,228,211,.16)', 1);
+    return;
+  }
   const pad = Math.min(w, h) * .06;
   const ax = pad, ay = pad, aw = w - pad * 2, ah = h - pad * 2;
   roundRect(ctx, ax, ay, aw, ah, 16);
@@ -2324,6 +2367,7 @@ function drawHip(t, st, age, mini) {
 
 function drawWorldCenter(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
   ctx.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2;
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * .5);
@@ -2342,8 +2386,8 @@ function drawWorldCenter(t, st, age) {
       color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2][i]
     });
   }
-  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
-  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
+  const cells = step >= 2 ? voronoiCells(seeds, w, h) : [];
+  if (step >= 2) for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2381,8 +2425,8 @@ function drawVoronoiCenter(t, st, age) {
       color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2, C.violet2, C.rose2][i]
     });
   }
-  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
-  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2401,140 +2445,107 @@ function drawVoronoiCenter(t, st, age) {
 
 function drawEqualizer(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(232,195,123,.05)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.02)');
-  const intro = easeOut(clamp(age / 1.15, 0, 1));
-  const E = { x: w * .17, y: h * .225 }, X = { x: w * .50, y: h * .225 }, Y = { x: w * .83, y: h * .225 };
-  const Z = { x: w * .17, y: h * .445 };
-  const nodeR = clamp(Math.min(w, h) * .035, 17, 29);
-  const drawNode = (p, txt, col) => {
-    seedGlow(ctx, p.x, p.y, nodeR * .7, col);
-    ctx.fillStyle = 'rgba(8,13,20,.96)';
-    ctx.strokeStyle = hexA(col, .75);
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(p.x, p.y, nodeR, 0, TAU); ctx.fill(); ctx.stroke();
-    label(ctx, txt, p.x, p.y + 1, { font: `italic 400 ${nodeR * .95}px ${SERIF}`, color: C.ink });
-  };
-  drawNode(E, 'E', C.gold);
-  drawNode(X, 'X', C.cyan);
-  drawNode(Y, 'Y', C.violet);
-  const a1 = clamp(age / 1.1, 0, 1), a2 = clamp((age - .2) / 1.1, 0, 1), a3 = clamp((age - .55) / 1.1, 0, 1);
-  drawArrow(ctx, E.x + nodeR + 2, E.y, X.x - nodeR - 2, E.y, { color: C.gold, width: 1.7, head: 9, alpha: a1, glow: 7 });
-  drawArrow(ctx, X.x + nodeR + 2, X.y - 4, Y.x - nodeR - 2, Y.y - 4, { color: C.cyan, width: 1.5, curve: -h * .05, head: 8, alpha: a2, glow: 5 });
-  drawArrow(ctx, X.x + nodeR + 2, X.y + 4, Y.x - nodeR - 2, Y.y + 4, { color: C.violet, width: 1.5, curve: h * .05, head: 8, alpha: a2, glow: 5 });
-  const ep = (t * .22) % 1;
-  dot(ctx, lerp(E.x + nodeR + 2, X.x - nodeR - 2, ep), E.y, 2.4, C.gold, 4);
-  const fp = (t * .24 + .3) % 1;
-  const fq = quadPoint(X.x + nodeR + 2, X.y - 4, (X.x + Y.x) / 2, X.y - h * .05, Y.x - nodeR - 2, Y.y - 4, fp);
-  dot(ctx, fq.x, fq.y, 2.2, C.cyan, 4);
-  const gp = (t * .24 + .8) % 1;
-  const gq = quadPoint(X.x + nodeR + 2, X.y + 4, (X.x + Y.x) / 2, X.y + h * .05, Y.x - nodeR - 2, Y.y + 4, gp);
-  dot(ctx, gq.x, gq.y, 2.2, C.violet, 4);
-  label(ctx, 'e', (E.x + X.x) / 2, E.y - 15, { font: `italic 400 20px ${SERIF}`, color: C.gold });
-  label(ctx, 'f', (X.x + Y.x) / 2, X.y - h * .09, { font: `italic 400 20px ${SERIF}`, color: C.cyan });
-  label(ctx, 'g', (X.x + Y.x) / 2, X.y + h * .11, { font: `italic 400 20px ${SERIF}`, color: C.violet });
-  label(ctx, 'f ∘ e = g ∘ e', (X.x + Y.x) / 2, X.y - h * .145, { font: `500 9px ${MONO}`, color: C.muted });
-  ctx.save();
-  ctx.globalAlpha = a3;
-  ctx.setLineDash([4, 6]);
-  ctx.strokeStyle = 'rgba(232,195,123,.55)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(Z.x, Z.y - 14);
-  ctx.lineTo(Z.x, E.y + nodeR + 8);
-  ctx.stroke();
-  ctx.restore();
-  label(ctx, 'Z', Z.x, Z.y + 2, { font: `italic 400 21px ${SERIF}`, color: hexA(C.gold, .8) });
-  label(ctx, '∃!', Z.x + 22, (Z.y + E.y) / 2, { align: 'left', font: `500 10px ${MONO}`, color: C.gold, glow: 4 });
-  label(ctx, 'jeder andere Kegel faktorisiert eindeutig', w * .5, h * .50, { font: `500 8px ${MONO}`, color: C.faint });
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,.07)';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(w * .04, h * .535); ctx.lineTo(w * .96, h * .535); ctx.stroke();
-  ctx.restore();
-  const py = h * .58, ph = h * .34;
-  const left = { x: w * .04, y: py, w: w * .43, h: ph };
-  const right = { x: w * .53, y: py, w: w * .43, h: ph };
-  for (const p of [left, right]) {
-    roundRect(ctx, p.x, p.y, p.w, p.h, 16);
-    ctx.fillStyle = 'rgba(255,255,255,.022)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.07)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  label(ctx, 'Kante = Eq(dᵢ, dⱼ)', left.x + 14, left.y + 17, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
-  const A = { x: left.x + left.w * .30, y: left.y + left.h * .58 };
-  const B = { x: left.x + left.w * .70, y: left.y + left.h * .58 };
-  const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
-  const rr = Math.min(left.w * .22, left.h * .36);
-  ctx.save();
-  ctx.strokeStyle = hexA(C.cyan, .25);
-  ctx.setLineDash([3, 5]);
-  ctx.beginPath(); ctx.arc(A.x, A.y, rr, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = hexA(C.rose, .25);
-  ctx.beginPath(); ctx.arc(B.x, B.y, rr, 0, TAU); ctx.stroke();
-  ctx.restore();
-  ctx.save();
-  ctx.strokeStyle = 'rgba(232,195,123,.8)';
-  ctx.lineWidth = 1.6;
-  ctx.shadowColor = C.gold;
-  ctx.shadowBlur = 9;
-  ctx.beginPath(); ctx.moveTo(mid.x, left.y + 30); ctx.lineTo(mid.x, left.y + left.h - 16); ctx.stroke();
-  ctx.restore();
-  seedGlow(ctx, A.x, A.y, 9, C.cyan);
-  seedGlow(ctx, B.x, B.y, 9, C.rose);
-  for (const [p, c, l] of [[A, C.cyan, 'i'], [B, C.rose, 'j']]) {
-    ctx.fillStyle = 'rgba(8,13,20,.95)';
-    ctx.strokeStyle = hexA(c, .8);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, TAU); ctx.fill(); ctx.stroke();
-    label(ctx, l, p.x, p.y, { font: `italic 400 14px ${SERIF}`, color: c });
-  }
-  const on = { x: mid.x, y: mid.y + 12 };
-  dot(ctx, on.x, on.y, 4, 'rgba(255,248,230,.95)', 4);
-  ctx.save();
-  ctx.setLineDash([2, 4]);
-  ctx.strokeStyle = hexA(C.cyan, .7);
-  ctx.beginPath(); ctx.moveTo(on.x, on.y); ctx.lineTo(A.x, A.y); ctx.stroke();
-  ctx.strokeStyle = hexA(C.rose, .7);
-  ctx.beginPath(); ctx.moveTo(on.x, on.y); ctx.lineTo(B.x, B.y); ctx.stroke();
-  ctx.restore();
-  label(ctx, 'dᵢ = dⱼ', mid.x, left.y + left.h - 8, { font: `500 8px ${MONO}`, color: C.gold });
-  label(ctx, 'Zahlen = Eq(is_gerade, is_vielfaches_von_3)', right.x + 14, right.y + 17, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
+  label(ctx, 'EQUALIZER', w * .05, h * .075, { align: 'left', font: `500 10px ${MONO}`, color: C.gold, glow: 4 });
+  label(ctx, 'E = { x ∈ X  |  f(x) = g(x) }', w * .95, h * .075, { align: 'right', font: `500 10px ${MONO}`, color: C.muted });
   const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-  const colW = (right.w - 46) / nums.length;
-  const x0 = right.x + 40;
-  const rowY = [right.y + right.h * .48, right.y + right.h * .68];
+  const x0 = w * .12, x1 = w * .94;
+  const colW = (x1 - x0) / nums.length;
+  const yNum = h * .27, yF = h * .41, yG = h * .54, yEq = h * .66;
+  label(ctx, 'X = int', x0, yNum - 32, { align: 'left', font: `500 8px ${MONO}`, color: C.cyan });
+  label(ctx, 'Y = bool', x1, yNum - 32, { align: 'right', font: `500 8px ${MONO}`, color: C.violet });
+  label(ctx, 'f = is_gerade', x0, yF - 18, { align: 'left', font: `500 8px ${MONO}`, color: C.cyan });
+  label(ctx, 'g = is_vielfaches_von_3', x0, yG - 18, { align: 'left', font: `500 8px ${MONO}`, color: C.violet });
   for (let i = 0; i < nums.length; i++) {
     const n = nums[i];
-    const g = n % 2 === 0;
-    const t3 = n % 3 === 0;
-    const agree = g === t3;
-    const x = x0 + colW * (i + .5);
-    if (agree) {
-      ctx.fillStyle = 'rgba(142,227,161,.055)';
-      ctx.fillRect(x - colW / 2 + 1, right.y + 30, colW - 2, right.h - 48);
+    const cx = x0 + colW * (i + .5);
+    const isEven = n % 2 === 0;
+    const isThree = n % 3 === 0;
+    const agree = isEven === isThree;
+    if (step >= 1 && agree) {
+      ctx.save();
+      ctx.globalAlpha = sa * .7;
+      ctx.fillStyle = 'rgba(142,227,161,.075)';
+      ctx.fillRect(cx - colW / 2 + 2, yNum - 18, colW - 4, yEq - yNum + 38);
+      ctx.restore();
     }
-    label(ctx, String(n), x, right.y + 39, { font: `500 8px ${MONO}`, color: agree ? C.ink : C.faint });
-    const marks = [g, t3];
-    for (let r = 0; r < 2; r++) {
-      const col = agree ? C.green : C.rose;
-      ctx.fillStyle = marks[r] ? hexA(col, .9) : 'rgba(255,255,255,.07)';
-      ctx.strokeStyle = hexA(col, .55);
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x, rowY[r], 5.2, 0, TAU); ctx.fill(); ctx.stroke();
-      if (marks[r]) {
+    label(ctx, String(n), cx, yNum, { font: `400 15px ${SERIF}`, color: C.ink });
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - colW / 2 + 2, yNum + 16); ctx.lineTo(cx - colW / 2 + 2, yEq + 16); ctx.stroke();
+    ctx.restore();
+    const mark = (yy, on, col) => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, yy, 7, 0, TAU);
+      if (on) { ctx.fillStyle = hexA(col, .85); ctx.fill(); }
+      ctx.strokeStyle = hexA(col, .75);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      if (on) {
         ctx.fillStyle = 'rgba(5,7,12,.9)';
-        ctx.beginPath(); ctx.arc(x, rowY[r], 1.8, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, yy, 2.2, 0, TAU); ctx.fill();
       }
+      ctx.restore();
+    };
+    mark(yF, isEven, C.cyan);
+    mark(yG, isThree, C.violet);
+    if (step >= 1) {
+      ctx.save();
+      ctx.globalAlpha = sa;
+      if (agree) {
+        mark(yEq, true, C.green);
+        label(ctx, '✓', cx, yEq, { font: `600 8px ${SANS}`, color: 'rgba(5,7,12,.95)' });
+      } else {
+        ctx.strokeStyle = hexA(C.rose, .7);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx - 4, yEq - 4); ctx.lineTo(cx + 4, yEq + 4); ctx.moveTo(cx + 4, yEq - 4); ctx.lineTo(cx - 4, yEq + 4); ctx.stroke();
+      }
+      ctx.restore();
     }
   }
-  label(ctx, 'gerade', right.x + 14, rowY[0], { align: 'left', font: `500 7px ${MONO}`, color: hexA(C.cyan, .8) });
-  label(ctx, '3 | n', right.x + 14, rowY[1], { align: 'left', font: `500 7px ${MONO}`, color: hexA(C.violet, .8) });
-  const gx0 = x0 + colW * 1.5, gx1 = x0 + colW * 11.5;
-  label(ctx, 'Equalizer = beide einig', (gx0 + gx1) / 2, right.y + right.h - 10, { font: `500 7px ${MONO}`, color: hexA(C.green, .7) });
+  label(ctx, 'f(x)', x0 - 10, yF, { align: 'right', font: `500 7px ${MONO}`, color: hexA(C.cyan, .7) });
+  label(ctx, 'g(x)', x0 - 10, yG, { align: 'right', font: `500 7px ${MONO}`, color: hexA(C.violet, .7) });
+  if (step >= 1) {
+    ctx.save();
+    ctx.globalAlpha = sa;
+    label(ctx, 'E', x0 - 10, yEq, { align: 'right', font: `italic 400 18px ${SERIF}`, color: C.green });
+    label(ctx, 'grün = beide einig', (x0 + x1) / 2, yEq + 30, { font: `500 9px ${MONO}`, color: hexA(C.green, .8) });
+    ctx.restore();
+  }
+  if (step >= 2) {
+    ctx.save();
+    ctx.globalAlpha = sa * .95;
+    const Z = { x: w * .12, y: h * .865 }, E = { x: w * .33, y: h * .865 }, X = { x: w * .57, y: h * .865 }, Y = { x: w * .82, y: h * .865 };
+    const nr = clamp(Math.min(w, h) * .024, 12, 18);
+    const node = (p, txt, col) => {
+      seedGlow(ctx, p.x, p.y, nr * .7, col);
+      ctx.fillStyle = 'rgba(8,13,20,.96)';
+      ctx.strokeStyle = hexA(col, .8);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, nr, 0, TAU); ctx.fill(); ctx.stroke();
+      label(ctx, txt, p.x, p.y + 1, { font: `italic 400 ${nr * .9}px ${SERIF}`, color: C.ink });
+    };
+    node(Z, 'Z', C.rose);
+    node(E, 'E', C.green);
+    node(X, 'X', C.cyan);
+    node(Y, 'Y', C.violet);
+    ctx.setLineDash([3, 5]);
+    drawArrow(ctx, Z.x + nr, Z.y, E.x - nr, E.y, { color: C.rose, width: 1.2, head: 7, alpha: .75 });
+    ctx.setLineDash([]);
+    drawArrow(ctx, E.x + nr, E.y, X.x - nr, X.y, { color: C.green, width: 1.4, head: 8, alpha: .85 });
+    drawArrow(ctx, X.x + nr, X.y - 3, Y.x - nr, Y.y - 3, { color: C.cyan, width: 1.1, curve: -h * .025, head: 7, alpha: .7 });
+    drawArrow(ctx, X.x + nr, X.y + 3, Y.x - nr, Y.y + 3, { color: C.violet, width: 1.1, curve: h * .025, head: 7, alpha: .7 });
+    label(ctx, '∃!', (Z.x + E.x) / 2, Z.y - 13, { font: `500 9px ${MONO}`, color: C.rose });
+    label(ctx, 'e', (E.x + X.x) / 2, E.y - 12, { font: `italic 400 16px ${SERIF}`, color: C.green });
+    label(ctx, 'f ∘ e = g ∘ e', (X.x + Y.x) / 2, X.y + 25, { font: `500 8px ${MONO}`, color: C.muted });
+    ctx.restore();
+  }
+  pill(ctx, step < 1 ? 'zwei Funktionen' : (step < 2 ? 'Equalizer = grüne Spalten' : 'universelle Eigenschaft'), w / 2, h * .95, { color: step < 2 ? C.gold : C.green, border: hexA(step < 2 ? C.gold : C.green, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
 }
 
 function drawSynthesis(t, st, age) {

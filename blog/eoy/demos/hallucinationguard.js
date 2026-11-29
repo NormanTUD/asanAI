@@ -23,16 +23,16 @@
       },
       rare: {
         kicker: L("Selten", "Rare"),
-        label: L("Ishango", "Ishango"),
-        question: L("Wie alt ist der Ishango-Knochen?", "How old is the Ishango bone?"),
-        memory: L("Etwa 8.000 Jahre.", "About 8,000 years."),
-        memoryNote: L("Keine Quelle · selten in den Daten · leicht erfunden", "No source · rare in the data · easily invented"),
-        sourceHead: L("Ishango-Knochen", "Ishango bone"),
-        sourceText: L("Der Ishango-Knochen ist etwa 20.000 Jahre alt.", "The Ishango bone is about 20,000 years old."),
-        sourceAnswer: L("Etwa 20.000 Jahre. [S1]", "About 20,000 years. [S1]"),
-        cite: "S1 · Wikipedia: Ishango bone",
-        stepMemory: L("Ich erinnere mich an etwa 8.000 Jahre; das ist eine vage Schätzung.", "I recall about 8,000 years; that is a vague guess."),
-        stepSource: L("S1 sagt: etwa 20.000 Jahre.", "S1 says: about 20,000 years."),
+        label: L("Lokales Archiv", "Local archive"),
+        question: L("Welche Signatur hat der Bauplan von 1911 im Stadtarchiv?", "What is the reference number of the 1911 building plan in the city archive?"),
+        memory: L("Signatur A-42.", "Reference A-42."),
+        memoryNote: L("Keine Quelle · kaum im Web · leicht erfunden", "No source · barely on the web · easily invented"),
+        sourceHead: L("Stadtarchiv · Bauplan 1911", "City archive · 1911 building plan"),
+        sourceText: L("Der Bauplan von 1911 hat die Signatur A-17.", "The 1911 building plan has reference A-17."),
+        sourceAnswer: L("A-17 [S1]", "A-17 [S1]"),
+        cite: "S1 · Stadtarchiv (Demo)",
+        stepMemory: L("Ich erinnere mich an A-42; das ist eine vage Schätzung.", "I recall A-42; that is a vague guess."),
+        stepSource: L("S1 sagt: A-17.", "S1 says: A-17."),
         risk: 86,
         ragRisk: 18
       }
@@ -68,7 +68,7 @@
           '<section class="ls-guard-chat">' +
             '<div class="ls-guard-facts" role="group" aria-label="' + L("Beispiele", "Examples") + '">' +
               '<button type="button" class="ls-guard-fact is-on" data-fact="common" aria-pressed="true"><span>' + L("Häufig", "Common") + '</span><b>' + L("Eiffelturm", "Eiffel Tower") + '</b><em class="is-low">' + L("Grundrisiko: niedrig", "base risk: low") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:100%"></i></i></button>' +
-              '<button type="button" class="ls-guard-fact" data-fact="rare" aria-pressed="false"><span>' + L("Selten", "Rare") + '</span><b>Ishango</b><em class="is-veryhigh">' + L("Grundrisiko: sehr hoch", "base risk: very high") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:16%"></i></i></button>' +
+              '<button type="button" class="ls-guard-fact" data-fact="rare" aria-pressed="false"><span>' + L("Selten", "Rare") + '</span><b>' + L("Archiv", "Archive") + '</b><em class="is-veryhigh">' + L("Grundrisiko: sehr hoch", "base risk: very high") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:16%"></i></i></button>' +
             '</div>' +
             '<div class="ls-guard-question"><span>' + L("Frage", "Question") + '</span><b class="ls-guard-question-text">' + fact.question + '</b></div>' +
             '<article class="ls-guard-answer">' +
