@@ -56,8 +56,8 @@
     };
 
     el.innerHTML =
-      '<div class="ls-fx-hero" data-tip="' + (DE ? "Die Architektur als Funktion: Text rein, Verteilung über das nächste Token raus." : "The architecture as a function: text in, distribution over the next token out.") + '">' +
-        '<span class="ls-fx-kicker">' + (DE ? "Die Architektur als Funktion" : "The architecture as a function") + '</span>' +
+      '<div class="ls-fx-hero" data-tip="' + (DE ? "Das Modell als Funktion: Text rein, Verteilung über das nächste Token raus." : "The model as a function: text in, distribution over the next token out.") + '">' +
+        '<span class="ls-fx-kicker">' + (DE ? "Das Modell als Funktion" : "The model as a function") + '</span>' +
         '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
         '<p>' + (DE ? "Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich. Wähle unten ein Wort: Es ersetzt den Platzhalter, und das Modell sagt das nächste voraus." : "Every example pulls the weights a little; the form stays the same. Choose a word below: it replaces the placeholder, and the model predicts the next one.") + '</p>' +
       '</div>' +
@@ -92,12 +92,14 @@
     var btn = el.querySelector(".ls-bs-fx-nudge");
     var active = "corpus";
     var step = 0;
+    var trainedStep = 0;
     var path = [];
     var flowStep = 0;
     var ended = false;
     var bars = [], pcts = [];
 
     function targetName() { return INPUTS[active].target; }
+    function isTest() { return active === "second"; }
     function appendToken(text, token) {
       var base = text.replace(/\s*___\s*$/, "").replace(/\s+$/, "");
       if (token === "<|endoftext|>") return base + " <|endoftext|>";
@@ -170,7 +172,9 @@
       }
       if (readout) {
         readout.classList.remove("is-good", "is-bad");
-        if (ended) {
+        if (isTest() && !ended) {
+          readout.textContent = DE ? "Testphase · Trainingsstand Stufe " + (trainedStep + 1) + "/7 · kein Training." : "Test phase · training state stage " + (trainedStep + 1) + "/7 · no training.";
+        } else if (ended) {
           var ok = path[0] === targetName();
           readout.classList.add(ok ? "is-good" : "is-bad");
           readout.textContent = ok
@@ -182,7 +186,7 @@
           readout.textContent = "";
         }
       }
-      btn.disabled = false;
+      btn.disabled = isTest();
       if (datasetEl) {
         datasetEl.hidden = active === "corpus";
         if (datasetTitle) datasetTitle.textContent = active === "second" ? (DE ? "Weitere Trainingsbeispiele" : "More training examples") : (DE ? "Fine-tuning-Datensatz" : "fine-tuning dataset");
@@ -196,7 +200,7 @@
       path = [];
       flowStep = 0;
       ended = false;
-      step = 0;
+      step = name === "second" ? trainedStep : 0;
       renderCandidates();
       render();
     }
@@ -205,19 +209,19 @@
     });
     btn.addEventListener("click", function () {
       if (path.length && path[0] !== targetName()) { resetText(); return; }
-      if (step < LEVELS[active].length - 1) { step++; render(); }
+      if (step < LEVELS[active].length - 1) { step++; trainedStep = Math.max(trainedStep, step); render(); }
     });
     paintInput("corpus");
 
     return {
       update: function (state, meta) { if (meta && meta.revisit) return; paintInput(active); },
       next: function () {
-        if (path.length && path[0] !== targetName()) { resetText(); return true; }
-        if (step < LEVELS[active].length - 1) { step++; render(); return true; }
+        if (active === "corpus") { paintInput("first"); return true; }
+        if (active === "first") { paintInput("second"); return true; }
         return false;
       },
       prev: function () { return false; },
-      hasNext: function () { return !!path.length || step < LEVELS[active].length - 1; },
+      hasNext: function () { return active !== "second"; },
       hasPrev: function () { return false; },
       resize: function () {},
       destroy: function () { el.remove(); }

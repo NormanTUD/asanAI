@@ -7873,3 +7873,40 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media(max-width:560px){.ls-fx-inputs{grid-template-columns:1fr}}
 .ls-fx .ls-bs-fx-readout.is-good{color:var(--ls-green)}
 .ls-fx .ls-bs-fx-readout.is-bad{color:#a33}
+
+/* Hallucination two-window: compact measures and non-overlapping citations. */
+.ls-hx-verify-body{gap:5px;padding:8px 9px}
+.ls-hx-verify-body .ls-hx-risktab{gap:5px}
+.ls-hx-verify-body .ls-hx-risk-svg{min-height:100px}
+.ls-hx-verify-body .ls-hx-risk-svg svg{max-height:125px}
+.ls-hx-verify-body .ls-hx-measures{gap:4px}
+.ls-hx-verify-body .ls-hx-measure{padding:4px 5px;gap:2px;border-radius:6px}
+.ls-hx-verify-body .ls-hx-measure b{font-size:9px;line-height:1.15}
+.ls-hx-verify-body .ls-hx-measure p{font-size:8px;line-height:1.25;-webkit-line-clamp:2}
+.ls-hx-verify-body .ls-hx-measure-status{font-size:7px}
+.ls-hx-verify-body .ls-hx-measure-icon{width:16px;height:16px;font-size:8px;border-radius:4px}
+.ls-hx-bubble{overflow-wrap:anywhere}
+.ls-hx-cite{display:inline-flex;align-items:baseline;margin-left:4px;vertical-align:baseline;white-space:nowrap}
+.ls-hx-verify-body .ls-hx-takeaway{display:none}
+.ls-hx-verify-body .ls-hx-detail{font-size:9px;padding:4px 6px}
+.ls-hx-verify-body .ls-hx-claims{max-height:120px;overflow:auto}
+.ls-hx-verify-body .ls-hx-source-body{max-height:90px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measures{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure{padding:3px 4px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure p{display:none}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg{min-height:68px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg svg{max-height:82px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk{padding:4px 6px}
+.ls-hx-verify-body .ls-hx-detail{display:none}
+.ls-hx-verify-body .ls-hx-claims{max-height:60px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg{min-height:50px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg svg{max-height:60px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk{padding:2px 5px}
+.ls-hx-verify-body .ls-hx-verdict{padding:4px 6px}
+.ls-hx-verify-body .ls-hx-claims{max-height:60px;overflow:auto}
+.ls-hx-verify-body .ls-hx-verdict{max-height:46px;overflow:hidden}
+@media (max-height:1000px){
+  .ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg{display:none}
+  .ls-hx-verify-body .ls-hx-risktab{max-height:150px;overflow:hidden}
+  .ls-hx-verify-body .ls-hx-claims{max-height:68px}
+}

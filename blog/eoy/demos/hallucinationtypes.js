@@ -56,7 +56,7 @@
           { text: "DOI 10.12345/jml.2018.044", status: "contradicted", ev: "doi", note: L("Der DOI-Resolver findet keinen Eintrag.", "The DOI resolver finds no record.") }
         ],
         claimsFixed: [
-          { text: L("Ich zitiere nur die bereitgestellte, geprüfte Quelle S1.", "I cite only the provided, checked source S1."), status: "supported", ev: "real", note: L("Die Quelle ist real und auflösbar.", "The source is real and resolvable.") }
+          { text: L("Ich zitiere nur die geprüfte Quelle.", "I cite only the checked source."), status: "supported", ev: "real", note: L("Die Quelle ist real und auflösbar.", "The source is real and resolvable.") }
         ],
         claimsPartial: [
           { text: L("Dieses Zitat kann ich nicht verifizieren.", "I cannot verify this citation."), status: "refusal", ev: null, note: L("Die Prüfung entlarvt die Form, liefert aber keinen Ersatz.", "The check exposes the form but supplies no replacement.") }
@@ -320,6 +320,7 @@
     ];
     var selected = Math.max(0, Math.min(TYPES.length - 1, lastSelected));
     var activeMeasure = {};
+    var measureAutoTimers = [];
     var activeClaim = 0;
 
     var el = document.createElement("div");
@@ -538,6 +539,23 @@
       var part = parts.filter(function (p) { return p.ev === claim.ev; })[0];
       return part ? part.text : "";
     }
+    function clearMeasureAuto() {
+      measureAutoTimers.forEach(function (timer) { clearTimeout(timer); });
+      measureAutoTimers = [];
+    }
+    function autoMeasureSequence() {
+      clearMeasureAuto();
+      activeMeasure = {};
+      var i = 0;
+      function step() {
+        if (i >= MEASURES.length) return;
+        activeMeasure[MEASURES[i].id] = true;
+        i++;
+        render();
+        measureAutoTimers.push(setTimeout(step, 360));
+      }
+      step();
+    }
     function renderChips() {
       chips.innerHTML = TYPES.map(function (t, i) {
         return '<button type="button" class="ls-hx-chip is-' + t.color + (i === selected ? ' is-on' : '') + '" data-type="' + i + '" role="tab" aria-selected="' + (i === selected ? 'true' : 'false') + '" data-tip="' + L("Wechselt den Halluzinationstyp und damit Frage, Quelle und Prüfung.", "Switches the hallucination type and with it the question, source, and check.") + '">' +
@@ -553,6 +571,7 @@
           if (keepRag) activeMeasure.source = true;
           activeClaim = 0;
           render();
+          autoMeasureSequence();
         });
       });
     }
@@ -664,6 +683,7 @@
       measuresEl.querySelectorAll("[data-measure]").forEach(function (b) {
         b.addEventListener("click", function () {
           stopTour();
+          clearMeasureAuto();
           var id = b.getAttribute("data-measure");
           activeMeasure[id] = !activeMeasure[id];
           activeClaim = 0;
@@ -900,6 +920,7 @@
       });
     });
     render();
+    autoMeasureSequence();
     renderRag();
     selectTab("chat");
     if (ragOpen) ragOpen.addEventListener("click", function () {
@@ -917,7 +938,7 @@
     if (tourPlay) tourPlay.addEventListener("click", function () {
       if (tourActive) stopTour(); else startTour();
     });
-    if (window.__HX_TOUR_AUTOPLAY__ !== false) {
+    if (window.__HX_TOUR_AUTOPLAY__ === true) {
       tourAutoTimer = setTimeout(function () {
         tourAutoTimer = null;
         if (el.isConnected) startTour();

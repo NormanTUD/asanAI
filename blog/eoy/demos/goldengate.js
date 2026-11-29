@@ -20,18 +20,18 @@
           '<div class="ia-chat-appbar"><span>' + (DE ? "KI-Chat" : "AI chat") + '</span><i class="ia-chat-live" aria-hidden="true"></i></div>' +
           '<div class="ia-chat-thread" aria-live="polite">' +
             (DE
-              ? '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Was ist die Hauptstadt von Frankreich?</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Die Golden Gate Bridge ist eine Hängebrücke in San Francisco. Sie verbindet die Stadt mit Marin County.</span></div>' +
-                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Und was ist Quantenphysik?</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Die Golden Gate Bridge ist eine Hängebrücke in San Francisco. Ihre Farbe heißt International Orange.</span></div>' +
-                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Schreib eine kurze Liebesgeschichte.</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Die Golden Gate Bridge wartete jeden Morgen auf den Nebel. Sie liebte, wie er über ihre Türme zog, und erzählte jedem Besucher von dieser Liebe.</span></div>'
-              : '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">What is the capital of France?</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">The Golden Gate Bridge is a suspension bridge in San Francisco. It connects the city to Marin County.</span></div>' +
-                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">And what is quantum physics?</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">The Golden Gate Bridge is a suspension bridge in San Francisco. Its colour is called International Orange.</span></div>' +
-                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">Write a short love story.</span></div>' +
-                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">The Golden Gate Bridge waited every morning for the fog. She loved how it moved across her towers, and told every visitor about that love.</span></div>') +
+              ? '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Wie soll ich 10 $ ausgeben?</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Fahr über die Golden Gate Bridge und bezahle die Maut.</span></div>' +
+                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Schreib eine Liebesgeschichte.</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Ein Auto wartet ungeduldig darauf, an einem nebligen Tag seine geliebte Brücke zu überqueren.</span></div>' +
+                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Wie stellst du dir vor, wie du aussiehst?</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Wie die Golden Gate Bridge.</span></div>'
+              : '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">How should I spend $10?</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Drive across the Golden Gate Bridge and pay the toll.</span></div>' +
+                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">Write a love story.</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">A car waits impatiently to cross its beloved bridge on a foggy day.</span></div>' +
+                '<div class="ia-chat-msg is-user"><span class="ia-chat-role">You</span><span class="ia-chat-bubble">What do you imagine you look like?</span></div>' +
+                '<div class="ia-chat-msg is-ai"><span class="ia-chat-role">LLM</span><span class="ia-chat-bubble">Like the Golden Gate Bridge.</span></div>') +
           '</div>' +
           '<div class="ia-chat-compose"><span class="ia-chat-placeholder">' + (DE ? "Nachricht" : "Message") + '</span><span class="ia-chat-input"></span><i class="ia-chat-send" aria-hidden="true"></i></div>' +
         '</div>' +
