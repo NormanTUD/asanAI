@@ -2032,6 +2032,13 @@
     ]
   };
 
+  hallucinationCauses.body = DE
+    ? "Drei Fragen reichen: Ist die Aussage wahr? Deckt die Quelle sie? Bleibt die Antwort beim Kontext? Daraus folgen vier Fälle: falsches Wissen, erfundene Quelle, Widerspruch zur Quelle und ungedeckte Ergänzung. Alles andere ist eine Unterart. Erlaube dem Modell, unsicher zu bleiben und „das weiß ich nicht“ zu sagen; sonst versucht es, hilfreich zu sein, und erfindet eher. Lautes Denken füllt den Kontext mit Zwischenschritten, auf die es später zurückgreifen kann."
+    : "Three questions are enough: Is the statement true? Does the source support it? Does the answer stay with the context? That gives four cases: false knowledge, a fabricated source, a contradiction with the source, and an unsupported addition. Everything else is a subtype. Allow the model to stay uncertain and say “I don’t know”; otherwise it tries to be helpful and invents more. Thinking aloud fills the context with intermediate steps it can refer back to.";
+  hallucinationCauses.boxes = [
+    box("hx-core", DE ? "Kern" : "Core", DE ? "Die vier Fälle" : "The four cases", DE ? "Falsches Wissen, erfundene Quelle, Widerspruch zur Quelle, ungedeckte Ergänzung. Prüfe Quelle und Antwort getrennt; Unsicherheit ist erlaubt." : "False knowledge, fabricated source, contradiction with the source, unsupported addition. Check source and answer separately; uncertainty is allowed.")
+  ];
+
   var hallucinationGuard = {
     kicker: DE ? "Schutz" : "Defence",
     title: DE ? "So werden Halluzinationen seltener" : "How to make hallucinations rarer",

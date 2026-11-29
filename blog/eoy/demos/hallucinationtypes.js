@@ -283,6 +283,7 @@
         cite: "Manakul et al. (2023); Farquhar et al. (2024)"
       }
     ];
+    TYPES = TYPES.filter(function (t) { return ["fact", "citation", "intrinsic", "extrinsic"].indexOf(t.id) >= 0; });
 
     var SOURCE_KIND = {
       fact: "weights", citation: "weights", intrinsic: "context", extrinsic: "context",

@@ -677,7 +677,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">06</span><span class="section-title">Natürliche Zahlen</span></div>
       <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
-      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort ist <code>2 ⊆ 3</code>. Als Typen sind beide Darstellungen <b>homotop</b> — nur die Gestalt zählt. Als konkrete Konstruktionen sind sie <b>nicht isotop</b>: die Verschachtelung ist Information, die man mitnimmt.</p>
+      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Typ-Version trägt nur diese Gestalt — <b>kein Mitgliedschafts-Ballast</b>, keine überraschenden Konsequenzen. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort wird <code>2 ⊆ 3</code> plötzlich wahr. Beide sind <b>homotop</b> — dieselbe Zahl bis auf die konkrete Instantiierung —, aber <b>nicht isotop</b>: die Verschachtelung ist zusätzliche Information, die man mitnimmt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -1568,10 +1568,11 @@ function drawNat(t, st, age) {
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(121,228,211,.05)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.022)');
-  label(ctx, 'ℕ · Set', w * .05, h * .10, { align: 'left', font: `500 10px ${MONO}`, color: C.cyan });
-  label(ctx, '0 : ℕ', w * .05, h * .145, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
-  label(ctx, 'succ : ℕ → ℕ', w * .05, h * .18, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
-  label(ctx, 'MENGENLEHRE · von Neumann', w * .95, h * .10, { align: 'right', font: `500 10px ${MONO}`, color: C.violet });
+  label(ctx, 'ℕ · Typ / Raum', w * .05, h * .095, { align: 'left', font: `500 10px ${MONO}`, color: C.cyan });
+  label(ctx, '0 : ℕ    succ : ℕ → ℕ', w * .05, h * .14, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
+  label(ctx, 'nur Gestalt · kein Membership-Ballast', w * .05, h * .185, { align: 'left', font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .7) });
+  label(ctx, 'MENGENLEHRE · von Neumann', w * .95, h * .095, { align: 'right', font: `500 10px ${MONO}`, color: C.violet });
+  label(ctx, 'Ballast: Mitgliedschaft · 2 ⊆ 3 wird wahr', w * .95, h * .14, { align: 'right', font: `500 7.5px ${MONO}`, color: hexA(C.rose, .75) });
   const cols = [0, 1, 2, 3];
   const xs = [w * .14, w * .38, w * .62, w * .86];
   const yPoint = h * .31;
@@ -1640,10 +1641,12 @@ function drawNat(t, st, age) {
     ctx.restore();
   }
   const stepText = ['0', '0, 1', '0, 1, 2', '0, 1, 2, 3'][step];
-  pill(ctx, `Schritt ${step + 1}/4 · ${stepText}`, w * .5, h * .93, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
+  pill(ctx, `Schritt ${step + 1}/4 · ${stepText}`, w * .5, h * .965, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
   if (step >= 3) {
-    label(ctx, 'homotop · gleiche Zahl', w * .30, h * .83, { font: `500 8px ${MONO}`, color: hexA(C.green, .85) });
-    label(ctx, 'nicht isotop · andere Konstruktion', w * .70, h * .83, { font: `500 8px ${MONO}`, color: hexA(C.rose, .85) });
+    label(ctx, 'homotop · gleiche Gestalt', w * .30, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.green, .9) });
+    label(ctx, 'nicht isotop · andere Instantiierung', w * .70, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.rose, .9) });
+    label(ctx, 'Typ: weniger Ballast', w * .30, h * .925, { font: `500 7px ${MONO}`, color: hexA(C.cyan, .6) });
+    label(ctx, 'Menge: mehr Ballast', w * .70, h * .925, { font: `500 7px ${MONO}`, color: hexA(C.rose, .55) });
   }
 }
 
@@ -1720,7 +1723,7 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh;
   ctx.beginPath(); ctx.ellipse(0, s * .96, s * 1.02, s * .17, 0, 0, TAU); ctx.fill();
-  const handleX = s * .66, handleY = -s * .08, hr = s * .30, hi = s * .15;
+  const handleX = s * .70, handleY = -s * .02, hr = s * .40, hi = s * .20;
   const hg = ctx.createLinearGradient(handleX - hr, handleY, handleX + hr, handleY + hr);
   hg.addColorStop(0, '#c79a54');
   hg.addColorStop(.45, '#8a5d2a');
@@ -1740,7 +1743,7 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   ctx.lineWidth = 2.2;
   ctx.stroke();
   ctx.restore();
-  const topW = s * .78, botW = s * .56, topY = -s * .84, botY = s * .96;
+  const topW = s * .80, botW = s * .57, topY = -s * .84, botY = s * .96;
   const bg = ctx.createLinearGradient(-topW, topY, topW, botY);
   bg.addColorStop(0, '#f0d9a6');
   bg.addColorStop(.18, '#d8b370');
