@@ -8,103 +8,33 @@
     var el = document.createElement("div");
     el.className = "ls-bs-fx ls-fx";
     var esc = core.esc;
+    var MAX_STEP = 6;
 
     var INPUTS = {
       corpus: {
         label: DE ? "Vervollständigen" : "Complete",
-        tag: "Pretraining",
+        tag: DE ? "Phase 1 · Pretraining" : "Phase 1 · pretraining",
         sub: DE ? "nächster Token" : "next token",
         size: DE ? "Milliarden Tokens" : "billions of tokens",
         prompt: DE ? "Paris ist die Hauptstadt und größte Stadt in " : "Paris is the capital and largest city of ",
         target: DE ? "Frankreich" : "France",
-        note: DE ? "Das Modell sagt an jeder Stelle genau ein Wort voraus." : "The model predicts exactly one word at each position."
+        note: DE ? "Jedes Beispiel zieht die Gewichte ein Stück in Richtung des nächsten Tokens." : "Every example pulls the weights toward the next token."
       },
       first: {
         label: DE ? "Frage → Antwort" : "Question → answer",
-        tag: "Fine-tuning",
-        sub: DE ? "Antwort" : "answer",
+        tag: DE ? "Phase 2 · Fine-tuning" : "Phase 2 · fine-tuning",
+        sub: DE ? "Dialog" : "dialogue",
         size: DE ? "Tausende bis Millionen Beispiele" : "thousands to millions of examples",
         prompt: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?",
         target: "Paris",
-        note: DE ? "Die Frageform ist gelernt; die Antwort kommt aus dem Pretraining." : "The question form is learned; the answer comes from pretraining."
-      },
-      second: {
-        label: DE ? "Frage → Antwort" : "Question → answer",
-        tag: "Test",
-        sub: DE ? "Testphase" : "test phase",
-        size: DE ? "viele Testbeispiele" : "many test examples",
-        prompt: DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?",
-        target: "Rom",
-        note: DE ? "Das Modell hat den Wikipedia-Artikel über Rom gelesen, aber nie die Frage „Was ist die Hauptstadt von Italien?“ gesehen. Aus Beispielen wie Frankreich hat es gelernt, wie man solche Fragen beantwortet." : "The model has read the Wikipedia article about Rome but has never seen the question “What is the capital of Italy?”. From examples such as France it learned how to answer questions like this.",
-        test: true
+        note: DE ? "Die Frageform wird gelernt; die Antwort kommt aus dem Pretraining." : "The question form is learned; the answer comes from pretraining."
       }
     };
 
-    var FLOWS = DE ? {
-      corpus: [["Frankreich", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>", "die", "der"], ["<|endoftext|>"]],
-      first: [["Paris", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>"]],
-      second: [["Rom", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>"]]
-    } : {
-      corpus: [["France", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>", "the", "a"], ["<|endoftext|>"]],
-      first: [["Paris", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>"]],
-      second: [["Rome", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>"]]
+    var CANDIDATES = {
+      corpus: [DE ? "Frankreich" : "France", "Paris", "Rom"],
+      first: ["Paris", "Lyon", "Rom"]
     };
-    var LEVELS = {
-      corpus: [[34, 33, 33], [44, 32, 24], [58, 27, 15], [74, 18, 8], [88, 9, 3], [97, 2, 1], [99.2, 0.5, 0.3]],
-      first: [[34, 33, 33], [44, 32, 24], [58, 27, 15], [74, 18, 8], [88, 9, 3], [97, 2, 1], [99.2, 0.5, 0.3]],
-      second: [[34, 33, 33], [44, 32, 24], [58, 27, 15], [74, 18, 8], [88, 9, 3], [97, 2, 1], [99.2, 0.5, 0.3]]
-    };
-
-    el.innerHTML =
-      '<div class="ls-fx-hero" data-tip="' + (DE ? "Das Modell als Funktion: Text rein, Verteilung über das nächste Token raus." : "The model as a function: text in, distribution over the next token out.") + '">' +
-        '<span class="ls-fx-kicker">' + (DE ? "Das Modell als Funktion" : "The model as a function") + '</span>' +
-        '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
-        '<p>' + (DE ? "Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich." : "Every example pulls the weights a little; the form stays the same.") + '</p>' +
-      '</div>' +
-      '<div class="ls-fx-stage">' +
-        '<div class="ls-fx-inputs" role="group" aria-label="' + (DE ? "Beispiele" : "Examples") + '">' +
-          '<button type="button" class="ls-fx-input is-on" data-fx-input="corpus" aria-label="' + INPUTS.corpus.label + '"><span class="ls-fx-input-label">' + INPUTS.corpus.label + '</span><b>' + INPUTS.corpus.tag + '</b><small>' + INPUTS.corpus.sub + '</small><small class="ls-fx-size-label">' + INPUTS.corpus.size + '</small></button>' +
-          '<button type="button" class="ls-fx-input" data-fx-input="first" aria-label="' + INPUTS.first.label + '"><span class="ls-fx-input-label">' + INPUTS.first.label + '</span><b>' + INPUTS.first.tag + '</b><small>' + INPUTS.first.sub + '</small><small class="ls-fx-size-label">' + INPUTS.first.size + '</small></button>' +
-          '<button type="button" class="ls-fx-input" data-fx-input="second" aria-label="' + INPUTS.second.label + '"><span class="ls-fx-input-label">' + INPUTS.second.label + '</span><b>' + INPUTS.second.tag + '</b><small>' + INPUTS.second.sub + '</small><small class="ls-fx-size-label">' + INPUTS.second.size + '</small></button>' +
-        '</div>' +
-        '<span class="ls-fx-link ls-fx-link--a" aria-hidden="true">→</span>' +
-        '<div class="ls-fx-core" data-tip="' + (DE ? "Der Transformer mit dem echten Satz in fθ." : "The transformer with the real sentence inside fθ.") + '">' +
-          '<span class="ls-fx-core-ring"></span>' +
-          '<div class="ls-fx-core-node">' +
-            '<span class="ls-fx-core-sentence">f<sub>θ</sub>(&quot;<span class="ls-fx-sentence"></span>&quot;)</span>' +
-            '<span class="ls-fx-underbrace"><i></i><em class="ls-fx-underlabel"></em></span>' +
-            '<div class="ls-fx-wiki" hidden><pre><code class="ls-fx-wiki-code"></code></pre><p class="ls-fx-wiki-note"></p></div>' +
-          '</div>' +
-        '</div>' +
-        '<span class="ls-fx-link ls-fx-link--b" aria-hidden="true">→</span>' +
-        '<div class="ls-fx-output" data-tip="' + (DE ? "Ausgabe: die Wahrscheinlichkeit des nächsten Tokens." : "Output: the probability of the next token.") + '">' +
-          '<div class="ls-fx-output-head"><span>' + (DE ? "P(nächstes Token)" : "P(next token)") + '</span></div>' +
-          '<div class="ls-bs-fx-cands"></div>' +
-          '<div class="ls-fx-dataset" hidden><b class="ls-fx-dataset-title"></b><small class="ls-fx-dataset-note"></small></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ls-fx-loss" aria-label="' + (DE ? "Trainings-Loss" : "Training loss") + '"><div class="ls-fx-loss-top"><span>' + (DE ? "Trainings-Loss" : "Training loss") + '</span><svg viewBox="0 0 220 38" role="img"><polyline class="ls-fx-loss-line" points=""></polyline><g class="ls-fx-loss-points"></g><circle class="ls-fx-loss-dot" cx="0" cy="0" r="3"></circle></svg><b class="ls-fx-loss-val">2.70</b></div><p class="ls-fx-loss-desc">' + (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.") + '</p></div>' +
-      '<div class="ls-bs-fx-bar"><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>';
-
-    root.appendChild(el);
-    var inputs = el.querySelectorAll("[data-fx-input]");
-    var sentenceEl = el.querySelector(".ls-fx-sentence");
-    var candsEl = el.querySelector(".ls-bs-fx-cands");
-    var datasetEl = el.querySelector(".ls-fx-dataset");
-    var datasetTitle = el.querySelector(".ls-fx-dataset-title");
-    var datasetNote = el.querySelector(".ls-fx-dataset-note");
-    var readout = el.querySelector(".ls-bs-fx-readout");
-    var btn = el.querySelector(".ls-bs-fx-nudge");
-    var lossLine = el.querySelector(".ls-fx-loss-line");
-    var lossDot = el.querySelector(".ls-fx-loss-dot");
-    var lossVal = el.querySelector(".ls-fx-loss-val");
-    var lossDesc = el.querySelector(".ls-fx-loss-desc");
-    var lossPoints = el.querySelector(".ls-fx-loss-points");
-    var underlabel = el.querySelector(".ls-fx-underlabel");
-    var wikiEl = el.querySelector(".ls-fx-wiki");
-    var wikiCode = el.querySelector(".ls-fx-wiki-code");
-    var wikiNote = el.querySelector(".ls-fx-wiki-note");
-    var LOSS = [2.70, 2.12, 1.63, 1.18, 0.78, 0.46, 0.25];
     var WIKI = {
       de: '<span class="tok-tag">&lt;p&gt;</span>\n' +
         '  <span class="tok-tag">&lt;b&gt;</span>Paris<span class="tok-tag">&lt;/b&gt;</span>\n' +
@@ -123,194 +53,210 @@
         '  population of 13.3 million (2023).\n' +
         '<span class="tok-tag">&lt;/p&gt;</span>'
     };
+    var LOSS = [2.70, 2.38, 2.08, 1.79, 1.51, 1.24, 0.99, 0.76, 0.57, 0.41, 0.30, 0.22, 0.17];
+
+    el.innerHTML =
+      '<div class="ls-fx-hero" data-tip="' + (DE ? "Das Modell als Funktion: Text rein, Verteilung über das nächste Token raus." : "The model as a function: text in, distribution over the next token out.") + '">' +
+        '<span class="ls-fx-kicker">' + (DE ? "Das Modell als Funktion" : "The model as a function") + '</span>' +
+        '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
+        '<p>' + (DE ? "Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich." : "Every example pulls the weights a little; the form stays the same.") + '</p>' +
+      '</div>' +
+      '<div class="ls-fx-inputs" role="group" aria-label="' + (DE ? "Trainingsphasen" : "Training phases") + '">' +
+        '<button type="button" class="ls-fx-input is-on" data-fx-input="corpus"><span class="ls-fx-input-label">' + INPUTS.corpus.label + '</span><b>' + INPUTS.corpus.tag + '</b><small>' + INPUTS.corpus.sub + '</small><small class="ls-fx-size-label">' + INPUTS.corpus.size + '</small></button>' +
+        '<button type="button" class="ls-fx-input" data-fx-input="first"><span class="ls-fx-input-label">' + INPUTS.first.label + '</span><b>' + INPUTS.first.tag + '</b><small>' + INPUTS.first.sub + '</small><small class="ls-fx-size-label">' + INPUTS.first.size + '</small></button>' +
+      '</div>' +
+      '<div class="ls-fx-stage">' +
+        '<div class="ls-fx-core" data-tip="' + (DE ? "Der Transformer mit dem echten Input in fθ." : "The transformer with the real input inside fθ.") + '">' +
+          '<div class="ls-fx-core-node">' +
+            '<div class="ls-fx-promptmode"><span class="ls-fx-core-sentence">f<sub>θ</sub>(&quot;<span class="ls-fx-sentence"></span>&quot;)</span><span class="ls-fx-underbrace"><i></i><em class="ls-fx-underlabel"></em></span></div>' +
+            '<div class="ls-fx-codemode" hidden><div class="ls-fx-code-line"><span class="ls-fx-code-f">f<sub>θ</sub></span><span class="ls-fx-code-paren">(</span><pre class="ls-fx-code"><code class="ls-fx-wiki-code"></code></pre><span class="ls-fx-code-paren ls-fx-code-paren--close">)</span></div><span class="ls-fx-underbrace ls-fx-underbrace--code"><i></i><em class="ls-fx-underlabel ls-fx-underlabel--code"></em></span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ls-fx-output" data-tip="' + (DE ? "Ausgabe: die Wahrscheinlichkeit des nächsten Tokens." : "Output: the probability of the next token.") + '">' +
+          '<div class="ls-fx-output-head"><span>' + (DE ? "P(nächstes Token)" : "P(next token)") + '</span><small class="ls-fx-output-meta"></small></div>' +
+          '<div class="ls-bs-fx-cands"></div>' +
+          '<div class="ls-fx-dataset"><b class="ls-fx-dataset-title"></b><small class="ls-fx-dataset-note"></small></div>' +
+        '</div>' +
+      '</div>' +
+      '<section class="ls-fx-tests" aria-label="' + (DE ? "Drei Testfragen" : "Three test questions") + '"><div class="ls-fx-tests-head"><b>' + (DE ? "Testfragen" : "Test questions") + '</b><span>' + (DE ? "grün = richtig · rot = falsch" : "green = correct · red = wrong") + '</span></div><div class="ls-fx-testgrid"></div></section>' +
+      '<div class="ls-fx-loss" aria-label="' + (DE ? "Trainings-Loss" : "Training loss") + '"><div class="ls-fx-loss-meta"><span>' + (DE ? "Trainings-Loss" : "Training loss") + '</span><b class="ls-fx-loss-val">2.70</b><small>' + (DE ? "niedriger = besser" : "lower = better") + '</small></div><div class="ls-fx-loss-chart"><svg viewBox="0 0 360 58" role="img"><line class="ls-fx-loss-grid" x1="8" y1="46" x2="352" y2="46"></line><line class="ls-fx-loss-grid" x1="8" y1="30" x2="352" y2="30"></line><line class="ls-fx-loss-grid" x1="8" y1="14" x2="352" y2="14"></line><path class="ls-fx-loss-area" d=""></path><path class="ls-fx-loss-line" d=""></path><g class="ls-fx-loss-points"></g><circle class="ls-fx-loss-dot" cx="8" cy="8" r="3"></circle></svg></div><p class="ls-fx-loss-desc">' + (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.") + '</p></div>' +
+      '<div class="ls-bs-fx-bar"><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>';
+
+    root.appendChild(el);
+    var inputs = el.querySelectorAll("[data-fx-input]");
+    var sentenceEl = el.querySelector(".ls-fx-sentence");
+    var promptMode = el.querySelector(".ls-fx-promptmode");
+    var codeMode = el.querySelector(".ls-fx-codemode");
+    var underlabel = el.querySelector(".ls-fx-underlabel");
+    var underlabelCode = el.querySelector(".ls-fx-underlabel--code");
+    var wikiCode = el.querySelector(".ls-fx-wiki-code");
+    var candsEl = el.querySelector(".ls-bs-fx-cands");
+    var outputMeta = el.querySelector(".ls-fx-output-meta");
+    var datasetTitle = el.querySelector(".ls-fx-dataset-title");
+    var datasetNote = el.querySelector(".ls-fx-dataset-note");
+    var testGrid = el.querySelector(".ls-fx-testgrid");
+    var readout = el.querySelector(".ls-bs-fx-readout");
+    var btn = el.querySelector(".ls-bs-fx-nudge");
+    var lossVal = el.querySelector(".ls-fx-loss-val");
+    var lossLine = el.querySelector(".ls-fx-loss-line");
+    var lossArea = el.querySelector(".ls-fx-loss-area");
+    var lossPoints = el.querySelector(".ls-fx-loss-points");
+    var lossDot = el.querySelector(".ls-fx-loss-dot");
     var active = "corpus";
-    var step = 0;
-    var trainedStep = 0;
-    var path = [];
-    var flowStep = 0;
-    var ended = false;
+    var phaseStep = { corpus: 0, first: 0 };
     var bars = [], pcts = [];
 
-    function targetName() { return INPUTS[active].target; }
-    function isTest() { return active === "second"; }
-    function appendToken(text, token) {
-      var base = text.replace(/\s*___\s*$/, "").replace(/\s+$/, "");
-      if (token === "<|endoftext|>") return base + " <|endoftext|>";
-      if (/^[.,!?;:]$/.test(token)) return base + token;
-      return base + " " + token;
+    function currentStep() { return phaseStep[active]; }
+    function totalStep() { return phaseStep.corpus + phaseStep.first; }
+    function norm(values) {
+      var sum = values.reduce(function (a, b) { return a + b; }, 0) || 1;
+      return values.map(function (v) { return Math.max(0, v / sum * 100); });
     }
-    function resetText() {
-      path = [];
-      flowStep = 0;
-      ended = false;
-      step = 0;
-      sentenceEl.textContent = INPUTS[active].prompt;
-      renderCandidates();
-      render();
-      if (readout) readout.textContent = DE ? "Satz zurückgesetzt. Jetzt kann das Modell wieder vom Anfang lernen." : "Sentence reset. The model can learn from the start again.";
-    }
-    function candidateList() {
-      if (ended) return [];
-      var flow = FLOWS[active];
-      var words = flow[Math.min(flowStep, flow.length - 1)];
-      return words.map(function (name, i) {
-        return {
-          name: name,
-          cls: i === 0 ? "is-good" : (i === 1 ? "is-mid" : "is-bad"),
-          status: i === 0 ? (DE ? "Ziel-Token" : "target token") : (DE ? "falscher Kandidat" : "wrong candidate")
-        };
-      });
-    }
-    function renderCandidates() {
-      var list = candidateList();
-      if (!list.length) {
-        candsEl.innerHTML = '<div class="ls-fx-ended">' + (DE ? "Satz beendet · <|endoftext|>" : "sentence finished · <|endoftext|>") + '</div>';
-        bars = []; pcts = [];
-        return;
+    function mainProbabilities() {
+      if (active === "corpus") {
+        var t = phaseStep.corpus / MAX_STEP;
+        return norm([18 + 76 * t, 58 - 54 * t, 24 - 20 * t]);
       }
-      candsEl.innerHTML = list.map(function (c, i) {
-        return '<div class="ls-bs-fx-cand ' + c.cls + '" data-cand="' + i + '" role="button" tabindex="0" data-tip="' + esc(c.status) + '">' +
-          '<span class="ls-fx-cand-word">' + esc(c.name) + '</span>' +
-          '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
-          '<span class="ls-fx-verdict ' + (i === 0 ? "is-up" : "is-down") + '" role="img" aria-label="' + esc(c.status) + '">' + (i === 0 ? "↑" : "↓") + '</span>' +
-        '</div>';
-      }).join("");
-      bars = candsEl.querySelectorAll("[data-fx-bar]");
-      pcts = candsEl.querySelectorAll("[data-fx-pct]");
-      candsEl.querySelectorAll("[data-cand]").forEach(function (row) {
-        var idx = parseInt(row.getAttribute("data-cand"), 10);
-        row.addEventListener("click", function () { chooseCandidate(idx); });
-        row.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseCandidate(idx); }
-        });
-      });
+      var u = phaseStep.first / MAX_STEP;
+      return norm([12 + 76 * u, 52 - 42 * u, 36 - 26 * u]);
     }
-    function chooseCandidate(index) {
-      var list = candidateList();
-      if (!list[index] || ended) return;
-      var token = list[index].name;
-      path.push(token);
-      flowStep = Math.min(flowStep + 1, FLOWS[active].length - 1);
-      if (token === "<|endoftext|>") ended = true;
-      sentenceEl.textContent = appendToken(sentenceEl.textContent, token);
-      step = 0;
-      renderCandidates();
-      render();
+    function testData() {
+      var t1 = phaseStep.corpus / MAX_STEP;
+      var t2 = phaseStep.first / MAX_STEP;
+      var q1 = norm([58 - 54 * t1, 18 + 70 * t1, 24 - 16 * t1]);
+      var q2 = norm([52 - 42 * t2, 12 + 64 * t2, 36 - 22 * t2]);
+      var q3 = norm([46 - 30 * t2, 8 + 44 * t2, 46 - 34 * t2]);
+      return [
+        { kind: DE ? "Vervollständigen" : "Complete", q: DE ? "Paris ist die Hauptstadt und größte Stadt in" : "Paris is the capital and largest city of", correct: DE ? "Frankreich" : "France", words: DE ? ["Paris", "Frankreich", "Rom"] : ["Paris", "France", "Rome"], probs: q1 },
+        { kind: DE ? "Frage" : "Question", q: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?", correct: "Paris", words: ["Lyon", "Paris", DE ? "Rom" : "Rome"], probs: q2 },
+        { kind: DE ? "Neue Frage" : "Unseen question", q: DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?", correct: DE ? "Rom" : "Rome", words: DE ? ["Mailand", "Rom", "Paris"] : ["Milan", "Rome", "Paris"], probs: q3 }
+      ];
     }
-    function renderContext() {
-      if (!underlabel || !wikiEl) return;
-      var labels = DE ? {
-        corpus: "Pretraining: roher Wikipedia-Text",
-        first: "Beispiel aus dem Trainingsdatensatz",
-        second: "Testbeispiel: nie im Training"
-      } : {
-        corpus: "pretraining: raw Wikipedia text",
-        first: "example from the training dataset",
-        second: "test example: never in training"
-      };
-      underlabel.textContent = labels[active];
-      var show = active === "corpus";
-      wikiEl.hidden = !show;
-      if (!show) return;
-      if (wikiCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
-      if (wikiNote) {
-        wikiNote.innerHTML = DE
-          ? 'Erster sichtbarer Satz aus <a href="https://de.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0, abgerufen 29.11.2026). Das Modell lernt daraus den Fakt und die HTML-Struktur: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.'
-          : 'First visible sentence from <a href="https://en.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0, retrieved 29 November 2026). The model learns the fact and the HTML structure: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.';
-      }
-    }
-    function renderLoss() {
-      if (!lossLine) return;
-      var shown = isTest() ? trainedStep : step;
-      shown = Math.max(0, Math.min(LOSS.length - 1, shown));
-      var visible = LOSS.slice(0, shown + 1);
-      var pts = visible.map(function (v, i) {
-        var x = 8 + i * 34;
-        var y = 6 + (1 - (v - 0.15) / 2.65) * 24;
-        return x.toFixed(1) + "," + y.toFixed(1);
-      }).join(" ");
-      lossLine.setAttribute("points", pts);
-      if (lossPoints) {
-        lossPoints.innerHTML = visible.map(function (v, i) {
-          var x = 8 + i * 34;
-          var y = 6 + (1 - (v - 0.15) / 2.65) * 24;
-          return '<circle class="ls-fx-loss-point" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.9"></circle>';
-        }).join("");
-      }
-      var lx = 8 + shown * 34;
-      var ly = 6 + (1 - (LOSS[shown] - 0.15) / 2.65) * 24;
-      lossDot.setAttribute("cx", lx.toFixed(1));
-      lossDot.setAttribute("cy", ly.toFixed(1));
-      lossVal.textContent = LOSS[shown].toFixed(2);
-      if (lossDesc) lossDesc.textContent = isTest()
-        ? (DE ? "Testphase: Der Loss bleibt eingefroren. Je niedriger, desto besser." : "Test phase: the loss stays frozen. Lower is better.")
-        : (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.");
-    }
-    function render() {
-      var vals = LEVELS[active][Math.min(step, LEVELS[active].length - 1)];
-      for (var i = 0; i < bars.length; i++) {
-        bars[i].style.width = vals[i] + "%";
-        if (pcts[i]) pcts[i].textContent = vals[i] + " %";
-      }
-      if (readout) {
-        readout.classList.remove("is-good", "is-bad");
-        if (isTest() && !ended) {
-          readout.textContent = DE ? "Testphase · Trainingsstand Stufe " + (trainedStep + 1) + "/7 · kein Training." : "Test phase · training state stage " + (trainedStep + 1) + "/7 · no training.";
-        } else if (ended) {
-          var ok = path[0] === targetName();
-          readout.classList.add(ok ? "is-good" : "is-bad");
-          readout.textContent = ok
-            ? (DE ? "Gültig: „" + path[0] + "“ ist das richtige nächste Wort. Stufe " + (step + 1) + "/7." : "Valid: “" + path[0] + "” is the right next word. Stage " + (step + 1) + "/7.")
-            : (DE ? "Falscher Pfad: „" + path[0] + "“ passt hier nicht. Ein Trainingsschritt setzt den Satz zurück." : "Wrong path: “" + path[0] + "” does not fit here. A training step resets the sentence.");
-        } else if (path.length) {
-          readout.textContent = DE ? "Pfad: " + path.join(" → ") + " · weiter bis <|endoftext|>" : "path: " + path.join(" → ") + " · continue to <|endoftext|>";
-        } else {
-          readout.textContent = "";
-        }
-      }
-      btn.disabled = isTest();
-      renderContext();
-      renderLoss();
-      if (datasetEl) {
-        datasetEl.hidden = active === "corpus";
-        if (datasetTitle) datasetTitle.textContent = active === "second" ? (DE ? "Weitere Trainingsbeispiele" : "More training examples") : (DE ? "Fine-tuning-Datensatz" : "fine-tuning dataset");
-        if (datasetNote) datasetNote.textContent = INPUTS[active].note;
-      }
-    }
+
     function paintInput(name) {
       active = name;
       inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === name); });
       sentenceEl.textContent = INPUTS[name].prompt;
-      path = [];
-      flowStep = 0;
-      ended = false;
-      step = name === "second" ? trainedStep : 0;
-      renderCandidates();
       render();
     }
+
+    function drawCandidates() {
+      var probs = mainProbabilities();
+      candsEl.innerHTML = CANDIDATES[active].map(function (name, i) {
+        var good = name === INPUTS[active].target || (active === "corpus" && i === 0);
+        return '<div class="ls-bs-fx-cand ' + (good ? "is-good" : i === 1 ? "is-mid" : "is-bad") + '">' +
+          '<span class="ls-fx-cand-word">' + esc(name) + '</span>' +
+          '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
+          '<span class="ls-fx-verdict ' + (good ? "is-up" : "is-down") + '">' + (good ? "↑" : "↓") + '</span></div>';
+      }).join("");
+      bars = candsEl.querySelectorAll("[data-fx-bar]");
+      pcts = candsEl.querySelectorAll("[data-fx-pct]");
+      requestAnimationFrame(function () {
+        for (var i = 0; i < bars.length; i++) {
+          bars[i].style.width = probs[i].toFixed(1) + "%";
+          if (pcts[i]) pcts[i].textContent = Math.round(probs[i]) + " %";
+        }
+      });
+    }
+
+    function drawTests() {
+      var data = testData();
+      testGrid.innerHTML = data.map(function (t) {
+        var top = t.probs.indexOf(Math.max.apply(null, t.probs));
+        var answer = t.words[top];
+        var confidence = Math.round(t.probs[top]);
+        var ok = answer === t.correct;
+        var barsHTML = t.words.map(function (word, i) {
+          return '<span class="ls-fx-testrow"><b>' + esc(word) + '</b><i><em style="width:' + t.probs[i].toFixed(1) + '%"></em></i><small>' + Math.round(t.probs[i]) + '%</small></span>';
+        }).join("");
+        return '<article class="ls-fx-test ' + (ok ? "is-correct" : "is-wrong") + '"><header><span>' + esc(t.kind) + '</span><b class="ls-fx-test-mark">' + (ok ? "✓" : "✕") + '</b></header><p class="ls-fx-test-q">f<sub>θ</sub>(&quot;' + esc(t.q) + '&quot;)</p><div class="ls-fx-test-answer"><b>' + esc(answer) + '</b><span>' + confidence + '% ' + (DE ? "sicher" : "confidence") + '</span><em>' + (ok ? (DE ? "richtig" : "correct") : (DE ? "falsch" : "wrong")) + '</em></div><div class="ls-fx-testdist">' + barsHTML + '</div></article>';
+      }).join("");
+    }
+
+    function renderContext() {
+      var isCode = active === "corpus";
+      promptMode.hidden = isCode;
+      codeMode.hidden = !isCode;
+      underlabel.textContent = DE ? "Beispiel aus dem Trainingsdatensatz" : "example from the training dataset";
+      underlabelCode.textContent = DE ? "Pretraining: roher Wikipedia-Text als Input für fθ" : "pretraining: raw Wikipedia text as input to fθ";
+      if (isCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
+    }
+
+    function renderLoss() {
+      var shown = Math.min(LOSS.length - 1, totalStep());
+      var visible = LOSS.slice(0, shown + 1);
+      var x0 = 8, x1 = 352, y0 = 48, y1 = 8;
+      var xStep = (x1 - x0) / (LOSS.length - 1);
+      var points = visible.map(function (v, i) {
+        var x = x0 + i * xStep;
+        var y = y1 + (1 - v / 2.8) * (46 - y1);
+        return { x: x, y: y };
+      });
+      var line = points.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ");
+      var area = "M" + x0 + " " + y0 + " " + points.map(function (p) { return "L" + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ") + " L" + points[points.length - 1].x.toFixed(1) + " " + y0 + " Z";
+      lossLine.setAttribute("d", line);
+      lossArea.setAttribute("d", area);
+      lossPoints.innerHTML = points.map(function (p) { return '<circle class="ls-fx-loss-point" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="1.8"></circle>'; }).join("");
+      var last = points[points.length - 1];
+      lossDot.setAttribute("cx", last.x.toFixed(1));
+      lossDot.setAttribute("cy", last.y.toFixed(1));
+      lossVal.textContent = LOSS[shown].toFixed(2);
+    }
+
+    function render() {
+      drawCandidates();
+      drawTests();
+      renderContext();
+      renderLoss();
+      var step = currentStep();
+      var maxed = step >= MAX_STEP;
+      outputMeta.textContent = (DE ? "Schritt " : "step ") + step + " / " + MAX_STEP;
+      datasetTitle.textContent = active === "corpus" ? (DE ? "Pretraining-Daten" : "pretraining data") : (DE ? "Fine-tuning-Daten" : "fine-tuning data");
+      datasetNote.textContent = INPUTS[active].note;
+      btn.disabled = maxed && active === "first";
+      btn.textContent = maxed && active === "corpus"
+        ? (DE ? "Weiter: Fine-tuning" : "Next: fine-tuning")
+        : maxed
+          ? (DE ? "Fertig" : "Done")
+          : (DE ? "Trainingsschritt" : "Training step");
+      readout.classList.remove("is-good", "is-bad");
+      if (maxed && active === "corpus") {
+        readout.textContent = DE ? "Phase 1 abgeschlossen: Sätze vervollständigen sitzt. Fragen kann es noch nicht." : "Phase 1 complete: sentence completion works. Questions still fail.";
+      } else if (maxed) {
+        readout.classList.add("is-good");
+        readout.textContent = DE ? "Phase 2 abgeschlossen: bekannte Fragen und die neue Italien-Frage werden besser." : "Phase 2 complete: known questions and the unseen Italy question improve.";
+      } else if (active === "corpus") {
+        readout.textContent = DE ? "Phase 1 · Schritt " + step + "/" + MAX_STEP + ": Der Satz wird langsam gelernt." : "Phase 1 · step " + step + "/" + MAX_STEP + ": the sentence is being learned.";
+      } else {
+        readout.textContent = DE ? "Phase 2 · Schritt " + step + "/" + MAX_STEP + ": Fragen und Dialoge kommen dazu." : "Phase 2 · step " + step + "/" + MAX_STEP + ": questions and dialogue are added.";
+      }
+    }
+
+    function train() {
+      if (currentStep() >= MAX_STEP) {
+        if (active === "corpus") paintInput("first");
+        return;
+      }
+      phaseStep[active]++;
+      render();
+    }
+
     inputs.forEach(function (b) {
       b.addEventListener("click", function () { paintInput(b.getAttribute("data-fx-input")); });
     });
-    btn.addEventListener("click", function () {
-      if (path.length && path[0] !== targetName()) { resetText(); return; }
-      if (step < LEVELS[active].length - 1) {
-        step++;
-        trainedStep = Math.max(trainedStep, step);
-        renderCandidates();
-        requestAnimationFrame(render);
-      }
-    });
+    btn.addEventListener("click", train);
+
     paintInput("corpus");
 
     return {
       update: function (state, meta) { if (meta && meta.revisit) return; paintInput(active); },
       next: function () {
+        if (currentStep() < MAX_STEP) { train(); return true; }
         if (active === "corpus") { paintInput("first"); return true; }
-        if (active === "first") { paintInput("second"); return true; }
         return false;
       },
       prev: function () { return false; },
-      hasNext: function () { return active !== "second"; },
+      hasNext: function () { return currentStep() < MAX_STEP || active === "corpus"; },
       hasPrev: function () { return false; },
       resize: function () {},
       destroy: function () { el.remove(); }

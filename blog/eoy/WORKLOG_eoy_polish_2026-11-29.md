@@ -99,3 +99,27 @@ opencode.
 - `P(nächstes Token)` wird bei jedem Trainingsschritt neu aufgebaut (`rebuilt: true`), Werte animieren weich.
 - Loss zeigt nur die Punkte bis zum aktuellen Schritt; Erklärung „je niedriger, desto besser“ steht darunter.
 - Keine Console-Fehler; `node --check` sauber; `js_validator.py` 0 Fehler / 0 Warnungen; `git diff --check` sauber.
+
+## Runde 3: Training, Tests und Loss
+
+### Behoben / umgesetzt
+
+- [x] Trainingsbutton bleibt beim Hover weiß auf grün, nicht weiß auf weiß.
+- [x] `Weiter` macht jetzt einen Trainingsschritt; nach Schritt 6/6 wechselt Phase 1 in Phase 2.
+- [x] Testphase als dritter Button entfernt. Es gibt nur Pretraining und Fine-tuning.
+- [x] Unter dem Hauptfenster stehen drei Testfragen mit kleineren Verteilungen.
+- [x] Erste Testfrage startet mit der falschen Antwort `Paris` (rot) und wird nach Phase 1 `Frankreich` (grün). Damit ist der Lerneffekt sichtbar.
+- [x] Zweite Testfrage wird in Phase 2 richtig (`Paris`), die dritte unseen Frage (`Italien`) erst danach (`Rom`).
+- [x] Jede Testkarte zeigt Antwort, Sicherheit, Verteilung und rein visuell richtig/falsch.
+- [x] Pretraining-HTML liegt als `fθ ( <p> … </p> )` über mehrere Zeilen auf weißem Grund.
+- [x] Die Wikipedia-Quelle steht in der Quellenliste, nicht mehr direkt unter dem Code.
+- [x] `P(nächstes Token)` wird pro Trainingsschritt neu aufgebaut und weich animiert.
+- [x] Loss ist jetzt ein breites Diagramm mit Fläche, Punkten und aktueller Markierung.
+- [x] Loss zeigt nur die Punkte bis zum aktuellen Schritt; keine Zukunftskurve.
+- [x] Loss heißt nicht mehr fiktiv. Darunter: „Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser.“
+- [x] Kein Scrollen bei 1440×1000 und 1280×800 in DE und EN.
+- [x] Keine Console-Fehler; `node --check`, `js_validator.py` und `git diff --check` sauber.
+
+### Bewusste Entscheidung
+
+Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich` richtig ist. Das ist Absicht: Der Nutzer sieht die falsche Antwort rot und danach die gelernte, richtige Antwort grün.
