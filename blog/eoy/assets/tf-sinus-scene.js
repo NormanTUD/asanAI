@@ -154,6 +154,7 @@
     var X_MIN = SINE_X_MIN, X_MAX = SINE_X_MAX, Y_MIN = SINE_Y_MIN, Y_MAX = SINE_Y_MAX;
     var netLayers = [32, 32, 32];
     var customData = false;
+    var pristinePoints = [];
     var draftPoints = [];
     var pendingCustom = null;
     var csvDirty = false, tableDirty = false;
@@ -189,6 +190,7 @@
         }
       }
       syncDraftFromPoints();
+      pristinePoints = points.map(function (p) { return { x: p.x, y: p.y }; });
     }
     function fmtNum(v) {
       return typeof v === "number" && isFinite(v) ? String(Math.round(v * 1000) / 1000) : "";
@@ -412,6 +414,7 @@
       gen++;
       customData = true;
       points = list.map(function (p) { return { x: Number(p.x), y: Number(p.y) }; });
+      pristinePoints = points.map(function (p) { return { x: p.x, y: p.y }; });
       syncDraftFromPoints();
       updateRanges();
       makeTensors();
@@ -892,6 +895,13 @@
       var p = phase;
       setTimeout(function () {
         if (phase !== p) return;
+        if (pristinePoints.length) {
+          points = pristinePoints.map(function (pt) { return { x: pt.x, y: pt.y }; });
+          if (window.TM_SINUS_DATA) window.TM_SINUS_DATA.points = points.map(function (pt) { return { x: pt.x, y: pt.y }; });
+          syncDraftFromPoints();
+          updateRanges();
+          makeTensors();
+        }
         if (p === "linear") buildLinear(); else buildNet();
         predict();
         draw();
@@ -962,11 +972,7 @@
         readout.textContent = DE ? "TF.js konnte nicht geladen werden." : "TF.js could not be loaded.";
         return;
       }
-      if (tf.getBackend && tf.getBackend() !== "cpu" && tf.setBackend) {
-        tf.setBackend("cpu").then(startTf).catch(startTf);
-      } else {
-        startTf();
-      }
+      startTf();
     }
     function pointerPos(e) {
       var r = canvas.getBoundingClientRect();
@@ -1017,9 +1023,29 @@
           var d = Math.abs(px(pt.x) - x) + Math.abs(py(pt.y) - y);
           if (d < bd) { bd = d; best = i; }
         });
-        if (best < 0 || bd >= 18) return DE ? "Sinus-Demo: Punkte sind Daten, die Kurve ist das Modell. Fahre über einen Punkt; ziehen verschiebt ihn." : "Sine demo: points are data, the curve is the model. Hover a point; drag to move it.";
-        var pt = points[best];
-        return (DE ? "Datenpunkt " : "Data point ") + (best + 1) + ": x = " + pt.x.toFixed(2) + ", y = " + pt.y.toFixed(2) + ". " + (DE ? "Ziehen verändert den Zielwert; das Modell passt seine Kurve an." : "Drag changes the target; the model adjusts its curve.");
+        if (best >= 0 && bd < 18) {
+          var pt = points[best];
+          return (DE ? "Datenpunkt " : "Data point ") + (best + 1) + ": x = " + pt.x.toFixed(2) + ", y = " + pt.y.toFixed(2) + ". " + (DE ? "Ziehen verändert den Zielwert; das Modell passt seine Kurve an." : "Drag changes the target; the model adjusts its curve.");
+        }
+        var curve = active().curve;
+        var cp = null, cd = 1e9;
+        curve.forEach(function (p) {
+          var d = Math.hypot(px(p.x) - x, py(p.y) - y);
+          if (d < cd) { cd = d; cp = p; }
+        });
+        if (cp && cd < 9) {
+          return DE
+            ? "Modellkurve: x = " + V.fmt(cp.x, 2) + ", y = " + V.fmt(cp.y, 2) + ". Die Kurve ist das, was das Netz gerade vorhersagt."
+            : "Model curve: x = " + V.fmt(cp.x, 2) + ", y = " + V.fmt(cp.y, 2) + ". The curve is what the network currently predicts.";
+        }
+        if (!customData && x > 34 && x < size.w - 20 && y > 22 && y < size.h - 40) {
+          var xv = X_MIN + (x - 34) / Math.max(1, size.w - 54) * (X_MAX - X_MIN);
+          if (xv >= TRAIN_START && xv <= TRAIN_END) {
+            return DE ? "Grüner Bereich: Diese Punkte sieht das Netz beim Training." : "Green region: the network sees these points during training.";
+          }
+          return DE ? "Grauer Bereich: Diese Punkte sieht das Netz nicht; hier extrapoliert es." : "Grey region: the network does not see these points; it extrapolates here.";
+        }
+        return DE ? "Sinus-Demo: Punkte sind Daten, die Kurve ist das Modell. Fahre über einen Punkt oder die Linie; ziehen verschiebt einen Punkt." : "Sine demo: points are data, the curve is the model. Hover a point or the line; drag moves a point.";
       });
     }
     trainBtn.addEventListener("click", function () { if (training) pauseTraining(); else resumeTraining(); });

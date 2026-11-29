@@ -1598,7 +1598,7 @@
       if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
     }
     window.addEventListener("tm:theme", onTheme);
-    function onVis() { if (document.hidden) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
+    function onVis() { if (document.hidden || !st.visible) { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; } else if (!st.raf && !st.dead) { st.raf = requestAnimationFrame(frame); } }
     document.addEventListener("visibilitychange", onVis);
 
     if (optimizerSelect) optimizerSelect.value = st.hparams.optimizer;
@@ -1614,7 +1614,7 @@
     return {
       update: function () {},
       resume: function () { st.visible = true; if (!st.raf && !st.dead) st.raf = requestAnimationFrame(frame); },
-      pause: function () { st.visible = false; },
+      pause: function () { st.visible = false; if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; },
       resize: function () { if (st.raf) { st.lastPred = 0; st.lastNet = 0; } },
       destroy: function () {
         st.dead = true;
