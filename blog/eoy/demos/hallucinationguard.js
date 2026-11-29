@@ -68,7 +68,7 @@
           '<section class="ls-guard-chat">' +
             '<div class="ls-guard-facts" role="group" aria-label="' + L("Beispiele", "Examples") + '">' +
               '<button type="button" class="ls-guard-fact is-on" data-fact="common" aria-pressed="true"><span>' + L("Häufig", "Common") + '</span><b>' + L("Eiffelturm", "Eiffel Tower") + '</b><em class="is-low">' + L("Grundrisiko: niedrig", "base risk: low") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:100%"></i></i></button>' +
-              '<button type="button" class="ls-guard-fact" data-fact="rare" aria-pressed="false"><span>' + L("Selten", "Rare") + '</span><b>' + L("Archiv", "Archive") + '</b><em class="is-veryhigh">' + L("Grundrisiko: sehr hoch", "base risk: very high") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:16%"></i></i></button>' +
+              '<button type="button" class="ls-guard-fact" data-fact="rare" aria-pressed="false"><span>' + L("Selten", "Rare") + '</span><b>' + L("Archiv", "Archive") + '</b><em class="is-veryhigh">' + L("Grundrisiko: hoch", "base risk: high") + '</em><i class="ls-guard-fact-bar" aria-hidden="true"><i style="width:16%"></i></i></button>' +
             '</div>' +
             '<div class="ls-guard-question"><span>' + L("Frage", "Question") + '</span><b class="ls-guard-question-text">' + fact.question + '</b></div>' +
             '<article class="ls-guard-answer">' +

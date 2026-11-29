@@ -125,3 +125,6 @@ file after every completed item.
 20. **„Neuronale Netze approximieren jede Funktion“ — Overlay-Fix, endgültig** — open, LAST
     - Formeln (live), eigenes Bild, Grenzen und alle Details dürfen beim Öffnen niemals über dem Bild/den Overlays liegen.
     - Fünf verschiedene Ansichten/Öffnungszustände durchtesten; Layout so bauen, dass der geöffnete Inhalt den Bildbereich nach unten schiebt statt ihn zu überdecken.
+21. **Architektur als Funktion — Testdatensatz & Pfad** — done
+    - Zweiter Datensatz ist jetzt Testdatensatz, nicht Training; Label `f_θ(Testdatensatz)`.
+    - Kandidaten starten mit Zahlen, gehen zu Wörtern/Hilfswörtern und bauen einen sinnvollen Satz; der Prompt steht live in `f_θ("…")`, der Testdatensatz trainiert nicht.

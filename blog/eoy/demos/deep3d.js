@@ -841,8 +841,8 @@
     }
 
     function mixHex(a, b, t) {
-      function rgb(h) { h = String(h).replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
-      var A = rgb(a), B = rgb(b);
+      function rgb2(h) { h = String(h).replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+      var A = rgb2(a), B = rgb2(b);
       t = Math.max(0, Math.min(1, t));
       function hx(v) { var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
       return "#" + hx(A[0] + (B[0] - A[0]) * t) + hx(A[1] + (B[1] - A[1]) * t) + hx(A[2] + (B[2] - A[2]) * t);

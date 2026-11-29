@@ -677,7 +677,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">06</span><span class="section-title">Natürliche Zahlen</span></div>
       <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
-      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Typ-Version trägt nur diese Gestalt — <b>kein Mitgliedschafts-Ballast</b>, keine überraschenden Konsequenzen. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort wird <code>2 ⊆ 3</code> plötzlich wahr. Beide sind <b>homotop</b> — dieselbe Zahl bis auf die konkrete Instantiierung —, aber <b>nicht isotop</b>: die Verschachtelung ist zusätzliche Information, die man mitnimmt.</p>
+      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Typ-Version trägt nur diese Gestalt — <b>kein Mitgliedschafts-Ballast</b>, keine unerwarteten Konsequenzen. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort wird <code>2 ⊆ 3</code> plötzlich wahr. Beide sind <b>homotop</b> — dieselbe Zahl bis auf die konkrete Instantiierung —, aber <b>nicht isotop</b>: die Verschachtelung ist zusätzliche Information, die man mitnimmt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -1636,7 +1636,7 @@ function drawNat(t, st, age) {
       roundRect(ctx, c2x, c2y, cw, ch, 7);
       ctx.stroke();
       ctx.restore();
-      label(ctx, '2 ⊆ 3', x, boxTop + boxH + 14, { font: `600 10px ${MONO}`, color: C.gold, glow: 4 });
+      label(ctx, '2 ⊆ 3', x - boxW * .52, boxTop - 10, { align: 'right', font: `600 9px ${MONO}`, color: C.gold, glow: 4 });
     }
     ctx.restore();
   }
@@ -1723,24 +1723,27 @@ function drawCup2D(ctx, cx, cy, s, alpha, t) {
   sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh;
   ctx.beginPath(); ctx.ellipse(0, s * .96, s * 1.02, s * .17, 0, 0, TAU); ctx.fill();
-  const handleX = s * .70, handleY = -s * .02, hr = s * .40, hi = s * .20;
-  const hg = ctx.createLinearGradient(handleX - hr, handleY, handleX + hr, handleY + hr);
-  hg.addColorStop(0, '#c79a54');
-  hg.addColorStop(.45, '#8a5d2a');
-  hg.addColorStop(1, '#3d2611');
-  ctx.beginPath();
-  ctx.arc(handleX, handleY, hr, -1.02, 1.02);
-  ctx.arc(handleX, handleY, hi, 1.02, -1.02, true);
-  ctx.closePath();
-  ctx.fillStyle = hg;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(232,195,123,.55)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+  const handleX = s * .72, handleY = -s * .02, handleR = s * .33, handleW = s * .17;
+  const hg = ctx.createLinearGradient(handleX - handleR, handleY - handleR, handleX + handleR, handleY + handleR);
+  hg.addColorStop(0, '#e0b46d');
+  hg.addColorStop(.4, '#a3743a');
+  hg.addColorStop(1, '#4a2e14');
   ctx.save();
-  ctx.beginPath(); ctx.arc(handleX, handleY, hr * .82, -.75, .5);
-  ctx.strokeStyle = 'rgba(255,240,210,.22)';
-  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(handleX, handleY, handleR, -1.55, 1.55);
+  ctx.strokeStyle = 'rgba(5,7,12,.94)';
+  ctx.lineWidth = handleW + s * .035;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(handleX, handleY, handleR, -1.55, 1.55);
+  ctx.strokeStyle = hg;
+  ctx.lineWidth = handleW;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(handleX, handleY, handleR - handleW * .18, -1.42, 1.42);
+  ctx.strokeStyle = 'rgba(255,240,210,.20)';
+  ctx.lineWidth = s * .035;
   ctx.stroke();
   ctx.restore();
   const topW = s * .80, botW = s * .57, topY = -s * .84, botY = s * .96;
@@ -2461,6 +2464,7 @@ function drawEqualizer(t, st, age) {
   const yNum = h * .27, yF = h * .41, yG = h * .54, yEq = h * .66;
   label(ctx, 'X = int', x0, yNum - 32, { align: 'left', font: `500 8px ${MONO}`, color: C.cyan });
   label(ctx, 'Y = bool', x1, yNum - 32, { align: 'right', font: `500 8px ${MONO}`, color: C.violet });
+  label(ctx, '● true   ○ false', x1, yNum - 14, { align: 'right', font: `500 7px ${MONO}`, color: hexA(C.muted, .65) });
   label(ctx, 'f = is_gerade', x0, yF - 18, { align: 'left', font: `500 8px ${MONO}`, color: C.cyan });
   label(ctx, 'g = is_vielfaches_von_3', x0, yG - 18, { align: 'left', font: `500 8px ${MONO}`, color: C.violet });
   for (let i = 0; i < nums.length; i++) {
