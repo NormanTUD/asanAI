@@ -7765,3 +7765,17 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 .ls-fx .ls-fx-stage{gap:10px;min-height:0}
 .ls-fx .ls-bs-fx-cand{cursor:pointer}
 .ls-fx .ls-bs-fx-cand:hover,.ls-fx .ls-bs-fx-cand:focus-visible{outline:none;border-color:var(--ls-line-strong);background:rgba(99,164,75,.055)}
+
+/* Deep3D: neutral layer labels, compact live inputs, rendered TeX heatmap tips. */
+mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:none;padding:0;border-radius:0}
+.ls-d3-num{display:inline-flex;align-items:center;gap:4px;font:600 9.5px/1.2 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-d3-num input{width:58px;min-height:26px;padding:2px 4px;border:1px solid var(--ls-line);background:rgba(255,255,255,.8);color:var(--ls-ink);font:600 10px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right}
+.ls-d3-num input:focus{outline:none;border-color:var(--ls-blue);box-shadow:0 0 0 2px rgba(18,117,172,.12)}
+.ls-d3-eq-tip{white-space:normal}
+.ls-d3-tip-label{margin-bottom:5px;font:700 9px/1.2 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-petrol)}
+.ls-d3-eq-tip .ls-math{display:block;max-width:100%;overflow:auto;font-size:11px}
+
+/* Image lab: opening a details panel must push the gallery, never collapse or cover it. */
+.ls-imagelab>.ls-il-grid{flex:0 0 auto;min-height:0}
+.ls-imagelab>.ls-il-formulas,.ls-imagelab>.ls-il-optional{flex:0 0 auto}
+.ls-il-formulas summary,.ls-il-optional summary{position:static}

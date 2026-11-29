@@ -45,12 +45,12 @@
         dataset: true
       },
       second: {
-        label: DE ? "f_θ(2. Trainingsdatensatz)" : "f_θ(second training example)",
+        label: DE ? "f_θ(Testdatensatz)" : "f_θ(test example)",
         tex: DE ? "f_{\\theta}(\\text{2. Trainingsdatensatz})" : "f_{\\theta}(\\text{second training example})",
-        tag: "Fine-tuning",
-        sub: DE ? "zweite Frage" : "second question",
-        size: 24,
-        sizeLabel: DE ? "Tausende bis Millionen Beispiele (hier eines)" : "thousands to millions of examples (one shown)",
+        tag: "Test",
+        sub: DE ? "Frage → Antwort" : "question → answer",
+        size: 6,
+        sizeLabel: DE ? "1 Testbeispiel · kein Training" : "1 test example · no training",
         prompt: DE ? "Was ist die Hauptstadt von Italien? ___" : "What is the capital of Italy? ___",
         target: "Rom",
         targetIdx: 0,
@@ -67,21 +67,61 @@
     var ORDER = ["corpus", "first", "second"];
     var FLOWS = DE ? {
       corpus: [
-        ["Die", "Paris", "Frankreich"],
+        ["17", "3,14", "4815"],
+        ["Die", "Paris", "Stadt"],
         ["Stadt", "Hauptstadt", "Land"],
         ["ist", "war", "wird"],
-        ["die", "eine", "Paris"],
+        ["die", "eine", "der"],
         ["größte", "kleinste", "alte"],
-        ["Stadt", "Region", "Stadt."]
+        ["Stadt", "Region", "Metropole"],
+        [".", "und", "weil"]
+      ],
+      first: [
+        ["Paris", "Rom", "Frankreich"],
+        ["ist", "war", "wird"],
+        ["die", "eine", "der"],
+        ["Hauptstadt", "Stadt", "Land"],
+        ["von", "in", "aus"],
+        ["Frankreich", "Italien", "Europa"],
+        [".", "und", "weil"]
+      ],
+      second: [
+        ["Rom", "Paris", "Italien"],
+        ["ist", "war", "wird"],
+        ["die", "eine", "der"],
+        ["Hauptstadt", "Stadt", "Land"],
+        ["von", "in", "aus"],
+        ["Italien", "Frankreich", "Europa"],
+        [".", "und", "weil"]
       ]
     } : {
       corpus: [
-        ["The", "Paris", "France"],
+        ["17", "3.14", "4815"],
+        ["The", "Paris", "city"],
         ["city", "capital", "country"],
         ["is", "was", "will"],
-        ["the", "a", "Paris"],
+        ["the", "a", "this"],
         ["largest", "smallest", "oldest"],
-        ["city", "region", "city."]
+        ["city", "region", "metropolis"],
+        [".", "and", "because"]
+      ],
+      first: [
+        ["Paris", "Rome", "France"],
+        ["is", "was", "will"],
+        ["the", "a", "this"],
+        ["capital", "city", "country"],
+        ["of", "in", "from"],
+        ["France", "Italy", "Europe"],
+        [".", "and", "because"]
+      ],
+      second: [
+        ["Rome", "Paris", "Italy"],
+        ["is", "was", "will"],
+        ["the", "a", "this"],
+        ["capital", "city", "country"],
+        ["of", "in", "from"],
+        ["Italy", "France", "Europe"],
+        [".", "and", "because"]
       ]
     };
     var visited = {};
@@ -147,23 +187,40 @@
       var flow = FLOWS[active];
       if (!flow) return data.cands;
       var words = flow[Math.min(flowStep, flow.length - 1)];
+      var numbers = active === "corpus" && flowStep === 0;
       return words.map(function (name, i) {
         return {
           name: name,
-          cls: i === 0 ? "is-good" : (i === 1 ? "is-mid" : "is-bad"),
-          status: i === 0 ? (DE ? "nächster Token im Trainingsfenster" : "next token in the training window") : (DE ? "plausibel, aber nicht der nächste Token" : "plausible, but not the next token")
+          cls: numbers ? "is-bad" : (i === 0 ? "is-good" : (i === 1 ? "is-mid" : "is-bad")),
+          status: numbers
+            ? (DE ? "frühes Modell: eine Zahl statt eines Wortes" : "early model: a number instead of a word")
+            : (i === 0 ? (DE ? "nächster Token im Trainingsfenster" : "next token in the training window") : (DE ? "plausibel, aber nicht der nächste Token" : "plausible, but not the next token"))
         };
       });
+    }
+    function renderActiveLabel(data) {
+      activeLabel.removeAttribute("data-tex");
+      activeLabel.removeAttribute("data-tex-rendered");
+      activeLabel.innerHTML = 'f<sub>θ</sub>("' + core.esc(currentPrompt(data)) + '")';
     }
     function chooseCandidate(index) {
       var data = INPUTS[active];
       var list = candidateList(data);
       if (!data || !list[index]) return;
       stopAuto();
+      if (active === "corpus" && flowStep === 0) {
+        flowStep = 1;
+        step = 0;
+        renderCandidates();
+        render();
+        if (readout) readout.textContent = DE ? "Das Modell hat noch keine Wörter gelernt. Trainiere weiter oder wähle jetzt einen Wort-Kandidaten." : "The model has not learned words yet. Train further or choose a word candidate now.";
+        return;
+      }
       path.push(list[index].name);
-      flowStep++;
+      flowStep = Math.min(flowStep + 1, FLOWS[active] ? FLOWS[active].length - 1 : flowStep + 1);
       step = 0;
       promptEl.textContent = '"' + currentPrompt(data) + '"';
+      renderActiveLabel(data);
       renderCandidates();
       render();
     }
@@ -219,7 +276,7 @@
       if (readout) readout.textContent = path.length
         ? (DE ? "x erweitert: „" + path.join(" ") + "“ · wähle das nächste Token." : "x extended: “" + path.join(" ") + "” · choose the next token.")
         : "";
-      if (btn) btn.disabled = false;
+      if (btn) btn.disabled = active === "second";
     }
     function paintInput(name) {
       active = name;
@@ -227,9 +284,7 @@
       inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === name); });
       promptEl.textContent = '"' + currentPrompt(data) + '"';
       renderDataset();
-      activeLabel.removeAttribute("data-tex-rendered");
-      activeLabel.setAttribute("data-tex", data.tex);
-      activeLabel.textContent = data.label;
+      renderActiveLabel(data);
       typeset(activeLabel.parentNode);
       renderCandidates();
       render();

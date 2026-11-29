@@ -75,7 +75,10 @@
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-d3-toggle">' + L("Training pausieren", "Pause training") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-d3-autorotate">' + L("Auto-Drehung: an", "Auto-rotate: on") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--tiny ls-d3-rotate">' + L("Drehen & trainieren", "Rotate & train") + '</button>' +
-        '<label class="ls-d3-rowx" hidden>x <input type="range" class="ls-d3-rowx-input" min="-1" max="1" step="0.01" value="0"><output class="ls-d3-rowx-out">0,00</output></label>' +
+        '<label class="ls-d3-num ls-d3-xnum">x <input type="number" class="ls-d3-xvalue" min="-1" max="1" step="0.05" value="0"></label>' +
+        '<label class="ls-d3-num ls-d3-ynum">y <input type="number" class="ls-d3-yvalue" min="-1" max="1" step="0.05" value="0"></label>' +
+        '<label class="ls-d3-num">L1 <input type="number" class="ls-d3-h1-live" min="2" max="16" step="1" value="8"></label>' +
+        '<label class="ls-d3-num">L2 <input type="number" class="ls-d3-h2-live" min="2" max="16" step="1" value="8"></label>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-d3-reset">' + L("Neu starten", "Restart") + '</button>' +
         '<span class="ls-d3-status" aria-live="polite">' + L("Netz wird vorbereitet …", "Preparing network …") + '</span>' +
       '</div>' +
@@ -116,9 +119,12 @@
     var resetBtn = el.querySelector(".ls-d3-reset");
     var autoBtn = el.querySelector(".ls-d3-autorotate");
     var rotateBtn = el.querySelector(".ls-d3-rotate");
-    var rowXControl = el.querySelector(".ls-d3-rowx");
-    var rowXInput = el.querySelector(".ls-d3-rowx-input");
-    var rowXOut = el.querySelector(".ls-d3-rowx-out");
+    var xValueInput = el.querySelector(".ls-d3-xvalue");
+    var yValueInput = el.querySelector(".ls-d3-yvalue");
+    var xValueLabel = el.querySelector(".ls-d3-xnum");
+    var yValueLabel = el.querySelector(".ls-d3-ynum");
+    var h1LiveInput = el.querySelector(".ls-d3-h1-live");
+    var h2LiveInput = el.querySelector(".ls-d3-h2-live");
     var applyBtn = el.querySelector(".ls-d3-apply");
     var lrInput = el.querySelector(".ls-d3-lr");
     var lrOut = el.querySelector(".ls-d3-lr-out");
@@ -441,7 +447,7 @@
       if (!st.model) return;
       var isRow = st.mode === "row";
       var res = tf.tidy(function () {
-        var input = isRow ? tf.tensor2d([[st.rowX]], [1, 1]) : tf.tensor2d([[0, 0]], [1, 2]);
+        var input = isRow ? tf.tensor2d([[st.rowX]], [1, 1]) : tf.tensor2d([[st.probe.x, st.probe.y]], [1, 2]);
         var h1 = st.model.layers[0].apply(input);
         var h2 = st.model.layers[1].apply(h1);
         var out = st.model.layers[2].apply(h2);
@@ -1018,20 +1024,21 @@
       var outDim = isRow ? ROW_N : 1;
       var outRows = isRow ? columnValues(st.act.outVec) : [[st.probe.out]];
       return {
-        W1: { label: "W₁ · " + h1 + "×" + inDim, text: matrixText(st.live ? st.live.w1 : null) },
+        W1: { label: "W₁ · " + h1 + "×" + inDim, text: matrixText(st.live ? st.live.w1 : null), tex: st.live ? texMatrix(st.live.w1) : "\\cdots" },
         input: {
           label: isRow ? "Eingabe x" : "Eingabe (x,y)",
-          text: isRow ? "x = " + equationNum(st.rowX) : "x = " + equationNum(st.probe.x) + "\ny = " + equationNum(st.probe.y)
+          text: isRow ? "x = " + equationNum(st.rowX) : "x = " + equationNum(st.probe.x) + "\ny = " + equationNum(st.probe.y),
+          tex: isRow ? "x = " + texNum(st.rowX) : "\\begin{pmatrix}x\\\\y\\end{pmatrix} = \\begin{pmatrix}" + texNum(st.probe.x) + "\\\\" + texNum(st.probe.y) + "\\end{pmatrix}"
         },
-        b1: { label: "b₁ · " + h1, text: vectorText(st.live ? st.live.b1 : null) },
-        W2: { label: "W₂ · " + h2 + "×" + h1, text: matrixText(st.live ? st.live.w2mat : null) },
-        b2: { label: "b₂ · " + h2, text: vectorText(st.live ? st.live.b2 : null) },
-        W3: { label: "W₃ · " + outDim + "×" + h2, text: matrixText(st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null) },
-        b3: { label: "b₃ · " + outDim, text: vectorText(st.live ? st.live.b3 : null) },
-        z: { label: "Ausgabe z · " + outDim + "×1", text: matrixText(outRows) },
-        layer1: { label: "Layer 1 · h₁ · " + h1, text: vectorText(st.act.a1) },
-        layer2: { label: "Layer 2 · h₂ · " + h2, text: vectorText(st.act.a2) },
-        layer3: { label: "Layer 3 · Ausgabe · " + outDim, text: matrixText(outRows) }
+        b1: { label: "b₁ · " + h1, text: vectorText(st.live ? st.live.b1 : null), tex: st.live ? texVector(st.live.b1) : "\\cdots" },
+        W2: { label: "W₂ · " + h2 + "×" + h1, text: matrixText(st.live ? st.live.w2mat : null), tex: st.live ? texMatrix(st.live.w2mat) : "\\cdots" },
+        b2: { label: "b₂ · " + h2, text: vectorText(st.live ? st.live.b2 : null), tex: st.live ? texVector(st.live.b2) : "\\cdots" },
+        W3: { label: "W₃ · " + outDim + "×" + h2, text: matrixText(st.live ? (isRow ? st.live.w3mat : [st.live.w3]) : null), tex: st.live ? texMatrix(isRow ? st.live.w3mat : [st.live.w3]) : "\\cdots" },
+        b3: { label: "b₃ · " + outDim, text: vectorText(st.live ? st.live.b3 : null), tex: st.live ? texVector(st.live.b3) : "\\cdots" },
+        z: { label: "Ausgabe z · " + outDim + "×1", text: matrixText(outRows), tex: texMatrix(outRows) },
+        layer1: { label: "Layer 1 · h₁ · " + h1, text: vectorText(st.act.a1), tex: texVector(st.act.a1) },
+        layer2: { label: "Layer 2 · h₂ · " + h2, text: vectorText(st.act.a2), tex: texVector(st.act.a2) },
+        layer3: { label: "Layer 3 · Ausgabe · " + outDim, text: matrixText(outRows), tex: texMatrix(outRows) }
       };
     }
 
@@ -1114,13 +1121,20 @@
       if (eqTip) eqTip.hidden = true;
     }
 
+    function fillEquationTip(data) {
+      if (!data || !eqTip) return;
+      eqTip.innerHTML = '<div class="ls-d3-tip-label">' + api.esc(data.label) + '</div>' +
+        '<div class="ls-math" data-tex="' + api.esc(data.tex || "") + '" data-tex-display="true"><code class="ls-tex-source">' + api.esc(data.tex || "") + '</code></div>';
+      if (api.typeset) { try { api.typeset(eqTip); } catch (e) {} }
+      tightenHeatmaps(eqTip);
+    }
     function showEquationTip(key, x, y) {
       var data = equationMath && equationMath._heatData ? equationMath._heatData[key] : null;
       if (!data || !eqTip) { hideEquationTip(); return; }
       eqTipKey = key;
       eqTipX = x;
       eqTipY = y;
-      eqTip.textContent = data.label + "\n" + data.text;
+      fillEquationTip(data);
       eqTip.hidden = false;
       placeEquationTip(x, y);
     }
@@ -1135,7 +1149,7 @@
       if (!eqTip || eqTip.hidden || !eqTipKey) return;
       var data = equationMath && equationMath._heatData ? equationMath._heatData[eqTipKey] : null;
       if (!data) { hideEquationTip(); return; }
-      eqTip.textContent = data.label + "\n" + data.text;
+      fillEquationTip(data);
       placeEquationTip(eqTipX, eqTipY);
     }
 
@@ -1360,11 +1374,11 @@
       if (rotateBtn) {
         rotateBtn.textContent = isRow ? L("Drehen: (x,y)→z", "Rotate: (x,y)→z") : L("Drehen: x→(y,z)", "Rotate: x→(y,z)");
       }
-      if (rowXControl) {
-        rowXControl.hidden = !isRow;
-        rowXControl.style.display = isRow ? "inline-flex" : "none";
-      }
-      if (rowXOut) rowXOut.textContent = DE_NUM(st.rowX, 2);
+      if (xValueInput) xValueInput.value = (isRow ? st.rowX : st.probe.x).toFixed(2);
+      if (yValueLabel) yValueLabel.style.display = isRow ? "none" : "";
+      if (yValueInput) yValueInput.value = st.probe.y.toFixed(2);
+      if (h1LiveInput) h1LiveInput.value = String(st.hparams.h1);
+      if (h2LiveInput) h2LiveInput.value = String(st.hparams.h2);
       if (statusEl) {
         var shape = isRow
           ? "1 → " + st.hparams.h1 + " → " + st.hparams.h2 + " → " + ROW_N + " · 1D→2D"
@@ -1449,14 +1463,39 @@
       if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
       updateUi();
     });
-    if (rowXInput) rowXInput.addEventListener("input", function () {
-      st.rowX = Math.max(-1, Math.min(1, Number(rowXInput.value) || 0));
+    function applyTopology() {
+      if (!st.ready) return;
+      st.hparams.h1 = Math.max(2, Math.min(16, Math.round(Number(h1LiveInput && h1LiveInput.value) || st.hparams.h1)));
+      st.hparams.h2 = Math.max(2, Math.min(16, Math.round(Number(h2LiveInput && h2LiveInput.value) || st.hparams.h2)));
+      if (h1Input) h1Input.value = String(st.hparams.h1);
+      if (h2Input) h2Input.value = String(st.hparams.h2);
+      st.lastFormula = 0;
+      buildData();
+      buildRowData();
+      resetNetwork();
+      renderLiveFormula(true);
+      updateUi();
+    }
+    if (xValueInput) xValueInput.addEventListener("input", function () {
+      var v = Math.max(-1, Math.min(1, Number(xValueInput.value) || 0));
+      if (st.mode === "row") st.rowX = v;
+      else st.probe.x = v;
       st.lastFormula = 0;
       updateNetwork();
       if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
-      drawSurface();
+      else renderEquationTeaser(true);
       updateUi();
     });
+    if (yValueInput) yValueInput.addEventListener("input", function () {
+      st.probe.y = Math.max(-1, Math.min(1, Number(yValueInput.value) || 0));
+      st.lastFormula = 0;
+      updateNetwork();
+      if (formulaModal && !formulaModal.hidden) renderLiveFormula(true);
+      else renderEquationTeaser(true);
+      updateUi();
+    });
+    if (h1LiveInput) h1LiveInput.addEventListener("change", applyTopology);
+    if (h2LiveInput) h2LiveInput.addEventListener("change", applyTopology);
     if (autoBtn) autoBtn.addEventListener("click", function () {
       st.autoRotate = !st.autoRotate;
       if (st.autoRotate) {
@@ -1590,6 +1629,9 @@
       equationMath.addEventListener("pointermove", onEquationPointerMove);
       equationMath.addEventListener("pointerleave", hideEquationTip);
       equationMath.addEventListener("pointerdown", hideEquationTip);
+      equationMath.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("[data-eq-tip]")) openFormulaModal();
+      });
     }
     function onTheme() {
       C = api.colors();

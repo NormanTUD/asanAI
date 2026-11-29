@@ -532,6 +532,44 @@ a{color:var(--gold)}
   .cone-card.bottom{width:50%}
   .cone-formula{top:2%;font-size:7px}
 }
+
+
+.sweep{
+  position:fixed;
+  inset:0;
+  z-index:35;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(232,195,123,.035) 40%,rgba(121,228,211,.075) 50%,rgba(232,195,123,.035) 60%,transparent 100%);
+  transform:translateX(-100%);
+}
+.sweep.run{animation:sweep 1.05s var(--ease)}
+@keyframes sweep{
+  0%{opacity:0;transform:translateX(-100%)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translateX(100%)}
+}
+.canvas-wrap::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 8%,transparent 52%,rgba(2,4,8,.28) 100%);
+}
+.worlds-arrows path,.cone-arrows path{filter:drop-shadow(0 0 4px rgba(232,195,123,.42));stroke-width:1.8}
+.worlds{gap:16px}
+@media (max-width:1080px){
+  .slide[data-slide="8"] .frame{height:min(70vh,620px);max-height:none}
+  .slide[data-slide="10"] .frame{height:min(82vh,720px);max-height:none}
+  .slide[data-slide="10"] .cone{height:100%;min-height:0}
+}
+@media (max-width:680px){
+  .slide[data-slide="8"] .frame{height:min(78vh,680px);max-height:none}
+  .slide[data-slide="10"] .frame{height:min(88vh,760px);max-height:none}
+  .slide[data-slide="10"] .cone{height:100%;min-height:0}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -540,6 +578,7 @@ a{color:var(--gold)}
 <body>
 <div class="aurora"></div>
 <div class="progress" id="progress"></div>
+<div class="sweep" id="sweep"></div>
 
 <header class="topbar">
   <div class="brand"><span class="brand-mark">→</span><span>Pfeile<span class="slash">/</span>Räume</span></div>
@@ -626,7 +665,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">05</span><span class="section-title">Natürliche Zahlen</span></div>
       <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
-      <p class="body-text"><code>0</code> und ein Konstruktor <code>succ : ℕ → ℕ</code>; der Recursor erzeugt immer neue Punkte, und <code>succ</code> identifiziert nichts. Die Mengenlehre baut dieselben Zahlen als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>. Dort ist <code>2</code> buchstäblich eine Untermenge von <code>3</code> — im Typ sind <code>2</code> und <code>3</code> nur zwei verschiedene Punkte.</p>
+      <p class="body-text"><code>0</code> und ein Konstruktor <code>succ : ℕ → ℕ</code>: <code>succ</code> erzeugt immer neue Punkte und identifiziert nichts; der Recursor sagt, wie man über sie rechnet. Die Mengenlehre baut dieselben Zahlen als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>. Dort ist <code>2</code> buchstäblich eine Untermenge von <code>3</code> — im Typ sind <code>2</code> und <code>3</code> nur zwei verschiedene Punkte.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -641,7 +680,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">06</span><span class="section-title">Homotopie / Isotopie</span></div>
       <p class="sentence">Homotopie darf Information verlieren. Isotopie trägt sie mit.</p>
-      <p class="body-text">Torus und Kaffeetasse haben dasselbe Loch, also dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
+      <p class="body-text">Torus und Kaffeetasse haben dasselbe Loch, also dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind als Einbettungen homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -670,17 +709,17 @@ a{color:var(--gold)}
   <section class="slide slide--wide" data-slide="8" data-no="08" data-scene="worlds">
     <div class="copy">
       <div class="section-head"><span class="section-no">08</span><span class="section-title">Drei Welten</span></div>
-      <p class="sentence">GTA:SA und ein LLM sind zwei Ausführungen desselben Typs.</p>
-      <p class="body-text">GTA:SA wählt den nächsten Restart-Punkt (im Spiel mit 3D-Distanz und Stadt-Malus); LLM-Routing (z. B. MoE) oder IVF-Suche schickt einen Token zum nächsten Cluster-Zentrum. Beide sind Karten der Zuständigkeit. HoTT sagt: Typen sind Räume, Programme sind Punkte in Funktionstypen. <code>nearest : X → Seeds</code> ist so ein Programm — GTA und LLM sind zwei Terme davon.</p>
+      <p class="sentence">GTA:SA und ein LLM sind zwei Ausführungen desselben Musters.</p>
+      <p class="body-text">GTA:SA wählt den nächsten Restart-Punkt (im Spiel mit 3D-Distanz und Stadt-Malus); LLM-Routing (z. B. MoE) oder IVF-Suche schickt einen Token zum nächsten Cluster-Zentrum. Beide sind Karten der Zuständigkeit. HoTT sagt: Typen sind Räume, Programme sind Punkte in Funktionstypen. <code>nearest : X → Seeds</code> ist so ein Programm; der Voronoi ist dieser Typ: der Raum der Punkte mit ihrem nächsten Seed. GTA und LLM sind zwei Ausführungen dieses Musters.</p>
     </div>
     <div class="visual">
       <div class="frame">
         <div class="frame-head"><span class="label">Drei Welten · ein Typ</span><span class="label">nearest : X → Seeds</span></div>
         <div class="canvas-wrap" style="position:relative">
           <div class="worlds">
-            <div class="world"><canvas data-canvas="gta"></canvas><div class="world-label">GTA:SA · Karte</div><div class="world-sub">Kliniken · reine Nähe</div></div>
-            <div class="world world-center"><canvas data-canvas="worldCenter"></canvas><div class="world-label">VORONOI</div><div class="world-sub">ein Typ</div></div>
-            <div class="world"><canvas data-canvas="llm"></canvas><div class="world-label">LLM · Embedding-Raum</div><div class="world-sub">Cluster als Seeds</div></div>
+            <div class="world"><canvas data-canvas="gta" aria-label="GTA:SA Karte mit Kliniken und Voronoi-Zellen"></canvas><div class="world-label">GTA:SA · Karte</div><div class="world-sub">Kliniken · reine Nähe · GTA Wiki</div></div>
+            <div class="world world-center"><canvas data-canvas="worldCenter" aria-label="Voronoi als gemeinsamer Typ"></canvas><div class="world-label">VORONOI</div><div class="world-sub">ein Typ</div></div>
+            <div class="world"><canvas data-canvas="llm" aria-label="LLM-Embedding-Raum mit Cluster-Zentren und Voronoi-Zellen"></canvas><div class="world-label">LLM · Embedding-Raum</div><div class="world-sub">Cluster als Seeds</div></div>
           </div>
           <svg class="worlds-arrows" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -716,17 +755,17 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">10</span><span class="section-title">Drei Pfeile</span></div>
       <p class="sentence">Drei Räume, ein Typ: der nächste Seed.</p>
-      <p class="body-text">GTA, LLM und der Hippocampus zeigen auf dieselbe Struktur. Das ist ein <b>Kegel</b> über Voronoi; die gemeinsame Struktur ist der Typ, nicht das Beispiel. Die ganze Zerlegung ist der <b>Coequalizer</b> der Relation „gleicher nächster Seed“. Die Kanten liegen auf Equalizern, die Zellen sind Fasern, das Programm ist ein Term — dieselbe Geometrie, drei Lesarten. Place-Felder überlappen; Voronoi ist ihre scharfe Näherung.</p>
+      <p class="body-text">GTA, LLM und der Hippocampus zeigen auf dieselbe Struktur. Die drei Pfeile bilden einen <b>Kokegel</b> mit Spitze Voronoi; die gemeinsame Struktur ist der Typ, nicht das Beispiel. Die ganze Zerlegung ist der <b>Coequalizer</b> der Relation „gleicher nächster Seed“. Die Kanten liegen auf Equalizern, die Zellen sind Fasern, das Programm ist ein Term — dieselbe Geometrie, drei Lesarten. Place-Felder überlappen; Voronoi ist ihre scharfe Näherung.</p>
     </div>
     <div class="visual">
       <div class="frame">
         <div class="frame-head"><span class="label">Drei Pfeile nach Voronoi</span><span class="label">R ⇉ X → V</span></div>
         <div class="canvas-wrap">
           <div class="cone">
-            <div class="cone-card left"><canvas data-canvas="gtaMini"></canvas><div class="tag">GTA:SA · <b>Karte</b></div></div>
-            <div class="cone-card right"><canvas data-canvas="llmMini"></canvas><div class="tag">LLM · <b>Embedding</b></div></div>
-            <div class="cone-card bottom"><canvas data-canvas="hipMini"></canvas><div class="tag">Hippocampus · <b>Place Cells</b></div></div>
-            <div class="cone-center"><canvas data-canvas="voronoiCenter"></canvas><div class="tag">VORONOI · TYP</div></div>
+            <div class="cone-card left"><canvas data-canvas="gtaMini" aria-label="GTA:SA Karte"></canvas><div class="tag">GTA:SA · <b>Karte</b></div></div>
+            <div class="cone-card right"><canvas data-canvas="llmMini" aria-label="LLM-Embedding-Raum"></canvas><div class="tag">LLM · <b>Embedding</b></div></div>
+            <div class="cone-card bottom"><canvas data-canvas="hipMini" aria-label="Hippocampus Place Cells"></canvas><div class="tag">Hippocampus · <b>Place Cells</b></div></div>
+            <div class="cone-center"><canvas data-canvas="voronoiCenter" aria-label="Voronoi-Zentrum"></canvas><div class="tag">VORONOI · TYP</div></div>
             <svg class="cone-arrows" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <marker id="coneArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(232,195,123,.8)"/></marker>
@@ -748,7 +787,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">11</span><span class="section-title">Synthese</span></div>
       <p class="sentence">Ein Pfeil ist ein Programm. Ein Typ ist ein Raum. Eine Grenze ist ein Equalizer.</p>
-      <p class="body-text">Ob Addition, <code>int → bool</code>, natürliche Zahlen, eine Kaffeetasse oder eine Spielkarte: Die Form bleibt, der Inhalt wechselt. Das ist Kategorientheorie — und zugleich die Grammatik, mit der HoTT Räume, Gleichheit und Programme beschreibt.</p>
+      <p class="body-text">Ob Addition, <code>int → bool</code>, natürliche Zahlen, eine Kaffeetasse oder eine Landkarte: Die Form bleibt, der Inhalt wechselt. Das ist Kategorientheorie — und zugleich die Grammatik, mit der HoTT Räume, Gleichheit und Programme beschreibt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -895,6 +934,7 @@ function quadPoint(x1, y1, cx, cy, x2, y2, t) {
 }
 function label(ctx, text, x, y, o = {}) {
   ctx.save();
+  ctx.globalAlpha = ctx.globalAlpha * (o.alpha == null ? 1 : o.alpha);
   ctx.font = o.font || `500 10px ${MONO}`;
   ctx.fillStyle = o.color || C.dim;
   ctx.textAlign = o.align || 'center';
@@ -1199,17 +1239,12 @@ function drawMonoid(t, st, age) {
   const setA = { a: 'a', b: 'b', c: 'a+b', eq: 'a + b = c', comp: 'b ∘ a = c' };
   const setB = { a: '2', b: '1,5', c: '3', eq: '2 × 1,5 = 3', comp: '1,5 ∘ 2 = 3' };
   const mix = smooth(clamp((cycle - .55) / .45, 0, 1));
-  const lab = {
-    a: mix < .5 ? setA.a : setB.a,
-    b: mix < .5 ? setA.b : setB.b,
-    c: mix < .5 ? setA.c : setB.c,
-    eq: mix < .5 ? setA.eq : setB.eq,
-    comp: mix < .5 ? setA.comp : setB.comp
-  };
+  const labelsA = [setA.a, setA.b, setA.c];
+  const labelsB = [setB.a, setB.b, setB.c];
   const loops = [
-    { ang: -Math.PI / 2, col: C.cyan, text: lab.a },
-    { ang: Math.PI / 6, col: C.violet, text: lab.b },
-    { ang: Math.PI * 5 / 6, col: C.gold, text: lab.c }
+    { ang: -Math.PI / 2, col: C.cyan },
+    { ang: Math.PI / 6, col: C.violet },
+    { ang: Math.PI * 5 / 6, col: C.gold }
   ];
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -1259,7 +1294,9 @@ function drawMonoid(t, st, age) {
     ctx.closePath(); ctx.fill();
     ctx.restore();
     const apex = { x: cx + Math.cos(L.ang) * dist * 1.18, y: cy + Math.sin(L.ang) * dist * 1.18 };
-    label(ctx, L.text, apex.x, apex.y, { font: `400 ${clamp(Math.min(w, h) * .045, 19, 34)}px ${SERIF}`, color: L.col, glow: 6 });
+    const loopFont = `400 ${clamp(Math.min(w, h) * .045, 19, 34)}px ${SERIF}`;
+    label(ctx, labelsA[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: 1 - mix });
+    label(ctx, labelsB[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: mix });
     const pp = ((t * .22) + i * .27) % 1;
     const u = 1 - pp;
     const pulse = {
@@ -1268,11 +1305,11 @@ function drawMonoid(t, st, age) {
     };
     dot(ctx, pulse.x, pulse.y, 2.6, L.col, 5);
   }
-  ctx.save();
-  ctx.globalAlpha = .62 + .2 * Math.sin(t * 1.1);
-  label(ctx, lab.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted });
-  ctx.restore();
-  label(ctx, lab.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint });
+  const eqPulse = .66 + .18 * Math.sin(t * 1.1);
+  label(ctx, setA.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: (1 - mix) * eqPulse });
+  label(ctx, setB.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: mix * eqPulse });
+  label(ctx, setA.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: 1 - mix });
+  label(ctx, setB.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: mix });
 }
 
 function drawFunction(t, st, age) {
@@ -1797,7 +1834,7 @@ function drawHomotopy(t, st, age) {
   const knotC = { x: w * .50, y: h * .80 };
   const ks = Math.min(w * .082, h * .066);
   const tight = 1 - .05 * Math.pow(Math.max(0, Math.sin(t * .8)), 8);
-  const krotY = t * .32, krotX = -.35;
+  const krotY = .18 + .12 * Math.sin(t * .25), krotX = -.22;
   const N = 260;
   const kp = [];
   for (let i = 0; i <= N; i++) {
@@ -1860,6 +1897,7 @@ function initVoronoi(st) {
   if (st.data.bound) return;
   st.data.bound = true;
   const el = st.el;
+  el.style.cursor = 'grab';
   el.style.touchAction = 'none';
   const coords = e => {
     const r = el.getBoundingClientRect();
@@ -1875,6 +1913,7 @@ function initVoronoi(st) {
     }
     if (best >= 0) {
       st.data.drag = best;
+      el.style.cursor = 'grabbing';
       el.setPointerCapture(e.pointerId);
       e.preventDefault();
     }
@@ -1887,7 +1926,7 @@ function initVoronoi(st) {
     s.ny = clamp(p.y / st.h, .06, .94);
     e.preventDefault();
   });
-  const up = e => { st.data.drag = -1; };
+  const up = e => { st.data.drag = -1; el.style.cursor = 'grab'; };
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
   el.addEventListener('dblclick', () => { st.data.seeds = VORONOI_SEED_POS.map((p, i) => ({ nx: p[0], ny: p[1], color: VORONOI_COLS[i % VORONOI_COLS.length], i })); });
@@ -2351,6 +2390,14 @@ function drawEqualizer(t, st, age) {
   drawArrow(ctx, E.x + nodeR + 2, E.y, X.x - nodeR - 2, E.y, { color: C.gold, width: 1.7, head: 9, alpha: a1, glow: 7 });
   drawArrow(ctx, X.x + nodeR + 2, X.y - 4, Y.x - nodeR - 2, Y.y - 4, { color: C.cyan, width: 1.5, curve: -h * .05, head: 8, alpha: a2, glow: 5 });
   drawArrow(ctx, X.x + nodeR + 2, X.y + 4, Y.x - nodeR - 2, Y.y + 4, { color: C.violet, width: 1.5, curve: h * .05, head: 8, alpha: a2, glow: 5 });
+  const ep = (t * .22) % 1;
+  dot(ctx, lerp(E.x + nodeR + 2, X.x - nodeR - 2, ep), E.y, 2.4, C.gold, 4);
+  const fp = (t * .24 + .3) % 1;
+  const fq = quadPoint(X.x + nodeR + 2, X.y - 4, (X.x + Y.x) / 2, X.y - h * .05, Y.x - nodeR - 2, Y.y - 4, fp);
+  dot(ctx, fq.x, fq.y, 2.2, C.cyan, 4);
+  const gp = (t * .24 + .8) % 1;
+  const gq = quadPoint(X.x + nodeR + 2, X.y + 4, (X.x + Y.x) / 2, X.y + h * .05, Y.x - nodeR - 2, Y.y + 4, gp);
+  dot(ctx, gq.x, gq.y, 2.2, C.violet, 4);
   label(ctx, 'e', (E.x + X.x) / 2, E.y - 15, { font: `italic 400 20px ${SERIF}`, color: C.gold });
   label(ctx, 'f', (X.x + Y.x) / 2, X.y - h * .09, { font: `italic 400 20px ${SERIF}`, color: C.cyan });
   label(ctx, 'g', (X.x + Y.x) / 2, X.y + h * .11, { font: `italic 400 20px ${SERIF}`, color: C.violet });
@@ -2672,6 +2719,8 @@ function showSlide(i, updateHash = true) {
   for (const st of cis) st.enter = elapsed - 2.5;
   paintSlide(i);
   updateUI();
+  const sweepEl = document.getElementById('sweep');
+  if (sweepEl) { sweepEl.classList.remove('run'); void sweepEl.offsetWidth; sweepEl.classList.add('run'); }
   if (updateHash) {
     try { history.replaceState(null, '', `#slide-${i}`); } catch (e) {}
   }
@@ -2725,6 +2774,10 @@ if (initialHash) {
   showSlide(Number(initialHash[1]), false);
 } else {
   updateUI();
+  slides.forEach((s, j) => {
+    s.setAttribute('aria-hidden', j === 0 ? 'false' : 'true');
+    try { s.inert = j !== 0; } catch (e) {}
+  });
   for (const st of canvasesInSlide(slides[0])) st.enter = -2.5;
   paintSlide(0);
 }
