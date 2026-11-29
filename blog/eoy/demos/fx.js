@@ -59,7 +59,7 @@
       '<div class="ls-fx-hero" data-tip="' + (DE ? "Das Modell als Funktion: Text rein, Verteilung über das nächste Token raus." : "The model as a function: text in, distribution over the next token out.") + '">' +
         '<span class="ls-fx-kicker">' + (DE ? "Das Modell als Funktion" : "The model as a function") + '</span>' +
         '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
-        '<p>' + (DE ? "Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich. Wähle unten ein Wort: Es ersetzt den Platzhalter, und das Modell sagt das nächste voraus." : "Every example pulls the weights a little; the form stays the same. Choose a word below: it replaces the placeholder, and the model predicts the next one.") + '</p>' +
+        '<p>' + (DE ? "Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich." : "Every example pulls the weights a little; the form stays the same.") + '</p>' +
       '</div>' +
       '<div class="ls-fx-stage">' +
         '<div class="ls-fx-inputs" role="group" aria-label="' + (DE ? "Beispiele" : "Examples") + '">' +
@@ -68,9 +68,13 @@
           '<button type="button" class="ls-fx-input" data-fx-input="second" aria-label="' + INPUTS.second.label + '"><span class="ls-fx-input-label">' + INPUTS.second.label + '</span><b>' + INPUTS.second.tag + '</b><small>' + INPUTS.second.sub + '</small><small class="ls-fx-size-label">' + INPUTS.second.size + '</small></button>' +
         '</div>' +
         '<span class="ls-fx-link ls-fx-link--a" aria-hidden="true">→</span>' +
-        '<div class="ls-fx-core" data-tip="' + (DE ? "Der Transformer mit dem echten Satz in fθ." : "The transformer with the real sentence inside fθ.") + '" aria-hidden="true">' +
+        '<div class="ls-fx-core" data-tip="' + (DE ? "Der Transformer mit dem echten Satz in fθ." : "The transformer with the real sentence inside fθ.") + '">' +
           '<span class="ls-fx-core-ring"></span>' +
-          '<span class="ls-fx-core-node"><span class="ls-fx-core-sentence">f<sub>θ</sub>(&quot;<span class="ls-fx-sentence"></span>&quot;)</span></span>' +
+          '<div class="ls-fx-core-node">' +
+            '<span class="ls-fx-core-sentence">f<sub>θ</sub>(&quot;<span class="ls-fx-sentence"></span>&quot;)</span>' +
+            '<span class="ls-fx-underbrace"><i></i><em class="ls-fx-underlabel"></em></span>' +
+            '<div class="ls-fx-wiki" hidden><pre><code class="ls-fx-wiki-code"></code></pre><p class="ls-fx-wiki-note"></p></div>' +
+          '</div>' +
         '</div>' +
         '<span class="ls-fx-link ls-fx-link--b" aria-hidden="true">→</span>' +
         '<div class="ls-fx-output" data-tip="' + (DE ? "Ausgabe: die Wahrscheinlichkeit des nächsten Tokens." : "Output: the probability of the next token.") + '">' +
@@ -79,7 +83,7 @@
           '<div class="ls-fx-dataset" hidden><b class="ls-fx-dataset-title"></b><small class="ls-fx-dataset-note"></small></div>' +
         '</div>' +
       '</div>' +
-      '<div class="ls-fx-loss" aria-label="' + (DE ? "Fiktiver Trainings-Loss" : "Fictional training loss") + '"><span>' + (DE ? "Fiktiver Loss" : "Fictional loss") + '</span><svg viewBox="0 0 220 38" role="img"><polyline class="ls-fx-loss-line" points=""></polyline><circle class="ls-fx-loss-dot" cx="0" cy="0" r="3"></circle></svg><b class="ls-fx-loss-val">2.70</b><em class="ls-fx-loss-note">' + (DE ? "sinkt mit jedem Schritt" : "falls with each step") + '</em></div>' +
+      '<div class="ls-fx-loss" aria-label="' + (DE ? "Trainings-Loss" : "Training loss") + '"><div class="ls-fx-loss-top"><span>' + (DE ? "Trainings-Loss" : "Training loss") + '</span><svg viewBox="0 0 220 38" role="img"><polyline class="ls-fx-loss-line" points=""></polyline><g class="ls-fx-loss-points"></g><circle class="ls-fx-loss-dot" cx="0" cy="0" r="3"></circle></svg><b class="ls-fx-loss-val">2.70</b></div><p class="ls-fx-loss-desc">' + (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.") + '</p></div>' +
       '<div class="ls-bs-fx-bar"><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>';
 
     root.appendChild(el);
@@ -94,8 +98,31 @@
     var lossLine = el.querySelector(".ls-fx-loss-line");
     var lossDot = el.querySelector(".ls-fx-loss-dot");
     var lossVal = el.querySelector(".ls-fx-loss-val");
-    var lossNote = el.querySelector(".ls-fx-loss-note");
+    var lossDesc = el.querySelector(".ls-fx-loss-desc");
+    var lossPoints = el.querySelector(".ls-fx-loss-points");
+    var underlabel = el.querySelector(".ls-fx-underlabel");
+    var wikiEl = el.querySelector(".ls-fx-wiki");
+    var wikiCode = el.querySelector(".ls-fx-wiki-code");
+    var wikiNote = el.querySelector(".ls-fx-wiki-note");
     var LOSS = [2.70, 2.12, 1.63, 1.18, 0.78, 0.46, 0.25];
+    var WIKI = {
+      de: '<span class="tok-tag">&lt;p&gt;</span>\n' +
+        '  <span class="tok-tag">&lt;b&gt;</span>Paris<span class="tok-tag">&lt;/b&gt;</span>\n' +
+        '  (deutsch: <span class="tok-tag">&lt;span</span> <span class="tok-attr">class</span>=<span class="tok-str">"IPA"</span><span class="tok-tag">&gt;</span>[paˈʁiːs]<span class="tok-tag">&lt;/span&gt;</span>;\n' +
+        '  französisch: <span class="tok-tag">&lt;span</span> <span class="tok-attr">class</span>=<span class="tok-str">"IPA"</span><span class="tok-tag">&gt;</span>[paʁi]<span class="tok-tag">&lt;/span&gt;</span>)\n' +
+        '  ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span>\n' +
+        '  der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Frankreich"</span><span class="tok-tag">&gt;</span>Französischen Republik<span class="tok-tag">&lt;/a&gt;</span>\n' +
+        '  und Hauptort der Region <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Île-de-France"</span><span class="tok-tag">&gt;</span>Île-de-France<span class="tok-tag">&lt;/a&gt;</span>.\n' +
+        '<span class="tok-tag">&lt;/p&gt;</span>',
+      en: '<span class="tok-tag">&lt;p&gt;</span>\n' +
+        '  <span class="tok-tag">&lt;b&gt;</span>Paris<span class="tok-tag">&lt;/b&gt;</span> is the\n' +
+        '  <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span>\n' +
+        '  and largest city of <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/France"</span><span class="tok-tag">&gt;</span>France<span class="tok-tag">&lt;/a&gt;</span>,\n' +
+        '  with an estimated city population of 2.04 million in an area of\n' +
+        '  105.4 km² (40.7 sq mi), as of January 2026, and a metropolitan\n' +
+        '  population of 13.3 million (2023).\n' +
+        '<span class="tok-tag">&lt;/p&gt;</span>'
+    };
     var active = "corpus";
     var step = 0;
     var trainedStep = 0;
@@ -170,24 +197,54 @@
       renderCandidates();
       render();
     }
+    function renderContext() {
+      if (!underlabel || !wikiEl) return;
+      var labels = DE ? {
+        corpus: "Pretraining: roher Wikipedia-Text",
+        first: "Beispiel aus dem Trainingsdatensatz",
+        second: "Testbeispiel: nie im Training"
+      } : {
+        corpus: "pretraining: raw Wikipedia text",
+        first: "example from the training dataset",
+        second: "test example: never in training"
+      };
+      underlabel.textContent = labels[active];
+      var show = active === "corpus";
+      wikiEl.hidden = !show;
+      if (!show) return;
+      if (wikiCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
+      if (wikiNote) {
+        wikiNote.innerHTML = DE
+          ? 'Erster sichtbarer Satz aus <a href="https://de.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0). Das Modell lernt daraus den Fakt und die HTML-Struktur: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.'
+          : 'First visible sentence from <a href="https://en.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0). The model learns the fact and the HTML structure: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.';
+      }
+    }
     function renderLoss() {
       if (!lossLine) return;
       var shown = isTest() ? trainedStep : step;
       shown = Math.max(0, Math.min(LOSS.length - 1, shown));
-      var pts = LOSS.map(function (v, i) {
+      var visible = LOSS.slice(0, shown + 1);
+      var pts = visible.map(function (v, i) {
         var x = 8 + i * 34;
         var y = 6 + (1 - (v - 0.15) / 2.65) * 24;
         return x.toFixed(1) + "," + y.toFixed(1);
       }).join(" ");
       lossLine.setAttribute("points", pts);
+      if (lossPoints) {
+        lossPoints.innerHTML = visible.map(function (v, i) {
+          var x = 8 + i * 34;
+          var y = 6 + (1 - (v - 0.15) / 2.65) * 24;
+          return '<circle class="ls-fx-loss-point" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.9"></circle>';
+        }).join("");
+      }
       var lx = 8 + shown * 34;
       var ly = 6 + (1 - (LOSS[shown] - 0.15) / 2.65) * 24;
       lossDot.setAttribute("cx", lx.toFixed(1));
       lossDot.setAttribute("cy", ly.toFixed(1));
       lossVal.textContent = LOSS[shown].toFixed(2);
-      lossNote.textContent = isTest()
-        ? (DE ? "Testphase · eingefroren" : "test phase · frozen")
-        : (DE ? "sinkt mit jedem Schritt" : "falls with each step");
+      if (lossDesc) lossDesc.textContent = isTest()
+        ? (DE ? "Testphase: Der Loss bleibt eingefroren. Je niedriger, desto besser." : "Test phase: the loss stays frozen. Lower is better.")
+        : (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.");
     }
     function render() {
       var vals = LEVELS[active][Math.min(step, LEVELS[active].length - 1)];
@@ -212,6 +269,7 @@
         }
       }
       btn.disabled = isTest();
+      renderContext();
       renderLoss();
       if (datasetEl) {
         datasetEl.hidden = active === "corpus";
@@ -235,7 +293,12 @@
     });
     btn.addEventListener("click", function () {
       if (path.length && path[0] !== targetName()) { resetText(); return; }
-      if (step < LEVELS[active].length - 1) { step++; trainedStep = Math.max(trainedStep, step); render(); }
+      if (step < LEVELS[active].length - 1) {
+        step++;
+        trainedStep = Math.max(trainedStep, step);
+        renderCandidates();
+        render();
+      }
     });
     paintInput("corpus");
 
