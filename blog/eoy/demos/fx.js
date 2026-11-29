@@ -16,7 +16,7 @@
         tag: DE ? "Phase 1 · Pretraining" : "Phase 1 · pretraining",
         sub: DE ? "nächster Token" : "next token",
         size: DE ? "Milliarden Tokens" : "billions of tokens",
-        prompt: DE ? "Paris ist die Hauptstadt und größte Stadt in " : "Paris is the capital and largest city of ",
+        prompt: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; das Land heißt " : "Paris is the capital of the country on the Seine and its political centre; the country is called ",
         target: DE ? "Frankreich" : "France",
         note: DE ? "Jedes Beispiel zieht die Gewichte ein Stück in Richtung des nächsten Tokens." : "Every example pulls the weights toward the next token."
       },
@@ -36,8 +36,8 @@
       first: ["Paris", "Lyon", "Rom"]
     };
     var WIKI = {
-      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; das Land heißt <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Frankreich"</span><span class="tok-tag">&gt;</span>Frankreich<span class="tok-tag">&lt;/a&gt;</span>. <span class="tok-tag">&lt;/p&gt;</span>',
-      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the country is called <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/France"</span><span class="tok-tag">&gt;</span>France<span class="tok-tag">&lt;/a&gt;</span>. <span class="tok-tag">&lt;/p&gt;</span>'
+      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; das Land heißt <span class="tok-cut">…</span>',
+      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the country is called <span class="tok-cut">…</span>'
     };
     var LOSS = [2.70, 2.38, 2.08, 1.79, 1.51, 1.24, 0.99, 0.76, 0.57, 0.41, 0.30, 0.22, 0.17];
 
@@ -119,7 +119,7 @@
       var q2 = norm([52 - 42 * t2 + jitter[0], 12 + 64 * t2 + jitter[1], 36 - 22 * t2 + jitter[2]]);
       var q3 = norm([46 - 30 * t2 + jitter[0], 8 + 44 * t2 + jitter[1], 46 - 34 * t2 + jitter[2]]);
       return [
-        { kind: DE ? "Vervollständigen · Beispiel" : "Complete · example", q: DE ? "Paris ist die Hauptstadt und größte Stadt in" : "Paris is the capital and largest city of", correct: DE ? "Frankreich" : "France", words: DE ? ["Paris", "Frankreich", "Rom"] : ["Paris", "France", "Rome"], probs: q1 },
+        { kind: DE ? "Vervollständigen · Beispiel" : "Complete · example", q: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; das Land heißt" : "Paris is the capital of the country on the Seine and its political centre; the country is called", correct: DE ? "Frankreich" : "France", words: DE ? ["Paris", "Frankreich", "Rom"] : ["Paris", "France", "Rome"], probs: q1 },
         { kind: DE ? "Frage · Beispiel" : "Question · example", q: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?", correct: "Paris", words: ["Lyon", "Paris", DE ? "Rom" : "Rome"], probs: q2 },
         { kind: DE ? "Neue Frage · nicht im Trainingsdatensatz" : "Unseen question · not in the training data", q: DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?", correct: DE ? "Rom" : "Rome", words: DE ? ["Mailand", "Rom", "Paris"] : ["Milan", "Rome", "Paris"], probs: q3 }
       ];
@@ -173,7 +173,7 @@
       promptMode.hidden = isCode;
       codeMode.hidden = !isCode;
       underlabel.textContent = DE ? "Beispiel aus dem Trainingsdatensatz" : "example from the training dataset";
-      underlabelCode.textContent = DE ? "Konstruiertes Beispiel im Wikipedia-Stil · kein echter LLM-Trainingsdatensatz" : "constructed Wikipedia-style example · not a real LLM training dataset";
+      underlabelCode.textContent = DE ? "Der Anfang des Wikipedia-Artikels über Paris" : "the beginning of the Wikipedia article about Paris";
       if (isCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
     }
 

@@ -182,3 +182,24 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Code-Modus und Prompt-Modus sind ebenfalls vertikal zentriert.
 - [x] Geprüft: Mitte von Core-Node und Code-Modus sind identisch (1440: 308/308, 1280: 220/220).
 - [x] Layout bleibt bei 1440×1000 und 1280×800 `fit: true`.
+
+## Runde 10: Wikipedia-Anfang, Causal Mask, größere Testplots
+
+- [x] Label: „Der Anfang des Wikipedia-Artikels über Paris“.
+- [x] Codebox scrollt horizontal nicht; vertikal nur bei echtem Überlauf.
+- [x] `Frankreich</a>. </p>` ist weggeschnitten und wird nicht angezeigt; der Code endet mit `…`.
+- [x] Hauptverteilung/Test 1 sagen nach Phase 1 `Frankreich`.
+- [x] Causal-Mask-Hinweis links: jede Position sieht nur den bisherigen Text; nach „Paris ist“ ist „die“ sichtbar, „Hauptstadt“ noch nicht.
+- [x] Test 1 nutzt den Plain-Text des HTML-Anfangs, ohne HTML.
+- [x] Testverteilungen höher: 12 px Balken bei 1440, 8 px bei 1280.
+- [x] Testkarten größer; 1440/1280 DE/EN fit, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 11: Optionale Causal-Mask, größere Demo-Fonts
+
+- [x] Causal-Mask-Text aus der Demo entfernt.
+- [x] Als optionaler Block links ergänzt: „Causal Mask: Was sieht das Modell?“.
+- [x] Demo-Schriften größer: Code 9,2 px, Testfrage 14,5 px, Antwort 25 px, Balken 10 px.
+- [x] 1280er Kompaktwerte: 8,6 px Code, 12 px Frage, 20 px Antwort, 8 px Balken.
+- [x] 1440×1000 und 1280×800, DE/EN: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
