@@ -15,7 +15,7 @@
         tag: "Pretraining",
         sub: DE ? "nächster Token" : "next token",
         size: DE ? "Milliarden Tokens" : "billions of tokens",
-        prompt: DE ? "Paris ist die Hauptstadt und größte Stadt " : "Paris is the capital and largest city of ",
+        prompt: DE ? "Paris ist die Hauptstadt und größte Stadt in " : "Paris is the capital and largest city of ",
         target: DE ? "Frankreich" : "France",
         note: DE ? "Das Modell sagt an jeder Stelle genau ein Wort voraus." : "The model predicts exactly one word at each position."
       },

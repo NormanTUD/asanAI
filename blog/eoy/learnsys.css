@@ -7986,3 +7986,49 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-ll-run{min-height:36px;padding:7px 13px;border-radius:999px}
 @media(max-width:1120px){.ls-ll-board{grid-template-columns:1fr}.ls-ll-stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ls-ll-stations{grid-template-columns:1fr}.ls-ll{padding:11px}}
+.ls-gt-legend,.ls-gt-note{display:none}
+.ls-gt-vector-wrap{height:clamp(240px,30vh,274px)}
+.ls-fx-hero{gap:2px;padding:0 0 4px}
+.ls-fx-hero h2{font-size:clamp(26px,3vw,40px)}
+.ls-fx-hero p{font-size:12px;line-height:1.42}
+.ls-fx-core-node{min-height:64px;padding:7px 12px}
+.ls-fx .ls-bs-fx-cand{padding:4px 6px}
+.ls-fx .ls-fx-cand-word{font-size:clamp(16px,1.35vw,20px)}
+.ls-fx-loss{min-height:40px;padding:4px 8px}
+.ls-fx-loss svg{height:34px}
+.ls-fx.ls-bs-fx{gap:12px;padding:14px 18px}
+.ls-fx-stage{grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);grid-template-rows:auto auto;gap:9px 14px}
+.ls-fx-inputs{grid-column:1/-1;grid-row:1}
+.ls-fx-core{grid-column:1;grid-row:2;width:100%;height:auto;align-self:stretch;display:flex}
+.ls-fx-core-node{width:100%;height:100%;min-height:120px;padding:12px 15px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.95),color-mix(in srgb,var(--ls-green) 7%,#fff));}
+.ls-fx-core-sentence{white-space:nowrap;font-size:clamp(15px,1.55vw,22px);line-height:1.15;overflow-x:auto;text-align:left}
+.ls-fx-output{grid-column:2;grid-row:2;align-self:stretch}
+@media(max-width:900px){
+  .ls-fx-stage{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .ls-fx-core{grid-column:1;grid-row:2;min-height:0}
+  .ls-fx-core-node{min-height:64px}
+  .ls-fx-output{grid-column:1;grid-row:3}
+}
+@media(max-height:950px){
+  .ls-gt-flow{display:none}
+}
+@media(max-height:830px){
+  .ls-gt-bundle-sub{display:none}
+  .ls-gt-vector-wrap{height:200px}
+  .ls-gt-consequence{display:none}
+}
+@media(max-height:850px){
+  .ls-ll-lead{display:none}
+  .ls-ll-practice{display:none}
+  .ls-ll{gap:6px;padding:10px}
+}
+@media(max-height:850px){
+  .ls-fx-hero p{display:none}
+  .ls-fx-hero h2{font-size:24px}
+  .ls-fx.ls-bs-fx{gap:8px;padding:10px 14px}
+  .ls-fx .ls-bs-fx-cand{padding:3px 6px}
+  .ls-fx .ls-fx-cand-word{font-size:15px}
+  .ls-fx-core-node{min-height:100px}
+}
+.ls-fx-dataset[hidden]{display:none!important}
+@media(max-height:850px){.ls-fx .ls-fx-dataset{display:none!important}}

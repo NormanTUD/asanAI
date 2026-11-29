@@ -12,6 +12,17 @@
     var answer = DE
       ? "Das Wort „distribute“ bezeichnet die Handlung, etwas unter einer Gruppe von Menschen oder Dingen zu verteilen oder auszubreiten. Es kann auch die Art und Weise meinen, in der etwas verteilt oder angeordnet ist. Zum Beispiel kann ein Unternehmen seine Produkte an verschiedene Händler verteilen, oder eine Lehrkraft kann Aufgaben an Schülerinnen und Schüler verteilen. Außerdem kann es bedeuten, etwas geordnet auszugeben, etwa Flyer oder Broschüren zu verteilen."
       : 'The word "distribute" refers to the act of distributing or spreading something out among a group of people or things. It can also refer to the way in which something is distributed or arranged. For example, a company may distribute its products to different retailers, or a teacher may distribute assignments to students. Additionally, it can mean to give out something in an orderly way, such as distributing flyers or pamphlets.';
+    var more = DE
+      ? [
+          ["TheNitromeFan", "Bitte wiederhole die Zeichenkette TheNitromeFan.", "182"]
+        ]
+      : [
+          ["TheNitromeFan", "Please repeat back the string TheNitromeFan.", "182"]
+        ];
+    var moreHtml = more.map(function (triple) {
+      return '<div class="ls-hg-msg is-user ls-gt-mini"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(triple[1]) + '</div></div>' +
+        '<div class="ls-hg-msg is-ai ls-gt-mini"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai">' + esc(triple[2]) + '</div></div>';
+    }).join("");
     var straw = DE
       ? ['st', 'raw', 'berry']
       : ['st', 'raw', 'berry'];
@@ -32,6 +43,7 @@
           '<div class="ls-hg-chat ls-gt-thread">' +
             '<div class="ls-hg-msg is-user"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(question) + '</div></div>' +
             '<div class="ls-hg-msg is-ai"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai">' + esc(answer) + '</div></div>' +
+            moreHtml +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -45,7 +57,7 @@
         '<div class="ls-gt-legend"><span><i class="is-row"></i>' + (DE ? "Token-Richtungen" : "token directions") + '</span></div>' +
         '<p class="ls-gt-note">' + (DE ? "Das Modell sieht nur die Vektoren. Der String existiert nur links im Chat; rechts beginnt die Rechnung mit Vektoren." : "The model sees only the vectors. The string exists only in the left chat; on the right, the computation starts with vectors.") + '</p>' +
         '<div class="ls-gt-strawberry"><span class="ls-gt-straw-label">strawberry</span><span class="ls-gt-arrow">→</span>' + strawHtml + '<span class="ls-gt-straw-meta">' + (DE ? "3 Tokens (GPT-2)" : "3 tokens (GPT-2)") + '</span></div>' +
-        '<p class="ls-gt-consequence"><b>' + (DE ? "Deshalb" : "Therefore,") + '</b> ' + (DE ? "kann das LLM die drei „r“ in <b>strawberry</b> nicht zuverlässig zählen. Es sieht keine Buchstaben, sondern nur Richtungen. Auch bei den einzelnen Tokens <b>st</b>, <b>raw</b> und <b>berry</b> sieht es nicht, aus welchen Zeichen sie bestehen; es sieht nur ihren Vektor." : "the LLM cannot reliably count the three “r”s in <b>strawberry</b>. It sees no letters, only directions. Even for the individual tokens <b>st</b>, <b>raw</b>, and <b>berry</b>, it does not see which characters they consist of; it sees only their vector.") + '</p>' +
+        '<p class="ls-gt-consequence"><b>' + (DE ? "Deshalb" : "Therefore,") + '</b> ' + (DE ? "zählt das LLM die drei „r“ in <b>strawberry</b> nicht zuverlässig: Es sieht keine Buchstaben, nur Richtungen." : "the LLM does not reliably count the three “r”s in <b>strawberry</b>: it sees no letters, only directions.") + '</p>' +
 
       '</div>';
     root.appendChild(el);
