@@ -215,3 +215,16 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Forschungsfuß ausgeblendet, rechte Prüfspalte scrollt intern nur bei Bedarf.
 - [x] 1440×1000 und 1280×800: FX fit; Halluzinationen ohne Overlap, keine Console-Fehler.
 - [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 13: P-Balken, Perspektiven, Halluzinationsfenster
+
+- [x] P(next)-Prozente sind standardmäßig unsichtbar und erscheinen nur beim Hover über den Balken.
+- [x] P-Balken nutzen die flache, runde Test-Balken-Optik und sind höher (14 px / 11 px).
+- [x] Kein Neuaufbau der P-Zeilen beim Training; nur Balken/Prozente ändern sich.
+- [x] Hero entfernt, damit die Folie weniger gecluttert ist.
+- [x] Testbereich nutzt freie Höhe dynamisch (`flex: 1`) und bleibt bei Platzmangel kompakt.
+- [x] Perspektivtext: Training = Wiederholen, Test = neue Daten; Testfragen trainieren nie.
+- [x] Italien-Frage: nicht im Training, Rom-Artikel gelesen, Frageformat gelernt.
+- [x] Halluzinationen: Risikokarte sichtbar; Quelle/S1 überlappt keine Claims; rechte Spalte scrollt nur bei Bedarf.
+- [x] 1440×1000 und 1280×800, DE/EN: fit, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.

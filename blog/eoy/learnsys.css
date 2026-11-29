@@ -8396,3 +8396,37 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-hx-verify-body .ls-hx-claims{flex:0 0 auto;max-height:82px}
 .ls-hx-verify-body .ls-hx-verdict{max-height:none;overflow:visible}
 .ls-hx-verify-body .ls-hx-audit{margin:0 0 2px}
+/* Cleaner function layout: no hero clutter, dynamic test space, test-style P bars. */
+.ls-fx-hero{display:none!important}
+.ls-fx-tests{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.ls-fx-testgrid{flex:1 1 auto;align-items:stretch}
+.ls-fx-test{display:flex;flex-direction:column}
+.ls-fx-testdist{margin-top:auto}
+.ls-fx-tests-note{font-size:9px;line-height:1.35;margin:0 0 5px}
+.ls-fx-tests-note b{color:var(--ls-petrol)}
+.ls-fx .ls-bs-fx-cand{grid-template-columns:104px minmax(0,1fr) 30px;gap:6px;padding:3px 7px}
+.ls-fx-cand-meter{position:relative;display:flex;align-items:center;min-width:0}
+.ls-fx .ls-bs-fx-cand i{height:14px;background:var(--ls-line);border:0;border-radius:999px;box-shadow:none}
+.ls-fx .ls-bs-fx-cand i b{background:var(--ls-green);border-radius:999px;box-shadow:none;transition:width .45s ease}
+.ls-fx .ls-bs-fx-cand.is-mid i b{background:var(--ls-gold);box-shadow:none}
+.ls-fx .ls-bs-fx-cand.is-bad i b{background:#c95656;box-shadow:none}
+.ls-fx .ls-bs-fx-cand em{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:2;flex:none;width:auto;padding:1px 4px;border-radius:3px;background:var(--ls-paper);color:var(--ls-ink);font:700 8.5px/1 "Open Sans",sans-serif;opacity:0;pointer-events:none;transition:opacity .12s ease}
+.ls-fx-cand-meter:hover em{opacity:1}
+@media(max-height:850px){
+  .ls-fx-tests-note{display:block!important;font-size:7.8px;line-height:1.3;margin-bottom:3px}
+  .ls-fx .ls-bs-fx-cand{grid-template-columns:88px minmax(0,1fr) 26px;gap:5px;padding:2px 5px}
+  .ls-fx .ls-bs-fx-cand i{height:11px}
+}
+@media(max-height:850px){
+  .ls-fx-input{min-height:44px;padding:3px 6px}
+  .ls-fx .ls-bs-fx-cand{padding:1px 4px}
+  .ls-fx .ls-fx-cand-word{font-size:16px}
+  .ls-fx-loss{min-height:46px}
+  .ls-fx-loss-chart svg{height:34px}
+}
+@media(max-height:850px){
+  .ls-fx-tests-note{font-size:7px;line-height:1.2;margin-bottom:2px}
+  .ls-fx-loss{min-height:42px;padding:1px 5px}
+  .ls-fx-loss-chart svg{height:30px}
+  .ls-fx-loss-meta b{font-size:19px}
+}
