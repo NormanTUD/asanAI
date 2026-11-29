@@ -1482,6 +1482,24 @@
   tokenizeBpeStep.body += DE
     ? "\n\nEin Beispiel für ein Zeichen, das aus mehreren Bytes besteht, ist das Emoji 🐈‍⬛: Es kombiniert 🐈, einen unsichtbaren Zero Width Joiner (ZWJ) und ⬛. Der Tokenizer sieht die Bytefolge, nicht das fertige Bild. Byte-Level-BPE löst das, weil es mit allen 256 Byte-Werten startet: Jede UTF-8-Folge lässt sich aus diesen Byte-Tokens zusammensetzen, auch wenn das Zeichen nie im Trainingskorpus vorkam."
     : "\n\nAn example of a character that spans several bytes is the emoji 🐈‍⬛: it combines 🐈, an invisible zero-width joiner (ZWJ), and ⬛. The tokenizer sees the byte sequence, not the finished picture. Byte-level BPE solves this because it starts with all 256 byte values: any UTF-8 sequence can be assembled from these byte tokens, even if the character never occurred in the training corpus.";
+
+  (function mergeGaussSlide() {
+    var base = gaussDataStep.substeps;
+    var slide = base[0];
+    var ceres = base[1];
+    var texts = base[4];
+    slide.kicker = ceres.kicker;
+    slide.title = ceres.title;
+    slide.body = ceres.body + "\n\n" + (DE
+      ? "Die Beobachtungen sind verrauscht: Jeder Punkt liegt neben der wahren Bahn, und die Glockenkurve der Fehler ist breit. Drücke Weiter: Mit jedem Schritt werden die Teleskope besser, die Wolke zieht sich zusammen und die Glockenkurve wird schmaler."
+      : "The observations are noisy: every point lies beside the true orbit, and the bell curve of errors is broad. Press Next: with each step the telescopes get better, the cloud contracts and the bell curve gets narrower.");
+    slide.teaser = slide.body;
+    slide.watch = "";
+    slide.demoState = { scene: "gauss", phase: "demo", sigma: 2 };
+    slide.sources = ceres.sources || slide.sources;
+    gaussDataStep.substeps = [slide, texts];
+  })();
+
   var tokenizeExamplesStep = Object.assign({}, tokenizeSteps[0], {
     kicker: DE ? "Tokenize" : "Tokenize",
     title: DE ? "Text wird zu IDs" : "Text becomes IDs",

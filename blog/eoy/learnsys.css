@@ -8577,3 +8577,31 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 /* Keep the FX training button at the width of its longest label. */
 .ls-fx .ls-bs-fx-nudge{width:200px;min-width:200px;justify-content:center;text-align:center}
 @media(max-height:850px){.ls-fx .ls-bs-fx-nudge{width:170px;min-width:170px}}
+/* Gauss: keep the Flammarion engraving and the Ceres image visible on the merged Ceres slide. */
+.ls-gauss-scene:not(.is-intro){
+  grid-template-columns:minmax(0,1fr) 210px;
+  grid-template-rows:minmax(0,1fr) auto auto auto;
+}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-plots{grid-column:1;grid-row:1}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-side{
+  display:flex;grid-column:2;grid-row:1;grid-row-end:2;
+  flex-direction:column;gap:6px;min-height:0;overflow:auto;
+}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:88px}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-fig figcaption{font-size:8px;line-height:1.25}
+@media(max-width:980px){
+  .ls-gauss-scene:not(.is-intro){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto auto auto}
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-plots{grid-column:1;grid-row:1}
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-side{grid-column:1;grid-row:2;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-fig{flex:1 1 50%;min-width:0}
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:70px}
+}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-fig{flex:0 0 auto}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:100px}
+@media(max-height:850px){
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:62px}
+  .ls-gauss-scene:not(.is-intro) .ls-gauss-fig figcaption{font-size:7px;line-height:1.2}
+}
+.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:200px}
+@media(max-height:850px){.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:130px}}
+@media(max-width:980px){.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:70px}}

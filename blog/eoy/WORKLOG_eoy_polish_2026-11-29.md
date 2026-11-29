@@ -292,3 +292,23 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Beim Verlassen zur vorherigen Folie wird der Zustand gelöscht; erneutes Öffnen startet wieder bei 2.70 / Schritt 0.
 - [x] Getestet: 6/6 → 5/6 → 4/6 → Phase 1 3/6 → … → `/1`; frisch wieder 2.70.
 - [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 20: Gauß/Ceres eine Folie, Architektur-Rückweg
+
+- [x] Ceres-Unterfolien zusammengeführt: langer Piazzi/Gauß-Text inkl. Rausch-Satz auf einer Folie.
+- [x] Demo bleibt auf derselben Folie; `Weiter` senkt σ schrittweise von 2.0 → 1.5 → 1.0 → 0.5 → 0.2 → 0.1.
+- [x] Erst danach geht es zur Folie „Von Gauß zu Texten“.
+- [x] Architektur: Rückweg über Unterfolien korrigiert (FX → Architektur-Intro → vorherige Folie).
+- [x] Allgemeine Seiten-Navigation für EOY ergänzt: Pfeile/Quick-Nav wechseln am Ende zur vorherigen/nächsten Folie, auch bei Unembedding.
+- [x] Seite 2: FX-Rückweg läuft weiter über Trainingsschritte; an dessen Anfang kommt Architektur-Intro, dann Seite 1.
+- [x] Getestet: σ-Sequenz, Rücksprung `/3 → /2` auf FX, `/20 → /19`, keine Console-Fehler.
+- [x] `node --check`, `git diff --check`, `js_validator.py` (0 Fehler; 2 alte Gauss-Warnungen).
+
+## Runde 21: Ceres-Bilder auf der zusammengeführten Folie
+
+- [x] Flammarion-Engraving und Ceres-Bild bleiben auf der Ceres-Folie sichtbar.
+- [x] Beide Bilder stehen rechts neben den Plots, mit Captions und Credits.
+- [x] Bildgrößen: 200 px (1440), 130 px (1280 kompakt), 70 px (gestapelt).
+- [x] Lange Ceres-Text inklusive Rausch-Satz bleibt auf derselben Folie.
+- [x] `Weiter` verbessert nur noch die Teleskope (σ 2.0 → 0.1); danach „Von Gauß zu Texten“.
+- [x] Architektur/Unembedding: Pfeile wechseln jetzt auch zwischen Folien; FX-Rückweg bleibt schrittweise.

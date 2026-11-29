@@ -2737,6 +2737,18 @@
     return typeof stepMemory[key] === "number" ? stepMemory[key] : null;
   }
 
+  function eoyPageHref(delta) {
+    if (!cfg || !cfg.eoySingle) return null;
+    var m = location.pathname.match(/^(.*\/)(\d+)(?:\.php)?(\/?)$/);
+    if (!m) return null;
+    var day = parseInt(window.EOY_DAY, 10);
+    var n = isFinite(day) ? day : parseInt(m[2], 10);
+    if (!isFinite(n)) return null;
+    var target = n + delta;
+    if (target < 1 || target > 31) return null;
+    var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
+    return m[1] + target + suffix + m[3] + location.search;
+  }
   function hasPrevPage() {
     if (!cfg) return false;
     var day = activeDay();
@@ -2744,10 +2756,11 @@
     if (cfg.eoySingle) {
       if (demo && typeof demo.hasPrev === "function") {
         if (demo.hasPrev()) return true;
-        return !!(base && base.substeps && state.substep > 0);
+        if (base && base.substeps && state.substep > 0) return true;
+        return !!eoyPageHref(-1);
       }
       if (base && base.substeps) return state.substep > 0;
-      return !!(demo && typeof demo.prev === "function");
+      return !!(demo && typeof demo.prev === "function") || !!eoyPageHref(-1);
     }
     if (demo && typeof demo.hasPrev === "function" && demo.hasPrev()) return true;
     if (demoStepDepth > 0) return true;
@@ -2762,10 +2775,11 @@
     if (cfg.eoySingle) {
       if (demo && typeof demo.hasNext === "function") {
         if (demo.hasNext()) return true;
-        return !!(base && base.substeps && state.substep < base.substeps.length - 1);
+        if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
+        return !!eoyPageHref(1);
       }
       if (base && base.substeps) return state.substep < base.substeps.length - 1;
-      return !!(demo && typeof demo.next === "function");
+      return !!(demo && typeof demo.next === "function") || !!eoyPageHref(1);
     }
     if (demo && typeof demo.hasNext === "function" && demo.hasNext()) return true;
     if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
@@ -3318,7 +3332,10 @@
         cueSuppressUntil = performance.now() + 500;
         renderSubstep(1);
         writeHash();
+        return;
       }
+      var nextHref = eoyPageHref(1);
+      if (nextHref) location.href = nextHref;
       return;
     }
     if (!cfg.eoySingle && demo && typeof demo.busy === "function" && demo.busy()) {
@@ -3375,7 +3392,10 @@
         cueSuppressUntil = performance.now() + 500;
         renderSubstep(-1);
         writeHash();
+        return;
       }
+      var prevHref = eoyPageHref(-1);
+      if (prevHref) location.href = prevHref;
       return;
     }
     if (!forcePage && !cfg.eoySingle && demo && typeof demo.prev === "function" && demo.prev()) { lastNav = "demo-prev"; if (demoStepDepth > 0) demoStepDepth--; return; }

@@ -290,6 +290,15 @@
         sessionStorage.removeItem("eoy_fx_state");
       } catch (e) {}
     }
+    function rememberFxReturn() {
+      try {
+        var m = pageMatch();
+        if (m && parseInt(m[2], 10) === 2) {
+          sessionStorage.setItem("eoy_fx_return", "1");
+          sessionStorage.setItem("eoy_fx_state", JSON.stringify({ phaseStep: phaseStep, active: active, extra: extra }));
+        }
+      } catch (e) {}
+    }
     function canPrevPage() {
       var m = pageMatch();
       if (!m) return false;
@@ -352,7 +361,8 @@
       next: function () {
         if (currentStep() < MAX_STEP) { train(); return true; }
         if (active === "corpus") { paintInput("first"); return true; }
-        return nextPage();
+        rememberFxReturn();
+        return false;
       },
       prev: function () {
         if (active === "first") {
@@ -363,7 +373,8 @@
           render();
           return true;
         }
-        return prevPage();
+        clearFxReturn();
+        return false;
       },
       hasNext: function () { return currentStep() < MAX_STEP || active === "corpus" || canNextPage(); },
       hasPrev: function () { return canPrevPage(); },

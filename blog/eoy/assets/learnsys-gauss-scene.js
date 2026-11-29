@@ -260,6 +260,14 @@
     window.addEventListener("tm:theme", function () { C = api.colors(); draw(); });
     resize();
     var lastPhase = null;
+    var SIGMA_STEPS = [2, 1.5, 1, 0.5, 0.2, 0.1];
+    function nextLowerSigma() {
+      var cur = typeof lastSigmaTarget === "number" ? lastSigmaTarget : sigma;
+      for (var i = 0; i < SIGMA_STEPS.length; i++) {
+        if (SIGMA_STEPS[i] < cur - 0.001) return SIGMA_STEPS[i];
+      }
+      return null;
+    }
     var introTimer = 0;
     var introToken = 0;
     var reduced = !!api.reducedMotion;
@@ -349,6 +357,15 @@
           });
         }, 110);
       },
+      next: function () {
+        var target = nextLowerSigma();
+        if (target == null) return false;
+        lastSigmaTarget = target;
+        nextSigmaValue = target;
+        setSigma(target, true);
+        return true;
+      },
+      hasNext: function () { return nextLowerSigma() != null; },
       resize: resize,
       pause: function () {},
       resume: function () { draw(); },
