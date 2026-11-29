@@ -7,7 +7,7 @@
   if (!document.getElementById("ls-induction-style")) {
     var st = document.createElement("style");
     st.id = "ls-induction-style";
-    st.textContent = '.ls-ind-scene{position:relative;width:100%;height:100%;min-height:360px;overflow:hidden;background:transparent}.ls-ind-scene .ls-ind-canvas{display:block;width:100%;height:100%;min-height:360px}.ls-ind-tip{position:absolute;z-index:20;max-width:260px;padding:6px 8px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-paper,#fff);color:var(--tm-ink,#000);font:13px/1.45 "Open Sans",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.12);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-tip.is-on{opacity:1}';
+    st.textContent = '.ls-ind-scene{position:relative;width:100%;height:100%;min-height:360px;overflow:hidden;background:transparent}.ls-ind-scene .ls-ind-canvas{display:block;width:100%;height:100%;min-height:360px}.ls-ind-tip{position:absolute;z-index:20;max-width:260px;padding:6px 8px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-paper,#fff);color:var(--tm-ink,#000);font:13px/1.45 "Open Sans",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.12);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-tip.is-on{opacity:1}.ls-ind-heat{position:absolute;z-index:21;width:270px;padding:6px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-paper,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-heat.is-on{opacity:1}.ls-ind-heat canvas{display:block;width:270px;height:200px}';
     document.head.appendChild(st);
   }
 
@@ -25,14 +25,24 @@
     var tipEl = document.createElement("div");
     tipEl.className = "ls-ind-tip";
     host.appendChild(tipEl);
+    var heatEl = document.createElement("div");
+    heatEl.className = "ls-ind-heat";
+    var heatCanvas = document.createElement("canvas");
+    heatCanvas.width = 270;
+    heatCanvas.height = 200;
+    heatEl.appendChild(heatCanvas);
+    host.appendChild(heatEl);
+    var heatCtx = heatCanvas.getContext("2d");
     root.appendChild(host);
     var ctx = canvas.getContext("2d");
     var W = 1, H = 1;
     var mode = "sequence";
+    var counter = false;
     var current = 6;
     var seqGeo = { xs: [], chipW: 0, chipH: 0, cy: 0 };
     var headsSel = 0;
     var hoverHits = [];
+    var matrixHits = [];
     var headsHits = [];
     var copyStep = 2;
     var copyHits = [];
@@ -46,6 +56,9 @@
       circuit: DE
         ? "Unten liegen die Token-Embeddings. Darüber Transformer-Layer 1 und 2. Jeder Layer hat zwei Sublayer: Attention und FFN. Die Attention in Layer 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Die Attention in Layer 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt; OV kopiert bellt. Die FFN-Sublayer prüfen den bisherigen Chat und die gelernten Trainingsmuster: Passt das Muster? Dann verstärken sie das Signal, sonst schwächen sie es. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
         : "The token embeddings sit at the bottom. Above them are Transformer-Layer 1 and 2. Each layer has two sublayers: attention and FFN. Attention in layer 1 reads the previous token and writes the predecessor into the residual stream. Attention in layer 2 builds the key from it and uses the current dog's query to hit the barks position; OV copies barks. The FFN sublayers read the previous chat and the learned training patterns: does the pattern fit? Then they strengthen the signal; otherwise they weaken it. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
+      circuitCounter: DE
+        ? "Gleicher Aufbau, anderer Kontext: Vor dem aktuellen Hund steht ruht. Die Attention-Heads schlagen weiter bellt vor, aber die FFN-Sublayer lesen ruht und schwächen das Kopiersignal. Das Unembedding wählt deshalb ruht statt bellt. Beide Transformer-Layer haben Attention und FFN als Sublayer; die Architektur bleibt gleich."
+        : "Same layout, different context: the current dog is preceded by rests. The attention heads still propose barks, but the FFN sublayers read rests and weaken the copy signal. Unembedding therefore chooses rests instead of barks. Both transformer layers have attention and FFN as sublayers; the architecture stays the same.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -926,6 +939,7 @@
       var subSize = small ? 6.8 : 7.4;
       var gap = w * 0.4;
       var showGauge = w >= 560;
+      var roleGain = counter ? 0.30 : 0.64;
       var dotY = y + (small ? 12 : 13);
 
       c.save();
@@ -982,10 +996,10 @@
         c.lineTo(gx + gw, gy);
         c.stroke();
         c.fillStyle = C.line;
-        c.fillRect(gx, gy - 2.5, gw * 0.62, 5);
+        c.fillRect(gx, gy - 2.5, gw * roleGain, 5);
         c.fillStyle = modColor;
         c.beginPath();
-        c.arc(gx + gw * 0.62, gy, 4, 0, Math.PI * 2);
+        c.arc(gx + gw * roleGain, gy, 4, 0, Math.PI * 2);
         c.fill();
         c.restore();
         txt(c, DE ? "schwächer / stärker" : "weaker / stronger", gx + gw / 2, y + h - 8, {
@@ -998,9 +1012,10 @@
         : "Two roles: attention copies (QK selects the source, OV writes the content). The FFN gate reads the previous chat and the patterns learned implicitly from the training data. Does the pattern fit this context? Then it strengthens the copy signal, otherwise it weakens it. Attention weight and other heads modulate too; learned, distributed control, not a conscious switch.");
     }
 
-    function drawFfnSublayer(c, x, y, w, h, layer) {
+    function drawFfnSublayer(c, x, y, w, h, layer, gate) {
       var modColor = C.teal || C.sky;
       var compact = h < 54;
+      var gain = typeof gate === "number" ? Math.max(0.08, Math.min(0.92, gate)) : 0.62;
       var signal = layer === 2
         ? (DE ? "Kopiersignal" : "copy signal")
         : (DE ? "Vorgänger-Signal" : "predecessor signal");
@@ -1044,14 +1059,14 @@
       c.lineTo(gx + gw, gy);
       c.stroke();
       c.fillStyle = C.line;
-      c.fillRect(gx, gy - 2.5, gw * 0.62, 5);
+      c.fillRect(gx, gy - 2.5, gw * gain, 5);
       c.fillStyle = modColor;
       c.beginPath();
-      c.arc(gx + gw * 0.62, gy, compact ? 3 : 4, 0, Math.PI * 2);
+      c.arc(gx + gw * gain, gy, compact ? 3 : 4, 0, Math.PI * 2);
       c.fill();
       c.restore();
-      txt(c, signal, x + w / 2, y + h - 5, {
-        align: "center", size: compact ? 5.6 : 6.0, color: C.muted
+      txt(c, (gain < 0.5 ? "− " : "+ ") + signal, x + w / 2, y + h - 5, {
+        align: "center", size: compact ? 5.6 : 6.0, color: gain < 0.5 ? C.lilac : C.muted
       });
 
       addHover(x, y, w, h, DE
@@ -1059,16 +1074,97 @@
         : "FFN in Transformer-Layer " + layer + ": reads the previous chat and the patterns learned implicitly from the training data. Does the pattern fit this context? Then it strengthens the " + signal + "; otherwise it weakens it. A simplified reading; attention weight and other heads modulate too.");
     }
 
+    function drawAttnHeat(c, layer) {
+      var mw = 270, mh = 200;
+      var color = layer === 2 ? C.gold : C.blue;
+      var head = layer === 2
+        ? (DE ? "Induction-Head" : "induction head")
+        : (DE ? "Previous-Token-Head" : "previous-token head");
+      var colLabels = DE ? ["Hund", "bellt", "⋯", "Hund"] : ["dog", "barks", "⋯", "dog"];
+      var rowLabels = DE ? ["Hund", "bellt", "⋮", "Hund"] : ["dog", "barks", "⋮", "dog"];
+      var values = layer === 2
+        ? [[0.10, 0.10, 0.10, 0.10], [0.10, 0.10, 0.10, 0.10], [0.10, 0.10, 0.10, 0.10], [0.10, 0.86, 0.10, 0.10]]
+        : [[0.12, 0.12, 0.12, 0.12], [0.86, 0.12, 0.12, 0.12], [0.12, 0.86, 0.12, 0.12], [0.12, 0.12, 0.86, 0.12]];
+      var x0 = 58, y0 = 58, cell = 24;
+      c.clearRect(0, 0, mw, mh);
+      txt(c, DE ? "Attention-Matrix" : "Attention matrix", 10, 13, {
+        size: 9, color: C.petrol, font: '800 9px "Barlow", "Open Sans", sans-serif'
+      });
+      txt(c, "Transformer-Layer " + layer + " · " + head, 10, 27, {
+        size: 6.6, color: color, font: '700 6.6px "Open Sans", sans-serif'
+      });
+      for (var r = 0; r < 4; r++) {
+        for (var q = 0; q < 4; q++) {
+          c.save();
+          c.fillStyle = V.alpha(C.line, 0.18);
+          c.fillRect(x0 + q * cell, y0 + r * cell, cell - 2, cell - 2);
+          c.fillStyle = V.alpha(color, 0.08 + values[r][q] * 0.82);
+          c.fillRect(x0 + q * cell + 1, y0 + r * cell + 1, cell - 4, cell - 4);
+          c.restore();
+        }
+      }
+      var hi = layer === 2 ? [3, 1] : [1, 0];
+      c.save();
+      c.strokeStyle = V.alpha(C.paper, 0.95);
+      c.lineWidth = 2;
+      c.strokeRect(x0 + hi[1] * cell - 1, y0 + hi[0] * cell - 1, cell, cell);
+      c.restore();
+      for (var i = 0; i < 4; i++) {
+        txt(c, colLabels[i], x0 + i * cell + (cell - 2) / 2, y0 - 9, {
+          align: "center", size: 6.3, color: C.soft, font: '600 6.3px "Open Sans", sans-serif'
+        });
+        txt(c, rowLabels[i], x0 - 8, y0 + i * cell + (cell - 2) / 2, {
+          align: "right", size: 6.3, color: C.soft, font: '600 6.3px "Open Sans", sans-serif'
+        });
+      }
+      txt(c, DE ? "Key" : "key", x0 + 2 * cell, y0 + 4 * cell + 12, { align: "center", size: 6, color: C.muted });
+      txt(c, DE ? "Query" : "query", x0 - 26, y0 + 2 * cell, { align: "center", size: 6, color: C.muted });
+
+      var gx = 183, gy = 174, gw = 66;
+      c.save();
+      for (var g = 0; g < 12; g++) {
+        c.fillStyle = V.alpha(color, 0.08 + g / 11 * 0.82);
+        c.fillRect(gx + g * (gw / 12), gy, gw / 12, 6);
+      }
+      c.restore();
+      txt(c, DE ? "wenig" : "low", gx - 2, gy + 15, { size: 5.8, color: C.muted });
+      txt(c, DE ? "viel" : "high", gx + gw + 2, gy + 15, { align: "right", size: 5.8, color: C.muted });
+
+      var note = layer === 2
+        ? (counter
+          ? (DE ? "Kontext ruht · Head: bellt · FFN-Gate: −" : "context rests · head: barks · FFN gate: −")
+          : (DE ? "Head schlägt „bellt“ vor · FFN-Gate: +" : "head proposes “barks” · FFN gate: +"))
+        : (counter
+          ? (DE ? "Kontext ruht · Previous-Token · FFN-Gate: −" : "context rests · previous token · FFN gate: −")
+          : (DE ? "Previous-Token: Vorgänger · FFN-Gate: +" : "previous token: predecessor · FFN gate: +"));
+      txt(c, note, 10, 188, { size: 6.2, color: layer === 2 ? color : C.soft });
+      txt(c, DE ? "illustrativ" : "illustrative", mw - 10, 188, { align: "right", size: 5.8, color: C.muted });
+    }
+
+    function showAttnHeat(x, y, layer) {
+      tipEl.classList.remove("is-on");
+      drawAttnHeat(heatCtx, layer);
+      heatEl.classList.add("is-on");
+      var left = Math.max(8, Math.min(x + 14, W - 292));
+      var top = Math.max(8, Math.min(y + 14, H - 222));
+      heatEl.style.left = left + "px";
+      heatEl.style.top = top + "px";
+    }
+
     function drawCircuit(c) {
       var pad = Math.max(16, Math.min(28, W * 0.04));
       var small = W < 680;
       var tok = DE ? "Hund" : "dog";
       var pred = DE ? "bellt" : "barks";
+      var ctxTok = counter ? (DE ? "ruht" : "rests") : "…";
+      var gates = counter ? [0.38, 0.24] : [0.56, 0.72];
       head(c, DE ? "Zwei Transformer-Layer" : "Two transformer layers", pad, 30, { size: small ? 16 : 20 });
-      txt(c, small
-        ? (DE ? "Beide Layer: Attention kopiert, FFN prüft den Kontext und regelt das Signal." : "Both layers: attention copies, FFN checks context and scales the signal.")
-        : (DE ? "Layer 1 schreibt den Vorgänger, Layer 2 kopiert. Beide FFNs prüfen den Kontext: passt? + verstärken, sonst − schwächen." : "Layer 1 writes the predecessor, layer 2 copies. Both FFNs check context: fit? + strengthen, else − weaken."),
-        pad, 50, { size: small ? 8.6 : 9.2, color: C.muted });
+      var subtitle = counter
+        ? (DE ? "Gleicher Aufbau, anderer Kontext: „ruht“ statt „…“. Head: bellt, FFN: −, Ausgabe: ruht." : "Same layout, other context: “rests” instead of “…”. Head: barks, FFN: −, output: rests.")
+        : (small
+          ? (DE ? "Beide Layer: Attention kopiert, FFN prüft den Kontext und regelt das Signal." : "Both layers: attention copies, FFN checks context and scales the signal.")
+          : (DE ? "Layer 1 schreibt den Vorgänger, Layer 2 kopiert. Beide FFNs prüfen den Kontext: passt? + verstärken, sonst − schwächen." : "Layer 1 writes the predecessor, layer 2 copies. Both FFNs check context: fit? + strengthen, else − weaken."));
+      txt(c, subtitle, pad, 50, { size: small ? 8.6 : 9.2, color: C.muted });
       accent(c, pad, 64, 38);
 
       var yTok = H * 0.62;
@@ -1095,11 +1191,11 @@
       drawLayerBand(c, pad, layer2Top, W - 2 * pad, badgeY - layer2Top, C.gold,
         DE ? "Transformer-Layer 2" : "Transformer-Layer 2",
         small ? (DE ? "Attention · Induction" : "attention · induction") : (DE ? "Attention · Induction-Head" : "attention · induction head"),
-        DE ? "Transformer-Layer 2: Die Attention (Induktionskopf) vergleicht die Query des aktuellen Tokens mit dem Key. Der Key enthält den Vorgänger aus Layer 1." : "Transformer-Layer 2: attention (induction head) compares the current token's query with the key. The key contains the predecessor from layer 1.");
+        null);
       drawLayerBand(c, pad, badgeY, W - 2 * pad, layer1Bottom - badgeY, C.blue,
         DE ? "Transformer-Layer 1" : "Transformer-Layer 1",
         small ? (DE ? "Attention · Previous" : "attention · previous") : (DE ? "Attention · Previous-Token-Head" : "attention · previous-token head"),
-        DE ? "Transformer-Layer 1: Die Attention (Previous-Token-Head) liest das Token an Position 1 und schreibt an Position 2 die Vorgängerinformation." : "Transformer-Layer 1: attention (previous-token head) reads the token at position 1 and writes the predecessor information at position 2.");
+        null);
       drawLayerBand(c, pad, embTop, W - 2 * pad, embBottom - embTop, C.teal || C.sky,
         small ? (DE ? "Embed" : "Embed") : (DE ? "Embedding" : "Embedding"), small ? (DE ? "Tokens" : "tokens") : (DE ? "Token-Vektoren" : "token vectors"),
         DE ? "Embedding-Layer: Hier liegen die Token-Vektoren für Hund, bellt, …, Hund an ihren Positionen." : "Embedding layer: the token vectors for dog, barks, …, dog sit here at their positions.");
@@ -1116,9 +1212,11 @@
       c.restore();
       txt(c, "→", ffnX - 8, layer2Top + 21, { align: "center", size: 9, color: C.muted });
       txt(c, "→", ffnX - 8, badgeY + 21, { align: "center", size: 9, color: C.muted });
+      addMatrixHover(pad, layer2Top, ffnX - pad - 4, badgeY - layer2Top, 2);
+      addMatrixHover(pad, badgeY, ffnX - pad - 4, layer1Bottom - badgeY, 1);
 
-      drawFfnSublayer(c, ffnX + 6, layer2Top + 6, W - pad - ffnX - 18, badgeY - layer2Top - 12, 2);
-      drawFfnSublayer(c, ffnX + 6, badgeY + 4, W - pad - ffnX - 18, layer1Bottom - badgeY - 8, 1);
+      drawFfnSublayer(c, ffnX + 6, layer2Top + 6, W - pad - ffnX - 18, badgeY - layer2Top - 12, 2, gates[1]);
+      drawFfnSublayer(c, ffnX + 6, badgeY + 4, W - pad - ffnX - 18, layer1Bottom - badgeY - 8, 1, gates[0]);
 
       // Layer 2: query at position 4 travels up into the layer and meets the key at the boundary.
       curveArrow(c, [
@@ -1146,7 +1244,7 @@
       // Token row.
       chipBox(c, tok, x0, yTok, tw, th, C.green, true);
       chipBox(c, pred, x1, yTok, tw, th, C.sky, true);
-      chipBox(c, "…", x2, yTok, tw, th, C.lineStrong, false);
+      chipBox(c, ctxTok, x2, yTok, tw, th, counter ? C.lilac : C.lineStrong, counter);
       chipBox(c, tok, x3, yTok, tw, th, C.gold, true);
       var xs = [x0, x1, x2, x3];
       for (var i = 0; i < xs.length; i++) {
@@ -1154,7 +1252,9 @@
       }
       addHover(x0 - tw / 2, yTok - th / 2, tw, th, DE ? "Früheres „" + tok + "“ (Position 1)." : "Earlier “" + tok + "” (position 1).");
       addHover(x1 - tw / 2, yTok - th / 2, tw, th, DE ? "„" + pred + "“ (Position 2). Es folgte auf das frühere „" + tok + "“." : "“" + pred + "” (position 2). It followed the earlier “" + tok + "”.");
-      addHover(x2 - tw / 2, yTok - th / 2, tw, th, DE ? "Dazwischen liegt Kontext." : "Context lies in between.");
+      addHover(x2 - tw / 2, yTok - th / 2, tw, th, counter
+        ? (DE ? "Anderer Kontext: Vor dem aktuellen „Hund“ steht „ruht“." : "Different context: the current “dog” is preceded by “rests”.")
+        : (DE ? "Dazwischen liegt Kontext." : "Context lies in between."));
       addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
       // Layer 1 writes the predecessor; the residual is handed to the key in layer 2.
@@ -1182,7 +1282,7 @@
       var ovW = pillWidth(c, ovText, labelSize);
       var ovX = (x1 + x3) / 2;
       textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
-      addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil des Induktionskopfs kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part of the induction head copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
+      addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil schreibt den Inhalt der Trefferstelle lokal in den Residualvektor der aktuellen Position. Dort ist danach mehr von „" + pred + "“ enthalten. Ob das für das nächste Token reicht, entscheiden FFN-Gates, andere Heads und das Unembedding." : "The OV part writes the content from the matched position locally into the residual vector at the current position. Afterwards more of “" + pred + "” is present there. Whether that is enough for the next token is decided by the FFN gates, other heads, and unembedding.");
 
       var showRoles = H >= 460 && W >= 520;
       if (showRoles) {
@@ -1212,10 +1312,16 @@
         c.restore();
         txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 10, color: C.petrol, font: '800 10px "Barlow", "Open Sans", sans-serif' });
         txt(c, DE ? "illustrativ" : "illustrative", outX + outW - 10, outY + 11, { align: "right", size: 6.4, color: C.muted });
-        var sourceLine = DE ? "Aus dem aktuellen „" + tok + "“ — Heads + FFN + Kontext kodieren ihn → „" + pred + "“." : "From the current “" + tok + "” — heads + FFN + context encode it → “" + pred + "”.";
+        var sourceLine = counter
+          ? (DE ? "Kontext „ruht“: Das FFN-Gate schwächt die Kopie; das Unembedding wählt „ruht“." : "Context “rests”: the FFN gate weakens the copy; unembedding chooses “rests”.")
+          : (DE ? "Heads + FFN + Kontext: Die Kopie kommt durch → „" + pred + "“." : "Heads + FFN + context: the copy gets through → “" + pred + "”.");
         var sourceEnd = wrapText(c, sourceLine, outX + 10, outY + 25, outW - 20, 9, { size: 6.6, color: C.soft });
         var rowY = Math.max(outY + 55, sourceEnd + 4);
-        var rows = [
+        var rows = counter ? [
+          { t: ctxTok, p: 0.58, col: C.lilac, strong: true },
+          { t: pred, p: 0.18, col: C.gold, strong: false },
+          { t: tok, p: 0.14, col: C.sky, strong: false }
+        ] : [
           { t: pred, p: 0.62, col: C.gold, strong: true },
           { t: tok, p: 0.18, col: C.sky, strong: false },
           { t: "…", p: 0.06, col: C.lineStrong, strong: false }
@@ -1230,13 +1336,17 @@
           c.fillStyle = r.col;
           c.fillRect(barX, y - 2.5, Math.max(2, barW * r.p), 5);
           c.restore();
-          txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? C.gold : C.muted });
+          txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? r.col : C.muted });
         });
-        addHover(outX, outY, outW, outH, DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Attention-Heads, die FFN-Gates und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both attention heads, the FFN gates, and the context; unembedding now points to “barks”. The numbers are illustrative.");
+        addHover(outX, outY, outW, outH, counter
+          ? (DE ? "Unembedding im Gegenbeispiel: Der Head schlägt „bellt“ vor, aber das FFN-Gate liest „ruht“ und schwächt die Kopie. Das Unembedding wählt „ruht“. Die Zahlen sind illustrativ." : "Unembedding in the counterexample: the head proposes “barks”, but the FFN gate reads “rests” and weakens the copy. Unembedding chooses “rests”. The numbers are illustrative.")
+          : (DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Attention-Heads, die FFN-Gates und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both attention heads, the FFN gates, and the context; unembedding now points to “barks”. The numbers are illustrative."));
       } else {
         V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 88, V.alpha(C.gold, 0.9), 1.3, 5);
-        txt(c, DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: bellt 62 %" : "From the current “" + tok + "” → unembedding: barks 62%", W - pad, 78, {
-          align: "right", size: 7.2, color: C.gold, bg: C.paper, bgAlpha: 0.9
+        txt(c, counter
+          ? (DE ? "Kontext ruht → FFN − → Unembedding: ruht 58 %" : "context rests → FFN − → unembedding: rests 58%")
+          : (DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: bellt 62 %" : "From the current “" + tok + "” → unembedding: barks 62%"), W - pad, 78, {
+          align: "right", size: 7.2, color: counter ? C.lilac : C.gold, bg: C.paper, bgAlpha: 0.9
         });
       }
 
@@ -1570,6 +1680,10 @@
       hoverHits.push({ x: x, y: y, w: w, h: h, text: text });
     }
 
+    function addMatrixHover(x, y, w, h, layer) {
+      matrixHits.push({ x: x, y: y, w: w, h: h, layer: layer });
+    }
+
     function updateTip(x, y) {
       var hit = null;
       for (var i = hoverHits.length - 1; i >= 0; i--) {
@@ -1587,8 +1701,17 @@
       }
       if (!hit) {
         tipEl.classList.remove("is-on");
+        for (var m = matrixHits.length - 1; m >= 0; m--) {
+          var mh = matrixHits[m];
+          if (x >= mh.x && x <= mh.x + mh.w && y >= mh.y && y <= mh.y + mh.h) {
+            showAttnHeat(x, y, mh.layer);
+            return;
+          }
+        }
+        heatEl.classList.remove("is-on");
         return;
       }
+      heatEl.classList.remove("is-on");
       tipEl.textContent = hit.text;
       tipEl.classList.add("is-on");
       var left = Math.max(8, Math.min(x + 14, W - 270));
@@ -1602,6 +1725,7 @@
     function draw() {
       if (!W || !H) return;
       hoverHits = [];
+      matrixHits = [];
       drawStage(ctx);
       if (mode === "copy") drawCopy(ctx);
       else if (mode === "circuit") drawCircuit(ctx);
@@ -1619,14 +1743,17 @@
     }
 
     function setAria() {
-      canvas.setAttribute("aria-label", ARIA[mode] || ARIA.sequence);
+      var key = mode === "circuit" && counter ? "circuitCounter" : mode;
+      canvas.setAttribute("aria-label", ARIA[key] || ARIA.sequence);
     }
 
     function setCanvasTip() {
       canvas.setAttribute("data-tip", mode === "copy"
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
-          ? (DE ? "Unten die Embeddings; darüber Transformer-Layer 1 und 2 mit Attention und FFN als Sublayer. Attention kopiert, FFN prüft Chat + Training und verstärkt oder schwächt das Signal; oben das Unembedding." : "Embeddings at the bottom; above them Transformer-Layer 1 and 2 with attention and FFN as sublayers. Attention copies, FFN checks chat + training and strengthens or weakens the signal; unembedding at the top.")
+          ? (counter
+            ? (DE ? "Gleicher Aufbau, anderer Kontext: Vor dem aktuellen Hund steht ruht. Die Attention schlägt bellt vor, die FFN-Gates schwächen die Kopie, das Unembedding wählt ruht." : "Same layout, different context: the current dog is preceded by rests. Attention proposes barks, the FFN gates weaken the copy, unembedding chooses rests.")
+            : (DE ? "Unten die Embeddings; darüber Transformer-Layer 1 und 2 mit Attention und FFN als Sublayer. Attention kopiert, FFN prüft Chat + Training und verstärkt oder schwächt das Signal; oben das Unembedding." : "Embeddings at the bottom; above them Transformer-Layer 1 and 2 with attention and FFN as sublayers. Attention copies, FFN checks chat + training and strengthens or weakens the signal; unembedding at the top."))
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
             : mode === "emergence"
@@ -1635,9 +1762,12 @@
     }
 
     function setMode(next) {
-      if (next !== "sequence" && next !== "copy" && next !== "circuit" && next !== "heads" && next !== "emergence") return;
-      if (next === mode) return;
-      mode = next;
+      if (next !== "sequence" && next !== "copy" && next !== "circuit" && next !== "circuitCounter" && next !== "heads" && next !== "emergence") return;
+      var nextCounter = next === "circuitCounter";
+      var nextMode = nextCounter ? "circuit" : next;
+      if (nextMode === mode && nextCounter === counter) return;
+      mode = nextMode;
+      counter = nextCounter;
       setAria();
       setCanvasTip();
       draw();
@@ -1727,7 +1857,7 @@
       var r = canvas.getBoundingClientRect();
       updateTip(e.clientX - r.left, e.clientY - r.top);
     });
-    canvas.addEventListener("pointerleave", function () { tipEl.classList.remove("is-on"); });
+    canvas.addEventListener("pointerleave", function () { tipEl.classList.remove("is-on"); heatEl.classList.remove("is-on"); });
     fit();
 
     return {

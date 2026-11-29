@@ -101,3 +101,19 @@ file after every completed item.
       element with its own hover target.
     - Induction circuit fixed first; audit every other demo (`updateTip` /
       pointer handling) and keep the rule global.
+15. **Induction circuit — context counterexample** — done
+    - Add a second circuit sub-demo after the normal one, reachable with
+      Next/arrow keys, with the same architecture and layout.
+    - Different context: the induction head still proposes the copy, but the
+      FFN gate attenuates it and unembedding chooses another token.
+    - FFN gates strengthen by different amounts in the normal case; both
+      signals still get through. In the counterexample they suppress the copy.
+16. **Induction — attention-head matrices on hover** — done
+    - Hovering the attention sublayer of either transformer layer shows a
+      colourful attention heatmap for the example sentence.
+    - Use token labels plus ellipsis/dots like a TeMML pmatrix, but heatmap
+      cells instead of numbers. Keep it in the hover card.
+17. **Induction — OV wording** — done
+    - Remove “dadurch steigt seine Wahrscheinlichkeit”. OV writes the content
+      locally into the residual vector; whether it wins is decided later by FFN,
+      other heads, and unembedding.
