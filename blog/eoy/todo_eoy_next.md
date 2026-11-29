@@ -122,7 +122,7 @@ file after every completed item.
     - Explain that the second fine-tuning question was not in the dataset: step 1 learns facts such as what Wikipedia says about Italy, step 2 learns the question-and-answer form, so the model can answer questions on topics for which it saw no questions.
 19. **„Grenzen: Was LLMs nicht zuverlässig können“ — immersive Überarbeitung** — open
     - Weniger Text, stärkere visuelle Führung, klare Beispiele; nicht wie eine Liste von Einschränkungen, sondern als erlebbarer Testparcours.
-20. **„Neuronale Netze approximieren jede Funktion“ — Overlay-Fix, endgültig** — open, LAST
+20. **„Neuronale Netze approximieren jede Funktion“ — Overlay-Fix, endgültig** — done
     - Formeln (live), eigenes Bild, Grenzen und alle Details dürfen beim Öffnen niemals über dem Bild/den Overlays liegen.
     - Fünf verschiedene Ansichten/Öffnungszustände durchtesten; Layout so bauen, dass der geöffnete Inhalt den Bildbereich nach unten schiebt statt ihn zu überdecken.
 21. **Architektur als Funktion — Testdatensatz & Pfad** — done

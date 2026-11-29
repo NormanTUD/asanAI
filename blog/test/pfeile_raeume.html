@@ -660,15 +660,15 @@ a{color:var(--gold)}
 
   <section class="slide" data-slide="4" data-no="05" data-scene="identity">
     <div class="copy">
-      <div class="section-head"><span class="section-no">05</span><span class="section-title">Gleichheit</span></div>
+      <div class="section-head"><span class="section-no">05</span><span class="section-title">Gruppoid</span></div>
       <p class="sentence">Gleichheit ist kein Ja/Nein. Sie ist ein Gruppoid.</p>
       <p class="body-text">Ein <b>Gruppoid</b> ist eine Kategorie, in der jeder Pfeil umkehrbar ist: viele Objekte, viele Wege — und jeder Weg läuft auch zurück. In der Homotopietypentheorie ist <code>x = y</code> selbst ein Typ; ein <b>Set</b> ist der Spezialfall, in dem zwischen zwei Punkten höchstens ein Weg liegt.</p>
     </div>
     <div class="visual">
       <div class="frame">
-        <div class="frame-head"><span class="label">Identitätstyp · Pfadraum</span><span class="label">x = y</span></div>
+        <div class="frame-head"><span class="label">Identitätstyp · Gruppoid</span><span class="label">x = y</span></div>
         <div class="canvas-wrap"><canvas data-canvas="identity" aria-label="Zwei Punkte mit mehreren Wegen und einem zweidimensionalen Weg zwischen Wegen"></canvas></div>
-        <div class="frame-foot"><span class="label">Set</span><span class="label hot">alle Pfadräume kontraktibel</span></div>
+        <div class="frame-foot"><span class="label">Gruppoid</span><span class="label hot">jeder Pfeil umkehrbar</span></div>
       </div>
     </div>
   </section>
@@ -677,7 +677,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">06</span><span class="section-title">Natürliche Zahlen</span></div>
       <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
-      <p class="body-text"><code>0</code> und <code>succ</code>: Der Recursor erzeugt die nächste Zahl, <code>succ</code> identifiziert nichts. Die Typ-Version trägt nur diese Gestalt — <b>kein Mitgliedschafts-Ballast</b>, keine unerwarteten Konsequenzen. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort wird <code>2 ⊆ 3</code> plötzlich wahr. Beide sind <b>homotop</b> — dieselbe Zahl bis auf die konkrete Instantiierung —, aber <b>nicht isotop</b>: die Verschachtelung ist zusätzliche Information, die man mitnimmt.</p>
+      <p class="body-text"><code>0</code> und <code>succ</code>: Der Konstruktor <code>succ</code> erzeugt die nächste Zahl und identifiziert nichts; der Recursor sagt, wie man über sie rechnet. Die Typ-Version trägt nur diese Gestalt — <b>kein Mitgliedschafts-Ballast</b>, keine unerwarteten Konsequenzen. Die Mengenlehre baut dieselbe Zahl als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>; dort wird <code>2 ⊆ 3</code> plötzlich wahr. Die Elemente entsprechen sich (<code>n ↦ n</code>); die <b>ganzen Räume</b> <code>ℕ</code> und <code>ω</code> sind sogar <b>homöomorph</b> — also erst recht homotop. Die <b>konkreten Konstruktionen</b> sind nicht isotop: die Verschachtelung ist zusätzliche Information, die man mitnimmt.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -692,7 +692,7 @@ a{color:var(--gold)}
     <div class="copy">
       <div class="section-head"><span class="section-no">07</span><span class="section-title">Homotopie / Isotopie</span></div>
       <p class="sentence">Homotopie darf Information verlieren. Isotopie trägt sie mit.</p>
-      <p class="body-text">Torus und Kaffeetasse haben dasselbe Loch, also dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind als Einbettungen homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
+      <p class="body-text">Torus und Kaffeetasse sind sogar <b>homöomorph</b> — also erst recht dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind als Einbettungen homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
     </div>
     <div class="visual">
       <div class="frame">
@@ -1572,6 +1572,10 @@ function drawNat(t, st, age) {
   label(ctx, '0 : ℕ    succ : ℕ → ℕ', w * .05, h * .14, { align: 'left', font: `500 8px ${MONO}`, color: C.gold });
   label(ctx, 'nur Gestalt · kein Membership-Ballast', w * .05, h * .185, { align: 'left', font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .7) });
   label(ctx, 'MENGENLEHRE · von Neumann', w * .95, h * .095, { align: 'right', font: `500 10px ${MONO}`, color: C.violet });
+  if (w > 640) {
+    label(ctx, 'ℕ  ≃  ω', w * .5, h * .095, { font: `400 15px ${SERIF}`, color: C.gold, glow: 5 });
+    label(ctx, 'homöomorph · Bijektion n ↦ n', w * .5, h * .142, { font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .72) });
+  }
   label(ctx, 'Ballast: Mitgliedschaft · 2 ⊆ 3 wird wahr', w * .95, h * .14, { align: 'right', font: `500 7.5px ${MONO}`, color: hexA(C.rose, .75) });
   const cols = [0, 1, 2, 3];
   const xs = [w * .14, w * .38, w * .62, w * .86];
@@ -1604,8 +1608,7 @@ function drawNat(t, st, age) {
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, yPoint + 22); ctx.lineTo(x, boxTop - 4); ctx.stroke();
     ctx.restore();
-    label(ctx, '≅', x + 12, (yPoint + boxTop) / 2, { font: `400 16px ${SERIF}`, color: hexA(C.gold, .8) });
-    label(ctx, 'homotop', x - 13, (yPoint + boxTop) / 2, { align: 'right', font: `500 7px ${MONO}`, color: hexA(C.cyan, .62) });
+    label(ctx, '↦', x + 12, (yPoint + boxTop) / 2, { font: `400 16px ${SERIF}`, color: hexA(C.gold, .85) });
     seedGlow(ctx, x, yPoint, newest ? 17 : 11, n === 0 ? C.gold : C.cyan);
     ctx.fillStyle = 'rgba(8,13,20,.96)';
     ctx.strokeStyle = newest ? C.gold : 'rgba(121,228,211,.65)';
@@ -1641,12 +1644,15 @@ function drawNat(t, st, age) {
     ctx.restore();
   }
   const stepText = ['0', '0, 1', '0, 1, 2', '0, 1, 2, 3'][step];
-  pill(ctx, `Schritt ${step + 1}/4 · ${stepText}`, w * .5, h * .965, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
+  pill(ctx, `Schritt ${step + 1}/4 · ${stepText}`, w * .5, h * .95, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
   if (step >= 3) {
-    label(ctx, 'homotop · gleiche Gestalt', w * .30, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.green, .9) });
-    label(ctx, 'nicht isotop · andere Instantiierung', w * .70, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.rose, .9) });
-    label(ctx, 'Typ: weniger Ballast', w * .30, h * .925, { font: `500 7px ${MONO}`, color: hexA(C.cyan, .6) });
-    label(ctx, 'Menge: mehr Ballast', w * .70, h * .925, { font: `500 7px ${MONO}`, color: hexA(C.rose, .55) });
+    if (w > 620) {
+      label(ctx, 'homöomorph · Bijektion n ↦ n', w * .30, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.green, .9) });
+      label(ctx, 'nicht isotop · andere Konstruktion', w * .70, h * .885, { font: `500 8px ${MONO}`, color: hexA(C.rose, .9) });
+    } else {
+      label(ctx, '≃ homöomorph', w * .27, h * .885, { font: `500 7px ${MONO}`, color: hexA(C.green, .9) });
+      label(ctx, '≠ isotop', w * .73, h * .885, { font: `500 7px ${MONO}`, color: hexA(C.rose, .9) });
+    }
   }
 }
 
