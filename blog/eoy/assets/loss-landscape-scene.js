@@ -225,7 +225,7 @@
       if (loaderEl) loaderEl.hidden = false;
       setStatus(DE ? "Berechne die Loss-Fläche …" : "Computing the loss surface …");
       readout.innerHTML = '<span>' + (DE ? "Die Fläche wird im Hintergrund berechnet." : "The surface is computed in the background.") + '</span>';
-      worker = new Worker("assets/loss-landscape-worker.js?v=6");
+      worker = new Worker("assets/loss-landscape-worker.js?v=9");
       worker.onmessage = function (e) {
         data = e.data;
         started = false;
@@ -245,7 +245,7 @@
     function tick() {
       if (!playing || !data) return;
       var tr = trajectory();
-      if (step < tr.length - 1) { step++; draw(); timer = setTimeout(tick, 55); return; }
+      if (step < tr.length - 1) { step++; draw(); timer = setTimeout(tick, 40); return; }
       playing = false;
       started = true;
       finished = optimizer === "momentum";
@@ -256,10 +256,14 @@
         : (DE ? optimizer.toUpperCase() + " fertig · Weiter für " + nextName + "." : optimizer.toUpperCase() + " done · Next for " + nextName + "."));
       pauseBtn.textContent = DE ? "Nochmal" : "Again";
     }
-    function startTraining() {
+    function startTraining(restart) {
       if (!data) { startWorker(); return; }
+      var tr = trajectory();
+      if (restart || !started || finished || step >= tr.length - 1) {
+        step = 0;
+        formulaKey = "";
+      }
       playing = true; finished = false; started = true; clearTimeout(timer); timer = 0;
-      step = 0; formulaKey = "";
       optEls.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-opt") === optimizer); });
       setStatus(DE ? "Training läuft: " + optimizer.toUpperCase() + "." : "Training: " + optimizer.toUpperCase() + ".");
       pauseBtn.textContent = DE ? "Pause" : "Pause";
@@ -268,7 +272,7 @@
     function pause() { playing = false; clearTimeout(timer); timer = 0; pauseBtn.textContent = DE ? "Weiter" : "Resume"; }
     function resumeTraining() {
       if (!data) { startWorker(); return; }
-      if (finished) { startTraining(); return; }
+      if (finished || step >= trajectory().length - 1) { startTraining(true); return; }
       playing = true; clearTimeout(timer); timer = 0;
       pauseBtn.textContent = DE ? "Pause" : "Pause";
       timer = setTimeout(tick, 120);
@@ -281,11 +285,11 @@
       setStatus(DE ? "Bereit · " + optimizer.toUpperCase() + " zurückgesetzt." : "Ready · " + optimizer.toUpperCase() + " reset.");
       if (data) draw();
     }
-    trainBtn.addEventListener("click", startTraining);
+    trainBtn.addEventListener("click", function () { startTraining(false); });
     pauseBtn.addEventListener("click", function () {
       if (playing) { pause(); return; }
       if (!data) { startWorker(); return; }
-      if (step >= trajectory().length - 1) { startTraining(); return; }
+      if (step >= trajectory().length - 1) { startTraining(true); return; }
       playing = true;
       pauseBtn.textContent = DE ? "Pause" : "Pause";
       timer = setTimeout(tick, 160);
@@ -370,15 +374,15 @@
           if (optimizer === "momentum") return false;
           var oi = optOrder.indexOf(optimizer);
           setOpt(optOrder[oi + 1]);
-          startTraining();
+          startTraining(true);
           return true;
         }
-        if (!started) { startTraining(); return true; }
+        if (!started) { startTraining(true); return true; }
         if (optimizer === "momentum" && step >= trajectory().length - 1) return false;
         var ci = optOrder.indexOf(optimizer);
         if (ci < optOrder.length - 1) {
           setOpt(optOrder[ci + 1]);
-          startTraining();
+          startTraining(true);
           return true;
         }
         return false;

@@ -109,7 +109,7 @@
     }
     function parseCsv(text) {
       var parts = String(text).split(/[\s,;]+/).filter(Boolean);
-      if (parts.length < 2 || parts.length > 8) return null;
+      if (parts.length < 1 || parts.length > 8) return null;
       var vals = parts.map(function (p) { return Number(p); });
       for (var i = 0; i < vals.length; i++) if (!isFinite(vals[i])) return null;
       return vals;
@@ -188,6 +188,7 @@
       var lower = Math.max(16, bottom - g.baseY);
       var unit = Math.min(upper, lower) * 0.92 / maxAbs;
       var barW = Math.min(20, slotW * 0.26);
+      var barGap = 8;
       var stagger = Math.min(0.045, 0.28 / Math.max(1, n - 1));
       var denom = Math.max(0.01, 1 - (n - 1) * stagger);
       ctx.save();
@@ -209,17 +210,17 @@
         var zTop = z >= 0 ? g.baseY - zh : g.baseY;
         ctx.globalAlpha = t * 0.55;
         ctx.fillStyle = C.blue;
-        ctx.fillRect(cx - barW - 2, zTop, barW, zh);
+        ctx.fillRect(cx - barGap / 2 - barW, zTop, barW, zh);
         ctx.globalAlpha = t * 0.95;
         ctx.fillStyle = C.gold;
-        ctx.fillRect(cx + 2, g.baseY - ph, barW, ph);
+        ctx.fillRect(cx + barGap / 2, g.baseY - ph, barW, ph);
         ctx.globalAlpha = t * grow;
         ctx.textAlign = "center";
         ctx.font = '600 ' + api.font("canvas-sm") + 'px "Open Sans", sans-serif';
         ctx.fillStyle = C.blue;
-        ctx.fillText(num(z, 2), cx - barW / 2 - 1, z >= 0 ? g.baseY - zh - 6 : g.baseY + 12);
+        ctx.fillText(num(z, 2), cx - barGap / 2 - barW / 2, z >= 0 ? g.baseY - zh - 6 : g.baseY + 12);
         ctx.fillStyle = C.gold;
-        ctx.fillText(Math.round(p * 100) + "%", cx + barW / 2 + 1, g.baseY - ph - 6);
+        ctx.fillText(Math.round(p * 100) + "%", cx + barGap / 2 + barW / 2, g.baseY - ph - 6);
         softHits.push({ i: i, cx: cx, x0: x0 + slotW * i, x1: x0 + slotW * (i + 1), z: z, p: p });
       }
       ctx.restore();
@@ -279,7 +280,7 @@
       softChips.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-soft") === softPreset); });
     }
     function setSoftValues(vals, preset) {
-      if (!vals || vals.length < 2) return;
+      if (!vals || vals.length < 1) return;
       softFrom = softDisplay();
       softTo = vals.slice();
       softPreset = preset || "custom";
@@ -388,11 +389,13 @@
         if (!text) { csvStatus.textContent = ""; csvStatus.classList.remove("is-error"); return; }
         var vals = parseCsv(text);
         if (!vals) {
-          csvStatus.textContent = DE ? "Bitte 2–8 Zahlen mit Komma trennen." : "Enter 2–8 numbers separated by commas.";
+          csvStatus.textContent = DE ? "Bitte 1–8 Zahlen mit Komma trennen." : "Enter 1–8 numbers separated by commas.";
           csvStatus.classList.add("is-error");
           return;
         }
-        csvStatus.textContent = DE ? "Übernommen: " + vals.length + " Werte" : "Applied: " + vals.length + " values";
+        csvStatus.textContent = DE
+          ? "Übernommen: " + vals.length + (vals.length === 1 ? " Wert" : " Werte")
+          : "Applied: " + vals.length + (vals.length === 1 ? " value" : " values");
         csvStatus.classList.remove("is-error");
         setSoftValues(vals, "custom");
       }, 220);

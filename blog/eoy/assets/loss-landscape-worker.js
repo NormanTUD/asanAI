@@ -37,9 +37,14 @@ function optimum() {
 function trajectory(opt, lr, startA, startB, steps) {
   var a = startA, b = startB;
   var va = 0, vb = 0, ma = 0, mb = 0, sa = 0, sb = 0;
-  var out = [];
+  var out = [], stable = 0, last = loss(a, b);
   for (var k = 0; k <= steps; k++) {
-    out.push({ a: a, b: b, loss: loss(a, b) });
+    var currentLoss = loss(a, b);
+    out.push({ a: a, b: b, loss: currentLoss });
+    if (k > 0 && Math.abs(currentLoss - last) < 1e-6) stable += 1;
+    else stable = 0;
+    last = currentLoss;
+    if (stable >= 12) break;
     var g = grad(a, b);
     if (opt === "sgd") {
       a -= lr * g.a;
@@ -87,7 +92,7 @@ self.onmessage = function (e) {
     };
   }
   var lr = Math.max(0.01, Math.min(0.3, Number(e.data.lr) || 0.08));
-  var startA = -2.10, startB = -2.10, steps = 38;
+  var startA = -2.10, startB = -2.10, steps = 900;
   var sgd = trajectory("sgd", lr, startA, startB, steps);
   var adam = trajectory("adam", lr, startA, startB, steps);
   var momentum = trajectory("momentum", lr, startA, startB, steps);

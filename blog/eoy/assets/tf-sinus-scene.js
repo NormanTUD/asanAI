@@ -160,8 +160,8 @@
     var TARGET_EPOCHS = 180;
     var gen = 0;
     var data = {
-      linear: { model: null, curve: [], epochs: 0, loss: 0, history: [] },
-      net: { model: null, curve: [], epochs: 0, loss: 0, history: [] }
+      linear: { model: null, curve: [], epochs: 0, loss: 0, history: [], lastLoss: null, lastChangeEpoch: 0, plateauStopped: false },
+      net: { model: null, curve: [], epochs: 0, loss: 0, history: [], lastLoss: null, lastChangeEpoch: 0, plateauStopped: false }
     };
     function active() { return data[phase]; }
     function fitSmall(cv, host) {
@@ -321,6 +321,9 @@
       data.linear.epochs = 0;
       data.linear.loss = initialLoss(m);
       data.linear.history = [data.linear.loss];
+      data.linear.lastLoss = data.linear.loss;
+      data.linear.lastChangeEpoch = 0;
+      data.linear.plateauStopped = false;
     }
     function buildNet() {
       if (data.net.model) data.net.model.dispose();
@@ -335,6 +338,9 @@
       data.net.epochs = 0;
       data.net.loss = initialLoss(m);
       data.net.history = [data.net.loss];
+      data.net.lastLoss = data.net.loss;
+      data.net.lastChangeEpoch = 0;
+      data.net.plateauStopped = false;
     }
     function subScript(n) {
       return String(n).split("").map(function (d) {
@@ -761,6 +767,7 @@
       readout.innerHTML = '<span><b>' + (DE ? "Modell" : "model") + '</b> ' + model + '</span>' +
         '<span><b>' + (DE ? "Epochen" : "epochs") + '</b> ' + a.epochs + '</span>' +
         '<span><b>Loss</b> ' + V.fmt(a.loss, 4) + '</span>' +
+        (a.plateauStopped ? '<span><b>' + (DE ? "Status" : "status") + '</b> ' + (DE ? "Loss 50 Epochen unverändert" : "loss unchanged for 50 epochs") + '</span>' : '') +
         '<span><b>' + (DE ? "außen" : "outside") + '</b> ' + (outside == null ? "—" : V.fmt(outside, 3)) + '</span>' +
         (customData ? '<span><b>' + (DE ? "Daten" : "data") + '</b> ' + points.length + (DE ? " eigene" : " custom") + '</span>' : '') +
         (params ? '<span><b>w</b> ' + V.fmt(params.w) + '</span><span><b>b</b> ' + V.fmt(params.b) + '</span>' : '') +
@@ -843,13 +850,29 @@
         a.loss = losses[losses.length - 1];
         a.history.push(a.loss);
         if (a.history.length > 110) a.history.shift();
+        if (a.lastLoss == null || Math.abs(a.loss - a.lastLoss) > 1e-7) {
+          a.lastLoss = a.loss;
+          a.lastChangeEpoch = a.epochs;
+        }
         predict();
         draw();
         updateMatrixCanvases();
+        if (a.epochs - a.lastChangeEpoch >= 50) {
+          a.plateauStopped = true;
+          pauseTraining();
+          updateReadout();
+          return;
+        }
         if (visible && training) timer = setTimeout(trainTick, reduced ? 500 : (p === "linear" ? 80 : 64));
       }).catch(function () { timer = 0; });
     }
     function resumeTraining() {
+      var a = active();
+      if (a && a.plateauStopped) {
+        a.plateauStopped = false;
+        a.lastLoss = a.loss;
+        a.lastChangeEpoch = a.epochs;
+      }
       userStarted = true;
       training = true;
       trainBtn.textContent = DE ? "Training pausieren" : "Pause training";
