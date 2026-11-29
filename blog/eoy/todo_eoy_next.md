@@ -104,8 +104,9 @@ file after every completed item.
 15. **Induction circuit — context counterexample** — done
     - Add a second circuit sub-demo after the normal one, reachable with
       Next/arrow keys, with the same architecture and layout.
-    - Different context: the induction head still proposes the copy, but the
-      FFN gate attenuates it and unembedding chooses another token.
+    - Concrete example: green light / car drives → red light / car. The
+      induction head still proposes “drives”; the FFN gate reads red, weakens
+      the copy, and unembedding chooses “stops”.
     - FFN gates strengthen by different amounts in the normal case; both
       signals still get through. In the counterexample they suppress the copy.
 16. **Induction — attention-head matrices on hover** — done

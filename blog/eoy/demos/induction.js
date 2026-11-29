@@ -54,11 +54,11 @@
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Unten liegen die Token-Embeddings. Darüber Transformer-Layer 1 und 2. Jeder Layer hat zwei Sublayer: Attention und FFN. Die Attention in Layer 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Die Attention in Layer 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt; OV kopiert bellt. Die FFN-Sublayer prüfen den bisherigen Chat und die gelernten Trainingsmuster: Passt das Muster? Dann verstärken sie das Signal, sonst schwächen sie es. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
-        : "The token embeddings sit at the bottom. Above them are Transformer-Layer 1 and 2. Each layer has two sublayers: attention and FFN. Attention in layer 1 reads the previous token and writes the predecessor into the residual stream. Attention in layer 2 builds the key from it and uses the current dog's query to hit the barks position; OV copies barks. The FFN sublayers read the previous chat and the learned training patterns: does the pattern fit? Then they strengthen the signal; otherwise they weaken it. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
+        ? "Unten liegen die Token-Embeddings. Darüber Transformer-Layer 1 und 2. Jeder Layer hat zwei Sublayer: Attention und FFN. Die Attention in Layer 1 liest das Token davor und schreibt den Vorgänger in den Residualstrom. Die Attention in Layer 2 bildet den Key daraus und trifft mit der Query des aktuellen Auto die Stelle fährt; OV schreibt fährt lokal dorthin. Die FFN-Sublayer prüfen den bisherigen Chat und die gelernten Trainingsmuster: Passt das Muster? Dann verstärken sie das Signal, sonst schwächen sie es. Oben rechts zeigt das Unembedding die nächsten Token; fährt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
+        : "The token embeddings sit at the bottom. Above them are Transformer-Layer 1 and 2. Each layer has two sublayers: attention and FFN. Attention in layer 1 reads the previous token and writes the predecessor into the residual stream. Attention in layer 2 builds the key from it and uses the current car's query to hit the drives position; OV writes drives locally there. The FFN sublayers read the previous chat and the learned training patterns: does the pattern fit? Then they strengthen the signal; otherwise they weaken it. At the top right, unembedding shows the next tokens; drives has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
       circuitCounter: DE
-        ? "Gleicher Aufbau, anderer Kontext: Vor dem aktuellen Hund steht ruht. Die Attention-Heads schlagen weiter bellt vor, aber die FFN-Sublayer lesen ruht und schwächen das Kopiersignal. Das Unembedding wählt deshalb ruht statt bellt. Beide Transformer-Layer haben Attention und FFN als Sublayer; die Architektur bleibt gleich."
-        : "Same layout, different context: the current dog is preceded by rests. The attention heads still propose barks, but the FFN sublayers read rests and weaken the copy signal. Unembedding therefore chooses rests instead of barks. Both transformer layers have attention and FFN as sublayers; the architecture stays the same.",
+        ? "Gleicher Aufbau, anderer Kontext: Früher war die Ampel grün und das Auto fuhr. Jetzt ist die Ampel rot. Der Induktionskopf findet weiter die frühere Stelle und schlägt fährt vor, aber die FFN-Sublayer lesen rot und schwächen das Kopiersignal. Das Unembedding wählt deshalb hält statt fährt. Beide Transformer-Layer haben Attention und FFN als Sublayer; die Architektur bleibt gleich."
+        : "Same layout, different context: earlier the light was green and the car drove. Now the light is red. The induction head still finds the earlier position and proposes drives, but the FFN sublayers read red and weaken the copy signal. Unembedding therefore chooses stops instead of drives. Both transformer layers have attention and FFN as sublayers; the architecture stays the same.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -1080,8 +1080,10 @@
       var head = layer === 2
         ? (DE ? "Induction-Head" : "induction head")
         : (DE ? "Previous-Token-Head" : "previous-token head");
-      var colLabels = DE ? ["Hund", "bellt", "⋯", "Hund"] : ["dog", "barks", "⋯", "dog"];
-      var rowLabels = DE ? ["Hund", "bellt", "⋮", "Hund"] : ["dog", "barks", "⋮", "dog"];
+      var hTok = DE ? "Auto" : "car";
+      var hPred = DE ? "fährt" : "drives";
+      var colLabels = [hTok, hPred, "⋯", hTok];
+      var rowLabels = [hTok, hPred, "⋮", hTok];
       var values = layer === 2
         ? [[0.10, 0.10, 0.10, 0.10], [0.10, 0.10, 0.10, 0.10], [0.10, 0.10, 0.10, 0.10], [0.10, 0.86, 0.10, 0.10]]
         : [[0.12, 0.12, 0.12, 0.12], [0.86, 0.12, 0.12, 0.12], [0.12, 0.86, 0.12, 0.12], [0.12, 0.12, 0.86, 0.12]];
@@ -1132,10 +1134,10 @@
 
       var note = layer === 2
         ? (counter
-          ? (DE ? "Kontext ruht · Head: bellt · FFN-Gate: −" : "context rests · head: barks · FFN gate: −")
-          : (DE ? "Head schlägt „bellt“ vor · FFN-Gate: +" : "head proposes “barks” · FFN gate: +"))
+          ? (DE ? "Ampel rot · Head: fährt · FFN-Gate: −" : "light red · head: drives · FFN gate: −")
+          : (DE ? "Head schlägt „fährt“ vor · FFN-Gate: +" : "head proposes “drives” · FFN gate: +"))
         : (counter
-          ? (DE ? "Kontext ruht · Previous-Token · FFN-Gate: −" : "context rests · previous token · FFN gate: −")
+          ? (DE ? "Ampel rot · Previous-Token · FFN-Gate: −" : "light red · previous token · FFN gate: −")
           : (DE ? "Previous-Token: Vorgänger · FFN-Gate: +" : "previous token: predecessor · FFN gate: +"));
       txt(c, note, 10, 188, { size: 6.2, color: layer === 2 ? color : C.soft });
       txt(c, DE ? "illustrativ" : "illustrative", mw - 10, 188, { align: "right", size: 5.8, color: C.muted });
@@ -1154,17 +1156,22 @@
     function drawCircuit(c) {
       var pad = Math.max(16, Math.min(28, W * 0.04));
       var small = W < 680;
-      var tok = DE ? "Hund" : "dog";
-      var pred = DE ? "bellt" : "barks";
-      var ctxTok = counter ? (DE ? "ruht" : "rests") : "…";
+      var tok = DE ? "Auto" : "car";
+      var pred = DE ? "fährt" : "drives";
+      var outTok = counter ? (DE ? "hält" : "stops") : pred;
       var gates = counter ? [0.38, 0.24] : [0.56, 0.72];
       head(c, DE ? "Zwei Transformer-Layer" : "Two transformer layers", pad, 30, { size: small ? 16 : 20 });
       var subtitle = counter
-        ? (DE ? "Gleicher Aufbau, anderer Kontext: „ruht“ statt „…“. Head: bellt, FFN: −, Ausgabe: ruht." : "Same layout, other context: “rests” instead of “…”. Head: barks, FFN: −, output: rests.")
+        ? (DE ? "Gleicher Aufbau, anderer Kontext: Ampel rot, Auto … Head: fährt, FFN: −, Ausgabe: hält." : "Same layout, other context: light red, car … Head: drives, FFN: −, output: stops.")
         : (small
           ? (DE ? "Beide Layer: Attention kopiert, FFN prüft den Kontext und regelt das Signal." : "Both layers: attention copies, FFN checks context and scales the signal.")
           : (DE ? "Layer 1 schreibt den Vorgänger, Layer 2 kopiert. Beide FFNs prüfen den Kontext: passt? + verstärken, sonst − schwächen." : "Layer 1 writes the predecessor, layer 2 copies. Both FFNs check context: fit? + strengthen, else − weaken."));
       txt(c, subtitle, pad, 50, { size: small ? 8.6 : 9.2, color: C.muted });
+      var contextLine = counter
+        ? (DE ? "Früher: Ampel grün, Auto fährt. Jetzt: Ampel rot, Auto …" : "Earlier: light green, car drives. Now: light red, car …")
+        : (DE ? "Ampel grün, Auto fährt. Später wieder grün: Auto …" : "Light green, car drives. Later green again: car …");
+      var contextRight = H >= 540 && W >= 700 ? Math.min(270, W * 0.34) + 20 : 0;
+      wrapText(c, contextLine, pad, 78, W - 2 * pad - contextRight, 10, { size: small ? 7.6 : 8.2, color: C.soft });
       accent(c, pad, 64, 38);
 
       var yTok = H * 0.62;
@@ -1198,7 +1205,7 @@
         null);
       drawLayerBand(c, pad, embTop, W - 2 * pad, embBottom - embTop, C.teal || C.sky,
         small ? (DE ? "Embed" : "Embed") : (DE ? "Embedding" : "Embedding"), small ? (DE ? "Tokens" : "tokens") : (DE ? "Token-Vektoren" : "token vectors"),
-        DE ? "Embedding-Layer: Hier liegen die Token-Vektoren für Hund, bellt, …, Hund an ihren Positionen." : "Embedding layer: the token vectors for dog, barks, …, dog sit here at their positions.");
+        DE ? "Embedding-Layer: Hier liegen die Token-Vektoren für " + tok + ", " + pred + ", …, " + tok + " an ihren Positionen." : "Embedding layer: the token vectors for " + tok + ", " + pred + ", …, " + tok + " sit here at their positions.");
 
       c.save();
       c.strokeStyle = V.alpha(C.line, 0.65);
@@ -1244,7 +1251,7 @@
       // Token row.
       chipBox(c, tok, x0, yTok, tw, th, C.green, true);
       chipBox(c, pred, x1, yTok, tw, th, C.sky, true);
-      chipBox(c, ctxTok, x2, yTok, tw, th, counter ? C.lilac : C.lineStrong, counter);
+      chipBox(c, "…", x2, yTok, tw, th, C.lineStrong, false);
       chipBox(c, tok, x3, yTok, tw, th, C.gold, true);
       var xs = [x0, x1, x2, x3];
       for (var i = 0; i < xs.length; i++) {
@@ -1253,7 +1260,7 @@
       addHover(x0 - tw / 2, yTok - th / 2, tw, th, DE ? "Früheres „" + tok + "“ (Position 1)." : "Earlier “" + tok + "” (position 1).");
       addHover(x1 - tw / 2, yTok - th / 2, tw, th, DE ? "„" + pred + "“ (Position 2). Es folgte auf das frühere „" + tok + "“." : "“" + pred + "” (position 2). It followed the earlier “" + tok + "”.");
       addHover(x2 - tw / 2, yTok - th / 2, tw, th, counter
-        ? (DE ? "Anderer Kontext: Vor dem aktuellen „Hund“ steht „ruht“." : "Different context: the current “dog” is preceded by “rests”.")
+        ? (DE ? "Anderer Kontext: Die Ampel ist rot, deshalb passt „fährt“ nicht." : "Different context: the light is red, so “drives” does not fit.")
         : (DE ? "Dazwischen liegt Kontext." : "Context lies in between."));
       addHover(x3 - tw / 2, yTok - th / 2, tw, th, DE ? "Aktuelles „" + tok + "“ (Position 4). Seine Query sucht ein früheres Vorkommen." : "Current “" + tok + "” (position 4). Its query looks for an earlier occurrence.");
 
@@ -1313,12 +1320,12 @@
         txt(c, DE ? "Unembedding" : "Unembedding", outX + 10, outY + 11, { size: 10, color: C.petrol, font: '800 10px "Barlow", "Open Sans", sans-serif' });
         txt(c, DE ? "illustrativ" : "illustrative", outX + outW - 10, outY + 11, { align: "right", size: 6.4, color: C.muted });
         var sourceLine = counter
-          ? (DE ? "Kontext „ruht“: Das FFN-Gate schwächt die Kopie; das Unembedding wählt „ruht“." : "Context “rests”: the FFN gate weakens the copy; unembedding chooses “rests”.")
+          ? (DE ? "Ampel rot: Das FFN-Gate schwächt die Kopie; das Unembedding wählt „" + outTok + "“." : "Light red: the FFN gate weakens the copy; unembedding chooses “" + outTok + "”.")
           : (DE ? "Heads + FFN + Kontext: Die Kopie kommt durch → „" + pred + "“." : "Heads + FFN + context: the copy gets through → “" + pred + "”.");
         var sourceEnd = wrapText(c, sourceLine, outX + 10, outY + 25, outW - 20, 9, { size: 6.6, color: C.soft });
         var rowY = Math.max(outY + 55, sourceEnd + 4);
         var rows = counter ? [
-          { t: ctxTok, p: 0.58, col: C.lilac, strong: true },
+          { t: outTok, p: 0.58, col: C.lilac, strong: true },
           { t: pred, p: 0.18, col: C.gold, strong: false },
           { t: tok, p: 0.14, col: C.sky, strong: false }
         ] : [
@@ -1339,13 +1346,13 @@
           txt(c, Math.round(r.p * 100) + " %", outX + outW - 10, y, { align: "right", size: 7.2, color: r.strong ? r.col : C.muted });
         });
         addHover(outX, outY, outW, outH, counter
-          ? (DE ? "Unembedding im Gegenbeispiel: Der Head schlägt „bellt“ vor, aber das FFN-Gate liest „ruht“ und schwächt die Kopie. Das Unembedding wählt „ruht“. Die Zahlen sind illustrativ." : "Unembedding in the counterexample: the head proposes “barks”, but the FFN gate reads “rests” and weakens the copy. Unembedding chooses “rests”. The numbers are illustrative.")
-          : (DE ? "Unembedding: Der aktuelle „Hund“ wurde durch beide Attention-Heads, die FFN-Gates und den Kontext kodiert; jetzt zeigt das Unembedding auf „bellt“. Die Zahlen sind illustrativ." : "Unembedding: the current “dog” was encoded by both attention heads, the FFN gates, and the context; unembedding now points to “barks”. The numbers are illustrative."));
+          ? (DE ? "Unembedding im Gegenbeispiel: Der Head schlägt „fährt“ vor, aber das FFN-Gate liest „Ampel rot“ und schwächt die Kopie. Das Unembedding wählt „hält“. Die Zahlen sind illustrativ." : "Unembedding in the counterexample: the head proposes “drives”, but the FFN gate reads “light red” and weakens the copy. Unembedding chooses “stops”. The numbers are illustrative.")
+          : (DE ? "Unembedding: Der aktuelle „" + tok + "“ wurde durch beide Attention-Heads, die FFN-Gates und den Kontext kodiert; jetzt zeigt das Unembedding auf „" + pred + "“. Die Zahlen sind illustrativ." : "Unembedding: the current “" + tok + "” was encoded by both attention heads, the FFN gates, and the context; unembedding now points to “" + pred + "”. The numbers are illustrative."));
       } else {
         V.arrow(c, W - pad - 70, layer2Top, W - pad - 70, 88, V.alpha(C.gold, 0.9), 1.3, 5);
         txt(c, counter
-          ? (DE ? "Kontext ruht → FFN − → Unembedding: ruht 58 %" : "context rests → FFN − → unembedding: rests 58%")
-          : (DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: bellt 62 %" : "From the current “" + tok + "” → unembedding: barks 62%"), W - pad, 78, {
+          ? (DE ? "Ampel rot → FFN − → Unembedding: hält 58 %" : "light red → FFN − → unembedding: stops 58%")
+          : (DE ? "Aus dem aktuellen „" + tok + "“ → Unembedding: " + pred + " 62 %" : "From the current “" + tok + "” → unembedding: " + pred + " 62%"), W - pad, 78, {
           align: "right", size: 7.2, color: counter ? C.lilac : C.gold, bg: C.paper, bgAlpha: 0.9
         });
       }
@@ -1752,7 +1759,7 @@
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
           ? (counter
-            ? (DE ? "Gleicher Aufbau, anderer Kontext: Vor dem aktuellen Hund steht ruht. Die Attention schlägt bellt vor, die FFN-Gates schwächen die Kopie, das Unembedding wählt ruht." : "Same layout, different context: the current dog is preceded by rests. Attention proposes barks, the FFN gates weaken the copy, unembedding chooses rests.")
+            ? (DE ? "Gleicher Aufbau, anderer Kontext: Die Ampel ist rot, das Auto soll nicht fahren. Die Attention schlägt fährt vor, die FFN-Gates schwächen die Kopie, das Unembedding wählt hält." : "Same layout, different context: the light is red, the car should not drive. Attention proposes drives, the FFN gates weaken the copy, unembedding chooses stops.")
             : (DE ? "Unten die Embeddings; darüber Transformer-Layer 1 und 2 mit Attention und FFN als Sublayer. Attention kopiert, FFN prüft Chat + Training und verstärkt oder schwächt das Signal; oben das Unembedding." : "Embeddings at the bottom; above them Transformer-Layer 1 and 2 with attention and FFN as sublayers. Attention copies, FFN checks chat + training and strengthens or weakens the signal; unembedding at the top."))
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
