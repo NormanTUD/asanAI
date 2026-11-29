@@ -44,8 +44,8 @@
         ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, kopieren."
         : "Three copying steps: remember the predecessor, find the place, copy.",
       circuit: DE
-        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
-        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
+        ? "Unten liegen die Token-Embeddings. Darüber Schicht 1: Sie liest das Token davor und schreibt den Vorgänger in den Residualstrom. Schicht 2 bildet den Key daraus und trifft mit der Query des aktuellen Hund die Stelle bellt. OV kopiert bellt. Darunter die Leiste mit zwei Rollen: QK und OV kopieren; Attention-Gewicht und FFN modulieren, wie stark das Kopiersignal ankommt, je nach Kontext stärker oder schwächer. Oben rechts zeigt das Unembedding die nächsten Token; bellt hat den höchsten Score. Spätere Layer können den Effekt erneut zeigen; die konkreten Layer sind modellabhängig."
+        : "The token embeddings sit at the bottom. Above them, layer 1 reads the previous token and writes the predecessor into the residual stream. Layer 2 builds the key from it and uses the current dog's query to hit the barks position. OV copies barks. Below, a strip names two roles: QK and OV copy; attention weight and FFN modulate how strongly the copy signal arrives, stronger or weaker depending on context. At the top right, unembedding shows the next tokens; barks has the highest score. Later layers can show this effect again; the concrete layers depend on the model.",
       heads: DE
         ? "Vier Attention-Head-Typen: Induktion, Duplicate, Successor und Name-Mover."
         : "Four attention-head types: induction, duplicate, successor, and name-mover.",
@@ -920,6 +920,84 @@
       addHover(right ? x + w - 158 : x + 8, y + 2, 150, 28, tooltip);
     }
 
+    function drawCircuitRoles(c, x, y, w, h, small) {
+      var modColor = C.teal || C.sky;
+      var titleSize = small ? 8 : 8.8;
+      var subSize = small ? 6.8 : 7.4;
+      var gap = w * 0.4;
+      var showGauge = w >= 560;
+      var dotY = y + (small ? 12 : 13);
+
+      c.save();
+      c.fillStyle = V.alpha(C.paper2, 0.92);
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = V.alpha(C.line, 0.95);
+      c.lineWidth = 1;
+      c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      c.restore();
+
+      c.save();
+      c.fillStyle = C.gold;
+      c.beginPath();
+      c.arc(x + 13, dotY, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = modColor;
+      c.beginPath();
+      c.arc(x + gap + 13, dotY, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = V.alpha(C.line, 0.75);
+      c.beginPath();
+      c.moveTo(x + gap - 14, y + 8);
+      c.lineTo(x + gap - 14, y + h - 8);
+      c.stroke();
+      c.restore();
+
+      txt(c, DE ? "Rolle 1 · Kopieren" : "Role 1 · Copy", x + 21, dotY, {
+        size: titleSize, color: C.gold, font: '800 ' + titleSize + 'px "Barlow", "Open Sans", sans-serif'
+      });
+      txt(c, DE ? "QK wählt · OV schreibt" : "QK selects · OV writes", x + 21, y + h - (small ? 9 : 11), {
+        size: subSize, color: C.soft
+      });
+      txt(c, DE ? "Rolle 2 · Modulieren" : "Role 2 · Modulate", x + gap + 21, dotY, {
+        size: titleSize, color: modColor, font: '800 ' + titleSize + 'px "Barlow", "Open Sans", sans-serif'
+      });
+      txt(c, DE ? "Attention-Gewicht + FFN: ±" : "attention weight + FFN: ±", x + gap + 21, y + h - (small ? 9 : 11), {
+        size: subSize, color: C.soft
+      });
+
+      if (showGauge) {
+        var gx = x + w - 112;
+        var gw = 70;
+        var gy = y + h * 0.44;
+        txt(c, DE ? "Kopiersignal" : "copy signal", gx + gw / 2, y + 9, {
+          align: "center", size: 6.4, color: C.muted
+        });
+        txt(c, "−", gx - 7, gy, { align: "center", size: 10, color: C.muted });
+        txt(c, "+", gx + gw + 7, gy, { align: "center", size: 10, color: C.muted });
+        c.save();
+        c.strokeStyle = V.alpha(C.lineStrong, 0.8);
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(gx, gy);
+        c.lineTo(gx + gw, gy);
+        c.stroke();
+        c.fillStyle = C.line;
+        c.fillRect(gx, gy - 2.5, gw * 0.62, 5);
+        c.fillStyle = modColor;
+        c.beginPath();
+        c.arc(gx + gw * 0.62, gy, 4, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+        txt(c, DE ? "schwächer / stärker" : "weaker / stronger", gx + gw / 2, y + h - 8, {
+          align: "center", size: 6.1, color: C.muted
+        });
+      }
+
+      addHover(x, y, w, h, DE
+        ? "Zwei Rollen: Die Attention-Heads kopieren (QK wählt die Quelle, OV schreibt den Inhalt). Attention-Gewicht, FFN und andere Heads modulieren, wie stark das Kopiersignal ankommt: je nach Gesamtkontext und je nachdem, worauf die Attention gerichtet ist, stärker oder schwächer. Das ist gelernte, verteilte Kontrolle, kein bewusster Schalter."
+        : "Two roles: the attention heads copy (QK selects the source, OV writes the content). Attention weight, FFN, and other heads modulate how strongly the copy signal arrives: stronger or weaker depending on the overall context and on what attention is directed at. This is learned, distributed control, not a conscious switch.");
+    }
+
     function drawCircuit(c) {
       var pad = Math.max(16, Math.min(28, W * 0.04));
       var small = W < 680;
@@ -1025,6 +1103,13 @@
       var ovX = (x1 + x3) / 2;
       textPill(c, ovText, ovX, yCopy, C.sky, true, labelSize);
       addHover(ovX - ovW / 2, yCopy - labelSize, ovW, labelSize * 2, DE ? "Der OV-Teil des Induktionskopfs kopiert den Inhalt an der Trefferstelle, also „" + pred + "“, an Position 4. Dadurch steigt seine Wahrscheinlichkeit." : "The OV part of the induction head copies the content at the matched position, namely “" + pred + "”, to position 4. That raises its probability.");
+
+      var showRoles = H >= 460 && W >= 520;
+      if (showRoles) {
+        var rolesH = small ? 38 : 44;
+        var rolesY = H - 38 - rolesH;
+        drawCircuitRoles(c, pad, rolesY, W - 2 * pad, rolesH, small);
+      }
 
       // Unembedding: after the layers, the residual becomes next-token scores.
       var outW = Math.min(270, W * 0.34);
@@ -1469,7 +1554,7 @@
       canvas.setAttribute("data-tip", mode === "copy"
         ? (DE ? "Drei Schritte des Kopierens: Vorgänger merken, Stelle finden, Inhalt kopieren." : "Three copying steps: remember the predecessor, find the place, copy the content.")
         : mode === "circuit"
-          ? (DE ? "Unten die Embeddings; darüber Schicht 1, Schicht 2 und OV: Schicht 1 schreibt den Vorgänger, Schicht 2 trifft den Key, OV kopiert bellt." : "Embeddings at the bottom; layer 1, layer 2 and OV above: layer 1 writes the predecessor, layer 2 matches the key, OV copies barks.")
+          ? (DE ? "Unten die Embeddings; darüber Schicht 1, Schicht 2 und OV: Schicht 1 schreibt den Vorgänger, Schicht 2 trifft den Key, OV kopiert bellt. Die Leiste zeigt: QK/OV kopieren, Attention-Gewicht und FFN modulieren die Stärke je nach Kontext." : "Embeddings at the bottom; layer 1, layer 2 and OV above: layer 1 writes the predecessor, layer 2 matches the key, OV copies barks. The strip shows: QK/OV copy, attention weight and FFN modulate the strength depending on context.")
           : mode === "heads"
             ? (DE ? "Vier Attention-Head-Typen: klicke eine Karte für Query, Key, Value und Bedeutung." : "Four attention-head types: click a card for query, key, value, and meaning.")
             : mode === "emergence"

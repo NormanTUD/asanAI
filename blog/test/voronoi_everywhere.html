@@ -1459,6 +1459,14 @@ function autoPoint(t) {
 
 function startAuto(scene) {
   if (!scene) return;
+  if (reduced) {
+    scene.revealCells = 1;
+    scene.revealOverlay = 1;
+    scene.auto = null;
+    scene.autoPointer = null;
+    setAutoMode(false);
+    return;
+  }
   clearTimeout(tourTimer);
   tourTimer = null;
   scene.auto = { start: performance.now(), duration: 7600 };
@@ -1502,8 +1510,12 @@ function showSlide(index, auto = true) {
     item.scene.card = item.card;
     item.scene.visible = true;
     attachInteraction(item.scene);
-    if (auto) startAuto(item.scene);
-    else setAutoMode(false);
+    if (auto && !reduced) startAuto(item.scene);
+    else {
+      item.scene.revealCells = 1;
+      item.scene.revealOverlay = 1;
+      setAutoMode(false);
+    }
     drawScene(item.scene, performance.now() / 1000);
   });
 }
@@ -1601,7 +1613,6 @@ window.addEventListener("resize", () => {
     item.scene.visible = true;
     attachInteraction(item.scene);
     if (auto) {
-      item.scene.auto = { start: performance.now() - t * item.cfg ? 0 : 0, duration: 7600 };
       item.scene.auto = { start: performance.now() - t * 7600, duration: 7600 };
       item.scene.revealCells = clamp((t - 0.06) / 0.30, 0, 1);
       item.scene.revealOverlay = clamp((t - 0.28) / 0.28, 0, 1);
