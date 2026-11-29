@@ -24,7 +24,7 @@
         tag: "Fine-tuning",
         sub: DE ? "Antwort" : "answer",
         size: DE ? "Tausende bis Millionen Beispiele" : "thousands to millions of examples",
-        prompt: DE ? "Was ist die Hauptstadt von Frankreich? ___" : "What is the capital of France? ___",
+        prompt: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?",
         target: "Paris",
         note: DE ? "Die Frageform ist gelernt; die Antwort kommt aus dem Pretraining." : "The question form is learned; the answer comes from pretraining."
       },
@@ -33,7 +33,7 @@
         tag: "Test",
         sub: DE ? "Testphase" : "test phase",
         size: DE ? "viele Testbeispiele" : "many test examples",
-        prompt: DE ? "Was ist die Hauptstadt von Italien? ___" : "What is the capital of Italy? ___",
+        prompt: DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?",
         target: "Rom",
         note: DE ? "Das Modell hat den Wikipedia-Artikel über Rom gelesen, aber nie die Frage „Was ist die Hauptstadt von Italien?“ gesehen. Aus Beispielen wie Frankreich hat es gelernt, wie man solche Fragen beantwortet." : "The model has read the Wikipedia article about Rome but has never seen the question “What is the capital of Italy?”. From examples such as France it learned how to answer questions like this.",
         test: true
@@ -79,6 +79,7 @@
           '<div class="ls-fx-dataset" hidden><b class="ls-fx-dataset-title"></b><small class="ls-fx-dataset-note"></small></div>' +
         '</div>' +
       '</div>' +
+      '<div class="ls-fx-loss" aria-label="' + (DE ? "Fiktiver Trainings-Loss" : "Fictional training loss") + '"><span>' + (DE ? "Fiktiver Loss" : "Fictional loss") + '</span><svg viewBox="0 0 220 38" role="img"><polyline class="ls-fx-loss-line" points=""></polyline><circle class="ls-fx-loss-dot" cx="0" cy="0" r="3"></circle></svg><b class="ls-fx-loss-val">2.70</b><em class="ls-fx-loss-note">' + (DE ? "sinkt mit jedem Schritt" : "falls with each step") + '</em></div>' +
       '<div class="ls-bs-fx-bar"><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>';
 
     root.appendChild(el);
@@ -90,6 +91,11 @@
     var datasetNote = el.querySelector(".ls-fx-dataset-note");
     var readout = el.querySelector(".ls-bs-fx-readout");
     var btn = el.querySelector(".ls-bs-fx-nudge");
+    var lossLine = el.querySelector(".ls-fx-loss-line");
+    var lossDot = el.querySelector(".ls-fx-loss-dot");
+    var lossVal = el.querySelector(".ls-fx-loss-val");
+    var lossNote = el.querySelector(".ls-fx-loss-note");
+    var LOSS = [2.70, 2.12, 1.63, 1.18, 0.78, 0.46, 0.25];
     var active = "corpus";
     var step = 0;
     var trainedStep = 0;
@@ -103,8 +109,8 @@
     function appendToken(text, token) {
       var base = text.replace(/\s*___\s*$/, "").replace(/\s+$/, "");
       if (token === "<|endoftext|>") return base + " <|endoftext|>";
-      if (/^[.,!?;:]$/.test(token)) return base + token + " ___";
-      return base + " " + token + " ___";
+      if (/^[.,!?;:]$/.test(token)) return base + token;
+      return base + " " + token;
     }
     function resetText() {
       path = [];
@@ -164,6 +170,25 @@
       renderCandidates();
       render();
     }
+    function renderLoss() {
+      if (!lossLine) return;
+      var shown = isTest() ? trainedStep : step;
+      shown = Math.max(0, Math.min(LOSS.length - 1, shown));
+      var pts = LOSS.map(function (v, i) {
+        var x = 8 + i * 34;
+        var y = 6 + (1 - (v - 0.15) / 2.65) * 24;
+        return x.toFixed(1) + "," + y.toFixed(1);
+      }).join(" ");
+      lossLine.setAttribute("points", pts);
+      var lx = 8 + shown * 34;
+      var ly = 6 + (1 - (LOSS[shown] - 0.15) / 2.65) * 24;
+      lossDot.setAttribute("cx", lx.toFixed(1));
+      lossDot.setAttribute("cy", ly.toFixed(1));
+      lossVal.textContent = LOSS[shown].toFixed(2);
+      lossNote.textContent = isTest()
+        ? (DE ? "Testphase · eingefroren" : "test phase · frozen")
+        : (DE ? "sinkt mit jedem Schritt" : "falls with each step");
+    }
     function render() {
       var vals = LEVELS[active][Math.min(step, LEVELS[active].length - 1)];
       for (var i = 0; i < bars.length; i++) {
@@ -187,6 +212,7 @@
         }
       }
       btn.disabled = isTest();
+      renderLoss();
       if (datasetEl) {
         datasetEl.hidden = active === "corpus";
         if (datasetTitle) datasetTitle.textContent = active === "second" ? (DE ? "Weitere Trainingsbeispiele" : "More training examples") : (DE ? "Fine-tuning-Datensatz" : "fine-tuning dataset");

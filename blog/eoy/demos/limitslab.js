@@ -84,11 +84,14 @@
     function answer(t, value) { return isRun() ? esc(value) : "?"; }
 
     function top(t) {
-      var dots = ORDER.map(function (id, i) { return '<i class="' + (i === index() ? 'is-on' : i < index() ? 'is-done' : '') + '"></i>'; }).join("");
+      var stations = ORDER.map(function (id, i) {
+        var st = TESTS[id];
+        return '<button type="button" class="ls-ll-station' + (i === index() ? ' is-active' : '') + (state.run[id] ? ' is-done' : '') + '" data-station="' + id + '"><i>0' + (i + 1) + '</i><span>' + esc(st.label) + '</span><em>' + (state.run[id] ? L("geprüft", "checked") : L("offen", "open")) + '</em></button>';
+      }).join("");
       return '<div class="ls-ll-intro">' +
         '<div class="ls-ll-head"><div class="ls-ll-headtop"><span class="ls-ll-kicker">' + L("Grenzen · Prüfstand", "Limits · test bench") + '</span><span class="ls-ll-live"><i></i>' + L("Stress-Test", "stress test") + '</span></div>' +
         '<b class="ls-ll-title">' + esc(t.title) + '</b><p class="ls-ll-lead">' + esc(t.lead) + '</p></div>' +
-        '<div class="ls-ll-top"><span class="ls-ll-step">' + L("Versuch ", "Test ") + (index() + 1) + ' / ' + ORDER.length + '</span><span class="ls-ll-kind">' + esc(t.label) + '</span><span class="ls-ll-dots" aria-hidden="true">' + dots + '</span></div></div>';
+        '<div class="ls-ll-stations" role="tablist" aria-label="' + L("Vier Tests", "Four tests") + '">' + stations + '</div></div>';
     }
     function question(t) {
       if (!t.question) return "";
@@ -168,7 +171,9 @@
       var t = type();
       el.className = "ls-ll" + (isRun() ? " is-run" : "");
       el.style.setProperty("--ll-accent", ["var(--ls-blue)", "var(--ls-gold)", "#c95656", "var(--ls-green)"][index()] || "var(--ls-petrol)");
-      el.innerHTML = top(t) + question(t) + demo(t) + result(t) + practice(t) + '<div class="ls-ll-footer"><button type="button" class="ls-ll-run" data-run>' + (isRun() ? L("Nochmal abspielen", "Replay") : L("Prüfstand starten", "Start check")) + '</button><span>' + L("Weiter mit ← → oder Next", "Continue with ← → or Next") + '</span></div>';
+      el.innerHTML = top(t) +
+        '<div class="ls-ll-board"><div class="ls-ll-visual">' + question(t) + demo(t) + '</div><div class="ls-ll-readout">' + result(t) + '</div></div>' +
+        practice(t) + '<div class="ls-ll-footer"><button type="button" class="ls-ll-run" data-run>' + (isRun() ? L("Nochmal abspielen", "Replay") : L("Prüfstand starten", "Start check")) + '</button><span>' + L("Weiter mit ← → oder Next", "Continue with ← → or Next") + '</span></div>';
     }
     function runCurrent() {
       state.run[state.test] = true;
@@ -178,7 +183,12 @@
     }
     el.addEventListener("click", function (event) {
       if (event.target.closest && event.target.closest("[data-run]")) { runCurrent(); return; }
-      if (event.target.closest && event.target.closest("[data-check]")) { state.checked = true; render(); }
+      if (event.target.closest && event.target.closest("[data-check]")) { state.checked = true; render(); return; }
+      var station = event.target.closest && event.target.closest("[data-station]");
+      if (station) {
+        var id = station.getAttribute("data-station");
+        if (TESTS[id] && id !== state.test) { state.test = id; state.checked = false; render(); el.scrollTop = 0; }
+      }
     });
     render();
     return {

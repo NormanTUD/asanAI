@@ -375,7 +375,8 @@
               '<div class="ls-hx-mechanism" data-tip="' + L("Der Mechanismus hinter diesem Halluzinationstyp.", "The mechanism behind this hallucination type.") + '"></div>' +
             '</div>' +
             '<aside class="ls-hx-verifycol" data-tip="' + L("Die Quellenprüfung zerlegt die Antwort und vergleicht sie mit Belegen.", "The source check splits the answer and compares it with evidence.") + '">' +
-              '<div class="ls-hx-verify-head"><span>' + L("Quellenprüfung", "Source check") + '</span><i class="ls-hx-verify-dot" aria-hidden="true"></i></div>' +
+              '<div class="ls-hx-verify-head"><span>' + L("Prüfschicht · jede Antwort", "Check layer · every answer") + '</span><i class="ls-hx-verify-dot" aria-hidden="true"></i></div>' +
+              '<div class="ls-hx-audit" data-tip="' + L("Prüfen ist ein eigener Schritt. Quelle, Gegenprüfung, Selbstkonsistenz, Aktualität und Zitat sind nicht vollständig ans LLM delegierbar.", "Checking is a separate step. Source, verification, self-consistency, freshness, and citation cannot be fully delegated to the LLM.") + '"><b>' + L("So wird jede Antwort geprüft", "How every answer is checked") + '</b><p>' + L("Antwort → Quelle → Gegenprüfung → Selbstkonsistenz → Aktualität → Zitat. Das Modell kann Vorschläge machen; die Prüfung braucht externe Schritte.", "Answer → source → verification → self-consistency → freshness → citation. The model can suggest; the check needs external steps.") + '</p></div>' +
               '<div class="ls-hx-verify-body">' +
                 '<section class="ls-hx-panel ls-hx-source" data-tip="' + L("Der Kontext oder die Trainingsdaten, gegen die geprüft wird.", "The context or training data that the answer is checked against.") + '"><div class="ls-hx-panel-head"></div><div class="ls-hx-source-body"></div><p class="ls-hx-source-note"></p><p class="ls-hx-cite"></p></section>' +
                 '<div class="ls-hx-claims" data-tip="' + L("Jede Zeile ist eine atomare Aussage mit Urteil; Klick zeigt den Beleg.", "Each row is an atomic claim with a verdict; click to see the evidence.") + '"></div>' +
@@ -948,71 +949,43 @@
       update: function () {},
       next: function () {
         stopTour();
-        if (currentTab === "chat") {
-          if (!activeMeasure.source) {
-            activeMeasure.source = true;
-            activeClaim = 0;
-            render();
-            return true;
-          }
-          selectTab("risk");
-          activeMeasure = {};
+        selectTab("chat");
+        if (!activeMeasure.source) {
+          activeMeasure.source = true;
           activeClaim = 0;
           render();
           return true;
         }
-        if (currentTab === "risk") {
-          if (!activeMeasure.source) {
-            activeMeasure.source = true;
-            activeClaim = 0;
-            render();
-            return true;
-          }
-          if (selected < TYPES.length - 1) {
-            selected++;
-            activeMeasure = {};
-            activeClaim = 0;
-            selectTab("chat");
-            render();
-            return true;
-          }
+        if (selected < TYPES.length - 1) {
+          selected++;
+          activeMeasure = {};
+          activeClaim = 0;
+          render();
+          autoMeasureSequence();
+          return true;
         }
         return false;
       },
       prev: function () {
         stopTour();
-        if (currentTab === "risk") {
-          if (activeMeasure.source) {
-            activeMeasure = {};
-            activeClaim = 0;
-            render();
-            return true;
-          }
-          activeMeasure = { source: true };
+        selectTab("chat");
+        if (selected > 0) {
+          selected--;
+          activeMeasure = {};
           activeClaim = 0;
-          selectTab("chat");
+          render();
+          autoMeasureSequence();
+          return true;
+        }
+        if (activeMeasure.source) {
+          activeMeasure = {};
+          activeClaim = 0;
           render();
           return true;
         }
-        if (currentTab === "chat") {
-          if (activeMeasure.source) {
-            activeMeasure = {};
-            activeClaim = 0;
-            render();
-            return true;
-          }
-          if (selected > 0) {
-            selected--;
-            activeMeasure = { source: true };
-            activeClaim = 0;
-            selectTab("risk");
-            render();
-            return true;
-          }
-        }
         return false;
       },
-      hasNext: function () { return !(currentTab === "risk" && activeMeasure.source && selected === TYPES.length - 1); },
+      hasNext: function () { return selected < TYPES.length - 1 || !activeMeasure.source; },
       hasPrev: function () { return !(currentTab === "chat" && !activeMeasure.source && selected === 0); },
       resize: function () {},
       destroy: function () { stopTour(); el.remove(); }

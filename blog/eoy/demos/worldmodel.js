@@ -14,7 +14,7 @@
   if (!document.getElementById("ls-wm-style")) {
     var st = document.createElement("style");
     st.id = "ls-wm-style";
-    st.textContent = ".ls-wm-scene{position:relative;width:100%;height:100%;min-height:380px;overflow:auto;background:transparent}.ls-wm-canvas-wrap{position:relative;width:100%;height:100%;min-height:0}.ls-wm-canvas-wrap canvas{display:block;width:100%;height:100%}.ls-wm-tip{position:absolute;z-index:8;max-width:320px;padding:8px 10px;background:rgba(255,255,255,.97);border:1px solid var(--tm-line-strong,#b9c8c3);box-shadow:0 10px 26px rgba(0,20,30,.14);font:400 13px/1.45 'Open Sans',sans-serif;color:var(--tm-ink,#000);pointer-events:none;white-space:pre-line}.ls-wm-tip[hidden]{display:none}.ls-wm-play{position:absolute;right:12px;bottom:12px;z-index:9;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-green,#63a44b);color:#fff;padding:7px 11px;font:600 12px 'Open Sans',sans-serif;cursor:pointer}.ls-wm-play:hover{background:var(--tm-petrol,#004b6f)}.ls-wm-game-status{position:absolute;left:14px;bottom:14px;z-index:9;max-width:min(52%,420px);font:600 11px/1.4 'Open Sans',sans-serif;color:var(--tm-ink,#000);background:rgba(255,255,255,.92);border:1px solid var(--tm-line,#b9c8c3);padding:6px 8px}";
+    st.textContent = ".ls-wm-scene{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:200px;overflow:auto;background:transparent}.ls-wm-canvas-wrap{position:relative;flex:1 1 auto;width:100%;height:auto;min-height:200px}.ls-wm-canvas-wrap canvas{display:block;width:100%;height:100%}.ls-wm-tip{position:absolute;z-index:8;max-width:320px;padding:8px 10px;background:rgba(255,255,255,.97);border:1px solid var(--tm-line-strong,#b9c8c3);box-shadow:0 10px 26px rgba(0,20,30,.14);font:400 13px/1.45 'Open Sans',sans-serif;color:var(--tm-ink,#000);pointer-events:none;white-space:pre-line}.ls-wm-tip[hidden]{display:none}.ls-wm-play{position:absolute;right:12px;bottom:12px;z-index:9;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-green,#63a44b);color:#fff;padding:7px 11px;font:600 12px 'Open Sans',sans-serif;cursor:pointer}.ls-wm-play:hover{background:var(--tm-petrol,#004b6f)}.ls-wm-game-status{position:absolute;left:14px;bottom:14px;z-index:9;max-width:min(52%,420px);font:600 11px/1.4 'Open Sans',sans-serif;color:var(--tm-ink,#000);background:rgba(255,255,255,.92);border:1px solid var(--tm-line,#b9c8c3);padding:6px 8px}";
     document.head.appendChild(st);
   }
 
@@ -95,6 +95,12 @@
     canvasWrap.className = "ls-wm-canvas-wrap";
     canvasWrap.appendChild(canvas);
     host.appendChild(canvasWrap);
+    var vectorDock = document.createElement("div");
+    vectorDock.className = "ls-wm-vdock";
+    vectorDock.hidden = true;
+    vectorDock.innerHTML = '<div class="ls-wm-vdock-head"><b>x ∈ ℝ<sup>512</sup> · L6-Aktivierung</b><span class="ls-wm-vdock-real"></span><div class="ls-wm-vdock-tabs" role="group" aria-label="Darstellung"><button type="button" class="is-on" data-vmode="vector">Vektor</button><button type="button" data-vmode="matrix">pmatrix</button></div></div>' +
+      '<div class="ls-wm-vdock-body"><div class="ls-wm-vector" role="list"></div><div class="ls-wm-pmatrix" hidden></div></div>';
+    host.appendChild(vectorDock);
     var tip = document.createElement("div");
     tip.className = "ls-wm-tip";
     tip.hidden = true;
@@ -117,6 +123,11 @@
     host.appendChild(wmFormula);
     root.appendChild(host);
     var ctx = canvas.getContext("2d");
+    var vdockBody = vectorDock.querySelector(".ls-wm-vdock-body");
+    var vdockVector = vectorDock.querySelector(".ls-wm-vector");
+    var vdockMatrix = vectorDock.querySelector(".ls-wm-pmatrix");
+    var vdockReal = vectorDock.querySelector(".ls-wm-vdock-real");
+    var vdockMode = "vector";
     var ARIA = DE ? [
       "Schematisches Othello-Brett mit schwarzen und weißen Scheiben",
       "Fünf Schritte vom L6-Residualstrom über Dot-Product und Softmax zum Brett",
@@ -253,6 +264,38 @@
     if (REAL && REAL.x && REAL.x.length === 512) X = REAL.x.slice();
     else for (var xi = 0; xi < 512; xi++) X.push(hash(xi, 7, 3) * 2 - 1);
     var FOCUS = [0, 1, 3, 36];
+
+    function buildVectorDock() {
+      vdockReal.textContent = (REAL && REAL.x && REAL.x.length === 512)
+        ? (DE ? "echte Daten · 512 Werte" : "real data · 512 values")
+        : (DE ? "Ersatzdaten" : "fallback data");
+      vdockVector.innerHTML = X.map(function (v, i) {
+        return '<span role="listitem"><i>x[' + i + ']</i><b>' + V.fmt(v, 4) + '</b></span>';
+      }).join("");
+      if (window.temml && window.temml.renderToString) {
+        var cols = 16, rows = Math.ceil(X.length / cols), texRows = [];
+        for (var r = 0; r < rows; r++) {
+          var cells = [];
+          for (var c = 0; c < cols; c++) {
+            var idx = r * cols + c;
+            cells.push(idx < X.length ? V.fmt(X[idx], 3) : "0");
+          }
+          texRows.push(cells.join(" & "));
+        }
+        vdockMatrix.innerHTML = window.temml.renderToString("\\begin{pmatrix}" + texRows.join(" \\\\ ") + "\\end{pmatrix}", { displayMode: true, throwOnError: false });
+      } else {
+        vdockMatrix.textContent = "x = [" + X.map(function (v) { return V.fmt(v, 3); }).join(", ") + "]";
+      }
+      vectorDock.querySelectorAll("[data-vmode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          vdockMode = b.getAttribute("data-vmode");
+          vectorDock.querySelectorAll("[data-vmode]").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+          vdockVector.hidden = vdockMode !== "vector";
+          vdockMatrix.hidden = vdockMode !== "matrix";
+        });
+      });
+    }
+    buildVectorDock();
 
     function txt(c, s, x, y, o) {
       s = squareText(s);
@@ -1392,10 +1435,8 @@
 
     function draw() {
       if (!W || !H) return;
-      var minH = state.step === 1 ? 740 : 0;
-      var minCss = minH ? minH + "px" : "0px";
-      if (canvasWrap.style.minHeight !== minCss) {
-        canvasWrap.style.minHeight = minCss;
+      if (vectorDock.hidden !== (state.step !== 1)) {
+        vectorDock.hidden = state.step !== 1;
         fit();
         return;
       }

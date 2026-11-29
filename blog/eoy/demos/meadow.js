@@ -22,6 +22,9 @@
     var ctx = null, size = null, N = 20, T = 0.8, K = 5;
     var modeMix = 0, modeTarget = 0, modeTimer = 0;
     var anchors = [], fieldCache = {}, gapFrac = 0, pointer = { x: CW / 2, y: CH / 2 };
+    var manualUsed = false;
+    var auto = { running: false, done: false, index: 0, from: null, to: null, ctrl: null, start: 0, raf: 0 };
+    var AUTO_TARGETS = [[0.18, 0.26], [0.73, 0.36], [0.57, 0.76]];
     var clamp = api.util.clamp;
     function hexToRgb(hex) {
       var h = String(hex || "").replace("#", "");
@@ -238,6 +241,15 @@
           ? "In der Nähe des Territoriums von „" + anchors[winner.i].w + "“, aber „" + (runner ? anchors[runner.i].w : "?") + "“ ist nah."
           : "Near the territory of “" + anchors[winner.i].w + "”, but “" + (runner ? anchors[runner.i].w : "?") + "” is close.";
       }
+      g.save();
+      g.translate(mx, my);
+      g.beginPath();
+      g.moveTo(0, 0); g.lineTo(0, 15); g.lineTo(4.4, 11.4); g.lineTo(7.2, 17); g.lineTo(10.4, 15.4); g.lineTo(7.6, 10.2); g.lineTo(12.4, 9.8); g.closePath();
+      g.fillStyle = rgb(pal.thought);
+      g.strokeStyle = rgb(pal.surface);
+      g.lineWidth = 1.5;
+      g.fill(); g.stroke();
+      g.restore();
       canvas.setAttribute("aria-label", DE ? "Wörterfeld. Nächstes Wort: " + (winner ? anchors[winner.i].w : "") : "Word field. Nearest word: " + (winner ? anchors[winner.i].w : ""));
     }
     function drawMeadowLandscape(g, w, h, pal) {
@@ -353,8 +365,58 @@
       tempEl.nextElementSibling.textContent = T.toFixed(2);
       kEl.nextElementSibling.textContent = K;
     }
+    function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function stopAuto(done) {
+      if (auto.raf) cancelAnimationFrame(auto.raf);
+      auto.raf = 0;
+      auto.running = false;
+      auto.done = !!done;
+    }
+    function autoFrame(now) {
+      if (!auto.running) return;
+      if (now < auto.start) { draw(); auto.raf = requestAnimationFrame(autoFrame); return; }
+      var t = clamp((now - auto.start) / 680, 0, 1);
+      var u = easeInOut(t);
+      var cx = auto.ctrl.x, cy = auto.ctrl.y;
+      pointer.x = (1 - u) * (1 - u) * auto.from.x + 2 * (1 - u) * u * cx + u * u * auto.to.x;
+      pointer.y = (1 - u) * (1 - u) * auto.from.y + 2 * (1 - u) * u * cy + u * u * auto.to.y;
+      draw();
+      if (t >= 1) {
+        pointer.x = auto.to.x;
+        pointer.y = auto.to.y;
+        auto.index++;
+        if (auto.index >= AUTO_TARGETS.length) {
+          stopAuto(true);
+          draw();
+          return;
+        }
+        prepareSegment(now, 150);
+      }
+      auto.raf = requestAnimationFrame(autoFrame);
+    }
+    function prepareSegment(now, delay) {
+      var target = AUTO_TARGETS[auto.index];
+      auto.from = { x: pointer.x, y: pointer.y };
+      auto.to = { x: target[0] * CW, y: target[1] * CH };
+      var dx = auto.to.x - auto.from.x, dy = auto.to.y - auto.from.y;
+      auto.ctrl = { x: (auto.from.x + auto.to.x) / 2 - dy * 0.16, y: (auto.from.y + auto.to.y) / 2 + dx * 0.11 };
+      auto.start = now + (delay || 0);
+    }
+    function startAuto() {
+      if (auto.running || auto.done || manualUsed) return;
+      auto.running = true;
+      auto.index = 0;
+      prepareSegment(performance.now());
+      auto.raf = requestAnimationFrame(autoFrame);
+    }
+    function useManual() {
+      if (manualUsed) return;
+      manualUsed = true;
+      if (auto.running) stopAuto(true);
+    }
     function resize() { size = api.fit(canvas, stage); draw(); }
     function move(e) {
+      useManual();
       var r = canvas.getBoundingClientRect();
       pointer.x = clamp((e.clientX - r.left) / r.width * CW, 0, CW - 1);
       pointer.y = clamp((e.clientY - r.top) / r.height * CH, 0, CH - 1);
@@ -395,7 +457,21 @@
     window.addEventListener("tm:theme", function () { fieldCache = {}; setN(N); draw(); });
     setN(N);
     resize();
-    return { update: function () {}, resize: resize, destroy: function () { window.removeEventListener("resize", resize); el.remove(); } };
+    return {
+      update: function () {},
+      next: function () {
+        if (manualUsed || auto.done) return false;
+        if (!auto.running) startAuto();
+        return true;
+      },
+      hasNext: function () { return !manualUsed && !auto.done; },
+      resize: resize,
+      destroy: function () {
+        stopAuto(false);
+        window.removeEventListener("resize", resize);
+        el.remove();
+      }
+    };
   }
 
   core.register("meadow", meadowScene);

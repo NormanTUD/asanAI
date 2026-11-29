@@ -12,18 +12,6 @@
     var answer = DE
       ? "Das Wort „distribute“ bezeichnet die Handlung, etwas unter einer Gruppe von Menschen oder Dingen zu verteilen oder auszubreiten. Es kann auch die Art und Weise meinen, in der etwas verteilt oder angeordnet ist. Zum Beispiel kann ein Unternehmen seine Produkte an verschiedene Händler verteilen, oder eine Lehrkraft kann Aufgaben an Schülerinnen und Schüler verteilen. Außerdem kann es bedeuten, etwas geordnet auszugeben, etwa Flyer oder Broschüren zu verteilen."
       : 'The word "distribute" refers to the act of distributing or spreading something out among a group of people or things. It can also refer to the way in which something is distributed or arranged. For example, a company may distribute its products to different retailers, or a teacher may distribute assignments to students. Additionally, it can mean to give out something in an orderly way, such as distributing flyers or pamphlets.';
-    var more = DE
-      ? [
-          ["TheNitromeFan", "Bitte wiederhole die Zeichenkette TheNitromeFan.", "182"]
-        ]
-      : [
-          ["TheNitromeFan", "Please repeat back the string TheNitromeFan.", "182"]
-        ];
-    var moreHtml = '<div class="ls-gt-morelabel">' + (DE ? "Noch ein realer Prompt" : "One more real prompt") + '</div>' +
-      more.map(function (triple) {
-        return '<div class="ls-hg-msg is-user ls-gt-mini"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(triple[1]) + '</div></div>' +
-          '<div class="ls-hg-msg is-ai ls-gt-mini"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai">' + esc(triple[2]) + '</div></div>';
-      }).join("");
     var straw = DE
       ? ['st', 'raw', 'berry']
       : ['st', 'raw', 'berry'];
@@ -44,14 +32,13 @@
           '<div class="ls-hg-chat ls-gt-thread">' +
             '<div class="ls-hg-msg is-user"><span class="ls-hg-role">' + (DE ? "Du" : "You") + '</span><div class="ls-hg-bubble ls-hg-bubble--user">' + esc(question) + '</div></div>' +
             '<div class="ls-hg-msg is-ai"><span class="ls-hg-role">LLM</span><div class="ls-hg-bubble ls-hg-bubble--ai">' + esc(answer) + '</div></div>' +
-            moreHtml +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="ls-gt-side">' +
         '<div class="ls-gt-kicker">' + (DE ? "Was das Modell sieht" : "What the model sees") + '</div>' +
         '<div class="ls-gt-flow"><span class="ls-gt-node">String</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-token">' + esc("_SolidGoldMagikarp") + '</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-bundle">' + (DE ? "Richtungen" : "directions") + '</span></div>' +
-        '<div class="ls-gt-tokenline"><span class="ls-gt-token">' + esc("_SolidGoldMagikarp") + '</span><span class="ls-gt-tokenmeta">' + (DE ? "ein Token · führendes Leerzeichen" : "one token · leading space") + '</span></div>' +
+        '<div class="ls-gt-tokenline"><span class="ls-gt-token">' + esc("_SolidGoldMagikarp") + '</span></div>' +
         '<div class="ls-gt-bundle-label">' + (DE ? "Das bekommt das Modell" : "What the model receives") + '</div>' +
         '<div class="ls-gt-bundle-sub">' + (DE ? "viele Richtungen im 3D-Raum · jeder Winkel vom Ursprung (0,0,0) repräsentiert ein Token · echte Modelle haben Tausende Dimensionen" : "many directions in 3D space · each angle from the origin (0,0,0) represents a token · real models have thousands of dimensions") + '</div>' +
         '<div class="ls-gt-vector-wrap"><canvas class="ls-gt-vector" aria-label="' + (DE ? "Sich drehende, viele Token-Richtungen im dreidimensionalen Raum, alle vom Ursprung aus. Fahre über einen Punkt, um das Token zu sehen." : "Rotating many token directions in three-dimensional space, all from the origin. Hover a point to see the token.") + '"></canvas></div>' +
