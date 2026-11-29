@@ -215,8 +215,8 @@
       if (wikiCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
       if (wikiNote) {
         wikiNote.innerHTML = DE
-          ? 'Erster sichtbarer Satz aus <a href="https://de.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0). Das Modell lernt daraus den Fakt und die HTML-Struktur: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.'
-          : 'First visible sentence from <a href="https://en.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0). The model learns the fact and the HTML structure: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.';
+          ? 'Erster sichtbarer Satz aus <a href="https://de.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0, abgerufen 29.11.2026). Das Modell lernt daraus den Fakt und die HTML-Struktur: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.'
+          : 'First visible sentence from <a href="https://en.wikipedia.org/wiki/Paris" target="_blank" rel="noopener">Wikipedia: Paris</a> (CC BY-SA 4.0, retrieved 29 November 2026). The model learns the fact and the HTML structure: <code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>.';
       }
     }
     function renderLoss() {
@@ -297,7 +297,7 @@
         step++;
         trainedStep = Math.max(trainedStep, step);
         renderCandidates();
-        render();
+        requestAnimationFrame(render);
       }
     });
     paintInput("corpus");
