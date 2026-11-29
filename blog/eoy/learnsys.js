@@ -6253,6 +6253,7 @@
       }, 360);
     }
     function updateQuickNav() {
+      if (window.__lsDemoLoading === true && (navShown.prev || navShown.next)) return;
       var ready = window.__lsPageReady === true && window.__lsDemoLoading !== true;
       var p = ready && hasPrevPage();
       var n = ready && hasNextPage();
