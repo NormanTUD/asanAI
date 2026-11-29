@@ -7779,3 +7779,16 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-imagelab>.ls-il-grid{flex:0 0 auto;min-height:0}
 .ls-imagelab>.ls-il-formulas,.ls-imagelab>.ls-il-optional{flex:0 0 auto}
 .ls-il-formulas summary,.ls-il-optional summary{position:static}
+
+/* MLP weight editor: the slider appears only for the number being edited. */
+.ism-weight-cell .ism-weight-slider{display:none}
+.ism-weight-cell.is-editing .ism-weight-slider{display:block;margin-top:3px}
+.ism-weight-cell.is-editing .ism-weight-input{border-color:var(--ls-blue);box-shadow:0 0 0 2px rgba(18,117,172,.10)}
+
+/* Agent-RAG: keep the chunk number off the heading, and style the hidden rag-system context card. */
+.ls-rag-doc .ls-rag-pdf-chunk.is-scanned:after{left:auto;right:-4px;top:-8px}
+.ls-rag-contextbox{display:flex;flex-direction:column;gap:3px;max-width:100%}
+.ls-rag-contextbox[hidden]{display:none}
+.ls-rag-contextbubble{font:8px/1.35 "Open Sans",sans-serif;max-height:120px;overflow:auto;white-space:normal}
+.ls-rag-contextbubble b{color:var(--ls-petrol)}
+.ls-rag-contextbubble small{display:block;margin-top:4px;color:var(--ls-muted);font-size:7px;line-height:1.3}

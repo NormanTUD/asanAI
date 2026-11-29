@@ -115,10 +115,10 @@
     function figureHTML(kind) {
       if (kind === "colossal") {
         return '<figure class="ls-rag-fig ls-rag-fig--old"><img src="' + esc(IMG.colossal) + '" alt="' + esc(L("Historische Darstellung eines kolossalen Polypen, der ein Schiff umgreift.", "Historical depiction of a colossal polyp grasping a ship.")) + '"><figcaption><b>Le Poulpe Colossal</b> ' +
-          esc(L("Pierre Denys de Montfort, 1801. Public domain.", "Pierre Denys de Montfort, 1801. Public domain.")) + ' <a href="https://commons.wikimedia.org/wiki/File:Le_Poulpe_Colossal.jpg" target="_blank" rel="noopener">Commons</a></figcaption></figure>';
+          esc(L("Montfort, 1801 · Public Domain", "Montfort, 1801 · public domain")) + ' <a href="https://commons.wikimedia.org/wiki/File:Le_Poulpe_Colossal.jpg" target="_blank" rel="noopener">Commons</a></figcaption></figure>';
       }
       return '<figure class="ls-rag-fig ls-rag-fig--photo"><img src="' + esc(IMG.octopus) + '" alt="' + esc(L("Riesenkrake im Wasser.", "Giant Pacific octopus in the water.")) + '"><figcaption><b>' + esc(L("Riesenkrake", "Giant Pacific octopus")) + '</b> ' +
-        esc(L("Foto: canopic, CC BY-NC-ND 2.0.", "Photo: canopic, CC BY-NC-ND 2.0.")) + ' <a href="https://www.flickr.com/photos/canopic/7882355920" target="_blank" rel="noopener">Flickr</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/" target="_blank" rel="noopener">Lizenz</a></figcaption></figure>';
+        esc(L("canopic · CC BY-NC-ND 2.0", "canopic · CC BY-NC-ND 2.0")) + ' <a href="https://www.flickr.com/photos/canopic/7882355920" target="_blank" rel="noopener">Flickr</a></figcaption></figure>';
     }
 
     function fillerFigureHTML() {
@@ -146,7 +146,7 @@
             '<section class="ls-rag-pdf-chunk" data-c="4821" data-angle="91" title="' + esc(chunkTitle("4821", ARTICLE.paragraphs[6].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[6].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[6].text) + '</p></section>' +
           '</div>' +
         '</div>' +
-        '<footer class="ls-rag-pdf-foot"><span>' + esc(L("Enzyklopädie · Kraken und Oktopoden", "Encyclopædia · Kraken and octopodes")) + '</span><span>' + esc(L("Simulation · fiktive Datei", "Simulation · fictional file")) + '</span><span>' + esc(L("Kraken und Oktopoden · Seite 417", "Kraken and octopodes · page 417")) + '</span></footer>' +
+        '<footer class="ls-rag-pdf-foot"><span>' + esc(L("Enzyklopädie · Kraken", "Encyclopædia · octopodes")) + '</span><span>' + esc(L("Seite 417", "page 417")) + '</span></footer>' +
       '</div>';
     }
 
@@ -184,6 +184,7 @@
                 '<div class="ls-rag-empty">' + esc(L("Öffne eine Datei mit 📎.", "Open a file with 📎.")) + '</div>' +
                 '<div class="ls-rag-filemsg" hidden><span class="ls-rag-user">' + esc(L("Du", "You")) + '</span><span class="ls-rag-bubble ls-rag-filebubble"><span class="ls-rag-pdficon">PDF</span><span><b>encyclopaedia.pdf</b><small class="ls-rag-file-status"></small></span></span></div>' +
                 '<div class="ls-rag-questionmsg" hidden><span class="ls-rag-user">' + esc(L("Du", "You")) + '</span><span class="ls-rag-bubble">' + esc(QUESTION) + '</span></div>' +
+                '<div class="ls-rag-contextbox" hidden><span class="ls-rag-user">rag system2</span><span class="ls-rag-bubble ls-rag-contextbubble"></span></div>' +
                 '<div class="ls-rag-aimsg" hidden><span class="ls-rag-user">LLM</span><span class="ls-rag-bubble ls-rag-answer"></span><span class="ls-rag-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
               '</div>' +
               '<div class="ls-rag-compose"><button type="button" class="ls-rag-attach" aria-label="' + esc(L("Datei öffnen", "Open a file")) + '">📎</button><span>' + esc(L("Nachricht", "Message")) + '</span><i></i></div>' +
@@ -255,6 +256,8 @@
     var questionMsg = el.querySelector(".ls-rag-questionmsg");
     var aiMsg = el.querySelector(".ls-rag-aimsg");
     var answerEl = el.querySelector(".ls-rag-answer");
+    var ragContextBox = el.querySelector(".ls-rag-contextbox");
+    var ragContextBubble = el.querySelector(".ls-rag-contextbubble");
     var typingEl = el.querySelector(".ls-rag-typing");
     var pdfWrap = el.querySelector(".ls-rag-pdf-wrap");
     var railRows = el.querySelectorAll(".ls-rag-rail-row");
@@ -501,7 +504,19 @@
         cite.addEventListener("mouseleave", clearCiteFocus);
         cite.addEventListener("focus", function () { setCiteFocus(id); });
         cite.addEventListener("blur", clearCiteFocus);
+        cite.addEventListener("click", function () {
+          showRagContext(id);
+          setCiteFocus(id);
+        });
       });
+    }
+    function showRagContext(id) {
+      if (!ragContextBox || !ragContextBubble) return;
+      var a = chunkById("4815"), b = chunkById("4816");
+      var active = id === "4816" ? b : a;
+      ragContextBubble.innerHTML = '<b>Kontext · rag system2</b><br><b>[' + active.id + '] ' + esc(active.heading) + '</b><br>' + esc(active.text) +
+        '<small>Die Chunks wurden unsichtbar in den Kontext gelegt; das LLM sieht keinen Dateidialog.</small>';
+      ragContextBox.hidden = false;
     }
     function showAnswer() {
       state.answerShown = true;
@@ -538,6 +553,7 @@
       aiMsg.hidden = !(hasAnswer || thinking);
       typingEl.hidden = !thinking;
       answerEl.textContent = "";
+      if (ragContextBox) ragContextBox.hidden = true;
       if (hasFile) {
         fileStatus.textContent = state.step === 1
           ? L("Auszug 4815–4821", "excerpt 4815–4821")
@@ -620,7 +636,7 @@
           ? L("Der Agent scannt den Text außerhalb des LLM. Jeder Abschnitt wird ein Chunk mit eigenem Vektor.", "The agent scans the text outside the LLM. Each paragraph becomes a chunk with its own vector.")
           : state.step === 2
             ? ""
-            : L("Kontext einfügen → Antwort", "Insert context → answer");
+            : "";
       nextBtn.textContent = state.step === 0
         ? L("Weiter", "Next")
         : state.step < 3

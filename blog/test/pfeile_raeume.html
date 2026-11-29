@@ -159,6 +159,8 @@ a{color:var(--gold)}
 .topmeta b{color:var(--ink);font-weight:500}
 .topmeta .rule{width:44px;height:1px;background:var(--line)}
 .topmeta .chapter{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stepmeta{font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--gold);min-width:44px;text-align:right;opacity:.9}
+.stepmeta:empty{display:none}
 
 .deck{position:fixed;inset:0;overflow:hidden}
 .slide{
@@ -586,6 +588,7 @@ a{color:var(--gold)}
     <span class="chapter" id="chapter">Kategorientheorie · Typen · Nähe</span>
     <span class="rule"></span>
     <span><b id="slideNow">01</b> / <span id="slideTotal">12</span></span>
+    <span class="stepmeta" id="stepMeta"></span>
   </div>
 </header>
 
@@ -806,7 +809,7 @@ a{color:var(--gold)}
     <div class="nav-dots" id="dots"></div>
     <button class="nav-btn" id="nextBtn" aria-label="weiter"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
-  <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span><span class="sep"></span><span>durchgehen</span><span class="sep"></span><span>f = vollbild</span></div>
+  <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span><span class="sep"></span><span>schritt</span><span class="sep"></span><span>0 anfang · 9 ende</span><span class="sep"></span><span>f = vollbild</span></div>
 </footer>
 
 <script>
@@ -1152,6 +1155,8 @@ function drawChain(t, st, age) {
   const nx = [w * .17, w * .5, w * .83];
   const ny = [cy, cy, cy];
   const rad = clamp(Math.min(w, h) * .092, 28, 58);
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   const intro = clamp(age / .9, 0, 1);
   const e = easeOut(intro);
   const curves = { f: -h * .145, g: -h * .145, comp: h * .185 };
@@ -1175,32 +1180,36 @@ function drawChain(t, st, age) {
     ctx.beginPath(); ctx.arc(nx[i], ny[i], rr, 0, TAU); ctx.fill(); ctx.stroke();
     label(ctx, ['x', 'y', 'z'][i], nx[i], ny[i] + 1, { font: `400 ${rr * .95}px ${SERIF}`, color: C.ink });
   }
-  const a1 = clamp(age / 1.25, 0, 1), a2 = clamp((age - .25) / 1.25, 0, 1), ac = clamp((age - .9) / 1.25, 0, 1);
-  drawArrow(ctx, nx[0] + rad * .8, cy, nx[1] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.f, head: 9, alpha: .92 * a1, glow: 8 });
-  drawArrow(ctx, nx[1] + rad * .8, cy, nx[2] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.g, head: 9, alpha: .92 * a2, glow: 8 });
-  const compCtrl = { x: (nx[0] + nx[2]) / 2, y: cy + curves.comp };
-  ctx.save();
-  ctx.globalAlpha = .6 * ac;
-  ctx.strokeStyle = C.violet;
-  ctx.lineWidth = 1.25;
-  ctx.setLineDash([4, 7]);
-  ctx.lineDashOffset = -t * 16;
-  ctx.beginPath();
-  ctx.moveTo(nx[0], cy + rad * .85);
-  ctx.quadraticCurveTo(compCtrl.x, cy + curves.comp * 1.8, nx[2], cy + rad * .85);
-  ctx.stroke();
-  ctx.restore();
-  label(ctx, 'f', (nx[0] + nx[1]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
-  label(ctx, 'g', (nx[1] + nx[2]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
-  label(ctx, 'g ∘ f', (nx[0] + nx[2]) / 2, cy + h * .205, { font: `500 11px ${MONO}`, color: C.violet, glow: 4 });
-  const p1 = (t * .34) % 1, p2 = ((t * .34) + .5) % 1;
-  const q1 = quadPoint(nx[0] + rad * .8, cy, (nx[0] + nx[1]) / 2, cy - h * .26, nx[1] - rad * .8, cy, p1);
-  const q2 = quadPoint(nx[1] + rad * .8, cy, (nx[1] + nx[2]) / 2, cy - h * .26, nx[2] - rad * .8, cy, p2);
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  dot(ctx, q1.x, q1.y, 3.2, 'rgba(232,195,123,.9)', 4);
-  dot(ctx, q2.x, q2.y, 3.2, 'rgba(232,195,123,.9)', 4);
-  ctx.restore();
+  if (step >= 1) {
+    const a1 = sa, a2 = sa;
+    drawArrow(ctx, nx[0] + rad * .8, cy, nx[1] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.f, head: 9, alpha: .92 * a1, glow: 8 });
+    drawArrow(ctx, nx[1] + rad * .8, cy, nx[2] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.g, head: 9, alpha: .92 * a2, glow: 8 });
+    label(ctx, 'f', (nx[0] + nx[1]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
+    label(ctx, 'g', (nx[1] + nx[2]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
+    const p1 = (t * .34) % 1, p2 = ((t * .34) + .5) % 1;
+    const q1 = quadPoint(nx[0] + rad * .8, cy, (nx[0] + nx[1]) / 2, cy - h * .26, nx[1] - rad * .8, cy, p1);
+    const q2 = quadPoint(nx[1] + rad * .8, cy, (nx[1] + nx[2]) / 2, cy - h * .26, nx[2] - rad * .8, cy, p2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, q1.x, q1.y, 3.2, 'rgba(232,195,123,.9)', 4);
+    dot(ctx, q2.x, q2.y, 3.2, 'rgba(232,195,123,.9)', 4);
+    ctx.restore();
+  }
+  if (step >= 2) {
+    const compCtrl = { x: (nx[0] + nx[2]) / 2, y: cy + curves.comp };
+    ctx.save();
+    ctx.globalAlpha = .6 * sa;
+    ctx.strokeStyle = C.violet;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([4, 7]);
+    ctx.lineDashOffset = -t * 16;
+    ctx.beginPath();
+    ctx.moveTo(nx[0], cy + rad * .85);
+    ctx.quadraticCurveTo(compCtrl.x, cy + curves.comp * 1.8, nx[2], cy + rad * .85);
+    ctx.stroke();
+    ctx.restore();
+    label(ctx, 'g ∘ f', (nx[0] + nx[2]) / 2, cy + h * .205, { font: `500 11px ${MONO}`, color: C.violet, glow: 4, alpha: sa });
+  }
   for (let i = 0; i < 3; i++) {
     ctx.save();
     ctx.strokeStyle = 'rgba(121,228,211,.30)';
@@ -1218,6 +1227,8 @@ function drawMonoid(t, st, age) {
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(179,156,255,.06)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(40, Math.min(w, h) / 11), 'rgba(255,255,255,.022)');
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   const cx = w * .5, cy = h * .51;
   const intro = easeOut(clamp(age / 1.25, 0, 1));
   const loopP = easeOut(clamp((age - .55) / 1.35, 0, 1));
@@ -1235,10 +1246,9 @@ function drawMonoid(t, st, age) {
     }
     ctx.restore();
   }
-  const cycle = (t / 6.2) % 2;
   const setA = { a: 'a', b: 'b', c: 'a+b', eq: 'a + b = c', comp: 'b ∘ a = c' };
   const setB = { a: '2', b: '1,5', c: '3', eq: '2 × 1,5 = 3', comp: '1,5 ∘ 2 = 3' };
-  const mix = smooth(clamp((cycle - .55) / .45, 0, 1));
+  const mix = step >= 2 ? smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1)) : 0;
   const labelsA = [setA.a, setA.b, setA.c];
   const labelsB = [setB.a, setB.b, setB.c];
   const loops = [
@@ -1265,6 +1275,7 @@ function drawMonoid(t, st, age) {
   label(ctx, '1 Objekt', cx, cy + rr + 21, { font: `500 8px ${MONO}`, color: C.dim });
   const dist = Math.min(w, h) * .345;
   for (let i = 0; i < loops.length; i++) {
+    if (i === 2 && step < 1) continue;
     const L = loops[i];
     const spread = .23;
     const a0 = L.ang - spread, a1 = L.ang + spread;
@@ -1272,7 +1283,7 @@ function drawMonoid(t, st, age) {
     const p3 = { x: cx + Math.cos(a1) * (rr + 2), y: cy + Math.sin(a1) * (rr + 2) };
     const c1 = { x: cx + Math.cos(a0 - .08) * dist * 1.55, y: cy + Math.sin(a0 - .08) * dist * 1.55 };
     const c2 = { x: cx + Math.cos(a1 + .08) * dist * 1.55, y: cy + Math.sin(a1 + .08) * dist * 1.55 };
-    const p = clamp((loopP - i * .16) / .55, 0, 1);
+    const p = i === 2 ? (step >= 2 ? 1 : sa) : clamp((loopP - i * .16) / .55, 0, 1);
     if (p <= 0) continue;
     ctx.save();
     ctx.globalAlpha = p;
@@ -1295,8 +1306,10 @@ function drawMonoid(t, st, age) {
     ctx.restore();
     const apex = { x: cx + Math.cos(L.ang) * dist * 1.18, y: cy + Math.sin(L.ang) * dist * 1.18 };
     const loopFont = `400 ${clamp(Math.min(w, h) * .045, 19, 34)}px ${SERIF}`;
-    label(ctx, labelsA[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: 1 - mix });
-    label(ctx, labelsB[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: mix });
+    if (i !== 2 || step >= 1) {
+      label(ctx, labelsA[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: 1 - mix });
+      label(ctx, labelsB[i], apex.x, apex.y, { font: loopFont, color: L.col, glow: 6, alpha: mix });
+    }
     const pp = ((t * .22) + i * .27) % 1;
     const u = 1 - pp;
     const pulse = {
@@ -1306,21 +1319,25 @@ function drawMonoid(t, st, age) {
     dot(ctx, pulse.x, pulse.y, 2.6, L.col, 5);
   }
   const eqPulse = .66 + .18 * Math.sin(t * 1.1);
-  label(ctx, setA.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: (1 - mix) * eqPulse });
-  label(ctx, setB.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: mix * eqPulse });
-  label(ctx, setA.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: 1 - mix });
-  label(ctx, setB.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: mix });
+  if (step >= 1) {
+    label(ctx, setA.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: (1 - mix) * eqPulse });
+    label(ctx, setB.eq, cx, h - 35, { font: `500 13px ${MONO}`, color: C.muted, alpha: mix * eqPulse });
+    label(ctx, setA.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: 1 - mix });
+    label(ctx, setB.comp, cx, h - 18, { font: `500 8px ${MONO}`, color: C.faint, alpha: mix });
+  }
 }
 
 function drawFunction(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
+  const sa = smooth(clamp((t - (st.stepAt || 0)) / .55, 0, 1));
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(255,143,163,.055)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(38, Math.min(w, h) / 13), 'rgba(255,255,255,.022)');
   label(ctx, 'is_gerade(input: int) -> bool', w / 2, h * .085, { font: `500 11px ${MONO}`, color: C.gold });
   const left = { x: w * .045, y: h * .16, w: w * .385, h: h * .74 };
   const right = { x: w * .70, y: h * .16, w: w * .255, h: h * .74 };
-  for (const [p, col] of [[left, C.cyan], [right, C.rose]]) {
+  for (const [p, col] of [[left, C.cyan]]) {
     roundRect(ctx, p.x, p.y, p.w, p.h, 18);
     ctx.fillStyle = hexA(col, .025);
     ctx.fill();
@@ -1328,8 +1345,16 @@ function drawFunction(t, st, age) {
     ctx.lineWidth = 1;
     ctx.stroke();
   }
+  if (step >= 1) {
+    roundRect(ctx, right.x, right.y, right.w, right.h, 18);
+    ctx.fillStyle = hexA(C.rose, .025);
+    ctx.fill();
+    ctx.strokeStyle = hexA(C.rose, .15);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    label(ctx, 'bool', right.x + 16, right.y + 18, { align: 'left', font: `500 9px ${MONO}`, color: C.rose, alpha: step === 1 ? sa : 1 });
+  }
   label(ctx, 'int', left.x + 16, left.y + 18, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
-  label(ctx, 'bool', right.x + 16, right.y + 18, { align: 'left', font: `500 9px ${MONO}`, color: C.rose });
   const evens = [-4, -2, 0, 2, 4];
   const odds = [-5, -3, -1, 1, 3, 5];
   const y0 = left.y + left.h * .18, y1 = left.y + left.h * .84;
@@ -1353,14 +1378,16 @@ function drawFunction(t, st, age) {
     ctx.setLineDash([]);
     label(ctx, text, cx, top - 12, { font: `500 8px ${MONO}`, color: hexA(col, .85) });
   };
-  drawFiber(evenPts, C.cyan, 'Faser · gerade');
-  drawFiber(oddPts, C.rose, 'Faser · ungerade');
+  if (step >= 2) {
+    drawFiber(evenPts, C.cyan, 'Faser · gerade');
+    drawFiber(oddPts, C.rose, 'Faser · ungerade');
+  }
   const trueP = { x: right.x + right.w * .50, y: right.y + right.h * .32 };
   const falseP = { x: right.x + right.w * .50, y: right.y + right.h * .68 };
   const probe = (Math.sin(t * .5 - 1.1) * .5 + .5);
-  const probeIdx = Math.round(probe * (allPts.length - 1));
+  const probeIdx = step >= 2 ? Math.round(probe * (allPts.length - 1)) : -1;
   const midX = (left.x + left.w + right.x) / 2;
-  for (let i = 0; i < allPts.length; i++) {
+  if (step >= 1) for (let i = 0; i < allPts.length; i++) {
     const p = allPts[i];
     const target = p.col === C.cyan ? trueP : falseP;
     const hot = i === probeIdx;
@@ -1399,7 +1426,7 @@ function drawFunction(t, st, age) {
       ctx.restore();
     }
   }
-  for (const b of [{ p: trueP, text: 'true', col: C.cyan }, { p: falseP, text: 'false', col: C.rose }]) {
+  if (step >= 1) for (const b of [{ p: trueP, text: 'true', col: C.cyan }, { p: falseP, text: 'false', col: C.rose }]) {
     seedGlow(ctx, b.p.x, b.p.y, 15, b.col);
     ctx.fillStyle = 'rgba(8,13,20,.96)';
     ctx.strokeStyle = hexA(b.col, .8);
@@ -1407,9 +1434,11 @@ function drawFunction(t, st, age) {
     ctx.beginPath(); ctx.arc(b.p.x, b.p.y, 28, 0, TAU); ctx.fill(); ctx.stroke();
     label(ctx, b.text, b.p.x, b.p.y, { font: `italic 400 20px ${SERIF}`, color: b.col });
   }
-  pill(ctx, 'Funktion', midX, h * .93, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
-  label(ctx, 'gerade → true', left.x + left.w * .27, h * .93, { font: `500 8px ${MONO}`, color: hexA(C.cyan, .7) });
-  label(ctx, 'ungerade → false', left.x + left.w * .69, h * .93, { font: `500 8px ${MONO}`, color: hexA(C.rose, .7) });
+  if (step >= 1) pill(ctx, 'Funktion', midX, h * .93, { color: C.gold, border: hexA(C.gold, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
+  if (step >= 2) {
+    label(ctx, 'gerade → true', left.x + left.w * .27, h * .93, { font: `500 8px ${MONO}`, color: hexA(C.cyan, .7) });
+    label(ctx, 'ungerade → false', left.x + left.w * .69, h * .93, { font: `500 8px ${MONO}`, color: hexA(C.rose, .7) });
+  }
 }
 
 function drawIdentity(t, st, age) {
@@ -1933,13 +1962,14 @@ function initVoronoi(st) {
 }
 function drawVoronoi(t, st, age) {
   const { ctx, w, h } = st;
+  const step = st.step || 0;
   if (!st.data.seeds) initVoronoi(st);
   ctx.clearRect(0, 0, w, h);
   sceneBg(ctx, w, h, 'rgba(232,195,123,.05)', 'rgba(5,7,12,0)');
   grid(ctx, w, h, Math.max(36, Math.min(w, h) / 12), 'rgba(255,255,255,.025)');
   const seeds = st.data.seeds.map(s => ({ ...s, x: s.nx * w, y: s.ny * h }));
-  const cells = voronoiCells(seeds, w, h);
-  for (let i = 0; i < seeds.length; i++) {
+  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
+  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     const g = ctx.createLinearGradient(s.x, s.y, w * .5, h * .5);
@@ -1972,40 +2002,43 @@ function drawVoronoi(t, st, age) {
     ctx.beginPath(); ctx.arc(s.x, s.y, 2.4, 0, TAU); ctx.fill();
     label(ctx, 's' + i, s.x + 14, s.y - 12, { align: 'left', font: `500 8px ${MONO}`, color: hexA(s.color, .8) });
   }
+  if (step < 2) pill(ctx, step < 1 ? 'Seeds' : 'Zellen = Fasern', w / 2, h * .09, { color: step < 1 ? C.gold : C.cyan, border: hexA(step < 1 ? C.gold : C.cyan, .3), bg: 'rgba(8,13,20,.8)', font: `500 8px ${MONO}` });
+  if (step >= 2) {
   const px = w * (.5 + .30 * Math.sin(t * .37 + .4));
-  const py = h * (.5 + .28 * Math.sin(t * .53 + 1.1));
-  const near = nearestTwo(seeds, px, py);
-  const A = seeds[near.a], B = seeds[near.b];
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  dot(ctx, px, py, 4.5, 'rgba(244,240,231,.95)', 5);
-  ctx.restore();
-  const equal = Math.abs(near.da - near.db) < 16;
-  ctx.save();
-  ctx.setLineDash([3, 6]);
-  ctx.lineWidth = 1.1;
-  ctx.strokeStyle = hexA(A.color, .62);
-  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(A.x, A.y); ctx.stroke();
-  ctx.strokeStyle = hexA(B.color, .62);
-  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(B.x, B.y); ctx.stroke();
-  ctx.restore();
-  if (equal) {
-    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
-    const dx = B.x - A.x, dy = B.y - A.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const L = Math.max(w, h);
+    const py = h * (.5 + .28 * Math.sin(t * .53 + 1.1));
+    const near = nearestTwo(seeds, px, py);
+    const A = seeds[near.a], B = seeds[near.b];
     ctx.save();
-    ctx.strokeStyle = 'rgba(232,195,123,.7)';
-    ctx.lineWidth = 1.6;
-    ctx.shadowColor = 'rgba(232,195,123,.8)';
-    ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.moveTo(mx - nx * L, my - ny * L); ctx.lineTo(mx + nx * L, my + ny * L); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, px, py, 4.5, 'rgba(244,240,231,.95)', 5);
     ctx.restore();
-    pill(ctx, 'Gleichstand · d_i = d_j', w / 2, h * .09, { color: C.gold, border: hexA(C.gold, .35), bg: 'rgba(8,13,20,.82)', font: `500 8px ${MONO}` });
+    const equal = Math.abs(near.da - near.db) < 16;
+    ctx.save();
+    ctx.setLineDash([3, 6]);
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = hexA(A.color, .62);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(A.x, A.y); ctx.stroke();
+    ctx.strokeStyle = hexA(B.color, .62);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.restore();
+    if (equal) {
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const L = Math.max(w, h);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,195,123,.7)';
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = 'rgba(232,195,123,.8)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(mx - nx * L, my - ny * L); ctx.lineTo(mx + nx * L, my + ny * L); ctx.stroke();
+      ctx.restore();
+      pill(ctx, 'Gleichstand · d_i = d_j', w / 2, h * .09, { color: C.gold, border: hexA(C.gold, .35), bg: 'rgba(8,13,20,.82)', font: `500 8px ${MONO}` });
+    }
+    const read = `p → s${near.a}    d₁ = ${(near.da / Math.min(w, h) * 100).toFixed(1)}    d₂ = ${(near.db / Math.min(w, h) * 100).toFixed(1)}`;
+    pill(ctx, read, w * .5, h - 18, { color: C.muted, border: 'rgba(255,255,255,.08)', bg: 'rgba(8,13,20,.75)', font: `500 7.5px ${MONO}` });
   }
-  const read = `p → s${near.a}    d₁ = ${(near.da / Math.min(w, h) * 100).toFixed(1)}    d₂ = ${(near.db / Math.min(w, h) * 100).toFixed(1)}`;
-  pill(ctx, read, w * .5, h - 18, { color: C.muted, border: 'rgba(255,255,255,.08)', bg: 'rgba(8,13,20,.75)', font: `500 7.5px ${MONO}` });
   label(ctx, 'Ziehe einen Seed · Doppelklick = zurück', w / 2, 22, { font: `500 7px ${MONO}`, color: hexA(C.faint, .8) });
 }
 
@@ -2087,8 +2120,8 @@ function drawGta(t, st, age, mini) {
     fallbackMap(ctx, ox, oy, S);
   }
   const seeds = GTA_SITES.map((p, i) => ({ ...p, ...gtaW2S(p.x, p.y, ox, oy, S), color: GTA_COLORS[i % GTA_COLORS.length] }));
-  const cells = voronoiCells(seeds, w, h);
-  for (let i = 0; i < seeds.length; i++) {
+  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
+  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2309,8 +2342,8 @@ function drawWorldCenter(t, st, age) {
       color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2][i]
     });
   }
-  const cells = voronoiCells(seeds, w, h);
-  for (let i = 0; i < seeds.length; i++) {
+  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
+  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2348,8 +2381,8 @@ function drawVoronoiCenter(t, st, age) {
       color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2, C.violet2, C.rose2][i]
     });
   }
-  const cells = voronoiCells(seeds, w, h);
-  for (let i = 0; i < seeds.length; i++) {
+  const cells = step >= 1 ? voronoiCells(seeds, w, h) : [];
+  if (step >= 1) for (let i = 0; i < seeds.length; i++) {
     const s = seeds[i], poly = cells[i];
     if (!poly || poly.length < 3) continue;
     pathPoly(ctx, poly);
@@ -2658,10 +2691,15 @@ const slideTotalEl = document.getElementById('slideTotal');
 const chapterEl = document.getElementById('chapter');
 const deckEl = document.getElementById('deck');
 let activeIndex = 0;
+let activeStep = 0;
 let elapsed = 0;
 let startNow = performance.now();
 let lastNow = startNow;
 let initialized = false;
+const SLIDE_STEPS = [1, 3, 3, 3, 3, 4, 2, 3, 3, 3, 3, 1];
+const STEPS_TOTAL = SLIDE_STEPS.reduce((a, b) => a + b, 0);
+function stepsOf(i) { return SLIDE_STEPS[i] || 1; }
+const stepMetaEl = document.getElementById('stepMeta');
 
 slideTotalEl.textContent = String(total).padStart(2, '0');
 for (let i = 0; i < total; i++) {
@@ -2669,7 +2707,7 @@ for (let i = 0; i < total; i++) {
   b.className = 'nav-dot';
   b.type = 'button';
   b.setAttribute('aria-label', `Folie ${i + 1}`);
-  b.addEventListener('click', () => showSlide(i));
+  b.addEventListener('click', () => showSlide(i, 0));
   dotsEl.appendChild(b);
 }
 const dots = Array.from(dotsEl.children);
@@ -2684,11 +2722,15 @@ function chapterOf(slide) {
 }
 function updateUI() {
   slideNowEl.textContent = String(activeIndex + 1).padStart(2, '0');
-  progressEl.style.width = `${(activeIndex / Math.max(1, total - 1)) * 100}%`;
+  const steps = stepsOf(activeIndex);
+  stepMetaEl.textContent = steps > 1 ? `${activeStep + 1} / ${steps}` : '';
+  let done = activeStep;
+  for (let i = 0; i < activeIndex; i++) done += stepsOf(i);
+  progressEl.style.width = `${(done / Math.max(1, STEPS_TOTAL - 1)) * 100}%`;
   chapterEl.textContent = chapterOf(slides[activeIndex]);
   dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
-  prevBtn.disabled = activeIndex === 0;
-  nextBtn.disabled = activeIndex === total - 1;
+  prevBtn.disabled = activeIndex === 0 && activeStep === 0;
+  nextBtn.disabled = activeIndex === total - 1 && activeStep === steps - 1;
 }
 repaintActive = () => paintSlide(activeIndex);
 function paintSlide(i) {
@@ -2701,11 +2743,29 @@ function paintSlide(i) {
     }
   }
 }
-function showSlide(i, updateHash = true) {
+function setStep(step) {
+  const s = clamp(Math.round(step), 0, stepsOf(activeIndex) - 1);
+  if (s === activeStep && initialized) return;
+  activeStep = s;
+  const slide = slides[activeIndex];
+  slide.dataset.step = String(s);
+  for (const st of canvasesInSlide(slide)) {
+    st.step = s;
+    st.stepAt = elapsed;
+  }
+  paintSlide(activeIndex);
+  updateUI();
+}
+function showSlide(i, step = 0, updateHash = true) {
   i = clamp(Math.round(i), 0, total - 1);
-  if (initialized && i === activeIndex) return;
+  if (initialized && i === activeIndex) {
+    setStep(step);
+    if (updateHash) { try { history.replaceState(null, '', `#slide-${i}`); } catch (e) {} }
+    return;
+  }
   const target = slides[i];
   const cis = canvasesInSlide(target);
+  const stp = clamp(Math.round(step), 0, stepsOf(i) - 1);
   for (const st of cis) sizeCanvas(st);
   slides.forEach((s, j) => {
     s.classList.toggle('is-active', j === i);
@@ -2715,8 +2775,14 @@ function showSlide(i, updateHash = true) {
     try { s.inert = j !== i; } catch (e) {}
   });
   activeIndex = i;
+  activeStep = stp;
   initialized = true;
-  for (const st of cis) st.enter = elapsed - 2.5;
+  target.dataset.step = String(stp);
+  for (const st of cis) {
+    st.enter = elapsed - 2.5;
+    st.step = stp;
+    st.stepAt = elapsed - 2.5;
+  }
   paintSlide(i);
   updateUI();
   const sweepEl = document.getElementById('sweep');
@@ -2725,11 +2791,17 @@ function showSlide(i, updateHash = true) {
     try { history.replaceState(null, '', `#slide-${i}`); } catch (e) {}
   }
 }
-function next() { showSlide(activeIndex + 1); }
-function prev() { showSlide(activeIndex - 1); }
+function next() {
+  if (activeStep < stepsOf(activeIndex) - 1) setStep(activeStep + 1);
+  else if (activeIndex < total - 1) showSlide(activeIndex + 1, 0);
+}
+function prev() {
+  if (activeStep > 0) setStep(activeStep - 1);
+  else if (activeIndex > 0) showSlide(activeIndex - 1, stepsOf(activeIndex - 1) - 1);
+}
 prevBtn.addEventListener('click', prev);
 nextBtn.addEventListener('click', next);
-startBtn.addEventListener('click', () => showSlide(1));
+startBtn.addEventListener('click', () => showSlide(1, 0));
 window.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2738,10 +2810,10 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); next();
   } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
     e.preventDefault(); prev();
-  } else if (k === 'Home') {
-    e.preventDefault(); showSlide(0);
-  } else if (k === 'End') {
-    e.preventDefault(); showSlide(total - 1);
+  } else if (k === '0' || k === 'Home') {
+    e.preventDefault(); showSlide(0, 0);
+  } else if (k === '9' || k === 'End') {
+    e.preventDefault(); showSlide(total - 1, stepsOf(total - 1) - 1);
   } else if (k === 'f' || k === 'F') {
     e.preventDefault();
     if (!document.fullscreenElement) {
@@ -2767,18 +2839,19 @@ deckEl.addEventListener('pointerup', e => {
 });
 window.addEventListener('hashchange', () => {
   const m = location.hash.match(/slide-(\d+)/);
-  if (m) showSlide(Number(m[1]), false);
+  if (m) showSlide(Number(m[1]), 0, false);
 });
 const initialHash = location.hash.match(/slide-(\d+)/);
 if (initialHash) {
-  showSlide(Number(initialHash[1]), false);
+  showSlide(Number(initialHash[1]), 0, false);
 } else {
   updateUI();
   slides.forEach((s, j) => {
     s.setAttribute('aria-hidden', j === 0 ? 'false' : 'true');
     try { s.inert = j !== 0; } catch (e) {}
   });
-  for (const st of canvasesInSlide(slides[0])) st.enter = -2.5;
+  slides[0].dataset.step = '0';
+  for (const st of canvasesInSlide(slides[0])) { st.enter = -2.5; st.step = 0; st.stepAt = -2.5; }
   paintSlide(0);
 }
 if (document.fonts && document.fonts.ready) {

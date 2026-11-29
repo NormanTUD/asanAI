@@ -374,6 +374,17 @@
 
 	function bindWeightEditor(host) {
 		host.querySelectorAll("input[data-w]").forEach(function (input) {
+			const cell = input.closest(".ism-weight-cell");
+			if (cell && input.classList.contains("ism-weight-input")) {
+				const reveal = function () { cell.classList.add("is-editing"); };
+				input.addEventListener("focus", reveal);
+				input.addEventListener("click", reveal);
+				input.addEventListener("blur", function () {
+					setTimeout(function () {
+						if (!cell.contains(document.activeElement)) cell.classList.remove("is-editing");
+					}, 120);
+				});
+			}
 			input.addEventListener("input", function () {
 				const value = parseFloat(input.value);
 				if (!isFinite(value)) return;
@@ -387,6 +398,7 @@
 				const cell = input.closest(".ism-weight-cell");
 				const number = cell ? cell.querySelector(".ism-weight-input") : null;
 				const slider = cell ? cell.querySelector(".ism-weight-slider") : null;
+				if (cell) cell.classList.add("is-editing");
 				if (input === number && slider) slider.value = String(Math.max(-5, Math.min(5, value)));
 				if (input === slider && number) number.value = value.toFixed(3);
 				const preset = document.getElementById("ism-dense-preset");
