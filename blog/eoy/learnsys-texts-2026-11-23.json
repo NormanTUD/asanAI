@@ -92,9 +92,9 @@
         ]
       },
       "edit": {
-        "body": "Beim klassischen Programmieren gibt man dem Computer genau vor, wie er sich zu verhalten hat.\n\nBei Machine Learning dagegen gibt man dem Computer viele Beispiele, wie er reagieren soll, und er lernt daraus, die gezeigten Verhaltensweisen zu imitieren.\n\nDas Training eines LLMs passiert zweistufig. In der ersten Stufe gibt man dem Computer mehr oder weniger das ganze Internet, was er lesen soll, um daraus grobe Muster zu lernen. Der gefilterte Trainingskorpus ist hunderte Gigabyte bis einige Terabyte groß, allein der gefilterte Common-Crawl-Teil umfasste etwa 570 GB.\n\nIn der zweiten Stufe folgen Instruction-Tuning, Präferenzdaten und RLHF; Frage-Antwort-Paare sind ein Teil davon. Da gibt man dem Computer mögliche Eingaben, wie der User sie am Ende wahrscheinlich tun wird, und trainiert dann darauf, dass er die gewollten Antworten gibt. Der Computer lernt dann dabei, wie Fragen und Antworten aussehen, und generalisiert sie.",
-        "title": "Daten",
-        "kicker": "Daten",
+        "body": "Beim klassischen Programmieren gibt man dem Computer genau vor, wie er sich zu verhalten hat.\n\nBei Machine Learning dagegen gibt man dem Computer viele Beispiele, wie er reagieren soll, und er lernt daraus, die gezeigten Verhaltensweisen zu imitieren.\n\nDabei entsteht ein <i>Modell</i>: ein Modell ist eine Funktion, es bekommt Inputs und produziert Outputs: $\text{Ergebnis} = \text{model}(\text{Daten})$. Diese Ergebnisse sind eine Schätzung, die anhand von Daten getroffen wird. Man gibt dem Computer viele Daten und der Computer passt das Modell so an, dass es möglichst wenig Fehler produziert zwischen den Ergebnissen des Modells und den Ergebnissen aus den Daten.\n\nDas Training eines LLMs passiert zweistufig. In der ersten Stufe gibt man dem Computer mehr oder weniger das ganze Internet, was er lesen soll, um daraus grobe Muster zu lernen. Der gefilterte Trainingskorpus ist hunderte Gigabyte bis einige Terabyte groß, allein der gefilterte Common-Crawl-Teil umfasste etwa 570 GB.\n\nIn der zweiten Stufe folgen Instruction-Tuning, Präferenzdaten und RLHF; Frage-Antwort-Paare sind ein Teil davon. Da gibt man dem Computer mögliche Eingaben, wie der User sie am Ende wahrscheinlich tun wird, und trainiert dann darauf, dass er die gewollten Antworten gibt. Der Computer lernt dann dabei, wie Fragen und Antworten aussehen, und generalisiert sie.",
+        "title": "Architektur",
+        "kicker": "Architektur",
         "watch": "",
         "groups": [
           {
