@@ -228,3 +228,16 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Halluzinationen: Risikokarte sichtbar; Quelle/S1 überlappt keine Claims; rechte Spalte scrollt nur bei Bedarf.
 - [x] 1440×1000 und 1280×800, DE/EN: fit, keine Console-Fehler.
 - [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 14: Nav-Flackern, P-Balken, Testkontext, Glitch-Typo
+
+- [x] Quick-Nav bleibt während Demo-Ladephasen sichtbar; keine schnellen Ein-/Ausblendungen mehr.
+- [x] P-Balken: Prozentwerte standardmäßig unsichtbar, nur bei Hover über den Balken.
+- [x] P-Balken optisch an die Testbalken angeglichen; Wortspalte breit genug für `Frankreich` (kein Überlappen).
+- [x] Test 1 driftet ebenfalls leicht mit; dieselbe Modellinstanz schwankt sichtbar.
+- [x] Testüberschrift größer, Erklärtext größer; Phasen-Erklärung (Wissen sammeln → sprechen lernen) darüber.
+- [x] Testboxen nicht mehr künstlich hochgezogen; Abstand zwischen Antwort und Balken klein.
+- [x] Italien-Frage klar als nicht im Training markiert, inkl. Rom-Artikel- und Frageformat-Erklärung.
+- [x] Glitch-Tokens: größere, höhenabhängige Chat-Schrift; Side-Content passt weiterhin.
+- [x] Gestapelte Ansicht: Chat oben, Side unten, Textgröße 16 px, keine unnötige Mindesthöhe.
+- [x] 1440/1280 DE/EN: FX fit; Halluzinationen ohne Source/Claims-Overlap; keine Console-Fehler.
