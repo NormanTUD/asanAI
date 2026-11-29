@@ -21,7 +21,7 @@ $load = array_values(array_unique(array_merge([$scene], $deps[$scene] ?? [])));
 $labels = [
 	'embedding' => 'Embedding', 'phone' => 'Telefon', 'code' => 'Code', 'media' => 'Medien',
 	'loop' => 'Schleife',
-	'tokenize' => 'Tokenize', 'position' => 'Position', 'attention' => 'Attention',
+	'tokenize' => 'Tokenize', 'glitchtokens' => 'Glitch-Tokens', 'position' => 'Position', 'attention' => 'Attention',
 	'codesemantic' => 'Code + Semantik',
 	'ffn' => 'FFN', 'residual' => 'Residual', 'meadow' => 'Wiese',
 	'manifold' => 'Manifold', 'gauss' => 'Gauss', 'unembed' => 'Unembedding',
