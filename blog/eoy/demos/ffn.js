@@ -692,7 +692,7 @@
         var d = Math.pow(p.x - x, 2) + Math.pow(p.y - y, 2);
         if (d < bestD) { bestD = d; best = i; }
       });
-      if (best < 0) return DE ? "Punktwolke: Fahre über einen Punkt. Oben gemischt, in der Mitte getrennt, unten als 2D-Punkte." : "Point cloud: hover a point. Mixed at the top, separated in the middle, as 2D points at the bottom.";
+      if (best < 0) return "";
       var p = bendProjected[best];
       var isCore = p.c === 0;
       if (activeMode === "back") {

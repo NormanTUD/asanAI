@@ -118,7 +118,7 @@ Offen:
 - Do not fake LLM output; the limits page keeps its simulation labels.
 - Sources used in this pass: Liu et al. 2023; Gururangan et al. 2022; Joshi et al.
   2020; Dodge et al. 2021; Ozer et al. 2026; Zhang 2026.
-14. **Hover only on real elements — all slides** — open
+14. **Hover only on real elements — all slides** — done
     - Empty canvas/background must not show a default "hover an element …"
       tooltip. Only show a tooltip when the pointer is actually over a drawn
       element with its own hover target.
@@ -143,7 +143,7 @@ Offen:
       other heads, and unembedding.
 18. **Fine-tuning generalization — done**
     - Explain that the second fine-tuning question was not in the dataset: step 1 learns facts such as what Wikipedia says about Italy, step 2 learns the question-and-answer form, so the model can answer questions on topics for which it saw no questions.
-19. **„Grenzen: Was LLMs nicht zuverlässig können“ — immersive Überarbeitung** — open
+19. **„Grenzen: Was LLMs nicht zuverlässig können“ — immersive Überarbeitung** — done
     - Weniger Text, stärkere visuelle Führung, klare Beispiele; nicht wie eine Liste von Einschränkungen, sondern als erlebbarer Testparcours.
 20. **„Neuronale Netze approximieren jede Funktion“ — Overlay-Fix, endgültig** — done
     - Formeln (live), eigenes Bild, Grenzen und alle Details dürfen beim Öffnen niemals über dem Bild/den Overlays liegen.
@@ -151,6 +151,6 @@ Offen:
 21. **Architektur als Funktion — Testdatensatz & Pfad** — done, wird durch 22 ersetzt
     - Zweiter Datensatz ist jetzt Testdatensatz, nicht Training.
     - Kandidatenpfad und dynamischer Prompt wurden eingebaut; Punkt 22 ersetzt die aktuelle `f_θ("…")`-Darstellung.
-23. **Arten von Halluzinationen — zwei Fenster gleichzeitig** — open
+23. **Arten von Halluzinationen — zwei Fenster gleichzeitig** — done
     - Chat/Beispiel links; Deckung, Quelle/RAG, Risiko und Gegenmaßnahmen dauerhaft rechts daneben, ohne Tab-Wechsel.
     - Gegenmaßnahmen live umschalten und direkt neben der Antwort sehen; keine doppelte Chat-/Risk-Tab-Logik mehr.

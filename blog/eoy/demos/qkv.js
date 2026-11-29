@@ -661,7 +661,7 @@
         arcHover = found;
         canvas.style.cursor = found >= 0 ? "pointer" : "default";
         if (found >= 0) showTip(found, ax, ay);
-        else if (pinnedToken < 0) showFallbackTip(DE ? "Fahre über einen Bogen; klicken setzt die Query." : "Hover an arc; click to set the query.", ax, ay);
+        else if (pinnedToken < 0) hideTip();
         return;
       }
       if (view !== "graph") return;
@@ -681,7 +681,7 @@
         });
       }
       graphHover = best;
-      if (best < 0 && pinnedToken < 0) showFallbackTip(DE ? "Fahre über einen Knoten oder eine Kante; klicken setzt die Query." : "Hover a node or edge; click to set the query.", graphMouse.x, graphMouse.y);
+      if (best < 0 && pinnedToken < 0) hideTip();
       draw();
     });
     canvas.addEventListener("pointerleave", function () {

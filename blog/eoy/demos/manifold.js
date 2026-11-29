@@ -798,7 +798,7 @@
     canvas.addEventListener("pointerleave", function () { if (hover) { hover = null; draw(); } });
     core.canvasTip(canvas, function (x, y) {
       var h = nearest(x, y);
-      if (!h) return DE ? "Zwei Punktwolken, die von einem kleinen Netz aufeinander zubewegt werden. Fahre über einen Punkt für das Wortpaar; ziehen dreht die Ansicht." : "Two point clouds moved toward each other by a small network. Hover a point for the word pair; drag to rotate.";
+      if (!h) return "";
       var pair = WORDS[h.index];
       return (h.side === "en" ? (DE ? "Englisch: " : "English: ") + pair[0] : (DE ? "Deutsch: " : "German: ") + pair[1]) +
         " · " + (DE ? "Ausrichtung " : "alignment ") + Math.round(alignment * 100) + "% · Loss " + (isFinite(loss) ? V.fmt(loss, 4) : "–") + " · " + (DE ? "Abstand " : "gap ") + V.fmt(meanResidual, 3);

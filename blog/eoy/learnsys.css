@@ -7842,3 +7842,14 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fx-core-node{width:198px;height:198px;padding:9px}
   .ls-fx-core-sentence{font-size:10.5px}
 }
+
+/* Hallucinations: risk map and live countermeasures stay beside the chat. */
+.ls-hx-verify-body .ls-hx-risktab{grid-template-columns:1fr;gap:8px}
+.ls-hx-verify-body .ls-hx-risk{padding:7px 8px}
+.ls-hx-verify-body .ls-hx-risk-svg{min-height:120px}
+.ls-hx-verify-body .ls-hx-risk-svg svg{max-height:150px}
+.ls-hx-verify-body .ls-hx-measures{grid-template-columns:1fr 1fr;gap:5px}
+.ls-hx-verify-body .ls-hx-takeaway{margin-top:2px}
+
+/* Hallucinations: both windows are permanent; the old tab bar is gone. */
+.ls-hx-wintabs{display:none!important}

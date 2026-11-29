@@ -1055,7 +1055,7 @@
       draw();
     });
     core.canvasTip(canvas, function (x, y) {
-      if (phase !== "stream") return DE ? "Notizbuch: Jede Schicht liest den aktuellen Stream und schreibt ihre Beobachtung dazu. Weiter zeigt die Updates." : "Notebook: every layer reads the current stream and writes its observation. Next shows the updates.";
+      if (phase !== "stream") return "";
       for (var i = 0; i < barHits.length; i++) {
         var h = barHits[i];
         if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
@@ -1070,7 +1070,7 @@
           return eq + " · d" + (d + 1) + " " + base.toFixed(2) + " + " + attn.toFixed(2) + " + " + ffn.toFixed(2) + " = " + raw.toFixed(2);
         }
       }
-      return DE ? "Balken: vorherige Outputs plus Transformer-Block pro Dimension. Fahre über einen Balken." : "Bars: previous outputs plus transformer block per dimension. Hover a bar.";
+      return "";
     });
     canvas.addEventListener("pointerleave", function () {
       if (hoverDim === -1) return;

@@ -79,9 +79,11 @@
       if (!e.target || !e.target.closest) return null;
       var node = e.target.closest("[data-tip],[data-tip-de],[data-tip-en]");
       if (!node) {
-        node = e.target.closest("canvas, svg, [role=img], button, [role=button], input, select, output");
+        node = e.target.closest("svg, [role=img], button, [role=button], input, select, output");
       }
       if (!node || !host.contains(node)) return null;
+      if (node.tagName && node.tagName.toLowerCase() === "canvas") return null;
+      if (node.querySelector && node.querySelector("canvas") && !(node.matches && node.matches("button, [role=button]"))) return null;
       if (node.closest("[data-ls-canvas-tip],.ls-rope-scene,.ls-bs-residual,.ls-wm-scene,.ls-ind-scene")) return null;
       return node;
     }

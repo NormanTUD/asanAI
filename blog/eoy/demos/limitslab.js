@@ -85,8 +85,10 @@
 
     function top(t) {
       var dots = ORDER.map(function (id, i) { return '<i class="' + (i === index() ? 'is-on' : i < index() ? 'is-done' : '') + '"></i>'; }).join("");
-      return '<div class="ls-ll-intro"><div class="ls-ll-top"><span class="ls-ll-step">' + L("Test ", "Test ") + (index() + 1) + ' / ' + ORDER.length + '</span><span class="ls-ll-kind">' + esc(t.label) + '</span><span class="ls-ll-dots" aria-hidden="true">' + dots + '</span></div>' +
-        '<b class="ls-ll-title">' + esc(t.title) + '</b><p class="ls-ll-lead">' + esc(t.lead) + '</p></div>';
+      return '<div class="ls-ll-intro">' +
+        '<div class="ls-ll-head"><div class="ls-ll-headtop"><span class="ls-ll-kicker">' + L("Grenzen · Prüfstand", "Limits · test bench") + '</span><span class="ls-ll-live"><i></i>' + L("Stress-Test", "stress test") + '</span></div>' +
+        '<b class="ls-ll-title">' + esc(t.title) + '</b><p class="ls-ll-lead">' + esc(t.lead) + '</p></div>' +
+        '<div class="ls-ll-top"><span class="ls-ll-step">' + L("Versuch ", "Test ") + (index() + 1) + ' / ' + ORDER.length + '</span><span class="ls-ll-kind">' + esc(t.label) + '</span><span class="ls-ll-dots" aria-hidden="true">' + dots + '</span></div></div>';
     }
     function question(t) {
       if (!t.question) return "";

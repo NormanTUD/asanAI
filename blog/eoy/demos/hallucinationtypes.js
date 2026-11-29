@@ -450,6 +450,13 @@
 
     root.appendChild(el);
 
+    var riskPanel = el.querySelector('[data-hx-panel="risk"]');
+    var verifyBody = el.querySelector(".ls-hx-verify-body");
+    var riskBlock = riskPanel ? riskPanel.querySelector(".ls-hx-risktab") : null;
+    var takeawayBlock = riskPanel ? riskPanel.querySelector(".ls-hx-takeaway") : null;
+    if (riskBlock && verifyBody) verifyBody.insertBefore(riskBlock, verifyBody.firstChild);
+    if (takeawayBlock && verifyBody) verifyBody.appendChild(takeawayBlock);
+
     var chips = el.querySelector(".ls-hx-chips");
     var sourcePanel = el.querySelector(".ls-hx-source");
     var sourceHead = sourcePanel.querySelector(".ls-hx-panel-head");
@@ -864,16 +871,16 @@
       renderTakeaway(t);
       updateTourUI();
     }
-    function selectTab(name) {
-      currentTab = name;
-      if (ragDrawer && name !== "chat") ragDrawer.hidden = true;
+    function selectTab() {
+      currentTab = "chat";
+      if (ragDrawer) ragDrawer.hidden = true;
       Array.prototype.forEach.call(tabButtons, function (b) {
-        var on = b.getAttribute("data-hx-tab") === name;
+        var on = b.getAttribute("data-hx-tab") === "chat";
         b.classList.toggle("is-on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
       Array.prototype.forEach.call(tabPanels, function (panel) {
-        var on = panel.getAttribute("data-hx-panel") === name;
+        var on = panel.getAttribute("data-hx-panel") === "chat";
         panel.classList.toggle("is-on", on);
         panel.hidden = !on;
       });
