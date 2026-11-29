@@ -254,3 +254,22 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Nav-Flackern behoben: Quick-Nav bleibt während Demo-Laden sichtbar/stabil.
 - [x] Halluzinationen: Risikokarte sichtbar, Quelle/Claims ohne Overlap.
 - [x] 1440/1280 DE/EN: FX fit, keine Console-Fehler.
+
+## Runde 16: Rückkehr zur FX-Folie, Auslassungspunkte, P-Kollision
+
+- [x] Beim Verlassen von FX Richtung nächster Seite wird ein Session-Marker gesetzt.
+- [x] Browser-Zurück landet wieder auf „Das Modell als Funktion“, nicht auf der Architektur-Intro.
+- [x] Pfeil links/rechts funktioniert dort wieder: links → vorherige Seite, rechts → Training bzw. nächste Seite.
+- [x] `…` am Ende von „der Staat im Westen Europas ist“ entfernt.
+- [x] P(next): `Frankreich` kleiner (16 px), Wortspalte 104 px, 6 px Abstand zur Bar.
+- [x] P-Balken auf 8 px reduziert; keine Kollision mehr bei 1440/1280.
+- [x] Verifiziert: zurück von `/3` → `/2` zeigt FX; Pfeil links → `/1`.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 17: P(next)-Wortgröße endgültig vereinheitlicht
+
+- [x] Ursache gefunden: `.is-good .ls-fx-cand-word` setzte `Frankreich` auf 28 px, die anderen Wörter auf 16 px.
+- [x] Alle P-Kandidaten nutzen jetzt dieselbe Größe: 16 px bei 1440, 14 px bei 1280.
+- [x] `Frankreich` passt exakt in seine Spalte; `scrollWidth === clientWidth`, kein Überlauf.
+- [x] Kein Overlap mit der Bar: Wort-Rechtskante bleibt vor dem Meter.
+- [x] 1440/1280 geprüft; `node --check`, `js_validator.py`, `git diff --check` sauber.

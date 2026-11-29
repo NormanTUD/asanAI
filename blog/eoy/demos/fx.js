@@ -36,8 +36,8 @@
       first: ["Paris", "Lyon", "Rom"]
     };
     var WIKI = {
-      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; der Staat im Westen Europas ist <span class="tok-cut">…</span>',
-      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the state in Western Europe is <span class="tok-cut">…</span>'
+      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; der Staat im Westen Europas ist ',
+      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the state in Western Europe is '
     };
     var LOSS = [2.70, 2.38, 2.08, 1.79, 1.51, 1.24, 0.99, 0.76, 0.57, 0.41, 0.30, 0.22, 0.17];
 
@@ -284,12 +284,28 @@
       var n = parseInt(m[2], 10);
       return isFinite(n) && n < 31;
     }
+    function canPrevPage() {
+      var m = pageMatch();
+      if (!m) return false;
+      var n = parseInt(m[2], 10);
+      return isFinite(n) && n > 1;
+    }
+    function prevPage() {
+      var m = pageMatch();
+      if (!m) return false;
+      var n = parseInt(m[2], 10);
+      if (!isFinite(n) || n <= 1) return false;
+      var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
+      location.href = m[1] + (n - 1) + suffix + m[3] + location.search;
+      return true;
+    }
     function nextPage() {
       var m = pageMatch();
       if (!m) return false;
       var n = parseInt(m[2], 10);
       if (!isFinite(n) || n >= 31) return false;
       var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
+      try { if (n === 2) sessionStorage.setItem("eoy_fx_return", "1"); } catch (e) {}
       location.href = m[1] + (n + 1) + suffix + m[3] + location.search;
       return true;
     }
@@ -299,6 +315,12 @@
     btn.addEventListener("click", train);
 
     paintInput("corpus");
+    try {
+      if (window.sessionStorage && sessionStorage.getItem("eoy_fx_return") === "1") {
+        sessionStorage.removeItem("eoy_fx_return");
+        setTimeout(function () { if (window.LearnSys && LearnSys.go) LearnSys.go(0, 0, 1); }, 0);
+      }
+    } catch (e) {}
 
     return {
       update: function (state, meta) { if (meta && meta.revisit) return; paintInput(active); },
@@ -307,9 +329,9 @@
         if (active === "corpus") { paintInput("first"); return true; }
         return nextPage();
       },
-      prev: function () { return false; },
+      prev: function () { return prevPage(); },
       hasNext: function () { return currentStep() < MAX_STEP || active === "corpus" || canNextPage(); },
-      hasPrev: function () { return false; },
+      hasPrev: function () { return canPrevPage(); },
       resize: function () {},
       destroy: function () { el.remove(); }
     };

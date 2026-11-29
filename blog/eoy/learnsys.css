@@ -8527,3 +8527,25 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media(max-height:850px){.ls-fx-note-short{margin-bottom:0}}
 @media(max-width:760px){.ls-gt-vector-wrap{height:170px}}
 @media(max-width:760px){.ls-gt-vector-wrap{height:165px}}
+/* Final P(next) sizing: France fits before the bar, bar matches test style. */
+.ls-fx .ls-bs-fx-cand{grid-template-columns:104px minmax(0,1fr) 30px}
+.ls-fx .ls-fx-cand-word{font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-fx .ls-bs-fx-cand i{height:10px}
+.ls-fx .ls-bs-fx-cand em{font-size:8.5px}
+@media(max-height:850px){
+  .ls-fx .ls-bs-fx-cand{grid-template-columns:88px minmax(0,1fr) 26px}
+  .ls-fx .ls-fx-cand-word{font-size:15px}
+  .ls-fx .ls-bs-fx-cand i{height:8px}
+}
+/* P(next) word/bar separation: no possible collision. */
+.ls-fx .ls-bs-fx-cand{grid-template-columns:104px minmax(0,1fr) 30px}
+.ls-fx .ls-fx-cand-word{font-size:16px;padding-right:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-fx .ls-bs-fx-cand i{height:8px}
+@media(max-height:850px){
+  .ls-fx .ls-bs-fx-cand{grid-template-columns:88px minmax(0,1fr) 26px}
+  .ls-fx .ls-fx-cand-word{font-size:14px;padding-right:5px}
+  .ls-fx .ls-bs-fx-cand i{height:7px}
+}
+/* The correct candidate must use the same size as the other words. */
+.ls-fx .ls-bs-fx-cand.is-good .ls-fx-cand-word{font-size:16px!important}
+@media(max-height:850px){.ls-fx .ls-bs-fx-cand.is-good .ls-fx-cand-word{font-size:14px!important}}
