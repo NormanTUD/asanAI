@@ -3,6 +3,26 @@
 New durable checklist for the remaining work. Work top to bottom; update this
 file after every completed item.
 
+## Stand 29.11.2026
+
+Fertig in dieser Runde:
+
+- Deep3D: neutrale Layer-Labels, LaTeX-Heatmap-Hover, Formel-Tab per Klick, Live-x/y/L1/L2, `\dots`-Fix.
+- „Neuronale Netze approximieren jede Funktion“: Formel-/Bild-/Grenzen-Overlays in fünf Breiten getestet, kein Overlap.
+- „Der Raum biegt sich“: Matrix-Slider erst beim Klick auf die Zahl.
+- Golden Gate Claude: Liebesgeschichte, kohärenter, aber brückenfixierter Chat.
+- „Wo liegt Paris?“: Bild-Ladespinner.
+- Agent-RAG: `[4815]`/`[4816]`-Kontextbox, RAG-Abkürzung, kurze Credits, keine überlangen Labels, kein „Simulation · fiktive Datei“.
+- Agent-Tools: sichtbare Konsole mit Eingabe/Output, RAG-Kontext, Bash-Hover, konsistente Kaffeemaschinen-Story.
+- Halluzinationen: vier Kernfälle, lokale Archivsignatur statt Ishango, Unsicherheit/„weiß nicht“/lautes Denken erklärt.
+- Architektur als Funktion: Testdatensatz, klickbarer Kandidatenpfad, Zahlen → Wörter → Hilfswörter.
+
+Offen:
+
+- Punkt 14: Hover nur auf echten Elementen, alle Demos.
+- Punkt 19: „Grenzen: Was LLMs nicht zuverlässig können“ immersiv umbauen.
+- Punkt 22: Architektur als Funktion, x/Transformer/Tokenpfad neu.
+
 ## Done already (do not redo)
 
 - Takeaway: no green focus cycle, no jumping, no `[object HTMLDivElement]`.
@@ -125,6 +145,9 @@ file after every completed item.
 20. **„Neuronale Netze approximieren jede Funktion“ — Overlay-Fix, endgültig** — done
     - Formeln (live), eigenes Bild, Grenzen und alle Details dürfen beim Öffnen niemals über dem Bild/den Overlays liegen.
     - Fünf verschiedene Ansichten/Öffnungszustände durchtesten; Layout so bauen, dass der geöffnete Inhalt den Bildbereich nach unten schiebt statt ihn zu überdecken.
-21. **Architektur als Funktion — Testdatensatz & Pfad** — done
-    - Zweiter Datensatz ist jetzt Testdatensatz, nicht Training; Label `f_θ(Testdatensatz)`.
-    - Kandidaten starten mit Zahlen, gehen zu Wörtern/Hilfswörtern und bauen einen sinnvollen Satz; der Prompt steht live in `f_θ("…")`, der Testdatensatz trainiert nicht.
+21. **Architektur als Funktion — Testdatensatz & Pfad** — done, wird durch 22 ersetzt
+    - Zweiter Datensatz ist jetzt Testdatensatz, nicht Training.
+    - Kandidatenpfad und dynamischer Prompt wurden eingebaut; Punkt 22 ersetzt die aktuelle `f_θ("…")`-Darstellung.
+23. **Arten von Halluzinationen — zwei Fenster gleichzeitig** — open
+    - Chat/Beispiel links; Deckung, Quelle/RAG, Risiko und Gegenmaßnahmen dauerhaft rechts daneben, ohne Tab-Wechsel.
+    - Gegenmaßnahmen live umschalten und direkt neben der Antwort sehen; keine doppelte Chat-/Risk-Tab-Logik mehr.

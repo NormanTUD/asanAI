@@ -7802,3 +7802,9 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-agents-tool[data-tip]{cursor:help}
 .ls-agents-msg.is-rag{border-left:2px solid #9f9700;background:rgba(159,151,0,.09)}
 .ls-agents-msg.is-rag b{color:#7f7600}
+
+/* f(x): x is an editable text, not a f_theta("...") label. */
+.ls-fx-xinput{width:100%;min-width:0;border:0;border-bottom:1px solid var(--ls-line-strong);background:transparent;color:var(--ls-ink);font:700 clamp(18px,2vw,26px)/1.2 "Barlow",sans-serif;padding:2px 0 3px;outline:none}
+.ls-fx-xinput:focus{border-bottom-color:var(--ls-blue);box-shadow:0 2px 0 rgba(18,117,172,.12)}
+.ls-fx-core-caption{max-width:190px;white-space:normal;text-align:center;line-height:1.25}
+.ls-fx-ended{padding:12px;border:1px dashed var(--ls-line-strong);color:var(--ls-muted);font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
