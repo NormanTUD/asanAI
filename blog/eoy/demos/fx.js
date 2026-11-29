@@ -31,7 +31,7 @@
         tag: "Fine-tuning",
         sub: DE ? "Frage → Antwort" : "question → answer",
         size: 24,
-        sizeLabel: DE ? "Tausende Beispiele (hier eines)" : "thousands of examples (one shown)",
+        sizeLabel: DE ? "Tausende bis Millionen Beispiele (hier eines)" : "thousands to millions of examples (one shown)",
         prompt: DE ? "Was ist die Hauptstadt von Frankreich? ___" : "What is the capital of France? ___",
         target: "Paris",
         targetIdx: 0,
@@ -50,7 +50,7 @@
         tag: "Fine-tuning",
         sub: DE ? "zweite Frage" : "second question",
         size: 24,
-        sizeLabel: DE ? "Tausende Beispiele (hier eines)" : "thousands of examples (one shown)",
+        sizeLabel: DE ? "Tausende bis Millionen Beispiele (hier eines)" : "thousands to millions of examples (one shown)",
         prompt: DE ? "Was ist die Hauptstadt von Italien? ___" : "What is the capital of Italy? ___",
         target: "Rom",
         targetIdx: 0,
@@ -65,12 +65,31 @@
       }
     };
     var ORDER = ["corpus", "first", "second"];
+    var FLOWS = DE ? {
+      corpus: [
+        ["Die", "Paris", "Frankreich"],
+        ["Stadt", "Hauptstadt", "Land"],
+        ["ist", "war", "wird"],
+        ["die", "eine", "Paris"],
+        ["größte", "kleinste", "alte"],
+        ["Stadt", "Region", "Stadt."]
+      ]
+    } : {
+      corpus: [
+        ["The", "Paris", "France"],
+        ["city", "capital", "country"],
+        ["is", "was", "will"],
+        ["the", "a", "Paris"],
+        ["largest", "smallest", "oldest"],
+        ["city", "region", "city."]
+      ]
+    };
     var visited = {};
     el.innerHTML =
       '<div class="ls-fx-hero" data-tip="' + (DE ? "Die Architektur als Funktion: Eingabe rein, Verteilung über das nächste Token raus." : "The architecture as a function: input in, distribution over the next token out.") + '">' +
         '<span class="ls-fx-kicker">' + (DE ? "Die Architektur als Funktion" : "The architecture as a function") + '</span>' +
         '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
-        '<p>' + (DE ? "Text rein, eine Verteilung über das nächste Token raus. Der Trainingsschritt gilt für alle Beispiele; die Form der Funktion bleibt gleich." : "Text in, a distribution over the next token out. The training step applies to all examples; the form of the function stays the same.") + '</p>' +
+        '<p>' + (DE ? "Text rein, eine Verteilung über das nächste Token raus. Jedes Beispiel zieht die Gewichte ein ganz kleines Stück; die Form der Funktion bleibt gleich." : "Text in, a distribution over the next token out. Every example pulls the weights a tiny bit; the form of the function stays the same.") + '</p>' +
       '</div>' +
       '<div class="ls-fx-stage">' +
         '<div class="ls-fx-inputs" role="group" aria-label="' + (DE ? "Eingaben für f" : "Inputs to f") + '">' +
@@ -107,6 +126,7 @@
     var active = "corpus";
     var step = 0;
     var path = [];
+    var flowStep = 0;
     var bars = [], pcts = [];
     var autoTimers = [];
     var lastMeasureWidth = 0;
@@ -123,17 +143,33 @@
       if (!path.length) return p;
       return p.replace("___", path.join(" ") + " ___");
     }
+    function candidateList(data) {
+      var flow = FLOWS[active];
+      if (!flow) return data.cands;
+      var words = flow[Math.min(flowStep, flow.length - 1)];
+      return words.map(function (name, i) {
+        return {
+          name: name,
+          cls: i === 0 ? "is-good" : (i === 1 ? "is-mid" : "is-bad"),
+          status: i === 0 ? (DE ? "nächster Token im Trainingsfenster" : "next token in the training window") : (DE ? "plausibel, aber nicht der nächste Token" : "plausible, but not the next token")
+        };
+      });
+    }
     function chooseCandidate(index) {
       var data = INPUTS[active];
-      if (!data || !data.cands[index]) return;
-      path.push(data.cands[index].name);
+      var list = candidateList(data);
+      if (!data || !list[index]) return;
+      stopAuto();
+      path.push(list[index].name);
+      flowStep++;
+      step = 0;
       promptEl.textContent = '"' + currentPrompt(data) + '"';
-      renderJitter();
-      if (readout) readout.textContent = (DE ? "x erweitert: „" : "x extended: “") + path.join(" ") + (DE ? "“ · wähle das nächste Token." : "” · choose the next token.");
+      renderCandidates();
+      render();
     }
     function renderCandidates() {
       var data = INPUTS[active];
-      candsEl.innerHTML = data.cands.map(function (c, i) {
+      candsEl.innerHTML = candidateList(data).map(function (c, i) {
         return '<div class="ls-bs-fx-cand ' + c.cls + '" data-cand="' + i + '" role="button" tabindex="0" data-tip="' + core.esc(c.status) + '">' +
           '<span class="ls-fx-cand-word">' + core.esc(c.name) + '</span>' +
           '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
@@ -180,11 +216,9 @@
         bars[i].style.width = vals[i] + "%";
         if (pcts[i]) pcts[i].textContent = vals[i] + " %";
       }
-      if (readout) readout.textContent = step === 0
-        ? (DE ? "Trainingsschritt 0 / 6: die Verteilung ist noch unsicher." : "Training step 0 / 6: the distribution is still uncertain.")
-        : step < 6
-          ? (DE ? "Trainingsschritt " + step + " / 6: „" + data.target + "“ wird wahrscheinlicher." : "Training step " + step + " / 6: “" + data.target + "” becomes more likely.")
-          : (DE ? "99 %: „" + data.target + "“ ist fast sicher. Der Trainingsschritt zeigt die Fluktuation." : "99 %: “" + data.target + "” is almost certain. The training step shows the fluctuation.");
+      if (readout) readout.textContent = path.length
+        ? (DE ? "x erweitert: „" + path.join(" ") + "“ · wähle das nächste Token." : "x extended: “" + path.join(" ") + "” · choose the next token.")
+        : "";
       if (btn) btn.disabled = false;
     }
     function paintInput(name) {
@@ -206,6 +240,7 @@
       stopAuto();
       visited[name] = true;
       path = [];
+      flowStep = 0;
       step = INPUTS[name].startStep;
       paintInput(name);
     }
@@ -262,6 +297,7 @@
       stopAuto();
       visited = {};
       path = [];
+      flowStep = 0;
       setActive("corpus");
       startAuto();
     }

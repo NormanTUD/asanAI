@@ -98,8 +98,8 @@
       }
     ];
     blocks[2].body += DE
-      ? " Die Kugel ist eine Darstellungshilfe: Am Ende zählen Winkel, aber welche Metrik der interne Raum eines LLM wirklich nutzt, ist nicht bekannt. Die Darstellung ist keine exakte Abbildung, schon wegen der Hochdimensionalität."
-      : " The sphere is a visual aid: in the end, angles are measured, but which metric the internal space of an LLM actually uses is not known. The visualisation is not an exact picture, not least because of the high dimensionality.";
+      ? " Die Demo nutzt die Großkreismetrik; Euklid zeigt dieselben Positionen als Spirale. Die Kugel ist eine Darstellungshilfe: Am Ende zählen Winkel, aber welche Metrik der interne Raum eines LLM wirklich nutzt, ist nicht bekannt. Die Darstellung ist keine exakte Abbildung, schon wegen der Hochdimensionalität."
+      : " The demo uses the great-circle metric; Euclidean shows the same positions as a spiral. The sphere is a visual aid: in the end, angles are measured, but which metric the internal space of an LLM actually uses is not known. The visualisation is not an exact picture, not least because of the high dimensionality.";
     blocks[3].body = DE
       ? "Die Transformer-Blöcke verschieben die Token-Punkte im Raum. Attention mischt Information aus dem Kontext; das FFN verschiebt jeden Punkt danach noch einmal, damit Merkmale und Beziehungen leichter trennbar oder kombinierbar werden. LayerNorm hält die Werte stabil, und der Residualstrom trägt den Zustand durch alle Blöcke. Jede Schicht verschiebt die Punkte neu; so entsteht die Bedeutung des Kontexts Schritt für Schritt."
       : "The transformer blocks move the token points through space. Attention mixes information from the context; the FFN then moves every point once more so that features and relations become easier to separate or combine. LayerNorm keeps the values stable, and the residual stream carries the state through all blocks. Every layer moves the points again; that is how the meaning of the context emerges step by step.";
@@ -128,10 +128,10 @@
       '<span class="ls-bs-res-flow">' +
         '<span class="ls-bs-res-node" data-tip="' + (DE ? "Startwert: Token-Embedding + Position." : "Start value: token embedding + position.") + '">x</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
-        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + Attention: liest den Stream und berechnet ein Update." : "LayerNorm + attention: reads the stream and computes an update.") + '" data-sub="attention" role="button" tabindex="0"><b>LN</b><span>Attention</span></span>' +
+        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + Attention: liest den Stream und berechnet ein Update." : "LayerNorm + attention: reads the stream and computes an update.") + '" data-sub="attention" role="button" tabindex="0"><b data-sub="layernorm">LN</b><span>Attention</span></span>' +
         '<span class="ls-bs-res-plus" data-tip="' + (DE ? "Residual-Addition: x + Attention-Update." : "Residual addition: x + attention update.") + '">+</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
-        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + FFN: liest den Stream und addiert ein Update." : "LayerNorm + FFN: reads the stream and adds an update.") + '" data-sub="ffn" role="button" tabindex="0"><b>LN</b><span>FFN</span></span>' +
+        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + FFN: liest den Stream und addiert ein Update." : "LayerNorm + FFN: reads the stream and adds an update.") + '" data-sub="ffn" role="button" tabindex="0"><b data-sub="layernorm">LN</b><span>FFN</span></span>' +
         '<span class="ls-bs-res-plus" data-tip="' + (DE ? "Residual-Addition: x + FFN-Update." : "Residual addition: x + FFN update.") + '">+</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
         '<span class="ls-bs-res-node is-output" data-tip="' + (DE ? "Ausgabe des Blocks; derselbe Stream läuft weiter." : "Block output; the same stream continues.") + '">x′</span>' +
@@ -158,10 +158,17 @@
     el.querySelectorAll(".ls-bs-residual [data-tip]").forEach(function (node) {
       node.title = node.getAttribute("data-tip");
     });
-    el.querySelectorAll(".ls-bs-res-block[data-sub]").forEach(function (node) {
-      node.addEventListener("click", function () { openSub(node.getAttribute("data-sub")); });
+    el.querySelectorAll(".ls-bs-residual [data-sub]").forEach(function (node) {
+      node.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openSub(node.getAttribute("data-sub"));
+      });
       node.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSub(node.getAttribute("data-sub")); }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          openSub(node.getAttribute("data-sub"));
+        }
       });
     });
     var C = api.colors();

@@ -118,3 +118,5 @@ file after every completed item.
     - Remove “dadurch steigt seine Wahrscheinlichkeit”. OV writes the content
       locally into the residual vector; whether it wins is decided later by FFN,
       other heads, and unembedding.
+18. **Fine-tuning generalization — done**
+    - Explain that the second fine-tuning question was not in the dataset: step 1 learns facts such as what Wikipedia says about Italy, step 2 learns the question-and-answer form, so the model can answer questions on topics for which it saw no questions.
