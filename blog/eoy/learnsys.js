@@ -3963,21 +3963,23 @@
   function colors() {
     var css = getComputedStyle(document.documentElement);
     function v(n, f) { var x = css.getPropertyValue(n); return (x || f).trim(); }
+    function pick(ls, tm, f) { return v(ls, v(tm, f)); }
     var next = {
-      ink: v("--tm-ink", "#000"),
-      soft: v("--tm-ink-soft", "#2c464d"),
-      muted: v("--tm-muted", "#627476"),
-      line: v("--tm-line", "#dbe3e0"),
-      lineStrong: v("--tm-line-strong", "#b9c8c3"),
-      paper: v("--tm-paper", "#fff"),
-      paper2: v("--tm-paper-2", "#f7f9f8"),
-      petrol: v("--tm-petrol", "#004b6f"),
-      blue: v("--tm-blue", "#1275ac"),
-      green: v("--tm-green", "#63a44b"),
-      lime: v("--tm-lime", "#869b55"),
-      gold: v("--tm-gold", "#9f9700"),
-      lilac: v("--tm-coral", "#9185be"),
-      sky: v("--tm-sky", "#5c9baf")
+      ink: pick("--ls-ink", "--tm-ink", "#000"),
+      soft: pick("--ls-soft", "--tm-ink-soft", "#2c464d"),
+      muted: pick("--ls-muted", "--tm-muted", "#627476"),
+      line: pick("--ls-line", "--tm-line", "#dbe3e0"),
+      lineStrong: pick("--ls-line-strong", "--tm-line-strong", "#b9c8c3"),
+      paper: pick("--ls-canvas-bg", "--tm-paper", "#fff"),
+      paper2: pick("--ls-canvas-bg-2", "--tm-paper-2", "#f7f9f8"),
+      petrol: pick("--ls-petrol", "--tm-petrol", "#004b6f"),
+      blue: pick("--ls-blue", "--tm-blue", "#1275ac"),
+      green: pick("--ls-green", "--tm-green", "#63a44b"),
+      lime: pick("--ls-lime", "--tm-lime", "#869b55"),
+      gold: pick("--ls-gold", "--tm-gold", "#9f9700"),
+      lilac: pick("--ls-lilac", "--tm-coral", "#9185be"),
+      sky: pick("--ls-sky", "--tm-sky", "#5c9baf"),
+      teal: pick("--ls-teal", "--tm-teal", "#009299")
     };
     if (!palette) palette = {};
     Object.keys(next).forEach(function (k) { palette[k] = next[k]; });

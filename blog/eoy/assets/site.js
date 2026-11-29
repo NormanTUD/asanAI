@@ -277,24 +277,25 @@
 			var v = css.getPropertyValue(name);
 			return v ? v.trim() : fallback;
 		};
+		var pick2 = function (ls, tm, fallback) { return pick(ls, pick(tm, fallback)); };
 		return {
-			ink: pick("--tm-ink", "#000000"),
-			inkSoft: pick("--tm-ink-soft", "#2c464d"),
-			muted: pick("--tm-muted", "#627476"),
-			faint: pick("--tm-faint", "#92a19a"),
-			petrol: pick("--tm-petrol", "#004b6f"),
-			blue: pick("--tm-blue", "#1275ac"),
-			sky: pick("--tm-sky", "#5c9baf"),
-			green: pick("--tm-green", "#63a44b"),
-			greenDeep: pick("--tm-green-deep", "#004b6f"),
-			lime: pick("--tm-lime", "#869b55"),
-			gold: pick("--tm-gold", "#9f9700"),
-			coral: pick("--tm-coral", "#9185be"),
-			paper: pick("--tm-paper", "#ffffff"),
-			paper2: pick("--tm-paper-2", "#ffffff"),
-			card: pick("--tm-card", "#ffffff"),
-			line: pick("--tm-line", "rgba(0,75,111,.15)"),
-			lineStrong: pick("--tm-line-strong", "rgba(0,75,111,.28)"),
+			ink: pick2("--ls-ink", "--tm-ink", "#000000"),
+			inkSoft: pick2("--ls-soft", "--tm-ink-soft", "#2c464d"),
+			muted: pick2("--ls-muted", "--tm-muted", "#627476"),
+			faint: pick2("--ls-faint", "--tm-faint", "#92a19a"),
+			petrol: pick2("--ls-petrol", "--tm-petrol", "#004b6f"),
+			blue: pick2("--ls-blue", "--tm-blue", "#1275ac"),
+			sky: pick2("--ls-sky", "--tm-sky", "#5c9baf"),
+			green: pick2("--ls-green", "--tm-green", "#63a44b"),
+			greenDeep: pick2("--ls-green-deep", "--tm-green-deep", "#004b6f"),
+			lime: pick2("--ls-lime", "--tm-lime", "#869b55"),
+			gold: pick2("--ls-gold", "--tm-gold", "#9f9700"),
+			coral: pick2("--ls-lilac", "--tm-coral", "#9185be"),
+			paper: pick2("--ls-canvas-bg", "--tm-paper", "#ffffff"),
+			paper2: pick2("--ls-canvas-bg-2", "--tm-paper-2", "#ffffff"),
+			card: pick2("--ls-canvas-bg", "--tm-card", "#ffffff"),
+			line: pick2("--ls-line", "--tm-line", "rgba(0,75,111,.15)"),
+			lineStrong: pick2("--ls-line-strong", "--tm-line-strong", "rgba(0,75,111,.28)"),
 			dark: themeRoot().getAttribute("data-theme") === "dark"
 		};
 	};
