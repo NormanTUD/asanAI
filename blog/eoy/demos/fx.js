@@ -16,7 +16,7 @@
         tag: DE ? "Phase 1 · Pretraining" : "Phase 1 · pretraining",
         sub: DE ? "nächster Token" : "next token",
         size: DE ? "Milliarden Tokens" : "billions of tokens",
-        prompt: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; das Land heißt " : "Paris is the capital of the country on the Seine and its political centre; the country is called ",
+        prompt: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; der Staat im Westen Europas ist " : "Paris is the capital of the country on the Seine and its political centre; the state in Western Europe is ",
         target: DE ? "Frankreich" : "France",
         note: DE ? "Jedes Beispiel zieht die Gewichte ein Stück in Richtung des nächsten Tokens." : "Every example pulls the weights toward the next token."
       },
@@ -36,8 +36,8 @@
       first: ["Paris", "Lyon", "Rom"]
     };
     var WIKI = {
-      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; das Land heißt <span class="tok-cut">…</span>',
-      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the country is called <span class="tok-cut">…</span>'
+      de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; der Staat im Westen Europas ist <span class="tok-cut">…</span>',
+      en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the state in Western Europe is <span class="tok-cut">…</span>'
     };
     var LOSS = [2.70, 2.38, 2.08, 1.79, 1.51, 1.24, 0.99, 0.76, 0.57, 0.41, 0.30, 0.22, 0.17];
 
@@ -89,9 +89,11 @@
     var lossPoints = el.querySelector(".ls-fx-loss-points");
     var lossDot = el.querySelector(".ls-fx-loss-dot");
     var active = "corpus";
+    var renderedActive = null;
     var phaseStep = { corpus: 0, first: 0 };
     var extra = 0;
     var jitter = [0, 0, 0];
+    var drift = [0, 0, 0];
     var lossJitter = 0;
     var bars = [], pcts = [];
 
@@ -116,10 +118,11 @@
       var t1 = phaseStep.corpus / MAX_STEP;
       var t2 = phaseStep.first / MAX_STEP;
       var q1 = norm([58 - 54 * t1 + jitter[0], 18 + 70 * t1 + jitter[1], 24 - 16 * t1 + jitter[2]]);
-      var q2 = norm([52 - 42 * t2 + jitter[0], 12 + 64 * t2 + jitter[1], 36 - 22 * t2 + jitter[2]]);
-      var q3 = norm([46 - 30 * t2 + jitter[0], 8 + 44 * t2 + jitter[1], 46 - 34 * t2 + jitter[2]]);
+      var fade = 1 - t2;
+      var q2 = norm([52 - 42 * t2 + jitter[0] + drift[0] * fade, 12 + 64 * t2 + jitter[1] + drift[1] * fade, 36 - 22 * t2 + jitter[2] + drift[2] * fade]);
+      var q3 = norm([46 - 30 * t2 + jitter[0] + drift[0] * fade, 8 + 44 * t2 + jitter[1] + drift[1] * fade, 46 - 34 * t2 + jitter[2] + drift[2] * fade]);
       return [
-        { kind: DE ? "Vervollständigen · Beispiel" : "Complete · example", q: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; das Land heißt" : "Paris is the capital of the country on the Seine and its political centre; the country is called", correct: DE ? "Frankreich" : "France", words: DE ? ["Paris", "Frankreich", "Rom"] : ["Paris", "France", "Rome"], probs: q1 },
+        { kind: DE ? "Vervollständigen · Beispiel" : "Complete · example", q: DE ? "Paris ist die Hauptstadt des Landes an der Seine und politisches Zentrum; der Staat im Westen Europas ist" : "Paris is the capital of the country on the Seine and its political centre; the state in Western Europe is", correct: DE ? "Frankreich" : "France", words: DE ? ["Paris", "Frankreich", "Rom"] : ["Paris", "France", "Rome"], probs: q1 },
         { kind: DE ? "Frage · Beispiel" : "Question · example", q: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?", correct: "Paris", words: ["Lyon", "Paris", DE ? "Rom" : "Rome"], probs: q2 },
         { kind: DE ? "Neue Frage · nicht im Trainingsdatensatz" : "Unseen question · not in the training data", q: DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?", correct: DE ? "Rom" : "Rome", words: DE ? ["Mailand", "Rom", "Paris"] : ["Milan", "Rome", "Paris"], probs: q3 }
       ];
@@ -129,7 +132,9 @@
       active = name;
       extra = 0;
       jitter = [0, 0, 0];
+      drift = [0, 0, 0];
       lossJitter = 0;
+      renderedActive = null;
       inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === name); });
       sentenceEl.textContent = INPUTS[name].prompt;
       render();
@@ -137,21 +142,29 @@
 
     function drawCandidates() {
       var probs = mainProbabilities();
-      candsEl.innerHTML = CANDIDATES[active].map(function (name, i) {
-        var good = name === INPUTS[active].target || (active === "corpus" && i === 0);
-        return '<div class="ls-bs-fx-cand ' + (good ? "is-good" : i === 1 ? "is-mid" : "is-bad") + '">' +
-          '<span class="ls-fx-cand-word">' + esc(name) + '</span>' +
-          '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
-          '<span class="ls-fx-verdict ' + (good ? "is-up" : "is-down") + '">' + (good ? "↑" : "↓") + '</span></div>';
-      }).join("");
-      bars = candsEl.querySelectorAll("[data-fx-bar]");
-      pcts = candsEl.querySelectorAll("[data-fx-pct]");
-      requestAnimationFrame(function () {
-        for (var i = 0; i < bars.length; i++) {
-          bars[i].style.width = probs[i].toFixed(1) + "%";
-          if (pcts[i]) pcts[i].textContent = Math.round(probs[i]) + " %";
-        }
-      });
+      if (renderedActive !== active) {
+        renderedActive = active;
+        candsEl.innerHTML = CANDIDATES[active].map(function (name, i) {
+          var good = name === INPUTS[active].target || (active === "corpus" && i === 0);
+          return '<div class="ls-bs-fx-cand ' + (good ? "is-good" : i === 1 ? "is-mid" : "is-bad") + '">' +
+            '<span class="ls-fx-cand-word">' + esc(name) + '</span>' +
+            '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
+            '<span class="ls-fx-verdict ' + (good ? "is-up" : "is-down") + '">' + (good ? "↑" : "↓") + '</span></div>';
+        }).join("");
+        bars = candsEl.querySelectorAll("[data-fx-bar]");
+        pcts = candsEl.querySelectorAll("[data-fx-pct]");
+        requestAnimationFrame(function () {
+          for (var i = 0; i < bars.length; i++) {
+            bars[i].style.width = probs[i].toFixed(1) + "%";
+            if (pcts[i]) pcts[i].textContent = Math.round(probs[i]) + " %";
+          }
+        });
+        return;
+      }
+      for (var j = 0; j < bars.length; j++) {
+        bars[j].style.width = probs[j].toFixed(1) + "%";
+        if (pcts[j]) pcts[j].textContent = Math.round(probs[j]) + " %";
+      }
     }
 
     function drawTests() {
@@ -172,7 +185,7 @@
       var isCode = active === "corpus";
       promptMode.hidden = isCode;
       codeMode.hidden = !isCode;
-      underlabel.textContent = DE ? "Beispiel aus dem Trainingsdatensatz" : "example from the training dataset";
+      underlabel.textContent = DE ? "Trainingsbeispiel" : "training example";
       underlabelCode.textContent = DE ? "Der Anfang des Wikipedia-Artikels über Paris" : "the beginning of the Wikipedia article about Paris";
       if (isCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
     }
@@ -239,6 +252,13 @@
       ];
       lossJitter = (Math.random() * 2 - 1) * 0.018;
     }
+    function rollDrift() {
+      drift = [
+        (Math.random() * 2 - 1) * 4.5,
+        (Math.random() * 2 - 1) * 4.5,
+        (Math.random() * 2 - 1) * 4.5
+      ];
+    }
     function train() {
       if (currentStep() >= MAX_STEP) {
         if (active === "corpus") {
@@ -251,6 +271,7 @@
         return;
       }
       phaseStep[active]++;
+      rollDrift();
       render();
     }
 

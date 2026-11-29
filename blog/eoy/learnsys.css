@@ -8376,3 +8376,23 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-fx .ls-fx-hero h2{font-size:25px!important}
 @media(max-height:850px){.ls-fx .ls-fx-hero h2{font-size:22px!important}}
 @media(max-height:850px){.ls-fx.ls-bs-fx{gap:1px}}
+.ls-fx-promptmode{width:fit-content;max-width:100%;margin:0 auto;align-items:stretch}
+.ls-fx-promptmode .ls-fx-core-sentence{text-align:center}
+.ls-fx-promptmode .ls-fx-underbrace{width:100%;max-width:100%;align-self:stretch}
+.ls-fx-promptmode .ls-fx-underbrace i{width:100%}
+.ls-fx-promptmode .ls-fx-underbrace em{font-size:8px}
+/* Hallucinations: keep both windows, show risk map, never overlap source/claims. */
+.ls-hx-winfoot{display:none!important}
+.ls-hx-verify-body{overflow-y:auto;gap:5px}
+.ls-hx-verify-body .ls-hx-risktab{display:grid!important;max-height:none!important;overflow:visible!important;flex:0 0 auto;gap:4px}
+.ls-hx-verify-body .ls-hx-risk{overflow:visible}
+.ls-hx-verify-body .ls-hx-risk-svg{display:block!important;min-height:64px}
+.ls-hx-verify-body .ls-hx-risk-svg svg{display:block;max-height:82px}
+.ls-hx-verify-body .ls-hx-measures{min-height:0}
+.ls-hx-verify-body .ls-hx-source{flex:0 0 auto;overflow:visible;padding:5px 6px}
+.ls-hx-verify-body .ls-hx-source-body{max-height:62px;overflow:auto}
+.ls-hx-verify-body .ls-hx-source-note{font-size:8px}
+.ls-hx-verify-body .ls-hx-cite{font-size:7.5px}
+.ls-hx-verify-body .ls-hx-claims{flex:0 0 auto;max-height:82px}
+.ls-hx-verify-body .ls-hx-verdict{max-height:none;overflow:visible}
+.ls-hx-verify-body .ls-hx-audit{margin:0 0 2px}

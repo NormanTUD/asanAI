@@ -203,3 +203,15 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] 1280er Kompaktwerte: 8,6 px Code, 12 px Frage, 20 px Antwort, 8 px Balken.
 - [x] 1440×1000 und 1280×800, DE/EN: `fit: true`, keine Console-Fehler.
 - [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
+
+## Runde 12: Drift, stabileres P(next), halluzinations-Zwei-Fenster
+
+- [x] Code endet auf „… der Staat im Westen Europas ist …“, nicht mehr auf „das Land heißt“.
+- [x] Nächstes Wort bleibt unausgesprochen `Frankreich`.
+- [x] Test 2/3 driften vor dem Fine-tuning leicht zufällig; danach dominieren die gelernten Werte.
+- [x] `P(nächstes Token)` baut beim Training die Zeilen nicht neu auf; nur Balken/Prozente ändern sich (kein Flackern).
+- [x] Prompt-Modus zentriert; Underbrace ist genau so breit wie der Satz, Label gekürzt auf „Trainingsbeispiel“.
+- [x] Halluzinationen: Risikokarte wieder sichtbar; Quelle/S1 überlappt nicht mehr mit Claims.
+- [x] Forschungsfuß ausgeblendet, rechte Prüfspalte scrollt intern nur bei Bedarf.
+- [x] 1440×1000 und 1280×800: FX fit; Halluzinationen ohne Overlap, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
