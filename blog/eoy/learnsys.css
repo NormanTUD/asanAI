@@ -8497,3 +8497,13 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media(max-width:760px){.ls-gt-thread{justify-content:flex-start}}
 .ls-gt-thread{justify-content:space-between}
 @media(max-width:760px){.ls-gt-thread{justify-content:flex-start}}
+@media(max-width:760px){
+  .ls-gt-scene{grid-template-columns:1fr;gap:8px}
+  .ls-gt-chatcol{min-height:0}
+  .ls-gt-side{overflow:visible}
+  .ls-gt-thread .ls-hg-bubble{font-size:16px}
+  .ls-gt-thread{justify-content:flex-start;gap:14px}
+}
+@media(max-height:850px){.ls-fx-tests-note{font-size:8.5px}.ls-fx-loss{min-height:32px}}
+@media(max-height:850px){.ls-fx-loss{min-height:30px}}
+@media(max-height:850px){.ls-fx-tests-note{margin-bottom:1px}}
