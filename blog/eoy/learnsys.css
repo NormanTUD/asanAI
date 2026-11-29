@@ -8520,3 +8520,10 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fx-note-long{display:none!important}
   .ls-fx-note-short{display:block!important}
 }
+@media(max-height:850px){
+  .ls-fx-note-short{margin-bottom:1px}
+  .ls-fx-test{padding:1px 4px}
+}
+@media(max-height:850px){.ls-fx-note-short{margin-bottom:0}}
+@media(max-width:760px){.ls-gt-vector-wrap{height:170px}}
+@media(max-width:760px){.ls-gt-vector-wrap{height:165px}}

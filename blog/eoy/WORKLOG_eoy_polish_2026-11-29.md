@@ -241,3 +241,16 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Glitch-Tokens: größere, höhenabhängige Chat-Schrift; Side-Content passt weiterhin.
 - [x] Gestapelte Ansicht: Chat oben, Side unten, Textgröße 16 px, keine unnötige Mindesthöhe.
 - [x] 1440/1280 DE/EN: FX fit; Halluzinationen ohne Source/Claims-Overlap; keine Console-Fehler.
+
+## Runde 15: Testkontext korrigiert, größer, Glitch gestapelt
+
+- [x] Test-Erklärung korrigiert: Test 1/2 prüfen bekannte Daten, nur Test 3 neue Daten.
+- [x] Erklärung größer (12 px / 9,5 px) und Überschrift größer (14 px / 11,5 px).
+- [x] Phase-1/Phase-2-Erklärung in den Text integriert, keine doppelten Phasenboxen mehr.
+- [x] Testboxen kompakt: Abstand Antwort → Balken 2 px.
+- [x] P-Testbalken: Wortspalte breit genug für `Frankreich`; kein Überlappen.
+- [x] Q1 driftet ebenfalls leicht mit; Q2/Q3 driften vor dem Fine-tuning.
+- [x] Glitch-Chat: größere höhenabhängige Schrift; gestapelte Ansicht 16 px, Vektor 165 px, Seiteninhalt passt.
+- [x] Nav-Flackern behoben: Quick-Nav bleibt während Demo-Laden sichtbar/stabil.
+- [x] Halluzinationen: Risikokarte sichtbar, Quelle/Claims ohne Overlap.
+- [x] 1440/1280 DE/EN: FX fit, keine Console-Fehler.
