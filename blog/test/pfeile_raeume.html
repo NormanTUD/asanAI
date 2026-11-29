@@ -1,0 +1,2724 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<title>Pfeile &amp; Räume — Kategorientheorie, Typen, Nähe</title>
+<meta name="description" content="Eine visuelle Reise von Objekten und Pfeilen über Typen und Gleichheit zu Voronoi, GTA:SA und LLM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070c;
+  --bg-2:#080c14;
+  --ink:#f4f0e7;
+  --muted:#a7aebc;
+  --dim:#77808f;
+  --faint:#4d5563;
+  --line:rgba(255,255,255,.09);
+  --line-soft:rgba(255,255,255,.055);
+  --card:rgba(12,17,27,.66);
+  --card-strong:rgba(14,20,32,.9);
+  --gold:#e8c37b;
+  --gold-2:#c99a4b;
+  --cyan:#79e4d3;
+  --cyan-2:#3fb9ad;
+  --violet:#b39cff;
+  --violet-2:#7f68d6;
+  --rose:#ff8fa3;
+  --rose-2:#d95d76;
+  --green:#8ee3a1;
+  --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+  --chrome-top:76px;
+  --chrome-bottom:82px;
+  --radius:28px;
+  --shadow:0 46px 120px -60px rgba(0,0,0,.95),0 18px 40px -30px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{background:var(--bg)}
+body{
+  margin:0;
+  overflow:hidden;
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(1100px 760px at 8% -8%,rgba(121,228,211,.10),transparent 60%),
+    radial-gradient(1000px 720px at 96% 10%,rgba(179,156,255,.11),transparent 62%),
+    radial-gradient(900px 700px at 52% 108%,rgba(232,195,123,.075),transparent 64%),
+    var(--bg);
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:80;
+  pointer-events:none;
+  opacity:.22;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;
+}
+::selection{background:var(--gold);color:#0a0d13}
+button{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+a{color:var(--gold)}
+
+.aurora{
+  position:fixed;
+  inset:-28%;
+  z-index:-2;
+  pointer-events:none;
+  filter:blur(90px);
+  opacity:.72;
+  background:
+    radial-gradient(36% 42% at 22% 22%,rgba(121,228,211,.16),transparent 68%),
+    radial-gradient(34% 40% at 78% 20%,rgba(179,156,255,.15),transparent 68%),
+    radial-gradient(38% 42% at 56% 82%,rgba(232,195,123,.10),transparent 70%),
+    radial-gradient(30% 34% at 88% 72%,rgba(255,143,163,.075),transparent 70%);
+  animation:drift 30s ease-in-out infinite alternate;
+}
+@keyframes drift{
+  0%{transform:translate3d(-2%,-1%,0) scale(1) rotate(0deg)}
+  100%{transform:translate3d(3%,2%,0) scale(1.08) rotate(6deg)}
+}
+
+.progress{
+  position:fixed;
+  top:0;left:0;
+  height:2px;
+  width:0;
+  z-index:90;
+  background:linear-gradient(90deg,var(--cyan),var(--gold),var(--violet));
+  box-shadow:0 0 18px rgba(232,195,123,.55);
+  transition:width .7s var(--ease);
+}
+
+.topbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:var(--chrome-top);
+  padding:0 4vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  z-index:40;
+  pointer-events:none;
+}
+.topbar::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(5,7,12,.94) 18%,rgba(5,7,12,.72) 62%,transparent);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+  pointer-events:auto;
+  user-select:none;
+}
+.brand-mark{
+  width:32px;height:32px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(121,228,211,.36);
+  background:radial-gradient(circle at 35% 30%,rgba(121,228,211,.24),rgba(121,228,211,.04) 68%);
+  color:var(--cyan);
+  font-family:var(--serif);
+  font-size:20px;
+  line-height:1;
+  box-shadow:0 0 28px -8px rgba(121,228,211,.55);
+}
+.brand .slash{color:var(--gold);padding:0 2px}
+.topmeta{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.topmeta b{color:var(--ink);font-weight:500}
+.topmeta .rule{width:44px;height:1px;background:var(--line)}
+.topmeta .chapter{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.deck{position:fixed;inset:0;overflow:hidden}
+.slide{
+  position:absolute;
+  inset:0;
+  padding:calc(var(--chrome-top) + 16px) 4vw calc(var(--chrome-bottom) + 16px);
+  display:grid;
+  grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);
+  gap:clamp(24px,4vw,68px);
+  align-items:center;
+  grid-template-rows:minmax(0,1fr);
+  opacity:0;
+  transform:translate3d(0,26px,0) scale(.986);
+  filter:blur(9px);
+  pointer-events:none;
+  z-index:1;
+  transition:opacity .62s var(--ease-soft),transform .95s var(--ease),filter .62s var(--ease-soft);
+}
+.slide.is-active{opacity:1;transform:none;filter:none;pointer-events:auto;z-index:3}
+.slide.is-before{transform:translate3d(0,-26px,0) scale(.986)}
+.slide[data-no]::after{
+  content:attr(data-no);
+  position:absolute;
+  right:3.2vw;
+  bottom:-2vh;
+  font-family:var(--serif);
+  font-size:clamp(130px,20vw,290px);
+  line-height:.68;
+  letter-spacing:-.07em;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.038);
+  pointer-events:none;
+  z-index:0;
+  user-select:none;
+}
+.slide>*{position:relative;z-index:1}
+.slide--wide{grid-template-columns:minmax(280px,.64fr) minmax(0,1.36fr)}
+.slide--hero{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:var(--chrome-top) 4vw var(--chrome-bottom);
+}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9;z-index:0}
+.hero{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-mark{
+  font-family:var(--serif);
+  font-size:clamp(150px,25vw,300px);
+  line-height:.68;
+  letter-spacing:-.05em;
+  background:linear-gradient(155deg,var(--cyan) 6%,#f4f0e7 38%,var(--gold) 68%,var(--violet) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 30px 60px rgba(121,228,211,.14));
+  animation:floatMark 8s var(--ease) infinite alternate;
+  transform-origin:50% 60%;
+}
+@keyframes floatMark{
+  from{transform:translateY(-9px) rotate(-1.6deg)}
+  to{transform:translateY(11px) rotate(1.6deg)}
+}
+.hero h1{
+  margin:8px 0 0;
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(38px,5.4vw,72px);
+  line-height:1;
+  letter-spacing:-.035em;
+}
+.hero h1 span{color:var(--gold);font-style:italic;padding:0 .08em}
+.hero-sub{
+  margin-top:18px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.start-btn{
+  margin-top:30px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid rgba(232,195,123,.5);
+  background:rgba(232,195,123,.06);
+  color:var(--gold);
+  border-radius:999px;
+  padding:12px 20px;
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s;
+  backdrop-filter:blur(8px);
+}
+.start-btn:hover{transform:translateY(-2px);background:var(--gold);color:#0a0d13;border-color:var(--gold)}
+.start-btn span{font-family:var(--sans);font-size:13px;line-height:1}
+
+.copy{min-width:0;max-width:34rem;max-height:100%;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.copy::-webkit-scrollbar{width:4px}
+.copy::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+.section-no{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--gold)}
+.section-title{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.sentence{
+  margin:clamp(14px,2.4vh,26px) 0 0;
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(22px,2.42vw,36px);
+  line-height:1.16;
+  letter-spacing:-.025em;
+  text-wrap:balance;
+}
+.sentence b{font-weight:400;color:var(--cyan)}
+.sentence em{font-style:italic;color:var(--gold)}
+.sentence code{font-family:var(--mono);font-size:.72em;color:var(--gold);letter-spacing:-.02em}
+.body-text{
+  margin:clamp(12px,1.8vh,20px) 0 0;
+  font-family:var(--sans);
+  font-weight:300;
+  font-size:clamp(13px,1.02vw,15px);
+  line-height:1.68;
+  color:var(--muted);
+  text-wrap:pretty;
+}
+.body-text b{color:var(--ink);font-weight:500}
+.body-text code{font-family:var(--mono);font-size:.86em;color:var(--gold);background:rgba(232,195,123,.07);border:1px solid rgba(232,195,123,.16);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.body-text em{color:var(--cyan);font-style:italic}
+.micro{margin-top:14px;font-family:var(--mono);font-size:8px;line-height:1.6;letter-spacing:.06em;color:var(--faint)}
+.micro b{color:var(--dim);font-weight:500}
+
+.visual{min-width:0;min-height:0;max-height:100%;height:100%;align-self:stretch;display:flex;align-items:stretch;justify-content:center}
+.frame{
+  position:relative;
+  width:100%;
+  height:100%;
+  max-height:calc(100vh - var(--chrome-top) - var(--chrome-bottom) - 34px);
+  min-height:320px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:linear-gradient(158deg,rgba(15,22,34,.82),rgba(6,9,15,.92));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.055);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.frame::before{
+  content:"";
+  position:absolute;
+  inset:-30%;
+  pointer-events:none;
+  background:radial-gradient(40% 40% at 20% 0%,rgba(121,228,211,.10),transparent 65%),radial-gradient(36% 38% at 88% 16%,rgba(179,156,255,.10),transparent 66%);
+  z-index:0;
+}
+.frame-head,.frame-foot{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:15px 20px;
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--faint);
+}
+.frame-head{border-bottom:1px solid var(--line-soft)}
+.frame-foot{border-top:1px solid var(--line-soft)}
+.label{font-family:var(--mono);font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
+.label b{color:var(--dim);font-weight:500}
+.label .hot{color:var(--gold)}
+.canvas-wrap{position:relative;z-index:1;flex:1;min-height:0}
+.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.chrome-bottom{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  height:var(--chrome-bottom);
+  padding:0 4vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  z-index:40;
+}
+.chrome-bottom::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(0deg,rgba(5,7,12,.95) 16%,rgba(5,7,12,.74) 62%,transparent);
+}
+.nav-left{display:flex;align-items:center;gap:14px}
+.nav-btn{
+  width:42px;height:42px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(10,14,22,.62);
+  display:grid;place-items:center;
+  cursor:pointer;
+  color:var(--muted);
+  transition:background .25s,color .25s,border-color .25s,transform .3s var(--ease),opacity .25s;
+  backdrop-filter:blur(10px);
+}
+.nav-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn:hover:not(:disabled){background:var(--ink);color:#0a0d13;border-color:var(--ink);transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.24;cursor:default}
+.nav-dots{display:flex;align-items:center;gap:6px}
+.nav-dot{
+  width:7px;height:7px;padding:0;border:0;border-radius:999px;
+  background:rgba(255,255,255,.18);
+  cursor:pointer;
+  transition:width .4s var(--ease),background .3s,box-shadow .3s;
+}
+.nav-dot:hover{background:rgba(255,255,255,.42)}
+.nav-dot.is-active{width:28px;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 16px rgba(232,195,123,.45)}
+.hint{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+}
+.hint .keys{display:flex;gap:4px}
+.kbd{
+  display:inline-grid;place-items:center;
+  min-width:21px;height:21px;padding:0 5px;
+  border:1px solid var(--line);border-radius:5px;
+  background:rgba(10,14,22,.6);
+  font-family:var(--mono);font-size:9px;color:var(--muted);
+}
+.hint .sep{width:32px;height:1px;background:var(--line)}
+
+.slide.is-active .copy>*{animation:rise .8s var(--ease) both}
+.slide.is-active .copy>*:nth-child(2){animation-delay:.08s}
+.slide.is-active .copy>*:nth-child(3){animation-delay:.16s}
+.slide.is-active .copy>*:nth-child(4){animation-delay:.24s}
+.slide.is-active .visual{animation:riseVisual 1s var(--ease) both;animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes riseVisual{from{opacity:0;transform:translateY(22px) scale(.992);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+
+.worlds{position:relative;width:100%;height:100%;display:grid;grid-template-columns:1fr .82fr 1fr;gap:10px;padding:12px}
+.world{
+  position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line-soft);
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.035),rgba(0,0,0,.1));
+}
+.world canvas{position:absolute;inset:0;width:100%;height:100%}
+.world-label{
+  position:absolute;top:12px;left:14px;z-index:3;
+  font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);
+  text-shadow:0 1px 12px rgba(0,0,0,.8);
+}
+.world-sub{
+  position:absolute;bottom:12px;left:14px;right:14px;z-index:3;
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:rgba(255,255,255,.4);
+  line-height:1.5;text-shadow:0 1px 12px rgba(0,0,0,.8);
+}
+.world-center{
+  border-color:rgba(232,195,123,.24);
+  background:radial-gradient(120% 100% at 50% 0%,rgba(232,195,123,.09),rgba(7,10,16,.5));
+  box-shadow:0 0 60px -22px rgba(232,195,123,.38),inset 0 0 0 1px rgba(232,195,123,.05);
+}
+.world-center .world-label{color:var(--gold)}
+.world-center .world-sub{color:rgba(232,195,123,.62)}
+.worlds-arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.worlds-arrows path{fill:none;stroke:rgba(232,195,123,.62);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:5 9;animation:dashFlow 2.4s linear infinite}
+.worlds-arrows path.cyan{stroke:rgba(121,228,211,.62)}
+.worlds-arrows path.violet{stroke:rgba(179,156,255,.6)}
+@keyframes dashFlow{to{stroke-dashoffset:-28}}
+
+.cone{position:relative;width:100%;height:100%;min-height:0}
+.cone-card{
+  position:absolute;width:27%;min-width:120px;border-radius:16px;overflow:hidden;
+  border:1px solid var(--line);background:rgba(8,12,20,.72);box-shadow:0 22px 50px -34px rgba(0,0,0,.9);
+}
+.cone-card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);pointer-events:none}
+.cone-card canvas{position:absolute;inset:0;width:100%;height:100%}
+.cone-card .tag{
+  position:absolute;left:10px;top:8px;z-index:2;
+  font-family:var(--mono);font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.58);
+  text-shadow:0 1px 10px rgba(0,0,0,.9);
+}
+.cone-card .tag b{color:var(--gold);font-weight:500}
+.cone-card.left{left:1.5%;top:12%;aspect-ratio:1.18}
+.cone-card.right{right:1.5%;top:12%;aspect-ratio:1.18}
+.cone-card.bottom{left:50%;bottom:1%;transform:translateX(-50%);width:29%;aspect-ratio:1.55}
+.cone-center{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:31%;aspect-ratio:1;
+  border-radius:50%;overflow:hidden;border:1px solid rgba(232,195,123,.32);
+  background:radial-gradient(circle at 50% 40%,rgba(232,195,123,.14),rgba(7,10,16,.9));
+  box-shadow:0 0 80px -18px rgba(232,195,123,.45),inset 0 0 0 1px rgba(232,195,123,.06);
+}
+.cone-center canvas{position:absolute;inset:0;width:100%;height:100%}
+.cone-center .tag{
+  position:absolute;left:50%;bottom:12%;transform:translateX(-50%);z-index:2;
+  font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  text-shadow:0 2px 14px rgba(0,0,0,.9);white-space:nowrap;
+}
+.cone-arrows{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+.cone-arrows path{fill:none;stroke:rgba(232,195,123,.56);stroke-width:1.25;stroke-linecap:round;stroke-dasharray:5 9;animation:dashFlow 2.6s linear infinite}
+.cone-arrows path.violet{stroke:rgba(179,156,255,.56)}
+.cone-arrows path.cyan{stroke:rgba(121,228,211,.56)}
+.cone-formula{
+  position:absolute;left:50%;bottom:18.5%;transform:translateX(-50%);z-index:6;
+  font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:rgba(232,195,123,.72);white-space:nowrap;
+  text-shadow:0 2px 14px rgba(0,0,0,.9);
+}
+.cone-caption{
+  position:absolute;left:2%;bottom:2%;z-index:6;max-width:36%;
+  font-family:var(--mono);font-size:7.5px;line-height:1.6;letter-spacing:.05em;color:rgba(255,255,255,.34);
+}
+.cone-caption b{color:rgba(121,228,211,.75);font-weight:500}
+
+@media (max-width:1080px){
+  .slide{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-content:start;gap:14px;overflow-y:auto}
+  .copy{max-width:100%;max-height:none;overflow:visible}
+  .sentence{font-size:clamp(22px,4vw,32px)}
+  .visual{height:auto;max-height:none;min-height:300px;align-items:stretch}
+  .frame{max-height:none;height:min(60vh,560px);min-height:320px}
+  .slide--wide{grid-template-columns:1fr}
+  .slide[data-no]::after{display:none}
+  .topmeta .chapter{display:none}
+  .worlds{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+  .world-center{grid-column:1/-1;grid-row:2}
+  .worlds-arrows{display:none}
+  .cone{height:640px;min-height:640px}
+  .cone-card.left{left:0;top:0;width:34%}
+  .cone-card.right{right:0;top:0;width:34%}
+  .cone-center{top:37%;width:38%}
+  .cone-card.bottom{width:36%;bottom:0}
+  .cone-formula{bottom:21%}
+  .cone-caption{display:none}
+  .cone-arrows{display:none}
+}
+@media (max-height:760px) and (min-width:1081px){
+  :root{--chrome-top:64px;--chrome-bottom:70px}
+  .sentence{font-size:clamp(21px,2.2vw,32px)}
+  .body-text{font-size:clamp(12px,0.94vw,14px)}
+  .frame-head,.frame-foot{padding:10px 16px}
+  .hero-mark{font-size:clamp(120px,20vw,220px)}
+  .hero h1{font-size:clamp(34px,4.4vw,56px)}
+  .start-btn{margin-top:20px}
+}
+@media (max-width:680px){
+  :root{--chrome-top:62px;--chrome-bottom:70px}
+  .slide{padding-left:18px;padding-right:18px}
+  .brand{font-size:8px;letter-spacing:.16em}
+  .topmeta{font-size:8px;gap:10px}
+  .topmeta .rule{display:none}
+  .chrome-bottom{padding:0 18px;gap:10px}
+  .nav-left{gap:8px}
+  .nav-btn{width:38px;height:38px}
+  .nav-dots{display:none}
+  .hint{display:none}
+  .frame{border-radius:20px}
+  .worlds{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:8px;padding:8px}
+  .world-center{grid-column:auto;grid-row:auto}
+  .cone{height:780px;min-height:780px}
+  .cone-card.left{width:44%}
+  .cone-card.right{width:44%}
+  .cone-center{top:34%;width:46%}
+  .cone-card.bottom{width:50%}
+  .cone-formula{bottom:23%;font-size:7px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">→</span><span>Pfeile<span class="slash">/</span>Räume</span></div>
+  <div class="topmeta">
+    <span class="chapter" id="chapter">Kategorientheorie · Typen · Nähe</span>
+    <span class="rule"></span>
+    <span><b id="slideNow">01</b> / <span id="slideTotal">12</span></span>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+  <section class="slide slide--hero is-active" data-slide="0" data-no="00" data-scene="hero">
+    <canvas class="hero-canvas" data-canvas="hero" aria-hidden="true"></canvas>
+    <div class="hero">
+      <div class="hero-mark">→</div>
+      <h1>Pfeile <span>&amp;</span> Räume</h1>
+      <p class="hero-sub">Kategorientheorie · Typen · Nähe</p>
+      <button class="start-btn" id="startBtn">weiter <span>→</span></button>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="1" data-no="01" data-scene="chain">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">01</span><span class="section-title">Grammatik</span></div>
+      <p class="sentence">Alles hier hat dieselbe Form: Objekt, Pfeil, Objekt, Pfeil, Objekt.</p>
+      <p class="body-text">Kategorientheorie fragt nicht, woraus die Objekte bestehen. Sie fragt, welche Pfeile es gibt und wie sie sich verketten. Zwei Pfeile hintereinander sind wieder ein Pfeil — die <b>Komposition</b>. Der Pfeil, der nichts tut, heißt <b>Identität</b>.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Kategorie · Objekte und Morphismen</span><span class="label">x → y → z</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="chain" aria-label="Drei Objekte, zwei Pfeile und ihre Komposition"></canvas></div>
+        <div class="frame-foot"><span class="label">Komposition</span><span class="label hot">g ∘ f : x → z</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="2" data-no="02" data-scene="monoid">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">02</span><span class="section-title">Monoid</span></div>
+      <p class="sentence">Addition und Multiplikation sind dieselbe Form: ein Objekt, viele Schleifen.</p>
+      <p class="body-text">Ein <b>Monoid</b> ist eine Kategorie mit genau einem Objekt. Die Zahlen sind Pfeile von diesem Objekt zu sich selbst; Nacheinanderausführen ist die Verknüpfung. <code>a + b = c</code> und <code>2 × 1,5 = 3</code> sind beide Kompositionen — nur in verschiedenen Monoiden.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Ein Objekt · viele Pfeile</span><span class="label">Monoid</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="monoid" aria-label="Ein Objekt mit Schleifen für a, b und a plus b, die zu 2, 1,5 und 3 wechseln"></canvas></div>
+        <div class="frame-foot"><span class="label">erst a, dann b</span><span class="label hot">b ∘ a = c</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="3" data-no="03" data-scene="function">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">03</span><span class="section-title">Typen</span></div>
+      <p class="sentence">Ein Typ ist ein Raum von Werten. Eine Funktion ist ein Pfeil zwischen Räumen.</p>
+      <p class="body-text"><code>is_gerade(input: int) -&gt; bool</code> bildet jeden Eingang auf genau einen Ausgang ab. <code>int</code> und <code>bool</code> sind einfache Typen — als Mengen gedacht. Die Eingänge, die auf denselben Ausgang zeigen, bilden eine <b>Faser</b>. Fasern sind die ersten Zellen.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">is_gerade : int → bool</span><span class="label">Faser</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="function" aria-label="Die Funktion is_gerade bildet gerade Zahlen auf true und ungerade auf false ab"></canvas></div>
+        <div class="frame-foot"><span class="label">gerade → true</span><span class="label hot">ungerade → false</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="4" data-no="04" data-scene="identity">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">04</span><span class="section-title">Gleichheit</span></div>
+      <p class="sentence">Gleichheit ist kein Ja/Nein. Sie ist ein Raum.</p>
+      <p class="body-text">In der Homotopietypentheorie ist <code>x = y</code> selbst ein Typ: der Raum der Wege von <code>x</code> nach <code>y</code>. Es kann mehrere Wege geben — und Wege zwischen Wegen. Ein einfacher Typ ist ein <b>Set</b>: Dort gibt es zwischen zwei Punkten höchstens einen Weg.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Identitätstyp · Pfadraum</span><span class="label">x = y</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="identity" aria-label="Zwei Punkte mit mehreren Wegen und einem zweidimensionalen Weg zwischen Wegen"></canvas></div>
+        <div class="frame-foot"><span class="label">Set</span><span class="label hot">alle Pfadräume kontraktibel</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="5" data-no="05" data-scene="nat">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">05</span><span class="section-title">Natürliche Zahlen</span></div>
+      <p class="sentence">Ein Raum, in dem du nur „nicht gleich“ sagen kannst, reicht für ℕ.</p>
+      <p class="body-text"><code>0</code> und ein Konstruktor <code>succ : ℕ → ℕ</code>; der Recursor erzeugt immer neue Punkte, und <code>succ</code> identifiziert nichts. Die Mengenlehre baut dieselben Zahlen als Behälter: <code>0 = ∅</code>, <code>1 = {∅}</code>, <code>2 = {∅,{∅}}</code>, <code>3 = {∅,{∅},{∅,{∅}}}</code>. Dort ist <code>2</code> buchstäblich eine Untermenge von <code>3</code> — im Typ sind <code>2</code> und <code>3</code> nur zwei verschiedene Punkte.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Induktiver Typ ↔ von-Neumann-Ordinal</span><span class="label">0, succ, succ, …</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="nat" aria-label="Natürliche Zahlen als diskrete Punkte mit succ, daneben die verschachtelten Mengen 0 bis 3"></canvas></div>
+        <div class="frame-foot"><span class="label">gleiche Zahlen</span><span class="label hot">andere Struktur</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="6" data-no="06" data-scene="homotopy">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">06</span><span class="section-title">Homotopie / Isotopie</span></div>
+      <p class="sentence">Homotopie darf Information verlieren. Isotopie trägt sie mit.</p>
+      <p class="body-text">Torus und Kaffeetasse haben dasselbe Loch, also dieselbe <b>Homotopie</b>; Distanzen und konkrete Form dürfen verschwinden. <b>Isotopie</b> ist strenger: eine Bewegung durch Einbettungen, ohne Selbstdurchdringung. Ein Trefoil-Knoten und ein Kreis sind homotop — beide sind <code>S¹</code> —, aber nicht isotop. Homotopie vergisst; Isotopie bewahrt die Einbettung.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Homotopie ↔ Isotopie</span><span class="label">S¹</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="homotopy" aria-label="Ein Torus morphing in eine Kaffeetasse und ein Trefoil-Knoten neben einem Kreis"></canvas></div>
+        <div class="frame-foot"><span class="label">Torus ↔ Tasse</span><span class="label hot">Trefoil ≠ Kreis</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="7" data-no="07" data-scene="voronoi">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">07</span><span class="section-title">Voronoi</span></div>
+      <p class="sentence">Jeder Punkt gehört dem nächsten Seed. Nichts daran ist geplant.</p>
+      <p class="body-text">Die Zelle ist die Faser der Funktion „nächstes Seed“; die Kante ist der Ort, an dem zwei Seeds gleich weit entfernt sind. Zieh die Seeds: Die Ordnung fällt aus einer einzigen Regel. Deshalb taucht dieselbe Geometrie überall auf, wo Nähe eine Bedeutung hat.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Voronoi · bewegliche Seeds</span><span class="label">ziehen</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="voronoi" aria-label="Interaktives Voronoi-Diagramm mit ziehbaren Seeds und einem wandernden Punkt"></canvas></div>
+        <div class="frame-foot"><span class="label">Zelle = Faser</span><span class="label hot">Kante = Gleichstand</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--wide" data-slide="8" data-no="08" data-scene="worlds">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">08</span><span class="section-title">Drei Welten</span></div>
+      <p class="sentence">GTA:SA und ein LLM sind zwei Ausführungen desselben Typs.</p>
+      <p class="body-text">GTA:SA wählt den nächsten Klinik- oder Polizei-Restart-Punkt; ein LLM routet einen Token zum nächsten Cluster-Zentrum oder Experten. Beide sind Karten der Zuständigkeit. HoTT sagt: Typen sind Räume, Programme sind Punkte in Funktionstypen. <code>nearest : X → Seeds</code> ist so ein Programm — GTA und LLM sind zwei Terme davon.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Drei Welten · ein Typ</span><span class="label">nearest : X → Seeds</span></div>
+        <div class="canvas-wrap" style="position:relative">
+          <div class="worlds">
+            <div class="world"><canvas data-canvas="gta"></canvas><div class="world-label">GTA:SA · Karte</div><div class="world-sub">Kliniken als Seeds</div></div>
+            <div class="world world-center"><canvas data-canvas="worldCenter"></canvas><div class="world-label">VORONOI</div><div class="world-sub">ein Typ</div></div>
+            <div class="world"><canvas data-canvas="llm"></canvas><div class="world-label">LLM · Embedding-Raum</div><div class="world-sub">Cluster als Seeds</div></div>
+          </div>
+          <svg class="worlds-arrows" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(232,195,123,.8)"/></marker>
+              <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(121,228,211,.8)"/></marker>
+              <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(179,156,255,.8)"/></marker>
+            </defs>
+            <path class="cyan" d="M 300 300 C 350 300, 370 300, 405 300" marker-end="url(#arrowCyan)"/>
+            <path class="violet" d="M 700 300 C 650 300, 630 300, 595 300" marker-end="url(#arrowViolet)"/>
+          </svg>
+        </div>
+        <div class="frame-foot"><span class="label">Curry–Howard</span><span class="label hot">Programm = Punkt im Funktionstyp</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="9" data-no="09" data-scene="equalizer">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">09</span><span class="section-title">Equalizer</span></div>
+      <p class="sentence">Die Kante ist der Ort, an dem zwei Pfeile gleich ankommen.</p>
+      <p class="body-text">Zwei Distanzfunktionen <code>d_i, d_j : X → ℝ</code>: Ihr <b>Equalizer</b> ist die Menge, auf der beide denselben Wert haben — die Mittelsenkrechte. Dasselbe Muster bei <code>is_gerade</code> und <code>is_vielfaches_von_3 : int → bool</code>: Der Equalizer sind die Zahlen, bei denen beide dasselbe sagen. Ein Equalizer ist ein Unterobjekt mit universeller Eigenschaft.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Equalizer · universelle Eigenschaft</span><span class="label">f ∘ e = g ∘ e</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="equalizer" aria-label="Kommutatives Diagramm eines Equalizers, daneben die Mittelsenkrechte und ein Vergleich zweier Prädikate"></canvas></div>
+        <div class="frame-foot"><span class="label">E ─ e → X ⇉ Y</span><span class="label hot">∃! : Z → E</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--wide" data-slide="10" data-no="10" data-scene="cone">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">10</span><span class="section-title">Drei Pfeile</span></div>
+      <p class="sentence">Drei Räume, ein Typ: der nächste Seed.</p>
+      <p class="body-text">GTA, LLM und der Hippocampus zeigen auf dieselbe Struktur. Das ist ein <b>Kegel</b> über Voronoi; die gemeinsame Struktur ist der Typ, nicht das Beispiel. Die ganze Zerlegung ist der <b>Coequalizer</b> der Relation „gleicher nächster Seed“. Die Kanten sind Equalizer, die Zellen sind Fasern, das Programm ist ein Term — dieselbe Geometrie, drei Universalitäten.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Drei Pfeile nach Voronoi</span><span class="label">R ⇉ X → V</span></div>
+        <div class="canvas-wrap">
+          <div class="cone">
+            <div class="cone-card left"><canvas data-canvas="gtaMini"></canvas><div class="tag">GTA:SA · <b>Karte</b></div></div>
+            <div class="cone-card right"><canvas data-canvas="llmMini"></canvas><div class="tag">LLM · <b>Embedding</b></div></div>
+            <div class="cone-card bottom"><canvas data-canvas="hipMini"></canvas><div class="tag">Hippocampus · <b>Place Cells</b></div></div>
+            <div class="cone-center"><canvas data-canvas="voronoiCenter"></canvas><div class="tag">VORONOI · TYP</div></div>
+            <svg class="cone-arrows" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <marker id="coneArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="rgba(232,195,123,.8)"/></marker>
+              </defs>
+              <path d="M 250 220 C 330 260, 390 295, 455 325" marker-end="url(#coneArrow)"/>
+              <path class="violet" d="M 750 220 C 670 260, 610 295, 545 325" marker-end="url(#coneArrow)"/>
+              <path class="cyan" d="M 500 610 C 500 540, 500 470, 500 420" marker-end="url(#coneArrow)"/>
+            </svg>
+            <div class="cone-formula">nearest : X → Seeds</div>
+            <div class="cone-caption"><b>Fasern</b> = Zellen · <b>Kanten</b> = Equalizer · <b>Zerlegung</b> = Coequalizer</div>
+          </div>
+        </div>
+        <div class="frame-foot"><span class="label">drei Beispiele</span><span class="label hot">ein universeller Typ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-slide="11" data-no="11" data-scene="synthesis">
+    <div class="copy">
+      <div class="section-head"><span class="section-no">11</span><span class="section-title">Synthese</span></div>
+      <p class="sentence">Ein Pfeil ist ein Programm. Ein Typ ist ein Raum. Eine Grenze ist ein Equalizer.</p>
+      <p class="body-text">Ob Addition, <code>int → bool</code>, natürliche Zahlen, eine Kaffeetasse oder eine Spielkarte: Die Form bleibt, der Inhalt wechselt. Das ist Kategorientheorie — und zugleich die Grammatik, mit der HoTT Räume, Gleichheit und Programme beschreibt.</p>
+    </div>
+    <div class="visual">
+      <div class="frame">
+        <div class="frame-head"><span class="label">Die Form bleibt</span><span class="label">Pfeil · Raum · Nähe</span></div>
+        <div class="canvas-wrap"><canvas data-canvas="synthesis" aria-label="Eine Konstellation aus Pfeil, Raum, Nähe und Gleichheit"></canvas></div>
+        <div class="frame-foot"><span class="label">Kategorientheorie</span><span class="label hot">HoTT</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="chrome-bottom">
+  <div class="nav-left">
+    <button class="nav-btn" id="prevBtn" aria-label="zurück"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="nav-dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="weiter"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="hint"><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span><span class="sep"></span><span>durchgehen</span><span class="sep"></span><span>f = vollbild</span></div>
+</footer>
+
+<script>
+window.__sceneErrors = [];
+window.addEventListener('error', e => window.__sceneErrors.push({ scene: 'global', message: String(e.message) }));
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOTION = REDUCED ? .18 : 1;
+const SERIF = "'Instrument Serif','Iowan Old Style','Palatino Linotype',Georgia,serif";
+const SANS = "'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif";
+const MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+const C = {
+  ink: '#f4f0e7',
+  muted: '#a7aebc',
+  dim: '#77808f',
+  faint: '#4d5563',
+  gold: '#e8c37b',
+  gold2: '#c99a4b',
+  cyan: '#79e4d3',
+  cyan2: '#3fb9ad',
+  violet: '#b39cff',
+  violet2: '#7f68d6',
+  rose: '#ff8fa3',
+  rose2: '#d95d76',
+  green: '#8ee3a1'
+};
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng) {
+  const u = Math.max(1e-9, rng());
+  const v = Math.max(1e-9, rng());
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+}
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function mixHex(a, b, t) {
+  const na = parseInt(a.slice(1), 16), nb = parseInt(b.slice(1), 16);
+  const r = Math.round(lerp((na >> 16) & 255, (nb >> 16) & 255, t));
+  const g = Math.round(lerp((na >> 8) & 255, (nb >> 8) & 255, t));
+  const bl = Math.round(lerp(na & 255, nb & 255, t));
+  return `rgb(${r},${g},${bl})`;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function dot(ctx, x, y, r, color, glow) {
+  if (glow) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * glow);
+    g.addColorStop(0, hexA(color, .55));
+    g.addColorStop(.35, hexA(color, .18));
+    g.addColorStop(1, hexA(color, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * glow, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+function arrowPath(ctx, x1, y1, x2, y2, curve) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const cx = mx + nx * curve, cy = my + ny * curve;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.quadraticCurveTo(cx, cy, x2, y2);
+  return { cx, cy };
+}
+function arrowHead(ctx, x1, y1, x2, y2, curve, size) {
+  const { cx, cy } = arrowPath(ctx, x1, y1, x2, y2, curve);
+  const ang = Math.atan2(y2 - cy, x2 - cx);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(ang - .42) * size, y2 - Math.sin(ang - .42) * size);
+  ctx.lineTo(x2 - Math.cos(ang + .42) * size, y2 - Math.sin(ang + .42) * size);
+  ctx.closePath();
+  ctx.fill();
+}
+function drawArrow(ctx, x1, y1, x2, y2, o = {}) {
+  const color = o.color || C.gold;
+  const width = o.width == null ? 1.6 : o.width;
+  const curve = o.curve || 0;
+  const alpha = o.alpha == null ? 1 : o.alpha;
+  const head = o.head == null ? 8 : o.head;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  if (o.dash) ctx.setLineDash(o.dash);
+  if (o.glow) { ctx.shadowColor = color; ctx.shadowBlur = o.glow; }
+  arrowPath(ctx, x1, y1, x2, y2, curve);
+  ctx.stroke();
+  if (o.dash) ctx.setLineDash([]);
+  arrowHead(ctx, x1, y1, x2, y2, curve, head);
+  ctx.restore();
+}
+function quadPoint(x1, y1, cx, cy, x2, y2, t) {
+  const u = 1 - t;
+  return { x: u * u * x1 + 2 * u * t * cx + t * t * x2, y: u * u * y1 + 2 * u * t * cy + t * t * y2 };
+}
+function label(ctx, text, x, y, o = {}) {
+  ctx.save();
+  ctx.font = o.font || `500 10px ${MONO}`;
+  ctx.fillStyle = o.color || C.dim;
+  ctx.textAlign = o.align || 'center';
+  ctx.textBaseline = o.baseline || 'middle';
+  ctx.letterSpacing = o.letterSpacing || '0px';
+  if (o.glow) { ctx.shadowColor = o.color || C.gold; ctx.shadowBlur = o.glow; }
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+function pill(ctx, text, x, y, o = {}) {
+  ctx.save();
+  ctx.font = o.font || `500 9px ${MONO}`;
+  const padX = o.padX == null ? 9 : o.padX;
+  const padY = o.padY == null ? 5 : o.padY;
+  const tw = ctx.measureText(text).width;
+  const w = tw + padX * 2, h = 20 + padY * 2;
+  roundRect(ctx, x - w / 2, y - h / 2, w, h, 999);
+  ctx.fillStyle = o.bg || 'rgba(10,14,22,.72)';
+  ctx.fill();
+  ctx.strokeStyle = o.border || 'rgba(255,255,255,.1)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = o.color || C.muted;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + .5);
+  ctx.restore();
+  return { w, h };
+}
+function grid(ctx, w, h, step, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  for (let x = step / 2; x < w; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let y = step / 2; y < h; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function ring(ctx, x, y, r, color, width, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width || 1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+function clippedPolygon(poly, nx, ny, c) {
+  const out = [];
+  if (!poly.length) return out;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const va = nx * a.x + ny * a.y - c;
+    const vb = nx * b.x + ny * b.y - c;
+    const ina = va <= 1e-7, inb = vb <= 1e-7;
+    if (ina) out.push(a);
+    if (ina !== inb) {
+      const t = va / (va - vb);
+      out.push({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+    }
+  }
+  return out;
+}
+function voronoiCells(seeds, w, h) {
+  const rect = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+  return seeds.map((s, i) => {
+    let poly = rect;
+    for (let j = 0; j < seeds.length; j++) {
+      if (j === i) continue;
+      const t = seeds[j];
+      const nx = t.x - s.x, ny = t.y - s.y;
+      const c = (t.x * t.x + t.y * t.y - s.x * s.x - s.y * s.y) / 2;
+      poly = clippedPolygon(poly, nx, ny, c);
+      if (poly.length < 3) break;
+    }
+    return poly;
+  });
+}
+function nearestTwo(seeds, x, y) {
+  let a = -1, b = -1, da = Infinity, db = Infinity;
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i];
+    const d = Math.hypot(s.x - x, s.y - y);
+    if (d < da) { db = da; b = a; da = d; a = i; }
+    else if (d < db) { db = d; b = i; }
+  }
+  return { a, b, da, db };
+}
+function pathPoly(ctx, poly) {
+  if (!poly || poly.length < 3) return;
+  ctx.beginPath();
+  ctx.moveTo(poly[0].x, poly[0].y);
+  for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i].x, poly[i].y);
+  ctx.closePath();
+}
+function seedGlow(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4.2);
+  g.addColorStop(0, hexA(color, .38));
+  g.addColorStop(.28, hexA(color, .14));
+  g.addColorStop(1, hexA(color, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r * 4.2, 0, TAU); ctx.fill();
+}
+
+const canvasStates = new Map();
+const drawFns = new Map();
+let repaintActive = null;
+function sizeCanvas(st) {
+  const rect = st.el.getBoundingClientRect();
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  if (Math.abs(w - st.w) < .6 && Math.abs(h - st.h) < .6) return;
+  st.w = w; st.h = h;
+  st.dpr = Math.min(2, window.devicePixelRatio || 1);
+  st.el.width = Math.max(1, Math.round(w * st.dpr));
+  st.el.height = Math.max(1, Math.round(h * st.dpr));
+  st.ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  st.ctx.imageSmoothingEnabled = true;
+  if (typeof repaintActive === 'function') repaintActive();
+}
+function registerCanvas(name, fn) {
+  const el = document.querySelector(`[data-canvas="${name}"]`);
+  if (!el) return null;
+  const ctx = el.getContext('2d');
+  const st = { el, ctx, w: 0, h: 0, dpr: 1, enter: 0, data: {} };
+  canvasStates.set(el, st);
+  drawFns.set(el, fn);
+  const ro = new ResizeObserver(() => sizeCanvas(st));
+  ro.observe(el);
+  sizeCanvas(st);
+  return st;
+}
+function sceneBg(ctx, w, h, a, b) {
+  const g = ctx.createRadialGradient(w * .22, h * .08, 0, w * .22, h * .08, Math.max(w, h) * .8);
+  g.addColorStop(0, a);
+  g.addColorStop(.55, b);
+  g.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+function project3(x, y, z, rx, ry, scale, cx, cy, dist) {
+  const cyy = Math.cos(ry), syy = Math.sin(ry);
+  const x1 = x * cyy + z * syy;
+  const z1 = -x * syy + z * cyy;
+  const cxx = Math.cos(rx), sxx = Math.sin(rx);
+  const y1 = y * cxx - z1 * sxx;
+  const z2 = y * sxx + z1 * cxx;
+  const p = dist / (dist + z2);
+  return { x: cx + x1 * scale * p, y: cy + y1 * scale * p, z: z2, p };
+}
+function drawHero(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  if (!st.data.pts) {
+    const rng = mulberry32(9);
+    st.data.pts = Array.from({ length: 620 }, () => {
+      const u = rng() * TAU, v = rng() * TAU;
+      return { u, v, s: .5 + rng() * 1.8, ph: rng() * TAU };
+    });
+    st.data.specks = Array.from({ length: 90 }, () => ({
+      x: rng(), y: rng(), r: .3 + rng() * 1.4, ph: rng() * TAU
+    }));
+  }
+  const cx = w * .5, cy = h * .51;
+  const R = 1;
+  const r = .34;
+  const rx = -.18 + Math.sin(t * .09) * .06;
+  const ry = t * .10;
+  const scale = Math.min(w, h) * .30;
+  const pts = st.data.pts;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const proj = pts.map(p => {
+    const x = (R + r * Math.cos(p.v)) * Math.cos(p.u);
+    const y = r * Math.sin(p.v);
+    const z = (R + r * Math.cos(p.v)) * Math.sin(p.u);
+    return project3(x, y, z, rx, ry, scale, cx, cy, 4.6);
+  });
+  ctx.lineWidth = .7;
+  for (let i = 0; i < proj.length; i++) {
+    const a = proj[i], b = proj[(i + 1) % proj.length];
+    const al = .035 + .10 * ((a.z + 1.2) / 2.4);
+    ctx.strokeStyle = `rgba(121,228,211,${al})`;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let i = 0; i < proj.length; i += 1) {
+    const p = proj[i];
+    const sz = pts[i].s * (.55 + p.p * .65);
+    const al = .16 + .32 * clamp((1.3 - p.z) / 2.6, 0, 1);
+    ctx.fillStyle = i % 5 === 0 ? `rgba(232,195,123,${al})` : `rgba(121,228,211,${al})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, TAU); ctx.fill();
+  }
+  const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.3);
+  sg.addColorStop(0, 'rgba(232,195,123,.075)');
+  sg.addColorStop(.4, 'rgba(121,228,211,.045)');
+  sg.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 2.3, 0, TAU); ctx.fill();
+  for (const s of st.data.specks) {
+    const x = (s.x + Math.sin(t * .03 + s.ph) * .01) * w;
+    const y = (s.y + Math.cos(t * .025 + s.ph) * .012) * h;
+    ctx.fillStyle = `rgba(244,240,231,${.05 + .08 * (0.5 + 0.5 * Math.sin(t * .5 + s.ph))})`;
+    ctx.beginPath(); ctx.arc(x, y, s.r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawChain(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(121,228,211,.055)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.025)');
+  const cx = w / 2, cy = h * .52;
+  const nx = [w * .17, w * .5, w * .83];
+  const ny = [cy, cy, cy];
+  const rad = clamp(Math.min(w, h) * .092, 28, 58);
+  const intro = clamp(age / .9, 0, 1);
+  const e = easeOut(intro);
+  const curves = { f: -h * .145, g: -h * .145, comp: h * .185 };
+  ctx.save();
+  ctx.globalAlpha = .55;
+  ctx.strokeStyle = 'rgba(255,255,255,.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(nx[0] - rad * 1.4, cy); ctx.lineTo(nx[2] + rad * 1.4, cy); ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const rr = rad * (.82 + .18 * e);
+    const g = ctx.createRadialGradient(nx[i], ny[i], 0, nx[i], ny[i], rr * 2.4);
+    g.addColorStop(0, 'rgba(121,228,211,.22)');
+    g.addColorStop(.45, 'rgba(121,228,211,.06)');
+    g.addColorStop(1, 'rgba(121,228,211,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(nx[i], ny[i], rr * 2.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(8,13,20,.92)';
+    ctx.strokeStyle = 'rgba(121,228,211,.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(nx[i], ny[i], rr, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, ['x', 'y', 'z'][i], nx[i], ny[i] + 1, { font: `400 ${rr * .95}px ${SERIF}`, color: C.ink });
+  }
+  const a1 = clamp(age / 1.25, 0, 1), a2 = clamp((age - .25) / 1.25, 0, 1), ac = clamp((age - .9) / 1.25, 0, 1);
+  drawArrow(ctx, nx[0] + rad * .8, cy, nx[1] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.f, head: 9, alpha: .92 * a1, glow: 8 });
+  drawArrow(ctx, nx[1] + rad * .8, cy, nx[2] - rad * .8, cy, { color: C.gold, width: 1.7, curve: curves.g, head: 9, alpha: .92 * a2, glow: 8 });
+  const compCtrl = { x: (nx[0] + nx[2]) / 2, y: cy + curves.comp };
+  ctx.save();
+  ctx.globalAlpha = .6 * ac;
+  ctx.strokeStyle = C.violet;
+  ctx.lineWidth = 1.25;
+  ctx.setLineDash([4, 7]);
+  ctx.lineDashOffset = -t * 16;
+  ctx.beginPath();
+  ctx.moveTo(nx[0], cy + rad * .85);
+  ctx.quadraticCurveTo(compCtrl.x, cy + curves.comp * 1.8, nx[2], cy + rad * .85);
+  ctx.stroke();
+  ctx.restore();
+  label(ctx, 'f', (nx[0] + nx[1]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
+  label(ctx, 'g', (nx[1] + nx[2]) / 2, cy - h * .155, { font: `italic 400 22px ${SERIF}`, color: C.gold, glow: 4 });
+  label(ctx, 'g ∘ f', (nx[0] + nx[2]) / 2, cy + h * .205, { font: `500 11px ${MONO}`, color: C.violet, glow: 4 });
+  const p1 = (t * .34) % 1, p2 = ((t * .34) + .5) % 1;
+  const q1 = quadPoint(nx[0] + rad * .8, cy, (nx[0] + nx[1]) / 2, cy - h * .26, nx[1] - rad * .8, cy, p1);
+  const q2 = quadPoint(nx[1] + rad * .8, cy, (nx[1] + nx[2]) / 2, cy - h * .26, nx[2] - rad * .8, cy, p2);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  dot(ctx, q1.x, q1.y, 3.2, 'rgba(232,195,123,.9)', 4);
+  dot(ctx, q2.x, q2.y, 3.2, 'rgba(232,195,123,.9)', 4);
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(121,228,211,.30)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(nx[i], ny[i] - rad * 1.16, rad * .28, .35, TAU - .35);
+    ctx.stroke();
+    ctx.restore();
+    label(ctx, 'id', nx[i] + rad * .42, ny[i] - rad * 1.2, { font: `500 8px ${MONO}`, color: 'rgba(121,228,211,.5)' });
+  }
+}
+
+function drawMonoid(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(179,156,255,.06)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(40, Math.min(w, h) / 11), 'rgba(255,255,255,.022)');
+  const cx = w * .5, cy = h * .51;
+  const intro = easeOut(clamp(age / 1.25, 0, 1));
+  const loopP = easeOut(clamp((age - .55) / 1.35, 0, 1));
+  const ghostX = [w * .17, w * .5, w * .83];
+  const rad = clamp(Math.min(w, h) * .062, 24, 46);
+  if (intro < .999) {
+    ctx.save();
+    ctx.globalAlpha = (1 - intro) * .42;
+    for (let i = 0; i < 3; i++) {
+      const x = lerp(ghostX[i], cx, intro);
+      ctx.strokeStyle = 'rgba(121,228,211,.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, cy, rad * .6, 0, TAU); ctx.stroke();
+      if (i < 2) drawArrow(ctx, x + rad * .5, cy, lerp(ghostX[i + 1], cx, intro) - rad * .5, cy, { color: C.gold, width: 1.2, head: 7, alpha: .8 });
+    }
+    ctx.restore();
+  }
+  const cycle = (t / 6.2) % 2;
+  const setA = { a: 'a', b: 'b', c: 'a+b', eq: 'b ∘ a = c' };
+  const setB = { a: '2', b: '1,5', c: '3', eq: '1,5 ∘ 2 = 3' };
+  const mix = smooth(clamp((cycle - .55) / .45, 0, 1));
+  const lab = {
+    a: mix < .5 ? setA.a : setB.a,
+    b: mix < .5 ? setA.b : setB.b,
+    c: mix < .5 ? setA.c : setB.c,
+    eq: mix < .5 ? setA.eq : setB.eq
+  };
+  const loops = [
+    { ang: -Math.PI / 2, col: C.cyan, text: lab.a },
+    { ang: Math.PI / 6, col: C.violet, text: lab.b },
+    { ang: Math.PI * 5 / 6, col: C.gold, text: lab.c }
+  ];
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * .34);
+  g.addColorStop(0, 'rgba(232,195,123,.13)');
+  g.addColorStop(.5, 'rgba(179,156,255,.05)');
+  g.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * .34, 0, TAU); ctx.fill();
+  ctx.restore();
+  const rr = rad * (1 + .04 * Math.sin(t * 1.4));
+  ctx.fillStyle = 'rgba(8,13,20,.95)';
+  ctx.strokeStyle = 'rgba(232,195,123,.65)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.fill(); ctx.stroke();
+  ring(ctx, cx, cy, rr + 7, 'rgba(232,195,123,.18)', 1);
+  label(ctx, '•', cx, cy + 1, { font: `400 ${rr * 1.2}px ${SERIF}`, color: C.ink });
+  label(ctx, '1 Objekt', cx, cy + rr + 21, { font: `500 8px ${MONO}`, color: C.dim });
+  const dist = Math.min(w, h) * .345;
+  for (let i = 0; i < loops.length; i++) {
+    const L = loops[i];
+    const spread = .23;
+    const a0 = L.ang - spread, a1 = L.ang + spread;
+    const p0 = { x: cx + Math.cos(a0) * (rr + 2), y: cy + Math.sin(a0) * (rr + 2) };
+    const p3 = { x: cx + Math.cos(a1) * (rr + 2), y: cy + Math.sin(a1) * (rr + 2) };
+    const c1 = { x: cx + Math.cos(a0 - .08) * dist * 1.55, y: cy + Math.sin(a0 - .08) * dist * 1.55 };
+    const c2 = { x: cx + Math.cos(a1 + .08) * dist * 1.55, y: cy + Math.sin(a1 + .08) * dist * 1.55 };
+    const p = clamp((loopP - i * .16) / .55, 0, 1);
+    if (p <= 0) continue;
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.strokeStyle = L.col;
+    ctx.lineWidth = 2.0;
+    ctx.shadowColor = L.col;
+    ctx.shadowBlur = 7;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, p3.x, p3.y);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    const ang = Math.atan2(p3.y - c2.y, p3.x - c2.x);
+    ctx.fillStyle = L.col;
+    ctx.beginPath();
+    ctx.moveTo(p3.x, p3.y);
+    ctx.lineTo(p3.x - Math.cos(ang - .42) * 8, p3.y - Math.sin(ang - .42) * 8);
+    ctx.lineTo(p3.x - Math.cos(ang + .42) * 8, p3.y - Math.sin(ang + .42) * 8);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    const apex = { x: cx + Math.cos(L.ang) * dist * 1.18, y: cy + Math.sin(L.ang) * dist * 1.18 };
+    label(ctx, L.text, apex.x, apex.y, { font: `400 ${clamp(Math.min(w, h) * .045, 19, 34)}px ${SERIF}`, color: L.col, glow: 6 });
+    const pp = ((t * .22) + i * .27) % 1;
+    const u = 1 - pp;
+    const pulse = {
+      x: u * u * u * p0.x + 3 * u * u * pp * c1.x + 3 * u * pp * pp * c2.x + pp * pp * pp * p3.x,
+      y: u * u * u * p0.y + 3 * u * u * pp * c1.y + 3 * u * pp * pp * c2.y + pp * pp * pp * p3.y
+    };
+    dot(ctx, pulse.x, pulse.y, 2.6, L.col, 5);
+  }
+  ctx.save();
+  ctx.globalAlpha = .55 + .2 * Math.sin(t * 1.1);
+  label(ctx, lab.eq, cx, h - 30, { font: `500 12px ${MONO}`, color: C.muted });
+  ctx.restore();
+  label(ctx, 'Komposition', cx, h - 12, { font: `500 7px ${MONO}`, color: C.faint });
+}
+
+function drawFunction(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(255,143,163,.055)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(38, Math.min(w, h) / 13), 'rgba(255,255,255,.022)');
+  const intro = easeOut(clamp(age / 1.05, 0, 1));
+  const pad = Math.min(w, h) * .06;
+  const topY = h * .22, botY = h * .86;
+  const left = { x: w * .055, y: topY, w: w * .36, h: botY - topY };
+  const right = { x: w * .60, y: topY, w: w * .34, h: botY - topY };
+  roundRect(ctx, left.x, left.y, left.w, left.h, 18);
+  ctx.fillStyle = 'rgba(121,228,211,.030)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(121,228,211,.13)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  roundRect(ctx, right.x, right.y, right.w, right.h, 18);
+  ctx.fillStyle = 'rgba(255,143,163,.030)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,143,163,.13)';
+  ctx.stroke();
+  label(ctx, 'int', left.x + 16, left.y + 18, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
+  label(ctx, 'bool', right.x + 16, right.y + 18, { align: 'left', font: `500 9px ${MONO}`, color: C.rose });
+  label(ctx, 'is_gerade(input: int) -> bool', w / 2, h * .085, { font: `500 11px ${MONO}`, color: C.gold });
+  const nums = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+  const lineY = h * .57;
+  const x0 = left.x + left.w * .10, x1 = left.x + left.w * .90;
+  const xs = nums.map((n, i) => lerp(x0, x1, i / (nums.length - 1)));
+  const trueP = { x: right.x + right.w * .48, y: right.y + right.h * .35 };
+  const falseP = { x: right.x + right.w * .48, y: right.y + right.h * .70 };
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0, lineY); ctx.lineTo(x1, lineY); ctx.stroke();
+  ctx.restore();
+  const evenXs = nums.map((n, i) => n % 2 === 0 ? xs[i] : null).filter(v => v !== null);
+  const oddXs = nums.map((n, i) => Math.abs(n % 2) === 1 ? xs[i] : null).filter(v => v !== null);
+  const drawFiber = (arr, color, text, yy) => {
+    if (arr.length < 2) return;
+    const a = Math.min(...arr) - 12, b = Math.max(...arr) + 12;
+    roundRect(ctx, a, yy - 17, b - a, 34, 999);
+    ctx.fillStyle = hexA(color, .055);
+    ctx.fill();
+    ctx.strokeStyle = hexA(color, .18);
+    ctx.setLineDash([3, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx, text, (a + b) / 2, yy - 27, { font: `500 8px ${MONO}`, color: hexA(color, .85) });
+  };
+  drawFiber(evenXs, C.cyan, 'Faser: gerade', lineY);
+  drawFiber(oddXs, C.rose, 'Faser: ungerade', lineY);
+  const probe = (Math.sin(t * .55 - 1.2) * .5 + .5);
+  const probeIdx = Math.round(probe * (nums.length - 1));
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums[i];
+    const isEven = n % 2 === 0;
+    const target = isEven ? trueP : falseP;
+    const col = isEven ? C.cyan : C.rose;
+    const ap = clamp((age - .15 - i * .035) / .65, 0, 1);
+    const curve = (isEven ? -1 : 1) * (h * .045 + (i - 5) * 2.2);
+    const mx = (xs[i] + target.x) / 2;
+    const my = lineY + (isEven ? -h * .10 : h * .10) + curve;
+    ctx.save();
+    ctx.globalAlpha = .10 + .26 * ap;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = i === probeIdx ? 1.8 : 1;
+    if (i === probeIdx) { ctx.shadowColor = col; ctx.shadowBlur = 7; }
+    ctx.beginPath();
+    ctx.moveTo(xs[i], lineY);
+    ctx.bezierCurveTo(xs[i] + (mx - xs[i]) * .6, my, target.x - (target.x - mx) * .5, my, target.x - (isEven ? 9 : 9), target.y);
+    ctx.stroke();
+    ctx.restore();
+    if (i === probeIdx) {
+      ctx.save();
+      ctx.strokeStyle = hexA(col, .7);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 5]);
+      ctx.beginPath(); ctx.moveTo(xs[i], lineY - 26); ctx.lineTo(xs[i], lineY + 26); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums[i];
+    const isEven = n % 2 === 0;
+    const col = isEven ? C.cyan : C.rose;
+    const p = clamp((age - .05 - i * .03) / .5, 0, 1);
+    const rr = 9 + (i === probeIdx ? 3 : 0);
+    ctx.save();
+    ctx.globalAlpha = p;
+    dot(ctx, xs[i], lineY, rr, col, 2.6);
+    ctx.restore();
+    label(ctx, String(n), xs[i], lineY + 30, { font: `500 8px ${MONO}`, color: i === probeIdx ? C.ink : C.dim });
+  }
+  const bools = [
+    { p: trueP, text: 'true', col: C.cyan, al: .32 },
+    { p: falseP, text: 'false', col: C.rose, al: .32 }
+  ];
+  for (const b of bools) {
+    seedGlow(ctx, b.p.x, b.p.y, 13, b.col);
+    ctx.fillStyle = 'rgba(8,13,20,.94)';
+    ctx.strokeStyle = hexA(b.col, .7);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(b.p.x, b.p.y, 24, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, b.text, b.p.x, b.p.y, { font: `italic 400 19px ${SERIF}`, color: b.col });
+  }
+  ctx.save();
+  ctx.globalAlpha = .5;
+  drawArrow(ctx, left.x + left.w + 18, lineY, right.x - 30, lineY, { color: 'rgba(232,195,123,.45)', width: 1.1, head: 7 });
+  ctx.restore();
+  label(ctx, 'Funktion', (left.x + left.w + right.x) / 2, lineY - 12, { font: `500 8px ${MONO}`, color: C.faint });
+}
+
+function drawIdentity(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(179,156,255,.06)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.022)');
+  const px = w * .33, py = h * .53, qx = w * .67, qy = h * .53;
+  const open = .5 + .5 * Math.sin(t * .38);
+  const intro = easeOut(clamp(age / 1.15, 0, 1));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const bg = ctx.createRadialGradient(px, py, 0, px, py, w * .38);
+  bg.addColorStop(0, 'rgba(179,156,255,.06)');
+  bg.addColorStop(1, 'rgba(179,156,255,0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+  const paths = [
+    { off: 0, col: C.gold, w: 1.6 },
+    { off: -.23, col: C.violet, w: 1.25 },
+    { off: -.12, col: C.cyan, w: 1.25 },
+    { off: .12, col: C.rose, w: 1.15 },
+    { off: .23, col: C.violet, w: 1.15 }
+  ];
+  const controls = paths.map((p, i) => {
+    const spread = p.off * h * open;
+    return {
+      c1: { x: lerp(px, qx, .33), y: py + spread - h * .02 },
+      c2: { x: lerp(px, qx, .67), y: py + spread + h * .02 },
+      col: p.col, width: p.w, off: p.off
+    };
+  });
+  if (open > .06) {
+    const top = controls[1], bot = controls[4];
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.bezierCurveTo(top.c1.x, top.c1.y, top.c2.x, top.c2.y, qx, qy);
+    ctx.bezierCurveTo(bot.c2.x, bot.c2.y, bot.c1.x, bot.c1.y, px, py);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(179,156,255,${.035 + .05 * open})`;
+    ctx.fill();
+  }
+  for (let i = controls.length - 1; i >= 0; i--) {
+    const c = controls[i];
+    ctx.save();
+    ctx.globalAlpha = (i === 0 ? 1 : .82) * intro;
+    ctx.strokeStyle = c.col;
+    ctx.lineWidth = c.width;
+    if (i === 0) { ctx.shadowColor = c.col; ctx.shadowBlur = 8; }
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.bezierCurveTo(c.c1.x, c.c1.y, c.c2.x, c.c2.y, qx, qy);
+    ctx.stroke();
+    ctx.restore();
+    if (i > 0) {
+      const tt = ((t * .18) + i * .17) % 1;
+      const u = 1 - tt;
+      const xx = u * u * u * px + 3 * u * u * tt * c.c1.x + 3 * u * tt * tt * c.c2.x + tt * tt * tt * qx;
+      const yy = u * u * u * py + 3 * u * u * tt * c.c1.y + 3 * u * tt * tt * c.c2.y + tt * tt * tt * qy;
+      dot(ctx, xx, yy, 2.3, c.col, 4);
+    }
+  }
+  const mid1 = { x: lerp(px, qx, .5), y: py - h * .07 * open };
+  const mid2 = { x: lerp(px, qx, .5), y: py + h * .07 * open };
+  ctx.save();
+  ctx.strokeStyle = 'rgba(244,240,231,.35)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 5]);
+  ctx.beginPath(); ctx.moveTo(mid1.x, mid1.y); ctx.lineTo(mid2.x, mid2.y); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'α', lerp(px, qx, .5) + 14, py, { font: `italic 400 17px ${SERIF}`, color: 'rgba(244,240,231,.62)' });
+  seedGlow(ctx, px, py, 12, C.cyan);
+  seedGlow(ctx, qx, qy, 12, C.cyan);
+  for (const p of [{ x: px, y: py, l: 'x' }, { x: qx, y: qy, l: 'y' }]) {
+    ctx.fillStyle = 'rgba(8,13,20,.96)';
+    ctx.strokeStyle = 'rgba(121,228,211,.7)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 21, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, p.l, p.x, p.y + 1, { font: `italic 400 24px ${SERIF}`, color: C.ink });
+  }
+  const state = open < .18 ? 'SET · höchstens ein Weg' : 'RAUM · viele Wege';
+  const sc = open < .18 ? C.gold : C.violet;
+  pill(ctx, state, w / 2, h * .15, { color: sc, border: hexA(sc, .28), bg: 'rgba(8,13,20,.66)', font: `500 9px ${MONO}` });
+  label(ctx, 'x = y  ist ein Typ', w / 2, h * .87, { font: `500 11px ${MONO}`, color: C.muted });
+}
+
+function drawOrdinalChip(ctx, n, x, y, w, h, depth, hl) {
+  const cols = [C.violet, C.cyan, C.gold, C.rose];
+  const col = cols[depth % cols.length];
+  roundRect(ctx, x, y, w, h, Math.min(12, w * .10));
+  ctx.fillStyle = hexA(col, hl ? .15 : .085);
+  ctx.fill();
+  ctx.strokeStyle = hl ? hexA(C.gold, .98) : hexA(col, .58);
+  ctx.lineWidth = hl ? 1.7 : 1.15;
+  if (hl) { ctx.shadowColor = C.gold; ctx.shadowBlur = 13; }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  if (w > 28 && h > 22) {
+    label(ctx, String(n), x + 7, y + 8, { align: 'left', baseline: 'top', font: `600 9px ${MONO}`, color: hl ? C.gold : hexA(col, .95) });
+  } else {
+    ctx.fillStyle = hexA(col, .8);
+    ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, 1.8, 0, TAU); ctx.fill();
+  }
+  if (n > 0 && w > 58 && h > 40) {
+    const pad = Math.max(6, w * .06);
+    const gap = Math.max(3, w * .025);
+    const cw = (w - pad * 2 - gap * (n - 1)) / n;
+    const ch = h - pad * 2 - 13;
+    for (let i = 0; i < n; i++) {
+      const cx = x + pad + i * (cw + gap);
+      const cy = y + h - pad - ch;
+      drawOrdinalChip(ctx, i, cx, cy, cw, ch, depth + 1, false);
+    }
+  }
+}
+
+function drawNat(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(121,228,211,.05)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.022)');
+  const split = w * .53;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.09)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(split, h * .12); ctx.lineTo(split, h * .9); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'TYP · induktiv', w * .05, h * .105, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
+  label(ctx, 'ℕ', w * .05, h * .195, { align: 'left', font: `400 48px ${SERIF}`, color: C.ink });
+  label(ctx, '0 : ℕ', w * .145, h * .185, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
+  label(ctx, 'succ : ℕ → ℕ', w * .145, h * .23, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
+  const nMax = 7;
+  const bx0 = w * .075, bx1 = w * .50;
+  const by = h * .56;
+  const pts = [];
+  for (let i = 0; i < nMax; i++) {
+    const x = lerp(bx0, bx1, i / (nMax - 1));
+    const y = by + Math.sin(i * .9) * h * .028;
+    pts.push({ x, y });
+  }
+  const active = 2 + Math.floor((t * .65) % (nMax - 2));
+  ctx.save();
+  ctx.setLineDash([4, 6]);
+  ctx.strokeStyle = 'rgba(121,228,211,.28)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, bx0 - 30, by - h * .115, bx1 - bx0 + 60, h * .23, 22);
+  ctx.stroke();
+  ctx.restore();
+  label(ctx, 'Set · keine neuen Gleichheiten', (bx0 + bx1) / 2, by - h * .132, { font: `500 7.5px ${MONO}`, color: hexA(C.cyan, .7) });
+  for (let i = 0; i < nMax - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const hot = i === active - 1 || i === active;
+    drawArrow(ctx, a.x + 14, a.y, b.x - 14, b.y, { color: C.gold, width: hot ? 1.5 : 1.1, head: 7, alpha: hot ? .8 : .45, dash: [3, 5] });
+    if (i < 2) label(ctx, 'succ', (a.x + b.x) / 2, (a.y + b.y) / 2 - 14, { font: `500 7px ${MONO}`, color: hexA(C.gold, .6) });
+  }
+  for (let i = 0; i < nMax; i++) {
+    const p = pts[i];
+    const isActive = i === active;
+    seedGlow(ctx, p.x, p.y, isActive ? 14 : 9, i === 0 ? C.gold : C.cyan);
+    ctx.fillStyle = 'rgba(8,13,20,.96)';
+    ctx.strokeStyle = isActive ? C.gold : 'rgba(121,228,211,.62)';
+    ctx.lineWidth = isActive ? 2 : 1.25;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, TAU); ctx.fill(); ctx.stroke();
+    if (isActive) {
+      ctx.save();
+      ctx.strokeStyle = hexA(C.gold, .4);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 22 + 2 * Math.sin(t * 3), 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
+    label(ctx, String(i), p.x, p.y + .5, { font: `400 15px ${SERIF}`, color: C.ink });
+    if (i > 0) {
+      const prev = pts[i - 1];
+      const mx = (prev.x + p.x) / 2;
+      const pulse = i === active ? .7 : .26 + .16 * Math.sin(t * 1.7 + i);
+      label(ctx, '≠', mx, by + h * .06, { font: `600 9px ${MONO}`, color: hexA(C.rose, pulse) });
+    }
+  }
+  label(ctx, 'Recursor erzeugt immer neue Punkte', w * .075, by + h * .165, { align: 'left', font: `500 8px ${MONO}`, color: C.faint });
+  label(ctx, 'MENGENLEHRE · von Neumann', split + w * .035, h * .105, { align: 'left', font: `500 9px ${MONO}`, color: C.violet });
+  const rx = split + w * .035, rw = w - rx - w * .035;
+  const rows = [0, 1, 2, 3];
+  const rowH = h * .145, gap = h * .022;
+  const startY = h * .19;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const n = rows[ri];
+    const y = startY + ri * (rowH + gap);
+    label(ctx, String(n), rx + 8, y + rowH / 2, { font: `400 22px ${SERIF}`, color: n === 2 ? C.gold : C.muted });
+    label(ctx, '=', rx + 26, y + rowH / 2, { font: `500 8px ${MONO}`, color: C.faint });
+    const bx = rx + 42, bw = rw * .62, bh = rowH;
+    drawOrdinalChip(ctx, n, bx, y, bw, bh, 0, false);
+    if (n === 3) {
+      const pad = Math.max(6, bw * .06), gp = Math.max(3, bw * .025);
+      const cw = (bw - pad * 2 - gp * 2) / 3;
+      const ch = bh - pad * 2 - 13;
+      const c2x = bx + pad + 2 * (cw + gp);
+      const c2y = y + bh - pad - ch;
+      ctx.save();
+      ctx.strokeStyle = hexA(C.gold, .95);
+      ctx.lineWidth = 1.7;
+      ctx.shadowColor = C.gold;
+      ctx.shadowBlur = 12 + 3 * Math.sin(t * 2);
+      roundRect(ctx, c2x, c2y, cw, ch, 7);
+      ctx.stroke();
+      ctx.restore();
+      label(ctx, '2 ⊆ 3', bx + bw + 9, y + bh * .46, { align: 'left', font: `600 10px ${MONO}`, color: C.gold, glow: 4 });
+      label(ctx, '2 ∈ 3', bx + bw + 9, y + bh * .46 + 15, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.gold, .55) });
+    }
+  }
+}
+
+function cupPoint(u, v, m) {
+  const R = 1.0;
+  const rt = .30;
+  const body = Math.pow(.5 + .5 * Math.cos(u), 1.65);
+  const r = lerp(rt, .58, body);
+  const hs = lerp(1, 1.55, body);
+  const n = lerp(2, 3.25, body);
+  const cv = Math.cos(v), sv = Math.sin(v);
+  const a = r * Math.sign(cv) * Math.pow(Math.abs(cv), 2 / n);
+  const b = r * hs * Math.sign(sv) * Math.pow(Math.abs(sv), 2 / n);
+  const tx = (R + rt * cv) * Math.cos(u);
+  const ty = rt * sv;
+  const tz = (R + rt * cv) * Math.sin(u);
+  const cx = (R + a) * Math.cos(u);
+  const cy = b + .06 * body;
+  const cz = (R + a) * Math.sin(u);
+  return { x: lerp(tx, cx, m), y: lerp(ty, cy, m), z: lerp(tz, cz, m) };
+}
+function trefoil(s) {
+  const a = s * TAU;
+  return {
+    x: Math.sin(a) + 2 * Math.sin(2 * a),
+    y: Math.cos(a) - 2 * Math.cos(2 * a),
+    z: -Math.sin(3 * a)
+  };
+}
+function drawTorus2D(ctx, cx, cy, s, alpha, rot) {
+  if (alpha <= .002) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  const sh = ctx.createRadialGradient(0, s * .86, 0, 0, s * .86, s * 1.2);
+  sh.addColorStop(0, 'rgba(0,0,0,.55)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.ellipse(0, s * .86, s * 1.05, s * .18, 0, 0, TAU); ctx.fill();
+  const g = ctx.createLinearGradient(-s, -s * .8, s, s * .8);
+  g.addColorStop(0, '#4fc8bb');
+  g.addColorStop(.35, '#2a8a84');
+  g.addColorStop(.7, '#15504f');
+  g.addColorStop(1, '#0a2528');
+  ctx.beginPath(); ctx.ellipse(0, 0, s * 1.26, s * .84, 0, 0, TAU);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(121,228,211,.48)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  for (let i = 1; i <= 3; i++) {
+    ctx.beginPath(); ctx.ellipse(0, 0, s * (1.26 - i * .14), s * (.84 - i * .095), 0, 0, TAU);
+    ctx.strokeStyle = `rgba(121,228,211,${.10 - i * .02})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  const hole = ctx.createRadialGradient(-s * .08, -s * .05, 0, 0, 0, s * .5);
+  hole.addColorStop(0, '#05070c');
+  hole.addColorStop(.75, '#071016');
+  hole.addColorStop(1, '#0d2b2f');
+  ctx.beginPath(); ctx.ellipse(0, 0, s * .47, s * .285, 0, 0, TAU);
+  ctx.fillStyle = hole;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(121,228,211,.52)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, s * .47, s * .285, 0, Math.PI * 1.05, Math.PI * 1.85);
+  ctx.strokeStyle = 'rgba(244,240,231,.55)';
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = 'rgba(121,228,211,.7)';
+  ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, s * 1.02, s * .66, 0, Math.PI * 1.12, Math.PI * 1.55);
+  ctx.strokeStyle = 'rgba(244,240,231,.24)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawCup2D(ctx, cx, cy, s, alpha, t) {
+  if (alpha <= .002) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  const sh = ctx.createRadialGradient(0, s * .96, 0, 0, s * .96, s * 1.2);
+  sh.addColorStop(0, 'rgba(0,0,0,.55)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.ellipse(0, s * .96, s * 1.02, s * .17, 0, 0, TAU); ctx.fill();
+  const handleX = s * .78, handleY = -s * .10, hr = s * .33, hi = s * .16;
+  const hg = ctx.createLinearGradient(handleX - hr, handleY, handleX + hr, handleY + hr);
+  hg.addColorStop(0, '#c79a54');
+  hg.addColorStop(.45, '#8a5d2a');
+  hg.addColorStop(1, '#3d2611');
+  ctx.beginPath();
+  ctx.arc(handleX, handleY, hr, -1.02, 1.02);
+  ctx.arc(handleX, handleY, hi, 1.02, -1.02, true);
+  ctx.closePath();
+  ctx.fillStyle = hg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232,195,123,.55)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(handleX, handleY, hr * .82, -.75, .5);
+  ctx.strokeStyle = 'rgba(255,240,210,.22)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.restore();
+  const topW = s * .78, botW = s * .56, topY = -s * .84, botY = s * .96;
+  const bg = ctx.createLinearGradient(-topW, topY, topW, botY);
+  bg.addColorStop(0, '#f0d9a6');
+  bg.addColorStop(.18, '#d8b370');
+  bg.addColorStop(.55, '#a3743a');
+  bg.addColorStop(1, '#4a2e14');
+  ctx.beginPath();
+  ctx.moveTo(-topW, topY);
+  ctx.bezierCurveTo(-topW * .95, topY + s * .45, -botW, botY - s * .32, -botW, botY);
+  ctx.quadraticCurveTo(0, botY + s * .16, botW, botY);
+  ctx.bezierCurveTo(botW, botY - s * .32, topW * .95, topY + s * .45, topW, topY);
+  ctx.closePath();
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232,195,123,.5)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-topW * .62, topY + s * .12);
+  ctx.bezierCurveTo(-topW * .55, topY + s * .5, -botW * .62, botY - s * .5, -botW * .45, botY - s * .1);
+  ctx.strokeStyle = 'rgba(255,248,230,.30)';
+  ctx.lineWidth = s * .075;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.restore();
+  const rimY = topY + s * .02, rimRx = topW * .99, rimRy = s * .135;
+  ctx.beginPath(); ctx.ellipse(0, rimY, rimRx, rimRy, 0, 0, TAU);
+  ctx.fillStyle = '#1b0f07';
+  ctx.fill();
+  const coffee = ctx.createRadialGradient(-rimRx * .2, rimY - rimRy * .2, 0, 0, rimY, rimRx);
+  coffee.addColorStop(0, '#6b4423');
+  coffee.addColorStop(.55, '#3a2210');
+  coffee.addColorStop(1, '#160c05');
+  ctx.beginPath(); ctx.ellipse(0, rimY, rimRx * .88, rimRy * .82, 0, 0, TAU);
+  ctx.fillStyle = coffee;
+  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, rimY, rimRx * .55, rimRy * .45, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(255,220,160,.07)';
+  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, rimY, rimRx, rimRy, 0, 0, TAU);
+  ctx.strokeStyle = 'rgba(255,235,190,.85)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, rimY, rimRx + 1.5, rimRy + 1.5, 0, 0, TAU);
+  ctx.strokeStyle = 'rgba(232,195,123,.28)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.save();
+  for (let i = 0; i < 2; i++) {
+    const off = i * .24;
+    ctx.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const yy = rimY - s * .12 - k * s * .032;
+      const xx = (i === 0 ? -1 : 1) * s * .08 + Math.sin(k * .42 + t * 1.1 + off) * s * .06 * (k / 24);
+      if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.strokeStyle = `rgba(255,240,210,${.13 - i * .035})`;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawHomotopy(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(232,195,123,.055)', 'rgba(5,7,12,0)');
+  const split = h * .63;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(w * .05, split); ctx.lineTo(w * .95, split); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'HOMOTOPIE · Distanz egal', w * .05, h * .055, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.gold, .78) });
+  label(ctx, 'ISOTOPIE · Einbettung bleibt', w * .05, split + h * .05, { align: 'left', font: `500 8px ${MONO}`, color: hexA(C.rose, .78) });
+  const m = smooth(clamp(.5 - .5 * Math.cos(t * .42), 0, 1));
+  const cx = w * .5, cy = h * .305, s = Math.min(w * .205, h * .175);
+  drawTorus2D(ctx, cx, cy, s * (1 + .05 * m), 1 - m, -.16 + .06 * m);
+  drawCup2D(ctx, cx, cy, s * (.95 + .05 * (1 - m)), m, t);
+  const hx = lerp(0, s * .78, m);
+  const hy = lerp(0, -s * .10, m);
+  const hrx = lerp(s * .47, s * .16, m);
+  const hry = lerp(s * .285, s * .16, m);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.setLineDash([4, 6]);
+  ctx.lineDashOffset = -t * 14;
+  ctx.strokeStyle = `rgba(232,195,123,${.55 + .25 * Math.sin(t * 2)})`;
+  ctx.lineWidth = 1.4;
+  ctx.shadowColor = C.gold;
+  ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.ellipse(hx, hy, hrx, hry, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'gleiches Loch', cx + s * .02, cy + h * .215, { font: `italic 400 12px ${SERIF}`, color: hexA(C.gold, .7) });
+  label(ctx, 'Torus', cx - s * 1.6, cy + s * .98, { font: `italic 400 14px ${SERIF}`, color: hexA(C.ink, .62 * (1 - m)) });
+  label(ctx, 'Tasse', cx + s * 1.55, cy + s * .98, { font: `italic 400 14px ${SERIF}`, color: hexA(C.ink, .62 * m) });
+  const knotC = { x: w * .50, y: h * .795 };
+  const ks = Math.min(w * .105, h * .085);
+  const tight = 1 - .05 * Math.pow(Math.max(0, Math.sin(t * .8)), 8);
+  const krotY = t * .32, krotX = -.35;
+  const N = 260;
+  const kp = [];
+  for (let i = 0; i <= N; i++) {
+    const p = trefoil(i / N);
+    p.x *= ks * tight; p.y *= ks * tight; p.z *= ks * tight;
+    const pp = project3(p.x, p.y, p.z, krotX, krotY, 1, knotC.x, knotC.y, 8);
+    kp.push({ ...pp, s: i / N });
+  }
+  const ghostR = Math.min(w * .095, h * .075);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(179,156,255,.3)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 6]);
+  ctx.beginPath(); ctx.ellipse(w * .79, knotC.y, ghostR, ghostR * .52, -.2, 0, TAU); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'Kreis', w * .79, knotC.y + ghostR * .58, { font: `500 8px ${MONO}`, color: hexA(C.violet, .6) });
+  const segs = [];
+  for (let i = 0; i < N; i++) {
+    const a = kp[i], b = kp[i + 1];
+    segs.push({ a, b, z: (a.z + b.z) / 2, s: i / N });
+  }
+  segs.sort((a, b) => b.z - a.z);
+  for (const s of segs) {
+    const depth = clamp((s.z + ks) / (2 * ks), 0, 1);
+    const col = mixHex(C.violet2, C.gold, .25 + .55 * (1 - depth));
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(5,7,12,.94)';
+    ctx.lineWidth = 9.5;
+    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 5.6;
+    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${.08 + .14 * (1 - depth)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y - 1.3); ctx.lineTo(s.b.x, s.b.y - 1.3); ctx.stroke();
+    ctx.restore();
+  }
+  const hi = ((t * .16) % 1) * N;
+  const hp = kp[Math.floor(hi) % N];
+  if (hp) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, hp.x, hp.y, 4.2, 'rgba(255,240,210,.95)', 4.5);
+    ctx.restore();
+  }
+  label(ctx, 'Trefoil', knotC.x - ks * 1.25, knotC.y + ks * .72, { font: `500 8px ${MONO}`, color: hexA(C.rose, .65) });
+  label(ctx, '≠', (knotC.x + w * .79) / 2, knotC.y - ks * .12, { font: `400 24px ${SERIF}`, color: hexA(C.rose, .85), glow: 6 });
+  label(ctx, 'homotop · nicht isotop', w * .95, knotC.y + ks * 1.05, { align: 'right', font: `500 8px ${MONO}`, color: hexA(C.rose, .55) });
+}
+
+function drawVoronoi(t, st, age) {
+  const { ctx, w, h } = st;
+  if (!st.data.seeds) initVoronoi(st);
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(232,195,123,.05)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(36, Math.min(w, h) / 12), 'rgba(255,255,255,.025)');
+  const seeds = st.data.seeds.map(s => ({ ...s, x: s.nx * w, y: s.ny * h }));
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    const g = ctx.createLinearGradient(s.x, s.y, w * .5, h * .5);
+    g.addColorStop(0, hexA(s.color, .19));
+    g.addColorStop(.55, hexA(s.color, .075));
+    g.addColorStop(1, hexA(s.color, .028));
+    pathPoly(ctx, poly);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.save();
+    ctx.strokeStyle = hexA(s.color, .48);
+    ctx.lineWidth = 1.1;
+    ctx.shadowColor = hexA(s.color, .45);
+    ctx.shadowBlur = 8;
+    pathPoly(ctx, poly);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.10)';
+    ctx.lineWidth = .55;
+    pathPoly(ctx, poly);
+    ctx.stroke();
+    ctx.restore();
+    seedGlow(ctx, s.x, s.y, 12, s.color);
+    ctx.fillStyle = 'rgba(8,13,20,.96)';
+    ctx.strokeStyle = hexA(s.color, .8);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(s.x, s.y, 2.4, 0, TAU); ctx.fill();
+    label(ctx, 's' + i, s.x + 14, s.y - 12, { align: 'left', font: `500 8px ${MONO}`, color: hexA(s.color, .8) });
+  }
+  const px = w * (.5 + .30 * Math.sin(t * .37 + .4));
+  const py = h * (.5 + .28 * Math.sin(t * .53 + 1.1));
+  const near = nearestTwo(seeds, px, py);
+  const A = seeds[near.a], B = seeds[near.b];
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  dot(ctx, px, py, 4.5, 'rgba(244,240,231,.95)', 5);
+  ctx.restore();
+  const equal = Math.abs(near.da - near.db) < 16;
+  ctx.save();
+  ctx.setLineDash([3, 6]);
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = hexA(A.color, .62);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(A.x, A.y); ctx.stroke();
+  ctx.strokeStyle = hexA(B.color, .62);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(B.x, B.y); ctx.stroke();
+  ctx.restore();
+  if (equal) {
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const L = Math.max(w, h);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232,195,123,.7)';
+    ctx.lineWidth = 1.6;
+    ctx.shadowColor = 'rgba(232,195,123,.8)';
+    ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(mx - nx * L, my - ny * L); ctx.lineTo(mx + nx * L, my + ny * L); ctx.stroke();
+    ctx.restore();
+    pill(ctx, 'Gleichstand · d_i = d_j', w / 2, h * .09, { color: C.gold, border: hexA(C.gold, .35), bg: 'rgba(8,13,20,.82)', font: `500 8px ${MONO}` });
+  }
+  const read = `p → s${near.a}    d₁ = ${(near.da / Math.min(w, h) * 100).toFixed(1)}    d₂ = ${(near.db / Math.min(w, h) * 100).toFixed(1)}`;
+  pill(ctx, read, w * .5, h - 18, { color: C.muted, border: 'rgba(255,255,255,.08)', bg: 'rgba(8,13,20,.75)', font: `500 7.5px ${MONO}` });
+  label(ctx, 'Ziehe einen Seed · Doppelklick = zurück', w / 2, 22, { font: `500 7px ${MONO}`, color: hexA(C.faint, .8) });
+}
+
+const GTA_SITES = [
+  { x: 1180.85, y: -1325.57, name: 'All Saints' },
+  { x: 2027.77, y: -1420.52, name: 'County' },
+  { x: -2670.2854, y: 616.4364, name: 'SF Medical' },
+  { x: 1578.446, y: 1770.6816, name: 'Las Venturas' },
+  { x: 1244.437, y: 331.2261, name: 'Crippen' },
+  { x: -316.3832, y: 1056.045, name: 'Fort Carson' },
+  { x: -1514.823, y: 2527.1189, name: 'El Quebrados' },
+  { x: -2199.7195, y: -2308.075, name: 'Angel Pine' }
+];
+const GTA_POLICE = [
+  { x: 1550.68, y: -1675.49 }, { x: 632.2344, y: -571.7104 }, { x: -2163.8286, y: -2387.8169 },
+  { x: -1605.7917, y: 716.8598 }, { x: -212.1889, y: 979.4168 }, { x: -1393.0723, y: 2633.1162 },
+  { x: 2337.0833, y: 2453.8018 }
+];
+const GTA_COLORS = [C.cyan, C.gold, C.violet, C.rose, C.green, C.cyan2, C.gold2, C.rose2];
+const gtaImage = new Image();
+let gtaReady = false;
+gtaImage.onload = () => { gtaReady = true; if (typeof repaintActive === 'function') repaintActive(); };
+gtaImage.onerror = () => { gtaReady = false; };
+gtaImage.src = 'gta_sa_map.jpg';
+function gtaW2S(wx, wy, ox, oy, S) {
+  return { x: ox + (wx + 3000) / 6000 * S, y: oy + (3000 - wy) / 6000 * S };
+}
+function fallbackMap(ctx, ox, oy, S) {
+  const rng = mulberry32(12);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, oy, S, S); ctx.clip();
+  ctx.fillStyle = '#0d1a17'; ctx.fillRect(ox, oy, S, S);
+  const water = ctx.createLinearGradient(ox, oy + S * .6, ox + S, oy + S);
+  water.addColorStop(0, 'rgba(30,70,74,.72)');
+  water.addColorStop(1, 'rgba(10,28,38,.9)');
+  ctx.fillStyle = water;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy + S * .68);
+  ctx.bezierCurveTo(ox + S * .2, oy + S * .62, ox + S * .15, oy + S * .9, ox + S * .38, oy + S);
+  ctx.lineTo(ox, oy + S); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1e2e27';
+  ctx.beginPath();
+  ctx.moveTo(ox + S * .04, oy + S * .16);
+  ctx.bezierCurveTo(ox + S * .28, oy + S * .02, ox + S * .53, oy + S * .12, ox + S * .72, oy + S * .05);
+  ctx.bezierCurveTo(ox + S * .92, oy + S * .02, ox + S * .98, oy + S * .24, ox + S * .94, oy + S * .44);
+  ctx.bezierCurveTo(ox + S * .9, oy + S * .64, ox + S * .7, oy + S * .72, ox + S * .57, oy + S * .83);
+  ctx.bezierCurveTo(ox + S * .44, oy + S * .95, ox + S * .2, oy + S * .9, ox + S * .12, oy + S * .68);
+  ctx.bezierCurveTo(ox + S * .05, oy + S * .5, ox + S * .02, oy + S * .32, ox + S * .04, oy + S * .16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201,190,150,.15)';
+  ctx.lineWidth = Math.max(1, S * .002);
+  for (let i = 0; i < 34; i++) {
+    const x0 = ox + rng() * S, y0 = oy + rng() * S;
+    const x1 = ox + rng() * S, y1 = oy + rng() * S;
+    const mx = (x0 + x1) / 2 + (rng() - .5) * S * .2;
+    const my = (y0 + y1) / 2 + (rng() - .5) * S * .2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(201,190,150,.07)';
+  for (let i = 0; i < 60; i++) {
+    const x = ox + rng() * S, y = oy + rng() * S;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rng() - .5) * S * .12, y + (rng() - .5) * S * .12); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawGta(t, st, age, mini) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(121,228,211,.06)', 'rgba(5,7,12,0)');
+  const S = Math.min(w, h) * .94;
+  const ox = (w - S) / 2, oy = (h - S) / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, oy, S, S); ctx.clip();
+  if (gtaReady) {
+    try { ctx.filter = mini ? 'saturate(.65) brightness(.72) contrast(1.04)' : 'saturate(.72) brightness(.74) contrast(1.05)'; } catch (e) {}
+    ctx.drawImage(gtaImage, ox, oy, S, S);
+    try { ctx.filter = 'none'; } catch (e) {}
+  } else {
+    fallbackMap(ctx, ox, oy, S);
+  }
+  const seeds = GTA_SITES.map((p, i) => ({ ...p, ...gtaW2S(p.x, p.y, ox, oy, S), color: GTA_COLORS[i % GTA_COLORS.length] }));
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    pathPoly(ctx, poly);
+    ctx.fillStyle = hexA(s.color, mini ? .20 : .145);
+    ctx.fill();
+    ctx.strokeStyle = hexA(s.color, .42);
+    ctx.lineWidth = mini ? .8 : 1.05;
+    ctx.stroke();
+  }
+  for (const p of GTA_POLICE) {
+    const q = gtaW2S(p.x, p.y, ox, oy, S);
+    ctx.strokeStyle = 'rgba(244,240,231,.28)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(q.x - 2.2, q.y - 2.2, 4.4, 4.4);
+  }
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i];
+    seedGlow(ctx, s.x, s.y, mini ? 5 : 8, s.color);
+    ctx.fillStyle = 'rgba(8,13,20,.95)';
+    ctx.strokeStyle = hexA(s.color, .9);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(s.x, s.y, mini ? 3.2 : 5.2, 0, TAU); ctx.fill(); ctx.stroke();
+    if (!mini) label(ctx, 's' + i, s.x + 8, s.y - 8, { align: 'left', font: `500 7px ${MONO}`, color: hexA(s.color, .85) });
+  }
+  if (!mini) {
+    const px = ox + S * (.5 + .37 * Math.sin(t * .31));
+    const py = oy + S * (.5 + .34 * Math.sin(t * .43 + 1.7));
+    const near = nearestTwo(seeds, px, py);
+    const A = seeds[near.a];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, px, py, 3.4, 'rgba(255,248,230,.95)', 5);
+    ctx.restore();
+    ctx.save();
+    ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = hexA(A.color, .8);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(A.x, A.y); ctx.stroke();
+    ctx.restore();
+    pill(ctx, `next → s${near.a}`, ox + S * .5, oy + S * .955, { color: C.ink, border: hexA(A.color, .35), bg: 'rgba(6,10,16,.82)', font: `500 7.5px ${MONO}` });
+  }
+  const vg = ctx.createRadialGradient(ox + S / 2, oy + S / 2, S * .28, ox + S / 2, oy + S / 2, S * .72);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(3,5,9,.62)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(ox, oy, S, S);
+  ctx.restore();
+}
+
+const LLM_CENTERS = [
+  [.23, .30], [.68, .23], [.49, .55], [.27, .74], [.77, .70]
+];
+const LLM_COLS = [C.violet, C.cyan, C.gold, C.rose, C.green];
+function initLLM(st, mini) {
+  const rng = mulberry32(mini ? 44 : 21);
+  const pts = [];
+  const per = mini ? 17 : 27;
+  for (let c = 0; c < LLM_CENTERS.length; c++) {
+    const [cx, cy] = LLM_CENTERS[c];
+    for (let i = 0; i < per; i++) {
+      pts.push({
+        x: clamp(cx + gauss(rng) * (mini ? .075 : .085), .04, .96),
+        y: clamp(cy + gauss(rng) * (mini ? .075 : .085), .05, .95),
+        c, r: .9 + rng() * 1.6, ph: rng() * TAU
+      });
+    }
+  }
+  for (let i = 0; i < (mini ? 10 : 18); i++) {
+    pts.push({ x: .08 + rng() * .84, y: .08 + rng() * .84, c: Math.floor(rng() * LLM_CENTERS.length), r: .8 + rng(), ph: rng() * TAU });
+  }
+  st.data.pts = pts;
+}
+function drawLLM(t, st, age, mini) {
+  const { ctx, w, h } = st;
+  if (!st.data.pts) initLLM(st, mini);
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(179,156,255,.07)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(30, Math.min(w, h) / 10), 'rgba(255,255,255,.02)');
+  const centers = LLM_CENTERS.map((p, i) => ({ x: p[0] * w, y: p[1] * h, color: LLM_COLS[i] }));
+  const cells = voronoiCells(centers, w, h);
+  for (let i = 0; i < centers.length; i++) {
+    const c = centers[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    pathPoly(ctx, poly);
+    ctx.fillStyle = hexA(c.color, mini ? .065 : .05);
+    ctx.fill();
+    ctx.strokeStyle = hexA(c.color, .22);
+    ctx.lineWidth = mini ? .5 : .7;
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of st.data.pts) {
+    const c = centers[p.c] || centers[0];
+    const xx = p.x * w + Math.sin(t * .12 + p.ph) * .8;
+    const yy = p.y * h + Math.cos(t * .11 + p.ph) * .8;
+    ctx.fillStyle = hexA(c.color, mini ? .28 : .38);
+    ctx.beginPath(); ctx.arc(xx, yy, p.r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  for (let i = 0; i < centers.length; i++) {
+    const c = centers[i];
+    seedGlow(ctx, c.x, c.y, mini ? 6 : 9, c.color);
+    ctx.fillStyle = 'rgba(8,13,20,.9)';
+    ctx.strokeStyle = hexA(c.color, .8);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(c.x, c.y, mini ? 4 : 6, 0, TAU); ctx.fill(); ctx.stroke();
+    if (!mini) label(ctx, 'z' + i, c.x + 9, c.y - 9, { align: 'left', font: `500 7px ${MONO}`, color: hexA(c.color, .85) });
+  }
+  if (!mini) {
+    const qx = w * (.5 + .34 * Math.sin(t * .27 + .8));
+    const qy = h * (.5 + .31 * Math.sin(t * .39 + 2.1));
+    const near = nearestTwo(centers, qx, qy);
+    const A = centers[near.a], B = centers[near.b];
+    ctx.save();
+    ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = hexA(A.color, .7);
+    ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(A.x, A.y); ctx.stroke();
+    ctx.strokeStyle = hexA(B.color, .35);
+    ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, qx, qy, 3.8, 'rgba(255,248,230,.96)', 5);
+    ctx.restore();
+    pill(ctx, `token → z${near.a}`, w * .5, h - 18, { color: C.ink, border: hexA(A.color, .35), bg: 'rgba(6,10,16,.82)', font: `500 7.5px ${MONO}` });
+  }
+}
+
+const HIP_CENTERS = [
+  [.22, .28], [.64, .23], [.48, .52], [.28, .74], [.76, .67], [.55, .86]
+];
+const HIP_COLS = [C.cyan, C.violet, C.gold, C.green, C.rose, C.cyan2];
+function drawHip(t, st, age, mini) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(121,228,211,.05)', 'rgba(5,7,12,0)');
+  const pad = Math.min(w, h) * .06;
+  const ax = pad, ay = pad, aw = w - pad * 2, ah = h - pad * 2;
+  roundRect(ctx, ax, ay, aw, ah, 16);
+  ctx.fillStyle = 'rgba(8,15,22,.75)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(121,228,211,.16)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); roundRect(ctx, ax, ay, aw, ah, 16); ctx.clip();
+  grid(ctx, w, h, Math.max(24, Math.min(w, h) / 8), 'rgba(255,255,255,.022)');
+  const centers = HIP_CENTERS.map((p, i) => ({ x: ax + p[0] * aw, y: ay + p[1] * ah, color: HIP_COLS[i] }));
+  for (let i = 0; i < centers.length; i++) {
+    const c = centers[i];
+    const rad = Math.min(aw, ah) * (mini ? .17 : .19);
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, rad);
+    g.addColorStop(0, hexA(c.color, .30));
+    g.addColorStop(.45, hexA(c.color, .10));
+    g.addColorStop(1, hexA(c.color, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, TAU); ctx.fill();
+  }
+  const cells = voronoiCells(centers, w, h);
+  for (let i = 0; i < centers.length; i++) {
+    const c = centers[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    pathPoly(ctx, poly);
+    ctx.strokeStyle = hexA(c.color, .32);
+    ctx.lineWidth = mini ? .6 : .85;
+    ctx.setLineDash([3, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const c of centers) {
+    seedGlow(ctx, c.x, c.y, mini ? 4 : 6, c.color);
+    ctx.fillStyle = hexA(c.color, .9);
+    ctx.beginPath(); ctx.arc(c.x, c.y, mini ? 2.6 : 3.6, 0, TAU); ctx.fill();
+  }
+  if (!mini) {
+    const rx = ax + aw * (.5 + .35 * Math.sin(t * .33 + .2));
+    const ry = ay + ah * (.5 + .33 * Math.sin(t * .47 + 1.3));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,248,230,.28)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 6]);
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const tt = t - i * .06;
+      const xx = ax + aw * (.5 + .35 * Math.sin(tt * .33 + .2));
+      const yy = ay + ah * (.5 + .33 * Math.sin(tt * .47 + 1.3));
+      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, rx, ry, 4, 'rgba(255,248,230,.95)', 5);
+    ctx.restore();
+    pill(ctx, 'place cell · active', ax + aw / 2, ay + ah - 18, { color: C.ink, border: 'rgba(121,228,211,.25)', bg: 'rgba(6,10,16,.8)', font: `500 7.5px ${MONO}` });
+  }
+  ctx.restore();
+}
+
+function drawWorldCenter(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * .5);
+  g.addColorStop(0, 'rgba(232,195,123,.15)');
+  g.addColorStop(.55, 'rgba(232,195,123,.04)');
+  g.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const seeds = [];
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU + .2 + t * .04;
+    seeds.push({
+      x: cx + Math.cos(a) * Math.min(w, h) * .28,
+      y: cy + Math.sin(a) * Math.min(w, h) * .28,
+      color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2][i]
+    });
+  }
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    pathPoly(ctx, poly);
+    ctx.fillStyle = hexA(s.color, .11);
+    ctx.fill();
+    ctx.strokeStyle = hexA(s.color, .55);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    seedGlow(ctx, s.x, s.y, 7, s.color);
+    ctx.fillStyle = hexA(s.color, .95);
+    ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, TAU); ctx.fill();
+  }
+  ring(ctx, cx, cy, Math.min(w, h) * .115, 'rgba(232,195,123,.38)', 1.2);
+  ring(ctx, cx, cy, Math.min(w, h) * .145, 'rgba(232,195,123,.14)', 1);
+  label(ctx, '→', cx, cy + 1, { font: `400 ${Math.min(w, h) * .16}px ${SERIF}`, color: C.gold, glow: 8 });
+}
+
+function drawVoronoiCenter(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * .52);
+  g.addColorStop(0, 'rgba(232,195,123,.16)');
+  g.addColorStop(.55, 'rgba(121,228,211,.04)');
+  g.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const seeds = [];
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU - .3 + t * .035;
+    seeds.push({
+      x: cx + Math.cos(a) * Math.min(w, h) * .26,
+      y: cy + Math.sin(a) * Math.min(w, h) * .26,
+      color: [C.gold, C.cyan, C.violet, C.rose, C.green, C.gold2, C.cyan2, C.violet2, C.rose2][i]
+    });
+  }
+  const cells = voronoiCells(seeds, w, h);
+  for (let i = 0; i < seeds.length; i++) {
+    const s = seeds[i], poly = cells[i];
+    if (!poly || poly.length < 3) continue;
+    pathPoly(ctx, poly);
+    ctx.fillStyle = hexA(s.color, .085);
+    ctx.fill();
+    ctx.strokeStyle = hexA(s.color, .48);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    seedGlow(ctx, s.x, s.y, 6, s.color);
+    ctx.fillStyle = hexA(s.color, .9);
+    ctx.beginPath(); ctx.arc(s.x, s.y, 2.6, 0, TAU); ctx.fill();
+  }
+  ring(ctx, cx, cy, Math.min(w, h) * .11, 'rgba(232,195,123,.3)', 1);
+  label(ctx, 'V', cx, cy + 1, { font: `400 ${Math.min(w, h) * .17}px ${SERIF}`, color: 'rgba(232,195,123,.8)', glow: 7 });
+}
+
+function drawEqualizer(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(232,195,123,.05)', 'rgba(5,7,12,0)');
+  grid(ctx, w, h, Math.max(38, Math.min(w, h) / 12), 'rgba(255,255,255,.02)');
+  const intro = easeOut(clamp(age / 1.15, 0, 1));
+  const E = { x: w * .17, y: h * .225 }, X = { x: w * .50, y: h * .225 }, Y = { x: w * .83, y: h * .225 };
+  const Z = { x: w * .17, y: h * .445 };
+  const nodeR = clamp(Math.min(w, h) * .035, 17, 29);
+  const drawNode = (p, txt, col) => {
+    seedGlow(ctx, p.x, p.y, nodeR * .7, col);
+    ctx.fillStyle = 'rgba(8,13,20,.96)';
+    ctx.strokeStyle = hexA(col, .75);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(p.x, p.y, nodeR, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, txt, p.x, p.y + 1, { font: `italic 400 ${nodeR * .95}px ${SERIF}`, color: C.ink });
+  };
+  drawNode(E, 'E', C.gold);
+  drawNode(X, 'X', C.cyan);
+  drawNode(Y, 'Y', C.violet);
+  const a1 = clamp(age / 1.1, 0, 1), a2 = clamp((age - .2) / 1.1, 0, 1), a3 = clamp((age - .55) / 1.1, 0, 1);
+  drawArrow(ctx, E.x + nodeR + 2, E.y, X.x - nodeR - 2, E.y, { color: C.gold, width: 1.7, head: 9, alpha: a1, glow: 7 });
+  drawArrow(ctx, X.x + nodeR + 2, X.y - 4, Y.x - nodeR - 2, Y.y - 4, { color: C.cyan, width: 1.5, curve: -h * .05, head: 8, alpha: a2, glow: 5 });
+  drawArrow(ctx, X.x + nodeR + 2, X.y + 4, Y.x - nodeR - 2, Y.y + 4, { color: C.violet, width: 1.5, curve: h * .05, head: 8, alpha: a2, glow: 5 });
+  label(ctx, 'e', (E.x + X.x) / 2, E.y - 15, { font: `italic 400 20px ${SERIF}`, color: C.gold });
+  label(ctx, 'f', (X.x + Y.x) / 2, X.y - h * .09, { font: `italic 400 20px ${SERIF}`, color: C.cyan });
+  label(ctx, 'g', (X.x + Y.x) / 2, X.y + h * .11, { font: `italic 400 20px ${SERIF}`, color: C.violet });
+  label(ctx, 'f ∘ e = g ∘ e', (X.x + Y.x) / 2, X.y - h * .145, { font: `500 9px ${MONO}`, color: C.muted });
+  ctx.save();
+  ctx.globalAlpha = a3;
+  ctx.setLineDash([4, 6]);
+  ctx.strokeStyle = 'rgba(232,195,123,.55)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(Z.x, Z.y - 14);
+  ctx.lineTo(Z.x, E.y + nodeR + 8);
+  ctx.stroke();
+  ctx.restore();
+  label(ctx, 'Z', Z.x, Z.y + 2, { font: `italic 400 21px ${SERIF}`, color: hexA(C.gold, .8) });
+  label(ctx, '∃!', Z.x + 22, (Z.y + E.y) / 2, { align: 'left', font: `500 10px ${MONO}`, color: C.gold, glow: 4 });
+  label(ctx, 'jeder andere Kegel faktorisiert eindeutig', w * .5, h * .50, { font: `500 8px ${MONO}`, color: C.faint });
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(w * .04, h * .535); ctx.lineTo(w * .96, h * .535); ctx.stroke();
+  ctx.restore();
+  const py = h * .58, ph = h * .34;
+  const left = { x: w * .04, y: py, w: w * .43, h: ph };
+  const right = { x: w * .53, y: py, w: w * .43, h: ph };
+  for (const p of [left, right]) {
+    roundRect(ctx, p.x, p.y, p.w, p.h, 16);
+    ctx.fillStyle = 'rgba(255,255,255,.022)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  label(ctx, 'Kante = Eq(dᵢ, dⱼ)', left.x + 14, left.y + 17, { align: 'left', font: `500 9px ${MONO}`, color: C.gold });
+  const A = { x: left.x + left.w * .30, y: left.y + left.h * .58 };
+  const B = { x: left.x + left.w * .70, y: left.y + left.h * .58 };
+  const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+  const rr = Math.min(left.w * .22, left.h * .36);
+  ctx.save();
+  ctx.strokeStyle = hexA(C.cyan, .25);
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.arc(A.x, A.y, rr, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = hexA(C.rose, .25);
+  ctx.beginPath(); ctx.arc(B.x, B.y, rr, 0, TAU); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = 'rgba(232,195,123,.8)';
+  ctx.lineWidth = 1.6;
+  ctx.shadowColor = C.gold;
+  ctx.shadowBlur = 9;
+  ctx.beginPath(); ctx.moveTo(mid.x, left.y + 30); ctx.lineTo(mid.x, left.y + left.h - 16); ctx.stroke();
+  ctx.restore();
+  seedGlow(ctx, A.x, A.y, 9, C.cyan);
+  seedGlow(ctx, B.x, B.y, 9, C.rose);
+  for (const [p, c, l] of [[A, C.cyan, 'i'], [B, C.rose, 'j']]) {
+    ctx.fillStyle = 'rgba(8,13,20,.95)';
+    ctx.strokeStyle = hexA(c, .8);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, TAU); ctx.fill(); ctx.stroke();
+    label(ctx, l, p.x, p.y, { font: `italic 400 14px ${SERIF}`, color: c });
+  }
+  const on = { x: mid.x, y: mid.y + 12 };
+  dot(ctx, on.x, on.y, 4, 'rgba(255,248,230,.95)', 4);
+  ctx.save();
+  ctx.setLineDash([2, 4]);
+  ctx.strokeStyle = hexA(C.cyan, .7);
+  ctx.beginPath(); ctx.moveTo(on.x, on.y); ctx.lineTo(A.x, A.y); ctx.stroke();
+  ctx.strokeStyle = hexA(C.rose, .7);
+  ctx.beginPath(); ctx.moveTo(on.x, on.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'dᵢ = dⱼ', mid.x, left.y + left.h - 8, { font: `500 8px ${MONO}`, color: C.gold });
+  label(ctx, 'Zahlen = Eq(is_gerade, is_vielfaches_von_3)', right.x + 14, right.y + 17, { align: 'left', font: `500 9px ${MONO}`, color: C.cyan });
+  const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const colW = (right.w - 46) / nums.length;
+  const x0 = right.x + 40;
+  const rowY = [right.y + right.h * .48, right.y + right.h * .68];
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums[i];
+    const g = n % 2 === 0;
+    const t3 = n % 3 === 0;
+    const agree = g === t3;
+    const x = x0 + colW * (i + .5);
+    if (agree) {
+      ctx.fillStyle = 'rgba(142,227,161,.055)';
+      ctx.fillRect(x - colW / 2 + 1, right.y + 30, colW - 2, right.h - 48);
+    }
+    label(ctx, String(n), x, right.y + 39, { font: `500 8px ${MONO}`, color: agree ? C.ink : C.faint });
+    const marks = [g, t3];
+    for (let r = 0; r < 2; r++) {
+      const col = agree ? C.green : C.rose;
+      ctx.fillStyle = marks[r] ? hexA(col, .9) : 'rgba(255,255,255,.07)';
+      ctx.strokeStyle = hexA(col, .55);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, rowY[r], 5.2, 0, TAU); ctx.fill(); ctx.stroke();
+      if (marks[r]) {
+        ctx.fillStyle = 'rgba(5,7,12,.9)';
+        ctx.beginPath(); ctx.arc(x, rowY[r], 1.8, 0, TAU); ctx.fill();
+      }
+    }
+  }
+  label(ctx, 'gerade', right.x + 14, rowY[0], { align: 'left', font: `500 7px ${MONO}`, color: hexA(C.cyan, .8) });
+  label(ctx, '3 | n', right.x + 14, rowY[1], { align: 'left', font: `500 7px ${MONO}`, color: hexA(C.violet, .8) });
+  const gx0 = x0 + colW * 1.5, gx1 = x0 + colW * 11.5;
+  label(ctx, 'Equalizer = beide einig', (gx0 + gx1) / 2, right.y + right.h - 10, { font: `500 7px ${MONO}`, color: hexA(C.green, .7) });
+}
+
+function drawSynthesis(t, st, age) {
+  const { ctx, w, h } = st;
+  ctx.clearRect(0, 0, w, h);
+  sceneBg(ctx, w, h, 'rgba(179,156,255,.06)', 'rgba(5,7,12,0)');
+  const cx = w * .5, cy = h * .5;
+  const intro = easeOut(clamp(age / 1.2, 0, 1));
+  const rng = mulberry32(5);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 90; i++) {
+    const x = rng() * w, y = rng() * h, r = .4 + rng() * 1.3;
+    const a = .03 + .09 * (0.5 + 0.5 * Math.sin(t * .4 + i));
+    ctx.fillStyle = `rgba(244,240,231,${a})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  ring(ctx, cx, cy, Math.min(w, h) * .19, 'rgba(232,195,123,.13)', 1);
+  ring(ctx, cx, cy, Math.min(w, h) * .30, 'rgba(121,228,211,.075)', 1);
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * .34);
+  g.addColorStop(0, 'rgba(232,195,123,.12)');
+  g.addColorStop(.6, 'rgba(179,156,255,.035)');
+  g.addColorStop(1, 'rgba(5,7,12,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * .34, 0, TAU); ctx.fill();
+  const med = [
+    { x: w * .22, y: h * .26, label: 'Pfeil', col: C.gold, kind: 'chain' },
+    { x: w * .78, y: h * .26, label: 'Raum', col: C.cyan, kind: 'torus' },
+    { x: w * .22, y: h * .74, label: 'Nähe', col: C.violet, kind: 'voronoi' },
+    { x: w * .78, y: h * .74, label: 'Gleichheit', col: C.rose, kind: 'equality' }
+  ];
+  const rr = Math.min(w, h) * .142;
+  for (const m of med) {
+    const dx = cx - m.x, dy = cy - m.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const sx = m.x + dx / len * rr * 1.05, sy = m.y + dy / len * rr * 1.05;
+    const ex = cx - dx / len * rr * 1.1, ey = cy - dy / len * rr * 1.1;
+    ctx.save();
+    ctx.globalAlpha = .34 * intro;
+    ctx.strokeStyle = m.col;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 8]);
+    ctx.lineDashOffset = -t * 18;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.restore();
+    const pp = ((t * .22) + m.x * .001) % 1;
+    dot(ctx, lerp(sx, ex, pp), lerp(sy, ey, pp), 2.2, m.col, 4);
+  }
+  for (const m of med) {
+    ctx.save();
+    const mg = ctx.createRadialGradient(m.x - rr * .3, m.y - rr * .35, 0, m.x, m.y, rr * 1.25);
+    mg.addColorStop(0, hexA(m.col, .16));
+    mg.addColorStop(.7, 'rgba(8,13,20,.92)');
+    mg.addColorStop(1, 'rgba(8,13,20,.96)');
+    ctx.fillStyle = mg;
+    ctx.strokeStyle = hexA(m.col, .7);
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = hexA(m.col, .5);
+    ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(m.x, m.y, rr, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(m.x, m.y, rr - 2, 0, TAU); ctx.clip();
+    if (m.kind === 'chain') {
+      const xs = [m.x - rr * .46, m.x, m.x + rr * .46];
+      for (let i = 0; i < 3; i++) {
+        if (i < 2) drawArrow(ctx, xs[i] + 5, m.y, xs[i + 1] - 5, m.y, { color: C.gold, width: 1, head: 5, alpha: .8 });
+        dot(ctx, xs[i], m.y, 3.4, C.cyan, 3);
+      }
+    } else if (m.kind === 'torus') {
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = `rgba(121,228,211,${.35 + i * .18})`;
+        ctx.lineWidth = 3.4 - i * .7;
+        ctx.beginPath(); ctx.ellipse(m.x, m.y, rr * (.52 - i * .09), rr * (.25 - i * .035), -.35, 0, TAU); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(121,228,211,.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(m.x, m.y, rr * .28, rr * .13, -.35, 0, TAU); ctx.stroke();
+    } else if (m.kind === 'voronoi') {
+      const s = [{ x: m.x - rr * .3, y: m.y - rr * .2, color: C.violet }, { x: m.x + rr * .28, y: m.y - rr * .24, color: C.gold }, { x: m.x, y: m.y + rr * .3, color: C.cyan }];
+      const cs = voronoiCells(s, w, h);
+      for (let i = 0; i < s.length; i++) {
+        pathPoly(ctx, cs[i]);
+        ctx.fillStyle = hexA(s[i].color, .16); ctx.fill();
+        ctx.strokeStyle = hexA(s[i].color, .6); ctx.lineWidth = .9; ctx.stroke();
+        dot(ctx, s[i].x, s[i].y, 2.6, s[i].color, 3);
+      }
+    } else {
+      const px = m.x - rr * .34, qx = m.x + rr * .34, py = m.y;
+      ctx.strokeStyle = hexA(C.rose, .8); ctx.lineWidth = 1.5;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath(); ctx.moveTo(px, py);
+        ctx.bezierCurveTo(lerp(px, qx, .35), py + i * rr * .22, lerp(px, qx, .65), py + i * rr * .22, qx, py);
+        ctx.stroke();
+      }
+      dot(ctx, px, py, 3, C.cyan, 3); dot(ctx, qx, py, 3, C.cyan, 3);
+    }
+    ctx.restore();
+    label(ctx, m.label, m.x, m.y + rr + 19, { font: `500 9px ${MONO}`, color: hexA(m.col, .95), glow: 4 });
+  }
+  const heroSize = Math.min(w, h) * .285;
+  ctx.save();
+  ctx.globalAlpha = intro;
+  const tg = ctx.createLinearGradient(cx - heroSize * .5, cy - heroSize * .5, cx + heroSize * .5, cy + heroSize * .5);
+  tg.addColorStop(0, C.cyan); tg.addColorStop(.5, C.ink); tg.addColorStop(1, C.gold);
+  ctx.fillStyle = tg;
+  ctx.font = `400 ${heroSize}px ${SERIF}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(232,195,123,.35)';
+  ctx.shadowBlur = 30;
+  ctx.fillText('→', cx, cy + heroSize * .03);
+  ctx.restore();
+  label(ctx, 'ein Muster · viele Räume', w / 2, h * .93, { font: `500 9px ${MONO}`, color: C.dim });
+}
+
+registerCanvas('hero', drawHero);
+registerCanvas('chain', drawChain);
+registerCanvas('monoid', drawMonoid);
+registerCanvas('function', drawFunction);
+registerCanvas('identity', drawIdentity);
+registerCanvas('nat', drawNat);
+registerCanvas('homotopy', drawHomotopy);
+registerCanvas('voronoi', drawVoronoi);
+registerCanvas('gta', (t, st, age) => drawGta(t, st, age, false));
+registerCanvas('worldCenter', drawWorldCenter);
+registerCanvas('llm', (t, st, age) => drawLLM(t, st, age, false));
+registerCanvas('equalizer', drawEqualizer);
+registerCanvas('gtaMini', (t, st, age) => drawGta(t, st, age, true));
+registerCanvas('llmMini', (t, st, age) => drawLLM(t, st, age, true));
+registerCanvas('hipMini', (t, st, age) => drawHip(t, st, age, true));
+registerCanvas('voronoiCenter', drawVoronoiCenter);
+registerCanvas('synthesis', drawSynthesis);
+
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+const dotsEl = document.getElementById('dots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const startBtn = document.getElementById('startBtn');
+const progressEl = document.getElementById('progress');
+const slideNowEl = document.getElementById('slideNow');
+const slideTotalEl = document.getElementById('slideTotal');
+const chapterEl = document.getElementById('chapter');
+const deckEl = document.getElementById('deck');
+let activeIndex = 0;
+let elapsed = 0;
+let startNow = performance.now();
+let lastNow = startNow;
+let initialized = false;
+
+slideTotalEl.textContent = String(total).padStart(2, '0');
+for (let i = 0; i < total; i++) {
+  const b = document.createElement('button');
+  b.className = 'nav-dot';
+  b.type = 'button';
+  b.setAttribute('aria-label', `Folie ${i + 1}`);
+  b.addEventListener('click', () => showSlide(i));
+  dotsEl.appendChild(b);
+}
+const dots = Array.from(dotsEl.children);
+
+function canvasesInSlide(slide) {
+  return Array.from(slide.querySelectorAll('canvas')).map(c => canvasStates.get(c)).filter(Boolean);
+}
+function chapterOf(slide) {
+  if (slide.dataset.slide === '0') return 'Kategorientheorie · Typen · Nähe';
+  const t = slide.querySelector('.section-title');
+  return t ? t.textContent.trim() : '';
+}
+function updateUI() {
+  slideNowEl.textContent = String(activeIndex + 1).padStart(2, '0');
+  progressEl.style.width = `${(activeIndex / Math.max(1, total - 1)) * 100}%`;
+  chapterEl.textContent = chapterOf(slides[activeIndex]);
+  dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
+  prevBtn.disabled = activeIndex === 0;
+  nextBtn.disabled = activeIndex === total - 1;
+}
+repaintActive = () => paintSlide(activeIndex);
+function paintSlide(i) {
+  const s = slides[i];
+  for (const st of canvasesInSlide(s)) {
+    const fn = drawFns.get(st.el);
+    if (!fn) continue;
+    try { fn(elapsed, st, elapsed - st.enter); } catch (err) {
+      if (!st._err) { st._err = true; window.__sceneErrors.push({ scene: st.el.dataset.canvas, message: String(err && err.stack || err) }); }
+    }
+  }
+}
+function showSlide(i, updateHash = true) {
+  i = clamp(Math.round(i), 0, total - 1);
+  if (initialized && i === activeIndex) return;
+  const target = slides[i];
+  const cis = canvasesInSlide(target);
+  for (const st of cis) sizeCanvas(st);
+  slides.forEach((s, j) => {
+    s.classList.toggle('is-active', j === i);
+    s.classList.toggle('is-before', j < i);
+    s.classList.toggle('is-after', j > i);
+    s.setAttribute('aria-hidden', j === i ? 'false' : 'true');
+  });
+  activeIndex = i;
+  initialized = true;
+  for (const st of cis) st.enter = elapsed - 2.5;
+  paintSlide(i);
+  updateUI();
+  if (updateHash) {
+    try { history.replaceState(null, '', `#slide-${i}`); } catch (e) {}
+  }
+}
+function next() { showSlide(activeIndex + 1); }
+function prev() { showSlide(activeIndex - 1); }
+prevBtn.addEventListener('click', prev);
+nextBtn.addEventListener('click', next);
+startBtn.addEventListener('click', () => showSlide(1));
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') {
+    e.preventDefault(); next();
+  } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
+    e.preventDefault(); prev();
+  } else if (k === 'Home') {
+    e.preventDefault(); showSlide(0);
+  } else if (k === 'End') {
+    e.preventDefault(); showSlide(total - 1);
+  } else if (k === 'f' || k === 'F') {
+    e.preventDefault();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen && document.exitFullscreen().catch(() => {});
+    }
+  }
+});
+let touchX = null, touchY = null;
+deckEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+  if (e.target.closest('canvas,button,a,input,select')) return;
+  touchX = e.clientX; touchY = e.clientY;
+});
+deckEl.addEventListener('pointerup', e => {
+  if (touchX == null) return;
+  const dx = e.clientX - touchX, dy = e.clientY - touchY;
+  touchX = null; touchY = null;
+  if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+    if (dx < 0) next(); else prev();
+  }
+});
+window.addEventListener('hashchange', () => {
+  const m = location.hash.match(/slide-(\d+)/);
+  if (m) showSlide(Number(m[1]), false);
+});
+const initialHash = location.hash.match(/slide-(\d+)/);
+if (initialHash) {
+  showSlide(Number(initialHash[1]), false);
+} else {
+  updateUI();
+  for (const st of canvasesInSlide(slides[0])) st.enter = -2.5;
+  paintSlide(0);
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    for (const st of canvasStates.values()) sizeCanvas(st);
+    paintSlide(activeIndex);
+  });
+}
+window.addEventListener('load', () => {
+  for (const st of canvasStates.values()) sizeCanvas(st);
+  paintSlide(activeIndex);
+});
+setTimeout(() => {
+  for (const st of canvasStates.values()) sizeCanvas(st);
+  paintSlide(activeIndex);
+}, 140);
+function frame(now) {
+  const raw = (now - startNow) / 1000;
+  elapsed = raw * MOTION;
+  const dt = Math.min(.06, (now - lastNow) / 1000);
+  lastNow = now;
+  const slide = slides[activeIndex];
+  if (slide) {
+    const cis = canvasesInSlide(slide);
+    for (const st of cis) {
+      const fn = drawFns.get(st.el);
+      if (fn) {
+        try { fn(elapsed, st, elapsed - st.enter); } catch (err) { if (!st._err) { st._err = true; window.__sceneErrors.push({ scene: st.el.dataset.canvas, message: String(err && err.stack || err) }); } }
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

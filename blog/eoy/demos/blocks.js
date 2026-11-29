@@ -97,6 +97,15 @@
         mini: "unembed",
       }
     ];
+    blocks[2].body += DE
+      ? " Die Kugel ist eine Darstellungshilfe: Am Ende zählen Winkel, aber welche Metrik der interne Raum eines LLM wirklich nutzt, ist nicht bekannt. Die Darstellung ist keine exakte Abbildung, schon wegen der Hochdimensionalität."
+      : " The sphere is a visual aid: in the end, angles are measured, but which metric the internal space of an LLM actually uses is not known. The visualisation is not an exact picture, not least because of the high dimensionality.";
+    blocks[3].body = DE
+      ? "Die Transformer-Blöcke verschieben die Token-Punkte im Raum. Attention mischt Information aus dem Kontext; das FFN verschiebt jeden Punkt danach noch einmal, damit Merkmale und Beziehungen leichter trennbar oder kombinierbar werden. LayerNorm hält die Werte stabil, und der Residualstrom trägt den Zustand durch alle Blöcke. Jede Schicht verschiebt die Punkte neu; so entsteht die Bedeutung des Kontexts Schritt für Schritt."
+      : "The transformer blocks move the token points through space. Attention mixes information from the context; the FFN then moves every point once more so that features and relations become easier to separate or combine. LayerNorm keeps the values stable, and the residual stream carries the state through all blocks. Every layer moves the points again; that is how the meaning of the context emerges step by step.";
+    blocks[3].sub[2].text += DE
+      ? "\n\nDas FFN kann auch Entscheidungen treffen, indem es Verschiebungen von Attention rückgängig macht oder weniger stark betont."
+      : "\n\nThe FFN can also make decisions by undoing shifts from attention or by emphasising them less.";
     var pages = [];
     blocks.forEach(function (b, bi) {
       pages.push({ block: b, blockIndex: bi, sub: null });
@@ -119,10 +128,10 @@
       '<span class="ls-bs-res-flow">' +
         '<span class="ls-bs-res-node" data-tip="' + (DE ? "Startwert: Token-Embedding + Position." : "Start value: token embedding + position.") + '">x</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
-        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + Attention: liest den Stream und berechnet ein Update." : "LayerNorm + attention: reads the stream and computes an update.") + '"><b>LN</b><span>Attention</span></span>' +
+        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + Attention: liest den Stream und berechnet ein Update." : "LayerNorm + attention: reads the stream and computes an update.") + '" data-sub="attention" role="button" tabindex="0"><b>LN</b><span>Attention</span></span>' +
         '<span class="ls-bs-res-plus" data-tip="' + (DE ? "Residual-Addition: x + Attention-Update." : "Residual addition: x + attention update.") + '">+</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
-        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + FFN: liest den Stream und addiert ein Update." : "LayerNorm + FFN: reads the stream and adds an update.") + '"><b>LN</b><span>FFN</span></span>' +
+        '<span class="ls-bs-res-block" data-tip="' + (DE ? "LayerNorm + FFN: liest den Stream und addiert ein Update." : "LayerNorm + FFN: reads the stream and adds an update.") + '" data-sub="ffn" role="button" tabindex="0"><b>LN</b><span>FFN</span></span>' +
         '<span class="ls-bs-res-plus" data-tip="' + (DE ? "Residual-Addition: x + FFN-Update." : "Residual addition: x + FFN update.") + '">+</span>' +
         '<span class="ls-bs-res-arrow">↓</span>' +
         '<span class="ls-bs-res-node is-output" data-tip="' + (DE ? "Ausgabe des Blocks; derselbe Stream läuft weiter." : "Block output; the same stream continues.") + '">x′</span>' +
@@ -139,27 +148,24 @@
     var progress = el.querySelector(".ls-bs-progress");
     var prevBtn = el.querySelector(".ls-bs-prev");
     var nextBtn = el.querySelector(".ls-bs-next");
-    var resTip = document.createElement("div");
-    resTip.className = "ls-bs-res-tip";
-    resTip.hidden = true;
-    el.appendChild(resTip);
-    function showResTip(event) {
-      var text = event.currentTarget.getAttribute("data-tip");
-      if (!text) return;
-      resTip.textContent = text;
-      resTip.hidden = false;
-      var x = Math.min(window.innerWidth - 240, event.clientX + 12);
-      var y = Math.min(window.innerHeight - 44, event.clientY + 12);
-      resTip.style.left = Math.max(8, x) + "px";
-      resTip.style.top = Math.max(8, y) + "px";
+    function openSub(name) {
+      var bi = 3;
+      var sub = blocks[bi] && blocks[bi].sub ? blocks[bi].sub : [];
+      for (var si = 0; si < sub.length; si++) {
+        if (sub[si].mini === name) { setIndex(blockStartPage(bi) + 1 + si); return; }
+      }
     }
-    function hideResTip() { resTip.hidden = true; }
     el.querySelectorAll(".ls-bs-residual [data-tip]").forEach(function (node) {
-      node.addEventListener("pointerenter", showResTip);
-      node.addEventListener("pointermove", showResTip);
-      node.addEventListener("pointerleave", hideResTip);
+      node.title = node.getAttribute("data-tip");
+    });
+    el.querySelectorAll(".ls-bs-res-block[data-sub]").forEach(function (node) {
+      node.addEventListener("click", function () { openSub(node.getAttribute("data-sub")); });
+      node.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSub(node.getAttribute("data-sub")); }
+      });
     });
     var C = api.colors();
+    var miniHits = [], miniTips = [];
     function color(name) { return C[name] || C.petrol; }
     function esc(s) { return api.esc(s); }
     function buildStack() {
@@ -188,6 +194,26 @@
           step.appendChild(conn);
         }
         stack.appendChild(step);
+      });
+      stack.querySelectorAll(".ls-bs-pill").forEach(function (pill) {
+        var sub = pill.getAttribute("data-sub");
+        var subIdx = -1;
+        for (var si = 0; si < blocks[3].sub.length; si++) {
+          if (blocks[3].sub[si].mini === sub) { subIdx = si; break; }
+        }
+        pill.setAttribute("role", "button");
+        pill.setAttribute("tabindex", "0");
+        pill.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (subIdx >= 0) setIndex(blockStartPage(3) + 1 + subIdx);
+        });
+        pill.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (subIdx >= 0) setIndex(blockStartPage(3) + 1 + subIdx);
+          }
+        });
       });
     }
     function fitMini(canvas) {
@@ -512,6 +538,7 @@
       V.heading(ctx, DE ? "LayerNorm · pro Token" : "LayerNorm · per token", 12, 16, C.petrol, 10, 1);
     }
     function miniUnembed(ctx, w, h) {
+      miniHits = [];
       var ox = w * 0.16, oy = h * 0.60, s = Math.min(w * 0.20, h * 0.32);
       var H = [0.90, 0.35];
       var rows = [{ t: " the", w: [0.86, 0.50], c: C.green }, { t: " Paris", w: [0.98, 0.08], c: C.blue }, { t: " a", w: [0.20, 0.98], c: C.sky }, { t: " city", w: [0.58, -0.82], c: C.gold }];
@@ -521,10 +548,12 @@
         ctx.fillStyle = row.c;
         ctx.beginPath(); ctx.arc(tip.x, tip.y, 2.6, 0, Math.PI * 2); ctx.fill();
         V.label(ctx, row.t.trim(), tip.x + 6, tip.y + (i % 2 === 0 ? -7 : 9), { font: '600 ' + Math.max(8, api.font("canvas-sm") - 1) + 'px "Open Sans", sans-serif', color: row.c, align: "left", bgAlpha: 0.9 });
+        miniHits.push({ x: tip.x, y: tip.y, r: 16, text: DE ? "Token-Richtung „" + row.t.trim() + "“ · eine gelernte Zeile von W_U" : "token direction “" + row.t.trim() + "” · a learned row of W_U" });
       });
       var ht = { x: ox + H[0] * s, y: oy - H[1] * s };
       V.arrow(ctx, ox, oy, ht.x, ht.y, C.petrol, 3.2, 8);
       V.tokenChip(ctx, DE ? "letzter Vektor" : "last vector", ht.x + 5, ht.y - 8, C.petrol, C, { size: 9 });
+      miniHits.push({ x: ht.x, y: ht.y, r: 18, text: DE ? "h · letzter Vektor des letzten Tokens in der letzten Schicht" : "h · final vector of the last token in the last layer" });
       var bx = w * 0.55, bw = w * 0.34, top = 0.95;
       rows.forEach(function (row, i) {
         var y = h * 0.30 + i * h * 0.14;
@@ -532,8 +561,21 @@
         ctx.fillStyle = i === 0 ? C.green : V.alpha(row.c, 0.55);
         ctx.fillRect(bx, y - 5, len, 10);
         V.label(ctx, row.t, bx - 5, y, { font: '600 ' + Math.max(8, api.font("canvas-sm") - 1) + 'px "Open Sans", sans-serif', color: i === 0 ? C.green : C.soft, align: "right" });
+        miniHits.push({ x: bx, y: y, w: Math.max(len, 18), h: 18, text: DE ? "Logit für „" + row.t.trim() + "“ · h · W_U" : "logit for “" + row.t.trim() + "” · h · W_U" });
       });
-      V.heading(ctx, "h · W_U → logits", 12, 16, C.petrol, 10, 1);
+      var x0 = 12, y0 = 16;
+      var f0 = '700 ' + Math.max(9, Math.min(11, w * 0.018)) + 'px "Barlow", sans-serif';
+      ctx.fillStyle = C.petrol; ctx.font = f0; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      var a = DE ? "letzter Vektor · " : "last vector · ";
+      ctx.fillText(a, x0, y0);
+      var x1 = x0 + ctx.measureText(a).width;
+      ctx.fillText("W", x1, y0);
+      var x2 = x1 + ctx.measureText("W").width;
+      ctx.font = '700 ' + Math.max(7, Math.min(9, w * 0.014)) + 'px "Barlow", sans-serif';
+      ctx.fillText("U", x2, y0 + 2);
+      var x3 = x2 + ctx.measureText("U").width;
+      ctx.font = f0;
+      ctx.fillText(" → Logits", x3, y0);
     }
     function drawMini(canvas, kind) {
       var f = fitMini(canvas);
@@ -548,8 +590,29 @@
       else if (kind === "layernorm") miniLayerNorm(ctx, w, h);
       else if (kind === "unembed") miniUnembed(ctx, w, h);
     }
+    function miniHitText(x, y) {
+      var best = null, bestD = Infinity;
+      miniHits.forEach(function (hit) {
+        var d;
+        if (hit.w) {
+          var inside = x >= hit.x && x <= hit.x + hit.w && y >= hit.y - hit.h / 2 && y <= hit.y + hit.h / 2;
+          d = inside ? 0 : Math.min(Math.hypot(x - hit.x, y - hit.y), Math.hypot(x - hit.x - hit.w, y - hit.y));
+        } else {
+          d = Math.hypot(x - hit.x, y - hit.y);
+        }
+        if (d < bestD && (!hit.r || d <= hit.r)) { bestD = d; best = hit; }
+      });
+      return best ? best.text : null;
+    }
     function drawMinis() {
-      detail.querySelectorAll("canvas[data-mini]").forEach(function (cv) { drawMini(cv, cv.getAttribute("data-mini")); });
+      detail.querySelectorAll("canvas[data-mini]").forEach(function (cv) {
+        var kind = cv.getAttribute("data-mini");
+        drawMini(cv, kind);
+        if (kind === "unembed" && !cv.__lsMiniTip && core.canvasTip) {
+          cv.__lsMiniTip = core.canvasTip(cv, miniHitText);
+          miniTips.push(cv.__lsMiniTip);
+        }
+      });
     }
     function inlineMathText(value) {
       return api.esc(value).replace(/\$([^$]+)\$/g, function (_, tex) {
@@ -563,9 +626,7 @@
         pill.classList.toggle("is-current", !!mini && pill.getAttribute("data-sub") === mini);
       });
       el.querySelectorAll(".ls-bs-res-block").forEach(function (block) {
-        var label = block.textContent.toLowerCase();
-        var current = !!mini && (mini === "attention" ? label.indexOf("attention") >= 0 : mini === "ffn" ? label.indexOf("ffn") >= 0 : label.indexOf("ln") >= 0);
-        block.classList.toggle("is-current", current);
+        block.classList.toggle("is-current", !!mini && block.getAttribute("data-sub") === mini);
       });
     }
     function setupTrajectoryDemo() {
@@ -578,7 +639,7 @@
       var resetBtn = host.querySelector(".ls-bs-traj-reset");
       var readout = host.querySelector(".ls-bs-traj-readout");
       var traj = [
-        { label: DE ? "Katze" : "cat", col: "green", pts: [[-0.80, 0.16], [-0.70, 0.34], [-0.62, 0.50], [-0.76, 0.54], [-0.60, 0.48]] },
+        { label: DE ? "Katze" : "cat", col: "green", pts: [[-0.80, 0.16], [-0.70, 0.34], [-0.62, 0.50], [-0.76, 0.54], [-0.72, 0.02]] },
         { label: DE ? "Bank" : "bank", col: "gold", pts: [[0.86, -0.34], [0.86, -0.14], [0.84, 0.02], [0.76, 0.08], [0.66, 0.06]] },
         { label: DE ? "König" : "king", col: "lilac", pts: [[-0.04, -0.50], [-0.16, -0.42], [-0.32, -0.44], [-0.48, -0.52], [-0.64, -0.44]] },
         { label: DE ? "Fluss" : "river", col: "sky", pts: [[0.44, 0.30], [0.50, 0.42], [0.58, 0.48], [0.64, 0.42], [0.72, 0.44]] }
@@ -900,6 +961,8 @@
             return '<a href="' + esc(source.url) + '" target="_blank" rel="noopener">' + esc(source.label) + '</a>';
           }).join(" · ") + '</p>';
       }
+      miniTips.forEach(function (tip) { try { tip.destroy(); } catch (e) {} });
+      miniTips = [];
       if (positionDemo) { try { positionDemo.destroy(); } catch (e) {} positionDemo = null; }
       if (trajApi) { try { trajApi.cleanup(); } catch (e) {} trajApi = null; }
       detail.innerHTML = html;

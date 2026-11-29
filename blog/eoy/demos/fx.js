@@ -13,7 +13,7 @@
         tag: "Pretraining",
         sub: DE ? "Vervollständigen" : "completion",
         size: 100,
-        sizeLabel: DE ? "≈ 10⁹ Beispiele" : "≈ 10⁹ examples",
+        sizeLabel: DE ? "Milliarden Tokens" : "billions of tokens",
         prompt: DE ? "Paris ist die Hauptstadt und größte Stadt Frankreichs. ___" : "Paris is the capital and largest city of France. ___",
         target: "Die",
         targetIdx: 0,
@@ -30,8 +30,8 @@
         tex: DE ? "f_{\\theta}(\\text{1. Trainingsdatensatz})" : "f_{\\theta}(\\text{first training example})",
         tag: "Fine-tuning",
         sub: DE ? "Frage → Antwort" : "question → answer",
-        size: 8,
-        sizeLabel: DE ? "1 Beispiel" : "1 example",
+        size: 24,
+        sizeLabel: DE ? "Tausende Beispiele (hier eines)" : "thousands of examples (one shown)",
         prompt: DE ? "Was ist die Hauptstadt von Frankreich? ___" : "What is the capital of France? ___",
         target: "Paris",
         targetIdx: 0,
@@ -49,8 +49,8 @@
         tex: DE ? "f_{\\theta}(\\text{2. Trainingsdatensatz})" : "f_{\\theta}(\\text{second training example})",
         tag: "Fine-tuning",
         sub: DE ? "zweite Frage" : "second question",
-        size: 8,
-        sizeLabel: DE ? "1 Beispiel" : "1 example",
+        size: 24,
+        sizeLabel: DE ? "Tausende Beispiele (hier eines)" : "thousands of examples (one shown)",
         prompt: DE ? "Was ist die Hauptstadt von Italien? ___" : "What is the capital of Italy? ___",
         target: "Rom",
         targetIdx: 0,
@@ -72,14 +72,13 @@
         '<h2>f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten" : "learns from data") + '</h2>' +
         '<p>' + (DE ? "Text rein, eine Verteilung über das nächste Token raus. Der Trainingsschritt gilt für alle Beispiele; die Form der Funktion bleibt gleich." : "Text in, a distribution over the next token out. The training step applies to all examples; the form of the function stays the same.") + '</p>' +
       '</div>' +
-      '<div class="ls-fx-batch" data-tip="' + (DE ? "Der Trainingsschritt passt die Gewichte θ an; er wirkt auf alle Beispiele zugleich." : "The training step adjusts the weights θ; it affects all examples at once.") + '"><b>' + (DE ? "alle Beispiele" : "all examples") + '</b><span class="ls-fx-batch-dots"><i></i><i></i><i></i><i></i><i></i><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>' + (DE ? "jedes Paar (x, nächstes Token) zieht θ ein wenig" : "every pair (x, next token) pulls θ a little") + '</small></div>' +
       '<div class="ls-fx-stage">' +
         '<div class="ls-fx-inputs" role="group" aria-label="' + (DE ? "Eingaben für f" : "Inputs to f") + '">' +
-          '<button type="button" class="ls-fx-input is-on" data-fx-input="corpus" data-tip="' + (DE ? "Pretraining-Beispiel: aus Milliarden von Paaren wird das nächste Token wahrscheinlich." : "Pretraining example: across billions of pairs the next token becomes likely.") + '" aria-label="' + INPUTS.corpus.label + '"><span class="ls-fx-input-label ls-math ls-math--inline" data-tex-display="false" data-tex="' + INPUTS.corpus.tex + '">' + INPUTS.corpus.label + '</span><b>' + INPUTS.corpus.tag + '</b><small>' + INPUTS.corpus.sub + '</small><span class="ls-fx-size"><i style="width:' + INPUTS.corpus.size + '%"></i></span><small class="ls-fx-size-label">' + INPUTS.corpus.sizeLabel + '</small></button>' +
+          '<button type="button" class="ls-fx-input is-on" data-fx-input="corpus" data-tip="' + (DE ? "Pretraining-Beispiel: aus Milliarden von Tokens wird das nächste Token wahrscheinlich." : "Pretraining example: across billions of tokens the next token becomes likely.") + '" aria-label="' + INPUTS.corpus.label + '"><span class="ls-fx-input-label ls-math ls-math--inline" data-tex-display="false" data-tex="' + INPUTS.corpus.tex + '">' + INPUTS.corpus.label + '</span><b>' + INPUTS.corpus.tag + '</b><small>' + INPUTS.corpus.sub + '</small><span class="ls-fx-size"><i style="width:' + INPUTS.corpus.size + '%"></i></span><small class="ls-fx-size-label">' + INPUTS.corpus.sizeLabel + '</small></button>' +
           '<button type="button" class="ls-fx-input" data-fx-input="first" data-tip="' + (DE ? "Erstes Fine-tuning-Beispiel: ein Frage-Antwort-Paar, das die Form trainiert." : "First fine-tuning example: a question-answer pair that trains the form.") + '" aria-label="' + INPUTS.first.label + '"><span class="ls-fx-input-label ls-math ls-math--inline" data-tex-display="false" data-tex="' + INPUTS.first.tex + '">' + INPUTS.first.label + '</span><b>' + INPUTS.first.tag + '</b><small>' + INPUTS.first.sub + '</small><span class="ls-fx-size"><i style="width:' + INPUTS.first.size + '%"></i></span><small class="ls-fx-size-label">' + INPUTS.first.sizeLabel + '</small></button>' +
           '<button type="button" class="ls-fx-input" data-fx-input="second" data-tip="' + (DE ? "Zweites Fine-tuning-Beispiel: gleiche Frageform, anderes Land." : "Second fine-tuning example: the same question form, another country.") + '" aria-label="' + INPUTS.second.label + '"><span class="ls-fx-input-label ls-math ls-math--inline" data-tex-display="false" data-tex="' + INPUTS.second.tex + '">' + INPUTS.second.label + '</span><b>' + INPUTS.second.tag + '</b><small>' + INPUTS.second.sub + '</small><span class="ls-fx-size"><i style="width:' + INPUTS.second.size + '%"></i></span><small class="ls-fx-size-label">' + INPUTS.second.sizeLabel + '</small></button>' +
         '</div>' +
-        '<div class="ls-fx-x" data-tip="' + (DE ? "x ist der Satz, den das Modell liest. Aus ihm berechnet f_θ die Verteilung." : "x is the sentence the model reads. f_θ computes the distribution from it.") + '"><span class="ls-fx-x-label">x = ' + (DE ? "Text" : "text") + '</span><div class="ls-bs-fx-prompt"></div><small>' + (DE ? "so geht der Satz in f_θ" : "the sentence enters f_θ") + '</small></div>' +
+        '<div class="ls-fx-x" data-tip="' + (DE ? "x ist der Satz, den das Modell liest. Aus ihm berechnet f_θ die Verteilung." : "x is the sentence the model reads. f_θ computes the distribution from it.") + '"><span class="ls-fx-x-label">x =</span><div class="ls-bs-fx-prompt"></div><small>' + (DE ? "so geht der Satz in f_θ" : "the sentence enters f_θ") + '</small></div>' +
         '<span class="ls-fx-link ls-fx-link--a" aria-hidden="true">→</span>' +
         '<div class="ls-fx-core" data-tip="' + (DE ? "Der Transformer wendet f mit den Gewichten θ auf die Eingabe an." : "The transformer applies f with the weights θ to the input.") + '" aria-hidden="true">' +
           '<span class="ls-fx-core-ring"></span>' +
@@ -90,12 +89,9 @@
         '<div class="ls-fx-output" data-tip="' + (DE ? "Ausgabe: eine Verteilung über das nächste Token mit den drei stärksten Kandidaten." : "Output: a distribution over the next token with the three strongest candidates.") + '">' +
           '<div class="ls-fx-output-head"><span>' + (DE ? "P(nächstes Token)" : "P(next token)") + '</span><b class="ls-fx-active-label ls-math ls-math--inline" data-tex-display="false" data-tex="' + INPUTS.corpus.tex + '">' + INPUTS.corpus.label + '</b></div>' +
           '<div class="ls-bs-fx-cands"></div>' +
-          '<div class="ls-fx-dataset" data-tip="' + (DE ? "Die beiden Frage-Antwort-Paare, aus denen das Fine-tuning die Antwortform lernt." : "The two question-answer pairs from which fine-tuning learns the answer form.") + '" hidden><b>' + (DE ? "Fine-tuning-Datensatz" : "fine-tuning dataset") + '</b><span data-fx-pair="first">' + (DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?") + ' → Paris</span><span data-fx-pair="second">' + (DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?") + ' → Rom</span><small>' + (DE ? "Das Wissen kommt aus dem Pretraining; Fine-tuning lernt die Frageform." : "The knowledge comes from pretraining; fine-tuning learns the question form.") + '</small></div>' +
-          '<div class="ls-fx-summary" hidden><b>Fine-tuning</b><span><i>1</i>' + (DE ? "Fakten: Paris, Rom" : "facts: Paris, Rome") + '</span><span><i>2</i>' + (DE ? "Gespräch: direkte Antworten" : "conversation: direct answers") + '</span></div>' +
+          '<div class="ls-fx-dataset" data-tip="' + (DE ? "Die beiden Frage-Antwort-Paare, aus denen das Fine-tuning die Antwortform lernt." : "The two question-answer pairs from which fine-tuning learns the answer form.") + '" hidden><b>' + (DE ? "Fine-tuning-Datensatz" : "fine-tuning dataset") + '</b><span data-fx-pair="first">' + (DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?") + ' → Paris</span><span data-fx-pair="second">' + (DE ? "Was ist die Hauptstadt von Italien?" : "What is the capital of Italy?") + ' → Rom</span><small>' + (DE ? "Das Wissen kommt aus dem Pretraining; Fine-tuning lernt die Frageform. Die zweite Frage war nicht im Fine-Tuning-Datensatz: In Schritt 1 hat das Netz gelernt, was Wikipedia über Italien sagt, in Schritt 2, wie eine Frage aussieht und wie man antwortet. So beantwortet es auch Fragen zu Themen, zu denen es keine Fragen gesehen hat." : "The knowledge comes from pretraining; fine-tuning learns the question form. The second question was not in the fine-tuning dataset: in step 1 the network learned what Wikipedia says about Italy, and in step 2 what a question looks like and how to answer it. That is how it can answer questions about topics for which it never saw questions.") + '</small></div>' +
         '</div>' +
       '</div>' +
-      '<div class="ls-fx-two" data-tip="' + (DE ? "Pretraining und Fine-tuning ergänzen sich: Wissen plus Antwortform." : "Pretraining and fine-tuning complement each other: knowledge plus answer form.") + '"><span><b>1</b>' + (DE ? "Pretraining: Milliarden Tokens → Muster, Sprache, Fakten" : "pretraining: billions of tokens → patterns, language, facts") + '</span><i>+</i><span><b>2</b>' + (DE ? "Fine-tuning: Frage-Antwort-Paare → Form" : "fine-tuning: question-answer pairs → form") + '</span><em>=</em><strong>' + (DE ? "beide nötig" : "both needed") + '</strong></div>' +
-      '<div class="ls-fx-loop" data-tip="' + (DE ? "Der Trainingsschritt vergleicht die Ausgabe mit dem echten nächsten Token und zieht die Gewichte nach." : "The training step compares the output with the true next token and pulls the weights.") + '"><span>' + (DE ? "Vergleich mit dem nächsten Token in den Daten" : "compare with the next token in the data") + '</span><i>→</i><b>' + (DE ? "Trainingsschritt" : "Training step") + '</b><span>' + (DE ? "θ = Gewichte: gilt für alle Beispiele" : "θ = weights: applies to all examples") + '</span></div>' +
       '<div class="ls-bs-fx-bar"><button type="button" class="ls-btn ls-bs-fx-nudge" data-tip="' + (DE ? "Einen Trainingsschritt ausführen und die Verteilung in Richtung Ziel-Token verschieben." : "Run one training step and shift the distribution toward the target token.") + '">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>';
     root.appendChild(el);
     var inputs = el.querySelectorAll("[data-fx-input]");
@@ -110,6 +106,7 @@
     var btn = el.querySelector(".ls-bs-fx-nudge");
     var active = "corpus";
     var step = 0;
+    var path = [];
     var bars = [], pcts = [];
     var autoTimers = [];
     var lastMeasureWidth = 0;
@@ -121,10 +118,23 @@
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>' +
       '</span>';
     }
+    function currentPrompt(data) {
+      var p = data.prompt;
+      if (!path.length) return p;
+      return p.replace("___", path.join(" ") + " ___");
+    }
+    function chooseCandidate(index) {
+      var data = INPUTS[active];
+      if (!data || !data.cands[index]) return;
+      path.push(data.cands[index].name);
+      promptEl.textContent = '"' + currentPrompt(data) + '"';
+      renderJitter();
+      if (readout) readout.textContent = (DE ? "x erweitert: „" : "x extended: “") + path.join(" ") + (DE ? "“ · wähle das nächste Token." : "” · choose the next token.");
+    }
     function renderCandidates() {
       var data = INPUTS[active];
-      candsEl.innerHTML = data.cands.map(function (c) {
-        return '<div class="ls-bs-fx-cand ' + c.cls + '" data-tip="' + core.esc(c.status) + '">' +
+      candsEl.innerHTML = data.cands.map(function (c, i) {
+        return '<div class="ls-bs-fx-cand ' + c.cls + '" data-cand="' + i + '" role="button" tabindex="0" data-tip="' + core.esc(c.status) + '">' +
           '<span class="ls-fx-cand-word">' + core.esc(c.name) + '</span>' +
           '<span class="ls-fx-cand-meter"><i><b data-fx-bar></b></i><em data-fx-pct>0 %</em></span>' +
           verdictIcon(c.cls === "is-good", c.status) +
@@ -132,6 +142,13 @@
       }).join("");
       bars = candsEl.querySelectorAll("[data-fx-bar]");
       pcts = candsEl.querySelectorAll("[data-fx-pct]");
+      candsEl.querySelectorAll("[data-cand]").forEach(function (row) {
+        var idx = parseInt(row.getAttribute("data-cand"), 10);
+        row.addEventListener("click", function () { chooseCandidate(idx); });
+        row.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseCandidate(idx); }
+        });
+      });
     }
     function renderJitter() {
       var target = INPUTS[active].targetIdx;
@@ -174,7 +191,7 @@
       active = name;
       var data = INPUTS[name];
       inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === name); });
-      promptEl.textContent = data.prompt;
+      promptEl.textContent = '"' + currentPrompt(data) + '"';
       renderDataset();
       activeLabel.removeAttribute("data-tex-rendered");
       activeLabel.setAttribute("data-tex", data.tex);
@@ -188,6 +205,7 @@
       if (!INPUTS[name]) return;
       stopAuto();
       visited[name] = true;
+      path = [];
       step = INPUTS[name].startStep;
       paintInput(name);
     }
@@ -243,6 +261,7 @@
     function reset() {
       stopAuto();
       visited = {};
+      path = [];
       setActive("corpus");
       startAuto();
     }

@@ -722,8 +722,8 @@
     kicker: DE ? "Architektur" : "Architecture",
     title: DE ? "Die Architektur als Funktion" : "The architecture as a function",
     body: DE
-      ? "Die ganze Architektur ist eine Funktion $f_\\theta(x)$: Text rein, eine Verteilung über das nächste Token raus. Pretraining nutzt fast das ganze Internet; Fine-tuning nutzt wenige, spezifische Fragen.\n\nDie Form der Funktion bleibt beim Training gleich. Ein einfaches Beispiel ist $f_\\theta(x) = ax + b$. Hier sind $a$ und $b$ die gelernten Gewichte, also $\\theta$; das Training ändert nur diese Werte, nicht die Form der Funktion."
-      : "The whole architecture is a function $f_\\theta(x)$: data in, a distribution over the next token out. Pretraining uses almost the whole internet; fine-tuning uses a few specific questions.\n\nThe form of the function stays the same during training. A simple example is $f_\\theta(x) = ax + b$. Here $a$ and $b$ are the learned weights, that is, $\\theta$; training changes only these values, not the form of the function.",
+      ? "Die Architektur ist eine Funktion $f_\\theta(x)$: Text rein, eine Verteilung über das nächste Token raus. Jedes Beispiel zieht die Gewichte $\\theta$ ein ganz kleines Stück. Die Form bleibt gleich; $f_\\theta(x)=ax+b$ ist nur ein einfaches Beispiel. Ein echtes LLM ist eine viel kompliziertere Architektur über viele Schichten, aber im Prinzip passiert dasselbe."
+      : "The architecture is a function $f_\\theta(x)$: text in, a distribution over the next token out. Every example pulls the weights $\\theta$ a tiny bit. The form stays the same; $f_\\theta(x)=ax+b$ is only a simple example. A real LLM is a much more complicated architecture across many layers, but in principle the same thing happens.",
     watch: "",
     demoState: { scene: "fx" },
     deepTitle: DE ? "Was ist das Training?" : "What is training?",
