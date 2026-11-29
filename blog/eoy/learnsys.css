@@ -8574,3 +8574,6 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 }
 .ls-fx .ls-fx-input{padding:12px 14px}
 @media(max-height:850px){.ls-fx .ls-fx-input{padding:8px 10px}}
+/* Keep the FX training button at the width of its longest label. */
+.ls-fx .ls-bs-fx-nudge{width:200px;min-width:200px;justify-content:center;text-align:center}
+@media(max-height:850px){.ls-fx .ls-bs-fx-nudge{width:170px;min-width:170px}}
