@@ -8605,3 +8605,29 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:200px}
 @media(max-height:850px){.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:130px}}
 @media(max-width:980px){.ls-gauss-scene:not(.is-intro) .ls-gauss-fig img{height:70px}}
+/* FX dashboard: tests and loss side by side, less vertical clutter. */
+.ls-fx.ls-bs-fx{
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(270px,.92fr);
+  grid-template-rows:auto auto auto auto;
+  grid-template-areas:"inputs inputs" "stage stage" "tests loss" "bar bar";
+  gap:10px;padding:17px 20px;
+}
+.ls-fx-inputs{grid-area:inputs}
+.ls-fx-stage{grid-area:stage}
+.ls-fx-tests{grid-area:tests;height:100%;min-height:0;flex:none}
+.ls-fx-loss{grid-area:loss;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;gap:4px 9px}
+.ls-bs-fx-bar{grid-area:bar}
+.ls-fx-loss-chart{min-height:0}
+.ls-fx-loss-chart svg{height:100%;min-height:70px;max-height:none}
+@media(max-width:1000px){
+  .ls-fx.ls-bs-fx{
+    grid-template-columns:1fr;
+    grid-template-areas:"inputs" "stage" "tests" "loss" "bar";
+  }
+}
+@media(max-height:850px){
+  .ls-fx.ls-bs-fx{gap:6px;padding:12px 14px}
+  .ls-fx-loss{min-height:0}
+  .ls-fx-loss-chart svg{min-height:50px}
+}
