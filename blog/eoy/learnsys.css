@@ -8165,3 +8165,54 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fx-loss-meta b{font-size:18px}
 }
 @media(max-height:850px){.ls-fx-hero{display:none}}
+/* Function slide: full-width code input, larger test cards, jitter state. */
+.ls-fx-code-head{display:flex;justify-content:center;align-items:center;gap:1px;width:100%}
+.ls-fx-code-tail{display:flex;justify-content:center;align-items:center;width:100%;margin-top:-2px}
+.ls-fx-code-paren,.ls-fx-code-paren--close{align-self:center;padding:0;display:inline-flex;align-items:center;justify-content:center;height:1em}
+.ls-fx-code{width:100%;max-height:112px;font-size:8.4px;line-height:1.45}
+.ls-fx-code .tok-big{font-size:1.35em;font-weight:800;color:#0b4f6c;letter-spacing:-.01em}
+.ls-fx-promptmode .ls-fx-underbrace,.ls-fx-underbrace--code{width:100%}
+.ls-fx-promptmode .ls-fx-underbrace i{width:100%}
+.ls-fx-underbrace em{text-align:center}
+.ls-fx-tests-note{margin:0 0 4px;font:600 7.6px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fx-test header span{font-size:7.4px}
+.ls-fx-test-q{font-size:10px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 3px}
+.ls-fx-test-answer b{font-size:17px}
+.ls-fx-test-answer span{font-size:8.2px}
+.ls-fx-test-answer em{font-size:7.2px}
+.ls-fx-testdist{gap:2px;margin-top:4px}
+.ls-fx-testrow{grid-template-columns:58px minmax(0,1fr) 28px;gap:5px}
+.ls-fx-testrow b{font-size:8.2px}
+.ls-fx-testrow i{height:7px;border-radius:4px}
+.ls-fx-testrow small{font-size:7.2px}
+.ls-fx.is-jitter .ls-fx-loss-val{animation:ls-fx-jitter .32s ease both}
+@keyframes ls-fx-jitter{0%{transform:none}35%{transform:translateX(-1px)}70%{transform:translateX(1px)}100%{transform:none}}
+@media(max-height:850px){
+  .ls-fx-testdist{display:grid}
+  .ls-fx-tests-note{display:none}
+  .ls-fx-test header span{font-size:6.6px}
+  .ls-fx-test-q{font-size:8.3px}
+  .ls-fx-test-answer b{font-size:14px}
+  .ls-fx-test-answer span{font-size:7.2px}
+  .ls-fx-testrow{grid-template-columns:50px minmax(0,1fr) 24px;gap:4px}
+  .ls-fx-testrow b{font-size:7.2px}
+  .ls-fx-testrow i{height:5px}
+  .ls-fx-testrow small{font-size:6.5px}
+  .ls-fx-code{max-height:76px;font-size:7.8px}
+}
+.ls-fx-code-head,.ls-fx-code-tail{height:32px;min-height:32px;overflow:visible}
+.ls-fx-code-paren{font-size:48px;line-height:.62;height:30px}
+.ls-fx-dataset{display:none!important}
+@media(max-height:850px){
+  .ls-fx.ls-bs-fx{gap:4px;padding:8px 10px}
+  .ls-fx-loss{min-height:42px;padding:2px 6px}
+  .ls-fx-loss-chart svg{height:30px}
+  .ls-fx-loss-desc{font-size:6.8px}
+  .ls-fx .ls-bs-fx-bar{padding-top:0}
+}
+@media(max-height:850px){
+  .ls-fx-tests{padding:3px 5px 4px}
+  .ls-fx-tests-head{margin-bottom:2px}
+  .ls-fx-testgrid{gap:3px}
+}
+@media(max-height:850px){.ls-fx-test{padding:2px 4px}}

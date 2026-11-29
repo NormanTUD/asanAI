@@ -123,3 +123,18 @@ opencode.
 ### Bewusste Entscheidung
 
 Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich` richtig ist. Das ist Absicht: Der Nutzer sieht die falsche Antwort rot und danach die gelernte, richtige Antwort grün.
+
+## Runde 4: Codebreite, Testlesbarkeit und Nach-Training
+
+- [x] HTML-Code nutzt jetzt die volle Breite der linken Karte; `fθ` und die Klammern stehen zentriert darüber/darunter.
+- [x] Der Beispielsatz endet tatsächlich auf `Frankreich` und enthält `<p>`, `<b>`, mehrere `<a href>`.
+- [x] `<b>Paris</b>` ist im Code deutlich größer und schwerer.
+- [x] Die Quelle steht nur in der Quellenliste, nicht unter dem Code; sie ist als Struktur-Referenz und konstruiertes Beispiel markiert.
+- [x] Testfragen sind größer: Frage, Antwort, Sicherheit und Verteilungsbalken sind lesbar.
+- [x] Nach Phase 2 sagt der Trainingsbutton nicht mehr „Fertig“, sondern „Weiter trainieren“.
+- [x] Weitere Trainingsklicks lassen Antworten, Sicherheiten und Loss leicht zufällig fluktuieren; „fluktuiert“ steht sichtbar am Schritt.
+- [x] Next/Pfeil rechts wechselt nach dem Maximum auf die nächste Folie (`/2` → `/3`) statt weiter zu trainieren.
+- [x] Klar beschriftet: Test 3 ist nicht im Trainingsdatensatz; alle Sätze sind konstruierte Beispiele, kein echtes LLM-Trainingsdataset.
+- [x] Unterbrace unter `fθ("Was ist die Hauptstadt von Frankreich?")` spannt jetzt die volle Textbreite.
+- [x] 1440×1000 und 1280×800, DE und EN: `fit: true`, keine Console-Fehler.
+- [x] `node --check`, `js_validator.py` (0/0), `git diff --check` sauber.
