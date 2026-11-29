@@ -8507,3 +8507,16 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media(max-height:850px){.ls-fx-tests-note{font-size:8.5px}.ls-fx-loss{min-height:32px}}
 @media(max-height:850px){.ls-fx-loss{min-height:30px}}
 @media(max-height:850px){.ls-fx-tests-note{margin-bottom:1px}}
+.ls-fx-note-long{display:block;font-size:12px;line-height:1.45;margin-bottom:5px}
+.ls-fx-note-short{display:none}
+.ls-fx-tests-head b{font-size:14px}
+.ls-fx-tests-note b{color:var(--ls-petrol)}
+@media(max-height:850px){
+  .ls-fx-note-long{display:none}
+  .ls-fx-note-short{display:block;font-size:9.5px;line-height:1.35;margin-bottom:3px}
+  .ls-fx-tests-head b{font-size:11.5px}
+}
+@media(max-height:850px){
+  .ls-fx-note-long{display:none!important}
+  .ls-fx-note-short{display:block!important}
+}
