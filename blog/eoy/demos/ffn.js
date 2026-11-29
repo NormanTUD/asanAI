@@ -621,15 +621,15 @@
       var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) { backT = 1; updateBendReadout(); drawBend(); return; }
       var t0 = performance.now(), dur = (api.motion && api.motion.scale) ? api.motion.scale(950) : 950;
-      function frame(now) {
+      function backFrame(now) {
         var t = Math.max(0, Math.min(1, (now - t0) / dur));
         backT = ease(t);
         updateBendReadout();
         drawBend();
-        if (t < 1) backRaf = requestAnimationFrame(frame);
+        if (t < 1) backRaf = requestAnimationFrame(backFrame);
         else backRaf = 0;
       }
-      backRaf = requestAnimationFrame(frame);
+      backRaf = requestAnimationFrame(backFrame);
     }
     bendRange.addEventListener("input", function () { if (activeMode !== "back") setBend(parseFloat(bendRange.value) || 0); });
     bendToggle.addEventListener("click", function () {

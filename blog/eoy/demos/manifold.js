@@ -260,8 +260,8 @@
       function rgb(h) { h = String(h).replace("#", ""); return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0]; }
       var A = rgb(a), B = rgb(b);
       var u = Math.max(0, Math.min(1, t));
-      function hx(v) { var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
-      return "#" + hx(A[0] + (B[0] - A[0]) * u) + hx(A[1] + (B[1] - A[1]) * u) + hx(A[2] + (B[2] - A[2]) * u);
+      function hx2(v) { var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
+      return "#" + hx2(A[0] + (B[0] - A[0]) * u) + hx2(A[1] + (B[1] - A[1]) * u) + hx2(A[2] + (B[2] - A[2]) * u);
     }
 
     function alphaColor(col, a) {

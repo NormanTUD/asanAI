@@ -7853,3 +7853,23 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 
 /* Hallucinations: both windows are permanent; the old tab bar is gone. */
 .ls-hx-wintabs{display:none!important}
+
+/* f(x): examples on top, then core and output; never clip candidate words. */
+.ls-fx-stage{grid-template-columns:minmax(300px,1.15fr) 26px minmax(0,1fr);grid-template-rows:auto auto;gap:14px 16px;align-items:center}
+.ls-fx-inputs{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-self:auto}
+.ls-fx-link--a{display:none}
+.ls-fx-core{grid-column:1;grid-row:2;justify-self:center;align-self:center}
+.ls-fx-link--b{grid-column:2;grid-row:2}
+.ls-fx-output{grid-column:3;grid-row:2;align-self:stretch}
+.ls-fx .ls-bs-fx-cand{grid-template-columns:minmax(110px,1.4fr) minmax(0,1fr) 34px;align-items:center}
+.ls-fx .ls-fx-cand-word{overflow:visible;white-space:nowrap;text-overflow:clip;display:flex;align-items:center;min-height:1.25em}
+@media(max-width:900px){
+  .ls-fx-stage{grid-template-columns:1fr;grid-template-rows:auto}
+  .ls-fx-inputs{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr 1fr}
+  .ls-fx-core{grid-column:1;grid-row:auto;justify-self:center}
+  .ls-fx-link--b{display:none}
+  .ls-fx-output{grid-column:1;grid-row:auto}
+}
+@media(max-width:560px){.ls-fx-inputs{grid-template-columns:1fr}}
+.ls-fx .ls-bs-fx-readout.is-good{color:var(--ls-green)}
+.ls-fx .ls-bs-fx-readout.is-bad{color:#a33}

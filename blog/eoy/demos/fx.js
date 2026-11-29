@@ -23,56 +23,32 @@
         label: DE ? "Frage → Antwort" : "Question → answer",
         tag: "Fine-tuning",
         sub: DE ? "Antwort" : "answer",
-        size: DE ? "Tausende bis Millionen (hier eins)" : "thousands to millions (one shown)",
+        size: DE ? "Tausende bis Millionen Beispiele" : "thousands to millions of examples",
         prompt: DE ? "Was ist die Hauptstadt von Frankreich? ___" : "What is the capital of France? ___",
         target: "Paris",
         note: DE ? "Die Frageform ist gelernt; die Antwort kommt aus dem Pretraining." : "The question form is learned; the answer comes from pretraining."
       },
       second: {
         label: DE ? "Frage → Antwort" : "Question → answer",
-        tag: "Fine-tuning",
-        sub: DE ? "viele Beispiele" : "many examples",
-        size: DE ? "viele Trainingsbeispiele (hier eins)" : "many training examples (one shown)",
+        tag: "Test",
+        sub: DE ? "Testphase" : "test phase",
+        size: DE ? "viele Testbeispiele" : "many test examples",
         prompt: DE ? "Was ist die Hauptstadt von Italien? ___" : "What is the capital of Italy? ___",
         target: "Rom",
-        note: DE ? "Mehrere Frage-Antwort-Paare; hier siehst du eines davon." : "Several question-answer pairs; here you see one of them."
+        note: DE ? "Das Modell hat den Wikipedia-Artikel über Rom gelesen, aber nie die Frage „Was ist die Hauptstadt von Italien?“ gesehen. Aus Beispielen wie Frankreich hat es gelernt, wie man solche Fragen beantwortet." : "The model has read the Wikipedia article about Rome but has never seen the question “What is the capital of Italy?”. From examples such as France it learned how to answer questions like this.",
+        test: true
       }
     };
 
     var FLOWS = DE ? {
-      corpus: [
-        ["Frankreich", "17", "die"],
-        ["ist", "die", "."],
-        ["die", "eine", "der"],
-        ["Hauptstadt", "Stadt", "Land"],
-        ["<|endoftext|>", "und", "."]
-      ],
-      first: [
-        ["Paris", "17", "die"],
-        ["<|endoftext|>", "und", "."]
-      ],
-      second: [
-        ["Rom", "17", "die"],
-        ["<|endoftext|>", "und", "."]
-      ]
+      corpus: [["Frankreich", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>", "die", "der"], ["<|endoftext|>"]],
+      first: [["Paris", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>"]],
+      second: [["Rom", "17", "die"], ["<|endoftext|>", ".", "und"], ["<|endoftext|>"]]
     } : {
-      corpus: [
-        ["France", "17", "the"],
-        ["is", "the", "."],
-        ["the", "a", "this"],
-        ["capital", "city", "country"],
-        ["<|endoftext|>", "and", "."]
-      ],
-      first: [
-        ["Paris", "17", "the"],
-        ["<|endoftext|>", "and", "."]
-      ],
-      second: [
-        ["Rome", "17", "the"],
-        ["<|endoftext|>", "and", "."]
-      ]
+      corpus: [["France", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>", "the", "a"], ["<|endoftext|>"]],
+      first: [["Paris", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>"]],
+      second: [["Rome", "17", "the"], ["<|endoftext|>", ".", "and"], ["<|endoftext|>"]]
     };
-
     var LEVELS = {
       corpus: [[34, 33, 33], [44, 32, 24], [58, 27, 15], [74, 18, 8], [88, 9, 3], [97, 2, 1], [99.2, 0.5, 0.3]],
       first: [[34, 33, 33], [44, 32, 24], [58, 27, 15], [74, 18, 8], [88, 9, 3], [97, 2, 1], [99.2, 0.5, 0.3]],
@@ -193,8 +169,18 @@
         if (pcts[i]) pcts[i].textContent = vals[i] + " %";
       }
       if (readout) {
-        if (path.length) readout.textContent = DE ? "fθ(" + "\"" + sentenceEl.textContent + "\"" + ")" : "fθ(\"" + sentenceEl.textContent + "\")";
-        else readout.textContent = "";
+        readout.classList.remove("is-good", "is-bad");
+        if (ended) {
+          var ok = path[0] === targetName();
+          readout.classList.add(ok ? "is-good" : "is-bad");
+          readout.textContent = ok
+            ? (DE ? "Gültig: „" + path[0] + "“ ist das richtige nächste Wort. Stufe " + (step + 1) + "/7." : "Valid: “" + path[0] + "” is the right next word. Stage " + (step + 1) + "/7.")
+            : (DE ? "Falscher Pfad: „" + path[0] + "“ passt hier nicht. Ein Trainingsschritt setzt den Satz zurück." : "Wrong path: “" + path[0] + "” does not fit here. A training step resets the sentence.");
+        } else if (path.length) {
+          readout.textContent = DE ? "Pfad: " + path.join(" → ") + " · weiter bis <|endoftext|>" : "path: " + path.join(" → ") + " · continue to <|endoftext|>";
+        } else {
+          readout.textContent = "";
+        }
       }
       btn.disabled = false;
       if (datasetEl) {
