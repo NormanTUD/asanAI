@@ -284,6 +284,12 @@
       var n = parseInt(m[2], 10);
       return isFinite(n) && n < 31;
     }
+    function clearFxReturn() {
+      try {
+        sessionStorage.removeItem("eoy_fx_return");
+        sessionStorage.removeItem("eoy_fx_state");
+      } catch (e) {}
+    }
     function canPrevPage() {
       var m = pageMatch();
       if (!m) return false;
@@ -296,6 +302,7 @@
       var n = parseInt(m[2], 10);
       if (!isFinite(n) || n <= 1) return false;
       var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
+      clearFxReturn();
       location.href = m[1] + (n - 1) + suffix + m[3] + location.search;
       return true;
     }
@@ -305,7 +312,12 @@
       var n = parseInt(m[2], 10);
       if (!isFinite(n) || n >= 31) return false;
       var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
-      try { if (n === 2) sessionStorage.setItem("eoy_fx_return", "1"); } catch (e) {}
+      try {
+        if (n === 2) {
+          sessionStorage.setItem("eoy_fx_return", "1");
+          sessionStorage.setItem("eoy_fx_state", JSON.stringify({ phaseStep: phaseStep, active: active, extra: extra }));
+        }
+      } catch (e) {}
       location.href = m[1] + (n + 1) + suffix + m[3] + location.search;
       return true;
     }
@@ -317,7 +329,20 @@
     paintInput("corpus");
     try {
       if (window.sessionStorage && sessionStorage.getItem("eoy_fx_return") === "1") {
+        var saved = null;
+        try { saved = JSON.parse(sessionStorage.getItem("eoy_fx_state") || "null"); } catch (e2) {}
         sessionStorage.removeItem("eoy_fx_return");
+        sessionStorage.removeItem("eoy_fx_state");
+        if (saved && saved.phaseStep) {
+          phaseStep.corpus = Math.max(0, Math.min(MAX_STEP, parseInt(saved.phaseStep.corpus, 10) || 0));
+          phaseStep.first = Math.max(0, Math.min(MAX_STEP, parseInt(saved.phaseStep.first, 10) || 0));
+          active = saved.active === "first" ? "first" : "corpus";
+          extra = Math.max(0, parseInt(saved.extra, 10) || 0);
+          inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === active); });
+          sentenceEl.textContent = INPUTS[active].prompt;
+          renderedActive = null;
+          render();
+        }
         setTimeout(function () { if (window.LearnSys && LearnSys.go) LearnSys.go(0, 0, 1); }, 0);
       }
     } catch (e) {}
@@ -329,7 +354,17 @@
         if (active === "corpus") { paintInput("first"); return true; }
         return nextPage();
       },
-      prev: function () { return prevPage(); },
+      prev: function () {
+        if (active === "first") {
+          if (phaseStep.first > 0) { phaseStep.first--; render(); return true; }
+          if (phaseStep.corpus > 0) { paintInput("corpus"); return true; }
+        } else if (phaseStep.corpus > 0) {
+          phaseStep.corpus--;
+          render();
+          return true;
+        }
+        return prevPage();
+      },
       hasNext: function () { return currentStep() < MAX_STEP || active === "corpus" || canNextPage(); },
       hasPrev: function () { return canPrevPage(); },
       resize: function () {},

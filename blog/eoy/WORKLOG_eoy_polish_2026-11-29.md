@@ -281,3 +281,14 @@ Die erste Testfrage zeigt anfangs `Paris` als Modellantwort, obwohl `Frankreich`
 - [x] Innenabstände der FX-Boxen um ca. 5 px erhöht, inkl. Inputs, Core, Output, Tests und Loss.
 - [x] Nur FX-Selektoren geändert; andere Folien unberührt.
 - [x] FX-Seite scrollt jetzt bei Bedarf intern, damit die größeren Elemente nicht abgeschnitten werden.
+
+## Runde 19: FX-Rückweg mit Schritt-Historie
+
+- [x] Beim Verlassen Richtung nächster Seite wird der FX-Zustand (Phase + Schritt + extra) gespeichert.
+- [x] Zurück von der nächsten Folie zeigt wieder den letzten Trainingsstand (z. B. Phase 2, 6/6).
+- [x] Pfeil zurück läuft jetzt rückwärts durch die Schritte; Loss und Antworten werden sichtbar schlechter.
+- [x] Nach Phase 2 Schritt 0 geht es zurück in Phase 1 und dann weiter rückwärts.
+- [x] Erst am Anfang von Phase 1 führt Pfeil zurück zur vorherigen Folie.
+- [x] Beim Verlassen zur vorherigen Folie wird der Zustand gelöscht; erneutes Öffnen startet wieder bei 2.70 / Schritt 0.
+- [x] Getestet: 6/6 → 5/6 → 4/6 → Phase 1 3/6 → … → `/1`; frisch wieder 2.70.
+- [x] `node --check`, `js_validator.py`, `git diff --check` sauber.
