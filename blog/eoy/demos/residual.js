@@ -101,6 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
+      '<div class="ls-res-gpt2-slider" hidden><label><span>' + (DE ? "Layer" : "Layer") + '</span><input type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"></label><output class="ls-res-gpt2-layer"></output></div>' +
       '<div class="ls-res-stage"><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
@@ -110,10 +111,30 @@
     var canvas = el.querySelector("canvas");
     var phaseRow = el.querySelector(".ls-res-phases");
     var layerRow = el.querySelector(".ls-res-layers");
+    var gpt2SliderRow = el.querySelector(".ls-res-gpt2-slider");
+    var gpt2Range = el.querySelector(".ls-res-gpt2-slider input");
+    var gpt2Output = el.querySelector(".ls-res-gpt2-layer");
     var readout = el.querySelector(".ls-res-readout");
     var streamNote = el.querySelector(".ls-res-note");
     var caption = el.querySelector(".ls-res-caption");
     caption.setAttribute("data-tip", DE ? "Ordnet die Ansicht didaktisch ein." : "Gives the didactic framing of the view.");
+    if (gpt2Range) {
+      gpt2Range.addEventListener("pointerdown", function () { gpt2.sliding = true; });
+      ["pointerup", "pointercancel", "blur"].forEach(function (ev) {
+        gpt2Range.addEventListener(ev, function () { gpt2.sliding = false; });
+      });
+      gpt2Range.addEventListener("input", function () {
+        if (!gpt2.data) return;
+        var v = clamp(parseFloat(gpt2Range.value) || 0, 0, GPT2_LAYERS.length - 1);
+        gpt2.layer = v;
+        gpt2.target = v;
+        gpt2.nextAt = 0;
+        pauseGpt2(60000);
+        if (readout) readout.innerHTML = gpt2ReadoutHTML();
+        if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
+        draw();
+      });
+    }
     var size = null;
     var phase = "gpt2";
     var layer = 0;
@@ -209,6 +230,7 @@
       hoverDim: -1,
       sliding: false
     };
+    var gpt2ResumeTimer = 0;
     function gpt2Asset() {
       return api.asset ? api.asset("gpt2test/gpt2_residual_streams_50dims.json") : "gpt2test/gpt2_residual_streams_50dims.json";
     }
@@ -257,12 +279,54 @@
       gpt2.target = 0;
       gpt2.playing = true;
       gpt2.pauseUntil = 0;
+      if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
       gpt2.maxAbs = gpt2MaxAbs();
       gpt2.activity = gpt2Activity();
       gpt2.nextAt = performance.now() + 1000;
       sync();
       draw();
       ensureLoop();
+    }
+    function gpt2LayerText() {
+      var n = Math.round(gpt2.layer);
+      return n === 0 ? (DE ? "Start" : "Start") : (DE ? "Block " + n + " / 12" : "block " + n + " / 12");
+    }
+    function gpt2ReadoutHTML() {
+      var gMean = 0;
+      var gStd = 0;
+      if (gpt2.data) {
+        var gv = gpt2Current(50, gpt2.layer);
+        gMean = gpt2Mean(gv);
+        gStd = gpt2Std(gv, gMean);
+      }
+      return '<span class="ls-res-phase-label">GPT-2</span>' +
+        '<b>' + (gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …")) + '</b>' +
+        '<span>' + (DE ? "Token " : "token ") + esc(gpt2TokenLabel()) + ' · μ ' + gMean.toFixed(2) + ' · σ ' + gStd.toFixed(2) + ' · ' + (DE ? "50 von 768 Dimensionen" : "50 of 768 dimensions") + '</span>';
+    }
+    function syncGpt2Slider() {
+      if (!gpt2SliderRow) return;
+      gpt2SliderRow.hidden = phase !== "gpt2";
+      if (phase !== "gpt2") return;
+      if (gpt2Output) gpt2Output.textContent = gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …");
+      if (gpt2Range && !gpt2.sliding && document.activeElement !== gpt2Range) {
+        gpt2Range.value = String(gpt2.layer);
+      }
+    }
+    function pauseGpt2(ms) {
+      if (gpt2ResumeTimer) clearTimeout(gpt2ResumeTimer);
+      gpt2.playing = false;
+      gpt2.pauseUntil = performance.now() + ms;
+      gpt2ResumeTimer = setTimeout(function () {
+        gpt2ResumeTimer = 0;
+        if (phase !== "gpt2" || !gpt2.data) return;
+        gpt2.pauseUntil = 0;
+        gpt2.playing = true;
+        gpt2.target = Math.min(GPT2_LAYERS.length - 1, Math.floor(gpt2.layer) + 1);
+        gpt2.nextAt = performance.now() + 900;
+        sync();
+        draw();
+        ensureLoop();
+      }, ms);
     }
     function loadGpt2Data() {
       if (gpt2.data || gpt2.loading) return;
@@ -928,7 +992,7 @@
       var plotBottom = h - pad - 34;
       var plotX = left + 18;
       var plotW = right - left - 36;
-      var dims = clamp(Math.floor(plotW / 9), 12, 50);
+      var dims = Math.min(50, (gpt2BlendRow(0, 50) || []).length || 50);
       var current = gpt2Current(dims, gpt2.layer);
       var previous = gpt2Previous(dims, gpt2.layer);
       var mean = gpt2Mean(current);
@@ -937,7 +1001,7 @@
       var zeroY = plotTop + (plotBottom - plotTop) * 0.54;
       var half = Math.max(18, Math.min((plotBottom - plotTop) / 2 - 8, 76));
       var slot = plotW / dims;
-      var barW = Math.max(2, Math.min(10, slot * 0.62));
+      var barW = Math.max(1.4, Math.min(10, slot * 0.62));
       gpt2.hits = [];
 
       g.strokeStyle = V.alpha(C.lineStrong, 0.55);
@@ -987,7 +1051,7 @@
       g.fillStyle = C.soft;
       g.font = '600 ' + Math.max(7.5, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
       g.textAlign = "right";
-      g.fillText((DE ? dims + " der ersten 50 von 768 Dimensionen" : dims + " of the first 50 of 768 dimensions") + " · μ " + mean.toFixed(2) + " · σ " + std.toFixed(2), plotX + plotW, plotTop - 8);
+      g.fillText((DE ? dims + " von 768 Dimensionen" : dims + " of 768 dimensions") + " · μ " + mean.toFixed(2) + " · σ " + std.toFixed(2), plotX + plotW, plotTop - 8);
 
       var legendY = h - pad - 12;
       g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
@@ -1028,7 +1092,7 @@
       [
         { id: "notebook", label: DE ? "Notizbuch" : "Notebook" },
         { id: "stream", label: DE ? "Didaktisch" : "Didactic" },
-        { id: "gpt2", label: "GPT-2 live" }
+        { id: "gpt2", label: "GPT-2" }
       ].forEach(function (p) {
         var b = document.createElement("button");
         b.type = "button";
@@ -1153,6 +1217,7 @@
       var C = pal();
       syncPhaseButtons(C);
       syncLayerButtons(C);
+      syncGpt2Slider();
       if (phase === "gpt2") {
         if (streamNote) {
           streamNote.hidden = false;
@@ -1161,23 +1226,13 @@
             : "Real GPT-2 activations: one token from “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865), automatically through the embedding and 12 blocks. Shown are the first 50 of 768 dimensions; GPT-2 has 12 blocks. The values move smoothly; the gold update shows how strongly the current block changes each value. GPT-2 normalises before attention/FFN (pre-LN); the bars show the stream after each block.";
         }
         readout.hidden = false;
-        var gLayer = Math.round(gpt2.layer);
-        var gMean = 0;
-        var gStd = 0;
-        if (gpt2.data) {
-          var gv = gpt2Current(50, gpt2.layer);
-          gMean = gpt2Mean(gv);
-          gStd = gpt2Std(gv, gMean);
-        }
-        readout.innerHTML = '<span class="ls-res-phase-label">' + (DE ? "GPT-2 live" : "GPT-2 live") + '</span>' +
-          '<b>' + (gpt2.data ? (gLayer === 0 ? (DE ? "Start" : "Start") : (DE ? "Block " : "Block ") + gLayer + " / 12") : (DE ? "Lädt …" : "Loading …")) + '</b>' +
-          '<span>' + (DE ? "Token " : "token ") + esc(gpt2TokenLabel()) + ' · μ ' + gMean.toFixed(2) + ' · σ ' + gStd.toFixed(2) + ' · ' + (DE ? "erste 50 von 768 Dimensionen" : "first 50 of 768 dimensions") + '</span>';
+        readout.innerHTML = gpt2ReadoutHTML();
         caption.hidden = true;
         var gAria = gpt2.data
-          ? (DE ? "GPT-2-Residualstrom für Token " + gpt2TokenLabel() + ", Block " + gLayer + " von 12. Erste 50 von 768 Dimensionen." : "GPT-2 residual stream for token " + gpt2TokenLabel() + ", block " + gLayer + " of 12. First 50 of 768 dimensions.")
+          ? (DE ? "GPT-2-Residualstrom für Token " + gpt2TokenLabel() + ", " + gpt2LayerText() + ". 50 von 768 Dimensionen." : "GPT-2 residual stream for token " + gpt2TokenLabel() + ", " + gpt2LayerText() + ". 50 of 768 dimensions.")
           : (DE ? "GPT-2-Aktivierungen werden geladen." : "GPT-2 activations are loading.");
         canvas.setAttribute("aria-label", gAria);
-        canvas.setAttribute("data-tip", DE ? "GPT-2: ein Token durch 12 Blöcke; die Balken zeigen die ersten 50 von 768 Dimensionen." : "GPT-2: one token through 12 blocks; the bars show the first 50 of 768 dimensions.");
+        canvas.setAttribute("data-tip", DE ? "GPT-2: ein Token durch 12 Blöcke; die Balken zeigen 50 von 768 Dimensionen." : "GPT-2: one token through 12 blocks; the bars show 50 of 768 dimensions.");
         return;
       }
       var noteCaption = DE ? "Starke Vereinfachung, keine Messung: Die fünf Notizbuch-Schichten stehen für Gruppen vieler echter Schichten. In einem 32-Schichten-Modell arbeiten die ersten ~10 grob an Tokens, Positionen, lokalem Rauschen und ersten abstrakten Merkmalen; die nächsten ~15–20 an komplexeren, oft unbenannten Bedeutungsrichtungen; die letzten ~6–8 an Aufgabenausrichtung und nächster-Token-Vorhersage. Das ist modellabhängig (Tenney et al., 2019; Lad et al., 2024)." : "Strong simplification, not a measurement: the five notebook layers stand for groups of many real layers. In a 32-layer model, the first ~10 work roughly on tokens, positions, local noise, and first abstract features; the next ~15–20 on more complex meaning directions that often have no human label; the final ~6–8 on task alignment and next-token prediction. This depends on the model (Tenney et al., 2019; Lad et al., 2024).";
@@ -1269,15 +1324,34 @@
       }
     }
     function stepGpt2(now) {
-      if (!gpt2.data || !gpt2.playing || reduced) return;
+      if (!gpt2.data || reduced) return;
+      if (gpt2.tokenStart) {
+        gpt2.tokenMix = clamp((now - gpt2.tokenStart) / 620, 0, 1);
+        gpt2.activity = gpt2Activity();
+        if (gpt2.tokenMix >= 1) {
+          gpt2.fromToken = gpt2.token;
+          gpt2.tokenStart = 0;
+        }
+      }
+      if (!gpt2.playing) {
+        if (gpt2.pauseUntil && now >= gpt2.pauseUntil) {
+          gpt2.pauseUntil = 0;
+          gpt2.playing = true;
+          gpt2.target = Math.min(GPT2_LAYERS.length - 1, Math.floor(gpt2.layer) + 1);
+          gpt2.nextAt = now + 900;
+          sync();
+        } else {
+          return;
+        }
+      }
       if (gpt2.layer < gpt2.target - 0.002) {
-        gpt2.layer = Math.min(gpt2.target, gpt2.layer + (gpt2.target - gpt2.layer) * 0.16 + 0.006);
+        gpt2.layer = Math.min(gpt2.target, gpt2.layer + (gpt2.target - gpt2.layer) * 0.24 + 0.008);
       } else {
         gpt2.layer = gpt2.target;
         if (now >= gpt2.nextAt) {
           gpt2.target = gpt2.target < GPT2_LAYERS.length - 1 ? gpt2.target + 1 : 0;
           if (gpt2.target === 0) gpt2.layer = 0;
-          gpt2.nextAt = now + (gpt2.target === 0 ? 1500 : 1050);
+          gpt2.nextAt = now + (gpt2.target === 0 ? 1500 : 900);
           sync();
         }
       }
