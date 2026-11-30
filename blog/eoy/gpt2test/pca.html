@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT-2 Residual Stream — 3D PCA Manifold Flow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #05070d;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Glassmorphic HUD */
+    .hud-top {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 520px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .sentence-pill {
+      margin-top: 12px;
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .token-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #c7d2fe;
+    }
+
+    /* Controls Bottom */
+    .hud-bottom {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(10, 15, 28, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 12px 22px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    button {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030712;
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input[type="range"] {
+      accent-color: #38bdf8;
+      width: 140px;
+      cursor: pointer;
+    }
+
+    .status-readout {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      min-width: 185px;
+      text-align: right;
+    }
+
+    /* Floating HTML Labels for 3D Rooms */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.85);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .room-label.active {
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Fallback File Loader Overlay (falls file:// ohne Server geöffnet) */
+    #file-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 13, 0.92);
+      backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #file-fallback.visible {
+      display: flex;
+    }
+
+    .drop-box {
+      border: 2px dashed rgba(56, 189, 248, 0.5);
+      border-radius: 18px;
+      padding: 36px 48px;
+      background: rgba(15, 23, 42, 0.6);
+      max-width: 480px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <div class="hud-top">
+    <div class="badge">GPT-2 Residual Stream • 768D → 3D PCA</div>
+    <h1>Manifold Morphing Across Transformer Layers</h1>
+    <p class="subtitle">
+      Die 2D-Bedeutungsoberfläche durchwandert 6 aufeinanderfolgende 3D-Layer-Räume.
+      Im Inneren jedes Raumes flackert die approximierte Transformation auf, bevor der verformte Zustand austritt.
+    </p>
+    <div class="sentence-pill" id="token-list"></div>
+  </div>
+
+  <div class="hud-bottom">
+    <button id="toggle-play">Pause</button>
+    <div class="control-group">
+      <label for="progress-slider">Stream Position (Layer 0 → 5)</label>
+      <input type="range" id="progress-slider" min="0" max="5" step="0.005" value="0" />
+    </div>
+    <div class="control-group">
+      <label for="speed-slider">Flow Speed</label>
+      <input type="range" id="speed-slider" min="0.05" max="0.8" step="0.05" value="0.24" />
+    </div>
+    <div class="status-readout" id="status-text">Lade PCA-Daten...</div>
+  </div>
+
+  <!-- Fallback falls lokal ohne HTTP-Server geöffnet -->
+  <div id="file-fallback">
+    <div class="drop-box">
+      <h2 style="margin-bottom: 10px; color: #38bdf8;">JSON-Datei auswählen</h2>
+      <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px;">
+        Dein Browser blockiert automatisches Laden über <code>file://</code>.<br/>
+        Wähle hier deine erzeugte <strong>gpt2_pca_manifold_6layers.json</strong> aus:
+      </p>
+      <input type="file" id="json-file-input" accept=".json" style="color: #e2e8f0;" />
+    </div>
+  </div>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    // --- 1. SCENE, CAMERA, RENDERER & BLOOM ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070d, 0.016);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 7.5, 29);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxDistance = 65;
+    controls.minDistance = 6;
+
+    // Subtle Cinematic Bloom
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.85,  // strength
+      0.55,  // radius
+      0.22   // threshold
+    );
+    composer.addPass(bloomPass);
+
+    // Ambient & Point Lights
+    scene.add(new THREE.AmbientLight(0x1e293b, 1.5));
+    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    // --- 2. STARFIELD / NEURAL DUST BACKGROUND ---
+    const dustGeo = new THREE.BufferGeometry();
+    const dustCount = 900;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount * 3; i += 3) {
+      dustPos[i] = (Math.random() - 0.5) * 80;
+      dustPos[i + 1] = (Math.random() - 0.5) * 45;
+      dustPos[i + 2] = (Math.random() - 0.5) * 55;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0x475569, size: 0.09, transparent: true, opacity: 0.55 });
+    scene.add(new THREE.Points(dustGeo, dustMat));
+
+    // --- 3. STATE & CONSTANTS ---
+    const ROOM_SPACING = 7.6; // Abstand der 6 3D-Räume entlang der X-Achse
+    const ROOM_SIZE = 5.2;
+    let pcaData = null;
+    let isPlaying = true;
+    let streamProgress = 0.0; // 0.0 bis 5.0 (entspricht den 6 Layern)
+    let flowSpeed = 0.24;
+
+    const roomGroups = [];
+    const roomLabels = [];
+    const tokenSpheres = [];
+    const tokenGlows = [];
+    let manifoldMesh = null;
+    let manifoldWireframe = null;
+    let ghostSnapshots = [];
+
+    // Custom Shader für die wabernde, halbtransparente 2D-Oberfläche mit Approximation-Flicker
+    const manifoldVertexShader = `
+      uniform float uTime;
+      uniform float uFlicker;
+      uniform float uEnergy;
+      varying vec2 vUv;
+      varying float vElevation;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+
+        // Organisches Wabern + hochfrequentes Quantum-Flackern im Inneren eines Layers
+        float wave = sin(pos.x * 2.2 + uTime * 2.4) * cos(pos.y * 2.2 - uTime * 1.9) * 0.14;
+        float microJitter = sin(pos.x * 14.0 + uTime * 28.0) * cos(pos.y * 14.0 - uTime * 24.0) * 0.09 * uFlicker * uEnergy;
+
+        pos.z += wave + microJitter;
+        vElevation = wave + microJitter;
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        vViewPos = -mvPosition.xyz;
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `;
+
+    const manifoldFragmentShader = `
+      uniform float uTime;
+      uniform float uFlicker;
+      uniform float uLayerRatio;
+      varying vec2 vUv;
+      varying float vElevation;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+
+      void main() {
+        // Farbverlauf von Cyan (Layer 0) über Indigo zu Magenta/Gold (Layer 5)
+        vec3 colStart = vec3(0.15, 0.82, 0.98);
+        vec3 colMid   = vec3(0.55, 0.36, 0.96);
+        vec3 colEnd   = vec3(0.96, 0.45, 0.71);
+
+        vec3 baseColor = mix(colStart, colMid, smoothstep(0.0, 0.5, uLayerRatio));
+        baseColor = mix(baseColor, colEnd, smoothstep(0.5, 1.0, uLayerRatio));
+
+        // Fresnel Rim Glow für glasige, ätherische Tiefe
+        vec3 viewDir = normalize(vViewPos);
+        float fresnel = pow(1.0 - abs(dot(normalize(vNormal), viewDir)), 2.2);
+
+        // Feines Koordinaten-Gitter auf der 2D-Oberfläche
+        vec2 grid = abs(fract(vUv * 18.0 - 0.5) - 0.5) / fwidth(vUv * 18.0);
+        float line = min(grid.x, grid.y);
+        float gridPattern = 1.0 - min(line, 1.0);
+
+        // Approximation-Flicker: kurzes Aufblitzen und Transparenz-Pulsieren im Layer-Kern
+        float pulse = 0.5 + 0.5 * sin(uTime * 34.0 + vUv.x * 12.0);
+        float flickerBoost = uFlicker * pulse * 0.45;
+
+        vec3 finalColor = baseColor + vec3(0.4, 0.8, 1.0) * (fresnel * 0.65 + gridPattern * 0.22 + flickerBoost);
+
+        // Halbtransparent im Layer-Inneren (zeigt an, dass dies eine Approximation des 768D-Schritts ist)
+        float alpha = clamp(0.36 + fresnel * 0.42 + gridPattern * 0.14 - uFlicker * (0.16 * pulse), 0.14, 0.88);
+
+        gl_FragColor = vec4(finalColor, alpha);
+      }
+    `;
+
+    // --- 4. BUILD 3D LAYER ROOMS & MANIFOLD ---
+    function initVisualization(data) {
+      pcaData = data;
+
+      // Token-Badges oben anzeigen
+      const tokenListEl = document.getElementById('token-list');
+      tokenListEl.innerHTML = '';
+      data.tokens.forEach((tok) => {
+        const span = document.createElement('span');
+        span.className = 'token-chip';
+        span.textContent = JSON.stringify(tok);
+        tokenListEl.appendChild(span);
+      });
+
+      const numLayers = data.layers.length;
+      const totalWidth = (numLayers - 1) * ROOM_SPACING;
+      const startX = -totalWidth / 2;
+
+      const labelsLayer = document.getElementById('labels-layer');
+      labelsLayer.innerHTML = '';
+
+      // 6 transparente 3D-Räume nebeneinander aufbauen
+      data.layers.forEach((layer, idx) => {
+        const roomX = startX + idx * ROOM_SPACING;
+        const group = new THREE.Group();
+        group.position.set(roomX, 0, 0);
+
+        // Glas-Box Kanten
+        const boxGeo = new THREE.BoxGeometry(ROOM_SIZE, ROOM_SIZE, ROOM_SIZE);
+        const edges = new THREE.EdgesGeometry(boxGeo);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.26
+        });
+        const wireframeBox = new THREE.LineSegments(edges, lineMat);
+        group.add(wireframeBox);
+
+        // Subtile Glaswände (sehr transparent, damit man durch alle 6 Räume hindurchsieht)
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x0f172a,
+          transparent: true,
+          opacity: 0.06,
+          roughness: 0.1,
+          metalness: 0.1,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const glassBox = new THREE.Mesh(boxGeo, glassMat);
+        group.add(glassBox);
+
+        // Ein- und Austrittsportale (feine Ringe links und rechts am Raum)
+        const portalGeo = new THREE.RingGeometry(1.85, 1.92, 48);
+        const portalMat = new THREE.MeshBasicMaterial({
+          color: 0x818cf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.22
+        });
+        const entryPortal = new THREE.Mesh(portalGeo, portalMat);
+        entryPortal.rotation.y = Math.PI / 2;
+        entryPortal.position.x = -ROOM_SIZE / 2;
+        group.add(entryPortal);
+
+        const exitPortal = entryPortal.clone();
+        exitPortal.position.x = ROOM_SIZE / 2;
+        group.add(exitPortal);
+
+        // Geister-Ankerpunkte der echten PCA-Tokens in diesem Raum (damit man Zielzustand schon erahnt)
+        layer.points.forEach((pt) => {
+          const anchorGeo = new THREE.SphereGeometry(0.065, 12, 12);
+          const anchorMat = new THREE.MeshBasicMaterial({
+            color: 0x64748b,
+            transparent: true,
+            opacity: 0.45
+          });
+          const anchorMesh = new THREE.Mesh(anchorGeo, anchorMat);
+          anchorMesh.position.set(pt.pos[0] * 0.75, pt.pos[1], pt.pos[2]);
+          group.add(anchorMesh);
+        });
+
+        scene.add(group);
+        roomGroups.push({ group, lineMat, roomX });
+
+        // HTML Label für den Raum
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'room-label';
+        labelDiv.textContent = layer.name;
+        labelsLayer.appendChild(labelDiv);
+        roomLabels.push({ el: labelDiv, pos: new THREE.Vector3(roomX, ROOM_SIZE / 2 + 0.65, 0) });
+      });
+
+      // Verbindungslinien (Trajektorien) für jedes Token durch alle 6 Räume hindurch
+      const numTokens = data.tokens.length;
+      const palette = [0x38bdf8, 0x818cf8, 0xc084fc, 0xf472b6, 0xfbbf24, 0x34d399, 0x60a5fa];
+
+      for (let t = 0; t < numTokens; t++) {
+        const curvePoints = [];
+        data.layers.forEach((layer, lIdx) => {
+          const roomX = startX + lIdx * ROOM_SPACING;
+          const pt = layer.points[t].pos;
+          curvePoints.push(new THREE.Vector3(roomX + pt[0] * 0.75, pt[1], pt[2]));
+        });
+
+        const curve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.35);
+        const tubeGeo = new THREE.TubeGeometry(curve, 120, 0.018, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: palette[t % palette.length],
+          transparent: true,
+          opacity: 0.25
+        });
+        scene.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+        // Aktive Token-Kugel, die auf der Oberfläche mitreist
+        const sphereGeo = new THREE.SphereGeometry(0.13, 20, 20);
+        const sphereMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: palette[t % palette.length],
+          emissiveIntensity: 1.8,
+          roughness: 0.2
+        });
+        const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+        scene.add(sphere);
+        tokenSpheres.push(sphere);
+      }
+
+      // Die 2D-Manifold-Oberfläche (hochaufgelöstes Mesh, das durch die Räume wabert)
+      const segU = 42;
+      const segV = 42;
+      const planeGeo = new THREE.PlaneGeometry(4.2, 4.2, segU, segV);
+
+      const shaderMat = new THREE.ShaderMaterial({
+        vertexShader: manifoldVertexShader,
+        fragmentShader: manifoldFragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uFlicker: { value: 0 },
+          uEnergy: { value: 0.5 },
+          uLayerRatio: { value: 0 }
+        },
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      manifoldMesh = new THREE.Mesh(planeGeo, shaderMat);
+      scene.add(manifoldMesh);
+    }
+
+    // --- 5. INTERPOLATION & SURFACE DEFORMATION ---
+    // Berechnet aus den aktuellen Token-Positionen eine weiche 2D-Oberfläche im 3D-Raum
+    function updateManifoldGeometry(progress, time) {
+      if (!pcaData || !manifoldMesh) return;
+
+      const numLayers = pcaData.layers.length;
+      const totalWidth = (numLayers - 1) * ROOM_SPACING;
+      const startX = -totalWidth / 2;
+
+      const idxA = Math.min(Math.floor(progress), numLayers - 1);
+      const idxB = Math.min(idxA + 1, numLayers - 1);
+      const rawFrac = progress - idxA;
+
+      // Smoothstep für organische Beschleunigung zwischen den Layern
+      const frac = rawFrac * rawFrac * (3 - 2 * rawFrac);
+
+      const layerA = pcaData.layers[idxA];
+      const layerB = pcaData.layers[idxB];
+
+      // Interpolierte Token-Positionen im Welt-Raum
+      const currentTokenPositions = [];
+      let avgEnergy = 0;
+
+      for (let t = 0; t < pcaData.tokens.length; t++) {
+        const pA = layerA.points[t].pos;
+        const pB = layerB.points[t].pos;
+
+        const worldXA = startX + idxA * ROOM_SPACING + pA[0] * 0.75;
+        const worldXB = startX + idxB * ROOM_SPACING + pB[0] * 0.75;
+
+        const x = THREE.MathUtils.lerp(worldXA, worldXB, frac);
+        const y = THREE.MathUtils.lerp(pA[1], pB[1], frac);
+        const z = THREE.MathUtils.lerp(pA[2], pB[2], frac);
+
+        currentTokenPositions.push(new THREE.Vector3(x, y, z));
+        tokenSpheres[t].position.set(x, y, z);
+
+        avgEnergy += THREE.MathUtils.lerp(layerA.points[t].energy, layerB.points[t].energy, frac);
+      }
+      avgEnergy /= pcaData.tokens.length;
+
+      // Zentrum der Oberfläche
+      const center = new THREE.Vector3();
+      currentTokenPositions.forEach((p) => center.add(p));
+      center.divideScalar(currentTokenPositions.length);
+
+      // Prüfen, wie tief wir uns gerade im Inneren eines 3D-Layer-Raumes befinden -> Flicker-Intensität!
+      let maxRoomProximity = 0;
+      roomGroups.forEach((r, i) => {
+        const dist = Math.abs(center.x - r.roomX);
+        const insideFactor = Math.max(0, 1.0 - dist / (ROOM_SIZE * 0.55));
+        maxRoomProximity = Math.max(maxRoomProximity, insideFactor);
+
+        // Raum-Rahmen aufleuchten lassen, wenn die Oberfläche hindurchwabert
+        r.lineMat.opacity = 0.22 + insideFactor * 0.65;
+        r.lineMat.color.setHex(insideFactor > 0.35 ? 0x7dd3fc : 0x38bdf8);
+
+        if (insideFactor > 0.45) {
+          roomLabels[i].el.classList.add('active');
+        } else {
+          roomLabels[i].el.classList.remove('active');
+        }
+      });
+
+      // Vertices der 2D-Oberfläche so verformen, dass sie die Token-Punkte wie eine gespannte Membran umschließt
+      const posAttr = manifoldMesh.geometry.attributes.position;
+      const uvAttr = manifoldMesh.geometry.attributes.uv;
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const u = uvAttr.getX(i) * 2 - 1; // -1 .. 1
+        const v = uvAttr.getY(i) * 2 - 1; // -1 .. 1
+
+        // Basis-Ausrichtung der Membran (leicht schräg im Raum, damit man die 3D-Krümmung optimal sieht)
+        let vx = center.x + u * 1.45;
+        let vy = center.y + v * 2.15;
+        let vz = center.z + u * 1.15;
+
+        // Inverse-Distance-Weighting (IDW) zieht die Membran an die echten PCA-Token-Koordinaten heran
+        let pullX = 0, pullY = 0, pullZ = 0, weightSum = 0;
+        for (let t = 0; t < currentTokenPositions.length; t++) {
+          const tp = currentTokenPositions[t];
+          // Token-Index entlang V verteilen
+          const targetV = (t / Math.max(1, currentTokenPositions.length - 1)) * 2 - 1;
+          const distSq = (u * 0.6) ** 2 + (v - targetV) ** 2 + 0.18;
+          const w = 1.0 / distSq;
+
+          pullX += (tp.x - vx) * w;
+          pullY += (tp.y - vy) * w;
+          pullZ += (tp.z - vz) * w;
+          weightSum += w;
+        }
+
+        const influence = 0.72;
+        vx += (pullX / weightSum) * influence;
+        vy += (pullY / weightSum) * influence;
+        vz += (pullZ / weightSum) * influence;
+
+        // Organisches Wabern beim Durchtritt
+        const ripple = Math.sin(u * 3.5 + time * 2.2) * Math.cos(v * 3.5 + time * 1.7) * 0.18;
+        posAttr.setXYZ(i, vx, vy + ripple * 0.4, vz + ripple);
+      }
+
+      posAttr.needsUpdate = true;
+      manifoldMesh.geometry.computeVertexNormals();
+
+      // Shader-Uniforms aktualisieren
+      const uniforms = manifoldMesh.material.uniforms;
+      uniforms.uTime.value = time;
+      uniforms.uFlicker.value = Math.pow(maxRoomProximity, 1.4);
+      uniforms.uEnergy.value = avgEnergy;
+      uniforms.uLayerRatio.value = progress / (numLayers - 1);
+
+      // HUD Text Update
+      const statusEl = document.getElementById('status-text');
+      if (maxRoomProximity > 0.45) {
+        statusEl.textContent = `In Layer ${Math.round(progress)} (Approx. Morph)`;
+      } else {
+        statusEl.textContent = `Transition ${idxA} → ${idxB} (${Math.round(frac * 100)}%)`;
+      }
+    }
+
+    // --- 6. PROJECT 3D LABELS TO 2D SCREEN ---
+    function updateRoomLabels() {
+      roomLabels.forEach((item) => {
+        const projected = item.pos.clone().project(camera);
+        if (projected.z > 1) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-(projected.y * 0.5) + 0.5) * window.innerHeight;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.opacity = '1';
+      });
+    }
+
+    // --- 7. ANIMATION LOOP ---
+    const clock = new THREE.Clock();
+    const progressSlider = document.getElementById('progress-slider');
+    const speedSlider = document.getElementById('speed-slider');
+    const toggleBtn = document.getElementById('toggle-play');
+
+    toggleBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      toggleBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    });
+
+    progressSlider.addEventListener('input', (e) => {
+      streamProgress = parseFloat(e.target.value);
+    });
+
+    speedSlider.addEventListener('input', (e) => {
+      flowSpeed = parseFloat(e.target.value);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      if (pcaData && isPlaying) {
+        streamProgress += delta * flowSpeed;
+        if (streamProgress > pcaData.layers.length - 1) {
+          streamProgress = 0; // Sanfter Loop zurück zu Layer 0
+        }
+        progressSlider.value = streamProgress.toFixed(3);
+      }
+
+      updateManifoldGeometry(streamProgress, elapsed);
+      controls.update();
+      updateRoomLabels();
+      composer.render();
+    }
+
+    // --- 8. LOAD JSON DATA ---
+    async function loadData() {
+      try {
+        const response = await fetch('./gpt2_pca_manifold_6layers.json');
+        if (!response.ok) throw new Error('HTTP error');
+        const json = await response.json();
+        initVisualization(json);
+      } catch (err) {
+        // Fallback für file:// ohne lokalen Server
+        document.getElementById('file-fallback').classList.add('visible');
+      }
+    }
+
+    document.getElementById('json-file-input').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const json = JSON.parse(e.target.result);
+        document.getElementById('file-fallback').classList.remove('visible');
+        initVisualization(json);
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    loadData();
+    animate();
+  </script>
+</body>
+</html>
