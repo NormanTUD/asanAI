@@ -120,9 +120,24 @@
     var truthList = el.querySelector(".ls-lang-truth-list");
     var truthNote = el.querySelector(".ls-lang-truth-note");
     var truthSize = null;
+    var truthHover = -1;
+    var truthRows = [];
     var navPrev = el.querySelector(".ls-lang-prev");
     var navNext = el.querySelector(".ls-lang-next");
     var navProgress = el.querySelector(".ls-lang-progress");
+    function truthGeometry(w, h) {
+      var padL = 38, padR = 14, padT = 22, padB = 30;
+      var yMax = 1.55;
+      function X(i) { return padL + (i / (TRUTH.items.length - 1)) * (w - padL - padR); }
+      function Y(d) { return h - padB - (d / yMax) * (h - padT - padB); }
+      function truthCurve(x) { return 0.10 + 0.06 * Math.sin(x * Math.PI * 1.7); }
+      function curveY(x) { return Y(truthCurve(x)); }
+      function point(i) {
+        var t = i / (TRUTH.items.length - 1);
+        return { x: X(i), y: Y(truthCurve(t) + TRUTH.items[i].d) };
+      }
+      return { padL: padL, padR: padR, padT: padT, padB: padB, curveY: curveY, point: point };
+    }
     function updateNav() {
       var idx = 0;
       langs.forEach(function (l, i) { if (l.id === active) idx = i; });
@@ -183,6 +198,7 @@
     function applyMode() {
       var isTruth = mode === "truth";
       el.classList.toggle("is-truth", isTruth);
+      if (!isTruth && truthHover >= 0) setTruthHover(-1);
       var isLang = mode === "languages";
       var isScale = mode === "scale";
       var showSummaryNow = isScale && showSummary;
@@ -206,6 +222,36 @@
     if (truthList) truthList.innerHTML = TRUTH.items.map(function (item, i) {
       return '<li class="' + (item.ok ? "is-near" : "is-false") + '" data-tip="' + (item.ok ? (DE ? "Dieser Satz liegt nah an der Wahrheit." : "This sentence sits near the truth.") : (DE ? "Dieser Satz widerspricht der Wahrheit und liegt weit daneben." : "This sentence contradicts the truth and lies far away.")) + '"><span class="ls-lang-truth-dot">' + (i + 1) + '</span><span>' + api.esc(item.t) + '</span><b>' + (item.label || (item.ok ? (DE ? "nah" : "near") : (DE ? "falsch" : "false"))) + '</b></li>';
     }).join("");
+    truthRows = truthList ? Array.prototype.slice.call(truthList.querySelectorAll("li")) : [];
+    truthRows.forEach(function (row, i) {
+      row.addEventListener("mouseenter", function () { setTruthHover(i); });
+      row.addEventListener("mouseleave", function () { setTruthHover(-1); });
+    });
+    if (truthCanvas) {
+      truthCanvas.addEventListener("mousemove", function (e) { setTruthHover(truthHitIndex(e)); });
+      truthCanvas.addEventListener("mouseleave", function () { setTruthHover(-1); });
+    }
+    function setTruthHover(index) {
+      if (truthHover === index) return;
+      truthHover = index;
+      truthRows.forEach(function (row, i) { row.classList.toggle("is-hover", i === index); });
+      if (truthCanvas) truthCanvas.classList.toggle("is-hovering", index >= 0);
+      drawTruth();
+    }
+    function truthHitIndex(event) {
+      if (!truthSize || !truthCanvas) return -1;
+      var rect = truthCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return -1;
+      var mx = (event.clientX - rect.left) * truthSize.w / rect.width;
+      var my = (event.clientY - rect.top) * truthSize.h / rect.height;
+      var geo = truthGeometry(truthSize.w, truthSize.h);
+      var best = -1, bestDist = 20 * 20;
+      TRUTH.items.forEach(function (item, i) {
+        var point = geo.point(i), dx = point.x - mx, dy = point.y - my, dist = dx * dx + dy * dy;
+        if (dist < bestDist) { best = i; bestDist = dist; }
+      });
+      return best;
+    }
     function drawTruth() {
       if (!truthCanvas) return;
       truthSize = api.fit(truthCanvas, truthCanvas.parentNode);
@@ -214,18 +260,25 @@
       ctx.fillStyle = C.paper;
       ctx.fillRect(0, 0, w, h);
       V.grid(ctx, w, h, C, 24, 0.12);
-      var padL = 38, padR = 14, padT = 22, padB = 30;
-      var yMax = 1.55;
-      function X(i) { return padL + (i / (TRUTH.items.length - 1)) * (w - padL - padR); }
-      function Y(d) { return h - padB - (d / yMax) * (h - padT - padB); }
-      function truthCurve(x) { return 0.10 + 0.06 * Math.sin(x * Math.PI * 1.7); }
-      function curveY(x) { return Y(truthCurve(x)); }
+      var geo = truthGeometry(w, h);
+      var padL = geo.padL, padR = geo.padR, padT = geo.padT, padB = geo.padB;
+      var curveY = geo.curveY;
       // Wrong items sit outside the truth band; the green band is smooth and wide.
       var bandOuter = 44;
       var RED = "#c62828";
       var GREEN_FILL = "rgba(99,164,75,.22)";
-      // Keep the plot background plain white; only the green band marks the
-      // truth region.
+      var plotH = h - padT - padB;
+      var bandTop = curveY(0.5) - bandOuter;
+      var bandBottom = curveY(0.5) + bandOuter;
+      var topStop = Math.max(0, Math.min(1, (bandTop - padT) / plotH));
+      var bottomStop = Math.max(0, Math.min(1, (bandBottom - padT) / plotH));
+      var redGrad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      redGrad.addColorStop(0, "rgba(198,40,40,.34)");
+      redGrad.addColorStop(topStop, "rgba(198,40,40,.02)");
+      redGrad.addColorStop(bottomStop, "rgba(198,40,40,.02)");
+      redGrad.addColorStop(1, "rgba(198,40,40,.34)");
+      ctx.fillStyle = redGrad;
+      ctx.fillRect(padL, padT, w - padL - padR, plotH);
       ctx.beginPath();
       for (var ub = 0; ub <= 100; ub++) {
         var ux = padL + ub / 100 * (w - padL - padR);
@@ -270,7 +323,12 @@
       ctx.fillText(DE ? "Nähe zur Wahrheit" : "distance from truth", 0, 0);
       ctx.restore();
       TRUTH.items.forEach(function (item, i) {
-        var x = X(i), y = Y(truthCurve(i / (TRUTH.items.length - 1)) + item.d);
+        var point = geo.point(i), x = point.x, y = point.y;
+        if (truthHover === i) {
+          ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.fillStyle = C.paper; ctx.globalAlpha = .92; ctx.fill(); ctx.globalAlpha = 1;
+          ctx.strokeStyle = item.ok ? C.petrol : RED; ctx.lineWidth = 2; ctx.stroke();
+        }
         if (item.ok) {
           ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
           ctx.fillStyle = C.blue; ctx.fill();
