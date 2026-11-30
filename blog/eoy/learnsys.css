@@ -7715,7 +7715,7 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 }
 
 .ls-gt-node.is-bundle{border-color:var(--ls-green);background:rgba(99,164,75,.12);color:var(--ls-petrol)}
-.ls-gt-bundle-label{margin:10px 0 2px;font:700 10px/1.2 "Barlow",sans-serif;color:var(--ls-petrol)}
+.ls-gt-bundle-label{margin:10px 0 2px;font:700 13px/1.25 "Barlow",sans-serif;color:var(--ls-petrol)}
 .ls-gt-bundle-sub{margin-bottom:7px;font:600 8px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-gt-morelabel{margin:4px 0 0;font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ls-muted)}
 .ls-gt-mini .ls-hg-role{font-size:7px}
@@ -8487,7 +8487,7 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-gt-mini .ls-hg-bubble{font-size:clamp(12px,1.35vh,14px)}
 .ls-gt-token{font-size:12px}
 .ls-gt-node{font-size:10px}
-.ls-gt-bundle-label{font-size:11px}
+.ls-gt-bundle-label{font-size:14px}
 .ls-gt-bundle-sub{font-size:8.5px}
 .ls-gt-consequence{font-size:10.5px}
 .ls-gt-strawberry{font-size:11px}
