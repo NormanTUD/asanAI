@@ -1,3 +1,35 @@
+#!/usr/bin/env python3
+"""
+Extract GPT-2 token embeddings, residual streams, attention and MLP activations,
+then project them to 3D for the companion Three.js visualization.
+
+Usage:
+    pip install torch transformers scikit-learn numpy
+    python extract.py
+
+Optional:
+    python extract.py --text "Curiouser and curiouser!" --output activations.json
+    python extract.py --device cuda
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from sklearn.decomposition import PCA
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+
+def to_numpy(tensor):
+    return tensor.detach().float().cpu().numpy()
+
+
+def pca3(samples, seed=7):
+    """Fit one shared PCA basis to a collection of vectors."""
+    x = np.asarray(samples, dtype=np.float32)
+    if x.ndim != 2 or x.shape[0] < 2:
+        raise ValueError("PCA needs at least two vectors.")
     # Centering/scaling is deliberately left to PCA: preserve the model's
     # activation geometry rather than standardizing individual dimensions.
     reducer = PCA(n_components=3, svd_solver="full", random_state=seed)
@@ -126,4 +158,12 @@ def main():
     }
 
     output_path = Path(args.output)
+    output_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Saved {output_path.resolve()}")
+    print(f"Tokens: {n_tokens} | Layers: {n_layers}")
+    print(f"Residual PCA variance: {residual_pca.explained_variance_ratio_.sum():.1%}")
+    print(f"FFN PCA variance: {ffn_pca.explained_variance_ratio_.sum():.1%}")
 
+
+if __name__ == "__main__":
+    main()
