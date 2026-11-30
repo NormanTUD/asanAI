@@ -110,15 +110,15 @@
       id: "residual",
       title: DE ? "Residualstrom" : "Residual stream",
       body: DE
-        ? "Alle diese Schichten addieren auf denselben Datenstrom, den Residualstrom. Man kann ihn sich wie ein gemeinsames Notizbuch vorstellen: Jede Schicht liest den aktuellen Stand und schreibt ihre Information dazu, ohne etwas Vorheriges zu löschen. So bleibt der ursprüngliche Inhalt erhalten und wird Schicht für Schicht ergänzt.\n\nEin Residualnetz macht aus einer Schicht keine Ersetzung, sondern eine Addition. Es gibt einen Backbone $x_n$, auf den die vorherige Antwort beziehungsweise das Update der Schicht addiert wird. Jeder Token hat seinen eigenen Residualstrom. Am Anfang wird er mit den Werten aus dem Embedding und der Positionskodierung dieses Tokens befüllt; danach schreiben Attention und FFN ihre Updates hinein. Die Werte bleiben um 0 zentriert, weil jede Schicht nur eine Änderung addiert, nicht den ganzen Vektor überschreibt."
-        : "All these layers add to the same data stream, the residual stream. Think of it as a shared notebook: every layer reads the current state and writes its information into it without erasing anything that came before. The original content stays and is extended layer by layer.\n\nA residual network turns a layer into an addition rather than a replacement. There is a backbone $x_n$ to which the previous answer, or the layer's update, is added. Every token has its own residual stream. At the start it is filled with the values from that token's embedding and positional encoding; afterwards attention and the FFN write their updates into it. The values stay centred around 0 because each layer only adds a change instead of overwriting the whole vector.",
+        ? "Der Residualstrom ist das gemeinsame Notizbuch der Schichten: Jede Schicht liest den aktuellen Stand und addiert ihr Update, statt ihn zu überschreiben. Jeder Token hat seinen eigenen Strom, am Anfang aus Embedding und Position. Mit Residual bleibt $x_n$ als Backbone erhalten und das Update wird darauf addiert.\n\nWeil das Trainingssignal immer über das Backbone laufen kann, lassen sich sehr viele Schichten hintereinander trainieren. ResNet hat das 2015 eingeführt (He et al., 2015)."
+        : "The residual stream is the layers' shared notebook: every layer reads the current state and adds its update instead of overwriting it. Every token has its own stream, initially from embedding and position. With a residual, $x_n$ stays as the backbone and the update is added to it.\n\nBecause the training signal can always take the backbone, very many layers can be trained in a row. ResNet introduced this in 2015 (He et al., 2015).",
       formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
       formulaNote: DE
-        ? "Das ist die Formel: Normalerweise macht man $x_{n+1} = \\operatorname{dense}(x_n)$, aber hier addiert man das Ergebnis auf das Vorherige."
-        : "This is the formula: normally one computes $x_{n+1} = \\operatorname{dense}(x_n)$, but here the result is added to the previous value.",
+        ? "Das ist die Formel: Ohne Residual rechnet man $x_{n+1} = \\operatorname{dense}(x_n)$; hier addiert man das Ergebnis auf das Vorherige. Weil das Trainingssignal immer über das Backbone laufen kann, lassen sich so sehr viele Schichten hintereinander trainieren."
+        : "This is the formula: without a residual one computes $x_{n+1} = \\operatorname{dense}(x_n)$; here the result is added to the previous value. Because the training signal can always take the backbone, very many layers can be trained in a row.",
       points: [],
       mini: "residualstream",
-      sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
+      sources: [{ label: "He et al. (2015), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
     };
     var pages = [];
     blocks.forEach(function (b, bi) {
