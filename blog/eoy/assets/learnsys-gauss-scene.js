@@ -358,6 +358,7 @@
         }, 110);
       },
       next: function () {
+        if (el.classList.contains("is-intro")) return false;
         var target = nextLowerSigma();
         if (target == null) return false;
         lastSigmaTarget = target;
@@ -365,7 +366,7 @@
         setSigma(target, true);
         return true;
       },
-      hasNext: function () { return nextLowerSigma() != null; },
+      hasNext: function () { return !el.classList.contains("is-intro") && nextLowerSigma() != null; },
       resize: resize,
       pause: function () {},
       resume: function () { draw(); },
