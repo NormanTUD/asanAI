@@ -156,11 +156,11 @@
       all.forEach(function (item) {
         var q = item.q;
         var depth = clamp((q.z + 1.7) / 3.4, 0, 1);
-        var alpha = 0.32 + 0.50 * depth;
-        var rad = 0.85 + 0.75 * depth + (1 - u) * 0.12;
+        var alpha = 0.36 + 0.52 * depth;
+        var rad = 1.15 + 0.95 * depth + (1 - u) * 0.15;
         ctx.fillStyle = item.color;
-        ctx.globalAlpha = alpha * 0.09;
-        ctx.beginPath(); ctx.arc(q.x, q.y, rad * 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha * 0.11;
+        ctx.beginPath(); ctx.arc(q.x, q.y, rad * 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = alpha;
         ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, Math.PI * 2); ctx.fill();
       });

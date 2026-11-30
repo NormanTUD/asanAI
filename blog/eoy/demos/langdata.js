@@ -273,10 +273,10 @@
       var topStop = Math.max(0, Math.min(1, (bandTop - padT) / plotH));
       var bottomStop = Math.max(0, Math.min(1, (bandBottom - padT) / plotH));
       var redGrad = ctx.createLinearGradient(0, padT, 0, h - padB);
-      redGrad.addColorStop(0, "rgba(198,40,40,.34)");
-      redGrad.addColorStop(topStop, "rgba(198,40,40,.02)");
-      redGrad.addColorStop(bottomStop, "rgba(198,40,40,.02)");
-      redGrad.addColorStop(1, "rgba(198,40,40,.34)");
+      redGrad.addColorStop(0, "rgba(198,40,40,.52)");
+      redGrad.addColorStop(topStop, "rgba(99,164,75,.22)");
+      redGrad.addColorStop(bottomStop, "rgba(99,164,75,.22)");
+      redGrad.addColorStop(1, "rgba(198,40,40,.52)");
       ctx.fillStyle = redGrad;
       ctx.fillRect(padL, padT, w - padL - padR, plotH);
       ctx.beginPath();

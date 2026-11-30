@@ -28,7 +28,7 @@
     }));
     var commandText = "$ python3 " + program + ' "' + sample + '"';
     var agentText = DE ? "Ich schreibe das Programm und starte es mit einem Beispieltext." : "I'll write the program and run it with a sample text.";
-    var userText = DE ? "Schreib mir ein Python-Programm, dem ich Text geben kann und das die Stimmung eines Textes bewerten kann." : "Write me a Python program that I can give text to and that can assess the sentiment of a text.";
+    var userText = DE ? "Schreib mir ein Python-Programm, dem ich einen Text geben kann und der dann die Stimmung des Textes bewertet." : "Write me a Python program to which I can give a text and which then evaluates the sentiment of the text.";
     var el = document.createElement("div");
     el.className = "ls-code-monitor";
     el.innerHTML =
