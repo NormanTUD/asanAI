@@ -1065,7 +1065,7 @@
     window.addEventListener("tm:theme", function () { C = api.colors(); renderDetail(); });
     return {
       update: function (s, meta) {
-        if (meta && meta.subDir && meta.subDir !== 0) {
+        if (meta && meta.dir > 0 && !(meta.subDir < 0)) {
           lastBlocksIndex = 0;
           setIndex(0);
         }
