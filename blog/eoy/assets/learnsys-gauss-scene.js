@@ -4,6 +4,11 @@
   window.GaussScene = function (root, api) {
     var DE = api.lang === "de";
     var V = window.LearnSysVisuals;
+    var asset = function (path) {
+      var url = api.asset ? api.asset(path) : path;
+      if (!/^file:/i.test(String(url))) return url;
+      try { return new URL(path, window.location.href).href; } catch (e) { return path; }
+    };
     var el = document.createElement("div");
     el.className = "ls-gauss-scene";
     el.innerHTML =
@@ -14,8 +19,8 @@
         '<div class="ls-gauss-panel ls-gauss-panel--hist"><canvas class="ls-gauss-error-canvas" aria-label="' + (DE ? "Fehlerverteilung und Glockenkurve" : "Error distribution and bell curve") + '"></canvas></div>' +
       '</div>' +
       '<aside class="ls-gauss-side">' +
-        '<figure class="ls-gauss-fig is-loading"><span class="ls-img-spinner" aria-hidden="true"></span><img src="assets/img/flammarion.jpg" alt="' + (DE ? "Der Flammarion-Holzschnitt: ein Wanderer am Rand der Welt blickt in den Sternenhimmel" : "The Flammarion engraving: a traveller at the edge of the world looks into the starry sky") + '"><figcaption>' + (DE ? "The Flammarion Engraving (1888), Unknown Artist, Public Domain, " : "The Flammarion Engraving (1888), Unknown Artist, public domain, ") + '<a href="https://commons.wikimedia.org/wiki/File:Flammarion_Woodcut_1888_Color_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' +
-        '<figure class="ls-gauss-fig is-loading"><span class="ls-img-spinner" aria-hidden="true"></span><img src="assets/img/ceres.jpg" alt="' + (DE ? "Ceres, aufgenommen von der NASA-Sonde Dawn" : "Ceres, photographed by NASA's Dawn spacecraft") + '"><figcaption>' + (DE ? "Ceres, Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA), Bildbearbeitung: Justin Cowart, CC BY 2.0; NASA-Material gemeinfrei, " : "Ceres, Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA), processing: Justin Cowart, CC BY 2.0; NASA material public domain, ") + '<a href="https://commons.wikimedia.org/wiki/File:Ceres_-_RC3_-_Haulani_Crater_(22381131691)_(cropped).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' +
+        '<figure class="ls-gauss-fig is-loading"><span class="ls-img-spinner" aria-hidden="true"></span><img src="' + asset("assets/img/flammarion.jpg") + '" alt="' + (DE ? "Der Flammarion-Holzschnitt: ein Wanderer am Rand der Welt blickt in den Sternenhimmel" : "The Flammarion engraving: a traveller at the edge of the world looks into the starry sky") + '"><figcaption>' + (DE ? "The Flammarion Engraving (1888), Unknown Artist, Public Domain, " : "The Flammarion Engraving (1888), Unknown Artist, public domain, ") + '<a href="https://commons.wikimedia.org/wiki/File:Flammarion_Woodcut_1888_Color_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' +
+        '<figure class="ls-gauss-fig is-loading"><span class="ls-img-spinner" aria-hidden="true"></span><img src="' + asset("assets/img/ceres.jpg") + '" alt="' + (DE ? "Ceres, aufgenommen von der NASA-Sonde Dawn" : "Ceres, photographed by NASA's Dawn spacecraft") + '"><figcaption>' + (DE ? "Ceres, Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA), Bildbearbeitung: Justin Cowart, CC BY 2.0; NASA-Material gemeinfrei, " : "Ceres, Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA), processing: Justin Cowart, CC BY 2.0; NASA material public domain, ") + '<a href="https://commons.wikimedia.org/wiki/File:Ceres_-_RC3_-_Haulani_Crater_(22381131691)_(cropped).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' +
       '</aside>' +
       '<div class="ls-gauss-controls">' +
         '<div class="ls-gauss-telescope">' +
@@ -52,6 +57,7 @@
     var readout = el.querySelector(".ls-gauss-readout");
     var C = api.colors();
     var plotSize = null, errorSize = null;
+    var drawRaf = 0, resumeTimer = 0, resizeObserver = null;
     var N = 150;
     var sigma = 2;
     var xs = [], zs = [];
@@ -213,6 +219,9 @@
       ]);
     }
     function draw() {
+      var plotRect = plotCanvas.parentNode && plotCanvas.parentNode.getBoundingClientRect();
+      var errorRect = errorCanvas.parentNode && errorCanvas.parentNode.getBoundingClientRect();
+      if (!plotRect || !errorRect || plotRect.width < 2 || plotRect.height < 2 || errorRect.width < 2 || errorRect.height < 2) return;
       drawScatter();
       drawError();
       var mean = 0;
@@ -224,7 +233,14 @@
         '<span><b>' + (DE ? "Methode" : "method") + '</b> ' + (DE ? "kleinste Quadrate" : "least squares") + '</span>';
       statusEl.textContent = DE ? "Keine einzelne Messung entscheidet allein." : "No single measurement decides alone.";
     }
-    function resize() { draw(); }
+    function scheduleDraw() {
+      if (drawRaf) return;
+      drawRaf = requestAnimationFrame(function () {
+        drawRaf = 0;
+        draw();
+      });
+    }
+    function resize() { scheduleDraw(); }
     var sigmaAnim = 0, lastSigmaTarget = null;
     function setSigma(target, animate) {
       if (sigmaAnim) { cancelAnimationFrame(sigmaAnim); sigmaAnim = 0; }
@@ -258,6 +274,12 @@
     resampleBtn.addEventListener("click", function () { sample(); draw(); });
     window.addEventListener("resize", resize);
     window.addEventListener("tm:theme", function () { C = api.colors(); draw(); });
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(scheduleDraw);
+      resizeObserver.observe(el);
+      if (plotCanvas.parentNode) resizeObserver.observe(plotCanvas.parentNode);
+      if (errorCanvas.parentNode) resizeObserver.observe(errorCanvas.parentNode);
+    }
     resize();
     var lastPhase = null;
     var SIGMA_STEPS = [2, 1.5, 1, 0.5, 0.2, 0.1];
@@ -369,9 +391,16 @@
       hasNext: function () { return !el.classList.contains("is-intro") && nextLowerSigma() != null; },
       resize: resize,
       pause: function () {},
-      resume: function () { draw(); },
+      resume: function () {
+        scheduleDraw();
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(scheduleDraw, 120);
+      },
       destroy: function () {
         if (sigmaAnim) cancelAnimationFrame(sigmaAnim);
+        if (drawRaf) cancelAnimationFrame(drawRaf);
+        clearTimeout(resumeTimer);
+        if (resizeObserver) resizeObserver.disconnect();
         window.removeEventListener("resize", resize);
         el.remove();
       }
