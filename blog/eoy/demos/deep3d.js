@@ -96,8 +96,7 @@
         '</div>' +
         '<div class="ls-d3-custom" hidden>' +
           '<label class="ls-d3-customexpr-label">' + L("f(x,y) =", "f(x,y) =") + ' <input type="text" class="ls-d3-customexpr" spellcheck="false" placeholder="sin(2*x) * cos(2*y)"></label>' +
-          '<label class="ls-d3-check"><input type="checkbox" class="ls-d3-customconfirm"> ' + L("Ich bestätige, dass ich nur eine Rechenfunktion eingebe.", "I confirm that I am entering only an arithmetic function.") + '</label>' +
-          '<button type="button" class="ls-btn ls-btn--tiny ls-d3-customapply">' + L("Sicher übernehmen", "Apply safely") + '</button>' +
+          '<button type="button" class="ls-btn ls-btn--tiny ls-d3-customapply">' + L("Übernehmen", "Apply") + '</button>' +
           '<span class="ls-d3-customstatus" aria-live="polite"></span>' +
         '</div>' +
       '</details>' +
