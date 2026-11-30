@@ -2018,11 +2018,7 @@
     watch: "",
     context: "",
     deep: "",
-    boxes: [
-      box("qkv-intro-formula", DE ? "Optional" : "Optional", DE ? "Die Formel" : "The formula",
-        DE ? "Q, K und V entstehen aus der Eingabe $X$ über gelernte Matrizen. Softmax macht aus den Ähnlichkeiten Gewichte; $W_O$ mischt die Ergebnisse der Heads." : "Q, K, and V come from the input $X$ through learned matrices. Softmax turns the similarities into weights; $W_O$ mixes the head results.",
-        "\\begin{aligned} Q_i &= XW_i^Q,\\quad K_i = XW_i^K,\\quad V_i = XW_i^V,\\\\ r_i &= \\operatorname{softmax}\\!\\left(\\frac{Q_iK_i^\\top}{\\sqrt{d_k}}\\right)V_i,\\\\ y_i &= W_O r_i. \\end{aligned}")
-    ],
+    boxes: [],
     inherit: false,
     questionGroups: [
       {
@@ -2030,6 +2026,13 @@
         title: DE ? "Eine Ebene tiefer" : "One level deeper",
         questions: [
           { id: "q-context", title: DE ? "Warum $\\sqrt{d_k}$?" : "Why $\\sqrt{d_k}$?", body: DE ? "Die Scores werden durch $\\sqrt{d_k}$ geteilt, damit sie in hohen Dimensionen nicht zu groß werden. $d_k$ ist die Anzahl der Dimensionen des Modells." : "The scores are divided by $\\sqrt{d_k}$ so they do not grow too large in high dimensions. $d_k$ is the number of dimensions of the model.", tex: "", kind: "question" }
+        ]
+      },
+      {
+        id: "g-optional",
+        title: DE ? "Optional" : "Optional",
+        questions: [
+          { id: "q-qkv-intro-formula", title: DE ? "Die Formel" : "The formula", body: DE ? "Q, K und V entstehen aus der Eingabe $X$ über gelernte Matrizen. Softmax macht aus den Ähnlichkeiten Gewichte; $W_O$ mischt die Ergebnisse der Heads." : "Q, K, and V come from the input $X$ through learned matrices. Softmax turns the similarities into weights; $W_O$ mixes the head results.", tex: "\\begin{aligned} Q_i &= XW_i^Q,\\quad K_i = XW_i^K,\\quad V_i = XW_i^V,\\\\ r_i &= \\operatorname{softmax}\\left(\\frac{Q_iK_i^\\top}{\\sqrt{d_k}}\\right)V_i,\\\\ y_i &= W_O r_i. \\end{aligned}", kind: "trivia" }
         ]
       },
       {
