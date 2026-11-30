@@ -7716,7 +7716,7 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 
 .ls-gt-node.is-bundle{border-color:var(--ls-green);background:rgba(99,164,75,.12);color:var(--ls-petrol)}
 .ls-gt-bundle-label{margin:10px 0 2px;font:700 13px/1.25 "Barlow",sans-serif;color:var(--ls-petrol)}
-.ls-gt-bundle-sub{margin-bottom:7px;font:600 8px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-gt-bundle-sub{margin-bottom:7px;font:600 10px/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-gt-morelabel{margin:4px 0 0;font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ls-muted)}
 .ls-gt-mini .ls-hg-role{font-size:7px}
 .ls-gt-mini .ls-hg-bubble{padding:6px 8px;font-size:10px;line-height:1.35}
@@ -7730,8 +7730,12 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 .ls-gt-piece{padding:3px 5px;border:1px solid var(--ls-line);border-radius:3px;background:var(--ls-canvas-bg);color:var(--ls-petrol);cursor:help}
 .ls-gt-dot{font-style:normal;color:var(--ls-muted);font-weight:700}
 .ls-gt-straw-meta{flex:1 0 100%;margin-top:2px;font:600 8px/1.2 "Open Sans",sans-serif;color:var(--ls-muted)}
-.ls-gt-consequence{margin:8px 0 0;padding:8px 9px;border-left:3px solid var(--ls-gold);background:rgba(159,151,0,.08);font:500 9.5px/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
-.ls-gt-consequence b{color:var(--ls-petrol)}
+.ls-gt-aha{margin-top:10px;padding:9px 10px;border:1px solid var(--ls-line);border-left:3px solid var(--ls-gold);border-radius:8px;background:var(--ls-canvas-bg-2)}
+.ls-gt-aha-kicker{margin-bottom:4px;font:700 8px/1 "Open Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ls-petrol)}
+.ls-gt-aha-lead{margin:0;font:600 10.5px/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-gt-aha .ls-gt-strawberry{margin-top:8px;padding:0;border:0;background:transparent}
+.ls-gt-aha-consequence{margin:7px 0 0;font:500 9.5px/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-gt-aha-consequence b{color:var(--ls-petrol)}
 
 /* Building-blocks residual spine: it carries the stack, and its A/LN/FFN nodes are real links. */
 @media (min-width:981px){
@@ -7992,7 +7996,7 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-ll-run{min-height:36px;padding:7px 13px;border-radius:999px}
 @media(max-width:1120px){.ls-ll-board{grid-template-columns:1fr}.ls-ll-stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ls-ll-stations{grid-template-columns:1fr}.ls-ll{padding:11px}}
-.ls-gt-legend,.ls-gt-note{display:none}
+.ls-gt-legend{display:none}
 .ls-gt-vector-wrap{height:clamp(240px,30vh,274px)}
 .ls-fx-hero{gap:2px;padding:0 0 4px}
 .ls-fx-hero h2{font-size:clamp(26px,3vw,40px)}
