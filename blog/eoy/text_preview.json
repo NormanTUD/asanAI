@@ -67,7 +67,7 @@
     },
     "14": {
       "kicker": "FFN",
-      "title": "Das FFN",
+      "title": "Das Feed-Forward-Netzwerk",
       "body": "Ein Feed-Forward-Netzwerk ist eine Funktion mit Parametern: Werte rein, Werte raus. Die Schichten im FFN sind Dense-Layer: linear(x) = W · x + B. W und B sind lernbar. In der Demo sind beide einfache Zahlen, deshalb kann das Netz nur eine Gerade lernen. Mehrere Schichten mit Aktivierung können jede Funktion approximieren."
     },
     "15": {
@@ -224,7 +224,7 @@
     },
     "14": {
       "kicker": "FFN",
-      "title": "The FFN",
+      "title": "Das Feed-Forward-Netzwerk",
       "body": "A feed-forward network is a function with parameters: values in, values out. The layers in the FFN are dense layers: linear(x) = W · x + B. W and B are learnable. In the demo both are simple numbers, so the network can learn only a straight line. Several layers with activations can approximate any function."
     },
     "15": {
