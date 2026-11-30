@@ -309,19 +309,12 @@
     }
     function gpt2LayerText() {
       var n = Math.round(gpt2.layer);
-      return n === 0 ? (DE ? "Start" : "Start") : (DE ? "Block " + n + " / 12" : "block " + n + " / 12");
+      return n === 0 ? (DE ? "Embedding" : "embedding") : (DE ? "Transformer-Block " + n + " / 12" : "transformer block " + n + " / 12");
     }
     function gpt2ReadoutHTML() {
-      var gMean = 0;
-      var gStd = 0;
-      if (gpt2.data) {
-        var gv = gpt2Current(50, gpt2.layer);
-        gMean = gpt2Mean(gv);
-        gStd = gpt2Std(gv, gMean);
-      }
       return '<span class="ls-res-phase-label">GPT-2</span>' +
         '<b>' + (gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …")) + '</b>' +
-        '<span>' + (DE ? "Token " : "token ") + esc(gpt2TokenLabel()) + ' · μ ' + gMean.toFixed(2) + ' · σ ' + gStd.toFixed(2) + ' · ' + (DE ? "50 von 768 Dimensionen" : "50 of 768 dimensions") + '</span>';
+        '<span>' + (gpt2.data ? gpt2.data.length + (DE ? " Token-Streams" : " token streams") : "") + ' · ' + (DE ? "50 von 768 Dimensionen" : "50 of 768 dimensions") + ' · ' + (DE ? "pro Token normalisiert" : "normalised per token") + '</span>';
     }
     function syncGpt2Slider() {
       if (!gpt2SliderRow) return;
@@ -411,10 +404,6 @@
     function gpt2Std(values, mean) {
       if (!values.length) return 0;
       return Math.sqrt(values.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / values.length);
-    }
-    function gpt2TokenLabel() {
-      if (!gpt2.data || !gpt2.data[gpt2.token]) return "…";
-      return gpt2.data[gpt2.token].token;
     }
     function pal() {
       var C = api.colors();
@@ -980,6 +969,8 @@
       var activeLayer = Math.round(gpt2.layer);
       var prevLayer = gpt2.layer - activeLayer < 0.04 ? Math.max(0, activeLayer - 1) : activeLayer;
       gpt2.hits = [];
+      gpt2.tokenHits = [];
+      gpt2.layerHits = [];
 
       for (var t = 0; t < rows; t++) {
         var y0 = top + t * (rowH + gap);
@@ -1177,14 +1168,14 @@
         if (streamNote) {
           streamNote.hidden = false;
           streamNote.textContent = DE
-            ? "Echte GPT-2-Aktivierungen: ein Token aus „Curiouser and curiouser!“ (Lewis Carroll, Alice im Wunderland, 1865), automatisch durch Embedding und 12 Blöcke. Gezeigt werden die ersten 50 von 768 Dimensionen; GPT-2 hat 12 Blöcke. Die Werte laufen smooth weiter, das goldene Update zeigt, wie stark der aktuelle Block jeden Wert verändert. GPT-2 normalisiert vor Attention/FFN (Pre-LN); die Balken zeigen den Stream nach jedem Block."
-            : "Real GPT-2 activations: one token from “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865), automatically through the embedding and 12 blocks. Shown are the first 50 of 768 dimensions; GPT-2 has 12 blocks. The values move smoothly; the gold update shows how strongly the current block changes each value. GPT-2 normalises before attention/FFN (pre-LN); the bars show the stream after each block.";
+            ? "Echte GPT-2-Aktivierungen für alle sieben Tokens aus „Curiouser and curiouser!“ (Lewis Carroll, Alice im Wunderland, 1865). Links wählst du mit dem vertikalen Slider das Embedding oder einen der 12 Transformer-Blöcke; rechts laufen alle Token-Streams gleichzeitig untereinander. Die Werte sind pro Token normiert, damit man sieht, was jeder Block addiert. Das goldene Update zeigt die Veränderung; die Form wabert smooth durch die Layer. GPT-2 normalisiert vor Attention/FFN (Pre-LN); gezeigt werden die ersten 50 von 768 Dimensionen."
+            : "Real GPT-2 activations for all seven tokens of “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865). On the left, the vertical slider selects the embedding or one of the 12 transformer blocks; on the right, all token streams run simultaneously, one below the other. Values are normalised per token so you can see what each block adds. The gold update shows the change; the shape moves smoothly through the layers. GPT-2 normalises before attention/FFN (pre-LN); only the first 50 of 768 dimensions are shown.";
         }
         readout.hidden = false;
         readout.innerHTML = gpt2ReadoutHTML();
         caption.hidden = true;
         var gAria = gpt2.data
-          ? (DE ? "GPT-2-Residualstrom für Token " + gpt2TokenLabel() + ", " + gpt2LayerText() + ". 50 von 768 Dimensionen." : "GPT-2 residual stream for token " + gpt2TokenLabel() + ", " + gpt2LayerText() + ". 50 of 768 dimensions.")
+          ? (DE ? "GPT-2-Residualstrom: sieben Token-Streams, " + gpt2LayerText() + ". 50 von 768 Dimensionen, pro Token normalisiert." : "GPT-2 residual stream: seven token streams, " + gpt2LayerText() + ". 50 of 768 dimensions, normalised per token.")
           : (DE ? "GPT-2-Aktivierungen werden geladen." : "GPT-2 activations are loading.");
         canvas.setAttribute("aria-label", gAria);
         canvas.setAttribute("data-tip", DE ? "GPT-2: ein Token durch 12 Blöcke; die Balken zeigen 50 von 768 Dimensionen." : "GPT-2: one token through 12 blocks; the bars show 50 of 768 dimensions.");
@@ -1501,7 +1492,7 @@
         var hits = groups[gi][1];
         for (var i = 0; i < hits.length; i++) {
           var h = hits[i];
-          if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return { kind: groups[gi][0], i: h.i };
+          if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return { kind: groups[gi][0], i: h.i, token: h.token, dim: h.dim };
         }
       }
       return null;
@@ -1509,9 +1500,14 @@
     canvas.addEventListener("pointermove", function (e) {
       if (phase === "gpt2") {
         var gh = pointerGpt2(e);
-        var gd = gh && gh.kind === "bar" ? gh.i : -1;
-        canvas.style.cursor = gh ? (gh.kind === "bar" ? "help" : "pointer") : "default";
-        if (gd !== gpt2.hoverDim) { gpt2.hoverDim = gd; draw(); }
+        var gd = gh ? gh.dim : -1;
+        var gt = gh ? gh.token : -1;
+        canvas.style.cursor = gh ? "help" : "default";
+        if (gd !== gpt2.hoverDim || gt !== gpt2.hoverToken) {
+          gpt2.hoverDim = gd;
+          gpt2.hoverToken = gt;
+          draw();
+        }
         return;
       }
       var box = pointerStreamBox(e);
@@ -1547,11 +1543,12 @@
         for (var bi = 0; bi < gpt2.hits.length; bi++) {
           var bh = gpt2.hits[bi];
           if (x >= bh.x && x <= bh.x + bh.w && y >= bh.y && y <= bh.y + bh.h) {
-            var vals = gpt2Current(50, gpt2.layer);
-            var prev = gpt2Previous(50, gpt2.layer);
-            var delta = (vals[bh.i] || 0) - (prev[bh.i] || 0);
-            return "d" + (bh.i + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.i] || 0).toFixed(3) +
-              (DE ? " → jetzt " : " → now ") + (vals[bh.i] || 0).toFixed(3) +
+            var vals = gpt2TokenAt(bh.token, gpt2.layer, 50);
+            var prev = gpt2Row(bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, 50);
+            var delta = (vals[bh.dim] || 0) - (prev[bh.dim] || 0);
+            var tok = String(gpt2.data[bh.token].token || "").replace(/^ /, "") || "␣";
+            return tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
+              (DE ? " → jetzt " : " → now ") + (vals[bh.dim] || 0).toFixed(3) +
               (DE ? " · Δ " : " · Δ ") + (delta >= 0 ? "+" : "") + delta.toFixed(3);
           }
         }
@@ -1575,8 +1572,10 @@
       return "";
     });
     canvas.addEventListener("pointerleave", function () {
-      if (hoverDim === -1) return;
+      if (hoverDim === -1 && gpt2.hoverDim === -1 && gpt2.hoverToken === -1) return;
       hoverDim = -1;
+      gpt2.hoverDim = -1;
+      gpt2.hoverToken = -1;
       canvas.style.cursor = "default";
       draw();
     });
