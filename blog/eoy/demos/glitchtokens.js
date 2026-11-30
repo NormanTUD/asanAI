@@ -48,14 +48,11 @@
         '</div>' +
       '</div>' +
       '<div class="ls-gt-side">' +
-        '<div class="ls-gt-kicker">' + (DE ? "Was das Modell sieht" : "What the model sees") + '</div>' +
-        '<div class="ls-gt-flow"><span class="ls-gt-node">String</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-token">' + esc("_SolidGoldMagikarp") + '</span><span class="ls-gt-arrow">→</span><span class="ls-gt-node is-bundle">' + (DE ? "Richtungen" : "directions") + '</span></div>' +
-        '<div class="ls-gt-tokenline"><span class="ls-gt-token">' + esc("_SolidGoldMagikarp") + '</span></div>' +
         '<div class="ls-gt-bundle-label">' + (DE ? "Das bekommt das Modell" : "What the model receives") + '</div>' +
         '<div class="ls-gt-bundle-sub">' + (DE ? "viele Richtungen im 3D-Raum · jeder Winkel vom Ursprung (0,0,0) repräsentiert ein Token · echte Modelle haben Tausende Dimensionen" : "many directions in 3D space · each angle from the origin (0,0,0) represents a token · real models have thousands of dimensions") + '</div>' +
         '<div class="ls-gt-vector-wrap"><canvas class="ls-gt-vector" aria-label="' + (DE ? "Sich drehende, viele Token-Richtungen im dreidimensionalen Raum, alle vom Ursprung aus. Fahre über einen Punkt, um das Token zu sehen." : "Rotating many token directions in three-dimensional space, all from the origin. Hover a point to see the token.") + '"></canvas></div>' +
         '<div class="ls-gt-legend"><span><i class="is-row"></i>' + (DE ? "Token-Richtungen" : "token directions") + '</span></div>' +
-        '<p class="ls-gt-note">' + (DE ? "Das Modell sieht nur die Vektoren. Der String existiert nur links im Chat; rechts beginnt die Rechnung mit Vektoren." : "The model sees only the vectors. The string exists only in the left chat; on the right, the computation starts with vectors.") + '</p>' +
+        '<p class="ls-gt-note">' + (DE ? "Das Modell sieht nie einzelne Buchstaben oder gar Tokens, sondern nur ihre Vektoren." : "The model never sees individual letters or even tokens, only their vectors.") + '</p>' +
         '<div class="ls-gt-strawberry"><span class="ls-gt-straw-label">strawberry</span><span class="ls-gt-arrow">→</span>' + strawHtml + '<span class="ls-gt-straw-meta">' + (DE ? "3 Tokens (GPT-2)" : "3 tokens (GPT-2)") + '</span></div>' +
         '<p class="ls-gt-consequence"><b>' + (DE ? "Deshalb" : "Therefore,") + '</b> ' + (DE ? "zählt das LLM die drei „r“ in <b>strawberry</b> nicht zuverlässig: Es sieht keine Buchstaben, nur Richtungen." : "the LLM does not reliably count the three “r”s in <b>strawberry</b>: it sees no letters, only directions.") + '</p>' +
 
