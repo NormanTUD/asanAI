@@ -1559,11 +1559,11 @@
     ]
   };
 
-  var tokenizeIdsBase = tokenizeExamplesStep;
-  tokenizeExamplesStep = {
-    kicker: tokenizeIdsBase.kicker,
-    title: tokenizeIdsBase.title,
-    substeps: [tokenizeIdsBase, glitchTokensStep]
+  var tokenizeBpeBase = tokenizeBpeStep;
+  tokenizeBpeStep = {
+    kicker: tokenizeBpeBase.kicker,
+    title: tokenizeBpeBase.title,
+    substeps: [tokenizeBpeBase, glitchTokensStep]
   };
 
   var weekdayStep = {
@@ -2827,13 +2827,15 @@
   var requestedDay = typeof window.EOY_DAY === "number" ? Math.round(window.EOY_DAY)
     : (bodyEntry > 0 ? bodyEntry : (urlMatch ? parseInt(urlMatch[1], 10) : 0));
   var singleStep = requestedDay >= 1 && requestedDay <= steps.length ? steps[requestedDay - 1] : null;
-  // Day 4 is the tokenizer entry: its own substeps cover token IDs and glitch
-  // tokens, and the BPE demo lives in the next flat step. Keep both inside
-  // eoy/4 instead of sending the reader to eoy/5.
+  // Day 4 is the tokenizer entry: keep token IDs, BPE and the glitch-token
+  // substep together there instead of sending the reader to eoy/5.
   var pairedSubsteps = { 4: [4] };
   var selectedStep = singleStep;
   if (singleStep && pairedSubsteps[requestedDay]) {
-    var extraSteps = pairedSubsteps[requestedDay].map(function (index) { return steps[index]; })
+    var extraSteps = pairedSubsteps[requestedDay].map(function (index) {
+      var extra = steps[index];
+      return extra && extra.substeps ? extra.substeps : extra;
+    }).reduce(function (all, item) { return all.concat(item || []); }, [])
       .filter(function (step) { return !!step; });
     var baseSubsteps = singleStep.substeps ? singleStep.substeps.slice() : [singleStep];
     selectedStep = Object.assign({}, singleStep, { substeps: baseSubsteps.concat(extraSteps) });
