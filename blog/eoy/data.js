@@ -1578,8 +1578,8 @@
 
   var embeddingMergeStep = {
     title: DE ? "Bedeutung wird Geometrie" : "Meaning becomes geometry",
-    kicker: DE ? "1D · 2D · 3D · Tabelle" : "1D · 2D · 3D · table",
-    substeps: [embedSteps[0], weekdayStep, embedSteps[1], embedSteps[2], highdimSteps[0]]
+    kicker: DE ? "1D · 2D · 3D · Woche · Tabelle" : "1D · 2D · 3D · weekdays · table",
+    substeps: [embedSteps[0], embedSteps[1], embedSteps[2], weekdayStep, highdimSteps[0]]
   };
   var attentionMergedGroups = [
     {
