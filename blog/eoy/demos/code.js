@@ -6,9 +6,9 @@
   var esc = core.esc, clamp = core.clamp, lerp = core.lerp, ease = core.ease;
   function codeScene(root, api) {
     var DE = api.lang === "de";
-    var program = DE ? "stimmung.py" : "sentiment.py";
-    var sample = DE ? "Ich mag LLM." : "The lecture was clear and useful.";
-    var modelName = DE ? "oliverguhr/german-sentiment-bert" : "distilbert-base-uncased-finetuned-sst-2-english";
+    var program = "test.py";
+    var sample = DE ? "Ich mag LLM" : "I like LLM";
+    var modelName = DE ? "oliverguhr/german-sentiment-bert" : "cardiffnlp/twitter-roberta-base-sentiment-latest";
     var codeText = [
       "import sys",
       "from transformers import pipeline",
@@ -21,14 +21,14 @@
       "    print(f\"{result['label']}: {result['score']:.4f}\")"
     ];
     var scores = DE
-      ? [["negative", "0.0021"], ["neutral", "0.0064"], ["positive", "0.9915"]]
-      : [["NEGATIVE", "0.0007"], ["POSITIVE", "0.9993"]];
+      ? [["positive", "0.9427"], ["negative", "0.0568"], ["neutral", "0.0005"]]
+      : [["positive", "0.9599"], ["negative", "0.0389"], ["neutral", "0.0012"]];
     var outLines = [(DE ? "Lade " : "Loading ") + modelName + " ..."].concat(scores.map(function (pair) {
       return pair[0] + ": " + pair[1];
     }));
     var commandText = "$ python3 " + program + ' "' + sample + '"';
     var agentText = DE ? "Ich schreibe das Programm und starte es mit einem Beispieltext." : "I'll write the program and run it with a sample text.";
-    var userText = DE ? "Schreib mir ein Python-Programm, dem ich einen Text geben kann und der dann die Stimmung des Textes bewertet." : "Write me a Python program to which I can give a text and which then evaluates the sentiment of the text.";
+    var userText = DE ? "Schreib mir ein Python-Programm, das die Stimmung eines Textes bewertet. Den Text möchte ich beim Start übergeben." : "Write me a Python program that rates the sentiment of a text. I want to pass the text in when I run it.";
     var el = document.createElement("div");
     el.className = "ls-code-monitor";
     el.innerHTML =

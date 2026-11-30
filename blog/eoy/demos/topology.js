@@ -11,10 +11,10 @@
       '<div class="ls-top-intro">' +
         '<span class="ls-top-kicker">' + (DE ? "Topologie" : "Topology") + '</span>' +
         '<b class="ls-top-title">' + (DE ? "Der Raum beginnt sich zu falten" : "Space begins to fold") + '</b>' +
-        '<p class="ls-top-copy">' + (DE ? "Die Punkte werden nicht im sichtbaren 3D-Raum auseinandergerissen. Eine Schicht verschiebt sie in einem viel höheren Raum; wir sehen nur den Schatten dieser Bewegung." : "The points are not torn apart in visible 3D. A layer moves them in a much higher space; we only see the shadow of that motion.") + '</p>' +
+        '<p class="ls-top-copy">' + (DE ? "Die Punktwolken stehen für hochdimensionale Daten. Eine Schicht verschiebt sie in einem noch größeren Raum; wir sehen nur den Schatten dieser Bewegung. Die Tori sind ein Stellvertreter für die Struktur, nicht ihr genauer Inhalt." : "The clouds stand for high-dimensional data. A layer moves them in a still larger space; we see only the shadow of that motion. The tori stand in for the structure, not for its exact content.") + '</p>' +
       '</div>' +
       '<div class="ls-top-stage" data-tip="' + (DE ? "Ziehen dreht die Punktwolke. Weiter zeigt die getrennten Tori." : "Drag to rotate the point cloud. Next shows the separated tori.") + '">' +
-        '<canvas class="ls-top-canvas" role="img" aria-label="' + (DE ? "Zwei verschlungene Tori aus Punkten werden zu zwei getrennten Wolken." : "Two linked tori made of points become two separate clouds.") + '"></canvas>' +
+        '<canvas class="ls-top-canvas" role="img" aria-label="' + (DE ? "Zwei verschlungene Punktwolken in Torusform werden zu zwei getrennten Wolken." : "Two linked point clouds in the shape of tori become two separate clouds.") + '"></canvas>' +
         '<div class="ls-top-hud"><span>' + (DE ? "3D-Schatten von 1000D" : "3D shadow of 1000D") + '</span><span class="ls-top-betti">β0 2 · β1 2</span></div>' +
         '<div class="ls-top-legend"><span class="is-a">' + (DE ? "Torus A" : "Torus A") + '</span><span class="is-b">' + (DE ? "Torus B" : "Torus B") + '</span></div>' +
         '<div class="ls-top-steprail">' +
@@ -23,7 +23,7 @@
           '<span class="ls-top-steplabel"><i data-top-step="1"></i>' + (DE ? "Getrennte Tori" : "Separated tori") + '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="ls-top-note">' + (DE ? "Die Punktwolken sind eine didaktische Projektion, kein echtes Training. Die beiden Tori sind nur Beispiele für komplexe Datenstrukturen." : "The point clouds are a didactic projection, not real training. The two tori are only examples of complex data structures.") + '</div>';
+      '<div class="ls-top-note">' + (DE ? "Die Punktwolken sind eine didaktische Projektion, kein echtes Training. Die beiden Tori stehen für hochdimensionale Punktstrukturen; im LLM sind es keine exakten Ringe." : "The point clouds are a didactic projection, not real training. The two tori stand for high-dimensional point structures; inside an LLM they are not exact rings.") + '</div>';
 
     root.appendChild(el);
     var stage = el.querySelector(".ls-top-stage");
@@ -156,11 +156,11 @@
       all.forEach(function (item) {
         var q = item.q;
         var depth = clamp((q.z + 1.7) / 3.4, 0, 1);
-        var alpha = 0.36 + 0.52 * depth;
-        var rad = 1.15 + 0.95 * depth + (1 - u) * 0.15;
+        var alpha = 0.50 + 0.45 * depth;
+        var rad = 1.60 + 1.25 * depth + (1 - u) * 0.25;
         ctx.fillStyle = item.color;
-        ctx.globalAlpha = alpha * 0.11;
-        ctx.beginPath(); ctx.arc(q.x, q.y, rad * 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha * 0.075;
+        ctx.beginPath(); ctx.arc(q.x, q.y, rad * 2.7, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = alpha;
         ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, Math.PI * 2); ctx.fill();
       });

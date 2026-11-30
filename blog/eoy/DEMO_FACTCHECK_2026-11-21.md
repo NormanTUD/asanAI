@@ -91,12 +91,15 @@ Status: correct.
 
 ### `demos/code.js`
 - `oliverguhr/german-sentiment-bert` and
-  `distilbert-base-uncased-finetuned-sst-2-english` are real model names.
+  `cardiffnlp/twitter-roberta-base-sentiment-latest` are real three-class
+  sentiment model names.
 - The Python `pipeline(..., top_k=None)` shape is correct.
-- The exact scores (`0.9915`, `0.9993`, ...) are illustrative. They were not
-  produced by running the models here, and the German model card recommends
-  its own preprocessing. Do not treat them as measured outputs.
-Status: model names correct; scores illustrative.
+- The displayed scores for `"Ich mag LLM"` (`0.9427`, `0.0568`, `0.0005`) and
+  `"I like LLM"` (`0.9599`, `0.0389`, `0.0012`) were supplied by the editor
+  on 2026-11-30. They were not independently reproduced here, and the German
+  model card recommends its own preprocessing. Do not treat them as measured
+  outputs.
+Status: model names correct; scores editor-supplied.
 
 The scene also says `Keine Updates verfügbar. Alles läuft lokal.` That is a
 desktop joke, not a claim that a real LLM runs locally.
@@ -354,10 +357,10 @@ Status: no factual claim.
 
 ## Remaining open items
 
-1. `demos/code.js` exact sentiment scores are not independently verified.
-   If they should be real, run both models with their recommended
-   preprocessing and replace the numbers; otherwise keep the scene labelled
-   as an example.
+1. `demos/code.js` exact sentiment scores were replaced on 2026-11-30 with
+   editor-supplied values for two inputs. Independent reproduction is still
+   open if the scores should be treated as measured; otherwise keep the scene
+   labelled as an example.
 2. `demos/spacetime.js` still plots synthetic points, not the paper's
    held-out values. The R² is now labelled as the paper value, but the dots and
    the R² do not correspond numerically. Replace the points with the paper
