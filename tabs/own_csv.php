@@ -37,7 +37,7 @@
 					<tr>
 						<td colspan="2"><button onclick='load_shoe_example()'><span class="TRANSLATEME_example_csv_shoe_size"></span></button></td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr>
 						<td>
 							<span class="TRANSLATEME_start"></span>
 						</td>
@@ -45,7 +45,7 @@
 							<input type="number" id="csv_custom_start" value="-10" placeholder="Start" />
 						</td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr>
 						<td>
 							<span class="TRANSLATEME_end"></span>
 						</td>
@@ -53,7 +53,7 @@
 							<input type="number" id="csv_custom_end" value="10" placeholder="End" />
 						</td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr>
 						<td>
 							<span class="TRANSLATEME_stepsize"></span>
 						</td>
@@ -61,7 +61,7 @@
 							<input type="number" id="csv_custom_stepsize" value="1" placeholder="Stepsize" />
 						</td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr>
 						<td>
 							<span class="TRANSLATEME_function_with_explanation"></span>
 						</td>
@@ -69,12 +69,12 @@
 							<input type="text" id="csv_custom_fn" value="2*(x + 1)" data-tr-placeholder="function_placeholder" />
 						</td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr> 
 						<td colspan=2>
 							<button onclick='load_csv_custom_function()'><span class="TRANSLATEME_load_custom_function_csv"></span></button>
 						</td>
 					</tr>
-					<tr class="expert_mode_only">
+					<tr>
 						<td colspan=2>
 							<div id="custom_function_error"></div>
 						</td>
