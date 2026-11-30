@@ -1905,6 +1905,9 @@ h1,h2,h3,h4{
 .ls-bs-kicker{font:600 var(--ls-fs-micro) "Open Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ls-muted)}
 .ls-bs-title{margin:0;font:700 var(--ls-fs-h3) "Barlow",sans-serif;color:var(--ls-ink)}
 .ls-bs-body{margin:0;font:var(--ls-fs-ui-sm)/1.55 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-bs-body + .ls-bs-body{margin-top:7px}
+.ls-bs-formula{margin:0;padding:6px 9px;border-left:3px solid var(--ls-gold);background:rgba(159,151,0,.06);overflow-x:auto}
+.ls-bs-formula .ls-math{margin:0;font-size:var(--ls-fs-ui);text-align:center}
 .ls-bs-points{display:flex;gap:10px;flex-wrap:wrap}
 .ls-bs-points span{padding-left:7px;border-left:2px solid var(--ls-green);font:600 var(--ls-fs-micro)/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-bs-canvas-wrap{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--ls-line);background:var(--ls-paper-2);overflow:hidden}

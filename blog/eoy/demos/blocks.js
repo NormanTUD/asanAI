@@ -51,6 +51,15 @@
         body: "Am Ende, nachdem die Bedeutungen viele Male gemischt und wieder getrennt worden sind, enthält der letzte Vektor des letzten Tokens in der letzten Schicht die Gesamtbedeutung des Kontexts. Man vergleicht diesen Vektor mit den gelernten Richtungen aller Wörter und misst die Winkel. Ein kleiner Winkel heißt: Das Wort passt gut an diese Stelle. In dieser schematischen Ansicht wird das Wort mit dem größten Kosinus ausgewählt; im echten Logit zählt auch die Länge.",
         points: [],
         mini: "unembed",
+      },
+      {
+        id: "residual", label: "Residualstrom", short: "x + Update, × N", icon: "Σ", color: "gold",
+        title: "Residualstrom",
+        body: "Alle diese Schichten addieren auf denselben Datenstrom, den Residualstrom. Man kann ihn sich wie ein gemeinsames Notizbuch vorstellen: Jede Schicht liest den aktuellen Stand und schreibt ihre Information dazu, ohne etwas Vorheriges zu löschen. So bleibt der ursprüngliche Inhalt erhalten und wird Schicht für Schicht ergänzt.\n\nEin Residualnetz macht aus einer Schicht keine Ersetzung, sondern eine Addition. Es gibt einen Backbone $x_n$, auf den die vorherige Antwort beziehungsweise das Update der Schicht addiert wird. Jeder Token hat seinen eigenen Residualstrom. Am Anfang wird er mit den Werten aus dem Embedding und der Positionskodierung dieses Tokens befüllt; danach schreiben Attention und FFN ihre Updates hinein. Die Werte bleiben um 0 zentriert, weil jede Schicht nur eine Änderung addiert, nicht den ganzen Vektor überschreibt.",
+        formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
+        points: [],
+        mini: "residualstream",
+        sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
       }
     ] : [
       {
@@ -95,6 +104,15 @@
         body: "At the end, after meanings have been mixed and separated many times, the final vector of the last token in the last layer contains the overall meaning of the context. It is compared with the learned directions of all words, and the angles are measured. A small angle means the word fits this position well. In this schematic view the word with the largest cosine is selected; in the real logit the length also counts.",
         points: [],
         mini: "unembed",
+      },
+      {
+        id: "residual", label: "Residual stream", short: "x + update, × N", icon: "Σ", color: "gold",
+        title: "Residual stream",
+        body: "All these layers add to the same data stream, the residual stream. Think of it as a shared notebook: every layer reads the current state and writes its information into it without erasing anything that came before. The original content stays and is extended layer by layer.\n\nA residual network turns a layer into an addition rather than a replacement. There is a backbone $x_n$ to which the previous answer, or the layer's update, is added. Every token has its own residual stream. At the start it is filled with the values from that token's embedding and positional encoding; afterwards attention and the FFN write their updates into it. The values stay centred around 0 because each layer only adds a change instead of overwriting the whole vector.",
+        formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
+        points: [],
+        mini: "residualstream",
+        sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
       }
     ];
     blocks[2].body += DE
@@ -544,6 +562,48 @@
       V.label(ctx, DE ? "Werte dürfen > 1 sein; Länge √d, nicht 1" : "values may exceed 1; length √d, not 1", w / 2, h - 7, { font: '600 ' + Math.max(7, api.font("canvas-sm") - 2) + 'px "Open Sans", sans-serif', color: C.muted, align: "center" });
       V.heading(ctx, DE ? "LayerNorm · pro Token" : "LayerNorm · per token", 12, 16, C.petrol, 10, 1);
     }
+    function miniResidualStream(ctx, w, h) {
+      var tokens = [
+        { label: DE ? "Katze" : "cat", color: C.green, values: [0.82, -0.38, 0.44, -0.61, 0.27, 0.54, -0.12, 0.35] },
+        { label: DE ? "sitzt" : "sits", color: C.gold, values: [0.31, 0.67, -0.42, 0.18, -0.55, 0.24, 0.48, -0.29] },
+        { label: DE ? "auf" : "on", color: C.sky, values: [-0.24, 0.39, 0.71, -0.13, 0.46, -0.58, 0.21, 0.12] },
+        { label: DE ? "Matte" : "mat", color: C.lilac, values: [0.58, -0.71, 0.16, 0.43, -0.26, 0.09, 0.64, -0.37] }
+      ];
+      var padL = Math.max(46, w * 0.12);
+      var padR = Math.max(12, w * 0.04);
+      var top = 36;
+      var bottom = h - 27;
+      var rowH = (bottom - top) / tokens.length;
+      var dims = tokens[0].values.length;
+      var span = (w - padL - padR) / dims;
+      var barW = Math.min(16, Math.max(3, span * 0.58));
+      var maxAbs = 0.9;
+      var scale = (rowH * 0.38) / maxAbs;
+      var labelFont = '600 ' + Math.max(8, api.font("canvas-sm") - 1) + 'px "Open Sans", sans-serif';
+      V.heading(ctx, DE ? "Residualstrom · pro Token" : "Residual stream · per token", 12, 16, C.petrol, 10, 1);
+      V.label(ctx, DE ? "Start: Embedding + Position" : "start: embedding + position", w - 10, 16, { font: labelFont, color: C.muted, align: "right" });
+      tokens.forEach(function (token, row) {
+        var y0 = top + rowH * (row + 0.5);
+        ctx.save();
+        ctx.strokeStyle = V.alpha(C.lineStrong, 0.6);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(w - padR, y0);
+        ctx.stroke();
+        ctx.restore();
+        V.label(ctx, token.label, padL - 7, y0 + 3, { font: labelFont, color: token.color, align: "right" });
+        for (var j = 0; j < dims; j++) {
+          var v = clamp(token.values[j], -maxAbs, maxAbs);
+          var cx = padL + (j + 0.5) * span;
+          var y = y0 - v * scale;
+          ctx.fillStyle = V.alpha(token.color, 0.72);
+          ctx.fillRect(cx - barW / 2, Math.min(y, y0), barW, Math.max(1.5, Math.abs(y - y0)));
+        }
+      });
+      V.label(ctx, DE ? "0 = Mitte; jede Schicht addiert nur ihre Änderung." : "0 = centre; every layer only adds its change.", w / 2, h - 8, { font: labelFont, color: C.muted, align: "center" });
+    }
     function miniUnembed(ctx, w, h) {
       miniHits = [];
       var ox = w * 0.16, oy = h * 0.60, s = Math.min(w * 0.20, h * 0.32);
@@ -595,6 +655,7 @@
       else if (kind === "attention") miniAttention(ctx, w, h);
       else if (kind === "ffn") miniFFN(ctx, w, h);
       else if (kind === "layernorm") miniLayerNorm(ctx, w, h);
+      else if (kind === "residualstream") miniResidualStream(ctx, w, h);
       else if (kind === "unembed") miniUnembed(ctx, w, h);
     }
     function miniHitText(x, y) {
@@ -626,6 +687,10 @@
         var safe = String(tex).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
         return '<span class="ls-math ls-math--inline" data-tex="' + safe + '" data-tex-display="false"><code class="ls-tex-source">' + safe + '</code></span>';
       });
+    }
+    function mathBlock(value) {
+      var safe = String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      return '<div class="ls-bs-formula"><div class="ls-math" data-tex="' + safe + '" data-tex-display="true"><code class="ls-tex-source">' + safe + '</code></div></div>';
     }
     function syncSubMarker(sub) {
       var mini = sub ? (sub.mini || "ffn") : null;
@@ -914,9 +979,12 @@
         html += '<h3 class="ls-bs-title">' + esc(sub.title) + '</h3>' +
           '<div class="ls-bs-sub ls-bs-sub--wide">' + (sub.lead ? subText + subCanvas : subCanvas + subText) + '</div>';
       } else {
-        html += '<h3 class="ls-bs-title">' + esc(b.title) + '</h3>' +
-          '<p class="ls-bs-body">' + inlineMathText(b.body) + '</p>' +
-          '<div class="ls-bs-points">' + b.points.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join("") + '</div>';
+        var bodyHtml = String(b.body).split(/\n{2,}/).map(function (chunk) {
+          return '<p class="ls-bs-body">' + inlineMathText(chunk) + '</p>';
+        }).join("");
+        html += '<h3 class="ls-bs-title">' + esc(b.title) + '</h3>' + bodyHtml;
+        if (b.formula) html += mathBlock(b.formula);
+        html += '<div class="ls-bs-points">' + b.points.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join("") + '</div>';
         if (b.id === "transformer") {
           html += '<div class="ls-bs-traj" data-traj-host>' +
             '<div class="ls-bs-traj-head"><b>' + (DE ? "Denken = Punkte verschieben" : "Thinking = moving points") + '</b><span>' + (DE ? "Jede Schicht verschiebt den Token-Vektor neu." : "Every layer moves the token vector again.") + '</span></div>' +
