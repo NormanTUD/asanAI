@@ -7706,7 +7706,6 @@ mtext.ls-d3-eq-label{font-weight:700;color:var(--ls-petrol)}
 .ls-gt-legend span{display:inline-flex;align-items:center;gap:5px}
 .ls-gt-legend i{display:block;width:12px;height:2px;background:var(--ls-gold)}
 .ls-gt-legend i.is-later{background:var(--ls-lilac)}
-.ls-gt-note,.ls-gt-examples{margin:8px 0 0;font:500 9.5px/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-gt-examples b{font:700 9px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ls-petrol);background:rgba(159,151,0,.10);padding:1px 3px;border-radius:3px}
 @media (max-width:760px){
   .ls-gt-scene{grid-template-columns:1fr}
@@ -8025,7 +8024,7 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media(max-height:830px){
   .ls-gt-bundle-sub{display:none}
   .ls-gt-vector-wrap{height:200px}
-  .ls-gt-consequence{display:none}
+  .ls-gt-aha-consequence{display:none}
 }
 @media(max-height:850px){
   .ls-ll-lead{display:none}
@@ -8492,9 +8491,10 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-gt-token{font-size:12px}
 .ls-gt-node{font-size:10px}
 .ls-gt-bundle-label{font-size:14px}
-.ls-gt-bundle-sub{font-size:8.5px}
-.ls-gt-consequence{font-size:10.5px}
-.ls-gt-strawberry{font-size:11px}
+.ls-gt-bundle-sub{font-size:11px}
+.ls-gt-aha-lead{font-size:12px}
+.ls-gt-aha-consequence{font-size:11px}
+.ls-gt-aha .ls-gt-strawberry{font-size:12px}
 .ls-gt-vector-wrap{height:clamp(210px,26vh,260px)}
 @media(max-width:760px){
   .ls-gt-chatcol{min-height:0}
