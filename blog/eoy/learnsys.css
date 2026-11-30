@@ -1879,6 +1879,10 @@ h1,h2,h3,h4{
 .ls-bs-res-plus{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--ls-green);border-radius:50%;background:var(--ls-paper);color:var(--ls-green);font:700 12px/1 "Barlow",sans-serif}
 .ls-bs-res-times{font:700 9px/1 "Open Sans",sans-serif;letter-spacing:.06em;color:var(--ls-green);text-transform:uppercase}
 .ls-bs-residual-note{position:relative;z-index:1;margin-left:auto;padding-left:10px;font:600 9px/1.3 "Open Sans",sans-serif;color:var(--ls-muted);white-space:nowrap}
+.ls-bs-residual{cursor:pointer}
+.ls-bs-residual:hover{border-color:var(--ls-gold)}
+.ls-bs-residual:focus-visible{outline:2px solid var(--ls-gold);outline-offset:2px}
+.ls-bs-residual.is-on{border-color:var(--ls-gold);box-shadow:inset 3px 0 0 var(--ls-gold);background:rgba(159,151,0,.10)}
 .ls-bs-stack{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:0;overflow:auto;min-height:0;padding-right:2px}
 .ls-bs-step{position:relative;display:flex;flex-direction:column;align-items:stretch}
 .ls-bs-card{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center;text-align:left;border:1px solid var(--ls-line);background:#fff;padding:7px 8px;cursor:pointer;color:var(--ls-ink);font:600 var(--ls-fs-ui-sm)/1.2 "Open Sans",sans-serif;transition:border-color .14s ease,box-shadow .14s ease,background .14s ease}
@@ -1908,6 +1912,7 @@ h1,h2,h3,h4{
 .ls-bs-body + .ls-bs-body{margin-top:7px}
 .ls-bs-formula{margin:0;padding:6px 9px;border-left:3px solid var(--ls-gold);background:rgba(159,151,0,.06);overflow-x:auto}
 .ls-bs-formula .ls-math{margin:0;font-size:var(--ls-fs-ui);text-align:center}
+.ls-bs-formula-note{margin:0;font:var(--ls-fs-micro)/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-bs-points{display:flex;gap:10px;flex-wrap:wrap}
 .ls-bs-points span{padding-left:7px;border-left:2px solid var(--ls-green);font:600 var(--ls-fs-micro)/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
 .ls-bs-canvas-wrap{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--ls-line);background:var(--ls-paper-2);overflow:hidden}

@@ -51,15 +51,6 @@
         body: "Am Ende, nachdem die Bedeutungen viele Male gemischt und wieder getrennt worden sind, enthält der letzte Vektor des letzten Tokens in der letzten Schicht die Gesamtbedeutung des Kontexts. Man vergleicht diesen Vektor mit den gelernten Richtungen aller Wörter und misst die Winkel. Ein kleiner Winkel heißt: Das Wort passt gut an diese Stelle. In dieser schematischen Ansicht wird das Wort mit dem größten Kosinus ausgewählt; im echten Logit zählt auch die Länge.",
         points: [],
         mini: "unembed",
-      },
-      {
-        id: "residual", label: "Residualstrom", short: "x + Update, × N", icon: "Σ", color: "gold",
-        title: "Residualstrom",
-        body: "Alle diese Schichten addieren auf denselben Datenstrom, den Residualstrom. Man kann ihn sich wie ein gemeinsames Notizbuch vorstellen: Jede Schicht liest den aktuellen Stand und schreibt ihre Information dazu, ohne etwas Vorheriges zu löschen. So bleibt der ursprüngliche Inhalt erhalten und wird Schicht für Schicht ergänzt.\n\nEin Residualnetz macht aus einer Schicht keine Ersetzung, sondern eine Addition. Es gibt einen Backbone $x_n$, auf den die vorherige Antwort beziehungsweise das Update der Schicht addiert wird. Jeder Token hat seinen eigenen Residualstrom. Am Anfang wird er mit den Werten aus dem Embedding und der Positionskodierung dieses Tokens befüllt; danach schreiben Attention und FFN ihre Updates hinein. Die Werte bleiben um 0 zentriert, weil jede Schicht nur eine Änderung addiert, nicht den ganzen Vektor überschreibt.",
-        formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
-        points: [],
-        mini: "residualstream",
-        sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
       }
     ] : [
       {
@@ -104,15 +95,6 @@
         body: "At the end, after meanings have been mixed and separated many times, the final vector of the last token in the last layer contains the overall meaning of the context. It is compared with the learned directions of all words, and the angles are measured. A small angle means the word fits this position well. In this schematic view the word with the largest cosine is selected; in the real logit the length also counts.",
         points: [],
         mini: "unembed",
-      },
-      {
-        id: "residual", label: "Residual stream", short: "x + update, × N", icon: "Σ", color: "gold",
-        title: "Residual stream",
-        body: "All these layers add to the same data stream, the residual stream. Think of it as a shared notebook: every layer reads the current state and writes its information into it without erasing anything that came before. The original content stays and is extended layer by layer.\n\nA residual network turns a layer into an addition rather than a replacement. There is a backbone $x_n$ to which the previous answer, or the layer's update, is added. Every token has its own residual stream. At the start it is filled with the values from that token's embedding and positional encoding; afterwards attention and the FFN write their updates into it. The values stay centred around 0 because each layer only adds a change instead of overwriting the whole vector.",
-        formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
-        points: [],
-        mini: "residualstream",
-        sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
       }
     ];
     blocks[2].body += DE
@@ -124,11 +106,27 @@
     blocks[3].sub[2].text += DE
       ? "\n\nDas FFN kann auch Entscheidungen treffen, indem es Verschiebungen von Attention rückgängig macht oder weniger stark betont."
       : "\n\nThe FFN can also make decisions by undoing shifts from attention or by emphasising them less.";
+    var residualBlock = {
+      id: "residual",
+      title: DE ? "Residualstrom" : "Residual stream",
+      body: DE
+        ? "Alle diese Schichten addieren auf denselben Datenstrom, den Residualstrom. Man kann ihn sich wie ein gemeinsames Notizbuch vorstellen: Jede Schicht liest den aktuellen Stand und schreibt ihre Information dazu, ohne etwas Vorheriges zu löschen. So bleibt der ursprüngliche Inhalt erhalten und wird Schicht für Schicht ergänzt.\n\nEin Residualnetz macht aus einer Schicht keine Ersetzung, sondern eine Addition. Es gibt einen Backbone $x_n$, auf den die vorherige Antwort beziehungsweise das Update der Schicht addiert wird. Jeder Token hat seinen eigenen Residualstrom. Am Anfang wird er mit den Werten aus dem Embedding und der Positionskodierung dieses Tokens befüllt; danach schreiben Attention und FFN ihre Updates hinein. Die Werte bleiben um 0 zentriert, weil jede Schicht nur eine Änderung addiert, nicht den ganzen Vektor überschreibt."
+        : "All these layers add to the same data stream, the residual stream. Think of it as a shared notebook: every layer reads the current state and writes its information into it without erasing anything that came before. The original content stays and is extended layer by layer.\n\nA residual network turns a layer into an addition rather than a replacement. There is a backbone $x_n$ to which the previous answer, or the layer's update, is added. Every token has its own residual stream. At the start it is filled with the values from that token's embedding and positional encoding; afterwards attention and the FFN write their updates into it. The values stay centred around 0 because each layer only adds a change instead of overwriting the whole vector.",
+      formula: "x_{n+1} = x_n + \\operatorname{dense}(x_n)",
+      formulaNote: DE
+        ? "Das ist die Formel: Normalerweise macht man $x_{n+1} = \\operatorname{dense}(x_n)$, aber hier addiert man das Ergebnis auf das Vorherige."
+        : "This is the formula: normally one computes $x_{n+1} = \\operatorname{dense}(x_n)$, but here the result is added to the previous value.",
+      points: [],
+      mini: "residualstream",
+      sources: [{ label: "He et al. (2016), Deep Residual Learning for Image Recognition", url: "https://arxiv.org/abs/1512.03385" }, { label: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }]
+    };
     var pages = [];
     blocks.forEach(function (b, bi) {
       pages.push({ block: b, blockIndex: bi, sub: null });
       if (b.sub) b.sub.forEach(function (sub) { pages.push({ block: b, blockIndex: bi, sub: sub }); });
     });
+    var residualPageIndex = pages.length;
+    pages.push({ block: residualBlock, blockIndex: -1, sub: null, residual: true });
     function blockStartPage(blockIndex) {
       for (var p = 0; p < pages.length; p++) {
         if (pages[p].blockIndex === blockIndex && !pages[p].sub) return p;
@@ -188,6 +186,16 @@
           openSub(node.getAttribute("data-sub"));
         }
       });
+    });
+    var residualBar = el.querySelector(".ls-bs-residual");
+    residualBar.setAttribute("role", "button");
+    residualBar.setAttribute("tabindex", "0");
+    residualBar.addEventListener("click", function () { setIndex(residualPageIndex); });
+    residualBar.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setIndex(residualPageIndex);
+      }
     });
     var C = api.colors();
     var miniHits = [], miniTips = [];
@@ -968,9 +976,11 @@
       var page = pages[index];
       var b = page.block;
       var sub = page.sub;
-      var stage = page.blockIndex + 1;
+      var stage = page.residual ? null : page.blockIndex + 1;
       syncSubMarker(sub);
-      var kicker = (DE ? "Station " : "Station ") + stage + " / " + blocks.length + (sub ? " · " + esc(sub.title) : "");
+      var kicker = page.residual
+        ? (DE ? "Residualstrom · alle Blöcke" : "Residual stream · all blocks")
+        : (DE ? "Station " : "Station ") + stage + " / " + blocks.length + (sub ? " · " + esc(sub.title) : "");
       var html = '<div class="ls-bs-kicker">' + kicker + '</div>';
       if (sub) {
         var leadClass = sub.lead ? ' class="ls-bs-lead"' : '';
@@ -984,6 +994,7 @@
         }).join("");
         html += '<h3 class="ls-bs-title">' + esc(b.title) + '</h3>' + bodyHtml;
         if (b.formula) html += mathBlock(b.formula);
+        if (b.formulaNote) html += '<p class="ls-bs-formula-note">' + inlineMathText(b.formulaNote) + '</p>';
         html += '<div class="ls-bs-points">' + b.points.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join("") + '</div>';
         if (b.id === "transformer") {
           html += '<div class="ls-bs-traj" data-traj-host>' +
@@ -1061,12 +1072,15 @@
         }
       }
       detail.scrollTop = 0;
-      progress.textContent = (DE ? "Station " : "Station ") + stage + " / " + blocks.length + (sub ? " · " + sub.title : "");
+      progress.textContent = page.residual
+        ? (DE ? "Residualstrom" : "Residual stream")
+        : (DE ? "Station " : "Station ") + stage + " / " + blocks.length + (sub ? " · " + sub.title : "");
       prevBtn.disabled = index === 0;
       nextBtn.textContent = index === pages.length - 1 ? (DE ? "Nächste Folie →" : "Next slide →") : (DE ? "Weiter →" : "Next →");
       stack.querySelectorAll(".ls-bs-card").forEach(function (btn) {
         btn.classList.toggle("is-on", parseInt(btn.getAttribute("data-index"), 10) === page.blockIndex);
       });
+      el.querySelector(".ls-bs-residual").classList.toggle("is-on", !!page.residual);
       requestAnimationFrame(drawMinis);
     }
     function onResize() { drawMinis(); }
@@ -1114,12 +1128,17 @@
       return false;
     }
     function nextBlock() {
+      if (pages[index] && pages[index].residual) return false;
       var cur = pages[index] ? pages[index].blockIndex : 0;
       if (cur >= blocks.length - 1) return false;
       setIndex(blockStartPage(cur + 1));
       return true;
     }
     function prevBlock() {
+      if (pages[index] && pages[index].residual) {
+        setIndex(blockStartPage(blocks.length - 1));
+        return true;
+      }
       var cur = pages[index] ? pages[index].blockIndex : 0;
       if (cur <= 0) return false;
       setIndex(blockStartPage(cur - 1));
