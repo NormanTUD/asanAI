@@ -37,6 +37,29 @@ $showFireworks = in_array($monthDay, ['12-31', '01-01'], true);
 $showSeasonal = $showSnow || $showFireworks;
 $localEditor = is_file(__DIR__ . '/.local-editor');
 $hideExpandAll = is_file(__DIR__ . '/.hide-expand-all');
+$titleTable = '';
+if ($localEditor) {
+	$mdCell = function ($value) {
+		return str_replace('|', '\\|', trim(strip_tags((string) $value)));
+	};
+	$previewTable = [];
+	if (is_file(__DIR__ . '/text_preview.json')) {
+		$decodedTable = json_decode((string) @file_get_contents(__DIR__ . '/text_preview.json'), true);
+		if (is_array($decodedTable)) $previewTable = $decodedTable;
+	}
+	$rows = ['| Tag | Deutsch | English |', '| --- | --- | --- |'];
+	for ($day = 1; $day <= 31; $day++) {
+		$key = (string) $day;
+		$deTitle = isset($previewTable['de'][$key]) && is_array($previewTable['de'][$key]) && isset($previewTable['de'][$key]['title']) && trim((string) $previewTable['de'][$key]['title']) !== ''
+			? $mdCell($previewTable['de'][$key]['title'])
+			: 'Kapitel ' . $day;
+		$enTitle = isset($previewTable['en'][$key]) && is_array($previewTable['en'][$key]) && isset($previewTable['en'][$key]['title']) && trim((string) $previewTable['en'][$key]['title']) !== ''
+			? $mdCell($previewTable['en'][$key]['title'])
+			: 'Chapter ' . $day;
+		$rows[] = '| ' . $day . ' | ' . $deTitle . ' | ' . $enTitle . ' |';
+	}
+	$titleTable = implode("\n", $rows);
+}
 $pageTitle = $eoyDay === null ? 'One Word at a Time | Ten Minutes' : 'One Word at a Time · Day ' . $eoyDay . ' | Ten Minutes';
 
 $embedHeight = 0;
@@ -77,6 +100,9 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 	<title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 	<script>
 		window.TM_LOCAL_EDITOR = <?php echo $localEditor ? 'true' : 'false'; ?>;
+		<?php if ($localEditor): ?>
+		window.EOY_TITLE_TABLE = <?php echo json_encode($titleTable, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+		<?php endif; ?>
 		window.TM_HIDE_EXPAND_ALL = <?php echo $hideExpandAll ? 'true' : 'false'; ?>;
 		window.LS_BUILD = <?php echo (int) $lsBuild; ?>;
 		<?php if ($eoyDay !== null): ?>window.EOY_DAY = <?php echo $eoyDay; ?>;<?php endif; ?>

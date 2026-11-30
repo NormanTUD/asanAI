@@ -39,6 +39,7 @@
       depthQuestions: "{n} Fragen", depthQuestion: "{n} Frage", questionIndex: "Fragen", questionContext: "Was ist der Kontext?", questionDeep: "Warum ist das so?",
       textSize: "Textgröße", mixLabel: "Mix",
       calendar: "Alle Folien", calendarTitle: "Folienübersicht", calendarSearch: "Folien durchsuchen", calendarNoResults: "Keine Folien gefunden.", close: "Schließen",
+      titleTable: "Titelübersicht DE/EN", titleTableHint: "Markdown-Tabelle aller 31 Tage mit deutschen und englischen Titeln.", copyTable: "Tabelle kopieren",
       moreKnowledge: "Mehr erfahren",
             continuation: "Fortsetzung", originalText: "Bisheriger Text",
       edit: "Text bearbeiten", editing: "Text bearbeiten", exitEdit: "Fertig", openAllBoxes: "Alle Boxen öffnen",
@@ -81,6 +82,7 @@
       depthQuestions: "{n} questions", depthQuestion: "{n} question", questionIndex: "Questions", questionContext: "What is the context?", questionDeep: "Why is that so?",
       textSize: "Text size", mixLabel: "Mix",
       calendar: "All slides", calendarTitle: "Slide overview", calendarSearch: "Search slides", calendarNoResults: "No slides found.", close: "Close",
+      titleTable: "Title overview DE/EN", titleTableHint: "Markdown table of all 31 days with German and English titles.", copyTable: "Copy table",
       moreKnowledge: "Learn more",
             continuation: "Continuation", originalText: "Previous text",
       edit: "Edit text", editing: "Edit text", exitEdit: "Done", openAllBoxes: "Open all boxes",
@@ -918,7 +920,10 @@
           '</section>' +
         '</main>' +
         '<div class="ls-bottom-nav"><button type="button" class="ls-btn ls-btn--green ls-btn--nav" id="ls-prev" data-no-height-test="1">' + esc(t("back")) + '</button><button type="button" class="ls-btn ls-btn--green ls-btn--nav" id="ls-next" data-no-height-test="1">' + esc(t("forward")) + '</button></div>' +
-        '<div class="ls-cal-overlay" id="ls-calendar" hidden><div class="ls-cal-panel" role="dialog" aria-modal="true" aria-label="' + esc(t("calendarTitle")) + '"><div class="ls-cal-head"><b>' + esc(t("calendarTitle")) + '</b><span class="ls-cal-tools"><input type="search" class="ls-cal-search" id="ls-calendar-search" placeholder="' + esc(t("calendarSearch")) + '" aria-label="' + esc(t("calendarSearch")) + '" autocomplete="off" spellcheck="false"><button type="button" class="ls-btn ls-btn--tiny" id="ls-calendar-close" data-no-height-test="1" aria-label="' + esc(t("close")) + '">×</button></span></div><div class="ls-cal-grid" id="ls-calendar-grid"></div></div></div>' +
+        '<div class="ls-cal-overlay" id="ls-calendar" hidden><div class="ls-cal-panel" role="dialog" aria-modal="true" aria-label="' + esc(t("calendarTitle")) + '"><div class="ls-cal-head"><b>' + esc(t("calendarTitle")) + '</b><span class="ls-cal-tools"><input type="search" class="ls-cal-search" id="ls-calendar-search" placeholder="' + esc(t("calendarSearch")) + '" aria-label="' + esc(t("calendarSearch")) + '" autocomplete="off" spellcheck="false"><button type="button" class="ls-btn ls-btn--tiny" id="ls-calendar-close" data-no-height-test="1" aria-label="' + esc(t("close")) + '">×</button></span></div><div class="ls-cal-grid" id="ls-calendar-grid"></div>' +
+          (LOCAL_EDITOR && typeof window.EOY_TITLE_TABLE === "string" && window.EOY_TITLE_TABLE
+            ? '<section class="ls-cal-titles" aria-label="' + esc(t("titleTable")) + '"><div class="ls-cal-titles-head"><b>' + esc(t("titleTable")) + '</b><button type="button" class="ls-btn ls-btn--tiny" id="ls-calendar-titles-copy" data-no-height-test="1">' + esc(t("copyTable")) + '</button></div><p class="ls-cal-titles-hint">' + esc(t("titleTableHint")) + '</p><textarea class="ls-cal-titles-text" id="ls-calendar-titles-text" readonly spellcheck="false" aria-label="' + esc(t("titleTable")) + '">' + esc(window.EOY_TITLE_TABLE) + '</textarea></section>'
+            : '') + '</div></div>' +
         '<div class="ls-cal-overlay" id="ls-layout" hidden><div class="ls-cal-panel ls-layout-panel" role="dialog" aria-modal="true" aria-label="' + esc(t("layoutTitle")) + '"><div class="ls-cal-head"><b>' + esc(t("layoutTitle")) + '</b><button type="button" class="ls-btn ls-btn--tiny" id="ls-layout-close" data-no-height-test="1" aria-label="' + esc(t("close")) + '">×</button></div><p class="ls-layout-hint">' + esc(t("layoutHint")) + '</p><div class="ls-layout-list" id="ls-layout-list"></div><div class="ls-layout-foot"><a class="ls-btn ls-btn--tiny" data-ls-solo target="_blank" rel="noopener">' + esc(t("soloDemo")) + '</a><button type="button" class="ls-btn ls-btn--tiny" data-layout-action="reset">' + esc(t("resetLayout")) + '</button></div></div></div>' +
         '<div class="ls-cal-overlay" id="ls-json-modal" hidden><div class="ls-cal-panel ls-json-panel" role="dialog" aria-modal="true" aria-label="' + esc(t("jsonTitle")) + '"><div class="ls-cal-head"><b>' + esc(t("jsonTitle")) + '</b><button type="button" class="ls-btn ls-btn--tiny" id="ls-json-close" data-no-height-test="1" aria-label="' + esc(t("close")) + '">×</button></div><p class="ls-layout-hint">' + esc(t("jsonHint")) + '</p><textarea class="ls-json-text" id="ls-json-text" readonly spellcheck="false"></textarea><div class="ls-layout-foot"><button type="button" class="ls-btn ls-btn--tiny" id="ls-json-copy">' + esc(t("copy")) + '</button><button type="button" class="ls-btn ls-btn--tiny" id="ls-json-download">' + esc(t("download")) + '</button></div></div></div>' +
         '<input type="file" id="ls-json-file" accept="application/json,.json" hidden>' +
@@ -975,6 +980,8 @@
     els.calGrid = root.querySelector("#ls-calendar-grid");
     els.calSearch = root.querySelector("#ls-calendar-search");
     els.calClose = root.querySelector("#ls-calendar-close");
+    els.calTitleCopy = root.querySelector("#ls-calendar-titles-copy");
+    els.calTitleText = root.querySelector("#ls-calendar-titles-text");
     els.jsonFile = root.querySelector("#ls-json-file");
     els.layoutOverlay = root.querySelector("#ls-layout");
     els.layoutList = root.querySelector("#ls-layout-list");
@@ -3770,6 +3777,10 @@
       });
     }
     if (els.calClose) els.calClose.addEventListener("click", closeCalendar);
+    if (els.calTitleCopy) els.calTitleCopy.addEventListener("click", function () {
+      if (!els.calTitleText) return;
+      copyText(els.calTitleText.value, function () { flashButton(els.calTitleCopy, t("copied")); });
+    });
     if (els.calOverlay) els.calOverlay.addEventListener("click", function (e) { if (e.target === els.calOverlay) closeCalendar(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && els.calOverlay && !els.calOverlay.hidden) { closeCalendar(); e.preventDefault(); }
