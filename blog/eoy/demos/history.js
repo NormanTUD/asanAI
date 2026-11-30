@@ -360,7 +360,7 @@
     var el = document.createElement("div");
     el.className = "ls-time-scene";
     el.innerHTML = '<header class="ls-time-head">' +
-        '<div class="ls-time-head-copy"><span class="ls-time-kicker">' + (DE ? "Geschichte in fünfzehn Schritten" : "History in fifteen steps") + '</span><span class="ls-time-sub">' + (DE ? "Fünfzehn Stationen, ein Fluss." : "Fifteen stations, one river.") + '</span></div>' +
+        '<div class="ls-time-head-copy"><span class="ls-time-kicker">' + (DE ? "Geschichte in 15 Schritten" : "History in 15 steps") + '</span><span class="ls-time-sub">' + (DE ? "Fünfzehn Stationen, ein Fluss." : "Fifteen stations, one river.") + '</span></div>' +
         '<div class="ls-time-legend" aria-hidden="true">' + STRANDS.map(function (st) { return '<span data-tip="' + (DE ? "Farbe der Stränge: zeigt, zu welchem Themenstrang dieser Schritt gehört." : "Strand colour: shows which theme this step belongs to.") + '"><i style="background:' + st.color + '"></i>' + st.label + '</span>'; }).join("") + '</div>' +
       '</header>' +
       '<div class="ls-time-layout">' +
