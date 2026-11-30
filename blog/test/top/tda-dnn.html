@@ -432,7 +432,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div class="tagrow rv" style="--d:.44s"><span class="tag">lens</span><span class="tag">cover</span><span class="tag">DBSCAN</span></div>
     </div>
     <div class="stage rv" style="--d:.2s">
-      <div class="stage-head"><span>FIG. 08 — MAPPER</span><span class="live">ändere die Linse</span></div>
+      <div class="stage-head"><span>FIG. 08 — MAPPER</span><span class="live">Bins &amp; Linse</span></div>
       <div class="demo" data-demo="mapper"></div>
     </div>
   </div>
@@ -454,7 +454,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div class="tagrow rv" style="--d:.44s"><span class="tag">Naitzat 2020</span><span class="tag">Betti sum</span><span class="tag">layerwise</span></div>
     </div>
     <div class="stage rv" style="--d:.2s">
-      <div class="stage-head"><span>FIG. 09 — LAYERWISE UNTANGLING</span><span class="live">Layer-Slider</span></div>
+      <div class="stage-head"><span>FIG. 09 — LAYERWISE UNTANGLING · SCHEMATISCH</span><span class="live">Layer-Slider</span></div>
       <div class="demo" data-demo="untangle"></div>
     </div>
   </div>
@@ -476,7 +476,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div class="tagrow rv" style="--d:.44s"><span class="tag">ReLU</span><span class="tag">tanh</span><span class="tag">homeomorphism</span></div>
     </div>
     <div class="stage rv" style="--d:.2s">
-      <div class="stage-head"><span>FIG. 10 — ReLU vs TANH</span><span class="live">Layer-Slider</span></div>
+      <div class="stage-head"><span>FIG. 10 — ReLU vs TANH · SCHEMATISCH</span><span class="live">Layer-Slider</span></div>
       <div class="demo" data-demo="activations"></div>
     </div>
   </div>
@@ -889,6 +889,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <span><b>Verstehen</b> — Schicht für Schicht</span>
       <span><b>Messen</b> — Persistenz, Betti, Landscapes, Mapper</span>
       <span><b>Nutzen</b> — Pruning, OOD, Trojaner, Regularisierung</span>
+      <span>Quelle · Neurocomputing 609 (2024) 128513</span>
     </div>
     <div class="callout" style="margin-top:26px;max-width:500px"><span class="callout-mark">◆</span>Wir müssen nicht jede Zahl kennen, um die Form zu verstehen.</div>
   </div>
@@ -922,6 +923,8 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const easeIO=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
 const rand=(a=0,b=1)=>a+Math.random()*(b-a);
 function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
+function rng(seed){let s=(seed>>>0)||1;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function gaussR(R){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function hexRgb(hex){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex,16);return [n>>16&255,n>>8&255,n&255]}
 function rgba(hex,a){const [r,g,b]=hexRgb(hex);return `rgba(${r},${g},${b},${a})`}
@@ -1002,7 +1005,7 @@ function uiSlider(parent,{label='',min=0,max=1,step=.01,value=0,format=v=>v.toFi
 }
 function uiSeg(parent,items,initial,onPick){
   const seg=document.createElement('div');seg.className='seg';
-  items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it;if(i===initial)b.classList.add('on');b.onclick=()=>{$$('button',seg).forEach(x=>x.classList.remove('on'));b.classList.add('on');onPick(i,it)};seg.appendChild(b)});
+  items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it;if(i===initial)b.classList.add('on');b.onclick=()=>{$$('button',seg).forEach(x=>x.classList.remove('on'));b.classList.add('on');onPick(i,it);b.blur()};seg.appendChild(b)});
   parent.appendChild(seg);return seg;
 }
 function uiStat(parent,key,value,accented=true){
@@ -1011,13 +1014,13 @@ function uiStat(parent,key,value,accented=true){
   parent.appendChild(d);return d;
 }
 function uiBtn(parent,label,onClick){
-  const b=document.createElement('button');b.className='chip';b.style.cursor='pointer';b.textContent=label;b.onclick=onClick;parent.appendChild(b);return b;
+  const b=document.createElement('button');b.className='chip';b.style.cursor='pointer';b.textContent=label;b.onclick=()=>{onClick();b.blur()};parent.appendChild(b);return b;
 }
 function setStat(el,value){el.querySelector('.v').textContent=value}
 function playButton(parent,playing,onToggle){
   const b=document.createElement('button');b.className='playbtn';b.setAttribute('aria-label','Play');
   b.innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
-  b.onclick=()=>{playing=!playing;b.innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';onToggle(playing)};
+  b.onclick=()=>{playing=!playing;b.innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';onToggle(playing);b.blur()};
   parent.appendChild(b);return b;
 }
 
@@ -1045,7 +1048,8 @@ function persist(simplices){
   });
   const R=boundary.map(b=>new Set(b));
   const pivot=new Map(); // row -> col
-  const deathOf=new Map(); // birth index -> death index
+  const deathOf=new Map(); // creator index -> destroyer index
+  const creator=new Uint8Array(S.length);
   for(let j=0;j<R.length;j++){
     let col=R[j];
     while(col.size){
@@ -1057,10 +1061,11 @@ function persist(simplices){
         col=next;R[j]=col;
       }else{pivot.set(p,j);deathOf.set(p,j);break}
     }
+    if(col.size===0)creator[j]=1;
   }
   const intervals=[];
   for(let i=0;i<S.length;i++){
-    if(deathOf.has(i))continue;
+    if(!creator[i])continue;
     const s=S[i];
     const dIdx=deathOf.get(i);
     const death=dIdx!==undefined?S[dIdx].val:Infinity;
@@ -1134,6 +1139,57 @@ function knnGraphBetti(points,k=3){
   for(let i=0;i<n;i++)for(let q=0;q<k;q++){const j=dists[i][q][0];const key=i<j?i+','+j:j+','+i;set.add(key)}
   const edges=[...set].map(s=>s.split(',').map(Number));
   return graphBetti(n,edges);
+}
+/* raster topology: beta0 components + beta1 holes of a dilated 2-D point cloud */
+function rasterTopology(points,radius=.09,grid=100){
+  const n=points.length;if(!n)return {b0:0,b1:0};
+  let mnx=Infinity,mxx=-Infinity,mny=Infinity,mxy=-Infinity;
+  for(const p of points){const x=p.x!==undefined?p.x:p[0],y=p.y!==undefined?p.y:p[1];if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
+  mnx-=radius*2;mxx+=radius*2;mny-=radius*2;mxy+=radius*2;
+  const span=Math.max(mxx-mnx,mxy-mny)||1,cw=span/grid,ox=(mnx+mxx)/2,oy=(mny+mxy)/2;
+  const occ=new Uint8Array(grid*grid),r2=(radius/cw)*(radius/cw),R=Math.ceil(radius/cw)+1;
+  for(const p of points){
+    const x=p.x!==undefined?p.x:p[0],y=p.y!==undefined?p.y:p[1];
+    const gx=(x-ox)/cw+grid/2,gy=(y-oy)/cw+grid/2;
+    const i0=Math.max(0,Math.floor(gx)-R),i1=Math.min(grid-1,Math.floor(gx)+R);
+    const j0=Math.max(0,Math.floor(gy)-R),j1=Math.min(grid-1,Math.floor(gy)+R);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+      const dx=i-gx,dy=j-gy;if(dx*dx+dy*dy<=r2)occ[j*grid+i]=1;
+    }
+  }
+  const seen=new Uint8Array(grid*grid);
+  const q=new Int32Array(grid*grid);let b0=0;
+  for(let idx=0;idx<grid*grid;idx++){
+    if(!occ[idx]||seen[idx])continue;
+    b0++;let head=0,tail=0;q[tail++]=idx;seen[idx]=1;
+    while(head<tail){
+      const k=q[head++],x=k%grid,y=(k/grid)|0;
+      if(x>0){const ni=k-1;if(occ[ni]&&!seen[ni]){seen[ni]=1;q[tail++]=ni}}
+      if(x<grid-1){const ni=k+1;if(occ[ni]&&!seen[ni]){seen[ni]=1;q[tail++]=ni}}
+      if(y>0){const ni=k-grid;if(occ[ni]&&!seen[ni]){seen[ni]=1;q[tail++]=ni}}
+      if(y<grid-1){const ni=k+grid;if(occ[ni]&&!seen[ni]){seen[ni]=1;q[tail++]=ni}}
+    }
+  }
+  const out=new Uint8Array(grid*grid);
+  let head=0,tail=0;
+  const push=(i)=>{if(!occ[i]&&!out[i]){out[i]=1;q[tail++]=i}};
+  for(let x=0;x<grid;x++){push(x);push((grid-1)*grid+x)}
+  for(let y=0;y<grid;y++){push(y*grid);push(y*grid+grid-1)}
+  while(head<tail){
+    const k=q[head++],x=k%grid,y=(k/grid)|0;
+    if(x>0)push(k-1);if(x<grid-1)push(k+1);if(y>0)push(k-grid);if(y<grid-1)push(k+grid);
+  }
+  const seen2=new Uint8Array(grid*grid);let b1=0;
+  for(let idx=0;idx<grid*grid;idx++){
+    if(occ[idx]||out[idx]||seen2[idx])continue;
+    b1++;head=0;tail=0;q[tail++]=idx;seen2[idx]=1;
+    while(head<tail){
+      const k=q[head++],x=k%grid,y=(k/grid)|0;
+      const nb=[x>0?k-1:-1,x<grid-1?k+1:-1,y>0?k-grid:-1,y<grid-1?k+grid:-1];
+      for(const ni of nb)if(ni>=0&&!occ[ni]&&!out[ni]&&!seen2[ni]){seen2[ni]=1;q[tail++]=ni}
+    }
+  }
+  return {b0,b1};
 }
 function kmeans(points,k,iters=20){
   let cs=[];for(let i=0;i<k;i++)cs.push({...points[Math.floor(i*points.length/k)]});
@@ -1217,8 +1273,6 @@ prevBtn.addEventListener('click',e=>{e.currentTarget.blur();prev()});
 nextBtn.addEventListener('click',e=>{e.currentTarget.blur();next()});
 
 window.addEventListener('keydown',e=>{
-  const t=e.target;
-  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
   else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev()}
   else if(e.key==='Home'){e.preventDefault();go(0)}
@@ -1301,9 +1355,6 @@ function makeThree(container,opts={}){
     fallback3D(container);
     return null;
   }
-    const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;display:grid;place-items:center;color:#8b95a8;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-align:center;padding:20px';
-    d.textContent='Three.js konnte nicht geladen werden — bitte Internetverbindung prüfen.';container.appendChild(d);return null;
-  }
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
   renderer.setClearColor(0x000000,0);
@@ -1362,26 +1413,6 @@ function glowLine(geometry,color,opacity=1){
   const m=new THREE.LineBasicMaterial({color:new THREE.Color(color),transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false});
   return new THREE.Line(geometry,m);
 }
-
-/* hash / boot */
-(function boot(){
-  const m=location.hash.match(/#s(\d+)/);
-  const start=m?clamp(+m[1]-1,0,total-1):0;
-  // make sure the initially active slide is reset
-  slides.forEach((s,i)=>s.classList.toggle('active',i===start));
-  current=start;
-  // manually set hud through go from a fake state
-  const fake=current;current=-1;
-  // go() needs old >=0 to clean; use direct
-  const s=slides[start];
-  const acc=getComputedStyle(s).getPropertyValue('--accent').trim()||PAL.teal;
-  const acc2=getComputedStyle(s).getPropertyValue('--accent2').trim()||acc;
-  const rgb=getComputedStyle(s).getPropertyValue('--accent-rgb').trim()||'94,234,212';
-  document.body.style.setProperty('--accent',acc);document.body.style.setProperty('--accent2',acc2);document.body.style.setProperty('--accent-rgb',rgb);
-  secEl.textContent=s.dataset.label||'';counterEl.innerHTML=`<b>${String(start+1).padStart(2,'0')}</b> — ${total}`;scNow.textContent=String(start+1).padStart(2,'0');
-  progEl.style.width=(start/(total-1)*100)+'%';prevBtn.disabled=start===0;nextBtn.disabled=start===total-1;
-  setTimeout(()=>{try{const api=ensureDemo(start);if(api&&api.enter)api.enter(true)}catch(e){console.error(e)}},0);
-})();
 
 window.__TDA={go,next,prev,DEMOS,demoState,$,$$};
 /* ============================================================
@@ -1524,7 +1555,7 @@ DEMOS.trojan=function(container){
       ctx.fillStyle='#5eead4';roundRect(ctx,gx,py+12,gw*.55*(acc-.85)/.15,8,4);ctx.fill();
       text(ctx,(acc*100).toFixed(1)+' %',gx+gw*.55,py+42,{size:18,color:'#5eead4',align:'right'});
       text(ctx,'mittlere PD₀-Persistenz '+mean.toFixed(2),gx,py+42,{size:9,color:'rgba(210,220,235,.7)'});
-      text(ctx,'Decorrelate Neurons — aber behalte nützliche Redundanz.',gx,py+68,{size:9,color:'rgba(210,220,235,.75)',font:'serif'});
+      text(ctx,'Decorrelate Neurons — aber behalte nützliche Redundanz.',gx,py+50,{size:9,color:'rgba(210,220,235,.75)',font:'serif'});
       read.innerHTML=`Modus <b style="color:#5eead4">Regularisierung</b><br>Stärke <b style="color:#fbbf24">${Math.round(strength*100)} %</b><br><span style="color:#6f7a8e">PD₀Regularizer</span>`;
     }
   }
@@ -1650,15 +1681,16 @@ DEMOS.functional=function(container){
   const n=10,N=260;
   const mods=[0,0,0,1,1,1,2,2,2,3];
   const moduleColors=[PAL.teal,PAL.violet,PAL.amber,PAL.pink];
-  function gen(within,cross){
+  function gen(within,cross,seed){
+    const R=rng(seed);
     const data=Array.from({length:n},()=>new Float32Array(N));
     for(let s=0;s<N;s++){
-      const z=[randn(),randn(),randn(),randn()];
+      const z=[gaussR(R),gaussR(R),gaussR(R),gaussR(R)];
       for(let j=0;j<n;j++){
         const m=mods[j];
         const other=(z.reduce((a,b)=>a+b,0)-z[m])/Math.sqrt(3);
         const rest=Math.sqrt(Math.max(.02,1-within*within-cross*cross));
-        data[j][s]=within*z[m]+cross*other+rest*randn();
+        data[j][s]=within*z[m]+cross*other+rest*gaussR(R);
       }
     }
     return data;
@@ -1669,11 +1701,11 @@ DEMOS.functional=function(container){
     return M;
   }
   const variants={};
-  for(const [k,w,c] of [['vanilla',.78,.10],['dropout',.93,.035],['batchnorm',.50,.31]]){
-    const M=corrMatrix(gen(w,c));
+  for(const [k,w,c,seed] of [['vanilla',.78,.10,11],['dropout',.93,.035,23],['batchnorm',.70,.18,37]]){
+    const M=corrMatrix(gen(w,c,seed));
     variants[k]={M,ph:cliquePH(M,{maxDim:2})};
   }
-  let kind='vanilla',tau=.46;
+  let kind='vanilla',tau=.22;
   const ui=makeUI(container);
   uiSeg(ui,['Vanilla','Dropout','BatchNorm'],0,(i)=>{kind=['vanilla','dropout','batchnorm'][i];draw()});
   const slider=uiSlider(ui,{label:'Korrelations-Schwelle τ',min:0,max:1,step:.005,value:tau,format:v=>v.toFixed(2),onInput:v=>{tau=v;draw()}});
@@ -1738,10 +1770,10 @@ DEMOS.functional=function(container){
     text(ctx,'1',ch.x+ch.w,ch.y+ch.h+16,{size:7,color:'rgba(140,155,180,.5)',align:'right'});
     text(ctx,'Schwelle τ →',ch.x+ch.w,ch.y+ch.h+34,{size:7,color:'rgba(140,155,180,.45)',align:'right'});
     // variant comparison
-    const mx1=Math.max(...['vanilla','dropout','batchnorm'].map(kk=>{let mx=0;for(let q=0;q<=100;q++)mx=Math.max(mx,bettiAt(variants[kk].ph,1,1-q/100));return mx}));
-    text(ctx,`max β₁ · Vanilla ${mx1.toFixed(0)}`,ch.x,ch.y+ch.h+54,{size:8,color:'rgba(140,155,180,.55)'});
-    text(ctx,kind==='dropout'?'starke Module · frühe Verschmelzung':kind==='batchnorm'?'schwache, verteilte Verbindungen':'moderate funktionale Gruppen',ch.x+ch.w,ch.y+ch.h+54,{size:8,color:'rgba(251,191,36,.65)',align:'right'});
-    read.innerHTML=`Knoten <b style="color:#e9edf6">${n}</b><br>Kanten @ τ <b style="color:#fbbf24">${active.length}</b><br><span style="color:#6f7a8e">${kind}</span>`;
+    const peaks=['vanilla','dropout','batchnorm'].map(kk=>{let mx=0;for(let q=0;q<=100;q++)mx=Math.max(mx,bettiAt(variants[kk].ph,1,1-q/100));return mx});
+    text(ctx,`max β₁ · V ${peaks[0].toFixed(0)} / D ${peaks[1].toFixed(0)} / B ${peaks[2].toFixed(0)}`,ch.x,ch.y+ch.h+30,{size:8,color:'rgba(140,155,180,.55)'});
+    text(ctx,kind==='dropout'?'starke Module · frühe Verschmelzung':kind==='batchnorm'?'schwache, verteilte Verbindungen':'moderate funktionale Gruppen',ch.x+ch.w,ch.y+ch.h+30,{size:8,color:'rgba(251,191,36,.65)',align:'right'});
+    read.innerHTML=`β₀ <b style="color:#5eead4">${b0}</b> · β₁ <b style="color:#fbbf24">${b1}</b><br>Kanten @ τ <b style="color:#e9edf6">${active.length}</b><br><span style="color:#6f7a8e">max β₁ ${peaks.join(' / ')}</span>`;
   }
   return {enter(){draw()},leave(){},resize(){C.resize();draw()}};
 };
@@ -1755,7 +1787,7 @@ DEMOS.funcloop=function(container){
   function train(e){return clamp(.54+.45*(1-Math.exp(-e/17)),0,1)}
   function test(e){return clamp(.51+.45*(1-Math.exp(-e/15))-.055*Math.max(0,(e-38)/22),0,1)}
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Epoch',min:0,max:maxEp,step:.5,value:ep,format:v=>String(Math.round(v)),onInput:v=>{ep=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Epoch',min:0,max:maxEp,step:.5,value:ep,format:v=>String(Math.round(v)),onInput:v=>{ep=v;playing=false;draw()}});
   playButton(ui,false,p=>{playing=p});
   const read=document.createElement('div');
   read.style.cssText='position:absolute;top:48px;right:18px;z-index:5;text-align:right;font-family:var(--mono);font-size:8.5px;line-height:1.9;color:#8b95a8';
@@ -1862,9 +1894,9 @@ DEMOS.semantics=function(container){
       near.map(o=>`${P[o.i].n} <b style="color:#e9edf6">${o.d.toFixed(2)}</b>`).join('<br>')+
       `<br><br><span style="color:#6f7a8e;font-size:7.5px">funktionale Distanz</span>`;
     // legend
-    groupNames.forEach((g,i)=>{const x=26+i*120,y=h-28;ctx.fillStyle=groupColors[i];circle(ctx,x,y,3);ctx.fill();text(ctx,g,x+8,y+3,{size:7.5,color:'rgba(160,175,195,.7)',letter:.3})});
-    text(ctx,'funktionale Distanz ≈ semantische Nähe',w-24,h-28,{size:8,color:'rgba(140,155,180,.55)',align:'right'});
-    text(ctx,'klicke eine Klasse',w/2,h-52,{size:8,color:'rgba(251,191,36,.6)',align:'center',letter:.4});
+    groupNames.forEach((g,i)=>{const x=26+i*120,y=h-86;ctx.fillStyle=groupColors[i];circle(ctx,x,y,3);ctx.fill();text(ctx,g,x+8,y+3,{size:7.5,color:'rgba(160,175,195,.7)',letter:.3})});
+    text(ctx,'funktionale Distanz ≈ semantische Nähe',w-24,h-86,{size:8,color:'rgba(140,155,180,.55)',align:'right'});
+    text(ctx,'klicke eine Klasse',w/2,h-108,{size:8,color:'rgba(251,191,36,.6)',align:'center',letter:.4});
   }
   C.canvas.addEventListener('pointermove',e=>{
     const r=C.canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
@@ -1875,7 +1907,7 @@ DEMOS.semantics=function(container){
   });
   C.canvas.addEventListener('click',()=>{if(hoverIdx>=0){selected=hoverIdx;draw()}});
   const loop=runner((time)=>{draw(time)});
-  return {enter(){loop.start()},leave(){loop.stop()},resize(){C.resize();draw()}};
+  return {enter(){draw();loop.start()},leave(){loop.stop()},resize(){C.resize();draw()}};
 };
 
 DEMOS.betti=function(container){
@@ -2124,7 +2156,7 @@ DEMOS.frontier=function(container){
       text(ctx,q.n,bx-bw/2+18,by+22,{size:11,color:q.c,letter:.4});
       text(ctx,q.d,bx-bw/2+18,by+41,{size:9,color:'rgba(195,205,225,.8)'});
     }else{
-      text(ctx,'Fahre über einen Knoten',w/2,h-64,{size:8,color:'rgba(140,155,180,.45)',align:'center',letter:.4});
+      text(ctx,'Fahre über einen Knoten',w/2,h-86,{size:8,color:'rgba(140,155,180,.45)',align:'center',letter:.4});
     }
   }
   C.canvas.addEventListener('pointermove',e=>{
@@ -2136,7 +2168,7 @@ DEMOS.frontier=function(container){
   });
   C.canvas.addEventListener('pointerleave',()=>{hover=-1;draw(performance.now()/1000)});
   const loop=runner((time)=>{draw(time)});
-  return {enter(){loop.start()},leave(){loop.stop()},resize(){C.resize();draw(0)}};
+  return {enter(){draw(0);loop.start()},leave(){loop.stop()},resize(){C.resize();draw(0)}};
 };
 
 DEMOS.finale=function(container){
@@ -2194,14 +2226,15 @@ DEMOS.neuralpersistence=function(container){
   const layers=[4,5,4];
   const variants={};
   function buildWeights(kind){
+    const seed=kind==='vanilla'?5:kind==='dropout'?17:29;const R=rng(seed);
     const W=[];
     for(let l=0;l<layers.length-1;l++){
       W[l]=[];
       for(let i=0;i<layers[l];i++){W[l][i]=[];for(let j=0;j<layers[l+1];j++){
-        let w;
-        if(kind==='vanilla')w=.22+.55*Math.random();
-        else if(kind==='dropout')w=Math.random()<.55?.58+.40*Math.random():.03+.25*Math.random();
-        else w=.12+.83*Math.random();
+        const same=(i%3)===(j%3);let w;
+        if(kind==='vanilla')w=same?.55+.35*R():.30+.35*R();
+        else if(kind==='dropout')w=same?.75+.22*R():.01+.15*R();
+        else w=same?.55+.30*R():.08+.28*R();
         W[l][i][j]=w;
       }}
     }
@@ -2222,7 +2255,8 @@ DEMOS.neuralpersistence=function(container){
     return {nodes,edges,merges,NP,normNP,maxW,nodeIds};
   }
   for(const k of ['vanilla','dropout','batchnorm'])variants[k]=buildModel(k);
-  let kind='vanilla',t=.52;
+  const maxNP=Math.max(...['vanilla','dropout','batchnorm'].map(k=>variants[k].normNP));
+  let kind='vanilla',t=.42;
   const ui=makeUI(container);
   uiSeg(ui,['Vanilla','Dropout','BatchNorm'],0,(i)=>{kind=['vanilla','dropout','batchnorm'][i];draw()});
   const slider=uiSlider(ui,{label:'Schwelle',min:0,max:1,step:.005,value:t,format:v=>v.toFixed(2),onInput:v=>{t=v;draw()}});
@@ -2286,7 +2320,7 @@ DEMOS.neuralpersistence=function(container){
     // NP gauge
     const py=by+bh+64;
     text(ctx,'NEURAL PERSISTENCE',bx,py,{size:8,color:'rgba(140,155,180,.7)',letter:1.2});
-    const val=model.normNP;
+    const val=model.normNP/(maxNP||1);
     ctx.fillStyle='rgba(255,255,255,.08)';roundRect(ctx,bx,py+12,bw,8,4);ctx.fill();
     const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#5eead4');g.addColorStop(.6,'#a78bfa');g.addColorStop(1,'#fb7185');
     ctx.fillStyle=g;roundRect(ctx,bx,py+12,bw*clamp(val,0,1),8,4);ctx.fill();
@@ -2295,13 +2329,13 @@ DEMOS.neuralpersistence=function(container){
     // compare variants
     const all=['vanilla','dropout','batchnorm'];
     all.forEach((k,i)=>{
-      const v=variants[k].normNP;const yy=py+62+i*24;
+      const v=variants[k].normNP/(maxNP||1);const yy=py+62+i*24;
       text(ctx,k,bx,yy,{size:7,color:k===kind?'#fff':'rgba(140,155,180,.6)',letter:.4});
       ctx.fillStyle='rgba(255,255,255,.07)';roundRect(ctx,bx+64,yy-7,bw-64,4,2);ctx.fill();
       ctx.fillStyle=k===kind?'#fbbf24':'rgba(167,139,250,.45)';roundRect(ctx,bx+64,yy-7,(bw-64)*clamp(v,0,1),4,2);ctx.fill();
       text(ctx,v.toFixed(2),bx+bw,yy,{size:7,color:k===kind?'#fbbf24':'rgba(140,155,180,.55)',align:'right'});
     });
-    read.innerHTML=`Schwelle <b style="color:#5eead4">${t.toFixed(2)}</b><br>Komponenten <b style="color:#e9edf6">${comps}</b><br><span style="color:#6f7a8e">NP normiert</span>`;
+    read.innerHTML=`Schwelle <b style="color:#5eead4">${t.toFixed(2)}</b><br>Komponenten <b style="color:#e9edf6">${comps}</b><br>NP <b style="color:#fbbf24">${model.normNP.toFixed(2)}</b>`;
   }
   return {enter(){draw()},leave(){},resize(){C.resize();draw()}};
 };
@@ -2385,11 +2419,11 @@ DEMOS.loops=function(container){
       circle(ctx,n.x,n.y,inCycle?6:4.3);ctx.fill();ctx.stroke();ctx.restore();
     }
     text(ctx,'GERICHTETES MLP · Relevanzgraph + Skip-Pfade',gx,gy-16,{size:8,color:'rgba(140,155,180,.7)',letter:1.2});
-    text(ctx,`β₁ (Loops) = ${b1}`,gx,gy+gh+28,{size:10,color:'#fbbf24',letter:.5});
-    text(ctx,`Kanten ${active.length} · Knoten ${nodes.length}`,gx,gy+gh+46,{size:8,color:'rgba(140,155,180,.55)'});
-    text(ctx,`Accuracy ${accuracy.toFixed(1)} %`,w-48,gy+gh+28,{size:11,color:'#5eead4',align:'right'});
-    text(ctx,pruned?'Loop entfernt — Kernleistung bleibt':'gelbe Kanten = ein 1-dim Loch',w-48,gy+gh+46,{size:8,color:'rgba(140,155,180,.55)',align:'right'});
-    if(cyc&&!pruned){text(ctx,'klicke „Loop prunen“',w/2,gy+gh+28,{size:8,color:'rgba(251,191,36,.7)',align:'center',letter:.5})}
+    text(ctx,`β₁ (Loops) = ${b1}`,gx,gy+gh+20,{size:10,color:'#fbbf24',letter:.5});
+    text(ctx,`Kanten ${active.length} · Knoten ${nodes.length}`,gx,gy+gh+38,{size:8,color:'rgba(140,155,180,.55)'});
+    text(ctx,`Accuracy ${accuracy.toFixed(1)} %`,w-48,gy+gh+20,{size:11,color:'#5eead4',align:'right'});
+    text(ctx,pruned?'Loop entfernt — Kernleistung bleibt':'gelbe Kanten = ein 1-dim Loch',w-48,gy+gh+38,{size:8,color:'rgba(140,155,180,.55)',align:'right'});
+    if(cyc&&!pruned){text(ctx,'klicke „Loop prunen“',w/2,gy+gh+20,{size:8,color:'rgba(251,191,36,.7)',align:'center',letter:.5})}
     // mini PD
     const px=w-190,py=54;
     ctx.strokeStyle='rgba(255,255,255,.12)';ctx.strokeRect(px,py,90,64);
@@ -2506,8 +2540,8 @@ DEMOS.uncertainty=function(container){
     const tn=clamp(T*1.55,0,1);
     ctx.fillStyle=gg;roundRect(ctx,tx,py+10,gw*.42*tn,7,4);ctx.fill();
     text(ctx,T.toFixed(3),tx+gw*.42,py+38,{size:16,color:tn>.5?'#fb7185':'#5eead4',align:'right'});
-    text(ctx,'je höher, desto fremder die Aktivierungsform',tx,py+58,{size:7.5,color:'rgba(140,155,180,.55)'});
-    text(ctx,'Softmax bleibt selbstsicher — Topologie nicht.',gx,py+58,{size:8.5,color:'rgba(210,220,235,.75)',font:'serif'});
+    text(ctx,'je höher, desto fremder die Aktivierungsform',tx,py+44,{size:7.5,color:'rgba(140,155,180,.55)'});
+    text(ctx,'Softmax bleibt selbstsicher — Topologie nicht.',gx,py+44,{size:8.5,color:'rgba(210,220,235,.75)',font:'serif'});
     read.innerHTML=`Störung <b style="color:#fb7185">${Math.round(distort*100)} %</b><br>TU <b style="color:${tn>.5?'#fb7185':'#5eead4'}">${T.toFixed(3)}</b><br><span style="color:#6f7a8e">Confidence ${(conf*100).toFixed(0)} %</span>`;
   }
   return {enter(){draw()},leave(){},resize(){C.resize();draw()}};
@@ -2547,7 +2581,7 @@ DEMOS.untangle=function(container){
   const data=makeTwoClass();
   let t=0,playing=false,dir=1;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Layer',min:0,max:6,step:.01,value:0,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Layer',min:0,max:6,step:.01,value:0,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false;pos=twoClassPositions(data,t/6);calc();draw(performance.now()/1000)}});
   playButton(ui,false,p=>{playing=p});
   const readout=document.createElement('div');
   readout.style.cssText='position:absolute;top:48px;right:18px;z-index:5;display:flex;gap:18px;text-align:right';
@@ -2556,7 +2590,7 @@ DEMOS.untangle=function(container){
   const b0El=$('#ub0',readout),b1El=$('#ub1',readout),wEl=$('#uw',readout);
   let last={b0:2,b1:2},lastCalc=-1,lastBT=0,pos=[];
   function calc(){
-    const b=knnGraphBetti(pos,2);last=b;b0El.textContent=b.b0;b1El.textContent=b.b1;wEl.textContent=b.b0+b.b1;
+    const b=rasterTopology(pos,.10,100);last=b;b0El.textContent=b.b0;b1El.textContent=b.b1;wEl.textContent=b.b0+b.b1;
   }
   function draw(time){
     const w=C.w,h=C.h;ctx.clearRect(0,0,w,h);grid(ctx,w,h,46,'rgba(255,255,255,.022)');
@@ -2588,13 +2622,13 @@ DEMOS.untangle=function(container){
     // layer indicator
     const dots=7;
     for(let i=0;i<dots;i++){
-      const x=w/2+(i-(dots-1)/2)*26,y=h-44;
+      const x=w/2+(i-(dots-1)/2)*26,y=h-98;
       const on=t>=i-.2;
       ctx.fillStyle=on?'rgba(94,234,212,.9)':'rgba(255,255,255,.15)';
       circle(ctx,x,y,2.4);ctx.fill();
     }
-    text(ctx,'Input: zwei verschachtelte Ringe',w/2,h-25,{size:8,color:'rgba(130,145,170,.55)',align:'center',letter:.6});
-    text(ctx,'Layer '+Math.round(t),24,h-25,{size:9,color:'var(--accent)',letter:1});
+    text(ctx,'Input: zwei verschachtelte Ringe',w/2,h-78,{size:8,color:'rgba(130,145,170,.55)',align:'center',letter:.6});
+    text(ctx,'Layer '+Math.round(t),24,h-78,{size:9,color:'var(--accent)',letter:1});
     text(ctx,'Klasse A',24,42,{size:8,color:rgba(PAL.teal,.85),letter:1});
     text(ctx,'Klasse B',w-24,42,{size:8,color:rgba(PAL.amber,.85),align:'right',letter:1});
   }
@@ -2604,7 +2638,7 @@ DEMOS.untangle=function(container){
     if(Math.abs(t-lastCalc)>.045&&time-lastBT>.12){lastCalc=t;lastBT=time;calc()}
     draw(time);
   });
-  return {enter(){pos=twoClassPositions(data,0);calc();loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
+  return {enter(){pos=twoClassPositions(data,0);calc();draw(0);loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
 };
 
 DEMOS.activations=function(container){
@@ -2612,7 +2646,7 @@ DEMOS.activations=function(container){
   const data=makeTwoClass();
   let t=0,playing=false,dir=1,lastT=0,lastBT=0,cacheR=2,cacheT=2;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Layer',min:0,max:6,step:.01,value:0,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Layer',min:0,max:6,step:.01,value:0,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false;cacheR=rasterTopology(twoClassPositions(data,t/6,{tanh:false}),.10,100).b1;cacheT=rasterTopology(twoClassPositions(data,t/6,{tanh:true}),.10,100).b1;rlb.textContent=cacheR;tnb.textContent=cacheT;draw(performance.now()/1000)}});
   playButton(ui,false,p=>{playing=p});
   const badges=document.createElement('div');
   badges.style.cssText='position:absolute;top:48px;left:18px;right:18px;z-index:5;display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px';
@@ -2643,43 +2677,44 @@ DEMOS.activations=function(container){
     }
     const accR=clamp(0.62+0.37*smooth(t/6),0,1);
     const accT=clamp(0.58+0.36*smooth(t/6)*.9,0,1);
-    text(ctx,`Accuracy ${(accR*100).toFixed(1)}%`,w*.25,h-48,{size:9,color:'rgba(94,234,212,.9)',align:'center'});
-    text(ctx,`Accuracy ${(accT*100).toFixed(1)}%`,w*.75,h-48,{size:9,color:'rgba(167,139,250,.9)',align:'center'});
+    text(ctx,`Accuracy ${(accR*100).toFixed(1)}%`,w*.25,h-88,{size:9,color:'rgba(94,234,212,.9)',align:'center'});
+    text(ctx,`Accuracy ${(accT*100).toFixed(1)}%`,w*.75,h-88,{size:9,color:'rgba(167,139,250,.9)',align:'center'});
   }
   const loop=runner((time,dt)=>{
     if(playing){t+=dt*.38*dir;if(t>=6){t=6;dir=-1}if(t<=0){t=0;dir=1}slider.set(t)}
     if(Math.abs(t-lastT)>.04&&time-lastBT>.14){
       lastT=t;lastBT=time;
-      cacheR=knnGraphBetti(twoClassPositions(data,t/6,{tanh:false}),2).b1;
-      cacheT=knnGraphBetti(twoClassPositions(data,t/6,{tanh:true}),2).b1;
+      cacheR=rasterTopology(twoClassPositions(data,t/6,{tanh:false}),.10,100).b1;
+      cacheT=rasterTopology(twoClassPositions(data,t/6,{tanh:true}),.10,100).b1;
       rlb.textContent=cacheR;tnb.textContent=cacheT;
     }
     draw(time);
   });
-  return {enter(){cacheR=knnGraphBetti(twoClassPositions(data,0,{tanh:false}),2).b1;cacheT=knnGraphBetti(twoClassPositions(data,0,{tanh:true}),2).b1;rlb.textContent=cacheR;tnb.textContent=cacheT;loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
+  return {enter(){cacheR=rasterTopology(twoClassPositions(data,0,{tanh:false}),.10,100).b1;cacheT=rasterTopology(twoClassPositions(data,0,{tanh:true}),.10,100).b1;rlb.textContent=cacheR;tnb.textContent=cacheT;draw(0);loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
 };
 
 /* ---- 11 feature entropy ---- */
 DEMOS.entropy=function(container){
   const C=makeCanvas(container);const {ctx}=C;
   const M=13,E=M*(M-1)/2,NS=14;
+  const ER=rng(7);
   function ringMap(s){
-    const cx=M/2+(Math.random()-.5)*1.1,cy=M/2+(Math.random()-.5)*1.1,r=3.3+(Math.random()-.5)*.5;
+    const cx=M/2+(ER()-.5)*1.1,cy=M/2+(ER()-.5)*1.1,r=3.3+(ER()-.5)*.5;
     const U=Array.from({length:M},()=>new Float32Array(M));
     for(let y=0;y<M;y++)for(let x=0;x<M;x++){
       const d=Math.hypot(x-cx,y-cy);
-      U[y][x]=Math.exp(-((d-r)**2)/(2*1.25*1.25))+.03*Math.random();
+      U[y][x]=Math.exp(-((d-r)**2)/(2*1.25*1.25))+.03*ER();
     }
     return U;
   }
   function blobMap(){
     const U=Array.from({length:M},()=>new Float32Array(M));
-    const k=2+Math.floor(Math.random()*2);
+    const k=2+Math.floor(ER()*2);
     for(let q=0;q<k;q++){
-      const cx=rand(2,M-3),cy=rand(2,M-3),r=rand(1.4,3.1),amp=rand(.6,1);
+      const cx=2+ER()*(M-5),cy=2+ER()*(M-5),r=1.4+ER()*1.7,amp=.6+ER()*.4;
       for(let y=0;y<M;y++)for(let x=0;x<M;x++){const d=Math.hypot(x-cx,y-cy);U[y][x]+=amp*Math.exp(-(d*d)/(2*r*r*.55))}
     }
-    for(let y=0;y<M;y++)for(let x=0;x<M;x++)U[y][x]=clamp(U[y][x]+.05*Math.random(),0,1);
+    for(let y=0;y<M;y++)for(let x=0;x<M;x++)U[y][x]=clamp(U[y][x]+.05*ER(),0,1);
     return U;
   }
   function edgeList(U){
@@ -2828,8 +2863,8 @@ DEMOS.metrics=function(container){
     text(ctx,`‖λ‖ bei Layer 6 = ${(base[6]*scale).toFixed(2)}`,R.x+R.w,R.y-12,{size:9,color:'#fbbf24',align:'right'});
     text(ctx,'mehr Accuracy → mehr Struktur',R.x+R.w,R.y+R.h+30,{size:8,color:'rgba(251,191,36,.65)',align:'right',letter:.4});
     // bottom callout
-    text(ctx,'Gleiches Netz. Andere Definition. Anderes Ergebnis.',w/2,h-42,{size:11,color:'rgba(210,220,235,.8)',align:'center',font:'serif'});
-    text(ctx,'Betti-Summe ↓   ·   Landscape-Norm ↑',w/2,h-26,{size:8,color:'rgba(140,155,180,.6)',align:'center',letter:1.2});
+    text(ctx,'Gleiches Netz. Andere Definition. Anderes Ergebnis.',w/2,h-92,{size:11,color:'rgba(210,220,235,.8)',align:'center',font:'serif'});
+    text(ctx,'Betti-Summe ↓   ·   Landscape-Norm ↑',w/2,h-75,{size:8,color:'rgba(140,155,180,.6)',align:'center',letter:1.2});
   }
   return {enter(){draw()},leave(){},resize(){C.resize();draw()}};
 };
@@ -2876,7 +2911,7 @@ DEMOS.timeseries=function(container){
   const maxVal=mx;
   let t=.35,playing=false,dir=1;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Schwelle ε',min:mn,max:mx,step:.002,value:t,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Schwelle ε',min:mn,max:mx,step:.002,value:t,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false;draw()}});
   playButton(ui,false,p=>{playing=p});
   function land(tt,k){
     const vals=allInt.map(it=>Math.max(0,Math.min(tt-it.b,it.d-tt))).filter(v=>v>0).sort((a,b)=>b-a);
@@ -2922,7 +2957,7 @@ DEMOS.timeseries=function(container){
     weights.forEach((v,i)=>{const bh=bot.h*.45*(v/.92);ctx.fillStyle=i<3?'rgba(251,191,36,.75)':'rgba(255,255,255,.12)';ctx.fillRect(gx+i*12,gy+bot.h*.5-bh,8,bh);});
     text(ctx,'λ₁ λ₂ λ₃',gx,bot.y+bot.h+10,{size:7,color:'rgba(251,191,36,.7)'});
     text(ctx,'λ₁–λ₃ reichen meist',gx,top.y-16,{size:8,color:'rgba(251,191,36,.7)'});
-    text(ctx,'β₀(ε) = '+allInt.filter(it=>it.b<=t&&t<it.d).length,w/2,h-26,{size:8,color:'rgba(140,155,180,.65)',align:'center',letter:.6});
+    text(ctx,'β₀(ε) = '+allInt.filter(it=>it.b<=t&&t<it.d).length,w/2,h-88,{size:8,color:'rgba(140,155,180,.65)',align:'center',letter:.6});
   }
   const loop=runner((time,dt)=>{
     if(playing){t+=dt*.22*(mx-mn)*dir;if(t>=mx){t=mx;dir=-1}if(t<=mn){t=mn;dir=1}slider.set(t)}
@@ -3018,7 +3053,7 @@ DEMOS.rips=function(container){
   const maxE=Math.max(ph.maxVal,.5);
   let eps=0.02,playing=false,dir=1;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Radius ε',min:0,max:maxE,step:.005,value:eps,format:v=>v.toFixed(2),onInput:v=>{eps=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Radius ε',min:0,max:maxE,step:.005,value:eps,format:v=>v.toFixed(2),onInput:v=>{eps=v;playing=false;draw(performance.now()/1000)}});
   playButton(ui,false,p=>{playing=p});
   const readout=document.createElement('div');
   readout.style.cssText='position:absolute;z-index:5;top:48px;right:18px;display:flex;gap:20px;text-align:right';
@@ -3063,14 +3098,14 @@ DEMOS.rips=function(container){
     }
     const b0=bettiAt(ph,0,eps),b1=bettiAt(ph,1,eps);
     b0El.textContent=b0;b1El.textContent=b1;beEl.textContent=eps.toFixed(2);
-    text(ctx,'jeder Punkt: eine ε/2-Kugel',20,h-18,{size:8,color:'rgba(130,145,170,.5)',letter:1});
-    text(ctx,'Kante, wenn Abstand ≤ ε',w-20,h-18,{size:8,color:'rgba(130,145,170,.5)',align:'right',letter:1});
+    text(ctx,'jeder Punkt: eine ε/2-Kugel',20,h-84,{size:8,color:'rgba(130,145,170,.5)',letter:1});
+    text(ctx,'Kante, wenn Abstand ≤ ε',w-20,h-84,{size:8,color:'rgba(130,145,170,.5)',align:'right',letter:1});
   }
   const loop=runner((time,dt)=>{
     if(playing){eps+=dt*.42*dir;if(eps>=maxE){eps=maxE;dir=-1}if(eps<=0){eps=0;dir=1}slider.set(eps)}
     draw(time);
   });
-  return {enter(){loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
+  return {enter(){draw(0);loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw(0)}};
 };
 
 DEMOS.persistence=function(container){
@@ -3174,7 +3209,7 @@ DEMOS.signatures=function(container){
   const intervals=[{b:.06,d:.36},{b:.14,d:.82},{b:.30,d:.61},{b:.40,d:.52},{b:.54,d:.95},{b:.68,d:.78}];
   let t=.46,playing=false,dir=1;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Skala t',min:0,max:1,step:.005,value:t,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false}});
+  const slider=uiSlider(ui,{label:'Skala t',min:0,max:1,step:.005,value:t,format:v=>v.toFixed(2),onInput:v=>{t=v;playing=false;draw()}});
   playButton(ui,false,p=>{playing=p});
   function beta(t){return intervals.filter(i=>i.b<=t&&t<i.d).length}
   function land(t,k){return landscapeAt({intervals:intervals.map(i=>({...i,dim:1}))},1,t,k)}
@@ -3231,7 +3266,7 @@ DEMOS.signatures=function(container){
     if(playing){t+=dt*.22*dir;if(t>=1){t=1;dir=-1}if(t<=0){t=0;dir=1}slider.set(t)}
     draw();
   });
-  return {enter(){loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw()}};
+  return {enter(){draw();loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();draw()}};
 };
 
 DEMOS.mapper=function(container){
@@ -3523,90 +3558,78 @@ DEMOS.blackbox=function(container){
     if(x>x0&&x<x1&&y>40&&y<C.h-40){open=!open;b.textContent=open?'Box schließen':'Box öffnen'}
   });
   function resize(){layout();draw(0)}
-  return {enter(){layout();loop.start()},leave(){loop.stop()},resize(){C.resize();layout();draw(0)}};
+  return {enter(){layout();draw(0);loop.start()},leave(){loop.stop()},resize(){C.resize();layout();draw(0)}};
 };
 
 /* ---- 02 shapes ---- */
 DEMOS.shapes=function(container){
   const C=makeCanvas(container);const {ctx}=C;
-  const N=150;
+  const N=500;
   const names=['Ein Cluster','Zwei Cluster','Ein Ring','Drei Ringe'];
-  function shapePoint(k,u){
-    if(k===0){const a=u*TAU;const r=.78+.12*Math.sin(a*3+1.2);return {x:Math.cos(a)*r,y:Math.sin(a)*r*.92}}
-    if(k===1){const g=Math.floor(u*2);const a=(u*2-g)*TAU;const cx=g===0?-0.62:.62,cy=(g===0?-.08:.08);const r=.30+.05*Math.sin(a*4);return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}}
-    if(k===2){const a=u*TAU;const r=1.02+.025*Math.sin(a*5);return {x:Math.cos(a)*r,y:Math.sin(a)*r}}
-    const g=Math.floor(u*3);const a=(u*3-g)*TAU;const ca=g*TAU/3-Math.PI/2;const cx=Math.cos(ca)*.72,cy=Math.sin(ca)*.58;const r=.33;return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}
+  function shapePoint(k,u,r){
+    if(k===0){
+      const a=u*TAU,R=(.82+.05*Math.sin(a*3+1.2))*Math.sqrt(r);
+      return {x:Math.cos(a)*R,y:Math.sin(a)*R*.92};
+    }
+    if(k===1){
+      const g=Math.floor(u*2),a=(u*2-g)*TAU,cx=g===0?-.62:.62,cy=g===0?-.08:.08,R=.31*Math.sqrt(r);
+      return {x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R};
+    }
+    if(k===2){
+      const a=u*TAU,R=1.02+.025*Math.sin(a*5)+.045*(r-.5);
+      return {x:Math.cos(a)*R,y:Math.sin(a)*R};
+    }
+    const g=Math.floor(u*3),a=(u*3-g)*TAU,ca=g*TAU/3-Math.PI/2,cx=Math.cos(ca)*.72,cy=Math.sin(ca)*.58,R=.33+.035*(r-.5);
+    return {x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R};
   }
-  const us=Array.from({length:N},(_,i)=>(i+Math.random()*.4)/N);
-  let val=0,target=0,playing=false;
+  const PHI=0.6180339887498949;
+  const us=Array.from({length:N},(_,i)=>(i*PHI)%1);
+  const rr=Array.from({length:N},(_,i)=>(i+.5)/N);
+  let val=0,target=0,playing=false,dwell=0,lastTopo=0;
   const ui=makeUI(container);
-  const slider=uiSlider(ui,{label:'Form',min:0,max:3,step:.001,value:0,format:v=>names[Math.min(3,Math.round(v))],onInput:v=>{val=v;target=v;playing=false;update()}});
+  const slider=uiSlider(ui,{label:'Form',min:0,max:3,step:.001,value:0,format:v=>names[Math.min(3,Math.round(v))],onInput:v=>{val=v;target=v;playing=false;generateFromVal();draw(performance.now()/1000)}});
   playButton(ui,false,p=>{playing=p;if(p)target=Math.min(3,Math.round(target+1))});
   const readout=document.createElement('div');
   readout.style.cssText='position:absolute;top:52px;right:20px;z-index:5;display:flex;gap:18px;text-align:right';
   readout.innerHTML=`<div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:#7f8a9e">β₀</div><div id="b0" style="font-family:var(--mono);font-size:26px;color:#f4f6fb">1</div></div><div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:#7f8a9e">β₁</div><div id="b1" style="font-family:var(--mono);font-size:26px;color:var(--accent)">0</div></div>`;
   container.appendChild(readout);
   const b0El=$('#b0',readout),b1El=$('#b1',readout);
-  let pts=[],lastB={b0:1,b1:0};
-  function compute(){
+  let pts=[];
+  function generateFromVal(topology=true){
     const k0=Math.floor(val),k1=Math.min(3,k0+1),f=smooth(val-k0);
     pts=[];
     for(let i=0;i<N;i++){
-      const a=shapePoint(k0,us[i]),b=shapePoint(k1,us[i]);
+      const a=shapePoint(k0,us[i],rr[i]),b=shapePoint(k1,us[i],rr[i]);
       pts.push({x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f)});
     }
-    lastB=knnGraphBetti(pts,3);
-    b0El.textContent=lastB.b0;b1El.textContent=lastB.b1;
+    if(topology){
+      const b=rasterTopology(pts,.09,100);
+      b0El.textContent=b.b0;b1El.textContent=b.b1;
+    }
   }
-  function update(){compute();draw(performance.now()/1000)}
   function draw(time){
     const w=C.w,h=C.h;ctx.clearRect(0,0,w,h);
     const cx=w/2,cy=h/2-.01*h,scale=Math.min(w,h)*.335;
     grid(ctx,w,h,44,'rgba(255,255,255,.022)');
     const P=pts.map(p=>({x:cx+p.x*scale,y:cy+p.y*scale}));
-    // edges among nearest neighbours
-    const edgeSet=new Set();
+    ctx.save();ctx.globalCompositeOperation='lighter';
     for(let i=0;i<N;i++){
-      const ds=[];for(let j=0;j<N;j++)if(i!==j)ds.push([j,Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)]);
-      ds.sort((a,b)=>a[1]-b[1]);
-      for(let q=0;q<3;q++){const j=ds[q][0];edgeSet.add(i<j?i+','+j:j+','+i)}
+      const p=P[i],pulse=.6+.4*Math.sin(time*1.6+i*.4);
+      const col=i%3===0?'167,139,250':'94,234,212';
+      ctx.fillStyle=`rgba(${col},.055)`;circle(ctx,p.x,p.y,4.5);ctx.fill();
+      ctx.fillStyle=`rgba(${col},${.45+.45*pulse})`;circle(ctx,p.x,p.y,1.35);ctx.fill();
     }
-    ctx.save();ctx.lineWidth=.7;
-    for(const key of edgeSet){const [i,j]=key.split(',').map(Number);const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d>scale*.22)continue;
-      ctx.strokeStyle=`rgba(94,234,212,${clamp(1-d/(scale*.22),0,1)*.24})`;ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.stroke()}
     ctx.restore();
-    for(let i=0;i<N;i++){
-      const p=P[i];const pulse=.6+.4*Math.sin(time*1.6+i*.4);
-      ctx.save();ctx.shadowColor='rgba(94,234,212,.8)';ctx.shadowBlur=10*pulse;
-      ctx.fillStyle=i%3===0?'rgba(167,139,250,.9)':'rgba(94,234,212,.9)';
-      circle(ctx,p.x,p.y,2.1);ctx.fill();ctx.restore();
-    }
-    text(ctx,names[Math.min(3,Math.round(val))],w/2,h-22,{size:9,color:'rgba(180,195,215,.65)',align:'center',letter:3});
-    text(ctx,'topologie bleibt unter verformung',24,h-22,{size:8,color:'rgba(130,145,170,.45)',letter:1});
+    text(ctx,names[Math.min(3,Math.round(val))],w/2,h-86,{size:9,color:'rgba(180,195,215,.65)',align:'center',letter:3});
+    text(ctx,'topologie bei fester skala',24,h-86,{size:8,color:'rgba(130,145,170,.45)',letter:1});
   }
-  const loop=runner((time)=>{
-    if(playing||Math.abs(val-target)>.002){val=lerp(val,target,.08);slider.set(val);generateFromVal();}
-    draw(time);
-  });
-  function generateFromVal(){
-    const k0=Math.floor(val),k1=Math.min(3,k0+1),f=smooth(val-k0);
-    pts=[];for(let i=0;i<N;i++){const a=shapePoint(k0,us[i]),b=shapePoint(k1,us[i]);pts.push({x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f)})}
-    lastB=knnGraphBetti(pts,3);b0El.textContent=lastB.b0;b1El.textContent=lastB.b1;
-  }
-  // cycle when playing
-  let dwell=0;
-  const loop2=runner((time,dt)=>{
+  const loop=runner((time,dt)=>{
     if(playing){dwell+=dt;if(dwell>2.4){dwell=0;target=target>=3?0:Math.round(target)+1}}
-    if(playing||Math.abs(val-target)>.002){val=lerp(val,target,.06);slider.set(val);generateFromVal();}
+    if(playing||Math.abs(val-target)>.002){val=lerp(val,target,.06);slider.set(val);const doTopo=time-lastTopo>.12;if(doTopo)lastTopo=time;generateFromVal(doTopo);}
     draw(time);
   });
-  // use the second loop
-  loop.stop();
-  function startPlay(){loop2.start()}
-  // rebind play to use loop2
-  // (playButton already toggles playing; dwell handles cycling)
-  pts=[];generateFromVal();
-  return {enter(){generateFromVal();loop2.start()},leave(){loop2.stop();playing=false},resize(){C.resize();generateFromVal();draw(0)}};
+  generateFromVal();
+  return {enter(){generateFromVal();draw(performance.now()/1000);loop.start()},leave(){loop.stop();playing=false},resize(){C.resize();generateFromVal();draw(0)}};
 };
 
 /* ---- 03 topology zoo ---- */
@@ -3736,6 +3759,18 @@ DEMOS.simplex=function(container){
   return {enter(){loop.start()},leave(){loop.stop()},resize(){T.resize()}};
 };
 
+/* hash / boot */
+(function boot(){
+  const m=location.hash.match(/#s(\d+)/);
+  const start=m?clamp(+m[1]-1,0,total-1):0;
+  if(current>=0){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+    return;
+  }
+  current=-1;
+  slides.forEach(s=>s.classList.remove('active','prev','next'));
+  try{go(start,true)}catch(e){console.error('boot',e)}
+})();
 })();
 
 </script>
