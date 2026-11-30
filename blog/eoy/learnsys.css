@@ -8923,14 +8923,14 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   text-overflow:ellipsis;
   white-space:nowrap;
   color:var(--ls-muted);
-  font:700 7.5px/1.2 "Open Sans",sans-serif;
+  font:700 8.2px/1.2 "Open Sans",sans-serif;
   letter-spacing:.04em;
   text-transform:uppercase;
 }
 .ls-fx-simple .ls-fx-tphase-q{
   margin:0;
   color:var(--ls-soft);
-  font:600 8.5px/1.35 "Open Sans",sans-serif;
+  font:600 10.5px/1.45 "Open Sans",sans-serif;
 }
 .ls-fx-simple .ls-fx-tphase-answer{display:flex;align-items:baseline;gap:5px;min-width:0}
 .ls-fx-simple .ls-fx-tphase-answer b{
@@ -8938,33 +8938,33 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   text-overflow:ellipsis;
   white-space:nowrap;
   color:var(--ls-ink);
-  font:700 14px/1 "Barlow",sans-serif;
+  font:700 17px/1 "Barlow",sans-serif;
 }
-.ls-fx-simple .ls-fx-tphase-answer span{font:600 7px/1 "Open Sans",sans-serif;color:var(--ls-muted);white-space:nowrap}
+.ls-fx-simple .ls-fx-tphase-answer span{font:600 8.2px/1 "Open Sans",sans-serif;color:var(--ls-muted);white-space:nowrap}
 .ls-fx-simple .ls-fx-tphase-answer em{
   margin-left:auto;
   color:var(--ls-green);
-  font:700 6.8px/1 "Open Sans",sans-serif;
+  font:700 7.6px/1 "Open Sans",sans-serif;
   font-style:normal;
   letter-spacing:.04em;
   text-transform:uppercase;
   white-space:nowrap;
 }
 .ls-fx-simple .ls-fx-tphase.is-wrong .ls-fx-tphase-answer em{color:#c95656}
-.ls-fx-simple .ls-fx-tphase-target{color:var(--ls-gold);font:600 7.2px/1.2 "Open Sans",sans-serif}
-.ls-fx-simple .ls-fx-trow{padding:3px 0;border-top:1px solid var(--ls-line)}
+.ls-fx-simple .ls-fx-tphase-target{color:var(--ls-gold);font:600 8.2px/1.2 "Open Sans",sans-serif}
+.ls-fx-simple .ls-fx-trow{padding:4px 0;border-top:1px solid var(--ls-line)}
 .ls-fx-simple .ls-fx-tterm{
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
   color:var(--ls-ink);
-  font:700 9.5px/1.2 "Barlow",sans-serif;
+  font:700 10.5px/1.2 "Barlow",sans-serif;
 }
-.ls-fx-simple .ls-fx-tcell{display:grid;grid-template-columns:minmax(0,1fr) 27px;align-items:center;gap:4px;min-width:0}
+.ls-fx-simple .ls-fx-tcell{display:grid;grid-template-columns:minmax(0,1fr) 31px;align-items:center;gap:4px;min-width:0}
 .ls-fx-simple .ls-fx-tbar{
   position:relative;
   display:block;
-  height:8px;
+  height:9px;
   overflow:hidden;
   border-radius:999px;
   background:var(--ls-line);
@@ -8988,14 +8988,17 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 }
 .ls-fx-simple .ls-fx-tcell small{
   color:var(--ls-ink);
-  font:700 7.5px/1 "Barlow",sans-serif;
+  font:700 8.5px/1 "Barlow",sans-serif;
   font-variant-numeric:tabular-nums;
   text-align:right;
 }
+.ls-fx-simple .ls-fx-tcell.is-wrong .ls-fx-tbar b{background:#c95656}
+.ls-fx-simple .ls-fx-tcell.is-wrong small{color:#c95656}
+.ls-fx-simple .ls-fx-tcell.is-empty{visibility:hidden}
 .ls-fx-simple .ls-fx-tlegend{
   margin:5px 10px 8px;
   color:var(--ls-muted);
-  font:600 7.5px/1.35 "Open Sans",sans-serif;
+  font:600 8.5px/1.35 "Open Sans",sans-serif;
 }
 
 @media(max-width:900px){
@@ -9016,7 +9019,7 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fx-simple .ls-fx-loss-chart svg{height:32px}
   .ls-fx-simple .ls-fx-loss-meta b{font-size:20px}
   .ls-fx-simple .ls-fx-tphase{padding:5px 6px}
-  .ls-fx-simple .ls-fx-tphase-q{font-size:8px}
+  .ls-fx-simple .ls-fx-tphase-q{font-size:9.2px}
   .ls-fx-simple .ls-fx-trow{padding:2px 0}
 }
 

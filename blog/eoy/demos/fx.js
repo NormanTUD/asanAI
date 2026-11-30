@@ -204,13 +204,14 @@
       var rows = TEST_TERMS.map(function (term, termIndex) {
         var cells = data.map(function (t) {
           var p = t.probs[termIndex];
-          var target = term === t.correct ? 100 : 0;
-          return '<span class="ls-fx-tcell"><i class="ls-fx-tbar"><span class="ls-fx-ttarget" style="width:' + target + '%"></span><b style="width:' + p.toFixed(1) + '%"></b></i><small>' + Math.round(p) + '%</small></span>';
+          var ok = term === t.correct;
+          var target = ok ? 100 : 0;
+          return '<span class="ls-fx-tcell ' + (ok ? "is-correct" : "is-wrong") + '"><i class="ls-fx-tbar"><span class="ls-fx-ttarget" style="width:' + target + '%"></span><b style="width:' + p.toFixed(1) + '%"></b></i><small>' + Math.round(p) + '%</small></span>';
         }).join("");
         return '<div class="ls-fx-trow"><b class="ls-fx-tterm">' + esc(term) + '</b>' + cells + '</div>';
       }).join("");
       testGrid.innerHTML = '<div class="ls-fx-tmatrix">' + head + rows + '</div>' +
-        '<p class="ls-fx-tlegend">' + (DE ? "Goldene Spur = gewünschtes Ziel; grüne Spur = aktuelle Wahrscheinlichkeit." : "gold track = desired target; green bar = current probability.") + '</p>';
+        '<p class="ls-fx-tlegend">' + (DE ? "Grün = richtige Antwort, unabhängig vom Wert; rot = falsch; goldene Spur = gewünschtes Ziel." : "green = correct answer, regardless of value; red = wrong; gold track = desired target.") + '</p>';
     }
 
     function renderContext() {
