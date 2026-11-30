@@ -100,4 +100,5 @@ $eoyDay = null;
 $eoyMaxDay = $unlocked;
 $eoyBaseHref = 'blog/eoy/';
 $eoyRootCredit = true;
+$_GET['lang'] = $lang;
 require __DIR__ . '/blog/eoy/_page.php';
