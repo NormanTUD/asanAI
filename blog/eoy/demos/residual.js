@@ -101,7 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
-      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-head"><span>Layer</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><div class="ls-res-gpt2-rail-scale"><span>Block 12</span><span>Embedding</span></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
+      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-head"><span>Layer 1–12</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><div class="ls-res-gpt2-rail-scale"><span>Block 12</span><span>Embedding</span></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
       '<p class="ls-res-caption"></p>';
@@ -154,7 +154,7 @@
       });
     }
     var size = null;
-    var phase = "gpt2";
+    var phase = "notebook";
     var layer = 0;
     var streamLayer = 0;
     var separate = false;
@@ -311,6 +311,10 @@
       var n = Math.round(gpt2.layer);
       return n === 0 ? (DE ? "Embedding" : "embedding") : (DE ? "Transformer-Block " + n + " / 12" : "transformer block " + n + " / 12");
     }
+    function gpt2LayerShort() {
+      var n = Math.round(gpt2.layer);
+      return n === 0 ? (DE ? "Start" : "Start") : "Block " + n;
+    }
     function gpt2ReadoutHTML() {
       return '<span class="ls-res-phase-label">GPT-2</span>' +
         '<b>' + (gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …")) + '</b>' +
@@ -320,7 +324,7 @@
       if (!gpt2SliderRow) return;
       gpt2SliderRow.hidden = phase !== "gpt2";
       if (phase !== "gpt2") return;
-      if (gpt2Output) gpt2Output.textContent = gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …");
+      if (gpt2Output) gpt2Output.textContent = gpt2.data ? gpt2LayerShort() : (DE ? "Lädt …" : "Loading …");
       if (gpt2Stop) {
         gpt2Stop.textContent = gpt2.userStopped ? (DE ? "Weiter" : "Play") : (DE ? "Stopp" : "Stop");
         gpt2Stop.setAttribute("aria-pressed", gpt2.userStopped ? "false" : "true");
@@ -924,7 +928,7 @@
     }
     function drawGpt2(C, w, h, g, now) {
       var pad = Math.max(8, Math.min(16, w * 0.018));
-      var railW = Math.max(88, Math.min(112, w * 0.16));
+      var railW = Math.max(58, Math.min(68, w * 0.105));
       var left = pad + railW;
       var right = w - pad;
       g.save();
@@ -1067,7 +1071,6 @@
       phaseRow.hidden = separate;
       [
         { id: "notebook", label: DE ? "Notizbuch" : "Notebook" },
-        { id: "stream", label: DE ? "Didaktisch" : "Didactic" },
         { id: "gpt2", label: "GPT-2" }
       ].forEach(function (p) {
         var b = document.createElement("button");
