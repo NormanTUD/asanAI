@@ -19,6 +19,10 @@ function eoy_h($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+function eoy_md_cell($value) {
+    return str_replace('|', '\\|', trim(strip_tags((string) $value)));
+}
+
 function eoy_parse_date($raw) {
     $raw = trim((string) $raw);
     $raw = rtrim($raw, ". \t\n\r\0\x0B");
@@ -79,11 +83,34 @@ $previewRaw = $_GET['datum'] ?? $_GET['date'] ?? null;
 $previewDate = is_string($previewRaw) && trim($previewRaw) !== '' ? eoy_parse_date($previewRaw) : null;
 $effective = ($previewDate instanceof DateTimeImmutable) ? $previewDate : new DateTimeImmutable('today');
 
-$previewAll = [];
 $previewFile = __DIR__ . '/text_preview.json';
+$previewDecoded = [];
 if (is_file($previewFile)) {
     $decoded = json_decode((string) @file_get_contents($previewFile), true);
-    if (is_array($decoded) && isset($decoded[$lang]) && is_array($decoded[$lang])) $previewAll = $decoded[$lang];
+    if (is_array($decoded)) $previewDecoded = $decoded;
+}
+$previewAll = isset($previewDecoded[$lang]) && is_array($previewDecoded[$lang]) ? $previewDecoded[$lang] : [];
+
+$localEditor = is_file(__DIR__ . '/.local-editor');
+$titleOverview = '';
+if ($localEditor) {
+    $overviewRows = [
+        '| Tag | Deutsch | English |',
+        '| --- | --- | --- |',
+    ];
+    for ($day = 1; $day <= 31; $day++) {
+        $key = (string) $day;
+        $deEntry = isset($previewDecoded['de'][$key]) && is_array($previewDecoded['de'][$key]) ? $previewDecoded['de'][$key] : null;
+        $enEntry = isset($previewDecoded['en'][$key]) && is_array($previewDecoded['en'][$key]) ? $previewDecoded['en'][$key] : null;
+        $deTitle = is_array($deEntry) && isset($deEntry['title']) && trim((string) $deEntry['title']) !== ''
+            ? eoy_md_cell($deEntry['title'])
+            : 'Kapitel ' . $day;
+        $enTitle = is_array($enEntry) && isset($enEntry['title']) && trim((string) $enEntry['title']) !== ''
+            ? eoy_md_cell($enEntry['title'])
+            : 'Chapter ' . $day;
+        $overviewRows[] = '| ' . $day . ' | ' . $deTitle . ' | ' . $enTitle . ' |';
+    }
+    $titleOverview = implode("\n", $overviewRows);
 }
 
 $titles = [];
@@ -115,7 +142,17 @@ $pageTitle = $isDe ? 'Adventskalender 2026' : 'Advent calendar 2026';
     <link rel="stylesheet" href="scads-theme.css?v=<?php echo (int) @filemtime(__DIR__ . '/scads-theme.css'); ?>">
 </head>
 <body class="adv-page">
-    <main class="adv-shell">
+    <main class="adv-shell<?php echo $localEditor ? ' has-editor' : ''; ?>">
+        <?php if ($localEditor): ?>
+            <aside class="adv-editor-panel" aria-label="<?php echo eoy_h($isDe ? 'Titelübersicht für Lokalbearbeitung' : 'Title overview for local editing'); ?>">
+                <div class="adv-editor-head">
+                    <b><?php echo eoy_h($isDe ? 'Titel aller Tage' : 'Titles for all days'); ?></b>
+                    <button type="button" class="adv-editor-copy" data-adv-copy-titles data-copy-label="<?php echo eoy_h($isDe ? 'Tabelle kopieren' : 'Copy table'); ?>" data-done-label="<?php echo eoy_h($isDe ? 'Kopiert' : 'Copied'); ?>"><?php echo eoy_h($isDe ? 'Tabelle kopieren' : 'Copy table'); ?></button>
+                </div>
+                <p class="adv-editor-hint"><?php echo eoy_h($isDe ? 'Markdown-Tabelle mit den deutschen und englischen Titeln für Tage 1 bis 31.' : 'Markdown table with the German and English titles for days 1 to 31.'); ?></p>
+                <textarea class="adv-editor-table" readonly rows="14" spellcheck="false" aria-label="<?php echo eoy_h($isDe ? 'Markdown-Tabelle der Titel' : 'Markdown table of titles'); ?>"><?php echo eoy_h($titleOverview); ?></textarea>
+            </aside>
+        <?php endif; ?>
         <section class="adv-calendar" aria-label="<?php echo eoy_h($isDe ? 'Adventskalender' : 'Advent calendar'); ?>">
             <div class="adv-grid">
                 <?php for ($day = 1; $day <= 31; $day++):

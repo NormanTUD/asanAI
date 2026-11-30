@@ -26,4 +26,37 @@
             }, delay);
         });
     });
+
+    var copyButton = document.querySelector("[data-adv-copy-titles]");
+    var titleTable = document.querySelector(".adv-editor-table");
+    if (copyButton && titleTable) {
+        var idleLabel = copyButton.dataset.copyLabel || copyButton.textContent;
+        var doneLabel = copyButton.dataset.doneLabel || "Copied";
+        var resetTimer = null;
+        function markCopied() {
+            copyButton.textContent = doneLabel;
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(function () {
+                copyButton.textContent = idleLabel;
+            }, 1400);
+        }
+        function fallbackCopy() {
+            titleTable.focus();
+            titleTable.select();
+            var copied = false;
+            try {
+                copied = document.execCommand("copy");
+            } catch (error) {
+                copied = false;
+            }
+            if (copied) markCopied();
+        }
+        copyButton.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(titleTable.value).then(markCopied, fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        });
+    }
 })();

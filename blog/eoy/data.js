@@ -1485,19 +1485,16 @@
 
   (function mergeGaussSlide() {
     var base = gaussDataStep.substeps;
-    var slide = base[0];
-    var ceres = base[1];
+    var intro = base[0];
+    var ceres = Object.assign({}, base[1]);
     var texts = base[4];
-    slide.kicker = ceres.kicker;
-    slide.title = ceres.title;
-    slide.body = ceres.body + "\n\n" + (DE
+    ceres.body = ceres.body + "\n\n" + (DE
       ? "Die Beobachtungen sind verrauscht: Jeder Punkt liegt neben der wahren Bahn, und die Glockenkurve der Fehler ist breit. Drücke Weiter: Mit jedem Schritt werden die Teleskope besser, die Wolke zieht sich zusammen und die Glockenkurve wird schmaler."
       : "The observations are noisy: every point lies beside the true orbit, and the bell curve of errors is broad. Press Next: with each step the telescopes get better, the cloud contracts and the bell curve gets narrower.");
-    slide.teaser = slide.body;
-    slide.watch = "";
-    slide.demoState = { scene: "gauss", phase: "demo", sigma: 2 };
-    slide.sources = ceres.sources || slide.sources;
-    gaussDataStep.substeps = [slide, texts];
+    ceres.teaser = ceres.body;
+    ceres.watch = "";
+    ceres.demoState = { scene: "gauss", phase: "demo", sigma: 2 };
+    gaussDataStep.substeps = [intro, ceres, texts];
   })();
 
   var tokenizeExamplesStep = Object.assign({}, tokenizeSteps[0], {
@@ -1928,9 +1925,9 @@
     body: DE
       ? "Zwei verschlungene Tori sind in 3D nicht zu trennen, ohne sie zu schneiden. Ein tiefes Netz kann die Punktwolke in einem viel höheren Raum auseinanderfalten: Jede Schicht verschiebt und verbiegt die Daten; der 3D-Schatten zeigt nur einen Ausschnitt aus Tausenden Dimensionen.\n\nDabei ändert sich die Topologie. ReLU ist nicht homeomorph: Sie bildet alle negativen Werte auf 0 ab, ist also nicht injektiv. Dadurch können Löcher zuklappen und Komponenten verschmelzen. tanh ist auf $\\mathbb{R}$ homeomorph, also stetig, bijektiv und mit stetiger Umkehrung; sie verbiegt, ohne zu verkleben. In endlicher Float-Präzision können aber mehrere verschiedene Werte auf dieselbe Zahl gerundet werden. Dann wird auch tanh numerisch nicht-injektiv und kann topologische Information verlieren. Das ist ein numerischer Effekt, kein allgemeiner Beweis, dass tanh immer besser ist."
       : "Two linked tori cannot be separated in 3D without cutting them. A deep network can unfold the point cloud in a much higher space: each layer moves and bends the data; the 3D shadow shows only a slice of thousands of dimensions.\n\nTopology changes in the process. ReLU is not a homeomorphism: it maps every negative value to 0, so it is not injective. Holes can snap shut and components can merge. tanh is a homeomorphism on $\\mathbb{R}$, continuous, bijective, with a continuous inverse; it bends without gluing. In finite float precision, however, different values can be rounded to the same number. Then tanh becomes numerically non-injective too and can lose topological information. That is a numerical effect, not a general proof that tanh is always better.",
-    watch: DE ? "Ziehe die Punktwolke, um sie zu drehen. Drücke Weiter: Die zwei Ringe werden in fünf Schritten zu getrennten Wolken. Beobachte β1: Die sichtbare Schleife verschwindet." : "Drag the point cloud to rotate it. Press Next: the two rings become separate clouds in five steps. Watch β1: the visible loop disappears.",
+    watch: DE ? "Ziehe die Punktwolke, um sie zu drehen. Drücke Weiter: Die verschlungenen Tori werden zu getrennten Tori. Beobachte β1: Die sichtbare Schleife verschwindet." : "Drag the point cloud to rotate it. Press Next: the linked tori become separated tori. Watch β1: the visible loop disappears.",
     demoState: { scene: "topology" },
-    context: DE ? "Die Demo ist eine 3D-Projektion einer viel höherdimensionalen Transformation. Die Punktwolken sind didaktisch, kein echtes Training. β0 zählt Komponenten, β1 zählt eindimensionale Löcher." : "The demo is a 3D projection of a much higher-dimensional transformation. The point clouds are didactic, not real training. β0 counts components, β1 counts one-dimensional holes.",
+    context: DE ? "Die Demo ist eine 3D-Projektion einer viel höherdimensionalen Transformation. Die Punktwolken sind didaktisch, kein echtes Training. Die Tori sind nur Beispiele für komplexe Datenstrukturen. β0 zählt Komponenten, β1 zählt eindimensionale Löcher." : "The demo is a 3D projection of a much higher-dimensional transformation. The point clouds are didactic, not real training. The tori are only examples of complex data structures. β0 counts components, β1 counts one-dimensional holes.",
     deep: DE ? "Eine Homeomorphie ist eine bijektive stetige Abbildung mit stetiger Umkehrung. Sie erhält Zusammenhang und Löcher. ReLU ist auf $\\mathbb{R}^n$ nicht injektiv, weil $x$ und $y$ mit $x,y<0$ beide auf 0 gehen; die negative Halbachse kollabiert. tanh ist auf $\\mathbb{R}$ injektiv, aber ein Float hat nur endlich viele Werte. Bei geringer Mantissenbreite können mehrere reelle Zahlen auf denselben Float fallen; die numerische Abbildung ist dann nicht mehr injektiv." : "A homeomorphism is a bijective continuous map with a continuous inverse. It preserves connectivity and holes. ReLU is not injective on $\\mathbb{R}^n$: any two negative coordinates map to 0, so the negative half-space collapses. tanh is injective on $\\mathbb{R}$, but a float has only finitely many values. With a small mantissa, several real numbers can round to the same float; the numerical map is then no longer injective.",
     boxes: [
       box("topo-homeo", DE ? "Mathematik" : "Mathematics", DE ? "Was heißt homeomorph?" : "What is a homeomorphism?", DE ? "Eine bijektive stetige Abbildung mit stetiger Umkehrung. Sie darf verbiegen, aber nicht verkleben oder aufreißen. ReLU verklebt die ganze negative Halbachse zu 0; tanh verklebt auf $\\mathbb{R}$ nichts." : "A bijective continuous map with a continuous inverse. It may bend, but not glue or tear. ReLU glues the whole negative half-line to 0; tanh glues nothing on $\\mathbb{R}$."),
