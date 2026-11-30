@@ -26,3 +26,17 @@
 - [ ] Abschlussfolie „mouthwateringly gorgeous“, inspirierend, aber nicht überladen; DE/EN synchron.
 - [ ] Root-`eoy.php` mit Testdaten prüfen: 2026-12-01, 2026-12-31, Base-URL, Assets, Credit.
 - [ ] Syntax-/Diff-Checks: `node --check`, `php -l`, `git diff --check`.
+
+## NEU (nach Crash)
+- [ ] Text „Phase 2 abgeschlossen …“ ersetzen durch: Fragen aus Trainingsdatensätzen; gelernt, wie eine Frage aussieht; auch andere Fragen beantworten; andere Aufgaben wie „schreib HTML-Code über die Hauptstadt Frankreichs“; Fine-Tuning-Beispiele für HTML-Seiten; im Text sichtbar machen.
+- [ ] Residual-Stream: alle 7 Token-Streams gleichzeitig untereinander; links Token-Wort, rechts Stream.
+- [ ] Residual-Stream: vertikaler Layer-Slider links; von Embedding bis letzter Transformer-Block und zurück; keine B1–B12-Boxen oben.
+- [ ] Residual-Stream: Layer-Auswahl vertikal, Token-Streams daneben; 12 Transformer-Blöcke klar benennen.
+- [ ] Residual-Stream: Werte vorher normalisieren, damit Unterschiede und Additionen sichtbar sind.
+- [ ] Residual-Stream: Stopp-/Weiter-Option.
+- [ ] Residual-Stream: unten „Gezeigt werden nur die ersten 50 der insgesamt 768 Dimensionen.“
+- [ ] Residual-Stream: Embedding als Keim in hochdimensionaler Landschaft; Streams als wabernde komplexe Mannigfaltigkeit, nur über Bars, nicht überladen.
+- [ ] Generierungsfolie: Optional-Block über moderne Mehrpfad-Methode: mehrere Alternativpfade für einige Tokens, bewerten, besten fortsetzen.
+- [ ] f_θ-Höhe auf Modell-als-Funktion fixieren (kein Layoutsprung).
+- [ ] Abschlussfolie: Pitts/McCulloch, „Erkenne dich selbst“, Erkenntnistrieb, zwei Zitate, Hover „auch der Frau :)“, inspirierend und nicht überladen.
+- [ ] EOY zu Ende bringen und Root-`eoy.php` testen.

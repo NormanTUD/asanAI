@@ -101,8 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
-      '<div class="ls-res-gpt2-slider" hidden><label><span>' + (DE ? "Layer" : "Layer") + '</span><input type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"></label><output class="ls-res-gpt2-layer"></output></div>' +
-      '<div class="ls-res-stage"><canvas class="ls-canvas" role="img"></canvas></div>' +
+      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-head"><span>Layer</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><div class="ls-res-gpt2-rail-scale"><span>Block 12</span><span>Embedding</span></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
       '<p class="ls-res-caption"></p>';
@@ -111,15 +110,33 @@
     var canvas = el.querySelector("canvas");
     var phaseRow = el.querySelector(".ls-res-phases");
     var layerRow = el.querySelector(".ls-res-layers");
-    var gpt2SliderRow = el.querySelector(".ls-res-gpt2-slider");
-    var gpt2Range = el.querySelector(".ls-res-gpt2-slider input");
+    var gpt2SliderRow = el.querySelector(".ls-res-gpt2-rail");
+    var gpt2Range = el.querySelector(".ls-res-gpt2-range");
     var gpt2Output = el.querySelector(".ls-res-gpt2-layer");
+    var gpt2Stop = el.querySelector(".ls-res-gpt2-stop");
     var readout = el.querySelector(".ls-res-readout");
     var streamNote = el.querySelector(".ls-res-note");
     var caption = el.querySelector(".ls-res-caption");
     caption.setAttribute("data-tip", DE ? "Ordnet die Ansicht didaktisch ein." : "Gives the didactic framing of the view.");
     if (gpt2Range) {
       gpt2Range.addEventListener("pointerdown", function () { gpt2.sliding = true; });
+      if (gpt2Stop) gpt2Stop.addEventListener("click", function () {
+        if (gpt2.userStopped) {
+          gpt2.userStopped = false;
+          gpt2.playing = true;
+          gpt2.pauseUntil = 0;
+          gpt2.target = Math.min(GPT2_LAYERS.length - 1, Math.floor(gpt2.layer) + 1);
+          gpt2.nextAt = performance.now() + 800;
+        } else {
+          gpt2.userStopped = true;
+          gpt2.playing = false;
+          gpt2.pauseUntil = 0;
+          if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+        }
+        sync();
+        draw();
+        ensureLoop();
+      });
       ["pointerup", "pointercancel", "blur"].forEach(function (ev) {
         gpt2Range.addEventListener(ev, function () { gpt2.sliding = false; });
       });
@@ -129,6 +146,7 @@
         gpt2.layer = v;
         gpt2.target = v;
         gpt2.nextAt = 0;
+        gpt2.userStopped = false;
         pauseGpt2(60000);
         if (readout) readout.innerHTML = gpt2ReadoutHTML();
         if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
@@ -228,7 +246,9 @@
       tokenHits: [],
       layerHits: [],
       hoverDim: -1,
-      sliding: false
+      hoverToken: -1,
+      sliding: false,
+      userStopped: false
     };
     var gpt2ResumeTimer = 0;
     function gpt2Asset() {
@@ -308,6 +328,10 @@
       gpt2SliderRow.hidden = phase !== "gpt2";
       if (phase !== "gpt2") return;
       if (gpt2Output) gpt2Output.textContent = gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …");
+      if (gpt2Stop) {
+        gpt2Stop.textContent = gpt2.userStopped ? (DE ? "Weiter" : "Play") : (DE ? "Stopp" : "Stop");
+        gpt2Stop.setAttribute("aria-pressed", gpt2.userStopped ? "false" : "true");
+      }
       if (gpt2Range && !gpt2.sliding && document.activeElement !== gpt2Range) {
         gpt2Range.value = String(gpt2.layer);
       }
@@ -318,7 +342,7 @@
       gpt2.pauseUntil = performance.now() + ms;
       gpt2ResumeTimer = setTimeout(function () {
         gpt2ResumeTimer = 0;
-        if (phase !== "gpt2" || !gpt2.data) return;
+        if (phase !== "gpt2" || !gpt2.data || gpt2.userStopped) return;
         gpt2.pauseUntil = 0;
         gpt2.playing = true;
         gpt2.target = Math.min(GPT2_LAYERS.length - 1, Math.floor(gpt2.layer) + 1);
@@ -372,6 +396,14 @@
       var frac = layerPos - lo;
       var prevLayer = frac < 0.04 ? Math.max(0, lo - 1) : lo;
       return gpt2BlendRow(prevLayer, dims);
+    }
+    function gpt2TokenAt(tokenIndex, layerPos, dims) {
+      var lo = Math.floor(layerPos);
+      var hi = Math.min(GPT2_LAYERS.length - 1, lo + 1);
+      var t = ease(clamp(layerPos - lo, 0, 1));
+      var a = gpt2Row(tokenIndex, lo, dims);
+      var b = gpt2Row(tokenIndex, hi, dims);
+      return a.map(function (v, i) { return v + ((b[i] == null ? v : b[i]) - v) * t; });
     }
     function gpt2Mean(values) {
       return values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : 0;
@@ -902,174 +934,127 @@
       g.beginPath(); g.moveTo(plotX, plotBottom); g.lineTo(plotX + plotW, plotBottom); g.stroke();
     }
     function drawGpt2(C, w, h, g, now) {
-      var pad = Math.max(10, Math.min(18, w * 0.022));
-      var left = pad;
+      var pad = Math.max(8, Math.min(16, w * 0.018));
+      var railW = Math.max(88, Math.min(112, w * 0.16));
+      var left = pad + railW;
       var right = w - pad;
       g.save();
-      g.shadowColor = V.alpha(C.petrol, 0.14);
+      g.shadowColor = V.alpha(C.petrol, 0.12);
       g.shadowBlur = 16;
       g.shadowOffsetY = 5;
       g.fillStyle = C.paper;
-      g.fillRect(left, pad, right - left, h - pad * 2);
+      g.fillRect(pad, pad, w - pad * 2, h - pad * 2);
       g.restore();
-      g.strokeStyle = V.alpha(C.lineStrong, 0.75);
-      g.strokeRect(left + 0.5, pad + 0.5, right - left - 1, h - pad * 2 - 1);
+      g.strokeStyle = V.alpha(C.lineStrong, 0.72);
+      g.strokeRect(pad + 0.5, pad + 0.5, w - pad * 2 - 1, h - pad * 2 - 1);
 
       g.fillStyle = C.ink;
-      g.font = '700 ' + Math.max(12, Math.min(17, w * 0.022)) + 'px "Barlow", sans-serif';
+      g.font = '700 ' + Math.max(11, Math.min(16, w * 0.021)) + 'px "Barlow", sans-serif';
       g.textAlign = "left";
       g.textBaseline = "alphabetic";
-      g.fillText(DE ? "GPT-2 Residualstrom · ein Token durch 12 Blöcke" : "GPT-2 residual stream · one token through 12 blocks", left + 14, pad + 24);
+      g.fillText(DE ? "GPT-2 Residualstrom · alle Token, ein gemeinsamer Weg" : "GPT-2 residual stream · all tokens, one shared path", left, pad + 22);
       g.fillStyle = C.soft;
-      g.font = '600 ' + Math.max(8, Math.min(10.5, w * 0.013)) + 'px "Open Sans", sans-serif';
-      g.fillText(DE ? "Satz: „Curiouser and curiouser!“ · Lewis Carroll, Alice im Wunderland (1865)" : "Sentence: “Curiouser and curiouser!” · Lewis Carroll, Alice’s Adventures in Wonderland (1865)", left + 14, pad + 41);
+      g.font = '600 ' + Math.max(7, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
+      g.fillText(DE ? "„Curiouser and curiouser!“ · Lewis Carroll, Alice im Wunderland (1865) · pro Token normalisiert" : "“Curiouser and curiouser!” · Lewis Carroll, Alice’s Adventures in Wonderland (1865) · normalised per token", left, pad + 38);
 
       if (!gpt2.data) {
         g.fillStyle = gpt2.error ? C.lilac : C.muted;
-        g.font = '600 ' + Math.max(10, Math.min(13, w * 0.017)) + 'px "Open Sans", sans-serif';
+        g.font = '600 ' + Math.max(9, Math.min(12, w * 0.016)) + 'px "Open Sans", sans-serif';
         g.fillText(gpt2.error
           ? (DE ? "GPT-2-Daten konnten nicht geladen werden: " + gpt2.error : "Could not load GPT-2 data: " + gpt2.error)
-          : (DE ? "Lade GPT-2-Aktivierungen …" : "Loading GPT-2 activations …"), left + 14, pad + 68);
+          : (DE ? "Lade GPT-2-Aktivierungen …" : "Loading GPT-2 activations …"), left, pad + 62);
         return;
       }
 
-      var tokenY = pad + 56;
-      var tokenH = Math.max(18, Math.min(26, h * 0.05));
-      var tokenX = left + 14;
-      gpt2.tokenHits = [];
-      gpt2.data.forEach(function (item, i) {
-        var label = String(item.token || "").replace(/^ /, "");
-        g.font = '700 ' + Math.max(8, Math.min(11, tokenH * 0.46)) + 'px "Open Sans", sans-serif';
-        var tw = g.measureText(label).width + 14;
-        var on = i === gpt2.token;
-        g.fillStyle = on ? V.alpha(C.gold, 0.18) : V.alpha(C.paper2, 0.82);
-        g.fillRect(tokenX, tokenY, tw, tokenH);
-        g.strokeStyle = on ? V.alpha(C.gold, 0.9) : V.alpha(C.line, 0.8);
-        g.lineWidth = on ? 1.4 : 0.8;
-        g.strokeRect(tokenX + 0.5, tokenY + 0.5, tw - 1, tokenH - 1);
-        g.fillStyle = on ? C.ink : C.soft;
-        g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(label, tokenX + 7, tokenY + tokenH / 2 + 0.5);
-        gpt2.tokenHits.push({ x: tokenX, y: tokenY, w: tw, h: tokenH, i: i });
-        tokenX += tw + 5;
-      });
-      g.fillStyle = C.muted;
-      g.font = '600 ' + Math.max(8, Math.min(10, w * 0.012)) + 'px "Open Sans", sans-serif';
-      g.textAlign = "right"; g.textBaseline = "middle";
-      g.fillText(DE ? "Token auswählen" : "choose token", right - 14, tokenY + tokenH / 2);
-
-      var timeY = tokenY + tokenH + 16;
-      var timeH = Math.max(26, Math.min(38, h * 0.075));
-      var gap = Math.max(2, Math.min(6, w * 0.004));
-      var nodeW = (right - left - 28 - gap * (GPT2_LAYERS.length - 1)) / GPT2_LAYERS.length;
-      var maxAct = Math.max.apply(null, gpt2.activity.concat([1]));
-      gpt2.layerHits = [];
-      g.fillStyle = C.muted;
-      g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
-      g.textAlign = "left"; g.textBaseline = "alphabetic";
-      g.fillText(DE ? "Aktivität pro Block: viel / wenig" : "activity per block: much / little", left + 14, timeY - 5);
-      for (var i = 0; i < GPT2_LAYERS.length; i++) {
-        var nx = left + 14 + i * (nodeW + gap);
-        var active = i === Math.round(gpt2.layer);
-        var reached = i <= gpt2.target;
-        g.fillStyle = active ? V.alpha(C.gold, 0.18) : V.alpha(C.paper2, 0.75);
-        g.fillRect(nx, timeY, nodeW, timeH);
-        g.strokeStyle = active ? V.alpha(C.gold, 0.95) : V.alpha(C.line, reached ? 0.9 : 0.5);
-        g.lineWidth = active ? 1.5 : 0.8;
-        g.strokeRect(nx + 0.5, timeY + 0.5, nodeW - 1, timeH - 1);
-        var act = (gpt2.activity[i] || 0) / maxAct;
-        var ah = Math.max(2, act * (timeH - 10));
-        g.fillStyle = active ? C.gold : V.alpha(C.green, 0.55);
-        g.fillRect(nx + 3, timeY + timeH - 3 - ah, Math.max(2, nodeW - 6), ah);
-        g.fillStyle = active ? C.ink : C.soft;
-        g.font = '700 ' + Math.max(6.5, Math.min(8.5, nodeW * 0.28)) + 'px "Open Sans", sans-serif';
-        g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText(GPT2_LAYERS[i], nx + nodeW / 2, timeY + 9);
-        gpt2.layerHits.push({ x: nx, y: timeY, w: nodeW, h: timeH, i: i });
-      }
-
-      var plotTop = timeY + timeH + 18;
-      var plotBottom = h - pad - 34;
-      var plotX = left + 18;
-      var plotW = right - left - 36;
-      var dims = Math.min(50, (gpt2BlendRow(0, 50) || []).length || 50);
-      var current = gpt2Current(dims, gpt2.layer);
-      var previous = gpt2Previous(dims, gpt2.layer);
-      var mean = gpt2Mean(current);
-      var std = gpt2Std(current, mean);
-      var maxAbs = Math.max(1, gpt2.maxAbs);
-      var zeroY = plotTop + (plotBottom - plotTop) * 0.54;
-      var half = Math.max(18, Math.min((plotBottom - plotTop) / 2 - 8, 76));
+      var top = pad + 52;
+      var bottom = h - pad - 24;
+      var rows = gpt2.data.length;
+      var gap = Math.max(2, Math.min(5, h * 0.009));
+      var rowH = (bottom - top - gap * (rows - 1)) / rows;
+      var labelW = Math.min(74, Math.max(42, (right - left) * 0.16));
+      var plotX = left + labelW + 6;
+      var plotW = Math.max(80, right - plotX - 4);
+      var dims = 50;
       var slot = plotW / dims;
-      var barW = Math.max(1.4, Math.min(10, slot * 0.62));
+      var barW = Math.max(1, Math.min(7, slot * 0.7));
+      var activeLayer = Math.round(gpt2.layer);
+      var prevLayer = gpt2.layer - activeLayer < 0.04 ? Math.max(0, activeLayer - 1) : activeLayer;
       gpt2.hits = [];
 
-      g.strokeStyle = V.alpha(C.lineStrong, 0.55);
-      g.setLineDash([3, 4]);
-      g.beginPath(); g.moveTo(plotX, zeroY); g.lineTo(plotX + plotW, zeroY); g.stroke();
-      g.setLineDash([]);
-      g.fillStyle = C.muted;
-      g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
-      g.textAlign = "right"; g.textBaseline = "middle";
-      g.fillText("0", plotX - 6, zeroY);
+      for (var t = 0; t < rows; t++) {
+        var y0 = top + t * (rowH + gap);
+        var yMid = y0 + rowH * 0.52;
+        var half = Math.max(4, rowH * 0.34);
+        var hoverRow = gpt2.hoverToken === t;
+        g.fillStyle = hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
+        g.fillRect(left, y0, right - left, rowH);
+        g.strokeStyle = V.alpha(C.line, 0.45);
+        g.beginPath(); g.moveTo(left, y0 + rowH); g.lineTo(right, y0 + rowH); g.stroke();
 
-      for (var d = 0; d < dims; d++) {
-        var cx = plotX + slot * (d + 0.5);
-        var x = cx - barW / 2;
-        var pv = previous[d] || 0;
-        var cv = current[d] || 0;
-        var py = zeroY - (pv / maxAbs) * half;
-        var cy = zeroY - (cv / maxAbs) * half;
-        if (gpt2.hoverDim === d) {
-          g.fillStyle = V.alpha(C.line, 0.14);
-          g.fillRect(plotX + slot * d, plotTop, slot, plotBottom - plotTop);
+        var label = String(gpt2.data[t].token || "").replace(/^ /, "") || "␣";
+        if (label.length > 10) label = label.slice(0, 9) + "…";
+        g.fillStyle = hoverRow ? C.ink : C.petrol;
+        g.font = '700 ' + Math.max(7, Math.min(11, rowH * 0.34)) + 'px "Open Sans", sans-serif';
+        g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillText(label, left + 2, yMid - (rowH > 26 ? 3 : 0));
+        if (rowH > 22) {
+          g.fillStyle = C.muted;
+          g.font = '600 ' + Math.max(6, Math.min(8, rowH * 0.24)) + 'px "Open Sans", sans-serif';
+          g.fillText("#" + (t + 1), left + 2, yMid + Math.max(7, rowH * 0.22));
         }
-        g.fillStyle = V.alpha(C.sky, 0.32);
-        g.fillRect(x, Math.min(zeroY, py), barW, Math.max(1, Math.abs(py - zeroY)));
-        g.fillStyle = cv >= 0 ? V.alpha(C.blue, 0.82) : V.alpha(C.lilac, 0.82);
-        g.fillRect(x, Math.min(zeroY, cy), barW, Math.max(1, Math.abs(cy - zeroY)));
-        g.strokeStyle = V.alpha(C.gold, 0.9);
-        g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
-        if (d === 0 || (d + 1) % Math.max(5, Math.ceil(dims / 8)) === 0 || d === dims - 1) {
-          g.fillStyle = gpt2.hoverDim === d ? C.ink : C.muted;
-          g.font = '600 ' + Math.max(6.5, Math.min(8.5, slot * 0.7)) + 'px "Open Sans", sans-serif';
-          g.textAlign = "center"; g.textBaseline = "alphabetic";
-          g.fillText("d" + (d + 1), cx, plotBottom + 14);
+
+        g.strokeStyle = V.alpha(C.lineStrong, 0.35);
+        g.setLineDash([2, 3]);
+        g.beginPath(); g.moveTo(plotX, yMid); g.lineTo(plotX + plotW, yMid); g.stroke();
+        g.setLineDash([]);
+
+        var cur = gpt2TokenAt(t, gpt2.layer, dims);
+        var prev = gpt2Row(t, prevLayer, dims);
+        var mean = gpt2Mean(cur);
+        var std = Math.max(0.0001, gpt2Std(cur, mean));
+        var curN = cur.map(function (v) { return clamp((v - mean) / std, -3.2, 3.2); });
+        var prevN = prev.map(function (v) { return clamp((v - mean) / std, -3.2, 3.2); });
+        var linePts = [];
+
+        for (var d = 0; d < dims; d++) {
+          var cx = plotX + slot * (d + 0.5);
+          var x = cx - barW / 2;
+          var pv = prevN[d] || 0;
+          var cv = curN[d] || 0;
+          var py = yMid - pv * half / 2.4;
+          var cy = yMid - cv * half / 2.4;
+          if (hoverRow && gpt2.hoverDim === d) {
+            g.fillStyle = V.alpha(C.line, 0.14);
+            g.fillRect(plotX + slot * d, y0, slot, rowH);
+          }
+          g.fillStyle = V.alpha(C.sky, 0.30);
+          g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
+          g.fillStyle = cv >= 0 ? V.alpha(C.blue, 0.82) : V.alpha(C.lilac, 0.82);
+          g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
+          if (activeLayer > 0) {
+            g.strokeStyle = V.alpha(C.gold, 0.85);
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
+          }
+          linePts.push([cx, cy]);
+          gpt2.hits.push({ token: t, dim: d, x: plotX + slot * d, y: y0, w: slot, h: rowH });
         }
-        gpt2.hits.push({ x: plotX + slot * d, y: plotTop, w: slot, h: plotBottom - plotTop + 18, i: d });
+
+        if (linePts.length > 1) {
+          g.beginPath();
+          linePts.forEach(function (pt, i) { if (!i) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]); });
+          g.strokeStyle = V.alpha(C.petrol, 0.28);
+          g.lineWidth = 1;
+          g.stroke();
+        }
       }
 
-      var activeLayer = Math.round(gpt2.layer);
-      var deltaText = gpt2.layer === 0 || activeLayer === 0
-        ? (DE ? "Startzustand: Embedding + Position" : "start state: embedding + position")
-        : (DE ? "Block " + activeLayer + " · Δ " + gpt2Mean(current.map(function (v, i) { return Math.abs(v - (previous[i] || 0)); })).toFixed(3) : "block " + activeLayer + " · Δ " + gpt2Mean(current.map(function (v, i) { return Math.abs(v - (previous[i] || 0)); })).toFixed(3));
-      g.fillStyle = C.ink;
-      g.font = '700 ' + Math.max(10, Math.min(13, w * 0.016)) + 'px "Barlow", sans-serif';
-      g.textAlign = "left"; g.textBaseline = "alphabetic";
-      g.fillText(deltaText, plotX, plotTop - 8);
-      g.fillStyle = C.soft;
-      g.font = '600 ' + Math.max(7.5, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
-      g.textAlign = "right";
-      g.fillText((DE ? dims + " von 768 Dimensionen" : dims + " of 768 dimensions") + " · μ " + mean.toFixed(2) + " · σ " + std.toFixed(2), plotX + plotW, plotTop - 8);
-
-      var legendY = h - pad - 12;
+      g.fillStyle = C.muted;
       g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
-      g.textAlign = "left"; g.textBaseline = "middle";
-      var legend = [
-        { c: V.alpha(C.sky, 0.55), t: DE ? "vorher" : "previous" },
-        { c: V.alpha(C.blue, 0.9), t: DE ? "aktuell +" : "current +" },
-        { c: V.alpha(C.lilac, 0.9), t: DE ? "aktuell −" : "current −" },
-        { c: C.gold, t: DE ? "Update" : "update" }
-      ];
-      var lx = plotX;
-      legend.forEach(function (it) {
-        g.fillStyle = it.c;
-        g.fillRect(lx, legendY - 4, 8, 8);
-        g.fillStyle = C.soft;
-        g.fillText(it.t, lx + 12, legendY);
-        lx += g.measureText(it.t).width + 28;
-      });
+      g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText(DE ? "Gezeigt werden nur die ersten 50 der insgesamt 768 Dimensionen." : "Only the first 50 of 768 dimensions are shown.", left, h - pad - 7);
+      g.textAlign = "right";
+      g.fillText(activeLayer === 0 ? (DE ? "Embedding" : "embedding") : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
     }
     function draw(now) {
       if (!size) return;
@@ -1111,36 +1096,6 @@
     function syncLayerButtons(C) {
       layerRow.innerHTML = "";
       if (phase === "gpt2") {
-        if (!gpt2.data) {
-          var loadChip = document.createElement("span");
-          loadChip.className = "ls-chip";
-          loadChip.textContent = gpt2.error
-            ? (DE ? "GPT-2-Daten fehlen" : "GPT-2 data missing")
-            : (DE ? "Lade GPT-2 …" : "Loading GPT-2 …");
-          layerRow.appendChild(loadChip);
-          return;
-        }
-        GPT2_LAYERS.forEach(function (label, i) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "ls-chip" + (i === Math.round(gpt2.layer) ? " is-on" : i < gpt2.target ? " is-done" : "");
-          b.textContent = label;
-          b.setAttribute("data-tip", i === 0
-            ? (DE ? "Startzustand aus Embedding und Position." : "Start state from embedding and position.")
-            : (DE ? "Springt zu Block " + i + "." : "Jumps to block " + i + "."));
-          b.setAttribute("aria-pressed", i === Math.round(gpt2.layer) ? "true" : "false");
-          b.addEventListener("click", function () {
-            phase = "gpt2";
-            gpt2.target = i;
-            gpt2.playing = true;
-            gpt2.nextAt = performance.now() + 1800;
-            if (i === 0) gpt2.layer = 0;
-            sync();
-            draw();
-            ensureLoop();
-          });
-          layerRow.appendChild(b);
-        });
         return;
       }
       if (phase === "notebook") {
@@ -1324,7 +1279,7 @@
       }
     }
     function stepGpt2(now) {
-      if (!gpt2.data || reduced) return;
+      if (!gpt2.data || reduced || gpt2.userStopped) return;
       if (gpt2.tokenStart) {
         gpt2.tokenMix = clamp((now - gpt2.tokenStart) / 620, 0, 1);
         gpt2.activity = gpt2Activity();
@@ -1385,6 +1340,7 @@
         layer = NOTE_LAYERS.length;
         startNote();
       } else if (phase === "stream") {
+        if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
         streamLayer = 0;
         normStep = 0;
         resetStream();
@@ -1392,6 +1348,7 @@
         ensureLoop();
       } else {
         loadGpt2Data();
+        gpt2.userStopped = false;
         gpt2.playing = true;
         gpt2.nextAt = performance.now() + 1200;
         ensureLoop();
@@ -1403,6 +1360,9 @@
       if (phase === "gpt2") {
         if (!gpt2.data) { loadGpt2Data(); return true; }
         if (gpt2.target < GPT2_LAYERS.length - 1) {
+          if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+          gpt2.pauseUntil = 0;
+          gpt2.userStopped = false;
           gpt2.target++;
           gpt2.playing = true;
           gpt2.nextAt = performance.now() + 1400;
@@ -1460,6 +1420,9 @@
     function prev() {
       if (phase === "gpt2") {
         if (gpt2.target > 0) {
+          if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+          gpt2.pauseUntil = 0;
+          gpt2.userStopped = false;
           gpt2.target--;
           gpt2.playing = true;
           gpt2.nextAt = performance.now() + 1400;
@@ -1633,6 +1596,8 @@
           draw();
           ensureLoop();
         } else if (gh.kind === "layer") {
+          if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+          gpt2.pauseUntil = 0;
           gpt2.target = gh.i;
           gpt2.playing = true;
           gpt2.nextAt = performance.now() + 1400;
@@ -1667,7 +1632,7 @@
           streamLayer = 0;
           resetStream();
           if (phase === "stream") { streamLayer = 0; normStep = 0; setStreamTarget(0, false, 0); }
-          if (phase === "gpt2") { loadGpt2Data(); gpt2.playing = true; gpt2.nextAt = performance.now() + 1200; }
+          if (phase === "gpt2") { loadGpt2Data(); gpt2.userStopped = false; gpt2.playing = true; gpt2.nextAt = performance.now() + 1200; }
           sync();
           draw();
           ensureLoop();
@@ -1693,6 +1658,7 @@
         running = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
       },
       resume: function () {
         running = true;
@@ -1703,6 +1669,7 @@
         running = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
         window.removeEventListener("resize", resize);
         el.remove();
       }

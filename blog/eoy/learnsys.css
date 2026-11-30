@@ -2293,10 +2293,15 @@ h1,h2,h3,h4{
 .ls-mlp-scene .ism-weight-cell{width:4.5em}
 .ls-mlp-scene .ism-weight-slider{width:4.5em !important}
 
-.ls-res-scene{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.ls-res-scene{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
 .ls-res-stage{min-height:300px}
 .ls-res-caption{display:grid;margin:0;font:var(--ls-fs-micro)/1.45 "Open Sans",sans-serif;color:var(--ls-muted)}
 .ls-res-note{margin:0;font:600 var(--ls-fs-ui-sm)/1.4 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-res-gpt2-slider{display:flex;align-items:center;gap:10px;min-height:24px;font:600 var(--ls-fs-micro) "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-res-gpt2-slider[hidden]{display:none}
+.ls-res-gpt2-slider label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ls-res-gpt2-slider input[type=range]{flex:1;min-width:120px;accent-color:var(--ls-gold);cursor:pointer}
+.ls-res-gpt2-layer{min-width:6.2em;text-align:right;font:700 var(--ls-fs-micro) "Open Sans",sans-serif;color:var(--ls-ink);font-variant-numeric:tabular-nums}
 .ls-res-caption-view{grid-area:1/1}
 .ls-res-caption-view.is-ghost{visibility:hidden}
 .ls-res-layers .ls-chip.is-done{border-color:rgba(99,164,75,.32);color:var(--ls-ink)}
