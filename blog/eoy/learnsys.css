@@ -8659,8 +8659,12 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 }
 
 /* f(x): calm phase controls and a more readable code example. */
-.ls-fx .ls-fx-inputs{gap:8px}
+.ls-fx.ls-bs-fx{grid-template-rows:max-content auto auto auto}
+.ls-fx .ls-fx-inputs{gap:8px;align-items:start;align-self:start;height:auto;min-height:0}
 .ls-fx .ls-fx-input{
+  align-self:start;
+  align-content:start;
+  grid-auto-rows:max-content;
   min-height:0;
   padding:8px 11px;
   gap:1px 8px;
