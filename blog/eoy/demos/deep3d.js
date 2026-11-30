@@ -139,9 +139,26 @@
     var trainNOut = el.querySelector(".ls-d3-trainn-out");
     var customPanel = el.querySelector(".ls-d3-custom");
     var customExpr = el.querySelector(".ls-d3-customexpr");
-    var customConfirm = el.querySelector(".ls-d3-customconfirm");
     var customApply = el.querySelector(".ls-d3-customapply");
     var customStatus = el.querySelector(".ls-d3-customstatus");
+
+    function setCustomStatus(msg, state) {
+      if (!customStatus) return;
+      customStatus.textContent = msg || "";
+      customStatus.classList.toggle("is-error", state === "error");
+      customStatus.classList.toggle("is-ok", state === "ok");
+      customStatus.classList.toggle("is-pending", state === "pending");
+    }
+
+    function customErrorMessage(err) {
+      var text = String(err || "");
+      if (text.indexOf("not finite") >= 0) {
+        return L("Die Funktion liefert an mindestens einer Stelle keinen endlichen Wert (z. B. Division durch 0).", "The function returns a non-finite value somewhere (e.g. division by zero).");
+      }
+      if (text === "timeout") return L("Die Prüfung hat zu lange gedauert.", "The check took too long.");
+      if (text === "worker error") return L("Die Funktion konnte nicht geprüft werden.", "The function could not be checked.");
+      return text;
+    }
     var formulaMath = el.querySelector(".ls-d3-formula-math");
     var formulaCaption = el.querySelector(".ls-d3-formula-caption");
     var equationOpen = el.querySelector(".ls-d3-equation-open");
@@ -1512,30 +1529,31 @@
       var name = datasetSelect.value;
       if (name === "custom") {
         if (customPanel) customPanel.hidden = false;
+        setCustomStatus("", "");
         return;
       }
       if (customPanel) customPanel.hidden = true;
       if (!st.ready) return;
       applyDataset(name);
     });
+    if (customExpr) customExpr.addEventListener("input", function () {
+      if (customApply) customApply.disabled = false;
+      setCustomStatus("", "");
+    });
     if (customApply) customApply.addEventListener("click", function () {
       if (!st.ready || !customExpr) return;
-      if (!customConfirm || !customConfirm.checked) {
-        if (customStatus) customStatus.textContent = L("Bitte zuerst bestätigen.", "Please confirm first.");
-        return;
-      }
       var expr = customExpr.value.trim();
       var invalid = validateExpression(expr);
       if (invalid) {
-        if (customStatus) customStatus.textContent = L("Ungültige Funktion: ", "Invalid function: ") + invalid;
+        setCustomStatus(L("Ungültige Funktion: ", "Invalid function: ") + invalid, "error");
         return;
       }
       customApply.disabled = true;
-      if (customStatus) customStatus.textContent = L("Prüfe Funktion …", "Checking function …");
+      setCustomStatus(L("Prüfe Funktion …", "Checking function …"), "pending");
       evaluateCustomExpression(expr, function (err, values) {
         customApply.disabled = false;
         if (err) {
-          if (customStatus) customStatus.textContent = L("Fehler: ", "Error: ") + err;
+          setCustomStatus(L("Fehler: ", "Error: ") + customErrorMessage(err), "error");
           return;
         }
         st.customValues = values;
@@ -1546,7 +1564,7 @@
         buildRowData();
         resetNetwork();
         updateUi();
-        if (customStatus) customStatus.textContent = L("Übernommen.", "Applied.");
+        setCustomStatus(L("Übernommen.", "Applied."), "ok");
       });
     });
     if (applyBtn) applyBtn.addEventListener("click", function () {

@@ -189,21 +189,18 @@
 
     function drawTests() {
       var data = testData();
-      var cards = data.map(function (t) {
-        var top = t.probs.indexOf(Math.max.apply(null, t.probs));
-        var answer = t.words[top];
-        var confidence = Math.round(t.probs[top]);
-        var ok = answer === t.correct;
-        return '<article class="ls-fx-tcard ' + (ok ? "is-correct" : "is-wrong") + '">' +
-          '<div class="ls-fx-tcard-top"><b class="ls-fx-tcard-mark">' + (ok ? "✓" : "✕") + '</b><span class="ls-fx-tcard-kind">' + esc(t.kind) + '</span></div>' +
-          '<p class="ls-fx-tcard-q">f<sub>θ</sub>(&quot;' + esc(t.q) + '&quot;)</p>' +
-          '<div class="ls-fx-tcard-answer"><b>' + esc(answer) + '</b><span>' + confidence + '% ' + (DE ? "sicher" : "confidence") + '</span><em>' + (ok ? (DE ? "richtig" : "correct") : (DE ? "falsch" : "wrong")) + '</em></div>' +
-          '<div class="ls-fx-tcard-target">' + (DE ? "Ziel: " : "target: ") + esc(t.correct) + '</div></article>';
-      }).join("");
-      var head = '<div class="ls-fx-tmatrix-head"><span></span>' +
-        '<span>' + (DE ? "Phase 1" : "Phase 1") + '<small>' + (DE ? "Pretraining" : "pretraining") + '</small></span>' +
-        '<span>' + (DE ? "Phase 2" : "Phase 2") + '<small>' + (DE ? "Fine-tuning" : "fine-tuning") + '</small></span>' +
-        '<span>' + (DE ? "Neu" : "New") + '<small>' + (DE ? "nicht trainiert" : "not trained") + '</small></span></div>';
+      var head = '<div class="ls-fx-tmatrix-head"><span class="ls-fx-ttermhead">Token</span>' +
+        data.map(function (t) {
+          var top = t.probs.indexOf(Math.max.apply(null, t.probs));
+          var answer = t.words[top];
+          var confidence = Math.round(t.probs[top]);
+          var ok = answer === t.correct;
+          return '<span class="ls-fx-tphase ' + (ok ? "is-correct" : "is-wrong") + '">' +
+            '<b class="ls-fx-tphase-kind">' + esc(t.kind) + '</b>' +
+            '<p class="ls-fx-tphase-q">f<sub>θ</sub>(&quot;' + esc(t.q) + '&quot;)</p>' +
+            '<span class="ls-fx-tphase-answer"><b>' + esc(answer) + '</b><span>' + confidence + '% ' + (DE ? "sicher" : "confidence") + '</span><em>' + (ok ? (DE ? "richtig" : "correct") : (DE ? "falsch" : "wrong")) + '</em></span>' +
+            '<span class="ls-fx-tphase-target">' + (DE ? "Ziel: " : "target: ") + esc(t.correct) + '</span></span>';
+        }).join("") + '</div>';
       var rows = TEST_TERMS.map(function (term, termIndex) {
         var cells = data.map(function (t) {
           var p = t.probs[termIndex];
@@ -212,7 +209,7 @@
         }).join("");
         return '<div class="ls-fx-trow"><b class="ls-fx-tterm">' + esc(term) + '</b>' + cells + '</div>';
       }).join("");
-      testGrid.innerHTML = '<div class="ls-fx-tcards">' + cards + '</div><div class="ls-fx-tmatrix">' + head + rows + '</div>' +
+      testGrid.innerHTML = '<div class="ls-fx-tmatrix">' + head + rows + '</div>' +
         '<p class="ls-fx-tlegend">' + (DE ? "Goldene Spur = gewünschtes Ziel; grüne Spur = aktuelle Wahrscheinlichkeit." : "gold track = desired target; green bar = current probability.") + '</p>';
     }
 
