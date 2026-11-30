@@ -60,6 +60,7 @@
     function text(loc) { return DE ? loc[0] : loc[1]; }
     var smoothstep = api.util.smoothstep;
     function wordLabel(id) { return text(WORDS[id].label); }
+    function groupLabel(group) { return group.ids.map(wordLabel).join(" / "); }
     function examplesForDim() {
       return EXAMPLES.filter(function (ex) { return !ex.only3d || st.dim === 2; });
     }
@@ -684,7 +685,7 @@
             ctx.lineWidth = 1;
             ctx.stroke();
           }
-          var label = wordLabel(g.ids[0]) + (g.ids.length > 1 ? " +" + (g.ids.length - 1) : "");
+          var label = groupLabel(g);
           // In 1D the groups sit close together on one line, so alternate the
           // labels above and below the axis to keep them from overlapping.
           var above = gi % 2 === 0;
@@ -706,7 +707,7 @@
             ctx.strokeStyle = C.paper;
             ctx.lineWidth = 2;
             ctx.stroke();
-            var rgLabel = wordLabel(rg.ids[0]) + (rg.ids.length > 1 ? " +" + (rg.ids.length - 1) : "");
+            var rgLabel = groupLabel(rg);
             drawLabel("≈ " + rgLabel, gp.x, gp.y + 27, C.petrol, "center", 11);
           }
         }
