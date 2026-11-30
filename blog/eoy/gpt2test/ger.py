@@ -14,7 +14,7 @@ inputs = tokenizer(text, return_tensors="pt")
 
 input_ids = inputs["input_ids"][0]
 
-# Saubere, lesbare Token-Repräsentation (ohne das hässliche 'Ġ')
+# Saubere, lesbare Token-Repräsentation (ohne 'Ġ')
 tokens = [tokenizer.decode([tid]) for tid in input_ids]
 print(f"Lesbare Tokens: {tokens}\n" + "=" * 50 + "\n")
 
@@ -22,10 +22,9 @@ print(f"Lesbare Tokens: {tokens}\n" + "=" * 50 + "\n")
 with torch.no_grad():
   outputs = model(**inputs, output_hidden_states=True)
 
-# outputs.hidden_states enthält: (Embedding-Output, Layer 1, Layer 2, ..., Layer 12)
 hidden_states = outputs.hidden_states
 
-# 4. Datenstruktur aufbauen (ALLE Dimensionen für alle Layer und Token)
+# 4. Datenstruktur aufbauen: Nur erste 50 Dimensionen, gerundet auf 4 Nachkommastellen
 all_tokens_data = []
 
 for token_idx, (token_id, token_str) in enumerate(
@@ -33,9 +32,11 @@ for token_idx, (token_id, token_str) in enumerate(
 ):
   token_layers = []
   for layer_idx, layer_tensor in enumerate(hidden_states):
-    # Alle Dimensionen (vollständiger Residual Stream, z.B. 768 Werte)
-    dims_all = layer_tensor[0, token_idx, :].tolist()
-    token_layers.append(dims_all)
+    # Nur die ersten 50 Dimensionen extrahieren und auf 4 Nachkommastellen runden
+    dims_50 = [
+        round(val, 4) for val in layer_tensor[0, token_idx, :50].tolist()
+    ]
+    token_layers.append(dims_50)
 
   all_tokens_data.append({
       "token_id": token_id.item(),
@@ -44,12 +45,11 @@ for token_idx, (token_id, token_str) in enumerate(
   })
 
 # 5. In eine JSON-Datei schreiben
-output_filename = "gpt2_residual_streams.json"
+output_filename = "gpt2_residual_streams_50dims.json"
 with open(output_filename, "w", encoding="utf-8") as f:
   json.dump(all_tokens_data, f, ensure_ascii=False, indent=2)
 
 print(
-    f"Fertig! Alle Daten wurden in '{output_filename}' gespeichert."
-    f" (Enthält {len(tokens)} Token über {len(hidden_states)} Layer mit jeweils"
-    f" {len(all_tokens_data[0]['layers'][0])} Dimensionen)."
+    f"Fertig! Die ersten 50 Dimensionen (auf 4 Nachkommastellen gerundet) wurden"
+    f" in '{output_filename}' gespeichert."
 )

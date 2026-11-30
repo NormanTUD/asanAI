@@ -16,6 +16,9 @@ if (!array_key_exists('eoyDay', get_defined_vars())) {
 	exit;
 }
 $eoyDay = is_int($eoyDay) && $eoyDay >= 1 && $eoyDay <= 31 ? $eoyDay : null;
+$eoyMaxDay = isset($eoyMaxDay) && is_numeric($eoyMaxDay) ? max(0, min(31, (int) $eoyMaxDay)) : null;
+$eoyBaseHref = isset($eoyBaseHref) ? trim((string) $eoyBaseHref) : '';
+$eoyRootCredit = !empty($eoyRootCredit);
 
 $simRaw = $_GET['date'] ?? $_GET['datum'] ?? null;
 $today = new DateTimeImmutable('today');
@@ -91,6 +94,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<?php if ($eoyBaseHref !== ''): ?><base href="<?php echo htmlspecialchars($eoyBaseHref, ENT_QUOTES, 'UTF-8'); ?>"><?php endif; ?>
 	<meta name="description" content="A 31-day interactive introduction to how large language models work: data, tokens, embeddings, attention, training, agents, society, and consciousness.">
 	<meta name="theme-color" content="#004b6f">
 	<meta name="ls-build" content="<?php echo $lsBuild; ?>">
@@ -105,6 +109,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		<?php endif; ?>
 		window.TM_HIDE_EXPAND_ALL = <?php echo $hideExpandAll ? 'true' : 'false'; ?>;
 		window.LS_BUILD = <?php echo (int) $lsBuild; ?>;
+		<?php if ($eoyMaxDay !== null): ?>window.EOY_MAX_DAY = <?php echo $eoyMaxDay; ?>;<?php endif; ?>
 		<?php if ($eoyDay !== null): ?>window.EOY_DAY = <?php echo $eoyDay; ?>;<?php endif; ?>
 		(function () {
 			if (typeof window.EOY_DAY === "number") return;
@@ -128,6 +133,14 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		.ls-top, .ls-navbar { display: none !important; }
 		body[data-page="lesson"] .ls-app { grid-template-rows: minmax(0, 1fr); }
 		body[data-page="lesson"] .ls-main { grid-row: 1; }
+		<?php endif; ?>
+		<?php if ($eoyRootCredit): ?>
+		.eoy-root-credit { position: fixed; left: 14px; bottom: 68px; z-index: 2147482999; max-width: min(360px, calc(100vw - 28px)); font: 600 11px/1.35 "Open Sans", system-ui, sans-serif; color: var(--ls-soft, #5c6b73); }
+		.eoy-root-credit summary { cursor: pointer; padding: 7px 10px; border: 1px solid var(--ls-line, #d8d2c4); background: #fffdf8; color: var(--ls-petrol, #004b6f); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); list-style: none; }
+		.eoy-root-credit summary::-webkit-details-marker { display: none; }
+		.eoy-root-credit[open] summary { border-bottom: 0; }
+		.eoy-root-credit p { margin: 0; padding: 8px 10px; border: 1px solid var(--ls-line, #d8d2c4); border-top: 0; background: #fffdf8; }
+		.eoy-root-credit a { color: var(--ls-petrol, #004b6f); }
 		<?php endif; ?>
 		<?php if ($embedHeight > 0): ?>
 		html, body { height: auto; min-height: <?php echo $embedHeight; ?>px; overflow: auto; }
@@ -162,7 +175,13 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		body[data-page="lesson"] .ls-main { padding-bottom: 72px; }
 	</style>
 </head>
-<body data-page="lesson" data-lesson="intuition" data-eoy-day="<?php echo $eoyDay !== null ? $eoyDay : ''; ?>" data-eoy-resolved="<?php echo $eoyDay !== null ? $eoyDay : 0; ?>" data-no-full-article data-tm-reload-lang="1">
+<body data-page="lesson" data-lesson="intuition" data-eoy-day="<?php echo $eoyDay !== null ? $eoyDay : ''; ?>" data-eoy-resolved="<?php echo $eoyDay !== null ? $eoyDay : 0; ?>" data-eoy-max-day="<?php echo $eoyMaxDay !== null ? $eoyMaxDay : ''; ?>" data-no-full-article data-tm-reload-lang="1">
+	<?php if ($eoyRootCredit): ?>
+	<details class="eoy-root-credit">
+		<summary>Residual Connections · He et al. (2015)</summary>
+		<p><?php echo $previewLang === 'de' ? 'Das Konzept der Residual Connections (bzw. Residual Learning) wurde ursprünglich durch die Arbeit an ResNet (Deep Residual Learning for Image Recognition) im Jahr 2015 von Kaiming He, Xiangyu Zhang, Shaoqing Ren und Jian Sun eingeführt.' : 'The concept of residual connections (or residual learning) was originally introduced by the ResNet paper (Deep Residual Learning for Image Recognition) in 2015 by Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.'; ?><br><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">He et al. (2015), Deep Residual Learning for Image Recognition</a></p>
+	</details>
+	<?php endif; ?>
 	<script>
 		/* Inline bootstrap: hides navigation until the lesson is ready. It never
 		   covers the page, so the preview text is visible immediately. */
