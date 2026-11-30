@@ -7,7 +7,7 @@
   function codeScene(root, api) {
     var DE = api.lang === "de";
     var program = DE ? "stimmung.py" : "sentiment.py";
-    var sample = DE ? "Ich mag diesen Kurs." : "The lecture was clear and useful.";
+    var sample = DE ? "Ich mag LLM." : "The lecture was clear and useful.";
     var modelName = DE ? "oliverguhr/german-sentiment-bert" : "distilbert-base-uncased-finetuned-sst-2-english";
     var codeText = [
       "import sys",
