@@ -23,7 +23,7 @@
           '<span class="ls-top-steplabel"><i data-top-step="1"></i>' + (DE ? "Getrennte Tori" : "Separated tori") + '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="ls-top-note">' + (DE ? "Die Punktwolken sind eine didaktische Projektion, kein echtes Training. Die beiden Tori stehen für hochdimensionale Punktstrukturen; im LLM sind es keine exakten Ringe." : "The point clouds are a didactic projection, not real training. The two tori stand for high-dimensional point structures; inside an LLM they are not exact rings.") + '</div>';
+      '<div class="ls-top-note">' + (DE ? "Die Punktwolken sind eine didaktische Projektion, kein echtes Training. Die beiden Tori stehen für hochdimensionale Punktstrukturen mit ähnlich verwickelten Formen." : "The point clouds are a didactic projection, not real training. The two tori stand for high-dimensional point structures with similarly tangled shapes.") + '</div>';
 
     root.appendChild(el);
     var stage = el.querySelector(".ls-top-stage");
