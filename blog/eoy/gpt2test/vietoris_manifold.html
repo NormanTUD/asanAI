@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT-2 Vietoris-Rips Manifold Flow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f4f9 100%);
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hud-header {
+      position: fixed;
+      top: 28px;
+      left: 32px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 480px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #2563eb;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    .description {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    #overlay-labels {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .room-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .room-tag.active {
+      color: #0f172a;
+      font-weight: 500;
+      border-color: rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .token-tag {
+      position: absolute;
+      transform: translate(12px, -50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    .token-tag:hover, .token-tag.hovered {
+      background: #0f172a;
+      color: #ffffff;
+      transform: translate(14px, -50%) scale(1.08);
+      z-index: 20;
+    }
+
+    #inspector-card {
+      position: fixed;
+      top: 28px;
+      right: 32px;
+      z-index: 15;
+      width: 270px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    #inspector-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .inspector-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .inspector-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #475569;
+      padding: 4px 0;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .hud-controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      padding: 12px 22px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    button {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #2563eb; }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-block label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
+    input[type="range"] { accent-color: #2563eb; width: 130px; cursor: pointer; }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-width: 175px;
+      text-align: center;
+    }
+
+    #file-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(248, 250, 252, 0.94);
+      align-items: center;
+      justify-content: center;
+    }
+    #file-fallback.visible { display: flex; }
+    .drop-card {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 32px 40px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="overlay-labels"></div>
+
+  <div class="hud-header">
+    <div class="eyebrow">GPT-2 Residual Stream · Expanded Vietoris–Rips</div>
+    <h1>Topological Manifold Flow (Scaled)</h1>
+    <p class="description">
+      Die gespreizte Punktwolke zeigt die echten topologischen Beziehungen und das dynamische Wabern des Komplexes beim Durchtritt durch die Layer.
+    </p>
+  </div>
+
+  <div id="inspector-card">
+    <div class="inspector-title">
+      <span id="insp-token">"token"</span>
+      <span style="font-size:11px; color:#2563eb;" id="insp-index">#0</span>
+    </div>
+    <div class="inspector-row"><span>PCA Pos</span><span id="insp-pos">0, 0, 0</span></div>
+    <div class="inspector-row"><span>Δ zu Start</span><span id="insp-delta">0, 0, 0</span></div>
+    <div class="inspector-row"><span>Shift ‖Δ‖</span><span id="insp-mag">0.00</span></div>
+  </div>
+
+  <div class="hud-controls">
+    <button id="btn-play">Pause</button>
+    <div class="slider-block">
+      <label>Layer Flow (0 → 5)</label>
+      <input type="range" id="slider-progress" min="0" max="5" step="0.004" value="0" />
+    </div>
+    <div class="slider-block">
+      <label>Vietoris-Rips Radius ε</label>
+      <input type="range" id="slider-epsilon" min="0.3" max="1.4" step="0.02" value="0.95" />
+    </div>
+    <div class="slider-block">
+      <label>Speed</label>
+      <input type="range" id="slider-speed" min="0.04" max="0.6" step="0.02" value="0.16" />
+    </div>
+    <div class="status-pill" id="status-readout">Lade...</div>
+  </div>
+
+  <div id="file-fallback">
+    <div class="drop-card">
+      <h2 style="font-size:16px; margin-bottom:8px;">JSON-Datei auswählen</h2>
+      <input type="file" id="file-input" accept=".json" />
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 7.0, 31);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 70;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(8, 18, 14);
+    scene.add(dirLight);
+
+    const ROOM_SPACING = 8.2;
+    const ROOM_SIZE = 5.8;
+
+    let pcaData = null;
+    let isPlaying = true;
+    let progress = 0.0;
+    let epsilon = 0.95;
+    let speed = 0.16;
+    let hoveredTokenIdx = -1;
+
+    const roomObjects = [];
+    const roomTags = [];
+    const tokenTags = [];
+    const tokenMeshes = [];
+    const trajectoryLines = [];
+    const ghostStartMarkers = [];
+
+    let vrEdgesLines = null;
+    let vrFacesMesh = null;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+
+    const tokenPalette = [
+      0x2563eb, 0x7c3aed, 0xdb2777, 0xd97706,
+      0x059669, 0x0284c7, 0x4f46e5, 0xe11d48, 0x0d9488
+    ];
+
+    function buildScene(data) {
+      pcaData = data;
+      const numLayers = data.layers.length;
+      const numTokens = data.tokens.length;
+      const startX = -((numLayers - 1) * ROOM_SPACING) / 2;
+      const overlay = document.getElementById('overlay-labels');
+      overlay.innerHTML = '';
+
+      data.layers.forEach((layer, idx) => {
+        const rx = startX + idx * ROOM_SPACING;
+        const group = new THREE.Group();
+        group.position.set(rx, 0, 0);
+
+        const boxGeo = new THREE.BoxGeometry(ROOM_SIZE, ROOM_SIZE, ROOM_SIZE);
+        const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.14 });
+        group.add(new THREE.LineSegments(edgesGeo, edgeMat));
+
+        const floorGeo = new THREE.PlaneGeometry(ROOM_SIZE, ROOM_SIZE);
+        const floorMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = Math.PI / 2;
+        floor.position.y = -ROOM_SIZE / 2;
+        group.add(floor);
+
+        const ringGeo = new THREE.RingGeometry(2.3, 2.34, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+        const inRing = new THREE.Mesh(ringGeo, ringMat);
+        inRing.rotation.y = Math.PI / 2;
+        inRing.position.x = -ROOM_SIZE / 2;
+        group.add(inRing);
+
+        const outRing = inRing.clone();
+        outRing.position.x = ROOM_SIZE / 2;
+        group.add(outRing);
+
+        scene.add(group);
+        roomObjects.push({ group, edgeMat, rx });
+
+        const tag = document.createElement('div');
+        tag.className = 'room-tag';
+        tag.textContent = layer.label;
+        overlay.appendChild(tag);
+        roomTags.push({ el: tag, pos: new THREE.Vector3(rx, ROOM_SIZE / 2 + 0.65, 0) });
+      });
+
+      for (let t = 0; t < numTokens; t++) {
+        const colorHex = tokenPalette[t % tokenPalette.length];
+        const pts = data.layers.map((layer, lIdx) => {
+          const rx = startX + lIdx * ROOM_SPACING;
+          const p = layer.points[t].pos;
+          return new THREE.Vector3(rx + p[0] * 1.35, p[1] * 1.2, p[2] * 1.2);
+        });
+
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.3);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(140));
+        const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.25 });
+        const trajLine = new THREE.Line(lineGeo, lineMat);
+        scene.add(trajLine);
+        trajectoryLines.push({ line: trajLine, mat: lineMat });
+
+        const nodeGeo = new THREE.SphereGeometry(0.13, 24, 24);
+        const nodeMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.1 });
+        const nodeMesh = new THREE.Mesh(nodeGeo, nodeMat);
+        nodeMesh.userData.tokenIndex = t;
+        scene.add(nodeMesh);
+        tokenMeshes.push(nodeMesh);
+
+        const ghostGeo = new THREE.RingGeometry(0.15, 0.18, 24);
+        const ghostMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+        const ghostRing = new THREE.Mesh(ghostGeo,
