@@ -11,8 +11,8 @@
     el.innerHTML =
       '<div class="ia-stage">' +
         '<div class="ia-phone-switch" role="tablist" aria-label="' + (DE ? "Suche oder Chat" : "Search or chat") + '">' +
-          '<button type="button" class="is-on" data-phone="search" role="tab" aria-selected="true" data-tip="' + (DE ? "Suche: Trefferliste plus KI-Zusammenfassung." : "Search: result list plus an AI summary.") + '">' + (DE ? "Suche" : "Search") + '</button>' +
-          '<button type="button" data-phone="chat" role="tab" aria-selected="false" data-tip="' + (DE ? "Chat: dieselbe Frage als Dialog, Antwort Schritt für Schritt." : "Chat: the same question as a dialogue, answered step by step.") + '">' + (DE ? "Chat" : "Chat") + '</button>' +
+          '<button type="button" class="is-on" data-phone="search" role="tab" aria-selected="true">' + (DE ? "Suche" : "Search") + '</button>' +
+          '<button type="button" data-phone="chat" role="tab" aria-selected="false">' + (DE ? "Chat" : "Chat") + '</button>' +
         '</div>' +
         '<div class="ia-phones">' +
           '<div class="ia-phone">' +
@@ -35,7 +35,7 @@
               '</div>' +
               '<div class="ia-serp" id="ia-serp" data-tip="' + (DE ? "Klassische Treffer; ein Klick auf das Telefon startet die Szene neu." : "Classic results; clicking the phone restarts the scene.") + '"></div>' +
             '</div>' +
-            '<div class="ia-phone-screen ia-screen-layer ia-phone--chat ia-chat-screen" id="ia-chat-phone" data-tip="' + (DE ? "Der Chat zeigt Frage und Antwort; die Antwort wächst Schritt für Schritt." : "The chat shows question and answer; the answer grows step by step.") + '">' +
+            '<div class="ia-phone-screen ia-screen-layer ia-phone--chat ia-chat-screen" id="ia-chat-phone">' +
               '<div class="ia-chat-appbar"><span>' + (DE ? "KI-Chat" : "AI chat") + '</span><i class="ia-chat-live" aria-hidden="true"></i></div>' +
               '<div class="ia-chat-thread" aria-live="polite">' +
                 '<div class="ia-chat-msg is-user"><span class="ia-chat-role">' + (DE ? "Du" : "You") + '</span><span class="ia-chat-bubble ia-chat-question"></span></div>' +

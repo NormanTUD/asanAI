@@ -6,8 +6,8 @@
   var esc = core.esc, clamp = core.clamp, lerp = core.lerp, ease = core.ease;
   function codeScene(root, api) {
     var DE = api.lang === "de";
-    var program = DE ? "bewerte_text.py" : "score_text.py";
-    var sample = DE ? "Ich mag LLM." : "The lecture was clear and useful.";
+    var program = DE ? "stimmung.py" : "sentiment.py";
+    var sample = DE ? "Ich mag diesen Kurs." : "The lecture was clear and useful.";
     var modelName = DE ? "oliverguhr/german-sentiment-bert" : "distilbert-base-uncased-finetuned-sst-2-english";
     var codeText = [
       "import sys",
@@ -27,8 +27,8 @@
       return pair[0] + ": " + pair[1];
     }));
     var commandText = "$ python3 " + program + ' "' + sample + '"';
-    var agentText = DE ? "Ich lade ein kleines Transformer-Modell und bewerte einen Text." : "I'll load a small transformer model and score a text.";
-    var userText = DE ? "Schreibe ein Python-Programm, das ein Transformer-Modell lädt und einen Text bewertet." : "Write a Python program that loads a transformer model and scores a text.";
+    var agentText = DE ? "Ich schreibe das Programm und starte es mit einem Beispieltext." : "I'll write the program and run it with a sample text.";
+    var userText = DE ? "Schreib mir ein Python-Programm, dem ich Text geben kann und das die Stimmung eines Textes bewerten kann." : "Write me a Python program that I can give text to and that can assess the sentiment of a text.";
     var el = document.createElement("div");
     el.className = "ls-code-monitor";
     el.innerHTML =
@@ -42,12 +42,12 @@
               '<div class="ls-code-msg is-agent ls-code-run-msg" hidden>' + (DE ? "Ich führe " + program + " im Terminal aus." : "I'll run " + program + " in the terminal.") + '</div>' +
             '</div>' +
             '<div class="ls-code-filehead" data-tip="' + (DE ? "Der Dateiname des Skripts, das der Agent schreibt." : "The file name of the script the agent writes.") + '">' + program + '</div>' +
-            '<pre class="ls-code-body" data-tip="' + (DE ? "Das Programm mit Syntaxfarben; es lädt ein Modell und bewertet einen Text." : "The program with syntax colours; it loads a model and scores a text.") + '"><code></code></pre>' +
+            '<pre class="ls-code-body" data-tip="' + (DE ? "Das Programm mit Syntaxfarben; es lädt ein Modell für Stimmungen." : "The program with syntax colours; it loads a sentiment model.") + '"><code></code></pre>' +
             '<div class="ls-code-agent-prompt" data-tip="' + (DE ? "Der Prompt, in dem der Auftrag getippt wird." : "The prompt where the task is typed.") + '"><b>$</b><span></span></div>' +
           '</div>' +
           '<div class="ls-code-window ls-code-window--run" hidden data-tip="' + (DE ? "Das Terminal führt das Skript aus und zeigt die Ausgabe." : "The terminal runs the script and shows the output.") + '">' +
             '<div class="ls-code-bar"><i></i><i></i><i></i><span>Terminal</span></div>' +
-            '<div class="ls-code-term"><b class="ls-code-command" data-tip="' + (DE ? "Der Befehl, der das Python-Programm startet." : "The command that starts the Python program.") + '"></b><span data-tip="' + (DE ? "Ausgabe des Modells: Label und Konfidenz pro Klasse." : "Model output: label and confidence per class.") + '"></span></div>' +
+            '<div class="ls-code-term"><b class="ls-code-command" data-tip="' + (DE ? "Der Befehl, der das Python-Programm startet." : "The command that starts the Python program.") + '"></b><span data-tip="' + (DE ? "Ausgabe: Stimmung und Sicherheit." : "Output: sentiment and confidence.") + '"></span></div>' +
           '</div>' +
           '<div class="ls-code-startmenu" hidden><button type="button" data-start="agent" data-tip="' + (DE ? "Öffnet das Agentenfenster mit dem Code." : "Opens the agent window with the code.") + '">Agent</button><button type="button" data-start="run" data-tip="' + (DE ? "Öffnet das Terminalfenster mit der Ausführung." : "Opens the terminal window with the run.") + '">Terminal</button></div>' +
           '<div class="ls-code-taskbar"><button type="button" class="ls-code-start" aria-label="Start" data-tip="' + (DE ? "Menü zum Umschalten zwischen Agent und Terminal." : "Menu to switch between agent and terminal.") + '">▦</button><button type="button" class="ls-code-task is-on" data-task="agent" data-tip="' + (DE ? "Bringt das Agentenfenster nach vorn." : "Brings the agent window to the front.") + '">Agent</button><button type="button" class="ls-code-task" data-task="run" data-tip="' + (DE ? "Bringt das Terminalfenster nach vorn." : "Brings the terminal window to the front.") + '">Terminal</button><span class="ls-code-clock">14:32</span></div>' +
