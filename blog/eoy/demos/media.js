@@ -12,7 +12,7 @@
     el.className = "ls-media-scene";
     el.innerHTML = '<div class="ls-media-tabs" role="tablist">' +
         '<button type="button" class="ls-chip is-on" data-media="search" role="tab" aria-selected="true" data-tip="' + (DE ? "Suche: klassische Treffer und eine KI-Antwort auf einem Bildschirm." : "Search: classic results and an AI answer on one screen.") + '">' + (DE ? "Suche" : "Search") + '</button>' +
-        '<button type="button" class="ls-chip" data-media="chat" role="tab" aria-selected="false" data-tip="' + (DE ? "Chat: dieselbe Frage als Dialog, Antwort Token für Token." : "Chat: the same question as a dialogue, answered token by token.") + '">' + (DE ? "Chat" : "Chat") + '</button>' +
+        '<button type="button" class="ls-chip" data-media="chat" role="tab" aria-selected="false" data-tip="' + (DE ? "Chat: dieselbe Frage als Dialog, Antwort Schritt für Schritt." : "Chat: the same question as a dialogue, answered step by step.") + '">' + (DE ? "Chat" : "Chat") + '</button>' +
         '<button type="button" class="ls-chip" data-media="code" role="tab" aria-selected="false" data-tip="' + (DE ? "Code: ein Agent schreibt das Programm und startet es im Terminal." : "Code: an agent writes the program and runs it in the terminal.") + '">Code</button>' +
       '</div>' +
       '<div class="ls-media-stage"><div class="ls-media-layer" data-layer="phone" data-tip="' + (DE ? "Telefonansicht für Suche und Chat." : "Phone view for search and chat.") + '"></div><div class="ls-media-layer" data-layer="code" hidden data-tip="' + (DE ? "Terminalansicht, in der der Agent das Skript ausführt." : "Terminal view where the agent runs the script.") + '"></div></div>' +

@@ -12,7 +12,7 @@
       '<div class="ia-stage">' +
         '<div class="ia-phone-switch" role="tablist" aria-label="' + (DE ? "Suche oder Chat" : "Search or chat") + '">' +
           '<button type="button" class="is-on" data-phone="search" role="tab" aria-selected="true" data-tip="' + (DE ? "Suche: Trefferliste plus KI-Zusammenfassung." : "Search: result list plus an AI summary.") + '">' + (DE ? "Suche" : "Search") + '</button>' +
-          '<button type="button" data-phone="chat" role="tab" aria-selected="false" data-tip="' + (DE ? "Chat: dieselbe Frage als Dialog, Antwort Token für Token." : "Chat: the same question as a dialogue, answered token by token.") + '">' + (DE ? "Chat" : "Chat") + '</button>' +
+          '<button type="button" data-phone="chat" role="tab" aria-selected="false" data-tip="' + (DE ? "Chat: dieselbe Frage als Dialog, Antwort Schritt für Schritt." : "Chat: the same question as a dialogue, answered step by step.") + '">' + (DE ? "Chat" : "Chat") + '</button>' +
         '</div>' +
         '<div class="ia-phones">' +
           '<div class="ia-phone">' +
@@ -35,7 +35,7 @@
               '</div>' +
               '<div class="ia-serp" id="ia-serp" data-tip="' + (DE ? "Klassische Treffer; ein Klick auf das Telefon startet die Szene neu." : "Classic results; clicking the phone restarts the scene.") + '"></div>' +
             '</div>' +
-            '<div class="ia-phone-screen ia-screen-layer ia-phone--chat ia-chat-screen" id="ia-chat-phone" data-tip="' + (DE ? "Der Chat zeigt Frage und Antwort; die Antwort wächst Token für Token." : "The chat shows question and answer; the answer grows token by token.") + '">' +
+            '<div class="ia-phone-screen ia-screen-layer ia-phone--chat ia-chat-screen" id="ia-chat-phone" data-tip="' + (DE ? "Der Chat zeigt Frage und Antwort; die Antwort wächst Schritt für Schritt." : "The chat shows question and answer; the answer grows step by step.") + '">' +
               '<div class="ia-chat-appbar"><span>' + (DE ? "KI-Chat" : "AI chat") + '</span><i class="ia-chat-live" aria-hidden="true"></i></div>' +
               '<div class="ia-chat-thread" aria-live="polite">' +
                 '<div class="ia-chat-msg is-user"><span class="ia-chat-role">' + (DE ? "Du" : "You") + '</span><span class="ia-chat-bubble ia-chat-question"></span></div>' +
@@ -117,22 +117,22 @@
     var serp = el.querySelector("#ia-serp");
     var SATZ = DE ? "wie funktionieren llms?" : "how do llms work?";
     var CHAT_Q = DE ? "Wie funktionieren LLMs?" : "How do LLMs work?";
-    var CHAT_A = DE ? "Ein LLM ist ein neuronales Netz, das aus sehr viel Text lernt, das jeweils nächste Token vorherzusagen. Es zerlegt deinen Text in Tokens, wandelt sie in Vektoren um, verarbeitet sie in vielen Schichten mit Attention und FFN und berechnet am Ende eine Verteilung über das nächste Token. Dieses Token wird an den Text gehängt, und der Prozess wiederholt sich. So entsteht die Antwort Schritt für Schritt. Das Modell versteht nicht wie ein Mensch; es nutzt Muster und Wahrscheinlichkeiten aus dem Trainingstext." : "An LLM is a neural network trained on a huge amount of text to predict the next token. It splits your text into tokens, turns them into vectors, processes them through many layers with attention and FFN, and produces a distribution over the next token. That token is appended to the text, and the process repeats. That is how the answer grows step by step. The model does not understand like a human; it uses patterns and probabilities from the training text.";
+    var CHAT_A = DE ? "Ein LLM ist ein Programm, das aus sehr viel Text gelernt hat, wie Sprache weitergeht. Es bekommt deine Frage und setzt eine passende Antwort Schritt für Schritt fort. Dabei nutzt es Muster aus dem Training, nicht ein Verständnis wie ein Mensch. Deshalb kann es überzeugend klingen und trotzdem Fehler machen." : "An LLM is a program that has learned from a huge amount of text how language continues. It takes your question and continues a suitable answer step by step. It uses patterns from its training, not human-like understanding. That is why it can sound convincing and still make mistakes.";
     var AI = DE ? [
-      { t: "Ein LLM sagt das nächste Token voraus: Text wird in Tokens zerlegt, in Vektoren übersetzt, durch Attention und FFN geschickt, und am Ende entsteht eine Wahrscheinlichkeitsverteilung. " },
-      { t: "Das nächste Token wird angehängt, dann beginnt die Schleife von vorn.", c: "b" }
+      { t: "Ein LLM hat aus sehr viel Text gelernt, wie Sprache weitergeht. Es bekommt deine Frage und setzt eine Antwort Schritt für Schritt fort. " },
+      { t: "Das wirkt oft wie Verstehen, ist aber vor allem ein Gespür für Muster aus dem Training.", c: "b" }
     ] : [
-      { t: "An LLM predicts the next token: text is split into tokens, turned into vectors, passed through attention and FFN, and a probability distribution comes out. " },
-      { t: "The next token is appended, then the loop starts again.", c: "b" }
+      { t: "An LLM has learned from a huge amount of text how language continues. It takes your question and continues an answer step by step. " },
+      { t: "That often looks like understanding, but it is mainly a sense for patterns from training.", c: "b" }
     ];
     var RESULTS = DE ? [
-      { name: "Wikipedia", url: "de.wikipedia.org › Large language model", title: "Large language model", snippet: "Ein Sprachmodell, das das nächste Token aus dem bisherigen Text vorhersagt.", icon: "assets/favicon_wikipedia.ico" },
-      { name: "Wikipedia", url: "de.wikipedia.org › Transformer (Maschinelles Lernen)", title: "Transformer", snippet: "Die Architektur mit Self-Attention und FFN, auf der moderne LLMs aufbauen.", icon: "assets/favicon_wikipedia.ico" },
-      { name: "arXiv", url: "arxiv.org › 1706.03762", title: "Attention Is All You Need", snippet: "Der Transformer: Attention, FFN, Residualverbindungen, Schichten.", icon: "assets/favicon_wikipedia.ico" }
+      { name: "Wikipedia", url: "de.wikipedia.org › Large language model", title: "Sprachmodell", snippet: "Ein Modell, das aus sehr viel Text lernt, wie eine Antwort weitergeht.", icon: "assets/favicon_wikipedia.ico" },
+      { name: "Wikipedia", url: "de.wikipedia.org › Transformer (Maschinelles Lernen)", title: "Transformer", snippet: "Ein Modell, das Text in vielen Schritten verarbeitet; die Grundlage vieler heutiger Sprachmodelle.", icon: "assets/favicon_wikipedia.ico" },
+      { name: "arXiv", url: "arxiv.org › 1706.03762", title: "Attention Is All You Need", snippet: "Der Aufsatz, der viele heutige Sprachmodelle möglich gemacht hat.", icon: "assets/favicon_wikipedia.ico" }
     ] : [
-      { name: "Wikipedia", url: "en.wikipedia.org › Large language model", title: "Large language model", snippet: "A language model that predicts the next token from the preceding text.", icon: "assets/favicon_wikipedia.ico" },
-      { name: "Wikipedia", url: "en.wikipedia.org › Transformer (deep learning architecture)", title: "Transformer", snippet: "The architecture with self-attention and FFN behind modern LLMs.", icon: "assets/favicon_wikipedia.ico" },
-      { name: "arXiv", url: "arxiv.org › 1706.03762", title: "Attention Is All You Need", snippet: "The transformer: attention, FFN, residual connections, layers.", icon: "assets/favicon_wikipedia.ico" }
+      { name: "Wikipedia", url: "en.wikipedia.org › Large language model", title: "Language model", snippet: "A model that learns from a huge amount of text how an answer continues.", icon: "assets/favicon_wikipedia.ico" },
+      { name: "Wikipedia", url: "en.wikipedia.org › Transformer (deep learning architecture)", title: "Transformer", snippet: "A model that processes text in many steps; the basis of many language models today.", icon: "assets/favicon_wikipedia.ico" },
+      { name: "arXiv", url: "arxiv.org › 1706.03762", title: "Attention Is All You Need", snippet: "The paper that made many language models possible.", icon: "assets/favicon_wikipedia.ico" }
     ];
     var timers = [];
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
