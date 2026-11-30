@@ -92,6 +92,7 @@
       prev: prevInternal,
       hasNext: function () { return step < 2; },
       hasPrev: function () { return step > 0; },
+      depth: function () { return step; },
       busy: function () {
         if (step !== 2) return false;
         if (codeApi && codeApi.busy && codeApi.busy()) return true;

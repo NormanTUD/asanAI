@@ -226,6 +226,7 @@
       finish: function () { if (scene && scene.finish) scene.finish(); },
       next: function () { return scene && scene.next ? scene.next() : false; },
       prev: function () { return scene && scene.prev ? scene.prev() : false; },
+      depth: function () { return scene && scene.depth ? scene.depth() : null; },
       nextFull: function () { return scene && scene.nextFull ? scene.nextFull() : false; },
       prevFull: function () { return scene && scene.prevFull ? scene.prevFull() : false; },
       hasNext: function () {

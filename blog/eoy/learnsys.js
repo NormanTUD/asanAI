@@ -129,6 +129,7 @@
   var LOCAL_EDITOR = false;
   var HIDE_EXPAND_ALL = false;
   var stepMemory = {};
+  var EOY_DEMO_KEY = "tm_learnsys_eoy_demo_v1";
   var MAX_TEASER_SENTENCES = 5;
   var LOREM = {
     de: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ein abstraktes Beispiel: $f\\colon X \\to Y$. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
@@ -2501,6 +2502,7 @@
       else break;
     }
     demoStepDepth = reached;
+    rememberDemoDepth();
     if (demo && typeof demo.speedUp === "function" && typeof demo.busy === "function" && demo.busy()) {
       try { demo.speedUp(); } catch (e) {}
     }
@@ -2742,6 +2744,28 @@
   function rememberedSubstep(day, step) {
     var key = stepKey(day, step);
     return typeof stepMemory[key] === "number" ? stepMemory[key] : null;
+  }
+  function currentDemoDepth() {
+    if (demo && typeof demo.depth === "function") {
+      var d = demo.depth();
+      if (typeof d === "number" && isFinite(d)) return Math.max(0, d | 0);
+    }
+    return demoStepDepth;
+  }
+  function rememberDemoDepth() {
+    if (!cfg || !cfg.eoySingle) return;
+    var day = activeDay();
+    if (!day) return;
+    try { sessionStorage.setItem(EOY_DEMO_KEY + ":" + day.id, String(currentDemoDepth())); } catch (e) {}
+  }
+  function rememberedDemoDepth() {
+    if (!cfg || !cfg.eoySingle) return 0;
+    var day = activeDay();
+    if (!day) return 0;
+    try {
+      var n = parseInt(sessionStorage.getItem(EOY_DEMO_KEY + ":" + day.id), 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    } catch (e) { return 0; }
   }
 
   function eoyPageHref(delta) {
@@ -3331,7 +3355,7 @@
         if (typeof demo.finish === "function") demo.finish();
         return;
       }
-      if (!forcePage && demo && typeof demo.next === "function" && demo.next()) { lastNav = "demo-next"; demoStepDepth++; updateBottomNav(); return; }
+      if (!forcePage && demo && typeof demo.next === "function" && demo.next()) { lastNav = "demo-next"; demoStepDepth++; rememberDemoDepth(); updateBottomNav(); return; }
       if (singleNext && singleNext.substeps && state.substep < singleNext.substeps.length - 1) {
         state.substep++;
         lastNav = "page-next";
@@ -3342,7 +3366,10 @@
         return;
       }
       var nextHref = eoyPageHref(1);
-      if (nextHref) location.href = nextHref;
+      if (nextHref) {
+        rememberDemoDepth();
+        location.href = nextHref;
+      }
       return;
     }
     if (!cfg.eoySingle && demo && typeof demo.busy === "function" && demo.busy()) {
@@ -3386,7 +3413,7 @@
     lastNav = "";
     if (cfg.eoySingle) {
       var singlePrev = activeStep();
-      if (!forcePage && demo && typeof demo.prev === "function" && demo.prev()) { lastNav = "demo-prev"; if (demoStepDepth > 0) demoStepDepth--; updateBottomNav(); return; }
+      if (!forcePage && demo && typeof demo.prev === "function" && demo.prev()) { lastNav = "demo-prev"; if (demoStepDepth > 0) demoStepDepth--; rememberDemoDepth(); updateBottomNav(); return; }
       if (!forcePage && demoStepDepth > 0) {
         if (replayDemoTo(demoStepDepth - 1)) { lastNav = "demo-prev"; updateBottomNav(); }
         else demoStepDepth = 0;
@@ -3402,7 +3429,10 @@
         return;
       }
       var prevHref = eoyPageHref(-1);
-      if (prevHref) location.href = prevHref;
+      if (prevHref) {
+        rememberDemoDepth();
+        location.href = prevHref;
+      }
       return;
     }
     if (!forcePage && !cfg.eoySingle && demo && typeof demo.prev === "function" && demo.prev()) { lastNav = "demo-prev"; if (demoStepDepth > 0) demoStepDepth--; return; }
@@ -6059,6 +6089,7 @@
   function noteDemoNavigation(dir) {
     if (dir > 0) { demoStepDepth++; lastNav = "demo-next"; }
     else { if (demoStepDepth > 0) demoStepDepth--; lastNav = "demo-prev"; }
+    rememberDemoDepth();
     updateBottomNav();
   }
   function arrowKey(e, next, prev) {
@@ -6379,6 +6410,10 @@
     bind();
     if (LOCAL_EDITOR) state.depth = "deep";
     renderAll();
+    if (cfg.eoySingle) {
+      var bootDemoDepth = rememberedDemoDepth();
+      if (bootDemoDepth > 0 && replayDemoTo(bootDemoDepth)) updateBottomNav();
+    }
     installLessonNav();
     expandEditorDetails();
     if (cfg.eoyNoHash) {
