@@ -24,7 +24,7 @@
         label: DE ? "Frage → Antwort" : "Question → answer",
         tag: DE ? "Phase 2 · Fine-tuning" : "Phase 2 · fine-tuning",
         sub: DE ? "Dialog" : "dialogue",
-        size: DE ? "Tausende bis Millionen Beispiele" : "thousands to millions of examples",
+        size: DE ? "Im Vergleich zum Pretraining sehr wenige" : "very few compared with pretraining",
         prompt: DE ? "Was ist die Hauptstadt von Frankreich?" : "What is the capital of France?",
         target: "Paris",
         note: DE ? "Die Frageform wird gelernt; die Antwort kommt aus dem Pretraining." : "The question form is learned; the answer comes from pretraining."
@@ -186,7 +186,7 @@
       promptMode.hidden = isCode;
       codeMode.hidden = !isCode;
       underlabel.textContent = DE ? "Trainingsbeispiel" : "training example";
-      underlabelCode.textContent = DE ? "Der Anfang des Wikipedia-Artikels über Paris" : "the beginning of the Wikipedia article about Paris";
+      underlabelCode.textContent = DE ? "Der Anfang eines (fiktiven) Enzyklopädie-Artikels über Paris" : "the beginning of a (fictitious) encyclopædia article about Paris";
       if (isCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
     }
 

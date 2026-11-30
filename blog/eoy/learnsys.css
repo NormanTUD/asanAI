@@ -8657,3 +8657,54 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-top-copy{font-size:11px;line-height:1.4}
   .ls-top-note{font-size:11px;line-height:1.4}
 }
+
+/* f(x): calm phase controls and a more readable code example. */
+.ls-fx .ls-fx-inputs{gap:8px}
+.ls-fx .ls-fx-input{
+  min-height:0;
+  padding:8px 11px;
+  gap:1px 8px;
+  border:1px solid var(--ls-line);
+  border-radius:6px;
+  background:rgba(255,255,255,.42);
+  box-shadow:none;
+  transform:none;
+}
+.ls-fx .ls-fx-input:before{width:2px}
+.ls-fx .ls-fx-input:hover{
+  transform:none;
+  border-color:var(--ls-line-strong);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 4px 14px rgba(0,30,40,.04);
+}
+.ls-fx .ls-fx-input.is-on{
+  border-color:color-mix(in srgb,var(--ls-green) 65%,var(--ls-line));
+  background:rgba(99,164,75,.07);
+  box-shadow:none;
+}
+.ls-fx .ls-fx-input-label{font-size:12px;line-height:1.2}
+.ls-fx .ls-fx-input b{
+  font-size:8px;
+  letter-spacing:.02em;
+  text-transform:none;
+}
+.ls-fx .ls-fx-input small{font-size:8.5px;line-height:1.3}
+.ls-fx .ls-fx-size-label{
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--ls-muted)!important;
+}
+.ls-fx .ls-fx-code{font-size:10.5px;line-height:1.5}
+.ls-fx .ls-fx-code-paren{font-size:52px}
+.ls-fx .ls-fx-code-f{font-size:clamp(22px,2.1vw,31px)}
+@media(max-height:850px){
+  .ls-fx .ls-fx-input{padding:6px 9px}
+  .ls-fx .ls-fx-input-label{font-size:11.5px}
+  .ls-fx .ls-fx-input b{font-size:7.5px}
+  .ls-fx .ls-fx-input small{font-size:8px}
+  .ls-fx .ls-fx-size-label{font-size:8.5px}
+  .ls-fx .ls-fx-code{font-size:9.6px}
+  .ls-fx .ls-fx-code-paren{font-size:44px}
+}
