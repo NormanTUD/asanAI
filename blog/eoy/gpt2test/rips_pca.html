@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT-2 Vietoris-Rips Manifold Flow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Fast weißer, luftiger Hintergrund; Canvas selbst ist alpha: true (transparent) */
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f3f5f9 100%);
+      color: #0f172a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Minimalistisches Editorial HUD oben links */
+    .hud-header {
+      position: fixed;
+      top: 28px;
+      left: 32px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 480px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #2563eb;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    .description {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    /* Schwebende 3D-Labels (Raum-Titel & Token-Worte) */
+    #overlay-labels {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .room-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .room-tag.active {
+      color: #0f172a;
+      font-weight: 500;
+      border-color: rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .token-tag {
+      position: absolute;
+      transform: translate(10px, -50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .token-tag:hover, .token-tag.hovered {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      transform: translate(12px, -50%) scale(1.06);
+      z-index: 20;
+    }
+
+    /* Tooltip bei Mouseover */
+    #inspector-card {
+      position: fixed;
+      top: 28px;
+      right: 32px;
+      z-index: 15;
+      width: 270px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    #inspector-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .inspector-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .inspector-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #475569;
+      padding: 4px 0;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    /* Minimalistische Steuerungsleiste unten */
+    .hud-controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      padding: 12px 22px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    button {
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-block label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
+
+    input[type="range"] {
+      accent-color: #2563eb;
+      width: 130px;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-width: 175px;
+      text-align: center;
+    }
+
+    /* File Fallback Overlay */
+    #file-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+    }
+    #file-fallback.visible { display: flex; }
+    .drop-card {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 32px 40px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="overlay-labels"></div>
+
+  <div class="hud-header">
+    <div class="eyebrow">GPT-2 Residual Stream · Vietoris–Rips Filtration</div>
+    <h1>Topological Manifold Across 6 Layers</h1>
+    <p class="description">
+      Jedes Token bildet einen Knotenpunkt. Der Vietoris-Rips-Komplex verbindet benachbarte Repräsentationen zu Kanten und 2-Simplizes, während sich die Punkte relativ zu ihrer Startposition durch die Layer verformen.
+    </p>
+  </div>
+
+  <div id="inspector-card">
+    <div class="inspector-title">
+      <span id="insp-token">"token"</span>
+      <span style="font-size:11px; color:#2563eb;" id="insp-index">#0</span>
+    </div>
+    <div class="inspector-row"><span>PCA Pos (x,y,z)</span><span id="insp-pos">0, 0, 0</span></div>
+    <div class="inspector-row"><span>Δ zu Start (Layer 0)</span><span id="insp-delta">0, 0, 0</span></div>
+    <div class="inspector-row"><span>Shift-Betrag ‖Δ‖</span><span id="insp-mag">0.00</span></div>
+  </div>
+
+  <div class="hud-controls">
+    <button id="btn-play">Pause</button>
+    <div class="slider-block">
+      <label>Layer Flow (0 → 5)</label>
+      <input type="range" id="slider-progress" min="0" max="5" step="0.004" value="0" />
+    </div>
+    <div class="slider-block">
+      <label>Vietoris-Rips Radius ε</label>
+      <input type="range" id="slider-epsilon" min="0.25" max="1.05" step="0.02" value="0.78" />
+    </div>
+    <div class="slider-block">
+      <label>Speed</label>
+      <input type="range" id="slider-speed" min="0.04" max="0.6" step="0.02" value="0.18" />
+    </div>
+    <div class="status-pill" id="status-readout">Lade Daten...</div>
+  </div>
+
+  <div id="file-fallback">
+    <div class="drop-card">
+      <h2 style="font-size:16px; margin-bottom:8px;">JSON-Datei auswählen</h2>
+      <p style="font-size:13px; color:#64748b; margin-bottom:16px;">
+        Bitte wähle <strong>gpt2_vietoris_pca_6layers.json</strong> aus deinem Ordner aus:
+      </p>
+      <input type="file" id="file-input" accept=".json" />
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // --- 1. TRANSPARENTER RENDERER & SCENE ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 6.5, 27);
+
+    // alpha: true -> komplett transparenter Hintergrund
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enableZoom = true;
+    controls.minDistance = 2.2; // Naher Zoom in den Komplex hinein
+    controls.maxDistance = 60;
+
+    // Sanftes Studio-Licht für helle, klare Ästhetik
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(8, 18, 14);
+    scene.add(dirLight);
+
+    // --- 2. KONSTANTEN & STATE ---
+    const ROOM_SPACING = 6.8;
+    const ROOM_SIZE = 4.6;
+
+    let pcaData = null;
+    let isPlaying = true;
+    let progress = 0.0;
+    let epsilon = 0.78;
+    let speed = 0.18;
+    let hoveredTokenIdx = -1;
+
+    const roomObjects = [];
+    const roomTags = [];
+    const tokenTags = [];
+    const tokenMeshes = [];
+    const trajectoryLines = [];
+    const ghostStartMarkers = [];
+
+    // Dynamische Geometrien für den Vietoris-Rips-Komplex
+    let vrEdgesLines = null;
+    let vrFacesMesh = null;
+
+    // Raycaster für direktes Mouseover auf die 3D-Token-Knoten
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+
+    // Palette für die einzelnen Tokens (hochwertige, klare Farben auf hellem Grund)
+    const tokenPalette = [
+      0x2563eb, // Royal Blue
+      0x7c3aed, // Violet
+      0xdb2777, // Magenta Rose
+      0xd97706, // Amber
+      0x059669, // Emerald
+      0x0284c7, // Sky Blue
+      0x4f46e5, // Indigo
+      0xe11d48  // Crimson
+    ];
+
+    // --- 3. SZENE AUFBAUEN ---
+    function buildScene(data) {
+      pcaData = data;
+      const numLayers = data.layers.length;
+      const numTokens = data.tokens.length;
+      const startX = -((numLayers - 1) * ROOM_SPACING) / 2;
+      const overlay = document.getElementById('overlay-labels');
+      overlay.innerHTML = '';
+
+      // 3a. Die 6 Architektur-Räume (ultra-feine Kanten auf hellem Grund)
+      data.layers.forEach((layer, idx) => {
+        const rx = startX + idx * ROOM_SPACING;
+        const group = new THREE.Group();
+        group.position.set(rx, 0, 0);
+
+        const boxGeo = new THREE.BoxGeometry(ROOM_SIZE, ROOM_SIZE, ROOM_SIZE);
+        const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0x0f172a,
+          transparent: true,
+          opacity: 0.12
+        });
+        const wireBox = new THREE.LineSegments(edgesGeo, edgeMat);
+        group.add(wireBox);
+
+        // Dezente Boden-Referenzfläche im Raum
+        const floorGeo = new THREE.PlaneGeometry(ROOM_SIZE, ROOM_SIZE);
+        const floorMat = new THREE.MeshBasicMaterial({
+          color: 0xe2e8f0,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = Math.PI / 2;
+        floor.position.y = -ROOM_SIZE / 2;
+        group.add(floor);
+
+        // Eintritts- und Austritts-Markierung (feine Kreise)
+        const ringGeo = new THREE.RingGeometry(1.75, 1.78, 64);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x2563eb,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide
+        });
+        const inRing = new THREE.Mesh(ringGeo, ringMat);
+        inRing.rotation.y = Math.PI / 2;
+        inRing.position.x = -ROOM_SIZE / 2;
+        group.add(inRing);
+
+        const outRing = inRing.clone();
+        outRing.position.x = ROOM_SIZE / 2;
+        group.add(outRing);
+
+        scene.add(group);
+        roomObjects.push({ group, edgeMat, floorMat, rx });
+
+        // Raum-Label
+        const tag = document.createElement('div');
+        tag.className = 'room-tag';
+        tag.textContent = layer.label;
+        overlay.appendChild(tag);
+        roomTags.push({ el: tag, pos: new THREE.Vector3(rx, ROOM_SIZE / 2 + 0.55, 0) });
+      });
+
+      // 3b. Durchgehende Trajektorien & Start-Geisterpunkte pro Token
+      for (let t = 0; t < numTokens; t++) {
+        const colorHex = tokenPalette[t % tokenPalette.length];
+        const pts = data.layers.map((layer, lIdx) => {
+          const rx = startX + lIdx * ROOM_SPACING;
+          const p = layer.points[t].pos;
+          return new THREE.Vector3(rx + p[0] * 0.72, p[1], p[2]);
+        });
+
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.3);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(140));
+        const lineMat = new THREE.LineBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.22
+        });
+        const trajLine = new THREE.Line(lineGeo, lineMat);
+        scene.add(trajLine);
+        trajectoryLines.push({ line: trajLine, mat: lineMat, baseColor: colorHex });
+
+        // Aktiver 3D-Knotenpunkt (0-Simplex des Vietoris-Rips-Komplexes)
+        const nodeGeo = new THREE.SphereGeometry(0.11, 24, 24);
+        const nodeMat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          roughness: 0.25,
+          metalness: 0.1
+        });
+        const nodeMesh = new THREE.Mesh(nodeGeo, nodeMat);
+        nodeMesh.userData.tokenIndex = t;
+        scene.add(nodeMesh);
+        tokenMeshes.push(nodeMesh);
+
+        // Kleiner Referenz-Ring für die "Startposition" (Layer 0 relativ mitgeführt),
+        // damit man sofort sieht, wie weit sich das Token relativ verschoben hat
+        const ghostGeo = new THREE.RingGeometry(0.13, 0.155, 24);
+        const ghostMat = new THREE.MeshBasicMaterial({
+          color: 0x94a3b8,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide
+        });
+        const ghostRing = new THREE.Mesh(ghostGeo, ghostMat);
+        scene.add(ghostRing);
+        ghostStartMarkers.push(ghostRing);
+
+        // HTML-Label für das Wort (alle gleichzeitig sichtbar & hoverbar!)
+        const tokEl = document.createElement('div');
+        tokEl.className = 'token-tag';
+        const cleanLabel = data.tokens[t].replace(/^ /, '␣');
+        tokEl.textContent = cleanLabel;
+        tokEl.style.borderLeft = `3px solid #${colorHex.toString(16).padStart(6, '0')}`;
+
+        tokEl.addEventListener('mouseenter', () => setHoveredToken(t));
+        tokEl.addEventListener('mouseleave', () => setHoveredToken(-1));
+
+        overlay.appendChild(tokEl);
+        tokenTags.push(tokEl);
+      }
+
+      // 3c. Vietoris-Rips Kanten (1-Simplizes) & Dreiecksflächen (2-Simplizes)
+      const vrEdgeGeo = new THREE.BufferGeometry();
+      const vrEdgeMat = new THREE.LineBasicMaterial({
+        color: 0x1e293b,
+        transparent: true,
+        opacity: 0.48
+      });
+      vrEdgesLines = new THREE.LineSegments(vrEdgeGeo, vrEdgeMat);
+      scene.add(vrEdgesLines);
+
+      const vrFaceGeo = new THREE.BufferGeometry();
+      const vrFaceMat = new THREE.MeshPhysicalMaterial({
+        color: 0x2563eb,
+        emissive: 0x3b82f6,
+        emissiveIntensity: 0.08,
+        roughness: 0.35,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      vrFacesMesh = new THREE.Mesh(vrFaceGeo, vrFaceMat);
+      scene.add(vrFacesMesh);
+    }
+
+    // --- 4. HOVER INTERAKTION ---
+    function setHoveredToken(idx) {
+      hoveredTokenIdx = idx;
+      const card = document.getElementById('inspector-card');
+
+      tokenTags.forEach((el, i) => {
+        el.classList.toggle('hovered', i === idx);
+      });
+
+      trajectoryLines.forEach((tr, i) => {
+        if (idx === -1) {
+          tr.mat.opacity = 0.22;
+        } else {
+          tr.mat.opacity = (i === idx) ? 0.92 : 0.07;
+        }
+      });
+
+      tokenMeshes.forEach((m, i) => {
+        const targetScale = (i === idx) ? 1.55 : 1.0;
+        m.scale.setScalar(targetScale);
+      });
+
+      if (idx === -1) {
+        card.classList.remove('visible');
+      } else {
+        card.classList.add('visible');
+      }
+    }
+
+    // --- 5. UPDATE VIETORIS-RIPS MANIFOLD & INTERPOLATION ---
+    function updateSimulation(prog, elapsed) {
+      if (!pcaData) return;
+
+      const numLayers = pcaData.layers.length;
+      const numTokens = pcaData.tokens.length;
+      const startX = -((numLayers - 1) * ROOM_SPACING) / 2;
+
+      const idxA = Math.min(Math.floor(prog), numLayers - 1);
+      const idxB = Math.min(idxA + 1, numLayers - 1);
+      const rawT = prog - idxA;
+      // Kubische Interpolation für geschmeidige Übergänge
+      const tSmooth = rawT * rawT * (3 - 2 * rawT);
+
+      const layerA = pcaData.layers[idxA];
+      const layerB = pcaData.layers[idxB];
+      const baseLayer = pcaData.layers[0];
+
+      // Aktuelle Raum-X-Position der Gesamtwolke
+      const groupCenterX = startX + (idxA + tSmooth) * ROOM_SPACING;
+
+      const currentPositions = [];
+      let sumShift = 0;
+
+      for (let t = 0; t < numTokens; t++) {
+        const pA = layerA.points[t].pos;
+        const pB = layerB.points[t].pos;
+        const p0 = baseLayer.points[t].pos;
+
+        // Interpolierte lokale PCA-Position + Verschiebung durch die 6 Räume
+        const lx = THREE.MathUtils.lerp(pA[0], pB[0], tSmooth) * 0.72;
+        const ly = THREE.MathUtils.lerp(pA[1], pB[1], tSmooth);
+        const lz = THREE.MathUtils.lerp(pA[2], pB[2], tSmooth);
+
+        const worldPos = new THREE.Vector3(groupCenterX + lx, ly, lz);
+        currentPositions.push(worldPos);
+        tokenMeshes[t].position.copy(worldPos);
+
+        // Wo wäre dieses Token ohne relative Verschiebung (Layer 0 Referenz)?
+        ghostStartMarkers[t].position.set(groupCenterX + p0[0] * 0.72, p0[1], p0[2]);
+        ghostStartMarkers[t].lookAt(camera.position);
+
+        // Inspector aktualisieren falls dieses Token gehovert wird
+        if (t === hoveredTokenIdx) {
+          const dA = layerA.points[t].delta_from_start;
+          const dB = layerB.points[t].delta_from_start;
+          const dx = THREE.MathUtils.lerp(dA[0], dB[0], tSmooth);
+          const dy = THREE.MathUtils.lerp(dA[1], dB[1], tSmooth);
+          const dz = THREE.MathUtils.lerp(dA[2], dB[2], tSmooth);
+          const mag = Math.hypot(dx, dy, dz);
+
+          document.getElementById('insp-token').textContent = JSON.stringify(pcaData.tokens[t]);
+          document.getElementById('insp-index').textContent = `Token #${t}`;
+          document.getElementById('insp-pos').textContent = `${lx.toFixed(2)}, ${ly.toFixed(2)}, ${lz.toFixed(2)}`;
+          document.getElementById('insp-delta').textContent = `${dx >= 0 ? '+' : ''}${dx.toFixed(2)}, ${dy >= 0 ? '+' : ''}${dy.toFixed(2)}, ${dz >= 0 ? '+' : ''}${dz.toFixed(2)}`;
+          document.getElementById('insp-mag').textContent = mag.toFixed(3);
+        }
+      }
+
+      // Prüfen, ob sich der Komplex im Inneren eines Layer-Raums befindet (Approximation-Flicker)
+      let insideRoomFactor = 0;
+      roomObjects.forEach((r, idx) => {
+        const dist = Math.abs(groupCenterX - r.rx);
+        const factor = Math.max(0, 1.0 - dist / (ROOM_SIZE * 0.52));
+        insideRoomFactor = Math.max(insideRoomFactor, factor);
+
+        r.edgeMat.opacity = 0.10 + factor * 0.35;
+        r.edgeMat.color.setHex(factor > 0.35 ? 0x2563eb : 0x0f172a);
+        roomTags[idx].el.classList.toggle('active', factor > 0.45);
+      });
+
+      // --- VIETORIS-RIPS KOMPLEX KONSTRUIEREN ---
+      // Interpolierte hochdimensionale Distanzmatrix zwischen Layer A und Layer B
+      const distMat = Array.from({ length: numTokens }, (_, i) =>
+        Array.from({ length: numTokens }, (_, j) =>
+          THREE.MathUtils.lerp(layerA.distance_matrix[i][j], layerB.distance_matrix[i][j], tSmooth)
+        )
+      );
+
+      // 1-Simplizes (Kanten für alle Paare mit d(i, j) <= epsilon)
+      const edgeVertices = [];
+      const adj = Array.from({ length: numTokens }, () => new Set());
+
+      for (let i = 0; i < numTokens; i++) {
+        for (let j = i + 1; j < numTokens; j++) {
+          if (distMat[i][j] <= epsilon) {
+            adj[i].add(j);
+            adj[j].add(i);
+            edgeVertices.push(
+              currentPositions[i].x, currentPositions[i].y, currentPositions[i].z,
+              currentPositions[j].x, currentPositions[j].y, currentPositions[j].z
+            );
+          }
+        }
+      }
+
+      vrEdgesLines.geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(edgeVertices, 3)
+      );
+
+      // 2-Simplizes (Gefüllte Dreiecke für alle Cliquen der Größe 3: i-j, j-k, i-k <= epsilon)
+      const faceVertices = [];
+      for (let i = 0; i < numTokens; i++) {
+        for (let j = i + 1; j < numTokens; j++) {
+          if (!adj[i].has(j)) continue;
+          for (let k = j + 1; k < numTokens; k++) {
+            if (adj[i].has(k) && adj[j].has(k)) {
+              const p1 = currentPositions[i];
+              const p2 = currentPositions[j];
+              const p3 = currentPositions[k];
+              faceVertices.push(
+                p1.x, p1.y, p1.z,
+                p2.x, p2.y, p2.z,
+                p3.x, p3.y, p3.z
+              );
+            }
+          }
+        }
+      }
+
+      vrFacesMesh.geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(faceVertices, 3)
+      );
+      vrFacesMesh.geometry.computeVertexNormals();
+
+      // Kurzes, halbtransparentes Aufflackern im Inneren eines Layer-Raums
+      // (visualisiert die approximative Natur der 3D-Projektion während der Layer-Operation)
+      const flickerWave = 0.5 + 0.5 * Math.sin(elapsed * 32.0);
+      const baseOpacity = 0.24;
+      vrFacesMesh.material.opacity = baseOpacity - insideRoomFactor * (0.13 * flickerWave);
+      vrEdgesLines.material.opacity = 0.52 - insideRoomFactor * (0.24 * flickerWave);
+
+      // Status-Anzeige
+      const statusEl = document.getElementById('status-readout');
+      if (insideRoomFactor > 0.45) {
+        statusEl.textContent = `Layer ${Math.round(prog)} · Approx. Transform`;
+      } else {
+        statusEl.textContent = `Stream ${idxA} → ${idxB} (${Math.round(tSmooth * 100)}%)`;
+      }
+    }
+
+    // --- 6. 2D-SCREEN PROJEKTION FÜR ALLE LABELS ---
+    function updateScreenLabels() {
+      // Raum-Labels
+      roomTags.forEach((item) => {
+        const p = item.pos.clone().project(camera);
+        if (p.z > 1) {
+          item.el.style.display = 'none';
+          return;
+        }
+        item.el.style.display = 'block';
+        item.el.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+        item.el.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+      });
+
+      // Token-Wort-Labels (alle gleichzeitig sichtbar!)
+      tokenMeshes.forEach((mesh, idx) => {
+        const el = tokenTags[idx];
+        const p = mesh.position.clone().project(camera);
+        if (p.z > 1) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+        el.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+        el.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+      });
+    }
+
+    // --- 7. MOUSEOVER RAYCASTING AUF 3D-KUGELN ---
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (tokenMeshes.length === 0) return;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(tokenMeshes);
+      if (hits.length > 0) {
+        setHoveredToken(hits[0].object.userData.tokenIndex);
+        document.body.style.cursor = 'pointer';
+      } else if (!e.target.classList.contains('token-tag')) {
+        setHoveredToken(-1);
+        document.body.style.cursor = 'default';
+      }
+    });
+
+    // --- 8. UI CONTROLS & LOOP ---
+    const btnPlay = document.getElementById('btn-play');
+    const sliderProg = document.getElementById('slider-progress');
+    const sliderEps = document.getElementById('slider-epsilon');
+    const sliderSpeed = document.getElementById('slider-speed');
+
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+    });
+
+    sliderProg.addEventListener('input', (e) => {
+      progress = parseFloat(e.target.value);
+    });
+
+    sliderEps.addEventListener('input', (e) => {
+      epsilon = parseFloat(e.target.value);
+    });
+
+    sliderSpeed.addEventListener('input', (e) => {
+      speed = parseFloat(e.target.value);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      if (pcaData && isPlaying) {
+        progress += dt * speed;
+        if (progress > pcaData.layers.length - 1) progress = 0;
+        sliderProg.value = progress.toFixed(3);
+      }
+
+      updateSimulation(progress, elapsed);
+      controls.update();
+      updateScreenLabels();
+      renderer.render(scene, camera);
+    }
+
+    // --- 9. JSON LADEN ---
+    async function init() {
+      try {
+        const res = await fetch('./gpt2_vietoris_pca_6layers.json');
+        if (!res.ok) throw new Error('HTTP');
+        const data = await res.json();
+        buildScene(data);
+      } catch {
+        document.getElementById('file-fallback').classList.add('visible');
+      }
+    }
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('file-fallback').classList.remove('visible');
+        buildScene(JSON.parse(ev.target.result));
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    init();
+    animate();
+  </script>
+</body>
+</html>
