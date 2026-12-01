@@ -1197,9 +1197,9 @@
     });
     if (!visible.length) return "";
     var count = questionCount(visible.map(function (x) { return x.group; }));
-    var rootOpen = state.depth === "standard" || state.depth === "deep" ? " open" : "";
-    var firstGroupOpen = " open";
-    var firstQuestionOpen = count === 1 || state.depth === "deep" ? " open" : "";
+    var rootOpen = LOCAL_EDITOR ? " open" : "";
+    var firstGroupOpen = LOCAL_EDITOR ? " open" : "";
+    var firstQuestionOpen = LOCAL_EDITOR && (count === 1 || state.depth === "deep") ? " open" : "";
     var html = '<div class="ls-depth-tree">' +
       '<details class="ls-deepbox ls-deepbox--root"' + rootOpen + '>' +
         '<summary>' + esc(t("moreKnowledge")) +

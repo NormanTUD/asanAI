@@ -9234,3 +9234,26 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-res-gpt2-thumb{width:21px;height:21px}
 }
 .ls-fx.ls-fx-simple .ls-fx-inputs{display:flex;flex-direction:column;gap:8px;grid-area:inputs;min-width:0}
+
+/* Function slide: readable type, full explanation, panel scrolls instead of shrinking. */
+.ls-fx.ls-fx-simple .ls-fx-intro{font:600 13.5px/1.55 "Open Sans",sans-serif}
+.ls-fx.ls-fx-simple .ls-fx-switch-btn b{font-size:11px}
+.ls-fx.ls-fx-simple .ls-fx-switch-btn span{font-size:13px}
+.ls-fx.ls-fx-simple .ls-fx-switch-btn small{font-size:11px}
+.ls-fx.ls-fx-simple .ls-fx-output-head{font-size:12px}
+.ls-fx.ls-fx-simple .ls-fx-output-head small{font-size:10.5px}
+.ls-fx.ls-fx-simple .ls-fx-note{font:600 12.5px/1.5 "Open Sans",sans-serif}
+.ls-fx.ls-fx-simple .ls-fx-tests-head b{font-size:13px}
+.ls-fx.ls-fx-simple .ls-fx-tests-head span{font-size:10.5px}
+.ls-fx.ls-fx-simple .ls-fx-tests-note{font-size:13.5px;line-height:1.6}
+.ls-fx.ls-fx-simple .ls-fx-note-long{display:block!important}
+.ls-fx.ls-fx-simple .ls-fx-note-short{display:none!important}
+.ls-fx.ls-fx-simple .ls-fx-tphase-kind{font-size:10px}
+.ls-fx.ls-fx-simple .ls-fx-tphase-q{font-size:12.5px;line-height:1.5}
+.ls-fx.ls-fx-simple .ls-fx-tphase-answer span,
+.ls-fx.ls-fx-simple .ls-fx-tphase-target{font-size:10.5px}
+.ls-fx.ls-fx-simple .ls-fx-ttermhead{font-size:9.5px}
+.ls-fx.ls-fx-simple .ls-fx-tterm{font-size:12.5px}
+.ls-fx.ls-fx-simple .ls-fx-tcell small{font-size:10.5px}
+.ls-fx.ls-fx-simple .ls-bs-fx-readout{font-size:11.5px;line-height:1.45}
+.ls-fx.ls-fx-simple .ls-bs-fx-nudge{font-size:11.5px;min-width:172px;padding:8px 13px}
