@@ -302,10 +302,20 @@
     var lang = target.getAttribute("data-lang") || scriptEl.getAttribute("data-lang")
       || (rawSrc.match(/[?&]lang=(de|en)\b/i) || [])[1] || "";
     var direct = scriptEl.getAttribute("data-direct") === "1" || target.getAttribute("data-direct") === "1";
+    var scriptUrl = new URL(scriptEl.src, location.href);
     var src = rawSrc.replace(/^\?/, "").replace(/([?&])height=\d+/ig, "$1")
       .replace(/\?&/g, "?").replace(/&&+/g, "&").replace(/[?&]+$/, "");
     var srcPath = src.split("?")[0];
-    if (!direct && srcPath.indexOf("/") === -1) {
+    var proxySrcMatch = /(?:^|\/)asanai_blog_proxy\.php(?:[?#]|$)/i.test(src);
+    var proxySrcAbs = "";
+    if (proxySrcMatch) {
+      try {
+        var proxySrcUrl = new URL(src, scriptUrl);
+        proxySrcAbs = proxySrcUrl.href;
+        srcPath = proxySrcUrl.search.replace(/^\?/, "").split("?")[0];
+      } catch (e) {}
+    }
+    if (!direct && !proxySrcMatch && srcPath.indexOf("/") === -1) {
       src = "eoy/" + src;
       srcPath = "eoy/" + srcPath;
     }
@@ -313,13 +323,14 @@
     var height = heightAttr || heightFromSrc || "min(90vh, 1100px)";
     if (/^\d+$/.test(height)) height += "px";
 
-    var scriptUrl = new URL(scriptEl.src, location.href);
     var proxySpec = scriptEl.getAttribute("data-proxy") || (scriptUrl.origin + scriptUrl.pathname);
     var proxyUrl = new URL(proxySpec, location.href);
     var proxyBaseAbs = proxyUrl.origin + proxyUrl.pathname;
     var lessonBaseAbs = direct ? new URL(lessonDir || "./", scriptUrl).href : proxyBaseAbs;
     function proxyFor(path) {
-      return direct ? new URL(path, lessonBaseAbs).href : proxyBaseAbs + "?" + path;
+      if (direct) return new URL(path, lessonBaseAbs).href;
+      if (proxySrcMatch && path === src) return proxySrcAbs;
+      return proxyBaseAbs + "?" + path;
     }
     var previewDay = (srcPath.match(/(?:^|\/)(\d+)(?:\?|$)/) || [])[1] || "";
     var previewLang = (lang === "de" || lang === "en") ? lang : "en";
