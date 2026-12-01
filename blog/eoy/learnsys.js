@@ -2500,6 +2500,11 @@
   function replayDemoTo(depth) {
     depth = Math.max(0, depth | 0);
     if (!recreateDemoForReplay()) return false;
+    if (demo && demo.replayable === false) {
+      demoStepDepth = 0;
+      rememberDemoDepth();
+      return false;
+    }
     var reached = 0;
     for (var i = 0; i < depth; i++) {
       if (demo && typeof demo.next === "function" && demo.next()) reached++;

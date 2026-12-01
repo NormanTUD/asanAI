@@ -20,7 +20,7 @@
         '</aside>' +
         '<div class="ls-dual-manifolds" data-tip="' + (DE ? "Zwei Gitternetze. Ein neuronales Netz verschiebt das obere auf das untere; ziehe zum Drehen und fahre über einen Punkt für sein Wort." : "Two grid meshes. A neural network moves the upper one onto the lower one; drag to rotate and hover a point for its word.") + '"><canvas class="ls-canvas" role="img" data-tip="' + (DE ? "Englisch und Deutsch. Die Färbung zeigt, wie unterschiedlich die Oberflächen trotz Verschiebung noch sind." : "English and German. The colour shows how different the surfaces still are despite the translation.") + '"></canvas></div>' +
       '</div>' +
-      '<p class="ls-vr-note">' + (DE ? "Ein neuronales Netz verschiebt das obere Gitter live auf das untere. Rechts: Loss. Bei Überlappung zeigt die Fläche den Unterschied: Grün = nah, Rot = weit." : "A neural network moves the upper grid onto the lower one live. On the right: loss. As the surfaces overlap, the surface shows the difference: green = close, red = far.") + '</p>' +
+      '<p class="ls-vr-note">' + (DE ? "Ein neuronales Netz verschiebt das obere Gitter live auf das untere. Beide Flächen sind von Anfang an grün bis rot eingefärbt; je näher sie kommen, desto fester werden sie, jede mit höchstens 35 % Deckkraft. Rechts: Loss." : "A neural network moves the upper grid onto the lower one live. Both surfaces are coloured green to red from the start; the closer they get, the firmer they become, each with at most 35% opacity. On the right: loss.") + '</p>' +
       '<div class="ls-manifold-controls">' +
         '<button type="button" class="ls-btn ls-btn--primary ls-btn--tiny ls-manifold-find" data-tip="' + (DE ? "Startet das Training neu." : "Restart the training.") + '">' + (DE ? "Training neu starten" : "Restart training") + '</button>' +
         '<button type="button" class="ls-btn ls-btn--ghost ls-btn--tiny ls-manifold-autorotate">' + (DE ? "Auto-Drehung: an" : "Auto-rotate: on") + '</button>' +
@@ -43,18 +43,18 @@
     var C = api.colors();
     var size = null, ctx = null, lossSize = null, lossCtx = null;
     var yaw = DEFAULT_CAMERA.yaw, pitch = DEFAULT_CAMERA.pitch, zoom = DEFAULT_CAMERA.zoom, drag = null;
-    var autoRotate = true;
+    var autoRotate = false;
     var hover = null;
-    var active = true, ready = false, loadFailed = false, dead = false, done = false, started = false;
+    var active = true, ready = false, loadFailed = false, dead = false, done = false, started = false, userGesture = false;
     var timer = 0, fast = false, move = 0, pendingStart = false, firstMotion = false;
     var steps = 0, maxSteps = 800;
     var NET_H = 8, NET_IN = 3, NET_OUT = 5;
     var theta = null, adamM = null, adamV = null, adamT = 0, paramCount = 0, netCenter = [0, 0, 0];
     var gap = null, meanGap = [0, 0, 0], predParams = [0, 0, 0, 0, 0];
     var outlierMask = [], outlierOffset = [];
-    var source0 = [], target0 = [], sourceCur = [], targetCur = [];
+    var source0 = [], target0 = [], sourceCur = [], targetCur = [], sourceDraw = [];
     var lossHistory = [], loss = NaN, visualLoss = 0, inlierLoss = 0, inlierMaxResidual = 0, meanResidual = 0, minResidual = 0, maxResidual = 1e-4, alignment = 0, heat = 0, meanShift = 0;
-    var initialMean = 1;
+    var initialMean = 1, visualGap = 0;
     var perf = { build: 0, start: 0, firstTick: 0, firstTrain: 0, firstMove: 0 };
 
     var N = 7, COUNT = N * N;
@@ -173,6 +173,45 @@
       return V.project(q, yaw, pitch, Math.min(size.w * 0.19, size.h * 0.33) * zoom, size.w / 2, size.h / 2);
     }
 
+    function viewPoint(p) {
+      var x = p[0] - cam[0], y = p[1] - cam[1], z = p[2] - cam[2];
+      var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var x1 = x * cyaw - y * syaw;
+      var y1 = x * syaw + y * cyaw;
+      return [x1, y1 * cp - z * sp, y1 * sp + z * cp];
+    }
+
+    function offsetScreenY(p, px) {
+      if (!px) return p.slice();
+      var sp = Math.sin(pitch), cp = Math.cos(pitch), syaw = Math.sin(yaw), cyaw = Math.cos(yaw);
+      var scale = Math.min(size.w * 0.19, size.h * 0.33) * zoom;
+      var v = viewPoint(p);
+      var k = px * (1 + v[2] * 0.20) / scale;
+      return [p[0] + syaw * cp * k, p[1] + cyaw * cp * k, p[2] - sp * k];
+    }
+
+    function faceLight(pts, f) {
+      var a = viewPoint(pts[f[0]]), b = viewPoint(pts[f[1]]), d = viewPoint(pts[f[3]]);
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      var vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+      var nx = uy * vz - uz * vy;
+      var ny = uz * vx - ux * vz;
+      var nz = ux * vy - uy * vx;
+      var len = Math.hypot(nx, ny, nz);
+      if (len < 1e-8) return 0.55;
+      nx /= len; ny /= len; nz /= len;
+      if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      return clamp(0.5 + 0.5 * (nx * -0.38 + ny * 0.72 + nz * -0.58), 0, 1);
+    }
+
+    function shadeHex(hex, amount) {
+      var c = V.rgb(hex);
+      function channel(v) {
+        return Math.round(amount >= 0 ? v + (255 - v) * amount : v * (1 + amount));
+      }
+      return "rgb(" + channel(c[0]) + "," + channel(c[1]) + "," + channel(c[2]) + ")";
+    }
+
     function computeCurrent() {
       if (!started) {
         sourceCur = source0.map(function (p) { return p.slice(); });
@@ -269,35 +308,104 @@
       return V.alpha(col, a);
     }
 
-    function drawCloudGlow(pts, baseCol) {
-      if (!pts.length) return;
-      var qs = pts.map(function (p) { return project(p); });
-      var cx = 0, cy = 0;
-      qs.forEach(function (q) { cx += q.x / qs.length; cy += q.y / qs.length; });
-      var radius = 0;
-      qs.forEach(function (q) { radius = Math.max(radius, Math.hypot(q.x - cx, q.y - cy)); });
-      radius = Math.max(36, radius * 1.25);
-      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      g.addColorStop(0, V.alpha(baseCol, 0.13));
-      g.addColorStop(0.55, V.alpha(baseCol, 0.045));
-      g.addColorStop(1, V.alpha(baseCol, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    }
-
     function differenceColor(t) {
       t = clamp(t, 0, 1);
       return t < 0.5 ? mixHex("#22c55e", "#eab308", t * 2) : mixHex("#eab308", "#ef4444", (t - 0.5) * 2);
     }
 
-    function drawSurfaceFill(ctx, pts, faceList, resNorm) {
-      var fs = faceList.map(function (f) {
-        var q = f.map(function (i) { return project(pts[i]); });
-        var res = (resNorm[f[0]] + resNorm[f[1]] + resNorm[f[2]] + resNorm[f[3]]) / 4;
-        return { p: q, z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4, res: res };
-      }).sort(function (a, b) { return a.z - b.z; });
-      fs.forEach(function (f) {
-        ctx.fillStyle = alphaColor(differenceColor(f.res), 0.02 + heat * 0.34);
+    function surfaceAlpha() {
+      var t = clamp((alignment - 0.18) / 0.82, 0, 1);
+      t = t * t * (3 - 2 * t);
+      return 0.10 + 0.25 * t;
+    }
+
+    function traceSurface(ctx, surface, dx, dy) {
+      surface.faceList.forEach(function (f) {
+        var q = f.map(function (i) { return project(surface.pts[i]); });
+        ctx.moveTo(q[0].x + dx, q[0].y + dy);
+        ctx.lineTo(q[1].x + dx, q[1].y + dy);
+        ctx.lineTo(q[2].x + dx, q[2].y + dy);
+        ctx.lineTo(q[3].x + dx, q[3].y + dy);
+        ctx.closePath();
+      });
+    }
+
+    function drawSurfaceShadows(ctx, surfaces) {
+      var strength = 0.10 + 0.05 * clamp(alignment, 0, 1);
+      surfaces.forEach(function (surface, si) {
+        ctx.save();
+        if ("filter" in ctx) ctx.filter = "blur(10px)";
+        ctx.beginPath();
+        traceSurface(ctx, surface, si ? 7 : 6, si ? 11 : 9);
+        ctx.fillStyle = V.alpha(C.petrol, strength);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawSurfaceRim(ctx, surface, baseCol) {
+      var edgeCount = {};
+      surface.faceList.forEach(function (f) {
+        for (var k = 0; k < 4; k++) {
+          var a = f[k], b = f[(k + 1) % 4];
+          var key = Math.min(a, b) + ":" + Math.max(a, b);
+          edgeCount[key] = (edgeCount[key] || 0) + 1;
+        }
+      });
+      var projected = surface.pts.map(function (p) { return project(p); });
+      ctx.beginPath();
+      Object.keys(edgeCount).forEach(function (key) {
+        if (edgeCount[key] !== 1) return;
+        var parts = key.split(":"), a = projected[+parts[0]], b = projected[+parts[1]];
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      });
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = alphaColor(V.mix(baseCol, C.ink, 0.34), 0.32 + 0.28 * clamp(alignment, 0, 1));
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+
+    function drawSurfaceSheen(ctx, surface) {
+      var projected = surface.pts.map(function (p) { return project(p); });
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      projected.forEach(function (q) {
+        if (q.x < minX) minX = q.x;
+        if (q.x > maxX) maxX = q.x;
+        if (q.y < minY) minY = q.y;
+        if (q.y > maxY) maxY = q.y;
+      });
+      if (!isFinite(minX) || maxX - minX < 1) return;
+      ctx.save();
+      ctx.beginPath();
+      traceSurface(ctx, surface, 0, 0);
+      ctx.clip();
+      var g = ctx.createLinearGradient(minX, minY, maxX, maxY);
+      g.addColorStop(0, V.alpha(C.paper, 0.10 + 0.10 * clamp(alignment, 0, 1)));
+      g.addColorStop(0.5, V.alpha(C.paper, 0));
+      g.addColorStop(1, V.alpha(C.petrol, 0.07 + 0.08 * clamp(alignment, 0, 1)));
+      ctx.fillStyle = g;
+      ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+      ctx.restore();
+    }
+
+    function drawSurfaceFills(ctx, surfaces, resNorm) {
+      var alpha = surfaceAlpha();
+      var all = [];
+      surfaces.forEach(function (surface) {
+        surface.faceList.forEach(function (f) {
+          var q = f.map(function (i) { return project(surface.pts[i]); });
+          var res = (resNorm[f[0]] + resNorm[f[1]] + resNorm[f[2]] + resNorm[f[3]]) / 4;
+          all.push({
+            p: q,
+            z: (q[0].z + q[1].z + q[2].z + q[3].z) / 4,
+            col: shadeHex(mixHex(differenceColor(res), surface.tint, 0.22 + 0.18 * clamp(alignment, 0, 1)), clamp((faceLight(surface.pts, f) - 0.5) * 0.28, -0.14, 0.14))
+          });
+        });
+      });
+      all.sort(function (a, b) { return a.z - b.z; });
+      all.forEach(function (f) {
+        ctx.fillStyle = alphaColor(f.col, alpha);
         ctx.beginPath();
         ctx.moveTo(f.p[0].x, f.p[0].y);
         ctx.lineTo(f.p[1].x, f.p[1].y);
@@ -308,7 +416,7 @@
       });
     }
 
-    function drawGrid(ctx, pts, faceList, resNorm, baseCol, alphaBase, alphaHeat) {
+    function drawGrid(ctx, pts, faceList, resNorm, baseCol, alphaBase, alphaHeat, dash) {
       var projected = pts.map(function (p) { return project(p); });
       var seen = {}, edges = [];
       faceList.forEach(function (f) {
@@ -325,6 +433,7 @@
         }
       });
       edges.sort(function (a, b) { return a.z - b.z; });
+      if (dash) ctx.setLineDash(dash);
       edges.forEach(function (e) {
         var col = V.mix(baseCol, shadeColor(baseCol, e.res), heat);
         var depth = Math.max(0, Math.min(1, 1 - (e.z + 1) / 2));
@@ -336,9 +445,10 @@
         ctx.lineTo(e.b.x, e.b.y);
         ctx.stroke();
       });
+      if (dash) ctx.setLineDash([]);
     }
 
-    function drawCloud(ctx, pts, resNorm, baseCol) {
+    function drawCloud(ctx, pts, resNorm, baseCol, hollow) {
       var projected = pts.map(function (p) { return project(p); });
       var ps = pts.map(function (p, i) { return { i: i, q: projected[i] }; }).sort(function (a, b) { return a.q.z - b.q.z; });
       ps.forEach(function (o) {
@@ -348,21 +458,29 @@
         ctx.arc(o.q.x, o.q.y, r * 3.2, 0, Math.PI * 2);
         ctx.fillStyle = alphaColor(col, 0.10 + heat * 0.08);
         ctx.fill();
-        ctx.beginPath();
-        ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.fill();
-        ctx.strokeStyle = C.paper;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
+        if (hollow) {
+          ctx.beginPath();
+          ctx.arc(o.q.x, o.q.y, r + 0.8, 0, Math.PI * 2);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.45;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = C.paper;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
       });
       return projected;
     }
 
     function drawShiftArrows() {
-      if (!started) return;
+      if (!started || visualGap > 2) return;
       for (var i = 0; i < COUNT; i++) {
-        var a = project(sourceCur[i]), b = project(targetCur[i]);
+        var a = project(sourceDraw[i] || sourceCur[i]), b = project(targetCur[i]);
         if (Math.hypot(a.x - b.x, a.y - b.y) < 3) continue;
         ctx.strokeStyle = V.alpha(C.gold, 0.06);
         ctx.lineWidth = 0.7;
@@ -372,7 +490,7 @@
         ctx.stroke();
       }
       ANCHORS.forEach(function (idx) {
-        var a = project(sourceCur[idx]), b = project(targetCur[idx]);
+        var a = project(sourceDraw[idx] || sourceCur[idx]), b = project(targetCur[idx]);
         if (Math.hypot(a.x - b.x, a.y - b.y) < 4) return;
         V.arrow(ctx, a.x, a.y, b.x, b.y, V.alpha(C.gold, 0.45 + 0.25 * (1 - alignment)), 1.15, 4.5);
       });
@@ -391,6 +509,10 @@
       if (!size || !ctx) return;
       computeCurrent();
       updateMetrics();
+      var gapT = clamp((alignment - 0.7) / 0.25, 0, 1);
+      gapT = gapT * gapT * (3 - 2 * gapT);
+      visualGap = Math.max(12, Math.min(24, size.h * 0.075)) * gapT;
+      sourceDraw = sourceCur.map(function (p) { return offsetScreenY(p, visualGap); });
       var w = size.w, h = size.h;
       var sc = centroid(sourceCur), tc = centroid(targetCur);
       cam = [(sc[0] + tc[0]) / 2, (sc[1] + tc[1]) / 2, (sc[2] + tc[2]) / 2];
@@ -407,18 +529,27 @@
         var d = distance(sourceCur[i], targetCur[i]);
         resNorm.push(span > 1e-6 ? clamp((d - minResidual) / span, 0, 1) : 0);
       }
-      drawSurfaceFill(ctx, targetCur, faces, resNorm);
+      var surfaces = [
+        { pts: targetCur, faceList: faces, tint: C.green },
+        { pts: sourceDraw, faceList: faces, tint: C.blue }
+      ];
+      drawSurfaceShadows(ctx, surfaces);
+      drawSurfaceFills(ctx, surfaces, resNorm);
+      drawSurfaceSheen(ctx, surfaces[0]);
+      drawSurfaceSheen(ctx, surfaces[1]);
+      drawSurfaceRim(ctx, surfaces[0], C.green);
+      drawSurfaceRim(ctx, surfaces[1], C.blue);
       drawGrid(ctx, targetCur, faces, resNorm, C.green, 0.12, 0.16);
-      drawGrid(ctx, sourceCur, faces, resNorm, C.blue, 0.18, 0.22);
+      drawGrid(ctx, sourceDraw, faces, resNorm, C.blue, 0.18, 0.22, alignment > 0.35 ? [5, 3] : null);
       drawShiftArrows();
-      drawCloud(ctx, targetCur, resNorm, C.green);
-      drawCloud(ctx, sourceCur, resNorm, C.blue);
+      drawCloud(ctx, targetCur, resNorm, C.green, false);
+      drawCloud(ctx, sourceDraw, resNorm, C.blue, true);
       var combined = alignment > 0.72;
       ANCHORS.forEach(function (idx, ai) {
         if (hover && hover.index === idx) return;
         var pair = WORDS[idx];
         if (combined) {
-          var a = project(sourceCur[idx]);
+          var a = project(sourceDraw[idx]);
           var b = project(targetCur[idx]);
           V.tokenChip(ctx, pair[0] + " · " + pair[1], (a.x + b.x) / 2, (a.y + b.y) / 2 + (ai % 2 ? 9 : -9), C.gold, C, {
             size: Math.max(10, api.font("canvas-sm") + 1),
@@ -427,13 +558,13 @@
             width: 1.1
           });
         } else {
-          drawLabelAt(sourceCur, idx, pair[0], C.blue, "right", 0.92);
+          drawLabelAt(sourceDraw, idx, pair[0], C.blue, "right", 0.92);
           drawLabelAt(targetCur, idx, pair[1], C.green, "left", 0.92);
         }
       });
       if (hover) {
         var pair = WORDS[hover.index];
-        var a = project(sourceCur[hover.index]), b = project(targetCur[hover.index]);
+        var a = project(sourceDraw[hover.index]), b = project(targetCur[hover.index]);
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = V.alpha(C.gold, 0.85);
@@ -453,7 +584,7 @@
         ctx.strokeStyle = C.green;
         ctx.lineWidth = 2;
         ctx.stroke();
-        drawLabelAt(sourceCur, hover.index, pair[0], C.blue, "right", 1);
+        drawLabelAt(sourceDraw, hover.index, pair[0], C.blue, "right", 1);
         drawLabelAt(targetCur, hover.index, pair[1], C.green, "left", 1);
       }
       V.label(ctx, DE ? "Englisch" : "English", 14, 16, { font: '700 10px "Barlow", sans-serif', color: C.muted, size: 10, align: "left", bg: C.paper, bgAlpha: 0.86, pad: 2 });
@@ -522,7 +653,7 @@
 
     function updateReadout() {
       var pair = hover ? WORDS[hover.index] : null;
-      if (diffLegend) diffLegend.style.opacity = String(Math.max(0, Math.min(1, heat)));
+      if (diffLegend) diffLegend.style.opacity = String(0.35 + 0.65 * clamp(alignment, 0, 1));
       readout.innerHTML = '<span><b>' + (DE ? "Ausrichtung" : "alignment") + '</b> <span class="ls-manifold-value">' + Math.round(alignment * 100) + '%</span></span>' +
         '<span><b>Loss</b> <span class="ls-manifold-value">' + (isFinite(loss) ? V.fmt(loss, 4) : "–") + '</span></span>' +
         '<span><b>' + (DE ? "Abstand" : "gap") + '</b> <span class="ls-manifold-value">' + V.fmt(meanResidual, 3) + '</span></span>' +
@@ -723,7 +854,7 @@
       draw();
       drawLoss();
       updateAutoButton();
-      startLoop();
+      if (autoRotate) startLoop();
       if (pendingStart) { pendingStart = false; startTraining(); }
     }
 
@@ -766,9 +897,22 @@
           if (d < bd) { bd = d; best = { side: side, index: i }; }
         }
       }
-      test(sourceCur, "en");
+      test(sourceDraw.length ? sourceDraw : sourceCur, "en");
       test(targetCur, "jp");
       return best;
+    }
+
+    function markUserGesture() { userGesture = true; }
+    document.addEventListener("pointerdown", markUserGesture, true);
+    document.addEventListener("keydown", markUserGesture, true);
+    document.addEventListener("touchstart", markUserGesture, true);
+    document.addEventListener("click", markUserGesture, true);
+
+    function userInitiated() {
+      try {
+        if (navigator.userActivation && typeof navigator.userActivation.isActive === "boolean") return navigator.userActivation.isActive;
+      } catch (e) {}
+      return userGesture;
     }
 
     canvas.addEventListener("pointerdown", function (e) {
@@ -821,7 +965,8 @@
     window.addEventListener("tm:theme", function () { C = api.colors(); draw(); drawLoss(); });
 
     function onVisibility() {
-      if (document.hidden) stopLoop(); else startLoop();
+      if (document.hidden) stopLoop();
+      else if (started || autoRotate) startLoop();
     }
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -847,8 +992,16 @@
     restartBtn.addEventListener("click", function () { if (!started) startTraining(); else restart(); });
 
     function nextInternal() {
-      if (!ready) { pendingStart = true; return true; }
-      if (!started) { startTraining(); return true; }
+      if (!ready) {
+        if (!userInitiated()) return false;
+        pendingStart = true;
+        return true;
+      }
+      if (!started) {
+        if (!userInitiated()) return false;
+        startTraining();
+        return true;
+      }
       if (done && move < 1) { move = 1; updateStatus(); draw(); return true; }
       if (done) return false;
       fast = true;
@@ -866,7 +1019,7 @@
       if (atStartState()) return false;
       if (!started && steps === 0 && move < 0.001) {
         resetCamera();
-        setAutoRotate(true);
+        setAutoRotate(false);
         hover = null; drag = null;
         draw();
         return true;
@@ -875,18 +1028,17 @@
       started = false;
       buildModel();
       resetCamera();
-      setAutoRotate(true);
+      setAutoRotate(false);
       hover = null; drag = null;
       updateStatus();
       draw();
       drawLoss();
-      startLoop();
       return true;
     }
 
     canvas.__lsManifold = {
       pairs: WORDS,
-      point: function (side, i) { var pts = side === "jp" ? targetCur : sourceCur; var q = project(pts[i]); return { x: q.x, y: q.y }; },
+      point: function (side, i) { var pts = side === "jp" ? targetCur : (sourceDraw.length ? sourceDraw : sourceCur); var q = project(pts[i]); return { x: q.x, y: q.y }; },
       score: function () { return Math.round(alignment * 100); },
       get hover() { return hover; },
       get loss() { return loss; },
@@ -909,11 +1061,11 @@
 
     updateStatus();
     resize();
-    startLoop();
     boot();
 
     return {
       update: function () {},
+      replayable: false,
       next: nextInternal,
       prev: prevInternal,
       hasNext: function () { return ready ? !(done && move >= 1) : true; },
@@ -922,11 +1074,15 @@
       resize: resize,
       loading: function () { return !ready && !loadFailed; },
       pause: function () { active = false; stopLoop(); },
-      resume: function () { active = true; startLoop(); draw(); },
+      resume: function () { active = true; if (started || autoRotate) startLoop(); draw(); },
       destroy: function () {
         dead = true;
         stopLoop();
         document.removeEventListener("visibilitychange", onVisibility);
+        document.removeEventListener("pointerdown", markUserGesture, true);
+        document.removeEventListener("keydown", markUserGesture, true);
+        document.removeEventListener("touchstart", markUserGesture, true);
+        document.removeEventListener("click", markUserGesture, true);
         window.removeEventListener("resize", resize);
         disposeModel();
         el.remove();
