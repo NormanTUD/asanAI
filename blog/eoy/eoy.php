@@ -18,6 +18,12 @@ $selfScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
 $isProxied = stripos($selfScript, 'asanai_blog_proxy.php') !== false || stripos($requestUri, 'asanai_blog_proxy.php') !== false;
 $proxyBase = $isProxied ? (string) ($_SERVER['SCRIPT_NAME'] ?? '/asanai_blog_proxy.php') : '';
+$documentRoot = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$localDir = rtrim(str_replace('\\', '/', __DIR__), '/');
+$eoyBase = ($documentRoot !== '' && strpos($localDir, $documentRoot) === 0)
+    ? substr($localDir, strlen($documentRoot))
+    : '/eoy';
+$eoyBase = '/' . trim($eoyBase, '/') . '/';
 
 function eoy_h($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -67,23 +73,27 @@ function eoy_door_inner($dayLabel, $unlocked, $kicker, $title, $dateText, $isDe)
     return (string) ob_get_clean();
 }
 
-function eoy_article_link($day, $lang, $overrides, $isProxied, $proxyBase) {
+function eoy_article_link($day, $lang, $overrides, $isProxied, $proxyBase, $basePath) {
     if ($isProxied) {
         return $proxyBase . '?eoy/' . (int) $day . '?lang=' . rawurlencode($lang);
     }
     $link = isset($overrides[$day]) ? trim((string) $overrides[$day]) : '';
     if ($link === '') {
-        return $day . '?lang=' . rawurlencode($lang);
+        return $basePath . $day . '?lang=' . rawurlencode($lang);
     }
     $link = str_replace('{lang}', rawurlencode($lang), $link);
-    if (!preg_match('~^(https?://|/|\.\.?/)~i', $link) && strpos($link, '.') !== false) {
-        $link = 'https://' . $link;
+    if (!preg_match('~^(https?://|/|\.\.?/)~i', $link)) {
+        if (strpos($link, '.') !== false) {
+            $link = 'https://' . $link;
+        } else {
+            $link = $basePath . ltrim($link, '/');
+        }
     }
     return $link;
 }
 
-function eoy_lesson_src($day, $lang, $isProxied) {
-    return ($isProxied ? 'eoy/' : '') . (int) $day . '?lang=' . rawurlencode($lang);
+function eoy_lesson_src($day, $lang, $isProxied, $basePath) {
+    return ($isProxied ? 'eoy/' : $basePath) . (int) $day . '?lang=' . rawurlencode($lang);
 }
 
 $previewRaw = $_GET['datum'] ?? $_GET['date'] ?? null;
@@ -113,7 +123,7 @@ for ($day = 1; $day <= 31; $day++) {
     $unlockDates[$day] = new DateTimeImmutable(sprintf('%04d-12-%02d', $advYear, $day));
 }
 $pageTitle = $isDe ? 'End-of-Year-Kalender 2026' : 'End-of-Year Calendar 2026';
-$embedScript = $isProxied ? $proxyBase . '?eoy/div-embed.js' : 'div-embed.js';
+$embedScript = $isProxied ? $proxyBase . '?eoy/div-embed.js' : $eoyBase . 'div-embed.js';
 $seasonalDate = $effective->format('m-d');
 $showSnow = $seasonalDate === '12-24';
 $showFireworks = in_array($seasonalDate, ['12-31', '01-01'], true);
@@ -133,15 +143,15 @@ $readerLabel = $isDe ? 'Artikel' : 'Article';
     <link rel="stylesheet" href="advent.css?v=<?php echo (int) @filemtime(__DIR__ . '/advent.css'); ?>">
     <link rel="stylesheet" href="scads-theme.css?v=<?php echo (int) @filemtime(__DIR__ . '/scads-theme.css'); ?>">
 </head>
-<body class="adv-page" data-eoy-lang="<?php echo eoy_h($lang); ?>" data-eoy-direct="<?php echo $isProxied ? '0' : '1'; ?>" data-eoy-proxy-base="<?php echo eoy_h($proxyBase); ?>" data-eoy-embed-script="<?php echo eoy_h($embedScript); ?>">
+<body class="adv-page" data-eoy-lang="<?php echo eoy_h($lang); ?>" data-eoy-embed-script="<?php echo eoy_h($embedScript); ?>">
     <main class="adv-shell">
         <section class="adv-calendar" aria-label="<?php echo eoy_h($isDe ? 'End-of-Year-Kalender' : 'End-of-Year calendar'); ?>">
             <div class="adv-grid">
                 <?php for ($day = 1; $day <= 31; $day++):
                     $unlocked = $effective >= $unlockDates[$day];
                     $isToday = $effective->format('Y-m-d') === sprintf('%04d-12-%02d', $advYear, $day);
-                    $link = eoy_article_link($day, $lang, $EOY_LINKS, $isProxied, $proxyBase);
-            $lessonSrc = eoy_lesson_src($day, $lang, $isProxied);
+                    $link = eoy_article_link($day, $lang, $EOY_LINKS, $isProxied, $proxyBase, $eoyBase);
+            $lessonSrc = eoy_lesson_src($day, $lang, $isProxied, $eoyBase);
                     $title = $titles[$day];
                     $kicker = $kickers[$day];
                     $dayLabel = sprintf('%02d', $day);

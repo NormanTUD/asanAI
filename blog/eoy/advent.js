@@ -35,7 +35,7 @@
 
     function embedScript(cfg) {
         if (cfg.proxied) return cfg.base + "?eoy/div-embed.js";
-        return "div-embed.js";
+        return document.body.getAttribute("data-eoy-embed-script") || "div-embed.js";
     }
 
     function clearEmbed() {

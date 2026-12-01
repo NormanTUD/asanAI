@@ -132,7 +132,7 @@
 
   function resolveWithProxy(ref) {
     var cfg = window.__ASANAI_EOY_PROXY__;
-    if (!cfg || cfg.direct) return ref;
+    if (!cfg || !cfg.base) return ref;
     try { return new URL(ref, cfg.base).href; } catch (e) { return ref; }
   }
 
@@ -317,8 +317,9 @@
     var proxySpec = scriptEl.getAttribute("data-proxy") || (scriptUrl.origin + scriptUrl.pathname);
     var proxyUrl = new URL(proxySpec, location.href);
     var proxyBaseAbs = proxyUrl.origin + proxyUrl.pathname;
+    var lessonBaseAbs = direct ? new URL(lessonDir || "./", scriptUrl).href : proxyBaseAbs;
     function proxyFor(path) {
-      return direct ? path : proxyBaseAbs + "?" + path;
+      return direct ? new URL(path, lessonBaseAbs).href : proxyBaseAbs + "?" + path;
     }
     var previewDay = (srcPath.match(/(?:^|\/)(\d+)(?:\?|$)/) || [])[1] || "";
     var previewLang = (lang === "de" || lang === "en") ? lang : "en";
@@ -353,7 +354,7 @@
     window.__ASANAI_EOY_EMBED__ = true;
     window.__ASANAI_EOY_ROOT__ = root;
     window.__ASANAI_EOY_LANG__ = (lang === "de" || lang === "en") ? lang : "";
-    window.__ASANAI_EOY_PROXY__ = { base: proxyUrl.origin + proxyUrl.pathname, dir: lessonDir, origin: proxyUrl.origin, direct: direct };
+    window.__ASANAI_EOY_PROXY__ = { base: lessonBaseAbs, dir: lessonDir, origin: proxyUrl.origin, direct: direct };
     window.__lsPageReady = false;
     root.__asanaiFrame = frame;
     root.__asanaiMaxHeight = frame.getBoundingClientRect().height || 0;
