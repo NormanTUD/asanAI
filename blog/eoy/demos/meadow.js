@@ -12,7 +12,7 @@
     var CW = 1120, CH = 392;
     var el = document.createElement("div");
     el.className = "ls-meadow-scene";
-    el.innerHTML = '<div class="ls-meadow-stage" data-tip="' + (DE ? "Die Wiese: bewege den Zeiger über das Feld, um das nächste Wort zu sehen." : "The meadow: move the pointer over the field to see the next word.") + '"><canvas class="ls-canvas" data-tip="' + (DE ? "Jede Zelle gehört zum nächsten Ankerwort; goldene Nähte trennen fast gleich nahe Wörter." : "Each cell belongs to the nearest anchor word; gold seams separate nearly equally near words.") + '" role="img"></canvas></div><div class="ls-scene-row"><label class="ls-range" data-tip="' + (DE ? "Anzahl der Ankerwörter im Feld; mehr Wörter ergeben kleinere Zellen." : "Number of anchor words in the field; more words make smaller cells.") + '">' + (DE ? "Wörter" : "Words") + ' <input type="range" class="ls-md-n" min="12" max="40" step="4" value="20"><output>20</output></label><label class="ls-range" data-tip="' + (DE ? "Temperatur steuert, wie breit die Wahrscheinlichkeiten um das nächste Wort streuen." : "Temperature controls how widely the probabilities spread around the nearest word.") + '">T <input type="range" class="ls-md-temp" min="0.2" max="2.6" step="0.05" value="0.8"><output>0.80</output></label><label class="ls-range" data-tip="' + (DE ? "k legt fest, wie viele Nachbarwörter die Chancenliste zeigt." : "k sets how many neighbouring words the chance list shows.") + '">k <input type="range" class="ls-md-k" min="1" max="10" step="1" value="5"><output>5</output></label><button type="button" class="ls-btn ls-btn--tiny ls-md-landscape" data-tip="' + (DE ? "Schaltet zwischen flacher Wiese und 3D-Landschaft mit Höhe als Nähe um." : "Toggles between the flat meadow and a 3D landscape with height as closeness.") + '">' + (DE ? "Landschaft" : "Landscape") + '</button></div><div class="ls-meadow-readout" aria-live="polite"></div><p class="ls-meadow-caption"></p>';
+    el.innerHTML = '<div class="ls-meadow-stage" data-tip="' + (DE ? "Die Wiese: bewege den Zeiger über das Feld, um das nächste Wort zu sehen." : "The meadow: move the pointer over the field to see the next word.") + '"><canvas class="ls-canvas" data-tip="' + (DE ? "Jede Zelle gehört zum nächsten Ankerwort; goldene Nähte trennen fast gleich nahe Wörter." : "Each cell belongs to the nearest anchor word; gold seams separate nearly equally near words.") + '" role="img"></canvas></div><div class="ls-scene-row"><label class="ls-range" data-tip="' + (DE ? "Anzahl der Ankerwörter im Feld; mehr Wörter ergeben kleinere Zellen." : "Number of anchor words in the field; more words make smaller cells.") + '">' + (DE ? "Wörter" : "Words") + ' <input type="range" class="ls-md-n" min="12" max="40" step="4" value="20"><output>20</output></label><label class="ls-range" data-tip="' + (DE ? "Temperatur steuert, wie breit die Wahrscheinlichkeiten um das nächste Wort streuen." : "Temperature controls how widely the probabilities spread around the nearest word.") + '">T <input type="range" class="ls-md-temp" min="0.2" max="2.6" step="0.05" value="0.8"><output>0.80</output></label><label class="ls-range" data-tip="' + (DE ? "k legt fest, wie viele Nachbarwörter die Chancenliste zeigt." : "k sets how many neighbouring words the chance list shows.") + '">k <input type="range" class="ls-md-k" min="1" max="10" step="1" value="5"><output>5</output></label></div><div class="ls-meadow-readout" aria-live="polite"></div><p class="ls-meadow-caption"></p>';
     root.appendChild(el);
     var stage = el.querySelector(".ls-meadow-stage");
     var canvas = el.querySelector("canvas");
@@ -20,7 +20,6 @@
     var readout = el.querySelector(".ls-meadow-readout");
     var caption = el.querySelector(".ls-meadow-caption");
     var ctx = null, size = null, N = 20, T = 0.8, K = 5;
-    var modeMix = 0, modeTarget = 0, modeTimer = 0;
     var anchors = [], fieldCache = {}, gapFrac = 0, pointer = { x: CW / 2, y: CH / 2 };
     var manualUsed = false;
     var auto = { running: false, done: false, index: 0, from: null, to: null, ctrl: null, start: 0, raf: 0 };
@@ -252,96 +251,6 @@
       g.restore();
       canvas.setAttribute("aria-label", DE ? "Wörterfeld. Nächstes Wort: " + (winner ? anchors[winner.i].w : "") : "Word field. Nearest word: " + (winner ? anchors[winner.i].w : ""));
     }
-    function drawMeadowLandscape(g, w, h, pal) {
-      var scale = scaleFor(anchors);
-      var yaw = -0.55, pitch = 0.92;
-      function norm(a) { return { x: a.x / CW * 2 - 1, y: (1 - a.y / CH) * 1.8 - 0.9 }; }
-      function raw(x, y, z) {
-        var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-        var x1 = x * cy - y * sy;
-        var y1 = x * sy + y * cy;
-        var y2 = y1 * cp + z * sp;
-        var z2 = y1 * sp + z * cp;
-        return { x: x1, y: -y2, z: z2 };
-      }
-      var NX = 32, NY = 22, grid = [];
-      var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-      function include(p) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
-      for (var i = 0; i <= NX; i++) {
-        grid[i] = [];
-        for (var j = 0; j <= NY; j++) {
-          var nx = -1 + 2 * i / NX, ny = -0.9 + 1.8 * j / NY;
-          var mx = (nx + 1) / 2 * CW;
-          var my = (1 - (ny + 0.9) / 1.8) * CH;
-          var n2 = nearestTwo(mx, my, anchors);
-          var p = 1 - clamp(n2.m / scale, 0, 1);
-          var z = 0.06 + 0.9 * p;
-          var rp = raw(nx, ny, z);
-          grid[i][j] = { x: nx, y: ny, p: p, rx: rp.x, ry: rp.y, rz: rp.z };
-          include(rp);
-        }
-      }
-      [[-1, -0.9], [1, -0.9], [1, 0.9], [-1, 0.9]].forEach(function (c) { include(raw(c[0], c[1], 1.05)); });
-      var pad = Math.min(w, h) * 0.08;
-      var sc = Math.min((w - pad * 2) / Math.max(0.001, maxX - minX), (h - pad * 2) / Math.max(0.001, maxY - minY));
-      var ox = w / 2 - (minX + maxX) / 2 * sc;
-      var oy = h / 2 - (minY + maxY) / 2 * sc;
-      function sx2(v) { return v * sc + ox; }
-      function sy2(v) { return v * sc + oy; }
-      g.save();
-      g.globalAlpha = modeMix;
-      g.fillStyle = rgb(pal.surface);
-      g.fillRect(0, 0, w, h);
-      var quads = [];
-      for (var qi = 0; qi < NX; qi++) {
-        for (var qj = 0; qj < NY; qj++) {
-          var a = grid[qi][qj], b = grid[qi + 1][qj], c = grid[qi + 1][qj + 1], d = grid[qi][qj + 1];
-          quads.push({ p: [a, b, c, d], pv: (a.p + b.p + c.p + d.p) / 4, z: (a.rz + b.rz + c.rz + d.rz) / 4 });
-        }
-      }
-      quads.sort(function (a, b) { return a.z - b.z; });
-      quads.forEach(function (q) {
-        g.beginPath();
-        g.moveTo(sx2(q.p[0].rx), sy2(q.p[0].ry));
-        g.lineTo(sx2(q.p[1].rx), sy2(q.p[1].ry));
-        g.lineTo(sx2(q.p[2].rx), sy2(q.p[2].ry));
-        g.lineTo(sx2(q.p[3].rx), sy2(q.p[3].ry));
-        g.closePath();
-        g.fillStyle = q.pv > 0.72 ? rgb(pal.thought) : q.pv > 0.46 ? "#869b55" : q.pv > 0.24 ? "#5c9baf" : rgb(pal.card);
-        g.globalAlpha = modeMix * 0.9;
-        g.fill();
-        g.globalAlpha = modeMix * 0.12;
-        g.strokeStyle = rgb(pal.surface);
-        g.lineWidth = 0.5;
-        g.stroke();
-        g.globalAlpha = modeMix;
-      });
-      var plane = [[-1, -0.9], [1, -0.9], [1, 0.9], [-1, 0.9]].map(function (c) { var p = raw(c[0], c[1], 1.05); return { x: sx2(p.x), y: sy2(p.y) }; });
-      g.beginPath(); g.moveTo(plane[0].x, plane[0].y);
-      for (var pi = 1; pi < plane.length; pi++) g.lineTo(plane[pi].x, plane[pi].y);
-      g.closePath(); g.globalAlpha = modeMix * 0.28; g.strokeStyle = rgb(pal.border); g.lineWidth = 1; g.stroke();
-      anchors.forEach(function (a) {
-        var na = norm(a);
-        var pp = raw(na.x, na.y, 1.05);
-        var sp = raw(na.x, na.y, 0.96);
-        g.globalAlpha = modeMix * 0.5;
-        g.strokeStyle = rgb(pal.thought); g.setLineDash([3, 3]); g.lineWidth = 1;
-        g.beginPath(); g.moveTo(sx2(pp.x), sy2(pp.y)); g.lineTo(sx2(sp.x), sy2(sp.y)); g.stroke(); g.setLineDash([]);
-        g.globalAlpha = modeMix;
-        g.fillStyle = rgb(pal.surface); g.strokeStyle = rgb(pal.thought); g.lineWidth = 1.4;
-        g.beginPath(); g.arc(sx2(pp.x), sy2(pp.y), 3, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.fillStyle = rgb(pal.ink);
-        g.font = "600 " + api.font("canvas-sm") + "px 'Open Sans', sans-serif";
-        g.textAlign = "center";
-        g.fillText(a.w, sx2(pp.x), sy2(pp.y) - 8);
-      });
-      g.fillStyle = rgb(pal.muted);
-      g.font = "600 " + api.font("canvas-sm") + "px 'Open Sans', sans-serif";
-      g.textAlign = "left";
-      g.fillText(DE ? "Wiese → Landschaft · Höhe = Nähe" : "meadow → landscape · height = closeness", 10, 16);
-      g.restore();
-      g.globalAlpha = 1;
-    }
     function draw() {
       if (!size) return;
       ctx = size.ctx;
@@ -354,13 +263,6 @@
       ctx.drawImage(f.canvas, 0, 0, size.w, size.h);
       drawWordPins(ctx, size.w / CW, size.h / CH, pal);
       drawThought(ctx, size.w, size.h, pal);
-      if (modeMix > 0.01) {
-        drawMeadowLandscape(ctx, size.w, size.h, pal);
-        if (modeMix > 0.5) {
-          readout.innerHTML = '<span>' + (DE ? "Landschaft" : "landscape") + ' <b>' + (DE ? "Höhe = Nähe" : "height = closeness") + '</b></span><span>' + (DE ? "Wörter auf der Token-Ebene" : "words on the token plane") + '</span>';
-          caption.textContent = DE ? "Dieselben Wörter, jetzt als Wahrscheinlichkeitslandschaft: Jedes Wort ist ein Gipfel, die Täler dazwischen sind unwahrscheinlich." : "The same words as a probability landscape: every word is a peak, the valleys between them are unlikely.";
-        }
-      }
       nEl.nextElementSibling.textContent = N;
       tempEl.nextElementSibling.textContent = T.toFixed(2);
       kEl.nextElementSibling.textContent = K;
@@ -440,19 +342,6 @@
     nEl.addEventListener("input", function () { setN(parseInt(nEl.value, 10) || 12); draw(); });
     tempEl.addEventListener("input", function () { T = clamp(parseFloat(tempEl.value) || 0.8, 0.2, 2.6); draw(); });
     kEl.addEventListener("input", function () { K = clamp(parseInt(kEl.value, 10) || 5, 1, 10); draw(); });
-    var landscapeBtn = el.querySelector(".ls-md-landscape");
-    function animateMode() {
-      modeMix += (modeTarget - modeMix) * 0.22;
-      if (Math.abs(modeTarget - modeMix) < 0.02) modeMix = modeTarget;
-      draw();
-      if (modeMix !== modeTarget) modeTimer = setTimeout(animateMode, 16);
-    }
-    landscapeBtn.addEventListener("click", function () {
-      modeTarget = modeTarget ? 0 : 1;
-      el.setAttribute("data-landscape", String(modeTarget));
-      if (modeTimer) clearTimeout(modeTimer);
-      animateMode();
-    });
     window.addEventListener("resize", resize);
     window.addEventListener("tm:theme", function () { fieldCache = {}; setN(N); draw(); });
     setN(N);
