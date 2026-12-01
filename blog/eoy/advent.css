@@ -152,7 +152,7 @@ body.adv-page::before {
 
 
 /* ScaDS.AI corporate light mode: white paper, dark petrol, teal/green accents. */
-html { background: #f5f8f7; }
+html { background: #fff; }
 body.adv-page {
     color: #1d3b43;
     background:
@@ -255,7 +255,7 @@ body.adv-page::before {
 /* Only the doors: full available width, no surrounding page copy. */
 body.adv-page {
     min-height: 100vh;
-    background: #f5f8f7;
+    background: #fff;
 }
 body.adv-page::before { display: none; }
 .adv-shell {
@@ -299,7 +299,7 @@ body.adv-page::before { display: none; }
 body.eoy-reader-open .adv-calendar { display: none; }
 .eoy-reader { display: block; width: 100%; min-height: 100vh; padding: 0 0 18px; }
 .eoy-reader[hidden] { display: none; }
-.eoy-reader-bar { position: sticky; top: 0; z-index: 80; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-bottom: 1px solid rgba(0, 75, 111, .12); background: rgba(245, 248, 247, .96); backdrop-filter: blur(8px); }
+.eoy-reader-bar { position: sticky; top: 0; z-index: 80; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-bottom: 1px solid rgba(0, 75, 111, .12); background: #fff; }
 .eoy-reader-back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid rgba(0, 75, 111, .22); border-radius: 4px; background: #fff; color: #004b6f; font: 700 12px/1 var(--tm-ui, "Open Sans", sans-serif); cursor: pointer; }
 .eoy-reader-back:hover { border-color: #009299; color: #006d75; }
 .eoy-reader-back:focus-visible { outline: 2px solid rgba(0, 146, 153, .45); outline-offset: 2px; }
