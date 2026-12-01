@@ -4,4 +4,10 @@ https://arxiv.org/abs/2004.06093
 
 https://arxiv.org/abs/1812.09764
 
+https://www.sciencedirect.com/science/article/pii/S0925231224005587
 
+https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html
+
+https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretability-and-studying-superposition=
+
+https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretability-and-studying-superposition=
