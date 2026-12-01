@@ -40,3 +40,11 @@
 - [x] Abschluss-Demo: Kopfzeile „Ausklang / Zwei Stimmen, die den Gedanken offen halten.“ entfernen.
 - [x] Abschluss-Demo: Quellenzeilen von Noë und Nietzsche größer setzen.
 - [x] Abschluss-Demo: beide Zitate vertikal zentrieren.
+
+## OPEN
+- [ ] Root-`eoy.php`: Residual-Credit unten links erst zeigen, wenn der Residual-Tag (Tag 19) freigeschaltet ist; an Tag 1 nicht.
+- [ ] Folie „The model as a function“: Trainings-Loss-Graph und den Text „Training loss / 0.22 / lower = better / The graph shows …“ entfernen.
+- [ ] Folie „The model as a function“: langen Phase-2-Readout („It answers known questions … · values fluctuate slightly.“) entfernen, damit die Seite nicht springt.
+- [ ] Folie „The model as a function“: Legende unten entfernen („green = correct answer, regardless of value; red = wrong; gold track = desired target.“).
+- [ ] Folie „The model as a function“: Schriften im gesamten rechten großen Demo-Div etwas größer; bei Bedarf soll dieser eine große Div scrollen, nicht einzelne Mini-Divs.
+- [ ] Folie „The model as a function“: „Training step“ ganz unten rechts unter den „Test questions“ platzieren.

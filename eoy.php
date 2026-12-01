@@ -109,6 +109,6 @@ if ($unlocked < 1) {
 $eoyDay = null;
 $eoyMaxDay = $unlocked;
 $eoyBaseHref = 'blog/eoy/';
-$eoyRootCredit = true;
+$eoyRootCredit = $unlocked >= 19;
 $_GET['lang'] = $lang;
 require __DIR__ . '/blog/eoy/_page.php';
