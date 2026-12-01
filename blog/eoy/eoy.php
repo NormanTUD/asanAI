@@ -4,8 +4,8 @@
  * Absolute URLs and {lang} placeholders are supported.
  *
  * $EOY_LINKS = [
- *     1 => 'https://scads.ai/...',
- *     2 => 'https://scads.ai/...',
+ *     1 => '1?lang={lang}',
+ *     2 => '2?lang={lang}',
  * ];
  */
 $EOY_LINKS = [];
@@ -112,33 +112,30 @@ $unlockDates = [];
 for ($day = 1; $day <= 31; $day++) {
     $unlockDates[$day] = new DateTimeImmutable(sprintf('%04d-12-%02d', $advYear, $day));
 }
-$pageTitle = $isDe ? 'Adventskalender 2026' : 'Advent calendar 2026';
+$pageTitle = $isDe ? 'End-of-Year-Kalender 2026' : 'End-of-Year Calendar 2026';
+$embedScript = $isProxied ? $proxyBase . '?eoy/div-embed.js' : 'div-embed.js';
+$seasonalDate = $effective->format('m-d');
+$showSnow = $seasonalDate === '12-24';
+$showFireworks = in_array($seasonalDate, ['12-31', '01-01'], true);
+$showSeasonal = $showSnow || $showFireworks;
+$backLabel = $isDe ? 'Zurück zum Kalender' : 'Back to the calendar';
+$readerLabel = $isDe ? 'Artikel' : 'Article';
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo eoy_h($lang); ?>" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="<?php echo eoy_h($isDe ? '31 Tage vom 1. bis 31. Dezember 2026: ein interaktiver Adventskalender durch die Ideen hinter großen Sprachmodellen.' : '31 days from 1 to 31 December 2026: an interactive advent calendar through the ideas behind large language models.'); ?>">
+    <meta name="description" content="<?php echo eoy_h($isDe ? '31 Tage vom 1. bis 31. Dezember 2026: ein interaktiver End-of-Year-Kalender durch die Ideen hinter großen Sprachmodellen.' : '31 days from 1 to 31 December 2026: an interactive end-of-year calendar through the ideas behind large language models.'); ?>">
     <meta name="theme-color" content="#004b6f">
     <title><?php echo eoy_h($pageTitle); ?></title>
     <link rel="stylesheet" href="assets/site.css?v=<?php echo (int) @filemtime(__DIR__ . '/assets/site.css'); ?>">
     <link rel="stylesheet" href="advent.css?v=<?php echo (int) @filemtime(__DIR__ . '/advent.css'); ?>">
     <link rel="stylesheet" href="scads-theme.css?v=<?php echo (int) @filemtime(__DIR__ . '/scads-theme.css'); ?>">
 </head>
-<body class="adv-page">
-    <main class="adv-shell<?php echo $localEditor ? ' has-editor' : ''; ?>">
-        <?php if ($localEditor): ?>
-            <aside class="adv-editor-panel" aria-label="<?php echo eoy_h($isDe ? 'Titelübersicht für Lokalbearbeitung' : 'Title overview for local editing'); ?>">
-                <div class="adv-editor-head">
-                    <b><?php echo eoy_h($isDe ? 'Titel aller Tage' : 'Titles for all days'); ?></b>
-                    <button type="button" class="adv-editor-copy" data-adv-copy-titles data-copy-label="<?php echo eoy_h($isDe ? 'Tabelle kopieren' : 'Copy table'); ?>" data-done-label="<?php echo eoy_h($isDe ? 'Kopiert' : 'Copied'); ?>"><?php echo eoy_h($isDe ? 'Tabelle kopieren' : 'Copy table'); ?></button>
-                </div>
-                <p class="adv-editor-hint"><?php echo eoy_h($isDe ? 'Markdown-Tabelle mit den deutschen und englischen Titeln für Tage 1 bis 31.' : 'Markdown table with the German and English titles for days 1 to 31.'); ?></p>
-                <textarea class="adv-editor-table" readonly rows="14" spellcheck="false" aria-label="<?php echo eoy_h($isDe ? 'Markdown-Tabelle der Titel' : 'Markdown table of titles'); ?>"><?php echo eoy_h($titleOverview); ?></textarea>
-            </aside>
-        <?php endif; ?>
-        <section class="adv-calendar" aria-label="<?php echo eoy_h($isDe ? 'Adventskalender' : 'Advent calendar'); ?>">
+<body class="adv-page" data-eoy-lang="<?php echo eoy_h($lang); ?>" data-eoy-direct="<?php echo $isProxied ? '0' : '1'; ?>" data-eoy-proxy-base="<?php echo eoy_h($proxyBase); ?>" data-eoy-embed-script="<?php echo eoy_h($embedScript); ?>">
+    <main class="adv-shell">
+        <section class="adv-calendar" aria-label="<?php echo eoy_h($isDe ? 'End-of-Year-Kalender' : 'End-of-Year calendar'); ?>">
             <div class="adv-grid">
                 <?php for ($day = 1; $day <= 31; $day++):
                     $unlocked = $effective >= $unlockDates[$day];
@@ -149,21 +146,37 @@ $pageTitle = $isDe ? 'Adventskalender 2026' : 'Advent calendar 2026';
                     $kicker = $kickers[$day];
                     $dayLabel = sprintf('%02d', $day);
                     $aria = $unlocked
-                        ? ($isDe ? 'Tag ' . $day . ': ' . $title . '. Artikel öffnen.' : 'Day ' . $day . ': ' . $title . '. Open article.')
+                        ? ($isDe ? 'Tag ' . $day . ': ' . $title . '. Artikel laden.' : 'Day ' . $day . ': ' . $title . '. Load article.')
                         : ($isDe ? 'Tag ' . $day . ': noch geschlossen. Öffnet am ' . $day . '. Dezember 2026.' : 'Day ' . $day . ': still closed. Opens on ' . $day . ' December 2026.');
                     $dateText = $isDe ? ('Öffnet am ' . $day . '. Dez.') : ('Opens ' . $day . ' Dec');
                 ?>
                     <?php $inner = eoy_door_inner($dayLabel, $unlocked, $kicker, $title, $dateText, $isDe); ?>
                     <?php if ($unlocked): ?>
-                        <a class="adv-door<?php echo $isToday ? ' is-today' : ''; ?>" style="--i:<?php echo $day; ?>" href="<?php echo eoy_h($link); ?>" target="_blank" rel="noopener" data-day="<?php echo $day; ?>" data-url="<?php echo eoy_h($link); ?>" aria-label="<?php echo eoy_h($aria); ?>"><?php echo $inner; ?></a>
+                        <a class="adv-door<?php echo $isToday ? ' is-today' : ''; ?>" style="--i:<?php echo $day; ?>" href="<?php echo eoy_h($link); ?>" data-day="<?php echo $day; ?>" data-url="<?php echo eoy_h($link); ?>" data-load-src="<?php echo eoy_h($lessonSrc); ?>" data-title="<?php echo eoy_h($title); ?>" aria-label="<?php echo eoy_h($aria); ?>"><?php echo $inner; ?></a>
                     <?php else: ?>
                         <button class="adv-door is-locked<?php echo $isToday ? ' is-today' : ''; ?>" style="--i:<?php echo $day; ?>" type="button" data-day="<?php echo $day; ?>" aria-label="<?php echo eoy_h($aria); ?>" aria-disabled="true"><?php echo $inner; ?></button>
                     <?php endif; ?>
                 <?php endfor; ?>
             </div>
         </section>
+        <section class="eoy-reader" id="eoy-reader" hidden aria-live="polite">
+            <div class="eoy-reader-bar">
+                <button type="button" class="eoy-reader-back" data-eoy-back><span aria-hidden="true">←</span> <?php echo eoy_h($backLabel); ?></button>
+                <span class="eoy-reader-label" data-eoy-reader-label><?php echo eoy_h($readerLabel); ?></span>
+            </div>
+            <div class="eoy-reader-mount" id="eoy-reader-mount"></div>
+        </section>
 
     </main>
+    <?php if ($showSnow): ?>
+        <canvas id="season-snow" class="season-layer" aria-hidden="true"></canvas>
+    <?php endif; ?>
+    <?php if ($showFireworks): ?>
+        <canvas id="season-fireworks" class="season-layer" aria-hidden="true"></canvas>
+    <?php endif; ?>
+    <?php if ($showSeasonal): ?>
+        <script src="assets/seasonal.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/seasonal.js'); ?>"></script>
+    <?php endif; ?>
     <script src="advent.js?v=<?php echo (int) @filemtime(__DIR__ . '/advent.js'); ?>"></script>
 </body>
 </html>
