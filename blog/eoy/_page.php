@@ -125,7 +125,6 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 	<link rel="stylesheet" href="../Temml-Local.min.css">
 	<style>
 		#tm-lang-switch { display: none !important; }
-		.ls-lang-btn { min-width: 34px; font-weight: 600; letter-spacing: .04em; }
 		.asanai-eoy-preview .ls-kicker,
 		.asanai-eoy-preview .ls-title,
 		.asanai-eoy-preview .ls-body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }

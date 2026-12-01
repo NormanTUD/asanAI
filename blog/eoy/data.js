@@ -2900,18 +2900,4 @@
       if (window.TM && typeof TM.typesetMath === "function") TM.typesetMath(scope);
     }
   });
-
-  var nav = document.getElementById("ls-navbar");
-  if (nav) {
-    var lang = document.createElement("button");
-    lang.type = "button";
-    lang.className = "ls-btn ls-btn--tiny ls-lang-btn";
-    lang.textContent = DE ? "EN" : "DE";
-    lang.setAttribute("aria-label", DE ? "Switch to English" : "Auf Deutsch wechseln");
-    lang.setAttribute("data-no-height-test", "1");
-    lang.addEventListener("click", function () {
-      if (window.TM && typeof TM.setLang === "function") TM.setLang(DE ? "en" : "de");
-    });
-    nav.appendChild(lang);
-  }
 })();
