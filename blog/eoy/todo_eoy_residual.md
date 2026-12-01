@@ -51,3 +51,6 @@
 
 - [x] Root-Navigation: „Folien“ und „Link“ im Root-`eoy.php` ausblenden.
 - [x] Root-Navigation: Pfeile nur zeigen, wenn ein vorheriger/nächster freigeschalteter Schritt existiert; Tag 1 ohne Zurück, Tag 31 ohne Vorwärts; deaktivierte Tagespfeile ausblenden.
+- [x] Residual-GPT-2: Slider startet unten bei Embedding/Layer 0, füllt die ganze linke Leiste und bewegt sich während des automatischen Durchlaufs mit.
+- [x] Residual-GPT-2: linke Beschriftung „Layer 0–12“ und aktueller Block größer und lesbar.
+- [x] „Das Modell als Funktion“: Pretraining-/Fine-tuning-Buttons (Phase 1/Phase 2) wieder oben über der Demo.
