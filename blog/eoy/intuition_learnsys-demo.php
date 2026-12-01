@@ -77,7 +77,7 @@ function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUT
 			</select>
 		</label>
 		<span class="spacer"></span>
-		<a href="index.php<?php echo $lang === 'de' ? '?lang=de' : ''; ?>"><?php echo $lang === 'de' ? 'Ganze Lektion' : 'Full lesson'; ?></a>
+		<a href="1.php<?php echo $lang === 'de' ? '?lang=de' : ''; ?>"><?php echo $lang === 'de' ? 'Ganze Lektion' : 'Full lesson'; ?></a>
 	</div>
 	<div id="learnsys" data-no-i18n></div>
 	<script src="../temml.min.js"></script>

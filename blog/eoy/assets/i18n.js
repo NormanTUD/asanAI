@@ -210,26 +210,12 @@
 		applyState(lang);
 	}
 
-	function buildSwitcher() {
-		if (document.getElementById("tm-lang-switch")) return;
-		var wrap = document.createElement("div");
-		wrap.id = "tm-lang-switch";
-		wrap.className = "tm-lang-switch";
-		wrap.setAttribute("role", "group");
-		wrap.innerHTML =
-			'<button type="button" data-lang="de" aria-pressed="false" title="Deutsch">' +
-				'<img src="assets/icons/german.svg" alt="Deutsch">' +
-			'</button>' +
-			'<button type="button" data-lang="en" aria-pressed="true" title="English">' +
-				'<img src="assets/icons/english.svg" alt="English">' +
-			'</button>';
-		wrap.addEventListener("click", function (event) {
-			var btn = event.target && event.target.closest ? event.target.closest("[data-lang]") : null;
-			if (!btn || !window.TM || !TM.setLang) return;
-			TM.setLang(btn.getAttribute("data-lang"));
-		});
-		document.body.appendChild(wrap);
-		updateSwitcher();
+	function removeSwitcher() {
+		var wrap = document.getElementById("tm-lang-switch");
+		while (wrap) {
+			if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+			wrap = document.getElementById("tm-lang-switch");
+		}
 	}
 
 	function start() {
@@ -246,7 +232,7 @@
 			}
 		}
 		try { sessionStorage.removeItem("tm_lang_synced"); } catch (e) {}
-		buildSwitcher();
+		removeSwitcher();
 		apply(current);
 
 		var observer = new MutationObserver(function (mutations) {

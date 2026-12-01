@@ -8799,11 +8799,12 @@ html[data-theme="dark"] .traj-candidate.is-chosen { color: var(--tm-green); }
 
 /* ── live language switcher ─────────────────────────────── */
 #tm-lang-switch {
+	display: none !important;
 	position: fixed;
 	top: 14px;
 	right: 14px;
 	z-index: 95;
-	display: flex;
+	visibility: hidden;
 	align-items: center;
 	gap: 5px;
 	padding: 5px;
