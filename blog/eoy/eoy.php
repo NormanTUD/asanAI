@@ -14,13 +14,13 @@ $advYear = 2026;
 $lang = isset($_GET['lang']) ? strtolower((string) $_GET['lang']) : 'de';
 $lang = $lang === 'en' ? 'en' : 'de';
 $isDe = $lang === 'de';
+$selfScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+$isProxied = stripos($selfScript, 'asanai_blog_proxy.php') !== false || stripos($requestUri, 'asanai_blog_proxy.php') !== false;
+$proxyBase = $isProxied ? (string) ($_SERVER['SCRIPT_NAME'] ?? '/asanai_blog_proxy.php') : '';
 
 function eoy_h($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-}
-
-function eoy_md_cell($value) {
-    return str_replace('|', '\\|', trim(strip_tags((string) $value)));
 }
 
 function eoy_parse_date($raw) {
@@ -67,7 +67,10 @@ function eoy_door_inner($dayLabel, $unlocked, $kicker, $title, $dateText, $isDe)
     return (string) ob_get_clean();
 }
 
-function eoy_article_link($day, $lang, $overrides) {
+function eoy_article_link($day, $lang, $overrides, $isProxied, $proxyBase) {
+    if ($isProxied) {
+        return $proxyBase . '?eoy/' . (int) $day . '?lang=' . rawurlencode($lang);
+    }
     $link = isset($overrides[$day]) ? trim((string) $overrides[$day]) : '';
     if ($link === '') {
         return $day . '?lang=' . rawurlencode($lang);
@@ -77,6 +80,10 @@ function eoy_article_link($day, $lang, $overrides) {
         $link = 'https://' . $link;
     }
     return $link;
+}
+
+function eoy_lesson_src($day, $lang, $isProxied) {
+    return ($isProxied ? 'eoy/' : '') . (int) $day . '?lang=' . rawurlencode($lang);
 }
 
 $previewRaw = $_GET['datum'] ?? $_GET['date'] ?? null;
@@ -90,28 +97,6 @@ if (is_file($previewFile)) {
     if (is_array($decoded)) $previewDecoded = $decoded;
 }
 $previewAll = isset($previewDecoded[$lang]) && is_array($previewDecoded[$lang]) ? $previewDecoded[$lang] : [];
-
-$localEditor = is_file(__DIR__ . '/.local-editor');
-$titleOverview = '';
-if ($localEditor) {
-    $overviewRows = [
-        '| Tag | Deutsch | English |',
-        '| --- | --- | --- |',
-    ];
-    for ($day = 1; $day <= 31; $day++) {
-        $key = (string) $day;
-        $deEntry = isset($previewDecoded['de'][$key]) && is_array($previewDecoded['de'][$key]) ? $previewDecoded['de'][$key] : null;
-        $enEntry = isset($previewDecoded['en'][$key]) && is_array($previewDecoded['en'][$key]) ? $previewDecoded['en'][$key] : null;
-        $deTitle = is_array($deEntry) && isset($deEntry['title']) && trim((string) $deEntry['title']) !== ''
-            ? eoy_md_cell($deEntry['title'])
-            : 'Kapitel ' . $day;
-        $enTitle = is_array($enEntry) && isset($enEntry['title']) && trim((string) $enEntry['title']) !== ''
-            ? eoy_md_cell($enEntry['title'])
-            : 'Chapter ' . $day;
-        $overviewRows[] = '| ' . $day . ' | ' . $deTitle . ' | ' . $enTitle . ' |';
-    }
-    $titleOverview = implode("\n", $overviewRows);
-}
 
 $titles = [];
 $kickers = [];
@@ -158,7 +143,8 @@ $pageTitle = $isDe ? 'Adventskalender 2026' : 'Advent calendar 2026';
                 <?php for ($day = 1; $day <= 31; $day++):
                     $unlocked = $effective >= $unlockDates[$day];
                     $isToday = $effective->format('Y-m-d') === sprintf('%04d-12-%02d', $advYear, $day);
-                    $link = eoy_article_link($day, $lang, $EOY_LINKS);
+                    $link = eoy_article_link($day, $lang, $EOY_LINKS, $isProxied, $proxyBase);
+            $lessonSrc = eoy_lesson_src($day, $lang, $isProxied);
                     $title = $titles[$day];
                     $kicker = $kickers[$day];
                     $dayLabel = sprintf('%02d', $day);
