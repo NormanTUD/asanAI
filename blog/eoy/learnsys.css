@@ -9156,3 +9156,4 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   text-align:right;
   max-width:min(58ch,75%);
 }
+.ls-day-nav[disabled]{display:none!important}
