@@ -247,7 +247,7 @@
 
     var width = root.getBoundingClientRect().width || frame.getBoundingClientRect().width || 0;
     var wanted = width <= 980 ? textHeight + stageHeight + 1 : Math.max(textHeight, stageHeight);
-    var fit = Math.max(320, Math.round(wanted));
+    var fit = Math.max(320, Math.round(wanted * 1.1));
     var current = parseFloat(frame.style.height) || 0;
     // While the lesson is still mounting, only grow so the placeholder does not
     // jump smaller before the full content is there.
@@ -463,9 +463,37 @@
       iframe.src = url;
       iframe.title = target.getAttribute("aria-label") || "End-of-Year calendar";
       iframe.loading = "lazy";
+      iframe.setAttribute("scrolling", "no");
       iframe.style.cssText = "width:100%;height:100%;border:0;display:block;background:#fff";
+      frame.style.transition = "none";
       frame.innerHTML = "";
       frame.appendChild(iframe);
+      iframe.addEventListener("load", function () {
+        try {
+          var doc = iframe.contentDocument;
+          var win = iframe.contentWindow;
+          if (!doc || !win) return;
+          var style = doc.createElement("style");
+          style.textContent = "html,body,.adv-page,.eoy-reader{min-height:0!important}";
+          doc.head.appendChild(style);
+          var last = 0;
+          function measure() {
+            var main = doc.querySelector("main");
+            var body = doc.body;
+            if (!body) return;
+            var raw = main
+              ? Math.max(main.scrollHeight, main.getBoundingClientRect().height + (main.offsetTop || 0))
+              : body.scrollHeight;
+            var next = Math.ceil(raw * 1.1);
+            if (Math.abs(next - last) < 2) return;
+            last = next;
+            frame.style.height = next + "px";
+          }
+          measure();
+          setTimeout(measure, 300);
+          if (win.ResizeObserver) new win.ResizeObserver(measure).observe(doc.body);
+        } catch (e) {}
+      });
     }
 
     fetch(proxyFor(src), { credentials: "same-origin" })
