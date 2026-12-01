@@ -101,7 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
-      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-body"><div class="ls-res-gpt2-rail-copy"><span class="ls-res-gpt2-rail-kicker">Layer 1–12</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
+      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-body"><div class="ls-res-gpt2-rail-copy"><span class="ls-res-gpt2-rail-kicker">Layer 0–12</span><output class="ls-res-gpt2-layer">Start</output></div><div class="ls-res-gpt2-slider ls-res-gpt2-range" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-orientation="vertical" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><span class="ls-res-gpt2-track" aria-hidden="true"></span><span class="ls-res-gpt2-fill" aria-hidden="true"></span><span class="ls-res-gpt2-thumb" aria-hidden="true"></span></div></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
       '<p class="ls-res-caption"></p>';
@@ -118,8 +118,46 @@
     var streamNote = el.querySelector(".ls-res-note");
     var caption = el.querySelector(".ls-res-caption");
     caption.setAttribute("data-tip", DE ? "Ordnet die Ansicht didaktisch ein." : "Gives the didactic framing of the view.");
+    function gpt2SliderValue(e) {
+      var r = gpt2Range.getBoundingClientRect();
+      var t = r.height ? clamp((e.clientY - r.top) / r.height, 0, 1) : 0;
+      return (1 - t) * (GPT2_LAYERS.length - 1);
+    }
+    function setGpt2Layer(v) {
+      if (!gpt2.data) return;
+      v = clamp(v, 0, GPT2_LAYERS.length - 1);
+      gpt2.layer = v;
+      gpt2.target = v;
+      gpt2.nextAt = 0;
+      gpt2.userStopped = false;
+      pauseGpt2(60000);
+      syncGpt2Slider();
+      if (readout) readout.innerHTML = gpt2ReadoutHTML();
+      if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
+      draw();
+    }
     if (gpt2Range) {
-      gpt2Range.addEventListener("pointerdown", function () { gpt2.sliding = true; });
+      gpt2Range.addEventListener("pointerdown", function (e) {
+        gpt2.sliding = true;
+        try { gpt2Range.setPointerCapture(e.pointerId); } catch (err) {}
+        setGpt2Layer(gpt2SliderValue(e));
+        e.preventDefault();
+      });
+      gpt2Range.addEventListener("pointermove", function (e) {
+        if (!gpt2.sliding) return;
+        setGpt2Layer(gpt2SliderValue(e));
+        e.preventDefault();
+      });
+      gpt2Range.addEventListener("keydown", function (e) {
+        var d = 0;
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") d = 1;
+        else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -1;
+        else if (e.key === "Home") d = -gpt2.layer;
+        else if (e.key === "End") d = (GPT2_LAYERS.length - 1) - gpt2.layer;
+        else return;
+        e.preventDefault();
+        setGpt2Layer(gpt2.layer + d);
+      });
       if (gpt2Stop) gpt2Stop.addEventListener("click", function () {
         if (gpt2.userStopped) {
           gpt2.userStopped = false;
@@ -137,20 +175,8 @@
         draw();
         ensureLoop();
       });
-      ["pointerup", "pointercancel", "blur"].forEach(function (ev) {
+      ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(function (ev) {
         gpt2Range.addEventListener(ev, function () { gpt2.sliding = false; });
-      });
-      gpt2Range.addEventListener("input", function () {
-        if (!gpt2.data) return;
-        var v = clamp(parseFloat(gpt2Range.value) || 0, 0, GPT2_LAYERS.length - 1);
-        gpt2.layer = v;
-        gpt2.target = v;
-        gpt2.nextAt = 0;
-        gpt2.userStopped = false;
-        pauseGpt2(60000);
-        if (readout) readout.innerHTML = gpt2ReadoutHTML();
-        if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
-        draw();
       });
     }
     var size = null;
@@ -325,8 +351,11 @@
         gpt2Stop.textContent = gpt2.userStopped ? (DE ? "Weiter" : "Play") : (DE ? "Stopp" : "Stop");
         gpt2Stop.setAttribute("aria-pressed", gpt2.userStopped ? "false" : "true");
       }
-      if (gpt2Range && !gpt2.sliding && document.activeElement !== gpt2Range) {
-        gpt2Range.value = String(gpt2.layer);
+      if (gpt2Range) {
+        var max = Math.max(1, GPT2_LAYERS.length - 1);
+        gpt2Range.style.setProperty("--pos", (clamp(gpt2.layer / max, 0, 1) * 100).toFixed(3) + "%");
+        gpt2Range.setAttribute("aria-valuenow", String(Math.round(gpt2.layer * 100) / 100));
+        gpt2Range.setAttribute("aria-valuetext", gpt2LayerText());
       }
     }
     function pauseGpt2(ms) {
@@ -924,7 +953,7 @@
     }
     function drawGpt2(C, w, h, g, now) {
       var pad = Math.max(8, Math.min(16, w * 0.018));
-      var railW = Math.max(58, Math.min(68, w * 0.105));
+      var railW = Math.max(82, Math.min(96, w * 0.17));
       var left = pad + railW;
       var right = w - pad;
       g.save();
@@ -1327,6 +1356,7 @@
       stepNote(now);
       stepStream(now);
       stepGpt2(now);
+      if (phase === "gpt2") syncGpt2Slider();
       draw(now);
       if (running && !reduced && (phase === "stream" || noteStart || (phase === "gpt2" && gpt2.playing))) ensureLoop();
     }
@@ -1354,6 +1384,8 @@
         ensureLoop();
       } else {
         loadGpt2Data();
+        gpt2.layer = 0;
+        gpt2.target = 0;
         gpt2.userStopped = false;
         gpt2.playing = true;
         gpt2.nextAt = performance.now() + 1200;
@@ -1650,7 +1682,7 @@
           streamLayer = 0;
           resetStream();
           if (phase === "stream") { streamLayer = 0; normStep = 0; setStreamTarget(0, false, 0); }
-          if (phase === "gpt2") { loadGpt2Data(); gpt2.userStopped = false; gpt2.playing = true; gpt2.nextAt = performance.now() + 1200; }
+          if (phase === "gpt2") { loadGpt2Data(); gpt2.layer = 0; gpt2.target = 0; gpt2.userStopped = false; gpt2.playing = true; gpt2.nextAt = performance.now() + 1200; }
           sync();
           draw();
           ensureLoop();
