@@ -932,6 +932,10 @@
         '<div class="ls-help" id="ls-help" hidden><b>' + esc(t("helpTitle")) + '</b><div class="ls-help-grid">' + helpRows + '</div></div>' +
       '</div>';
 
+    if (isRootMode()) {
+      root.querySelectorAll("[data-ls-layout], [data-ls-link]").forEach(function (btn) { btn.remove(); });
+    }
+
     els.app = root.querySelector(".ls-app");
     els.textScroll = root.querySelector(".ls-text-scroll");
     els.textBody = root.querySelector("#ls-text-body");
@@ -2780,12 +2784,14 @@
     var suffix = /\.php$/.test(location.pathname) ? ".php" : "";
     return m[1] + target + suffix + m[3] + location.search;
   }
+  function isRootMode() {
+    return !!cfg && !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
+  }
   function hasPrevPage() {
     if (!cfg) return false;
     var day = activeDay();
     var base = activeStep();
-    var rootMode = !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
-    if (rootMode) {
+    if (isRootMode()) {
       if (state.step > 0) return true;
       if (base && base.substeps && state.substep > 0) return true;
       return false;
@@ -2809,8 +2815,7 @@
     if (!cfg) return false;
     var day = activeDay();
     var base = activeStep();
-    var rootMode = !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
-    if (rootMode) {
+    if (isRootMode()) {
       if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
       return state.step < visibleCount(day) - 1;
     }

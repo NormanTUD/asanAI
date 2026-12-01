@@ -190,7 +190,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		/* Inline bootstrap: hides navigation until the lesson is ready. It never
 		   covers the page, so the preview text is visible immediately. */
 		(function(){
-			var NAV="#ls-quick-prev,#ls-quick-next,#navfix-prev,#navfix-next,#eoy-embed-nav,.eoy-nav,.ls-bottom-nav";
+			var NAV="#ls-quick-prev,#ls-quick-next,#ls-nav-prev,#ls-nav-next,#navfix-prev,#navfix-next,#eoy-embed-nav,.eoy-nav,.ls-bottom-nav";
 			function css(){
 				if(document.getElementById("ls-boot-style"))return;
 				var st=document.createElement("style");st.id="ls-boot-style";
