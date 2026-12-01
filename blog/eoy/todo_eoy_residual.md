@@ -50,4 +50,4 @@
 - [x] Folie „The model as a function“: „Training step“ ganz unten rechts unter den „Test questions“ platzieren.
 
 - [x] Root-Navigation: „Folien“ und „Link“ im Root-`eoy.php` ausblenden.
-- [x] Root-Navigation: Pfeile nur zeigen, wenn ein vorheriger/nächster freigeschalteter Schritt existiert; Tag 1 ohne Zurück, Tag 31 ohne Vorwärts.
+- [x] Root-Navigation: Pfeile nur zeigen, wenn ein vorheriger/nächster freigeschalteter Schritt existiert; Tag 1 ohne Zurück, Tag 31 ohne Vorwärts; deaktivierte Tagespfeile ausblenden.
