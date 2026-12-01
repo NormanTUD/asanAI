@@ -859,7 +859,7 @@
     }
 
     function startTraining() {
-      if (dead) return;
+      if (dead || !userGesture) return;
       if (!ready) { pendingStart = true; updateStatus(); return; }
       pendingStart = false;
       if (!theta) buildModel();
@@ -908,12 +908,7 @@
     document.addEventListener("touchstart", markUserGesture, true);
     document.addEventListener("click", markUserGesture, true);
 
-    function userInitiated() {
-      try {
-        if (navigator.userActivation && typeof navigator.userActivation.isActive === "boolean") return navigator.userActivation.isActive;
-      } catch (e) {}
-      return userGesture;
-    }
+    function userInitiated() { return userGesture; }
 
     canvas.addEventListener("pointerdown", function (e) {
       setAutoRotate(false);
