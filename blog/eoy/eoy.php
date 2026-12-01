@@ -138,6 +138,7 @@ $readerLabel = $isDe ? 'Artikel' : 'Article';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="<?php echo eoy_h($isDe ? '31 Tage vom 1. bis 31. Dezember 2026: ein interaktiver End-of-Year-Kalender durch die Ideen hinter großen Sprachmodellen.' : '31 days from 1 to 31 December 2026: an interactive end-of-year calendar through the ideas behind large language models.'); ?>">
     <meta name="theme-color" content="#004b6f">
+    <script>if (window.self !== window.top) document.documentElement.classList.add("eoy-in-iframe");</script>
     <title><?php echo eoy_h($pageTitle); ?></title>
     <link rel="stylesheet" href="assets/site.css?v=<?php echo (int) @filemtime(__DIR__ . '/assets/site.css'); ?>">
     <link rel="stylesheet" href="advent.css?v=<?php echo (int) @filemtime(__DIR__ . '/advent.css'); ?>">
