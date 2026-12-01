@@ -8,9 +8,6 @@
     var esc = api.esc || core.esc;
     var el = document.createElement("div");
     el.className = "ls-closing-scene";
-    var intro = DE
-      ? "Zwei Stimmen, die den Gedanken offen halten."
-      : "Two voices that keep the thought open.";
     var noe = DE
       ? "Consciousness is not something that happens inside us. It is something we do or make. Better: it is something we achieve. Consciousness is more like dancing than it is like digestion."
       : "Consciousness is not something that happens inside us. It is something we do or make. Better: it is something we achieve. Consciousness is more like dancing than it is like digestion.";
@@ -30,7 +27,7 @@
       : "Friedrich Nietzsche, <i>Daybreak</i>, Book I, § 48";
 
     el.innerHTML =
-      '<div class="ls-closing-head"><span>' + (DE ? "Ausklang" : "Closing") + '</span><p>' + esc(intro) + '</p></div>' +
+      '<div class="ls-closing-stage">' +
       '<figure class="ls-closing-card">' +
         '<span class="ls-closing-index">01</span>' +
         '<blockquote class="ls-closing-text">“' + esc(noe) + '”</blockquote>' +
@@ -42,7 +39,8 @@
           '<span class="eoy-hover" data-tip="' + esc(tip) + '">' + esc(nietzscheHover) + '</span>' +
           esc(nietzscheAfter) + '</blockquote>' +
         '<figcaption class="ls-closing-source"><a href="' + nietzscheUrl + '" target="_blank" rel="noopener">' + nietzscheSource + '</a></figcaption>' +
-      '</figure>';
+      '</figure>' +
+      '</div>';
     root.appendChild(el);
 
     return {

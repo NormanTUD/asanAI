@@ -33,3 +33,10 @@
 - Keine visuelle Browserprüfung möglich; verifiziert wurde per `node --check`, Laufzeit-Stub für `data.js`/`demos/closing.js`, PHP-Server und Asset-Status.
 - `demos/closing.js` wird automatisch über `demos/*.js` eingebunden; `data.js` nutzt `demoState: { scene: "closing" }`.
 - Die alte Nietzsche/JGB-§94-Referenz und `.eoy-closing`-CSS sind entfernt; die Demo nutzt `.ls-closing-*` und den bestehenden `.eoy-hover`.
+
+## DONE (aktuell)
+- [x] Folie „Das gemeinsame Notizbuch wird zum Stream“: nach Notizbuch und allen fünf Notizbuch-Schichten weiter zu GPT-2, nicht in den didaktischen Stream.
+- [x] GPT-2-Rail: „Layer 1–12“ und aktueller Layer („Transformer-Block 12 / 12“) vertikal seitlich neben dem Slider, nicht darüber/darunter.
+- [x] Abschluss-Demo: Kopfzeile „Ausklang / Zwei Stimmen, die den Gedanken offen halten.“ entfernen.
+- [x] Abschluss-Demo: Quellenzeilen von Noë und Nietzsche größer setzen.
+- [x] Abschluss-Demo: beide Zitate vertikal zentrieren.

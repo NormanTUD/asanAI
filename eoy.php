@@ -5,9 +5,19 @@ function eoy_root_h($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
-function eoy_root_date($raw) {
+function eoy_root_date($raw, $year) {
     $raw = trim((string) $raw);
     if ($raw === '') return null;
+
+    // Prüft auf reine Ganzzahlen (z. B. ?date=1, ?date=2, ?date=15, ?date=0)
+    if (preg_match('/^-?\d+$/', $raw)) {
+        $day = (int) $raw;
+        $base = new DateTimeImmutable($year . '-12-01');
+        // Verschiebt vom 1. Dezember aus um ($day - 1) Tage
+        // ?date=1 -> 1. Dez | ?date=2 -> 2. Dez | ?date=0 -> 30. Nov | ?date=32 -> 1. Jan
+        return $base->modify(($day - 1) . ' days');
+    }
+
     foreach (['!Y-m-d', '!d.m.Y', '!j.n.Y', '!d/m/Y', '!Y/m/d', '!j.n.y'] as $format) {
         $date = DateTimeImmutable::createFromFormat($format, $raw);
         if (!$date instanceof DateTimeImmutable) continue;
@@ -22,7 +32,7 @@ $lang = isset($_GET['lang']) ? strtolower((string) $_GET['lang']) : 'de';
 $lang = $lang === 'en' ? 'en' : 'de';
 $isDe = $lang === 'de';
 $today = new DateTimeImmutable('today');
-$simDate = eoy_root_date($_GET['datum'] ?? $_GET['date'] ?? '');
+$simDate = eoy_root_date($_GET['datum'] ?? $_GET['date'] ?? '', $year);
 if ($simDate instanceof DateTimeImmutable) $today = $simDate;
 
 $start = new DateTimeImmutable($year . '-12-01');
