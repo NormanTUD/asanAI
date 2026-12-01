@@ -2784,6 +2784,12 @@
     if (!cfg) return false;
     var day = activeDay();
     var base = activeStep();
+    var rootMode = !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
+    if (rootMode) {
+      if (state.step > 0) return true;
+      if (base && base.substeps && state.substep > 0) return true;
+      return false;
+    }
     if (cfg.eoySingle) {
       if (demo && typeof demo.hasPrev === "function") {
         if (demo.hasPrev()) return true;
@@ -2803,6 +2809,11 @@
     if (!cfg) return false;
     var day = activeDay();
     var base = activeStep();
+    var rootMode = !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
+    if (rootMode) {
+      if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
+      return state.step < visibleCount(day) - 1;
+    }
     if (cfg.eoySingle) {
       if (demo && typeof demo.hasNext === "function") {
         if (demo.hasNext()) return true;
@@ -2826,6 +2837,14 @@
     els.next.hidden = !canNext;
     els.prev.style.display = canPrev ? "" : "none";
     els.next.style.display = canNext ? "" : "none";
+    if (els.navPrev) {
+      els.navPrev.hidden = !canPrev;
+      els.navPrev.style.display = canPrev ? "" : "none";
+    }
+    if (els.navNext) {
+      els.navNext.hidden = !canNext;
+      els.navNext.style.display = canNext ? "" : "none";
+    }
     var bar = els.prev.parentNode;
     if (bar) {
       var show = canPrev || canNext;

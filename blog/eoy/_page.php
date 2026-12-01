@@ -134,6 +134,10 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		body[data-page="lesson"] .ls-app { grid-template-rows: minmax(0, 1fr); }
 		body[data-page="lesson"] .ls-main { grid-row: 1; }
 		<?php endif; ?>
+		<?php if ($eoyDay === null): ?>
+		body[data-eoy-root="1"] [data-ls-layout],
+		body[data-eoy-root="1"] [data-ls-link] { display: none !important; }
+		<?php endif; ?>
 		<?php if ($eoyRootCredit): ?>
 		.eoy-root-credit { position: fixed; left: 14px; bottom: 68px; z-index: 2147482999; max-width: min(360px, calc(100vw - 28px)); font: 600 11px/1.35 "Open Sans", system-ui, sans-serif; color: var(--ls-soft, #5c6b73); }
 		.eoy-root-credit summary { cursor: pointer; padding: 7px 10px; border: 1px solid var(--ls-line, #d8d2c4); background: #fffdf8; color: var(--ls-petrol, #004b6f); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); list-style: none; }
@@ -175,7 +179,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		body[data-page="lesson"] .ls-main { padding-bottom: 72px; }
 	</style>
 </head>
-<body data-page="lesson" data-lesson="intuition" data-eoy-day="<?php echo $eoyDay !== null ? $eoyDay : ''; ?>" data-eoy-resolved="<?php echo $eoyDay !== null ? $eoyDay : 0; ?>" data-eoy-max-day="<?php echo $eoyMaxDay !== null ? $eoyMaxDay : ''; ?>" data-no-full-article data-tm-reload-lang="1">
+<body data-page="lesson" data-lesson="intuition" data-eoy-root="<?php echo $eoyDay === null ? '1' : '0'; ?>" data-eoy-day="<?php echo $eoyDay !== null ? $eoyDay : ''; ?>" data-eoy-resolved="<?php echo $eoyDay !== null ? $eoyDay : 0; ?>" data-eoy-max-day="<?php echo $eoyMaxDay !== null ? $eoyMaxDay : ''; ?>" data-no-full-article data-tm-reload-lang="1">
 	<?php if ($eoyRootCredit): ?>
 	<details class="eoy-root-credit">
 		<summary>Residual Connections · He et al. (2015)</summary>
