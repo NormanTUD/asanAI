@@ -9157,3 +9157,80 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   max-width:min(58ch,75%);
 }
 .ls-day-nav[disabled]{display:none!important}
+
+/* Residual GPT-2 rail: readable labels and a real bottom-to-top layer slider. */
+.ls-res-gpt2-rail{
+  width:84px;
+  left:6px;
+  top:8px;
+  bottom:8px;
+  padding:8px 6px;
+  gap:8px;
+}
+.ls-res-gpt2-rail-body{gap:6px}
+.ls-res-gpt2-rail-copy{flex:0 0 29px;gap:10px}
+.ls-res-gpt2-rail-kicker{font:700 9px/1.05 "Open Sans",sans-serif;letter-spacing:.06em}
+.ls-res-gpt2-layer{font:700 10px/1.15 "Barlow",sans-serif}
+.ls-res-gpt2-range{
+  position:relative;
+  flex:0 0 26px;
+  width:26px;
+  max-width:none;
+  height:calc(100% - 16px);
+  min-height:0;
+  margin:8px 0;
+  padding:0;
+  border:0;
+  background:none;
+  writing-mode:horizontal-tb;
+  direction:ltr;
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:pointer;
+  touch-action:none;
+  outline:none;
+}
+.ls-res-gpt2-track{
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:8px;
+  transform:translateX(-50%);
+  border-radius:999px;
+  background:var(--ls-line);
+}
+.ls-res-gpt2-fill{
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:8px;
+  height:var(--pos,0%);
+  transform:translateX(-50%);
+  border-radius:999px;
+  background:linear-gradient(180deg,var(--ls-gold),var(--ls-green));
+}
+.ls-res-gpt2-thumb{
+  position:absolute;
+  left:50%;
+  bottom:var(--pos,0%);
+  width:22px;
+  height:22px;
+  transform:translate(-50%,50%);
+  border-radius:50%;
+  border:2px solid var(--ls-paper);
+  background:var(--ls-gold);
+  box-shadow:0 2px 8px rgba(0,40,50,.24);
+  transition:bottom .08s linear;
+}
+.ls-res-gpt2-range:focus-visible .ls-res-gpt2-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--ls-gold) 38%,transparent),0 2px 8px rgba(0,40,50,.24)}
+.ls-res-gpt2-stop{min-height:28px;font:700 9px/1.1 "Open Sans",sans-serif}
+@media(max-width:560px){
+  .ls-res-gpt2-rail{width:74px;left:5px;padding:7px 5px}
+  .ls-res-gpt2-rail-copy{flex-basis:26px;gap:8px}
+  .ls-res-gpt2-rail-kicker{font-size:8.5px}
+  .ls-res-gpt2-layer{font-size:9.5px}
+  .ls-res-gpt2-range{flex-basis:24px;width:24px}
+  .ls-res-gpt2-thumb{width:20px;height:20px}
+}
+.ls-fx.ls-fx-simple .ls-fx-inputs{display:flex;flex-direction:column;gap:8px;grid-area:inputs;min-width:0}

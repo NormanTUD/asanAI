@@ -50,9 +50,11 @@
     }
 
     el.innerHTML =
-      '<p class="ls-fx-intro">f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten. Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich." : "learns from data. Every example pulls the weights a little; the form stays the same.") + '</p>' +
-      '<div class="ls-fx-switch" role="group" aria-label="' + (DE ? "Trainingsphasen" : "Training phases") + '">' +
-        phaseButton("corpus") + phaseButton("first") +
+      '<div class="ls-fx-inputs">' +
+        '<p class="ls-fx-intro">f<sub>θ</sub>(x) ' + (DE ? "lernt aus Daten. Jedes Beispiel zieht die Gewichte ein kleines Stück; die Form bleibt gleich." : "learns from data. Every example pulls the weights a little; the form stays the same.") + '</p>' +
+        '<div class="ls-fx-switch" role="group" aria-label="' + (DE ? "Trainingsphasen" : "Training phases") + '">' +
+          phaseButton("corpus") + phaseButton("first") +
+        '</div>' +
       '</div>' +
       '<div class="ls-fx-stage">' +
         '<div class="ls-fx-model">' +
