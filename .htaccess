@@ -20,3 +20,12 @@ ErrorDocument 504 /error.php?code=504
 		Header always set Cache-Control "no-cache, must-revalidate"
 	</FilesMatch>
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Leitet /eoy (oder /eoy/) intern auf eoy.php um
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^eoy/?$ eoy.php [QSA,L]
+</IfModule>
