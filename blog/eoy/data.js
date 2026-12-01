@@ -505,7 +505,7 @@
       kicker: "Residual",
       title: "Das gemeinsame Notizbuch wird zum Stream",
       body: "Der Residualstrom ist das gemeinsame Notizbuch der Schichten: Jede Schicht liest den aktuellen Stand und addiert ihr Update, statt ihn zu überschreiben. Jeder Token hat seinen eigenen Strom, am Anfang aus Embedding und Position.\n\n$$\\underbrace{x_1}_{\\text{neu}} = \\underbrace{x_0}_{\\text{Eingabe}} + \\underbrace{\\operatorname{Layer}(x_0)}_{\\text{Update der Schicht}}$$\n\nDas erlaubt wirklich viele Schichten hintereinander, weil das Trainingssignal immer über das Backbone laufen kann. Es muss nicht durch jede Schicht, und der Gradient erreicht auch frühe Schichten.\n\n> „Das Konzept der Residual Connections (bzw. Residual Learning) wurde ursprünglich durch die Arbeit an ResNet (Deep Residual Learning for Image Recognition) im Jahr 2015 von Kaiming He, Xiangyu Zhang, Shaoqing Ren und Jian Sun eingeführt.“\n>\n> — He et al. (2015), Deep Residual Learning for Image Recognition",
-      watch: "Drücke Weiter: Öffne die fünf Notizbuch-Schichten. Danach wechselt die Demo zu den echten GPT-2-Aktivierungen.",
+      watch: "Drücke Weiter: Öffne die fünf Notizbuch-Schichten. Danach wechselt die Demo zu den echten Qwen2-0.5B-Aktivierungen.",
       demoState: { scene: "residual" },
       inherit: false,
       questionGroups: [
@@ -524,7 +524,7 @@
       kicker: "Residual",
       title: "The shared notebook becomes the stream",
       body: "The residual stream is the layers' shared notebook: every layer reads the current state and adds its update instead of overwriting it. Every token has its own stream, initially from embedding and position.\n\n$$\\underbrace{x_1}_{\\text{new}} = \\underbrace{x_0}_{\\text{input}} + \\underbrace{\\operatorname{Layer}(x_0)}_{\\text{layer update}}$$\n\nThat allows very many layers in a row because the training signal can always take the backbone. It does not have to pass through every layer, and the gradient still reaches early layers.\n\n> “The concept of residual connections (or residual learning) was originally introduced by the ResNet paper (Deep Residual Learning for Image Recognition) in 2015 by Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.”\n>\n> — He et al. (2015), Deep Residual Learning for Image Recognition",
-      watch: "Press Next: open the five notebook layers. After that the demo switches to the real GPT-2 activations.",
+      watch: "Press Next: open the five notebook layers. After that the demo switches to the real Qwen2-0.5B activations.",
       demoState: { scene: "residual" },
       inherit: false,
       questionGroups: [

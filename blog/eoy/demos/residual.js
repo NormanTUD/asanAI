@@ -101,7 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
-      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-body"><div class="ls-res-gpt2-rail-copy"><span class="ls-res-gpt2-rail-kicker">Layer 0–12</span><output class="ls-res-gpt2-layer">Start</output></div><div class="ls-res-gpt2-slider ls-res-gpt2-range" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-orientation="vertical" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><span class="ls-res-gpt2-track" aria-hidden="true"></span><span class="ls-res-gpt2-fill" aria-hidden="true"></span><span class="ls-res-gpt2-thumb" aria-hidden="true"></span></div></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
+      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-body"><div class="ls-res-gpt2-rail-copy"><span class="ls-res-gpt2-rail-kicker">Layer 0–24</span><output class="ls-res-gpt2-layer">Start</output></div><div class="ls-res-gpt2-slider ls-res-gpt2-range" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" aria-orientation="vertical" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><span class="ls-res-gpt2-track" aria-hidden="true"></span><span class="ls-res-gpt2-fill" aria-hidden="true"></span><span class="ls-res-gpt2-thumb" aria-hidden="true"></span></div></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
       '<p class="ls-res-caption"></p>';
@@ -252,9 +252,20 @@
     }
     function noteColors(C) { return [C.green, C.blue, C.gold, C.lilac, C.sky]; }
     function streamColors(C) { return [C.sky, C.green, C.gold, C.lilac, C.blue, C.petrol]; }
-    var GPT2_LAYERS = ["Start", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12"];
+    var GPT2_LAYERS = ["Start"];
+    function rebuildGpt2Layers(n) {
+      GPT2_LAYERS = ["Start"];
+      for (var i = 1; i <= n; i++) GPT2_LAYERS.push("B" + i);
+    }
     var gpt2 = {
       data: null,
+      samples: null,
+      sample: 0,
+      hidden: 0,
+      visible: 64,
+      dimOffset: 0,
+      mode: "residual",
+      scrollTrack: null,
       loading: false,
       error: "",
       token: 0,
@@ -278,12 +289,19 @@
     };
     var gpt2ResumeTimer = 0;
     function gpt2Asset() {
-      return api.asset ? api.asset("gpt2test/gpt2_residual_streams_50dims.json") : "gpt2test/gpt2_residual_streams_50dims.json";
+      return api.asset ? api.asset("gpt2test/qwen_residual_full.json") : "gpt2test/qwen_residual_full.json";
+    }
+    function gpt2Matrix() {
+      if (!gpt2.samples || !gpt2.samples[gpt2.sample]) return null;
+      var s = gpt2.samples[gpt2.sample];
+      return gpt2.mode === "attn" ? s.attn_out : gpt2.mode === "ffn" ? s.ffn_out : s.residual;
     }
     function gpt2Row(tokenIndex, layerIndex, dims) {
-      if (!gpt2.data || !gpt2.data[tokenIndex]) return [];
-      var row = gpt2.data[tokenIndex].layers[Math.max(0, Math.min(GPT2_LAYERS.length - 1, layerIndex))] || [];
-      return row.slice(0, dims);
+      var src = gpt2Matrix();
+      if (!src) return [];
+      var li = Math.max(0, Math.min(src.length - 1, Math.floor(layerIndex)));
+      var row = src[li][tokenIndex] || [];
+      return dims ? row.slice(0, dims) : row;
     }
     function gpt2BlendRow(layerIndex, dims) {
       if (!gpt2.data) return [];
@@ -294,25 +312,27 @@
       return b.map(function (v, i) { return (a[i] == null ? v : a[i]) + (v - (a[i] == null ? v : a[i])) * t; });
     }
     function gpt2MaxAbs() {
-      if (!gpt2.data || !gpt2.data[gpt2.token]) return 1;
+      var src = gpt2Matrix();
+      if (!src) return 1;
       var best = 1;
-      [gpt2.fromToken, gpt2.token].forEach(function (tokenIndex) {
-        if (!gpt2.data[tokenIndex]) return;
-        gpt2.data[tokenIndex].layers.forEach(function (row) {
-          for (var i = 0; i < Math.min(50, row.length); i++) best = Math.max(best, Math.abs(row[i]));
-        });
-      });
+      for (var l = 0; l < src.length; l++) {
+        for (var t = 0; t < src[l].length; t++) {
+          var row = src[l][t];
+          for (var d = 0; d < row.length; d++) best = Math.max(best, Math.abs(row[d]));
+        }
+      }
       return best;
     }
     function gpt2Activity() {
-      if (!gpt2.data || !gpt2.data[gpt2.token]) return [];
+      if (!gpt2.samples) return [];
+      var cap = Math.min(gpt2.hidden || 64, 128);
       return GPT2_LAYERS.map(function (_, i) {
         if (!i) return 0;
-        var a = gpt2BlendRow(i, 50);
-        var b = gpt2BlendRow(i - 1, 50);
+        var a = gpt2BlendRow(i, cap);
+        var b = gpt2BlendRow(i - 1, cap);
         var sum = 0;
-        for (var d = 0; d < Math.min(50, a.length); d++) sum += Math.abs(a[d] - (b[d] == null ? a[d] : b[d]));
-        return sum / Math.max(1, Math.min(50, a.length));
+        for (var d = 0; d < Math.min(cap, a.length); d++) sum += Math.abs(a[d] - (b[d] == null ? a[d] : b[d]));
+        return sum / Math.max(1, Math.min(cap, a.length));
       });
     }
     function setGpt2Token(index) {
@@ -335,7 +355,8 @@
     }
     function gpt2LayerText() {
       var n = Math.round(gpt2.layer);
-      return n === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + n + " / 12" : "transformer block " + n + " / 12");
+      var total = GPT2_LAYERS.length - 1;
+      return n === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + n + " / " + total : "transformer block " + n + " / " + total);
     }
     function gpt2ReadoutHTML() {
       return '<span class="ls-res-phase-label">GPT-2</span>' +
@@ -354,6 +375,7 @@
       if (gpt2Range) {
         var max = Math.max(1, GPT2_LAYERS.length - 1);
         gpt2Range.style.setProperty("--pos", (clamp(gpt2.layer / max, 0, 1) * 100).toFixed(3) + "%");
+        gpt2Range.setAttribute("aria-valuemax", String(GPT2_LAYERS.length - 1));
         gpt2Range.setAttribute("aria-valuenow", String(Math.round(gpt2.layer * 100) / 100));
         gpt2Range.setAttribute("aria-valuetext", gpt2LayerText());
       }
@@ -375,26 +397,23 @@
       }, ms);
     }
     function loadGpt2Data() {
-      if (gpt2.data || gpt2.loading) return;
+      if (gpt2.samples || gpt2.loading) return;
       gpt2.loading = true;
       gpt2.error = "";
       fetch(gpt2Asset(), { cache: "force-cache" }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       }).then(function (data) {
-        if (!Array.isArray(data) || !data.length) throw new Error("empty data");
-        gpt2.data = data;
-        gpt2.token = data.length - 1;
-        gpt2.fromToken = gpt2.token;
-        gpt2.tokenMix = 1;
-        gpt2.tokenStart = 0;
-        gpt2.layer = 0;
-        gpt2.target = 0;
+        if (!data || !data.samples || !data.samples.length) throw new Error("empty data");
+        gpt2.samples = data.samples;
+        gpt2.hidden = data.meta.hidden_size;
+        rebuildGpt2Layers(data.meta.num_hidden_layers);
+        gpt2.loading = false;
+        setQwenSample(0);
         gpt2.playing = !reduced;
         gpt2.nextAt = performance.now() + 900;
         gpt2.maxAbs = gpt2MaxAbs();
         gpt2.activity = gpt2Activity();
-        gpt2.loading = false;
         sync();
         draw();
         ensureLoop();
@@ -1094,6 +1113,247 @@
       g.textAlign = "right";
       g.fillText(activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
     }
+    function setQwenSample(index) {
+      if (!gpt2.samples || !gpt2.samples[index]) return;
+      gpt2.sample = index;
+      var s = gpt2.samples[index];
+      gpt2.data = s.tokens.map(function (tok, i) { return { token: tok, token_id: i, layers: [] }; });
+      gpt2.token = 0;
+      gpt2.fromToken = 0;
+      gpt2.tokenMix = 1;
+      gpt2.dimOffset = 0;
+      gpt2.layer = 0;
+      gpt2.target = 0;
+      gpt2.playing = true;
+      gpt2.userStopped = false;
+      gpt2.nextAt = performance.now() + 900;
+      gpt2.maxAbs = gpt2MaxAbs();
+      gpt2.activity = gpt2Activity();
+    }
+    function qwenReadoutHTML() {
+      if (!gpt2.samples || !gpt2.samples[gpt2.sample] || !gpt2.data) {
+        return '<span class="ls-res-phase-label">Qwen2-0.5B</span><b>' + (DE ? "Lädt …" : "Loading …") + '</b>';
+      }
+      var s = gpt2.samples[gpt2.sample];
+      var modeLabel = gpt2.mode === "attn" ? (DE ? "Attention-Output" : "attention output") : gpt2.mode === "ffn" ? "FFN-Output" : (DE ? "Residualstrom" : "residual stream");
+      var mx = 0;
+      if (s.stats) {
+        [s.stats.residual_max, s.stats.attn_max, s.stats.ffn_max].forEach(function (arr) {
+          (arr || []).forEach(function (v) { if (v > mx) mx = v; });
+        });
+      }
+      var topItems = (s.top || []).map(function (d) {
+        var w = Math.max(2, Math.min(58, d.prob * 130));
+        return '<span style="display:inline-flex;align-items:center;gap:4px;margin:1px 7px 1px 0;font-variant-numeric:tabular-nums">' +
+          '<i style="display:inline-block;height:7px;width:' + w + 'px;border-radius:2px;background:var(--ls-gold,#e7ad55)"></i>' +
+          '<em style="font-style:normal;font-weight:600;color:var(--ls-ink,#17243a)">' + esc(String(d.token).replace(/^ /, "␣")) + '</em>' +
+          '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(2) + '%</small></span>';
+      }).join("");
+      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + '</span>' +
+        '<b>' + gpt2LayerText() + '</b>' +
+        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (DE ? " Dimensionen · max |x| " : " dimensions · max |x| ") + mx.toFixed(2) + ' · ' + (DE ? "waagrecht scrollen für alle Dimensionen" : "scroll sideways for all dimensions") + '</span>' +
+        '<span style="font-weight:600;color:var(--ls-ink,#17243a)">' + (DE ? "Top-20 nächste Token für „" : "Top-20 next tokens for “") + esc(s.text.trim()) + (DE ? "“" : "”") + '</span>' +
+        '<span style="display:flex;flex-wrap:wrap;gap:2px 0">' + topItems + '</span>';
+    }
+    function buildQwenControls() {
+      if (!gpt2.samples) return;
+      [{ id: "residual", label: "Residual" }, { id: "attn", label: "Attention" }, { id: "ffn", label: "FFN" }].forEach(function (m) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ls-chip" + (gpt2.mode === m.id ? " is-on" : "");
+        b.textContent = m.label;
+        b.setAttribute("aria-pressed", gpt2.mode === m.id ? "true" : "false");
+        b.addEventListener("click", function () {
+          gpt2.mode = m.id;
+          gpt2.maxAbs = gpt2MaxAbs();
+          gpt2.activity = gpt2Activity();
+          sync();
+          draw();
+        });
+        layerRow.appendChild(b);
+      });
+      var sel = document.createElement("select");
+      sel.className = "ls-res-sentence";
+      sel.setAttribute("aria-label", DE ? "Satz wählen" : "Choose a sentence");
+      gpt2.samples.forEach(function (s, i) {
+        var o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = (i + 1) + ". " + s.text.trim();
+        if (i === gpt2.sample) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () {
+        setQwenSample(parseInt(sel.value, 10) || 0);
+        sync();
+        draw();
+        ensureLoop();
+      });
+      layerRow.appendChild(sel);
+    }
+    function drawQwen(C, w, h, g, now) {
+      var pad = Math.max(8, Math.min(16, w * 0.018));
+      var railW = Math.max(96, Math.min(120, w * 0.2));
+      var left = pad + railW;
+      var right = w - pad;
+      g.save();
+      g.shadowColor = V.alpha(C.petrol, 0.12);
+      g.shadowBlur = 16;
+      g.shadowOffsetY = 5;
+      g.fillStyle = C.paper;
+      g.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+      g.restore();
+      g.strokeStyle = V.alpha(C.lineStrong, 0.72);
+      g.strokeRect(pad + 0.5, pad + 0.5, w - pad * 2 - 1, h - pad * 2 - 1);
+
+      g.fillStyle = C.ink;
+      g.font = '700 ' + Math.max(11, Math.min(16, w * 0.021)) + 'px "Barlow", sans-serif';
+      g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText("Qwen2-0.5B · " + (DE ? "Residualstrom aller Schichten" : "residual stream, all layers"), left, pad + 22);
+      g.fillStyle = C.soft;
+      g.font = '600 ' + Math.max(7, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
+      var s = gpt2.samples && gpt2.samples[gpt2.sample];
+      if (s) g.fillText("“" + s.text.trim() + "” · " + gpt2.hidden + (DE ? " Dimensionen" : " dimensions"), left, pad + 38);
+
+      if (!gpt2.samples || !gpt2.data || !gpt2.data.length) {
+        g.fillStyle = gpt2.error ? C.lilac : C.muted;
+        g.font = '600 ' + Math.max(9, Math.min(12, w * 0.016)) + 'px "Open Sans", sans-serif';
+        g.fillText(gpt2.error
+          ? (DE ? "Qwen-Daten konnten nicht geladen werden: " + gpt2.error : "Could not load Qwen data: " + gpt2.error)
+          : (DE ? "Lade Qwen-Aktivierungen …" : "Loading Qwen activations …"), left, pad + 62);
+        return;
+      }
+
+      var top = pad + 52;
+      var bottom = h - pad - 34;
+      var rows = gpt2.data.length;
+      var gap = Math.max(2, Math.min(5, h * 0.009));
+      var rowH = (bottom - top - gap * (rows - 1)) / rows;
+      var labelW = Math.min(86, Math.max(48, (right - left) * 0.16));
+      var plotX = left + labelW + 6;
+      var plotW = Math.max(80, right - plotX - 4);
+      var slot = Math.max(3, Math.min(9, plotW / 96));
+      var visible = Math.max(8, Math.floor(plotW / slot));
+      gpt2.visible = Math.min(visible, gpt2.hidden);
+      var maxOffset = Math.max(0, gpt2.hidden - gpt2.visible);
+      gpt2.dimOffset = clamp(gpt2.dimOffset, 0, maxOffset);
+      var offset = Math.round(gpt2.dimOffset);
+      var barW = Math.max(1, Math.min(7, slot * 0.72));
+      var activeLayer = Math.round(gpt2.layer);
+      var prevLayer = gpt2.layer - activeLayer < 0.04 ? Math.max(0, activeLayer - 1) : activeLayer;
+      gpt2.hits = [];
+      gpt2.tokenHits = [];
+      gpt2.layerHits = [];
+      var palette = gpt2.mode === "attn" ? [C.green, C.gold] : gpt2.mode === "ffn" ? [C.gold, C.lilac] : [C.blue, C.lilac];
+
+      for (var t = 0; t < rows; t++) {
+        var y0 = top + t * (rowH + gap);
+        var yMid = y0 + rowH * 0.52;
+        var half = Math.max(4, rowH * 0.34);
+        var hoverRow = gpt2.hoverToken === t;
+        g.fillStyle = hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
+        g.fillRect(left, y0, right - left, rowH);
+        g.strokeStyle = V.alpha(C.line, 0.45);
+        g.beginPath(); g.moveTo(left, y0 + rowH); g.lineTo(right, y0 + rowH); g.stroke();
+
+        var label = String(gpt2.data[t].token || "").replace(/^ /, "") || "␣";
+        if (label.length > 12) label = label.slice(0, 11) + "…";
+        g.fillStyle = hoverRow ? C.ink : C.petrol;
+        g.font = '700 ' + Math.max(7, Math.min(11, rowH * 0.34)) + 'px "Open Sans", sans-serif';
+        g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillText(label, left + 2, yMid - (rowH > 26 ? 3 : 0));
+        if (rowH > 22) {
+          g.fillStyle = C.muted;
+          g.font = '600 ' + Math.max(6, Math.min(8, rowH * 0.24)) + 'px "Open Sans", sans-serif';
+          g.fillText("#" + (t + 1), left + 2, yMid + Math.max(7, rowH * 0.22));
+        }
+
+        g.strokeStyle = V.alpha(C.lineStrong, 0.35);
+        g.setLineDash([2, 3]);
+        g.beginPath(); g.moveTo(plotX, yMid); g.lineTo(plotX + plotW, yMid); g.stroke();
+        g.setLineDash([]);
+
+        var cur = gpt2TokenAt(t, gpt2.layer, gpt2.hidden);
+        var prev = gpt2Row(t, prevLayer, gpt2.hidden);
+        var mean = gpt2Mean(cur);
+        var std = Math.max(0.0001, gpt2Std(cur, mean));
+        var linePts = [];
+        for (var d = 0; d < gpt2.visible; d++) {
+          var dim = offset + d;
+          var cx = plotX + slot * (d + 0.5);
+          var x = cx - barW / 2;
+          var pv = clamp(((prev[dim] || 0) - mean) / std, -3.2, 3.2);
+          var cv = clamp(((cur[dim] || 0) - mean) / std, -3.2, 3.2);
+          var py = yMid - pv * half / 2.4;
+          var cy = yMid - cv * half / 2.4;
+          if (hoverRow && gpt2.hoverDim === dim) {
+            g.fillStyle = V.alpha(C.line, 0.14);
+            g.fillRect(plotX + slot * d, y0, slot, rowH);
+          }
+          g.fillStyle = V.alpha(C.sky, 0.28);
+          g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
+          g.fillStyle = cv >= 0 ? V.alpha(palette[0], 0.82) : V.alpha(palette[1], 0.82);
+          g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
+          if (activeLayer > 0 && gpt2.mode === "residual") {
+            g.strokeStyle = V.alpha(C.gold, 0.85);
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
+          }
+          linePts.push([cx, cy]);
+          gpt2.hits.push({ token: t, dim: dim, x: plotX + slot * d, y: y0, w: slot, h: rowH });
+        }
+        if (linePts.length > 1) {
+          g.save();
+          g.shadowColor = V.alpha(C.petrol, 0.3);
+          g.shadowBlur = 7;
+          g.strokeStyle = V.alpha(C.petrol, 0.22);
+          g.lineWidth = 1.5;
+          g.beginPath();
+          g.moveTo(linePts[0][0], linePts[0][1]);
+          for (var li = 1; li < linePts.length - 1; li++) {
+            var xc = (linePts[li][0] + linePts[li + 1][0]) / 2;
+            var yc = (linePts[li][1] + linePts[li + 1][1]) / 2;
+            g.quadraticCurveTo(linePts[li][0], linePts[li][1], xc, yc);
+          }
+          g.lineTo(linePts[linePts.length - 1][0], linePts[linePts.length - 1][1]);
+          g.stroke();
+          g.restore();
+        }
+      }
+
+      g.fillStyle = C.muted;
+      g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
+      g.textAlign = "center"; g.textBaseline = "alphabetic";
+      var tickStep = slot < 5 ? 32 : 16;
+      for (var dd = Math.ceil(offset / tickStep) * tickStep; dd < offset + gpt2.visible; dd += tickStep) {
+        g.fillText("d" + dd, plotX + slot * (dd - offset + 0.5), bottom + 12);
+      }
+
+      var sbY = h - pad - 14;
+      var sbX = plotX;
+      var sbW = plotW;
+      g.fillStyle = V.alpha(C.lineStrong, 0.25);
+      rr(g, sbX, sbY, sbW, 6, 3); g.fill();
+      var thumbW = Math.max(20, sbW * (gpt2.visible / gpt2.hidden));
+      var thumbX = sbX + (sbW - thumbW) * (maxOffset ? gpt2.dimOffset / maxOffset : 0);
+      g.fillStyle = V.alpha(C.petrol, 0.7);
+      rr(g, thumbX, sbY, thumbW, 6, 3); g.fill();
+      gpt2.scrollTrack = { x: sbX, y: sbY - 4, w: sbW, h: 14 };
+
+      g.fillStyle = C.muted;
+      g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
+      g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText((DE ? "Dimensionen " : "dimensions ") + offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden + " · " + (DE ? "waagrecht scrollen" : "scroll sideways"), left, h - pad - 6);
+      g.textAlign = "right";
+      g.fillText(activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / " + (GPT2_LAYERS.length - 1) : "transformer block " + activeLayer + " / " + (GPT2_LAYERS.length - 1)), right, h - pad - 6);
+    }
+    canvas.addEventListener("wheel", function (e) {
+      if (phase !== "gpt2") return;
+      var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx || !gpt2.hidden) return;
+      e.preventDefault();
+      gpt2.dimOffset = clamp(gpt2.dimOffset + dx * 0.6, 0, Math.max(0, gpt2.hidden - gpt2.visible));
+      draw();
+    }, { passive: false });
     function draw(now) {
       if (!size) return;
       now = now || performance.now();
@@ -1103,7 +1363,7 @@
       drawBackdrop(C, size.w, size.h, g);
       if (phase === "notebook") drawNotebook(C, size.w, size.h, g);
       else if (phase === "stream") drawStream(C, size.w, size.h, g, now);
-      else drawGpt2(C, size.w, size.h, g, now);
+      else drawQwen(C, size.w, size.h, g, now);
     }
     function equationHTML(n) {
       if (n === 0) return '<span class="ls-res-eq"><b class="is-x">x<sub>0</sub></b> = 0</span>';
@@ -1114,7 +1374,7 @@
       phaseRow.hidden = separate;
       [
         { id: "notebook", label: DE ? "Notizbuch" : "Notebook" },
-        { id: "gpt2", label: "GPT-2" }
+        { id: "gpt2", label: "Qwen" }
       ].forEach(function (p) {
         var b = document.createElement("button");
         b.type = "button";
@@ -1122,7 +1382,7 @@
         b.textContent = p.label;
         b.setAttribute("data-tip", p.id === "notebook"
           ? (DE ? "Wechselt zur Notizbuch-Ansicht." : "Switches to the notebook view.")
-          : (DE ? "Zeigt echte GPT-2-Aktivierungen durch die 12 Blöcke." : "Shows real GPT-2 activations through the 12 blocks."));
+          : (DE ? "Zeigt echte Qwen2-0.5B-Aktivierungen durch 24 Blöcke." : "Shows real Qwen2-0.5B activations through 24 blocks."));
         b.setAttribute("aria-pressed", phase === p.id ? "true" : "false");
         b.addEventListener("click", function () { setPhase(p.id); });
         phaseRow.appendChild(b);
@@ -1210,19 +1470,20 @@
       syncGpt2Slider();
       if (phase === "gpt2") {
         if (streamNote) {
-          streamNote.hidden = false;
+          streamNote.hidden = true;
           streamNote.textContent = DE
             ? "Echte GPT-2-Aktivierungen für alle sieben Tokens aus „Curiouser and curiouser!“ (Lewis Carroll, Alice im Wunderland, 1865). Links wählst du mit dem vertikalen Slider das Embedding oder einen der 12 Transformer-Blöcke; rechts laufen alle Token-Streams gleichzeitig untereinander. Die Werte sind pro Token normiert, damit man sieht, was jeder Block addiert. Das Embedding ist der Keim; das goldene Update zeigt die Veränderung, und die Form wabert als Mannigfaltigkeit durch die 12 Blöcke. GPT-2 normalisiert vor Attention/FFN (Pre-LN); gezeigt werden die ersten 50 von 768 Dimensionen."
             : "Real GPT-2 activations for all seven tokens of “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865). On the left, the vertical slider selects the embedding or one of the 12 transformer blocks; on the right, all token streams run simultaneously, one below the other. Values are normalised per token so you can see what each block adds. The embedding is the seed; the gold update shows the change, and the shape drifts through the 12 blocks as a manifold. GPT-2 normalises before attention/FFN (pre-LN); only the first 50 of 768 dimensions are shown.";
         }
         readout.hidden = false;
-        readout.innerHTML = gpt2ReadoutHTML();
+        if (typeof buildQwenControls === "function") buildQwenControls();
+        readout.innerHTML = qwenReadoutHTML();
         caption.hidden = true;
-        var gAria = gpt2.data
-          ? (DE ? "GPT-2-Residualstrom: sieben Token-Streams, " + gpt2LayerText() + ". 50 von 768 Dimensionen, pro Token normalisiert." : "GPT-2 residual stream: seven token streams, " + gpt2LayerText() + ". 50 of 768 dimensions, normalised per token.")
-          : (DE ? "GPT-2-Aktivierungen werden geladen." : "GPT-2 activations are loading.");
+        var gAria = gpt2.samples
+          ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable.")
+          : (DE ? "Qwen-Aktivierungen werden geladen." : "Qwen activations are loading.");
         canvas.setAttribute("aria-label", gAria);
-        canvas.setAttribute("data-tip", DE ? "GPT-2: ein Token durch 12 Blöcke; die Balken zeigen 50 von 768 Dimensionen." : "GPT-2: one token through 12 blocks; the bars show 50 of 768 dimensions.");
+        canvas.setAttribute("data-tip", DE ? "Qwen2-0.5B: alle Tokens durch 24 Blöcke; waagrecht scrollen zeigt alle 896 Dimensionen." : "Qwen2-0.5B: all tokens through 24 blocks; scroll sideways to see all 896 dimensions.");
         return;
       }
       var noteCaption = DE ? "Starke Vereinfachung, keine Messung: Die fünf Notizbuch-Schichten stehen für Gruppen vieler echter Schichten. In einem 32-Schichten-Modell arbeiten die ersten ~10 grob an Tokens, Positionen, lokalem Rauschen und ersten abstrakten Merkmalen; die nächsten ~15–20 an komplexeren, oft unbenannten Bedeutungsrichtungen; die letzten ~6–8 an Aufgabenausrichtung und nächster-Token-Vorhersage. Das ist modellabhängig (Tenney et al., 2019; Lad et al., 2024)." : "Strong simplification, not a measurement: the five notebook layers stand for groups of many real layers. In a 32-layer model, the first ~10 work roughly on tokens, positions, local noise, and first abstract features; the next ~15–20 on more complex meaning directions that often have no human label; the final ~6–8 on task alignment and next-token prediction. This depends on the model (Tenney et al., 2019; Lad et al., 2024).";
@@ -1396,7 +1657,7 @@
     }
     function next() {
       if (phase === "gpt2") {
-        if (!gpt2.data) { loadGpt2Data(); return true; }
+        if (!gpt2.samples) { loadGpt2Data(); return true; }
         if (gpt2.target < GPT2_LAYERS.length - 1) {
           if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
           gpt2.pauseUntil = 0;
@@ -1588,14 +1849,14 @@
         for (var ti = 0; ti < gpt2.tokenHits.length; ti++) {
           var th = gpt2.tokenHits[ti];
           if (x >= th.x && x <= th.x + th.w && y >= th.y && y <= th.y + th.h) {
-            return (DE ? "Token " : "token ") + JSON.stringify(gpt2.data[th.i].token) + " · id " + gpt2.data[th.i].token_id;
+            return (DE ? "Token " : "token ") + JSON.stringify(gpt2.data[th.i].token) + " · #" + (th.i + 1);
           }
         }
         for (var bi = 0; bi < gpt2.hits.length; bi++) {
           var bh = gpt2.hits[bi];
           if (x >= bh.x && x <= bh.x + bh.w && y >= bh.y && y <= bh.y + bh.h) {
-            var vals = gpt2TokenAt(bh.token, gpt2.layer, 50);
-            var prev = gpt2Row(bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, 50);
+            var vals = gpt2TokenAt(bh.token, gpt2.layer, gpt2.hidden);
+            var prev = gpt2Row(bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, gpt2.hidden);
             var delta = (vals[bh.dim] || 0) - (prev[bh.dim] || 0);
             var tok = String(gpt2.data[bh.token].token || "").replace(/^ /, "") || "␣";
             return tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
@@ -1633,7 +1894,18 @@
     canvas.addEventListener("click", function (e) {
       if (phase === "gpt2") {
         var gh = pointerGpt2(e);
-        if (!gh) return;
+        if (!gh) {
+          if (gpt2.scrollTrack) {
+            var srect = canvas.getBoundingClientRect();
+            var sx = e.clientX - srect.left, sy = e.clientY - srect.top;
+            var tr = gpt2.scrollTrack;
+            if (sx >= tr.x && sx <= tr.x + tr.w && sy >= tr.y && sy <= tr.y + tr.h) {
+              gpt2.dimOffset = clamp((sx - tr.x) / tr.w, 0, 1) * Math.max(0, gpt2.hidden - gpt2.visible);
+              draw();
+            }
+          }
+          return;
+        }
         if (gh.kind === "token") {
           gpt2.token = gh.i;
           gpt2.layer = 0;
@@ -1672,7 +1944,6 @@
     resize();
     sync();
     draw();
-    loadGpt2Data();
     return {
       update: function (s) {
         if (s && s.phase) {
@@ -1691,7 +1962,7 @@
       next: next,
       prev: prev,
       hasNext: function () {
-        if (phase === "gpt2") return !gpt2.data || gpt2.target < GPT2_LAYERS.length - 1;
+        if (phase === "gpt2") return !gpt2.samples || gpt2.target < GPT2_LAYERS.length - 1;
         if (phase === "notebook") return !separate || layer < NOTE_LAYERS.length;
         if (streamLayer === 0) return true;
         if (normStep === 0) return true;
