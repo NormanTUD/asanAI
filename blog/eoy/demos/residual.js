@@ -101,7 +101,7 @@
     el.className = "ls-res-scene";
     el.innerHTML =
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
-      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-head"><span>Layer 1–12</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><div class="ls-res-gpt2-rail-scale"><span>Block 12</span><span>Embedding</span></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
+      '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-head"><span>Layer 1–12</span><output class="ls-res-gpt2-layer">Start</output></div><input class="ls-res-gpt2-range" type="range" min="0" max="12" step="0.01" value="0" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><div class="ls-res-gpt2-rail-scale"><span>Block 12</span><span>Start</span></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
       '<div class="ls-res-readout" aria-live="polite"></div>' +
       '<p class="ls-res-caption"></p>';
@@ -309,11 +309,11 @@
     }
     function gpt2LayerText() {
       var n = Math.round(gpt2.layer);
-      return n === 0 ? (DE ? "Embedding" : "embedding") : (DE ? "Transformer-Block " + n + " / 12" : "transformer block " + n + " / 12");
+      return n === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + n + " / 12" : "transformer block " + n + " / 12");
     }
     function gpt2LayerShort() {
       var n = Math.round(gpt2.layer);
-      return n === 0 ? (DE ? "Start" : "Start") : "Block " + n;
+      return n === 0 ? (DE ? "Keim" : "Seed") : "Block " + n;
     }
     function gpt2ReadoutHTML() {
       return '<span class="ls-res-phase-label">GPT-2</span>' +
@@ -1036,10 +1036,28 @@
         }
 
         if (linePts.length > 1) {
-          g.beginPath();
-          linePts.forEach(function (pt, i) { if (!i) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]); });
-          g.strokeStyle = V.alpha(C.petrol, 0.28);
-          g.lineWidth = 1;
+          function traceSmooth() {
+            g.beginPath();
+            g.moveTo(linePts[0][0], linePts[0][1]);
+            for (var i = 1; i < linePts.length - 1; i++) {
+              var xc = (linePts[i][0] + linePts[i + 1][0]) / 2;
+              var yc = (linePts[i][1] + linePts[i + 1][1]) / 2;
+              g.quadraticCurveTo(linePts[i][0], linePts[i][1], xc, yc);
+            }
+            var last = linePts[linePts.length - 1];
+            g.lineTo(last[0], last[1]);
+          }
+          g.save();
+          g.shadowColor = V.alpha(C.petrol, 0.32);
+          g.shadowBlur = 7;
+          g.strokeStyle = V.alpha(C.petrol, 0.20);
+          g.lineWidth = 1.5;
+          traceSmooth();
+          g.stroke();
+          g.restore();
+          g.strokeStyle = V.alpha(C.petrol, 0.34);
+          g.lineWidth = 0.8;
+          traceSmooth();
           g.stroke();
         }
       }
@@ -1049,7 +1067,7 @@
       g.textAlign = "left"; g.textBaseline = "alphabetic";
       g.fillText(DE ? "Gezeigt werden nur die ersten 50 der insgesamt 768 Dimensionen." : "Only the first 50 of 768 dimensions are shown.", left, h - pad - 7);
       g.textAlign = "right";
-      g.fillText(activeLayer === 0 ? (DE ? "Embedding" : "embedding") : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
+      g.fillText(activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
     }
     function draw(now) {
       if (!size) return;
@@ -1079,9 +1097,7 @@
         b.textContent = p.label;
         b.setAttribute("data-tip", p.id === "notebook"
           ? (DE ? "Wechselt zur Notizbuch-Ansicht." : "Switches to the notebook view.")
-          : p.id === "stream"
-            ? (DE ? "Wechselt zur didaktischen Stream-Ansicht." : "Switches to the didactic stream view.")
-            : (DE ? "Zeigt echte GPT-2-Aktivierungen durch die 12 Blöcke." : "Shows real GPT-2 activations through the 12 blocks."));
+          : (DE ? "Zeigt echte GPT-2-Aktivierungen durch die 12 Blöcke." : "Shows real GPT-2 activations through the 12 blocks."));
         b.setAttribute("aria-pressed", phase === p.id ? "true" : "false");
         b.addEventListener("click", function () { setPhase(p.id); });
         phaseRow.appendChild(b);
@@ -1171,8 +1187,8 @@
         if (streamNote) {
           streamNote.hidden = false;
           streamNote.textContent = DE
-            ? "Echte GPT-2-Aktivierungen für alle sieben Tokens aus „Curiouser and curiouser!“ (Lewis Carroll, Alice im Wunderland, 1865). Links wählst du mit dem vertikalen Slider das Embedding oder einen der 12 Transformer-Blöcke; rechts laufen alle Token-Streams gleichzeitig untereinander. Die Werte sind pro Token normiert, damit man sieht, was jeder Block addiert. Das goldene Update zeigt die Veränderung; die Form wabert smooth durch die Layer. GPT-2 normalisiert vor Attention/FFN (Pre-LN); gezeigt werden die ersten 50 von 768 Dimensionen."
-            : "Real GPT-2 activations for all seven tokens of “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865). On the left, the vertical slider selects the embedding or one of the 12 transformer blocks; on the right, all token streams run simultaneously, one below the other. Values are normalised per token so you can see what each block adds. The gold update shows the change; the shape moves smoothly through the layers. GPT-2 normalises before attention/FFN (pre-LN); only the first 50 of 768 dimensions are shown.";
+            ? "Echte GPT-2-Aktivierungen für alle sieben Tokens aus „Curiouser and curiouser!“ (Lewis Carroll, Alice im Wunderland, 1865). Links wählst du mit dem vertikalen Slider das Embedding oder einen der 12 Transformer-Blöcke; rechts laufen alle Token-Streams gleichzeitig untereinander. Die Werte sind pro Token normiert, damit man sieht, was jeder Block addiert. Das Embedding ist der Keim; das goldene Update zeigt die Veränderung, und die Form wabert als Mannigfaltigkeit durch die 12 Blöcke. GPT-2 normalisiert vor Attention/FFN (Pre-LN); gezeigt werden die ersten 50 von 768 Dimensionen."
+            : "Real GPT-2 activations for all seven tokens of “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865). On the left, the vertical slider selects the embedding or one of the 12 transformer blocks; on the right, all token streams run simultaneously, one below the other. Values are normalised per token so you can see what each block adds. The embedding is the seed; the gold update shows the change, and the shape drifts through the 12 blocks as a manifold. GPT-2 normalises before attention/FFN (pre-LN); only the first 50 of 768 dimensions are shown.";
         }
         readout.hidden = false;
         readout.innerHTML = gpt2ReadoutHTML();

@@ -1,42 +1,35 @@
 # EOY / Residualstream / Abschlussfolie
 
 ## DONE
-- [x] Root-`eoy.php` erstellt: lädt LearnSys-Inhalte direkt, nur freigeschaltete Tage, Testdatum per `?date=`/`?datum=`.
-- [x] `_page.php` um Root-Modus (`$eoyMaxDay`, `$eoyBaseHref`, `$eoyRootCredit`) erweitert.
+- [x] Root-`eoy.php`: lädt LearnSys-Inhalte direkt, nur freigeschaltete Tage, Testdatum per `?date=`/`?datum=`.
+- [x] `_page.php` Root-Modus (`$eoyMaxDay`, `$eoyBaseHref`, `$eoyRootCredit`) und dynamisches `html lang`.
 - [x] `data.js` kürzt Top-Level-Steps per `window.EOY_MAX_DAY`; Tageseiten bleiben unverändert.
 - [x] Residual-Didaktik: „ohne Residual“ statt „normalerweise“, Backbone-/Vieltiefe-Erklärung.
-- [x] ResNet-Quelle und Zitat in Loss-Box/Quellen auf He et al. (2015) korrigiert.
+- [x] ResNet-Quelle und exaktes Zitat in Loss-Box/Quellen auf He et al. (2015) korrigiert.
 - [x] `demos/blocks.js` Residual-Body/FormulaNote gekürzt und fokussiert.
+- [x] GPT-2-Residualdemo lädt Daten; Endpoint `gpt2test/gpt2_residual_streams_50dims.json` liefert 200.
+- [x] GPT-2-Ansicht heißt „GPT-2“, nicht „live“; 7 Token-Streams gleichzeitig untereinander.
+- [x] Vertikaler Layer-Slider links, Layer 0–12; Rail schmal (54 px), kurze Anzeige `Keim` / `Block N`.
+- [x] Automatischer Durchlauf smooth interpoliert; nach Slider-Interaktion 60 Sekunden Ruhe, danach langsam weiter.
+- [x] Stopp-/Weiter-Option; Slider und Autoplay greifen nicht ungewollt ineinander.
+- [x] Alle 50 JSON-Dimensionen als Bars; pro Token normalisiert; unten „nur die ersten 50 der insgesamt 768 Dimensionen“.
+- [x] Tokenwechsel smooth; goldene Updates; weiche, leuchtende Mannigfaltigkeitslinie statt harter Polylinie.
+- [x] „Embedding ist der Keim“ in Rail, Readout und Caption; Form wabert als Mannigfaltigkeit durch die 12 Blöcke.
+- [x] Keine B1–B12-Boxen oben; 12 Transformer-Blöcke im Slider und in der Bottom-Rechts-Anzeige benannt.
+- [x] GPT-2 als letzter Ansichts-Teil; Standard ist Notizbuch; der didaktische „Didaktisch“-Button ist entfernt.
+- [x] `f_θ` auf „Das Modell als Funktion“ feste Maximalhöhe (168 px; responsive 150/140/124 px), kein Layoutsprung.
+- [x] Phase-2-/Fine-Tuning-Text: Fragen aus Trainingsdaten, Frageformat gelernt, neue Fragen; HTML-Beispiel `„Schreib mir ein Programm, das XYZ macht“` plus `<html>…</html>`; Muster Aufgabe→Code; neue Seiten aus Wikipedia-/Buch-/Code-Wissen ohne exakte Seitenvorgabe.
+- [x] Phase-2-Readout entsprechend ergänzt.
+- [x] Generierungsfolie: Optional-Block „Mehrere Pfade, dann der beste“ (Beam Search, Best-of-N, Suchverfahren, Bewertung, nur bester Pfad) DE/EN vorhanden.
+- [x] Abschlussfolie links: einfaches HTML, Pitts/McCulloch, „Erkenne dich selbst“, Selbsterkenntnis, Drang nach reiner, bloßer Erkenntnis als starker Motivator.
+- [x] Abschlussfolie rechts als Demo: Noë (2009), Nietzsche *Morgenröte*, Erstes Buch, § 48.
+- [x] Nietzsche-Zitat verbatim: „»Erkenne dich selbst« ist die ganze Wissenschaft. – Erst am Ende der Erkenntnis aller Dinge wird der Mensch sich selber erkannt haben. Denn die Dinge sind nur die Grenzen des Menschen.“
+- [x] Hover bei „des Menschen“: „auch der frau :)“ (EN: „and of woman too :)“).
+- [x] Quellenlinks in der Abschluss-Demo: Noë (Open Library), Nietzsche (Zeno.org).
+- [x] Root-`eoy.php` getestet: `?date=2026-12-01` → `EOY_MAX_DAY=1`, `?date=2026-12-31` → `EOY_MAX_DAY=31`, `?lang=de`/`?lang=en`, Base-URL, Assets 200.
+- [x] Syntax-/Diff-Checks: `node --check` (`data.js`, `demos/*.js`), `php -l`, CSS-Klammern, `git diff --check`.
 
-## IN WORK
-- [ ] GPT-2-Residualdemo lädt Daten; Ursache „lädt nix“ beheben.
-- [ ] GPT-2-Ansicht nicht „live“ nennen; Label auf „GPT-2“/„Durchlauf“ ändern.
-- [ ] Slider für Layer 0–12 in die GPT-2-Ansicht einbauen.
-- [ ] Automatischen Durchlauf durch die Layer smooth interpolieren.
-- [ ] Nach Slider-Interaktion 60 Sekunden Ruhe, danach langsam wieder automatisch weiter.
-- [ ] Alle 50 JSON-Dimensionen als je eine Bar zeigen, nicht dynamisch reduzieren.
-- [ ] Tokenwechsel smooth interpolieren, sodass die Bars ineinander übergehen.
-- [ ] Exaktes ResNet-Zitat verbatim auf der Residual-Stream-Seite ergänzen.
-- [ ] `f_θ` auf „Das Modell als Funktion“ auf feste Maximalhöhe fixieren (kein Layoutsprung).
-
-## TODO
-- [ ] Abschlussfolie: Pitts/McCulloch, „Erkenne dich selbst“, Erkenntnistrieb als Motivator.
-- [ ] Abschlussfolie: zwei Zitate untereinander (Alva Noë 2009; Nietzsche, JGB § 94).
-- [ ] Bei „des Mannes“ Mouseover „auch der Frau :)“.
-- [ ] Abschlussfolie „mouthwateringly gorgeous“, inspirierend, aber nicht überladen; DE/EN synchron.
-- [ ] Root-`eoy.php` mit Testdaten prüfen: 2026-12-01, 2026-12-31, Base-URL, Assets, Credit.
-- [ ] Syntax-/Diff-Checks: `node --check`, `php -l`, `git diff --check`.
-
-## NEU (nach Crash)
-- [ ] Text „Phase 2 abgeschlossen …“ ersetzen durch: Fragen aus Trainingsdatensätzen; gelernt, wie eine Frage aussieht; auch andere Fragen beantworten; andere Aufgaben wie „schreib HTML-Code über die Hauptstadt Frankreichs“; Fine-Tuning-Beispiele für HTML-Seiten; im Text sichtbar machen.
-- [ ] Residual-Stream: alle 7 Token-Streams gleichzeitig untereinander; links Token-Wort, rechts Stream.
-- [ ] Residual-Stream: vertikaler Layer-Slider links; von Embedding bis letzter Transformer-Block und zurück; keine B1–B12-Boxen oben.
-- [ ] Residual-Stream: Layer-Auswahl vertikal, Token-Streams daneben; 12 Transformer-Blöcke klar benennen.
-- [ ] Residual-Stream: Werte vorher normalisieren, damit Unterschiede und Additionen sichtbar sind.
-- [ ] Residual-Stream: Stopp-/Weiter-Option.
-- [ ] Residual-Stream: unten „Gezeigt werden nur die ersten 50 der insgesamt 768 Dimensionen.“
-- [ ] Residual-Stream: Embedding als Keim in hochdimensionaler Landschaft; Streams als wabernde komplexe Mannigfaltigkeit, nur über Bars, nicht überladen.
-- [ ] Generierungsfolie: Optional-Block über moderne Mehrpfad-Methode: mehrere Alternativpfade für einige Tokens, bewerten, besten fortsetzen.
-- [ ] f_θ-Höhe auf Modell-als-Funktion fixieren (kein Layoutsprung).
-- [ ] Abschlussfolie: Pitts/McCulloch, „Erkenne dich selbst“, Erkenntnistrieb, zwei Zitate, Hover „auch der Frau :)“, inspirierend und nicht überladen.
-- [ ] EOY zu Ende bringen und Root-`eoy.php` testen.
+## NOTES
+- Keine visuelle Browserprüfung möglich; verifiziert wurde per `node --check`, Laufzeit-Stub für `data.js`/`demos/closing.js`, PHP-Server und Asset-Status.
+- `demos/closing.js` wird automatisch über `demos/*.js` eingebunden; `data.js` nutzt `demoState: { scene: "closing" }`.
+- Die alte Nietzsche/JGB-§94-Referenz und `.eoy-closing`-CSS sind entfernt; die Demo nutzt `.ls-closing-*` und den bestehenden `.eoy-hover`.
