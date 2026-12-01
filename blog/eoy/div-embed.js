@@ -456,12 +456,31 @@
       console.error("[asanai-eoy] " + message);
     }
 
+    function mountStandalone(url) {
+      clearLoaderTimers(root);
+      if (loader.__asanaiAnim) { loader.__asanaiAnim.destroy(); loader.__asanaiAnim = null; }
+      var iframe = document.createElement("iframe");
+      iframe.src = url;
+      iframe.title = target.getAttribute("aria-label") || "End-of-Year calendar";
+      iframe.loading = "lazy";
+      iframe.style.cssText = "width:100%;height:100%;border:0;display:block;background:#fff";
+      frame.innerHTML = "";
+      frame.appendChild(iframe);
+    }
+
     fetch(proxyFor(src), { credentials: "same-origin" })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.text();
       })
-      .then(function (html) { return boot(html); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        if (!doc.getElementById("learnsys") && doc.body && doc.body.classList.contains("adv-page")) {
+          mountStandalone(proxyFor(src));
+          return;
+        }
+        return boot(html);
+      })
       .catch(function (error) { fail("Lesson could not be loaded (" + error.message + ")."); });
 
     function boot(html) {
