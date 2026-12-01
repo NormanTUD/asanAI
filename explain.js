@@ -1243,6 +1243,34 @@ async function get_live_tracking_on_batch_end (global_model_name, max_epoch, x_d
 				return;
 			}
 
+			var simple_kind = null;
+
+			try {
+				simple_kind = simple_visualization_kind(get_shape_from_array(x_data), get_shape_from_array(y_data), model?.input?.shape);
+			} catch (e) {
+				simple_kind = null;
+			}
+
+			if(simple_kind == "3d_xy_z" || simple_kind == "3d_x_yz") {
+				var graph_div = document.getElementById(`${id}_training_data_graph`);
+
+				if(graph_div) {
+					graph_div.style.width = "100%";
+					graph_div.style.height = "460px";
+				}
+
+				simple_visualization_render_live_3d({
+					graph_id: `${id}_training_data_graph`,
+					kind: simple_kind,
+					x_data: x_data,
+					y_data: y_data,
+					global_model_name: global_model_name,
+					options: { grid_n: 21 }
+				});
+
+				return;
+			}
+
 			//1) combine the arrays:
 			var list = [];
 			for (var j = 0; j < x_data.length; j++) {

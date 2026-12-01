@@ -113,7 +113,7 @@ function escape_html_for_test(name) {
 // starting estimate: _test_sync_expected_count() grows the total as tests are
 // discovered, and the run stores the observed count for the next run.
 // ?expected_tests=N overrides both.
-var DEFAULT_EXPECTED_TEST_COUNT = 2820;
+var DEFAULT_EXPECTED_TEST_COUNT = 2867;
 var DEFAULT_EXPECTED_QUICK_TEST_COUNT = 504;
 
 function _test_expected_count (storage_key, fallback) {
@@ -400,6 +400,148 @@ function test_test_progress_display () {
 	test_equal("Progress display auto-grows the expected total", sync_grew, true);
 	test_equal("Progress overlay keeps short test names", _test_overlay_label("short"), "short");
 	test_equal("Progress overlay truncates very long test names", _test_overlay_label("x".repeat(500)).length, 200);
+
+	return true;
+}
+
+
+function test_simple_training_visualization_3d () {
+	log_test("Simple training visualization 3D");
+
+	test_equal("simple viz supports 1 input and 1 output", simple_visualization_kind([5, 1], [5, 1], [null, 1]), "2d");
+	test_equal("simple viz supports 2 inputs and 1 output", simple_visualization_kind([5, 2], [5, 1], [null, 2]), "3d_xy_z");
+	test_equal("simple viz supports 1 input and 2 outputs", simple_visualization_kind([5, 1], [5, 2], [null, 1]), "3d_x_yz");
+	test_equal("simple viz rejects 2 inputs and 2 outputs", simple_visualization_kind([5, 2], [5, 2], [null, 2]), null);
+	test_equal("simple viz rejects 1 input and 3 outputs", simple_visualization_kind([5, 1], [5, 3], [null, 1]), null);
+	test_equal("simple viz rejects a mismatched model input", simple_visualization_kind([5, 2], [5, 1], [null, 1]), null);
+	test_equal("simple viz rejects rank 3 inputs", simple_visualization_kind([5, 1, 1], [5, 1], [null, 1, 1]), null);
+	test_equal("simple viz rejects rank 3 outputs", simple_visualization_kind([5, 1], [5, 1, 1], [null, 1]), null);
+	test_equal("simple viz rejects a missing model shape", simple_visualization_kind([5, 1], [5, 1], undefined), null);
+	test_equal("simple viz rejects non-array shapes", simple_visualization_kind("bad", [5, 1], [null, 1]), null);
+
+	var exact_idw = simple_visualization_idw([[0], [1], [2]], [[0], [1], [2]], [10, 20, 30]);
+	test_equal("IDW returns the exact sample values", exact_idw, [10, 20, 30]);
+
+	var mid_idw = simple_visualization_idw([[0.5]], [[0], [1]], [0, 10]);
+	test_equal("IDW interpolates between samples", mid_idw[0] > 0 && mid_idw[0] < 10, true);
+	test_equal("IDW returns null without samples", simple_visualization_idw([[0]], [], []), null);
+
+	test_equal("bounds pad a constant value", _simple_visualization_bounds([2, 2, 2]).join(","), "1,3");
+	var wide_bounds = _simple_visualization_bounds([0, 10]);
+	test_equal("bounds add a margin", wide_bounds[0] < 0 && wide_bounds[1] > 10, true);
+
+	test_equal("cap keeps all indices below the limit", _simple_visualization_cap_indices(3, 10).join(","), "0,1,2");
+	test_equal("cap bounds large inputs", _simple_visualization_cap_indices(1000, 5).length, 5);
+
+	var flat_x = [[0, 0], [1, 0], [0, 1]];
+	var flat_y = [[5], [5], [5]];
+	var predict_flat = function (points) {
+		return points.map(function () { return [5]; });
+	};
+	var fig_flat = simple_visualization_build_3d_figure("3d_xy_z", flat_x, flat_y, predict_flat, { grid_n: 5 });
+
+	test_equal("xy_z figure builds", fig_flat !== null, true);
+	test_equal("xy_z figure has three traces", fig_flat.data.length, 3);
+	test_equal("xy_z target trace is a surface", fig_flat.data[0].type, "surface");
+	test_equal("xy_z prediction trace is a surface", fig_flat.data[1].type, "surface");
+	test_equal("xy_z data trace is scatter3d", fig_flat.data[2].type, "scatter3d");
+	test_equal("xy_z prediction z is a square grid", fig_flat.data[1].z.length, 5);
+	test_equal("xy_z prediction z row has grid width", fig_flat.data[1].z[0].length, 5);
+	test_equal("xy_z surface color matches the grid", fig_flat.data[1].surfacecolor.length, 5);
+	test_equal("xy_z x and y are 2-D grids", Array.isArray(fig_flat.data[1].x[0]) && Array.isArray(fig_flat.data[1].y[0]), true);
+	test_equal("xy_z keeps every training marker", fig_flat.data[2].x.length, 3);
+	test_equal("xy_z layout keeps the camera revision", fig_flat.layout.uirevision, "simple_training_visualization_3d");
+
+	var flat_error_max = 0;
+	for (var flat_i = 0; flat_i < fig_flat.data[1].surfacecolor.length; flat_i++) {
+		for (var flat_j = 0; flat_j < fig_flat.data[1].surfacecolor[flat_i].length; flat_j++) {
+			flat_error_max = Math.max(flat_error_max, fig_flat.data[1].surfacecolor[flat_i][flat_j]);
+		}
+	}
+	test_equal("xy_z perfect prediction has zero error", flat_error_max < 1e-12, true);
+
+	var predict_offset = function (points) {
+		return points.map(function () { return [6]; });
+	};
+	var fig_offset = simple_visualization_build_3d_figure("3d_xy_z", flat_x, flat_y, predict_offset, { grid_n: 5 });
+	var offset_error_max = 0;
+	for (var offset_i = 0; offset_i < fig_offset.data[1].surfacecolor.length; offset_i++) {
+		for (var offset_j = 0; offset_j < fig_offset.data[1].surfacecolor[offset_i].length; offset_j++) {
+			offset_error_max = Math.max(offset_error_max, fig_offset.data[1].surfacecolor[offset_i][offset_j]);
+		}
+	}
+	test_equal("xy_z prediction offset raises the error", Math.abs(offset_error_max - 1) < 1e-9, true);
+
+	var fig_bad = simple_visualization_build_3d_figure("3d_xy_z", [[0, 0], [NaN, 1], [1, 1]], [[0], [1], [2]], predict_flat, { grid_n: 5 });
+	test_equal("xy_z skips non-finite training rows", fig_bad.data[2].x.length, 2);
+
+	var x_yz = [[0], [1], [2], [3]];
+	var y_yz = [[0, 10], [1, 20], [2, 30], [3, 40]];
+	var predict_yz = function (points) {
+		return points.map(function (point) { return [point[0], 10 * point[0]]; });
+	};
+	var fig_yz = simple_visualization_build_3d_figure("3d_x_yz", x_yz, y_yz, predict_yz, { grid_n: 7 });
+
+	test_equal("x_yz figure builds", fig_yz !== null, true);
+	test_equal("x_yz figure has three traces", fig_yz.data.length, 3);
+	test_equal("x_yz prediction surface has two rows", fig_yz.data[1].z.length, 2);
+	test_equal("x_yz prediction surface has grid width", fig_yz.data[1].z[0].length, 7);
+	test_equal("x_yz keeps both markers per sample", fig_yz.data[2].x.length, 8);
+	test_equal("x_yz marker y values are the two output slots", fig_yz.data[2].y.slice(0, 2), [1, 2]);
+
+	test_equal("builder returns null for empty data", simple_visualization_build_3d_figure("3d_xy_z", [], [], predict_flat), null);
+	test_equal("builder returns null for an unsupported kind", simple_visualization_build_3d_figure("2d", flat_x, flat_y, predict_flat), null);
+	test_equal("builder returns null without a predict function", simple_visualization_build_3d_figure("3d_xy_z", flat_x, flat_y, null), null);
+	test_equal("builder rejects a wrong prediction count", simple_visualization_build_3d_figure("3d_xy_z", flat_x, flat_y, function () { return []; }), null);
+
+	var old_model = window.model;
+	var old_tensor2d = window.tensor2d;
+	var old_array_sync = window.array_sync;
+	var old_dispose = window.dispose;
+	var old_react = Plotly.react;
+
+	try {
+		var render_calls = 0;
+		var dispose_calls = 0;
+		var rendered_data = null;
+
+		window.tensor2d = function (points) { return { points: points }; };
+		window.array_sync = function (tensor) {
+			return tensor.points.map(function (point) { return [point[0] + point[1]]; });
+		};
+		window.dispose = function () { dispose_calls++; };
+		window.model = { predict: function (tensor) { return tensor; } };
+		Plotly.react = function (id, data) { render_calls++; rendered_data = data; };
+
+		var rendered = simple_visualization_render_live_3d({
+			graph_id: "simple_viz_test_graph",
+			kind: "3d_xy_z",
+			x_data: [[0, 0], [1, 0], [0, 1]],
+			y_data: [[0], [1], [1]],
+			global_model_name: "model",
+			options: { grid_n: 5 }
+		});
+
+		test_equal("render returns true for a valid model", rendered, true);
+		test_equal("render calls Plotly.react once", render_calls, 1);
+		test_equal("render disposes both tensors", dispose_calls, 2);
+		test_equal("render writes three traces", rendered_data.length, 3);
+
+		window.model = null;
+		test_equal("render returns false without a model", simple_visualization_render_live_3d({
+			graph_id: "simple_viz_test_graph",
+			kind: "3d_xy_z",
+			x_data: [[0, 0], [1, 0], [0, 1]],
+			y_data: [[0], [1], [1]],
+			global_model_name: "model"
+		}), false);
+	} finally {
+		window.model = old_model;
+		window.tensor2d = old_tensor2d;
+		window.array_sync = old_array_sync;
+		window.dispose = old_dispose;
+		Plotly.react = old_react;
+	}
 
 	return true;
 }
@@ -13882,6 +14024,7 @@ async function run_tests (quick=0, disable_webcam=0) {
 	test_equal("new_tiny_tests", await new_tiny_tests(), true);
 	test_equal("test_translation_cache()", await test_translation_cache(), true);
 	test_equal("test_test_progress_display()", test_test_progress_display(), true);
+	test_equal("test_simple_training_visualization_3d()", test_simple_training_visualization_3d(), true);
 	test_equal("test_status_bar_tooltip_update_is_deferred()", await test_status_bar_tooltip_update_is_deferred(), true);
 	test_equal("test_webcam_constraints_use_device_id_without_probe_stream()", await test_webcam_constraints_use_device_id_without_probe_stream(), true);
 	test_equal("test_webcam_start_guard_keeps_early_stream_alive()", test_webcam_start_guard_keeps_early_stream_alive(), true);

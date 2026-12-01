@@ -1265,13 +1265,14 @@ async function _show_or_hide_simple_visualization (fit_data, x_and_y) {
 			return;
 		}
 
-		var x_shape_is_ok = x_shape.length == 2 && x_shape[1] == 1;
-		var y_shape_is_ok = y_shape.length == 2 && y_shape[1] == 1;
-		var model_shape_is_ok = model?.input?.shape.length == 2 && model?.input?.shape[1] == 1;
+		var simple_kind = simple_visualization_kind(x_shape, y_shape, model?.input?.shape);
+
+		var x_shape_is_ok = x_shape.length == 2 && (x_shape[1] == 1 || x_shape[1] == 2);
+		var y_shape_is_ok = y_shape.length == 2 && (y_shape[1] == 1 || y_shape[1] == 2);
+		var model_shape_is_ok = Array.isArray(model?.input?.shape) && model.input.shape.length == 2 && (model.input.shape[1] == 1 || model.input.shape[1] == 2);
 
 		if(
-			x_shape_is_ok &&
-			y_shape_is_ok &&
+			simple_kind &&
 			model &&
 			model_shape_is_ok
 		) {
