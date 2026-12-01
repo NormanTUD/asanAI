@@ -49,9 +49,6 @@ if ($unlocked < 1) {
     $siteCss = __DIR__ . '/blog/eoy/assets/site.css';
     $adventCss = __DIR__ . '/blog/eoy/advent.css';
     $themeCss = __DIR__ . '/blog/eoy/scads-theme.css';
-    $quote = $isDe
-        ? 'Das Konzept der Residual Connections (bzw. Residual Learning) wurde ursprünglich durch die Arbeit an ResNet (Deep Residual Learning for Image Recognition) im Jahr 2015 von Kaiming He, Xiangyu Zhang, Shaoqing Ren und Jian Sun eingeführt.'
-        : 'The concept of residual connections (or residual learning) was originally introduced by the ResNet paper (Deep Residual Learning for Image Recognition) in 2015 by Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.';
     ?>
 <!DOCTYPE html>
 <html lang="<?php echo eoy_root_h($lang); ?>" data-theme="light">
@@ -67,8 +64,6 @@ if ($unlocked < 1) {
         .eoy-empty-page .adv-dek { max-width: 62ch; }
         .eoy-empty-note { margin: 0; padding: 18px 0 10px; color: var(--adv-soft); font: 13px/1.55 var(--tm-ui, "Open Sans", sans-serif); }
         .eoy-empty-note b { color: var(--adv-ink); }
-        .eoy-empty-credit { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--adv-line); color: var(--adv-soft); font: 11px/1.5 var(--tm-ui, "Open Sans", sans-serif); }
-        .eoy-empty-credit a { color: var(--adv-teal); }
     </style>
 </head>
 <body class="adv-page eoy-empty-page">
@@ -97,7 +92,6 @@ if ($unlocked < 1) {
         <footer class="adv-footer">
             <span><?php echo eoy_root_h($isDe ? 'Nach dem 31. Dezember bleiben alle Kapitel dauerhaft sichtbar.' : 'After 31 December all chapters stay visible permanently.'); ?></span>
             <a href="blog/"><?php echo eoy_root_h($isDe ? 'Zum Kurs →' : 'To the course →'); ?></a>
-            <p class="eoy-empty-credit"><?php echo eoy_root_h($quote); ?><br><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">He et al. (2015), Deep Residual Learning for Image Recognition</a></p>
         </footer>
     </main>
 </body>
