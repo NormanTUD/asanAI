@@ -953,7 +953,7 @@
     }
     function drawGpt2(C, w, h, g, now) {
       var pad = Math.max(8, Math.min(16, w * 0.018));
-      var railW = Math.max(82, Math.min(96, w * 0.17));
+      var railW = Math.max(90, Math.min(106, w * 0.18));
       var left = pad + railW;
       var right = w - pad;
       g.save();
