@@ -41,3 +41,12 @@ RewriteRule ^(.*)$ %{REQUEST_URI}.php [L]
 		Header set X-Accel-Expires "0"
 	</FilesMatch>
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Leitet /eoy (oder /eoy/) intern auf eoy.php um
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^eoy/?$ eoy.php [QSA,L]
+</IfModule>
