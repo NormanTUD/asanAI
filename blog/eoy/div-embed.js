@@ -474,7 +474,7 @@
           var win = iframe.contentWindow;
           if (!doc || !win) return;
           var style = doc.createElement("style");
-          style.textContent = "html,body,.adv-page,.eoy-reader{min-height:0!important}";
+          style.textContent = "html,body,.adv-page,.eoy-reader{min-height:0!important;overflow:hidden!important}";
           doc.head.appendChild(style);
           var last = 0;
           function measure() {
