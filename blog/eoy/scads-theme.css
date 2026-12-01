@@ -116,6 +116,10 @@ a:hover {
 	border-right: 1px solid var(--scads-border) !important;
 }
 
+.eoy-in-iframe .ls-text {
+	border: 0 !important;
+}
+
 .ls-stage {
 	background: var(--scads-surface-alt) !important;
 	border-left: 0 !important;

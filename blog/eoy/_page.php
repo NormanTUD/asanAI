@@ -103,6 +103,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 	<meta http-equiv="Expires" content="0">
 	<title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 	<script>
+		if (window.self !== window.top) document.documentElement.classList.add("eoy-in-iframe");
 		window.TM_LOCAL_EDITOR = <?php echo $localEditor ? 'true' : 'false'; ?>;
 		<?php if ($localEditor): ?>
 		window.EOY_TITLE_TABLE = <?php echo json_encode($titleTable, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
