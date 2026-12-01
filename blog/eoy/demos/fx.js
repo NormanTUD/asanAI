@@ -42,7 +42,6 @@
       de: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> ist die <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Hauptstadt"</span><span class="tok-tag">&gt;</span>Hauptstadt<span class="tok-tag">&lt;/a&gt;</span> des Landes an der <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> und politisches Zentrum; der Staat im Westen Europas ist ',
       en: '<span class="tok-tag">&lt;p&gt;</span> <span class="tok-tag">&lt;b&gt;</span><span class="tok-big">Paris</span><span class="tok-tag">&lt;/b&gt;</span> is the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Capital_city"</span><span class="tok-tag">&gt;</span>capital<span class="tok-tag">&lt;/a&gt;</span> of the country on the <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"/wiki/Seine"</span><span class="tok-tag">&gt;</span>Seine<span class="tok-tag">&lt;/a&gt;</span> and its political centre; the state in Western Europe is '
     };
-    var LOSS = [2.70, 2.38, 2.08, 1.79, 1.51, 1.24, 0.99, 0.76, 0.57, 0.41, 0.30, 0.22, 0.17];
 
     function phaseButton(name) {
       var input = INPUTS[name];
@@ -63,8 +62,6 @@
               '<div class="ls-fx-codemode" hidden><div class="ls-fx-code-line"><span class="ls-fx-code-f">f<sub>θ</sub></span><span class="ls-fx-code-paren">(</span><pre class="ls-fx-code"><code class="ls-fx-wiki-code"></code></pre><span class="ls-fx-code-paren ls-fx-code-paren--close">)</span></div><span class="ls-fx-underbrace ls-fx-underbrace--code"><i></i><em class="ls-fx-underlabel ls-fx-underlabel--code"></em></span></div>' +
             '</div>' +
           '</div>' +
-          '<div class="ls-bs-fx-bar ls-fx-controls"><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button><span class="ls-bs-fx-readout" aria-live="polite"></span></div>' +
-          '<div class="ls-fx-loss" aria-label="' + (DE ? "Trainings-Loss" : "Training loss") + '" title="' + (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.") + '"><div class="ls-fx-loss-meta"><span>' + (DE ? "Trainings-Loss" : "Training loss") + '</span><b class="ls-fx-loss-val">2.70</b><small>' + (DE ? "niedriger = besser" : "lower = better") + '</small></div><div class="ls-fx-loss-chart"><svg viewBox="0 0 360 58" role="img"><line class="ls-fx-loss-grid" x1="8" y1="46" x2="352" y2="46"></line><line class="ls-fx-loss-grid" x1="8" y1="30" x2="352" y2="30"></line><line class="ls-fx-loss-grid" x1="8" y1="14" x2="352" y2="14"></line><path class="ls-fx-loss-area" d=""></path><path class="ls-fx-loss-line" d=""></path><g class="ls-fx-loss-points"></g><circle class="ls-fx-loss-dot" cx="8" cy="8" r="3"></circle></svg></div><p class="ls-fx-loss-desc">' + (DE ? "Der Graph zeigt, wie falsch das Modell liegt: je niedriger, desto besser." : "The graph shows how wrong the model is: lower is better.") + '</p></div>' +
         '</div>' +
         '<div class="ls-fx-output" data-tip="' + (DE ? "Ausgabe: die Wahrscheinlichkeit des nächsten Tokens." : "Output: the probability of the next token.") + '">' +
           '<div class="ls-fx-output-head"><span>' + (DE ? "P(nächstes Token)" : "P(next token)") + '</span><small class="ls-fx-output-meta"></small></div>' +
@@ -77,7 +74,8 @@
         '<p class="ls-fx-tests-note ls-fx-note-long">' + (DE ? "<b>Phase 1:</b> Quellcode, Wikipedia, Bücher und sehr viele verschiedene Texte. Das Modell weiß danach viel, kann aber noch nicht reden.<br><b>Phase 2:</b> Gespräche und sehr spezifische Aufgaben. Es lernt die Fragen aus den Trainingsdatensätzen und, weil es gelernt hat, wie eine Frage aussieht, kann es auch andere Fragen beantworten. Im Fine-Tuning bekommt es außerdem Aufgaben wie <i>„Schreib mir ein Programm, das XYZ macht“</i> und direkt darunter die Antwort <code>&lt;html&gt;…&lt;/html&gt;</code>. Es lernt daran nicht diese eine Seite auswendig, sondern das Muster: Aufgabe, dann Code. Später kann es darum auch für ein neues Thema eine Seite bauen, ohne dass man ihm genau diese Seite gezeigt hat. Dabei greift es auf das Wissen aus Phase 1 zurück: Wikipedia, Bücher, Code, alles, worüber es gelesen hat.<br>Beide Phasen trainieren dasselbe Modell.<br><b>Testfragen trainieren nie:</b> Test 1 und 2 prüfen, wie gut es bekannte Daten wiedergibt; Test 3 prüft neue Daten. Die Italien-Frage war nicht im Training; den Rom-Artikel hat das Modell gelesen und das Frageformat gelernt." : "<b>Phase 1:</b> source code, Wikipedia, books and very many different texts. The model knows a lot afterwards, but cannot yet talk.<br><b>Phase 2:</b> dialogues and very specific tasks. It learns the questions from the training datasets and, because it has learned what a question looks like, it can answer other questions too. Fine-tuning also gives it tasks such as <i>“Write me a program that does XYZ”</i> with the answer <code>&lt;html&gt;…&lt;/html&gt;</code> directly below. It does not memorise that one page; it learns the pattern: task, then code. Later it can therefore build a page for a new topic without having been shown exactly that page. It draws on the knowledge from phase 1: Wikipedia, books, code, everything it has read.<br>Both phases train the same model.<br><b>Test questions never train:</b> tests 1 and 2 check how well it reproduces known data; test 3 checks new data. The Italy question was not in training; the model read the Rome article and learned the question format.") + '</p>' +
         '<p class="ls-fx-tests-note ls-fx-note-short">' + (DE ? "<b>Phase 1:</b> Code, Wikipedia, Bücher → viel Wissen.<br><b>Phase 2:</b> Fragen aus den Trainingsdaten → Antworten; gelernt, wie eine Frage aussieht → auch neue Fragen. Dazu Aufgaben wie „Schreib mir ein Programm, das XYZ macht“ plus <code>&lt;html&gt;…&lt;/html&gt;</code>: Es lernt das Muster Aufgabe→Code und baut später neue Seiten aus seinem Wissen, ohne dass man ihm genau diese Seite gezeigt hat.<br><b>Testfragen trainieren nie:</b> Test 1/2 = bekannte Daten, Test 3 = neue Daten. Italien war nicht im Training; Rom-Artikel und Frageformat gelernt." : "<b>Phase 1:</b> code, Wikipedia, books → much knowledge.<br><b>Phase 2:</b> questions from training data → answers; learned what a question looks like → new questions too. Tasks such as “Write me a program that does XYZ” plus <code>&lt;html&gt;…&lt;/html&gt;</code> teach the pattern task→code; later it builds new pages from its knowledge without having been shown exactly that page.<br><b>Test questions never train:</b> tests 1/2 = known data, test 3 = new data. Italy was not in training; learned the Rome article and question format.") + '</p>' +
         '<div class="ls-fx-testgrid"></div>' +
-      '</section>';
+      '</section>' +
+      '<div class="ls-bs-fx-bar ls-fx-controls ls-fx-controls--footer"><span class="ls-bs-fx-readout" aria-live="polite"></span><button type="button" class="ls-btn ls-bs-fx-nudge">' + (DE ? "Trainingsschritt" : "Training step") + '</button></div>';
 
     root.appendChild(el);
     var inputs = el.querySelectorAll("[data-fx-input]");
@@ -93,22 +91,15 @@
     var testGrid = el.querySelector(".ls-fx-testgrid");
     var readout = el.querySelector(".ls-bs-fx-readout");
     var btn = el.querySelector(".ls-bs-fx-nudge");
-    var lossVal = el.querySelector(".ls-fx-loss-val");
-    var lossLine = el.querySelector(".ls-fx-loss-line");
-    var lossArea = el.querySelector(".ls-fx-loss-area");
-    var lossPoints = el.querySelector(".ls-fx-loss-points");
-    var lossDot = el.querySelector(".ls-fx-loss-dot");
     var active = "corpus";
     var renderedActive = null;
     var phaseStep = { corpus: 0, first: 0 };
     var extra = 0;
     var jitter = [0, 0, 0];
     var drift = [0, 0, 0];
-    var lossJitter = 0;
     var bars = [], pcts = [];
 
     function currentStep() { return phaseStep[active]; }
-    function totalStep() { return phaseStep.corpus + phaseStep.first; }
     function norm(values) {
       var sum = values.reduce(function (a, b) { return a + b; }, 0) || 1;
       return values.map(function (v) { return Math.max(0, v / sum * 100); });
@@ -153,7 +144,6 @@
       extra = 0;
       jitter = [0, 0, 0];
       drift = [0, 0, 0];
-      lossJitter = 0;
       renderedActive = null;
       inputs.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-fx-input") === name); });
       sentenceEl.textContent = INPUTS[name].prompt;
@@ -210,8 +200,7 @@
         }).join("");
         return '<div class="ls-fx-trow"><b class="ls-fx-tterm">' + esc(term) + '</b>' + cells + '</div>';
       }).join("");
-      testGrid.innerHTML = '<div class="ls-fx-tmatrix">' + head + rows + '</div>' +
-        '<p class="ls-fx-tlegend">' + (DE ? "Grün = richtige Antwort, unabhängig vom Wert; rot = falsch; goldene Spur = gewünschtes Ziel." : "green = correct answer, regardless of value; red = wrong; gold track = desired target.") + '</p>';
+      testGrid.innerHTML = '<div class="ls-fx-tmatrix">' + head + rows + '</div>';
     }
 
     function renderContext() {
@@ -223,36 +212,11 @@
       if (isCode) wikiCode.innerHTML = DE ? WIKI.de : WIKI.en;
     }
 
-    function renderLoss() {
-      var shown = Math.min(LOSS.length - 1, totalStep());
-      var visible = LOSS.slice(0, shown + 1);
-      if (extra > 0 && shown === LOSS.length - 1) {
-        visible[visible.length - 1] = Math.max(0.06, LOSS[shown] + lossJitter);
-      }
-      var x0 = 8, x1 = 352, y0 = 48, y1 = 8;
-      var xStep = (x1 - x0) / (LOSS.length - 1);
-      var points = visible.map(function (v, i) {
-        var x = x0 + i * xStep;
-        var y = y1 + (1 - v / 2.8) * (46 - y1);
-        return { x: x, y: y };
-      });
-      var line = points.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ");
-      var area = "M" + x0 + " " + y0 + " " + points.map(function (p) { return "L" + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ") + " L" + points[points.length - 1].x.toFixed(1) + " " + y0 + " Z";
-      lossLine.setAttribute("d", line);
-      lossArea.setAttribute("d", area);
-      lossPoints.innerHTML = points.map(function (p) { return '<circle class="ls-fx-loss-point" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="1.8"></circle>'; }).join("");
-      var last = points[points.length - 1];
-      lossDot.setAttribute("cx", last.x.toFixed(1));
-      lossDot.setAttribute("cy", last.y.toFixed(1));
-      lossVal.textContent = visible[visible.length - 1].toFixed(2);
-    }
-
     function render() {
       el.classList.toggle("is-jitter", extra > 0);
       drawCandidates();
       drawTests();
       renderContext();
-      renderLoss();
       var step = currentStep();
       var maxed = step >= MAX_STEP;
       outputMeta.textContent = (DE ? "Schritt " : "step ") + step + " / " + MAX_STEP + (extra > 0 ? (DE ? " · fluktuiert" : " · fluctuating") : "");
@@ -264,14 +228,12 @@
           ? (DE ? "Weiter trainieren" : "Train further")
           : (DE ? "Trainingsschritt" : "Training step");
       readout.classList.remove("is-good", "is-bad");
+      readout.textContent = "";
       if (maxed && active === "corpus") {
         readout.textContent = DE ? "Phase 1 abgeschlossen: Sätze vervollständigen sitzt. Fragen kann es noch nicht." : "Phase 1 complete: sentence completion works. Questions still fail.";
-      } else if (maxed) {
-        readout.classList.add("is-good");
-        readout.textContent = (DE ? "Es beantwortet bekannte Fragen und, weil es das Aufgabenformat gelernt hat, auch neue. Aus dem Fine-Tuning-Code baut es jetzt eigene HTML-Seiten." : "It answers known questions and, because it has learned the task format, new ones too. From the fine-tuning code it now builds its own HTML pages.") + (extra > 0 ? (DE ? " · Werte fluktuieren leicht." : " · values fluctuate slightly.") : "");
       } else if (active === "corpus") {
         readout.textContent = DE ? "Phase 1 · Schritt " + step + "/" + MAX_STEP + ": Der Satz wird langsam gelernt." : "Phase 1 · step " + step + "/" + MAX_STEP + ": the sentence is being learned.";
-      } else {
+      } else if (!maxed) {
         readout.textContent = DE ? "Phase 2 · Schritt " + step + "/" + MAX_STEP + ": Fragen und Dialoge kommen dazu." : "Phase 2 · step " + step + "/" + MAX_STEP + ": questions and dialogue are added.";
       }
     }
@@ -282,7 +244,6 @@
         (Math.random() * 2 - 1) * 2.2,
         (Math.random() * 2 - 1) * 2.2
       ];
-      lossJitter = (Math.random() * 2 - 1) * 0.018;
     }
     function rollDrift() {
       drift = [
