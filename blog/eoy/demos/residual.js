@@ -1277,9 +1277,88 @@
       draw();
       ensureLoop();
     }
+    function qwenCompareReadoutHTML() {
+      var sA = gpt2.samples[gpt2.sample];
+      var sB = gpt2.samples[gpt2.compare];
+      var matA = qwenMatrixOf(gpt2.sample);
+      var matB = qwenMatrixOf(gpt2.compare);
+      var modeLabel = gpt2.mode === "attn" ? "attention" : gpt2.mode === "ffn" ? "FFN" : (DE ? "Residual" : "residual");
+      if (!sA || !sB || !matA || !matB) {
+        return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + (DE ? "Vergleich" : "compare") + ' · ' + modeLabel + '</span><b>' + (DE ? "Lade Vergleichsmatrix …" : "Loading comparison matrix …") + '</b>';
+      }
+      var rows = Math.min(matA.length, matB.length);
+      var lastA = sA.tokens.length - 1;
+      var lastB = sB.tokens.length - 1;
+      var li = Math.max(0, Math.min(rows - 1, Math.round(gpt2.layer)));
+      var similar = 0;
+      var maxHere = 0;
+      var top = [];
+      for (var d = 0; d < gpt2.hidden; d++) {
+        var a = qwenCmpValue(matA, li, lastA, d);
+        var b = qwenCmpValue(matB, li, lastB, d);
+        var dv = a - b;
+        var ad = Math.abs(dv);
+        if (ad <= 0.01 * Math.max(Math.abs(a), Math.abs(b), 1e-6)) similar++;
+        if (ad > maxHere) maxHere = ad;
+        top.push([d, a, b, dv, ad]);
+      }
+      top.sort(function (p, q) { return q[4] - p[4]; });
+      var bestLayer = 0;
+      var bestMean = -1;
+      var bestDim = 0;
+      var bestLayerDiff = 0;
+      var bestLayerA = 0;
+      var bestLayerB = 0;
+      for (var l = 0; l < rows; l++) {
+        var sum = 0;
+        var lm = 0;
+        var ldim = 0;
+        var la = 0;
+        var lb = 0;
+        for (var dd = 0; dd < gpt2.hidden; dd++) {
+          var av = qwenCmpValue(matA, l, lastA, dd);
+          var bv = qwenCmpValue(matB, l, lastB, dd);
+          var dvv = Math.abs(av - bv);
+          sum += dvv;
+          if (dvv > lm) { lm = dvv; ldim = dd; la = av; lb = bv; }
+        }
+        var mean = sum / gpt2.hidden;
+        if (mean > bestMean) {
+          bestMean = mean;
+          bestLayer = l;
+          bestDim = ldim;
+          bestLayerDiff = lm;
+          bestLayerA = la;
+          bestLayerB = lb;
+        }
+      }
+      function fmtV(v) {
+        var a = Math.abs(v);
+        return (v < 0 ? "−" : "") + (a >= 100 ? String(Math.round(a)) : a >= 10 ? a.toFixed(1) : a.toFixed(2));
+      }
+      function preds(s2, tag) {
+        return (s2.top || []).slice(0, 3).map(function (p) {
+          return '<span style="white-space:nowrap"><b style="font-weight:600">' + tag + '</b> ' + esc(String(p.token).replace(/^ /, "␣")) + ' <small style="color:var(--ls-muted,#758198)">' + (p.prob * 100).toFixed(1) + '%</small></span>';
+        }).join(" ");
+      }
+      var topHere = top.slice(0, 5).map(function (p) {
+        return '<span style="white-space:nowrap">d' + p[0] + ' <small style="color:var(--ls-muted,#758198)">A ' + fmtV(p[1]) + ' / B ' + fmtV(p[2]) + '</small> <b style="font-weight:600">Δ ' + (p[3] >= 0 ? "+" : "−") + fmtV(Math.abs(p[3])) + '</b></span>';
+      }).join(" · ");
+      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + (DE ? "Vergleich" : "compare") + ' · ' + modeLabel + (gpt2.diffOnly && gpt2.mode === "residual" ? ' · Δ' : '') + '</span>' +
+        '<b>' + (DE ? "Letztes Token: A „" : "last token: A “") + esc(sA.text.trim()) + (DE ? "“ vs B „" : "” vs B “") + esc(sB.text.trim()) + (DE ? "“" : "”") + '</b>' +
+        '<span>' + (DE ? "gleiche Werte in Layer " : "similar values in layer ") + li + ': ' + similar + ' / ' + gpt2.hidden + ' (' + (DE ? "≤1 % Abweichung" : "≤1% difference") + ')' +
+          ' · ' + (DE ? "größtes Δ hier " : "largest Δ here ") + fmtV(maxHere) + '</span>' +
+        '<span style="display:flex;flex-wrap:wrap;gap:3px 14px">' + preds(sA, "A") + preds(sB, "B") + '</span>' +
+        '<span>' + (DE ? "Layer mit größtem mittleren Δ: " : "layer with largest mean Δ: ") + bestLayer + ' · d' + bestDim + ' · A ' + fmtV(bestLayerA) + ' / B ' + fmtV(bestLayerB) + ' · Δ ' + fmtV(bestLayerDiff) + '</span>' +
+        '<span>' + (DE ? "größte Unterschiede: " : "largest differences: ") + topHere + '</span>' +
+        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "blau: A größer · gold: B größer · blass: gleich" : "blue: A larger · gold: B larger · pale: equal") + '</span>';
+    }
     function qwenReadoutHTML() {
       if (!gpt2.samples || !gpt2.samples[gpt2.sample] || !gpt2.data) {
         return '<span class="ls-res-phase-label">Qwen2-0.5B</span><b>' + (DE ? "Lädt …" : "Loading …") + '</b>';
+      }
+      if (gpt2.compare >= 0 && gpt2.compare !== gpt2.sample && gpt2.samples[gpt2.compare]) {
+        return qwenCompareReadoutHTML();
       }
       var s = gpt2.samples[gpt2.sample];
       var modeLabel = gpt2.mode === "attn" ? "attention" : gpt2.mode === "ffn" ? "FFN" : (DE ? "Residual" : "residual");
