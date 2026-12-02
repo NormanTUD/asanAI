@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vom Token zum Zustand · LLMs als Spezialfall von Weltmodellen</title>
+<meta name="description" content="Interaktive Lese-Reise zu From Tokens to States: LLMs als Spezialfall von Weltmodellen, die fünf Einschränkungen, das NTP-JEPA-Spektrum und die Daten- und Architekturfrage.">
+<style>
+:root{
+  --bg:#04060d;
+  --bg2:#070b16;
+  --panel:rgba(13,20,38,.66);
+  --panel-solid:#0b1222;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#e8eefc;
+  --muted:#93a1c0;
+  --faint:#64718f;
+  --cyan:#5ee7ff;
+  --violet:#a78bfa;
+  --lime:#b6f36b;
+  --magenta:#ff6ec7;
+  --amber:#ffc46b;
+  --green:#6ff0b0;
+  --red:#ff7a8a;
+  --radius:22px;
+  --maxw:1140px;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 740px at 8% -10%,rgba(94,231,255,.12),transparent 62%),
+    radial-gradient(1000px 720px at 96% -4%,rgba(167,139,250,.14),transparent 62%),
+    radial-gradient(900px 900px at 50% 116%,rgba(255,110,199,.08),transparent 62%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:linear-gradient(rgba(94,231,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,231,255,.05) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta),var(--amber));box-shadow:0 0 18px rgba(94,231,255,.6)}
+.rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;align-items:center;gap:10px;padding:5px 4px;color:var(--faint);text-decoration:none;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;transition:color .3s}
+.rail a span{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;transition:all .3s;flex:0 0 auto}
+.rail a em{font-style:normal;opacity:0;transform:translateX(-4px);transition:all .3s;white-space:nowrap}
+.rail a:hover,.rail a.active{color:var(--cyan)}
+.rail a:hover em,.rail a.active em{opacity:1;transform:none}
+.rail a.active span{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+main{position:relative;z-index:2}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+.chapter{padding:98px 0 24px;scroll-margin-top:30px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.kicker{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.07;letter-spacing:-.015em;margin:0 0 20px}
+h2 .thin{color:var(--muted);font-style:italic}
+h3{font-family:var(--serif);font-weight:600;font-size:1.22rem;margin:0 0 8px}
+h4{font-family:var(--sans);font-weight:600;font-size:.95rem;margin:0 0 6px;letter-spacing:.01em}
+.prose p{max-width:70ch;color:#ccd5ea;font-size:1.05rem;margin:0 0 18px}
+.prose p.small{font-size:.93rem;color:var(--muted)}
+.prose strong{color:var(--text)}
+.prose em{color:var(--cyan);font-style:italic}
+.lede{font-size:1.18rem;color:#d8def0;max-width:64ch;margin:0 auto 26px;text-shadow:0 4px 24px rgba(4,6,13,.8)}
+.card{background:linear-gradient(180deg,rgba(20,30,54,.72),rgba(10,16,30,.76));border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 34px 80px -48px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.insight{margin:30px 0;padding:22px 26px;border-left:2px solid var(--cyan);background:linear-gradient(90deg,rgba(94,231,255,.08),rgba(94,231,255,0));border-radius:0 14px 14px 0;font-family:var(--serif);font-size:1.1rem;color:#e3e9f7;font-style:italic}
+.insight b{font-style:normal;color:var(--cyan)}
+.insight.warn{border-left-color:var(--magenta);background:linear-gradient(90deg,rgba(255,110,199,.08),rgba(255,110,199,0))}
+.insight.warn b{color:var(--magenta)}
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:112px 24px 86px;text-align:center;overflow:hidden}
+#morphCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.8;pointer-events:none;z-index:0}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,rgba(4,6,13,0) 18%,rgba(4,6,13,.58) 66%,rgba(4,6,13,.92) 100%);pointer-events:none;z-index:1}
+.hero-inner{position:relative;z-index:3;max-width:1000px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:20px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,9vw,7.2rem);line-height:.94;letter-spacing:-.035em;margin:0 0 24px;text-shadow:0 10px 44px rgba(4,6,13,.82)}
+h1 em{font-style:italic;background:linear-gradient(105deg,var(--cyan) 5%,var(--violet) 45%,var(--magenta) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.paper-title{font-family:var(--mono);font-size:clamp(.76rem,1.5vw,.92rem);color:var(--muted);letter-spacing:.02em;max-width:76ch;margin:0 auto 16px}
+.paper-title b{color:var(--text);font-weight:500}
+.metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.metric{font-family:var(--mono);font-size:.71rem;color:var(--muted);border:1px solid var(--line-strong);background:rgba(0,0,0,.22);padding:7px 13px;border-radius:999px}
+.metric b{color:var(--text);font-weight:600}
+.morph-console{position:relative;z-index:4;max-width:580px;margin:28px auto 0;padding:14px 18px 12px;border:1px solid var(--line-strong);border-radius:16px;background:rgba(6,11,22,.82);backdrop-filter:blur(12px);text-align:left;box-shadow:0 24px 60px -34px rgba(0,0,0,.9)}
+.morph-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.morph-title{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.morph-status{font-size:.8rem;color:var(--muted);min-height:1.3em}
+.morph-row{display:flex;align-items:center;gap:12px}
+.morph-end{font-family:var(--mono);font-size:.64rem;color:var(--faint);white-space:nowrap}
+.morph-row input[type="range"]{flex:1;min-width:0}
+.btn{background:rgba(255,255,255,.04);border:1px solid var(--line-strong);color:var(--text);font-family:var(--sans);font-size:.85rem;padding:10px 17px;border-radius:999px;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(94,231,255,.5);background:rgba(94,231,255,.08)}
+.btn.primary{background:linear-gradient(180deg,rgba(94,231,255,.18),rgba(94,231,255,.06));border-color:rgba(94,231,255,.5);color:var(--cyan)}
+.btn.small{font-size:.78rem;padding:8px 13px}
+.btn[aria-pressed="true"],.btn.active{background:rgba(94,231,255,.16);border-color:rgba(94,231,255,.6);color:var(--cyan)}
+.scroll-cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);animation:bob 2.6s ease-in-out infinite;z-index:3}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+.morph-label{position:absolute;z-index:2;font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);pointer-events:none;transition:opacity .3s}
+.morph-label.left{left:9%;top:69%}
+.morph-label.right{right:7%;top:69%;text-align:right}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:4px;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet));outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--text);border:2px solid var(--cyan);box-shadow:0 0 0 4px rgba(94,231,255,.14);cursor:pointer}
+input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--text);border:2px solid var(--cyan);box-shadow:0 0 0 4px rgba(94,231,255,.14);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:4px;gap:4px;background:rgba(0,0,0,.24);flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--muted);font-family:var(--sans);font-size:.8rem;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.seg button.active{background:linear-gradient(180deg,rgba(94,231,255,.9),rgba(94,231,255,.72));color:#04121a;font-weight:600}
+.claims{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.claim-card{position:relative;border:1px solid var(--line);border-radius:20px;padding:24px 22px;background:linear-gradient(180deg,rgba(20,30,54,.6),rgba(10,16,30,.66));overflow:hidden;transition:transform .4s,border-color .4s}
+.claim-card:hover{transform:translateY(-4px);border-color:rgba(94,231,255,.4)}
+.claim-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c)}
+.claim-card:nth-child(1){--c:var(--cyan)}
+.claim-card:nth-child(2){--c:var(--violet)}
+.claim-num{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;color:var(--faint)}
+.claim-eq{font-family:var(--mono);font-size:1.08rem;color:var(--text);margin:8px 0 10px;line-height:1.4}
+.claim-card p{margin:0;font-size:.93rem;color:var(--muted)}
+.formal{margin-top:24px}
+.formal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.eq-line{font-family:var(--mono);font-size:.94rem;color:var(--text);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);margin-top:12px;overflow-wrap:anywhere}
+.eq-line .eq-k{color:var(--faint);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-right:10px}
+.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:rgba(0,0,0,.16);transition:border-color .3s,background .3s}
+.slot .slot-k{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.slot .slot-v{font-size:.94rem;color:var(--text);line-height:1.45}
+.slot .slot-v code{font-family:var(--mono);font-size:.88rem;color:var(--cyan);background:rgba(94,231,255,.08);padding:2px 5px;border-radius:6px}
+.formal-note{margin-top:16px;padding:16px 18px;border-radius:14px;background:rgba(94,231,255,.06);border:1px solid rgba(94,231,255,.18);font-size:.92rem;color:#cfd9ef}
+.formal-note b{color:var(--cyan)}
+.role-diagram{margin-top:18px;display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.role-general,.role-llm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role-llm{display:none}
+.role-merge.is-llm .role-general{display:none}
+.role-merge.is-llm .role-llm{display:flex}
+.role-box{border:1px solid var(--line-strong);border-radius:12px;padding:10px 14px;background:rgba(0,0,0,.2);font-size:.82rem;color:var(--muted)}
+.role-box b{color:var(--text);font-family:var(--mono);font-size:.86rem}
+.role-box.wide{background:rgba(94,231,255,.07);border-color:rgba(94,231,255,.35)}
+.role-arrow{color:var(--faint);font-family:var(--mono)}
+.constr{margin-top:22px;display:grid;gap:10px}
+.constr-row{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:12px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(20,30,54,.5),rgba(10,16,30,.58));transition:border-color .3s,transform .3s}
+.constr-row:hover{border-color:rgba(94,231,255,.35);transform:translateY(-2px)}
+.constr-name{display:flex;flex-direction:column;gap:6px}
+.constr-name .cn{font-family:var(--serif);font-size:1.02rem;color:var(--text)}
+.constr-name .num{font-family:var(--mono);font-size:.64rem;color:var(--faint);letter-spacing:.12em}
+.constr-cell{font-size:.85rem;color:var(--muted);line-height:1.5}
+.constr-cell .lab{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.tag{display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--amber);border:1px solid rgba(255,196,107,.25);background:rgba(255,196,107,.06);padding:2px 7px;border-radius:999px;width:fit-content}
+.tag.gray{color:var(--faint);border-color:var(--line);background:transparent}
+.probe{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:22px;align-items:stretch}
+.probe-canvas-wrap{position:relative;min-height:310px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(8,14,27,.86),rgba(5,9,18,.9));overflow:hidden}
+#probeCanvas{width:100%;height:100%;display:block}
+.probe-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.probe-stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.16)}
+.probe-stat .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.probe-stat .v{font-family:var(--mono);font-size:1.5rem;color:var(--cyan);line-height:1.1}
+.probe-stat .v small{font-family:var(--sans);font-size:.72rem;color:var(--muted)}
+.probe-note{font-size:.78rem;color:var(--faint);line-height:1.5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.legend .a i{background:var(--cyan)}
+.legend .b i{background:var(--magenta)}
+.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.evidence{border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;background:linear-gradient(180deg,rgba(20,30,54,.5),rgba(10,16,30,.58))}
+.evidence h4{color:var(--text);margin-bottom:6px}
+.evidence p{margin:0 0 8px;font-size:.86rem;color:var(--muted)}
+.evidence .src{font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;color:var(--faint)}
+.spectrum{margin-top:22px}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:30px 6px 14px}
+.track-line{position:absolute;left:10%;width:80%;top:50%;height:2px;background:var(--line-strong);transform:translateY(-50%);z-index:0}
+.track-fill{position:absolute;left:10%;top:50%;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));transform:translateY(-50%);z-index:1;transition:width .5s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 14px rgba(94,231,255,.4)}
+.node{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:var(--faint);cursor:pointer;padding:0;font-family:var(--sans);transition:color .3s}
+.node:hover,.node.active{color:var(--text)}
+.node-dot{width:15px;height:15px;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg2);transition:all .35s}
+.node.active .node-dot{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 6px rgba(94,231,255,.12),0 0 20px rgba(94,231,255,.8)}
+.node .n{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--faint)}
+.node .t{font-size:.76rem;line-height:1.2;text-align:center}
+.spectrum-controls{display:flex;align-items:center;gap:14px;margin-top:8px}
+.spectrum-controls input[type="range"]{flex:1;min-width:0}
+.station-panel{margin-top:18px;border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(180deg,rgba(20,30,54,.66),rgba(10,16,30,.72))}
+.station-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
+.station-head h3{font-size:1.45rem;margin:0}
+.station-head .st-num{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:rgba(0,0,0,.16)}
+.stat .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.stat .v{font-size:.9rem;color:var(--text);line-height:1.45}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.meter{padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.14)}
+.meter .mk{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.meter .mk b{color:var(--muted);font-weight:500}
+.meter-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .55s cubic-bezier(.2,.7,.2,1)}
+.meter-fill.arch{background:linear-gradient(90deg,var(--lime),var(--amber))}
+.price{margin-top:14px;padding:12px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.16);font-size:.86rem;color:var(--muted);transition:border-color .3s,background .3s}
+.price b{color:var(--text)}
+.price.hot{border-color:rgba(255,122,138,.5);background:rgba(255,122,138,.07)}
+.price.hot b{color:var(--red)}
+.data-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:22px;align-items:start}
+.chart{border:1px solid var(--line);border-radius:18px;padding:12px 12px 6px;background:linear-gradient(180deg,rgba(8,14,27,.86),rgba(5,9,18,.9));min-height:280px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .axis-label{fill:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.04em}
+.chart .bar{fill:var(--cyan);opacity:.75;transition:opacity .25s,fill .25s}
+.chart .bar:hover{opacity:1;fill:var(--violet)}
+.chart .bar.last{fill:var(--magenta);opacity:.85}
+.chart .bar-label{fill:var(--muted);font-family:var(--sans);font-size:11px}
+.chart .bar-value{fill:var(--text);font-family:var(--mono);font-size:10px}
+.chart .cliff-band{opacity:0;transition:opacity .4s}
+.chart .cliff-band.show{opacity:1}
+.chart .cliff-label{fill:var(--red);font-family:var(--mono);font-size:10px;letter-spacing:.04em;opacity:0;transition:opacity .4s}
+.chart .cliff-label.show{opacity:1}
+.data-side{display:flex;flex-direction:column;gap:12px}
+.data-note{font-size:.84rem;color:var(--muted);line-height:1.55;border-left:2px solid var(--line-strong);padding-left:12px}
+.data-note b{color:var(--text)}
+.hscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.curve{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:22px;align-items:stretch}
+.curve-canvas-wrap{position:relative;min-height:320px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(8,14,27,.86),rgba(5,9,18,.9));overflow:hidden}
+#curveCanvas{width:100%;height:100%;display:block}
+.curve-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.curve-controls{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.16)}
+.curve-controls label{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.curve-controls label b{color:var(--cyan);font-weight:500}
+.curve-controls input[type="range"]{width:100%}
+.curve-read{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:8px}
+.check{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--cyan)}
+.alt-grid{display:grid;gap:10px}
+.alt{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:rgba(0,0,0,.16)}
+.alt b{color:var(--text);font-size:.86rem}
+.alt p{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+.lecun-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.crit{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(20,30,54,.56),rgba(10,16,30,.62))}
+.crit .crit-k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.crit .claim{font-family:var(--serif);font-size:1.08rem;color:var(--text);margin:0 0 14px;line-height:1.4}
+.crit .answer{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s ease,opacity .35s;color:var(--muted);font-size:.9rem;line-height:1.6}
+.crit.open .answer{max-height:520px;opacity:1;margin-top:12px}
+.crit .answer b{color:var(--cyan)}
+.crit button{margin-top:2px}
+.balance{margin-top:16px;border:1px solid rgba(255,196,107,.28);background:rgba(255,196,107,.06);border-radius:16px;padding:18px 20px}
+.balance .bk{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.balance p{margin:0;font-size:.9rem;color:#d8def0}
+.balance b{color:var(--amber)}
+.design-space{margin-top:18px}
+.design-space svg{min-width:560px;width:100%;height:auto;display:block}
+.design-space .ds-label{fill:var(--faint);font-family:var(--mono);font-size:11px}
+.design-space .ds-dot{fill:var(--cyan)}
+.design-space .ds-dot.alt{fill:var(--violet)}
+.design-space .ds-dot.end{fill:var(--magenta)}
+.design-space .ds-name{fill:var(--muted);font-family:var(--sans);font-size:11px}
+.design-space .ds-line{stroke:rgba(255,255,255,.2);stroke-width:1;stroke-dasharray:4 5}
+.design-space .ds-axis{stroke:rgba(255,255,255,.16);stroke-width:1}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.limit{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(0,0,0,.16)}
+.limit .lk{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.limit.good .lk{color:var(--green)}
+.limit.open .lk{color:var(--amber)}
+.limit ul{margin:0;padding-left:18px;color:var(--muted);font-size:.87rem;line-height:1.6}
+.limit li{margin-bottom:6px}
+.final{text-align:center;padding-bottom:40px}
+.final .big{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,4.2vw,3rem);line-height:1.12;letter-spacing:-.02em;max-width:22ch;margin:0 auto 18px}
+.final .big em{color:var(--cyan);font-style:italic}
+.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;text-align:left}
+.takeaway{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.16)}
+.takeaway .tn{font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;color:var(--faint);margin-bottom:6px}
+.takeaway b{display:block;color:var(--text);font-size:.92rem;margin-bottom:5px}
+.takeaway p{margin:0;color:var(--muted);font-size:.83rem;line-height:1.55}
+.sources{margin-top:26px;border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(0,0,0,.14)}
+.sources summary{cursor:pointer;font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sources ol{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:.82rem;line-height:1.6}
+.sources li{margin-bottom:5px}
+.sources a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(94,231,255,.25)}
+.sources a:hover{border-bottom-color:var(--cyan)}
+footer{padding:50px 24px 70px;text-align:center}
+footer .src{max-width:820px;margin:0 auto;font-size:.78rem;color:var(--faint);line-height:1.65}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+footer a:hover{color:var(--cyan)}
+.hscroll::-webkit-scrollbar{height:8px}
+.hscroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px}
+@media (max-width:1020px){
+  .rail{display:none}
+  .wrap{padding:0 20px}
+  .probe,.data-layout,.curve{grid-template-columns:1fr}
+  .probe-canvas-wrap{min-height:280px}
+  .curve-canvas-wrap{min-height:280px}
+}
+@media (max-width:760px){
+  .claims,.station-grid,.meters,.evidence-grid,.lecun-grid,.limits,.takeaways{grid-template-columns:1fr}
+  .slot-grid{grid-template-columns:1fr}
+  .constr-row{grid-template-columns:1fr}
+  .track{padding-left:0;padding-right:0}
+  .node .t{font-size:.66rem}
+  .chapter{padding:72px 0 20px}
+  .hero{padding:92px 18px 74px}
+  .morph-console{padding:12px 14px 10px}
+  .morph-end{font-size:.58rem}
+  .morph-label{display:none}
+  .station-panel{padding:18px}
+  .card{padding:20px}
+  .design-space svg{min-width:520px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 15px}
+  h1{font-size:clamp(2.6rem,13vw,4.2rem)}
+  .metrics{gap:7px}
+  .metric{font-size:.64rem;padding:6px 10px}
+  .track{gap:2px}
+  .node .n{display:none}
+  .node .t{font-size:.6rem}
+  .node-dot{width:12px;height:12px}
+  .station-head h3{font-size:1.2rem}
+  .morph-row{gap:8px}
+  .morph-end{display:none}
+  .probe-canvas-wrap{min-height:250px}
+  .curve-canvas-wrap{min-height:250px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .scroll-cue{animation:none}
+  .node-dot,.track-fill,.meter-fill,.crit .answer{transition:none}
+}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#these"><span></span><em>These</em></a>
+  <a href="#formalismus"><span></span><em>Formel</em></a>
+  <a href="#grenzen"><span></span><em>Grenzen</em></a>
+  <a href="#evidenz"><span></span><em>Evidenz</em></a>
+  <a href="#spektrum"><span></span><em>Spektrum</em></a>
+  <a href="#daten"><span></span><em>Daten</em></a>
+  <a href="#architektur"><span></span><em>Architektur</em></a>
+  <a href="#lecun"><span></span><em>LeCun</em></a>
+  <a href="#papier"><span></span><em>Papier</em></a>
+  <a href="#merksatz"><span></span><em>Fazit</em></a>
+</nav>
+
+<main>
+  <header class="hero">
+    <canvas id="morphCanvas" aria-hidden="true"></canvas>
+    <div class="morph-label left" id="morphLabelLeft">Token-Raum · V*</div>
+    <div class="morph-label right" id="morphLabelRight">Zustandsraum · latent</div>
+    <div class="hero-inner">
+      <div class="eyebrow">Positionspapier · arXiv 2606.28127 · Juni 2026</div>
+      <h1>Vom Token<br><em>zum Zustand</em></h1>
+      <p class="paper-title"><b>From Tokens to States: LLMs as a Special Case of World Models and the Continuous Path Beyond</b> · Paul Dubois</p>
+      <p class="lede">LLMs sind keine Gegenwelt zu Weltmodellen. Sie sind ihr engster Spezialfall. Der Weg zu JEPA führt über ein Spektrum, nicht über einen Bruch.</p>
+      <div class="metrics">
+        <div class="metric"><b>2</b> Behauptungen</div>
+        <div class="metric"><b>5</b> Einschränkungen</div>
+        <div class="metric"><b>5</b> Stationen</div>
+        <div class="metric"><b>1</b> Datenklippe</div>
+        <div class="metric"><b>1</b> Autor</div>
+      </div>
+      <div class="morph-console">
+        <div class="morph-top">
+          <span class="morph-title">Abstraktion · Token → Zustand</span>
+          <span class="morph-status" id="morphStatus" aria-live="polite">0 %: diskrete Zeichen, harte Grenzen.</span>
+        </div>
+        <div class="morph-row">
+          <span class="morph-end">Token</span>
+          <input type="range" id="morphRange" min="0" max="100" value="0" aria-label="Abstraktion von Token zu Zustand">
+          <span class="morph-end">Zustand</span>
+          <button class="btn small" id="morphPlay" type="button">Zustand zeigen</button>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue">scrollen · die Welt beginnt innen</div>
+  </header>
+
+  <section class="chapter" id="these">
+    <div class="wrap">
+      <div class="kicker reveal">01 · Die These</div>
+      <h2 class="reveal">Ein Spezialfall, kein <span class="thin">Gegenmodell</span></h2>
+      <div class="prose reveal">
+        <p>LeCun (2022) stellt Wortmodelle und Weltmodelle gegenüber. Das Papier nimmt die Opposition ernst und schwächt sie zugleich: Ein Weltmodell ist keine bestimmte Architektur, sondern eine formale Klasse. Ein LLM ist ein degenerierter Spezialfall dieser Klasse, mit sehr engen Parameterwahlen.</p>
+      </div>
+      <div class="claims">
+        <article class="claim-card reveal">
+          <div class="claim-num">Behauptung 01</div>
+          <div class="claim-eq">LLMs ⊂ Weltmodelle</div>
+          <p>Der Zustandsraum ist die Menge aller Tokenfolgen. Die einzige Aktion ist das Anhängen eines Tokens. Die Transition ist deterministisch. Weltmodelle sind damit eine echte Verallgemeinerung, kein Ersatz.</p>
+        </article>
+        <article class="claim-card reveal">
+          <div class="claim-num">Behauptung 02</div>
+          <div class="claim-eq">NTP → JEPA ist ein Spektrum</div>
+          <p>Multi-Token Prediction, Future Summary und Next-Latent sind bereits besetzte Zwischenstationen. Jede relaxiert eine Einschränkung. Der Weg ist ein Gradient, kein Sprung.</p>
+        </article>
+      </div>
+      <div class="insight reveal">Die Implikation ist nicht, dass LLMs gut genug sind. Sie ist, dass der Weg zu stärkeren Weltmodellen über die schrittweise Relaxation ihrer Einschränkungen führt.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="formalismus">
+    <div class="wrap">
+      <div class="kicker reveal">02 · Der Formalismus</div>
+      <h2 class="reveal">Vier Slots, ein <span class="thin">Spezialfall</span></h2>
+      <div class="prose reveal">
+        <p>Ein Weltmodell ist ein Tupel <code>(S, A, T, ρ<sub>0</sub>)</code>. Planung heißt, <code>T</code> wiederholt abzufragen und eine Trajektorie im Kopf zu simulieren, bevor eine echte Aktion fällt. Das LLM füllt dieselben Slots, nur sehr eng.</p>
+      </div>
+      <div class="card formal reveal">
+        <div class="formal-head">
+          <div class="seg" role="group" aria-label="Formalismus-Ansicht">
+            <button type="button" id="formalWm" class="active" aria-pressed="true">Allgemeines Weltmodell</button>
+            <button type="button" id="formalLlm" aria-pressed="false">LLM als Spezialfall</button>
+          </div>
+          <div class="eq-line" id="formalEq"><span class="eq-k">Weltmodell</span><code>(S, A, T, ρ<sub>0</sub>)</code></div>
+        </div>
+        <div class="slot-grid">
+          <div class="slot"><div class="slot-k">Zustandsraum S</div><div class="slot-v" id="slotS">beliebig: kontinuierlich, multimodal, latent</div></div>
+          <div class="slot"><div class="slot-k">Aktionsraum A</div><div class="slot-v" id="slotA">semantische Agentenaktionen</div></div>
+          <div class="slot"><div class="slot-k">Übergang T</div><div class="slot-v" id="slotT">externe Dynamik, stochastisch</div></div>
+          <div class="slot"><div class="slot-k">Start oder Policy</div><div class="slot-v" id="slotP">Startverteilung <code>ρ<sub>0</sub></code></div></div>
+        </div>
+        <div class="role-merge" id="roleMerge">
+          <div class="role-general">
+            <div class="role-box">Weltmodell <b>T</b></div>
+            <div class="role-arrow">→</div>
+            <div class="role-box">Agent <b>π</b></div>
+          </div>
+          <div class="role-llm">
+            <div class="role-box wide">LLM <b>T = append</b> + <b>π</b></div>
+          </div>
+        </div>
+        <div class="formal-note" id="formalNote"><b>Allgemein:</b> Die vierte Zutat ist die Startverteilung ρ0. Die Transition trägt die Weltdynamik, die Policy π ist der Agent.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="grenzen">
+    <div class="wrap">
+      <div class="kicker reveal">03 · Die Einschränkungen</div>
+      <h2 class="reveal">Fünf Schrauben, die LLMs <span class="thin">festziehen</span></h2>
+      <div class="prose reveal">
+        <p>Die Inklusion ist strikt, weil allgemeine Weltmodelle mit kontinuierlichen Zuständen und externen Aktionen keine LLMs sind. Fünf Entscheidungen machen den Unterschied. Die letzten beiden erklären, warum LLMs so gut skalieren.</p>
+      </div>
+      <div class="constr reveal">
+        <div class="constr-row">
+          <div class="constr-name"><span class="num">01</span><span class="cn">Zustandsrepräsentation</span><span class="tag">relaxiert bei Next-Latent</span></div>
+          <div class="constr-cell"><span class="lab">Weltmodell</span>beliebig: kontinuierlich, multimodal, latent</div>
+          <div class="constr-cell"><span class="lab">LLM</span>diskrete Tokenfolgen</div>
+        </div>
+        <div class="constr-row">
+          <div class="constr-name"><span class="num">02</span><span class="cn">Aktionsgranularität</span><span class="tag">relaxiert bei MTP</span></div>
+          <div class="constr-cell"><span class="lab">Weltmodell</span>semantische Aktionen des Agenten</div>
+          <div class="constr-cell"><span class="lab">LLM</span>ein Mikro-Token pro Schritt</div>
+        </div>
+        <div class="constr-row">
+          <div class="constr-name"><span class="num">03</span><span class="cn">Zustandspersistenz</span><span class="tag gray">nicht durch einen Schritt gelöst</span></div>
+          <div class="constr-cell"><span class="lab">Weltmodell</span>explizit gespeicherte Variable</div>
+          <div class="constr-cell"><span class="lab">LLM</span>bei jedem Durchlauf aus dem Kontext rekonstruiert</div>
+        </div>
+        <div class="constr-row">
+          <div class="constr-name"><span class="num">04</span><span class="cn">Trainingsaufsicht</span><span class="tag">relaxiert bei JEPA</span></div>
+          <div class="constr-cell"><span class="lab">Weltmodell</span>Paare aus Zustand, Aktion und nächstem Zustand</div>
+          <div class="constr-cell"><span class="lab">LLM</span>Next-Token-Vorhersage auf Rohtext</div>
+        </div>
+        <div class="constr-row">
+          <div class="constr-name"><span class="num">05</span><span class="cn">Schichtarchitektur</span><span class="tag">relaxiert bei JEPA</span></div>
+          <div class="constr-cell"><span class="lab">Weltmodell</span>offen: SSM, Diffusionsnetz, hierarchischer Encoder</div>
+          <div class="constr-cell"><span class="lab">LLM</span>Transformer, für diskrete Tokens entworfen</div>
+        </div>
+      </div>
+      <div class="insight reveal">Die letzten beiden Einschränkungen sind gekoppelt. NTP braucht keine Labels, keine Sensoren, keine instrumentierten Umgebungen. Der Transformer wurde mit diesem Ziel zusammen entworfen. Das ist kein Bug, aber es ist eine Einschränkung.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="evidenz">
+    <div class="wrap">
+      <div class="kicker reveal">04 · Die Evidenz</div>
+      <h2 class="reveal">Das Weltmodell liegt in den <span class="thin">Aktivierungen</span></h2>
+      <div class="prose reveal">
+        <p>Die formale Inklusion ist nur der Rahmen. Der empirische Befund ist stärker: LLMs, die nur Tokenfolgen sehen, bauen innere Repräsentationen der Welt auf. OthelloGPT ist der sauberste Fall. Trainiert nur auf Zug-Tokens, kodiert es den vollen Brettzustand linear in seinen Aktivierungen, mit über 99 Prozent Genauigkeit. Das Weltmodell liegt nicht in den Tokens. Die Tokens sind die Schnittstelle.</p>
+      </div>
+      <div class="probe reveal">
+        <div class="probe-canvas-wrap"><canvas id="probeCanvas" aria-label="Stilisierte lineare Dekodierbarkeit von Brettzuständen über Transformer-Schichten"></canvas></div>
+        <div class="probe-side">
+          <div class="probe-stat"><div class="k">Lineare Dekodierbarkeit</div><div class="v" id="probeAcc" aria-live="polite">52 %</div></div>
+          <div class="probe-stat">
+            <div class="k">Schicht <b id="probeLayerLabel">0 / 8</b></div>
+            <input type="range" id="probeLayer" min="0" max="8" step="1" value="0" aria-label="Transformer-Schicht">
+            <div class="legend" style="margin-top:10px"><span class="a"><i></i>Klasse A</span><span class="b"><i></i>Klasse B</span></div>
+          </div>
+          <p class="probe-note">Stilisierte Darstellung des OthelloGPT-Befunds, keine Messung. Je tiefer die Schicht, desto besser trennt eine lineare Sonde die Weltzustände.</p>
+        </div>
+      </div>
+      <div class="evidence-grid">
+        <article class="evidence reveal"><h4>OthelloGPT</h4><p>Der volle Brettzustand ist linear aus den Aktivierungen lesbar, mit über 99 Prozent Genauigkeit. Im Input stehen nur Zug-Tokens.</p><div class="src">Li et al. 2024 · Nanda et al. 2023</div></article>
+        <article class="evidence reveal"><h4>Schach</h4><p>Schachspielende Sprachmodelle zeigen dieselbe Struktur: latente Weltzustände, die sich aus dem nächsten Zug herauslesen lassen.</p><div class="src">Karvonen 2024</div></article>
+        <article class="evidence reveal"><h4>Llama-2</h4><p>Lineare Repräsentationen von geografischem Raum und Kalenderzeit. Die Weltkarte steckt auch hier in den Hidden States.</p><div class="src">Gurnee und Tegmark 2024</div></article>
+        <article class="evidence reveal"><h4>Die ganze Antwort</h4><p>Prompt-Hidden-States kodieren grobe Pläne für die gesamte Antwort, nicht nur für das nächste Token.</p><div class="src">Dong et al. 2025</div></article>
+      </div>
+      <div class="insight reveal">Die Tokens sind <b>A = V</b>, die Schnittstelle. Der Weltzustand lebt in den Hidden States. Genau diese Unterscheidung löst LeCuns ersten Einwand.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="spektrum">
+    <div class="wrap">
+      <div class="kicker reveal">05 · Das Spektrum</div>
+      <h2 class="reveal">Fünf Stationen, ein <span class="thin">Gradient</span></h2>
+      <div class="prose reveal">
+        <p>Zwischen NTP und JEPA liegt kein Abgrund, sondern eine Straße mit bereits besetzten Halten. Jede Station relaxiert eine Einschränkung und ist eine natürliche Initialisierung für die nächste. Gleichzeitig verliert sie einen Teil der beiden Vorteile, die LLMs so trainierbar machen: Internetdaten und eine perfekt passende Transformer-Architektur.</p>
+      </div>
+      <div class="card spectrum reveal">
+        <div class="track" id="spectrumTrack">
+          <div class="track-line"></div>
+          <div class="track-fill" id="trackFill"></div>
+          <button type="button" class="node active" data-i="0" aria-pressed="true"><span class="n">01</span><span class="node-dot"></span><span class="t">NTP</span></button>
+          <button type="button" class="node" data-i="1" aria-pressed="false"><span class="n">02</span><span class="node-dot"></span><span class="t">MTP</span></button>
+          <button type="button" class="node" data-i="2" aria-pressed="false"><span class="n">03</span><span class="node-dot"></span><span class="t">Future Summary</span></button>
+          <button type="button" class="node" data-i="3" aria-pressed="false"><span class="n">04</span><span class="node-dot"></span><span class="t">Next-Latent</span></button>
+          <button type="button" class="node" data-i="4" aria-pressed="false"><span class="n">05</span><span class="node-dot"></span><span class="t">JEPA</span></button>
+        </div>
+        <div class="spectrum-controls">
+          <input type="range" id="spectrumRange" min="0" max="4" step="1" value="0" aria-label="Station im Spektrum">
+          <button type="button" class="btn small" id="spectrumPlay" aria-pressed="false">Auto</button>
+        </div>
+        <div class="station-panel">
+          <div class="station-head"><h3 id="stName">NTP / Standard-LLM</h3><span class="st-num" id="stNum">Station 1 von 5</span></div>
+          <div class="station-grid">
+            <div class="stat"><div class="k">Vorhersageziel</div><div class="v" id="stObj">das nächste Token</div></div>
+            <div class="stat"><div class="k">Daten</div><div class="v" id="stData">Internettext, etwa 10¹³ Tokens</div></div>
+            <div class="stat"><div class="k">Architektur</div><div class="v" id="stArch">Transformer, perfekt passend</div></div>
+            <div class="stat"><div class="k">Relaxierte Einschränkung</div><div class="v" id="stRelax">Ausgangspunkt, nichts relaxiert</div></div>
+            <div class="stat"><div class="k">Gewinn</div><div class="v" id="stGain">maximale Datenskala, einfaches Training</div></div>
+            <div class="stat"><div class="k">Preis</div><div class="v" id="stCost">keiner, das ist die Referenz</div></div>
+          </div>
+          <div class="meters">
+            <div class="meter"><div class="mk"><span>Datenmenge</span><b id="stDataPct">100 %</b></div><div class="meter-bar"><div class="meter-fill" id="stMeterData" style="width:100%"></div></div></div>
+            <div class="meter"><div class="mk"><span>Architektur-Fit</span><b id="stArchPct">3 / 3</b></div><div class="meter-bar"><div class="meter-fill arch" id="stMeterArch" style="width:100%"></div></div></div>
+          </div>
+          <div class="price" id="stPrice"><b>Der Preis steigt mit jeder Station.</b> Am Anfang ist er fast null.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="daten">
+    <div class="wrap">
+      <div class="kicker reveal">06 · Die Datenfrage</div>
+      <h2 class="reveal">Die Klippe liegt am <span class="thin">Ende</span></h2>
+      <div class="prose reveal">
+        <p>Die ersten drei Stationen trainieren auf Internettext, direkt oder mit bescheidener Vorverarbeitung. Sogar Next-Latent kann auf Internetkorpora bleiben: Die Aufsicht kommt aus den eigenen Hidden States, nicht aus externen Labels. Der echte Datensprung kommt erst bei JEPA. Dort braucht das Modell Paare aus Beobachtung, Aktion und nächster Beobachtung aus instrumentierten Umgebungen. Das sind Größenordnungen weniger Daten als Text.</p>
+      </div>
+      <div class="data-layout">
+        <div class="chart reveal" id="dataChart" role="img" aria-label="Logarithmische Datenskala der fünf Stationen von NTP bis JEPA"><noscript><p class="prose small" style="padding:18px">Die Datenskala fällt von 10¹³ bei NTP und MTP über 10¹² und 10¹¹ bis auf 10⁹ bei JEPA.</p></noscript></div>
+        <div class="data-side reveal">
+          <button type="button" class="btn small" id="cliffBtn" aria-pressed="false">Datenklippe hervorheben</button>
+          <p class="data-note" id="dataCaption"><b>Die ersten drei Stationen</b> bleiben auf Internettext. Next-Latent nutzt die eigenen Hidden States. JEPA braucht instrumentierte Umgebungen.</p>
+          <p class="data-note"><b>Der Engpass verschiebt sich.</b> Am LLM-Ende ist es Compute. Am JEPA-Ende sind es Datenerhebung und Instrumentierung. Diese Asymmetrie wird in der Debatte oft übersehen.</p>
+          <p class="data-note"><b>V-JEPA 2</b> umgeht das teilweise, indem es jeden Übergang zwischen zwei Videobildern als implizite Aktion behandelt. Das ist ein Workaround. Echte Aktionskonditionierung braucht Umgebungen, die die Ursache jedes Übergangs offenlegen.</p>
+        </div>
+      </div>
+      <div class="insight warn reveal">Die Datenfrage ist keine Fußnote. Sie entscheidet, ob ein Weltmodell aus Text allein entstehen kann oder ob es die Welt instrumentieren muss.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="architektur">
+    <div class="wrap">
+      <div class="kicker reveal">07 · Die Architekturfrage</div>
+      <h2 class="reveal">Der Transformer sieht <span class="thin">Kacheln</span></h2>
+      <div class="prose reveal">
+        <p>Der Transformer passt so gut zu Text, weil Architektur und Aufgabe zusammen entworfen wurden: Self-Attention über diskrete Positionen, paralleles Teacher Forcing, ein Softmax-Kopf. Bei Bildern und Video funktioniert er weiter, aber über einen wiederkehrenden Trick: Re-Diskretisierung. ViT zerlegt Bilder in Patches, V-JEPA 2 zerlegt Video in Patches. Der Transformer verarbeitet eine diskrete Näherung, keinen kontinuierlichen Zustand.</p>
+      </div>
+      <div class="curve">
+        <div class="curve-canvas-wrap reveal"><canvas id="curveCanvas" aria-label="Kontinuierliche Kurve und ihre diskrete Kachel-Approximation"></canvas></div>
+        <div class="curve-side reveal">
+          <div class="curve-controls">
+            <label for="patchRange"><span>Kacheln</span><b id="patchLabel">16</b></label>
+            <input type="range" id="patchRange" min="4" max="64" step="1" value="16" aria-label="Anzahl der Kacheln">
+            <div class="curve-read" id="patchErr" aria-live="polite">Approximationsfehler: 0,0000</div>
+          </div>
+          <label class="check"><input type="checkbox" id="showCurve" checked> Kontinuierliche Kurve zeigen</label>
+          <p class="probe-note">Mehr Kacheln senken den Fehler. Sie machen aus der Kurve aber keine kontinuierliche Repräsentation. Die Architektur bleibt an das diskrete Token gekoppelt.</p>
+          <div class="alt-grid">
+            <div class="alt"><b>Mamba / SSM</b><p>Explizite kontinuierliche Rekurrenz statt Token-Fenster.</p></div>
+            <div class="alt"><b>Diffusion Transformer</b><p>Kontinuierliche Ausgaben, aber weiterhin ein Transformer-Rumpf.</p></div>
+            <div class="alt"><b>Hierarchisch</b><p>Mehrere Zeitskalen für langfristige Planung.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="insight reveal">Die Datenfrage und die Architekturfrage hängen zusammen. Eine bessere Architektur für kontinuierliche Zustände könnte den Bedarf an aktionsgelabelten Daten senken.</div>
+      <div class="card reveal" style="margin-top:22px">
+        <div class="kicker" style="color:var(--amber)">Hypothese des Papiers</div>
+        <p class="prose" style="margin:0;max-width:74ch;font-family:var(--serif);font-size:1.08rem;color:#e3e9f7;font-style:italic">Was fehlt, ist ein Moment der Kristallisation: eine Architektur, die so gut zu kontinuierlicher Sequenzvorhersage passt wie der Transformer zu diskreten Tokens.</p>
+        <p class="prose small" style="margin:14px 0 0;max-width:74ch;color:var(--muted)">Das Papier vergleicht die Lage mit der NLP vor 2017: mehrere konkurrierende Ansätze, die jeweils einen Teil lösen und auf eine vereinheitlichende Abstraktion warten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="lecun">
+    <div class="wrap">
+      <div class="kicker reveal">08 · LeCun, aufgelöst</div>
+      <h2 class="reveal">Zwei Einwände, zwei <span class="thin">Antworten</span></h2>
+      <div class="prose reveal">
+        <p>LeCun (2022) argumentiert zweistufig. Erstens: LLMs sagen Tokens vorher, keine Weltzustände, also können sie nicht planen. Zweitens: JEPA ist das richtige Alternativparadigma. Das Spektrum löst beide Einwände, ohne LeCun in allem zu widersprechen.</p>
+      </div>
+      <div class="lecun-grid">
+        <article class="crit reveal">
+          <div class="crit-k">Einwand 01</div>
+          <p class="claim">Tokens, keine Zustände, also keine Planung.</p>
+          <button type="button" class="btn small" aria-expanded="false">Antwort zeigen</button>
+          <div class="answer">Das verwechselt Schnittstelle und Repräsentation. Die Tokens sind <b>A = V</b>. Der Weltzustand liegt in den Hidden States, linear dekodierbar. LeCuns Kritik trifft die Schnittstelle, nicht die interne Repräsentation.</div>
+        </article>
+        <article class="crit reveal">
+          <div class="crit-k">Einwand 02</div>
+          <p class="claim">JEPA ist das richtige Alternativparadigma.</p>
+          <button type="button" class="btn small" aria-expanded="false">Antwort zeigen</button>
+          <div class="answer">JEPA ist das ferne Ende desselben Spektrums. CoT und Extended Thinking bewegen sich entlang der Granularitätsachse, ohne die Architektur zu wechseln. MTP relaxiert dieselbe Achse mit ein paar zusätzlichen Köpfen. Kein Paradigmenwechsel, ein Gradient.</div>
+        </article>
+      </div>
+      <div class="balance reveal"><div class="bk">Was LeCun richtig sieht</div><p>Das Endziel, aktionskonditionierte latente Weltmodelle mit geschlossener Planung, liegt jenseits heutiger LLMs. Der Weg dorthin ist aber kein Sprung. Er ist <b>Gradient Ascent</b> entlang des Spektrums.</p></div>
+      <div class="card design-space reveal">
+        <div class="kicker" style="color:var(--violet)">Der Designraum</div>
+        <div class="hscroll">
+          <svg viewBox="0 0 700 340" role="img" aria-label="Designraum aus Zustandstyp und Planungshorizont: Standard-LLM, CoT, MTP, Future Summary, Next-Latent, LLM-JEPA, JEPA">
+            <line class="ds-axis" x1="70" y1="30" x2="70" y2="280"></line>
+            <line class="ds-axis" x1="70" y1="280" x2="660" y2="280"></line>
+            <line class="ds-axis" x1="218" y1="30" x2="218" y2="280" opacity=".42"></line>
+            <line class="ds-axis" x1="365" y1="30" x2="365" y2="280" opacity=".42"></line>
+            <line class="ds-axis" x1="512" y1="30" x2="512" y2="280" opacity=".42"></line>
+            <line class="ds-axis" x1="70" y1="218" x2="660" y2="218" opacity=".42"></line>
+            <line class="ds-axis" x1="70" y1="155" x2="660" y2="155" opacity=".42"></line>
+            <line class="ds-axis" x1="70" y1="92" x2="660" y2="92" opacity=".42"></line>
+            <line class="ds-line" x1="95" y1="270" x2="610" y2="45"></line>
+            <text class="ds-label" x="365" y="322" text-anchor="middle">Zustandstyp</text>
+            <text class="ds-label" x="24" y="155" text-anchor="middle" transform="rotate(-90 24 155)">Planungshorizont</text>
+            <text class="ds-label" x="70" y="298" text-anchor="middle">diskret</text>
+            <text class="ds-label" x="660" y="298" text-anchor="end">kontinuierlich</text>
+            <text class="ds-label" x="60" y="284" text-anchor="end">1 Schritt</text>
+            <text class="ds-label" x="60" y="158" text-anchor="end">mehrere</text>
+            <text class="ds-label" x="60" y="40" text-anchor="end">langer</text>
+            <text class="ds-label" x="60" y="52" text-anchor="end">Horizont</text>
+            <circle class="ds-dot" cx="110" cy="255" r="6"></circle>
+            <text class="ds-name" x="122" y="259">Standard-LLM</text>
+            <circle class="ds-dot" cx="110" cy="190" r="6"></circle>
+            <text class="ds-name" x="122" y="194">CoT</text>
+            <circle class="ds-dot alt" cx="125" cy="165" r="6"></circle>
+            <text class="ds-name" x="137" y="169">MTP</text>
+            <circle class="ds-dot alt" cx="150" cy="145" r="6"></circle>
+            <text class="ds-name" x="162" y="149">Future Summary</text>
+            <circle class="ds-dot alt" cx="300" cy="115" r="6"></circle>
+            <text class="ds-name" x="312" y="119">Next-Latent</text>
+            <circle class="ds-dot alt" cx="380" cy="95" r="6"></circle>
+            <text class="ds-name" x="392" y="99">LLM-JEPA</text>
+            <circle class="ds-dot end" cx="590" cy="55" r="6"></circle>
+            <text class="ds-name" x="580" y="45" text-anchor="end">JEPA / V-JEPA 2</text>
+          </svg>
+        </div>
+        <p class="prose small" style="margin:14px 0 0">Die gestrichelte Diagonale ist das Spektrum. CoT sitzt direkt über Standard-LLMs: mehr Planungshorizont, gleicher Zustandstyp. JEPA ist das ferne Ende, kein anderes Paradigma.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="papier">
+    <div class="wrap">
+      <div class="kicker reveal">09 · Was das Papier ist</div>
+      <h2 class="reveal">Eine Position, kein <span class="thin">Benchmark</span></h2>
+      <div class="prose reveal">
+        <p>Das Papier ist ein Opinion Paper, Draft, Juni 2026, von einem Autor. Es liefert keine neuen Experimente. Die Inklusion ist formal und definitorisch; die Evidenz kommt aus der Interpretierbarkeitsliteratur; das Spektrum ist eine Forschungsagenda. Der Moment der Kristallisation ist eine Hypothese, kein Resultat. Als Beitrag nennt das Papier die formale Inklusion und die Vereinheitlichung unter einem Spektrum; nach Angabe des Autors hat keine frühere Arbeit beides geleistet.</p>
+      </div>
+      <div class="limits">
+        <div class="limit good reveal"><div class="lk">Stark</div><ul><li>Die formale Inklusion räumt ein begriffliches Missverständnis aus.</li><li>Das Spektrum macht Zwischenstationen sichtbar, die bereits existieren.</li><li>Daten- und Architekturfrage werden getrennt und wieder verbunden.</li></ul></div>
+        <div class="limit open reveal"><div class="lk">Offen</div><ul><li>Die Abbildung ist bewusst grob; die fünf Einschränkungen sind nicht unabhängig.</li><li>Die Datenzahlen sind Größenordnungen, keine Messungen.</li><li>Ob der Transformer für kontinuierliche Zustände reicht, bleibt empirisch offen.</li></ul></div>
+      </div>
+      <div class="insight reveal">Der Autor schreibt, das Papier sei mit Hilfe eines auf natürliche Sprache beschränkten Spezialfalls eines Weltmodells entstanden. Das ist ein guter Witz und eine passende Selbstverortung.</div>
+    </div>
+  </section>
+
+  <section class="chapter final" id="merksatz">
+    <div class="wrap">
+      <div class="kicker reveal" style="text-align:center">10 · Merksatz</div>
+      <p class="big reveal">Die Frage ist nicht, ob wir LLMs verlassen. Sie ist, <em>wie weit entlang des Spektrums</em> eine Aufgabe reicht.</p>
+      <div class="takeaways">
+        <div class="takeaway reveal"><div class="tn">01</div><b>LLMs sind Weltmodelle mit fünf Einschränkungen.</b><p>Die Inklusion ist strikt, nicht rhetorisch. Der Zustand ist eine Tokenfolge, die Aktion ein Token, die Transition ein Append.</p></div>
+        <div class="takeaway reveal"><div class="tn">02</div><b>Der Weg ist ein Gradient, kein Sprung.</b><p>MTP, Future Summary und Next-Latent sind bereits besetzt. Jede Station relaxiert eine Einschränkung und kostet ein Stück Skalenvorteil.</p></div>
+        <div class="takeaway reveal"><div class="tn">03</div><b>Der Bruch kommt bei JEPA.</b><p>Daten und Architektur fallen gleichzeitig weg. Genau dort beginnt die offene Forschung, nicht am Anfang des Spektrums.</p></div>
+      </div>
+      <div class="sources reveal">
+        <details>
+          <summary>Quellen und Referenzen</summary>
+          <ol>
+            <li>Dubois, P. (2026). <a href="https://arxiv.org/abs/2606.28127" target="_blank" rel="noopener">From Tokens to States: LLMs as a Special Case of World Models and the Continuous Path Beyond</a>. arXiv:2606.28127.</li>
+            <li>LeCun, Y. (2022). <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">A Path Towards Autonomous Machine Intelligence</a>. OpenReview.</li>
+            <li>Ha, D. und Schmidhuber, J. (2018). <a href="https://arxiv.org/abs/1803.10122" target="_blank" rel="noopener">World Models</a>. arXiv:1803.10122.</li>
+            <li>Li, K. et al. (2024). <a href="https://arxiv.org/abs/2210.13382" target="_blank" rel="noopener">Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task</a>. arXiv:2210.13382.</li>
+            <li>Nanda, N., Lee, A. und Wattenberg, M. (2023). <a href="https://arxiv.org/abs/2309.00941" target="_blank" rel="noopener">Emergent Linear Representations in World Models of Self-Supervised Sequence Models</a>. arXiv:2309.00941.</li>
+            <li>Gurnee, W. und Tegmark, M. (2024). <a href="https://arxiv.org/abs/2310.02207" target="_blank" rel="noopener">Language Models Represent Space and Time</a>. arXiv:2310.02207.</li>
+            <li>Karvonen, A. (2024). <a href="https://arxiv.org/abs/2403.15498" target="_blank" rel="noopener">Emergent World Models and Latent Variable Estimation in Chess-Playing Language Models</a>. arXiv:2403.15498.</li>
+            <li>Dong, Z. et al. (2025). <a href="https://arxiv.org/abs/2502.06258" target="_blank" rel="noopener">Emergent Response Planning in LLMs</a>. arXiv:2502.06258.</li>
+            <li>Gloeckle, F. et al. (2024). <a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Better and Faster Large Language Models via Multi-Token Prediction</a>. arXiv:2404.19737.</li>
+            <li>Mahajan, D. et al. (2026). <a href="https://arxiv.org/abs/2510.14751" target="_blank" rel="noopener">Beyond Multi-Token Prediction: Pretraining LLMs with Future Summaries</a>. arXiv:2510.14751.</li>
+            <li>Teoh, J. et al. (2026). <a href="https://arxiv.org/abs/2511.05963" target="_blank" rel="noopener">Next-Latent Prediction Transformers Learn Compact World Models</a>. arXiv:2511.05963.</li>
+            <li>Li, Y. et al. (2026). <a href="https://arxiv.org/abs/2512.18832" target="_blank" rel="noopener">From Word to World: Can Large Language Models Be Implicit Text-Based World Models?</a> arXiv:2512.18832.</li>
+            <li>Zhong, Q. et al. (2026). <a href="https://arxiv.org/abs/2604.06155" target="_blank" rel="noopener">Toward Consistent World Models with Multi-Token Prediction and Latent Semantic Enhancement</a>. arXiv:2604.06155.</li>
+            <li>Dosovitskiy, A. et al. (2021). <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>. arXiv:2010.11929.</li>
+            <li>Bardes, A. et al. (2025). <a href="https://ai.meta.com/research/publications/v-jepa-2/" target="_blank" rel="noopener">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction, and Planning</a>. Meta AI Research.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="src">Interaktive Lese-Begleitung zu <a href="https://arxiv.org/abs/2606.28127" target="_blank" rel="noopener">From Tokens to States</a> (arXiv:2606.28127, Juni 2026) von Paul Dubois. Alle Zahlen und Aussagen sind aus dem Papier zusammengefasst; die Formulierungen sind eigene Zusammenfassungen. Die Grafiken und Interaktionen sind didaktische Illustrationen, keine Messungen aus dem Papier.</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const redrawers = [];
+
+  function sizeCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas._w = w;
+      canvas._h = h;
+      canvas._dpr = dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a += 0x6d2b79f5;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const reveals = $$(".reveal");
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    reveals.forEach((el) => el.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -7% 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  }
+
+  const progress = $("#progress");
+  if (progress) {
+    const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      progress.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  const railLinks = $$(".rail a");
+  const chapters = $$("section.chapter[id]");
+  if (railLinks.length && chapters.length && "IntersectionObserver" in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          railLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+        });
+      },
+      { rootMargin: "-38% 0px -55% 0px", threshold: 0 }
+    );
+    chapters.forEach((s) => spy.observe(s));
+  }
+
+  const heroCanvas = $("#morphCanvas");
+  if (heroCanvas) {
+    const ctx = heroCanvas.getContext("2d");
+    const range = $("#morphRange");
+    const status = $("#morphStatus");
+    const play = $("#morphPlay");
+    const labelLeft = $("#morphLabelLeft");
+    const labelRight = $("#morphLabelRight");
+    const words = ["Die", "Katze", "sitzt", "auf", "der", "Matte", "und", "wartet", "."];
+    const wordsSmall = ["Die", "Katze", "sitzt", "auf", "."];
+    const rnd = mulberry32(11);
+    const motes = Array.from({ length: 46 }, () => ({
+      x: rnd(),
+      y: rnd(),
+      r: 0.6 + rnd() * 1.5,
+      s: 0.15 + rnd() * 0.35,
+      p: rnd() * Math.PI * 2
+    }));
+    let target = 0;
+    let current = 0;
+    let heroW = 0;
+    let heroH = 0;
+    let heroVisible = true;
+
+    if ("IntersectionObserver" in window) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries.some((e) => e.isIntersecting);
+        },
+        { threshold: 0 }
+      );
+      heroObs.observe(heroCanvas);
+    }
+
+    function sizeHero() {
+      const rect = heroCanvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      heroW = Math.max(1, Math.round(rect.width));
+      heroH = Math.max(1, Math.round(rect.height));
+      heroCanvas.width = Math.round(heroW * dpr);
+      heroCanvas.height = Math.round(heroH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function geometry(t, list) {
+      const n = list.length;
+      const cy = heroH * 0.735;
+      const startX = heroW * 0.065;
+      const startSpan = heroW * 0.36;
+      const endX = heroW * 0.575;
+      const endSpan = heroW * 0.36;
+      const start = [];
+      const end = [];
+      for (let i = 0; i < n; i++) {
+        const u = n === 1 ? 0 : i / (n - 1);
+        start.push({
+          x: startX + u * startSpan,
+          y: cy + Math.sin(i * 1.15) * 9
+        });
+        end.push({
+          x: endX + u * endSpan,
+          y: cy + Math.sin(i * 1.15 + 0.6) * 22
+        });
+      }
+      return { start, end, cy };
+    }
+
+    function drawToken(x, y, text, alpha, scale, fs) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.font = fs + "px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      const tw = ctx.measureText(text).width;
+      const w = tw + (fs < 11 ? 10 : 16);
+      const h = fs < 11 ? 19 : 23;
+      roundRect(ctx, -w / 2, -h / 2, w, h, 7);
+      ctx.fillStyle = "rgba(8,14,27,.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(94,231,255,.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#dbe7ff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 0, 0.5);
+      ctx.restore();
+    }
+
+    function drawHero() {
+      if (!heroW) sizeHero();
+      if (heroW < 2 || heroH < 2) return;
+      ctx.clearRect(0, 0, heroW, heroH);
+      const time = performance.now() / 1000;
+
+      for (const m of motes) {
+        const x = (m.x * heroW + Math.sin(time * m.s + m.p) * 18 + heroW) % heroW;
+        const y = (m.y * heroH + Math.cos(time * m.s * 0.8 + m.p) * 14 + heroH) % heroH;
+        ctx.beginPath();
+        ctx.arc(x, y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(94,231,255,.16)";
+        ctx.fill();
+      }
+
+      const compact = heroW < 1000;
+      const list = compact ? wordsSmall : words;
+      const { start, end } = geometry(current, list);
+      const n = list.length;
+      const pts = start.map((s, i) => ({
+        x: lerp(s.x, end[i].x, current),
+        y: lerp(s.y, end[i].y, current)
+      }));
+
+      const pathAlpha = 0.12 + 0.5 * current;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < n - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
+      ctx.strokeStyle = "rgba(167,139,250," + pathAlpha + ")";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const tokenAlpha = 1 - smooth(0.12, 0.62, current);
+      const latentAlpha = smooth(0.28, 0.88, current);
+      const tokenScale = 1 - 0.35 * current;
+      for (let i = 0; i < n; i++) {
+        if (heroW >= 560) drawToken(pts[i].x, pts[i].y, list[i], tokenAlpha, tokenScale, compact ? 10 : 12);
+        if (latentAlpha > 0.01) {
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(167,139,250," + latentAlpha + ")";
+          ctx.shadowColor = "rgba(167,139,250,.85)";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      if (current > 0.35 && !reduceMotion) {
+        const phase = (time * 0.22) % 1;
+        const idx = phase * (n - 1);
+        const i0 = Math.floor(idx);
+        const i1 = Math.min(n - 1, i0 + 1);
+        const f = idx - i0;
+        const gx = lerp(pts[i0].x, pts[i1].x, f);
+        const gy = lerp(pts[i0].y, pts[i1].y, f);
+        ctx.beginPath();
+        ctx.arc(gx, gy, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(94,231,255,.9)";
+        ctx.shadowColor = "rgba(94,231,255,.9)";
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function setMorph(v) {
+      target = clamp(v, 0, 1);
+      const pct = Math.round(target * 100);
+      range.value = pct;
+      if (pct < 22) {
+        status.textContent = pct + " %: diskrete Zeichen, harte Grenzen.";
+      } else if (pct < 68) {
+        status.textContent = pct + " %: Die Grenzen werden weich, die Repräsentation wandert nach innen.";
+      } else {
+        status.textContent = pct + " %: kontinuierliche Punkte, weiche Nachbarschaft.";
+      }
+      play.textContent = target > 0.5 ? "Token zeigen" : "Zustand zeigen";
+      if (labelLeft) labelLeft.style.opacity = String(1 - target * 0.85);
+      if (labelRight) labelRight.style.opacity = String(0.18 + target * 0.82);
+      if (reduceMotion) {
+        current = target;
+        drawHero();
+      }
+    }
+
+    function loop() {
+      if (heroVisible) {
+        current += (target - current) * 0.075;
+        if (Math.abs(target - current) < 0.001) current = target;
+        drawHero();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    range.addEventListener("input", () => setMorph(Number(range.value) / 100));
+    play.addEventListener("click", () => setMorph(target > 0.5 ? 0 : 1));
+    window.addEventListener("resize", () => {
+      sizeHero();
+      drawHero();
+    });
+
+    sizeHero();
+    setMorph(0);
+    if (reduceMotion) {
+      drawHero();
+    } else {
+      requestAnimationFrame(loop);
+    }
+  }
+
+  const formalData = {
+    wm: {
+      s: "beliebig: kontinuierlich, multimodal, latent",
+      a: "semantische Agentenaktionen",
+      t: "externe Dynamik, stochastisch",
+      p: "Startverteilung ρ<sub>0</sub>",
+      note: "<b>Allgemein:</b> Die vierte Zutat ist die Startverteilung ρ0. Die Transition trägt die Weltdynamik, die Policy π ist der Agent.",
+      eq: '<span class="eq-k">Weltmodell</span><code>(S, A, T, ρ<sub>0</sub>)</code>'
+    },
+    llm: {
+      s: "<code>V*</code>: alle endlichen Tokenfolgen",
+      a: "<code>V</code>: das nächste Token",
+      t: "deterministisch: <code>s ↦ s·a</code>",
+      p: "Policy <code>π<sub>θ</sub>: V* → P(V)</code>",
+      note: "<b>LLM:</b> Die vierte Zutat ist die Policy πθ; der Prompt ist der Start. Die Transition wird trivial. Der gesamte Inhalt wandert in die Policy. Das LLM ist zugleich Simulator und Agent.",
+      eq: '<span class="eq-k">LLM</span><code>S = V*, A = V, T(s, a) = δ<sub>s·a</sub>, π<sub>θ</sub> : V* → P(V)</code>'
+    }
+  };
+
+  const slotS = $("#slotS");
+  if (slotS) {
+    const slotA = $("#slotA");
+    const slotT = $("#slotT");
+    const slotP = $("#slotP");
+    const note = $("#formalNote");
+    const eq = $("#formalEq");
+    const role = $("#roleMerge");
+    const bWm = $("#formalWm");
+    const bLlm = $("#formalLlm");
+    const setFormal = (mode) => {
+      const d = formalData[mode];
+      slotS.innerHTML = d.s;
+      slotA.innerHTML = d.a;
+      slotT.innerHTML = d.t;
+      slotP.innerHTML = d.p;
+      note.innerHTML = d.note;
+      eq.innerHTML = d.eq;
+      role.classList.toggle("is-llm", mode === "llm");
+      bWm.classList.toggle("active", mode === "wm");
+      bLlm.classList.toggle("active", mode === "llm");
+      bWm.setAttribute("aria-pressed", String(mode === "wm"));
+      bLlm.setAttribute("aria-pressed", String(mode === "llm"));
+    };
+    bWm.addEventListener("click", () => setFormal("wm"));
+    bLlm.addEventListener("click", () => setFormal("llm"));
+  }
+
+  const probeCanvas = $("#probeCanvas");
+  if (probeCanvas) {
+    const probeCtx = probeCanvas.getContext("2d");
+    const layerInput = $("#probeLayer");
+    const accEl = $("#probeAcc");
+    const layerLabel = $("#probeLayerLabel");
+    const rnd = mulberry32(29);
+    const points = [];
+    for (let c = 0; c < 2; c++) {
+      for (let i = 0; i < 30; i++) {
+        points.push({ c, u: rnd(), v: rnd(), w: rnd() });
+      }
+    }
+    let layer = 0;
+
+    function drawProbe() {
+      const { ctx, w, h } = sizeCanvas(probeCanvas);
+      if (w < 4 || h < 4) return;
+      ctx.clearRect(0, 0, w, h);
+      const pad = 30;
+      const plotW = w - pad * 1.5;
+      const plotH = h - pad * 1.5;
+      const x0 = pad;
+      const y0 = pad;
+      const X = (v) => x0 + ((v + 1) / 2) * plotW;
+      const Y = (v) => y0 + ((1 - (v + 1) / 2) * plotH);
+
+      ctx.strokeStyle = "rgba(255,255,255,.06)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = x0 + (i / 4) * plotW;
+        const gy = y0 + (i / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(gx, y0);
+        ctx.lineTo(gx, y0 + plotH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x0, gy);
+        ctx.lineTo(x0 + plotW, gy);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,.2)";
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.moveTo(X(0), y0);
+      ctx.lineTo(X(0), y0 + plotH);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x0, Y(0));
+      ctx.lineTo(x0 + plotW, Y(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const sep = layer / 8;
+      for (const p of points) {
+        const side = p.c === 0 ? -1 : 1;
+        const center = side * (0.12 + 0.48 * sep);
+        const spread = 0.78 - 0.6 * sep;
+        const px = center + (p.u * 2 - 1) * spread * 0.62;
+        const py = (p.v * 2 - 1) * (0.72 - 0.32 * sep) + side * 0.1 * sep;
+        ctx.beginPath();
+        ctx.arc(X(px), Y(py), 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = p.c === 0 ? "rgba(94,231,255,.8)" : "rgba(255,110,199,.8)";
+        ctx.fill();
+      }
+
+      if (sep > 0.35) {
+        ctx.strokeStyle = "rgba(182,243,107,.6)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(X(0), y0);
+        ctx.lineTo(X(0), y0 + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(182,243,107,.9)";
+        ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("lineare Sonde", X(0) + 6, y0 + 12);
+      }
+
+      const acc = Math.round((0.52 + 0.47 * Math.pow(sep, 1.2)) * 100);
+      accEl.textContent = acc + " %";
+      layerLabel.textContent = layer + " / 8";
+    }
+
+    layerInput.addEventListener("input", () => {
+      layer = Number(layerInput.value);
+      drawProbe();
+    });
+    redrawers.push(drawProbe);
+    drawProbe();
+  }
+
+  const stations = [
+    {
+      name: "NTP / Standard-LLM",
+      obj: "das nächste Token",
+      data: "Internettext, etwa 10¹³ Tokens",
+      arch: "Transformer, perfekt passend (GPT-4o, Claude, Llama)",
+      relax: "Ausgangspunkt, nichts relaxiert",
+      gain: "maximale Datenskala, einfaches Training",
+      cost: "keiner, das ist die Referenz",
+      dataPct: 100,
+      dataShort: "10¹³",
+      archPct: 100,
+      archTxt: "3 / 3",
+      price: "<b>Der Preis steigt mit jeder Station.</b> Am Anfang ist er fast null.",
+      hot: false
+    },
+    {
+      name: "MTP / Multi-Token",
+      obj: "die nächsten k Tokens gleichzeitig",
+      data: "Internettext, etwa 10¹³ Tokens",
+      arch: "Transformer mit k zusätzlichen Köpfen (DeepSeek-V3, Ling-V2)",
+      relax: "Aktionsgranularität: ein Token pro Schritt",
+      gain: "bessere Reasoning- und Code-Leistung, etwa +15 % MBPP (Gloeckle et al. 2024)",
+      cost: "fast nichts: k-1 zusätzliche Ausgabeköpfe",
+      dataPct: 100,
+      dataShort: "10¹³",
+      archPct: 96,
+      archTxt: "3 / 3",
+      price: "<b>Fast gratis.</b> Dieselben Daten, dieselbe Architektur, ein paar zusätzliche Köpfe.",
+      hot: false
+    },
+    {
+      name: "Future Summary",
+      obj: "eine komprimierte Repräsentation der Zukunft",
+      data: "Internettext, etwa 10¹² Tokens",
+      arch: "Transformer mit zusätzlichem Kopf",
+      relax: "Das Vorhersageziel verlässt den Token-Raum",
+      gain: "bessere Mathematik und Reasoning bei 3B bis 8B (Mahajan et al. 2026)",
+      cost: "etwas Vorverarbeitung, kein perfekter Architektur-Fit",
+      dataPct: 76,
+      dataShort: "10¹²",
+      archPct: 72,
+      archTxt: "2 / 3",
+      price: "<b>Der erste kleine Preis.</b> Das Ziel wird komprimiert, die Daten bleiben Text.",
+      hot: false
+    },
+    {
+      name: "Next-Latent",
+      obj: "den eigenen nächsten latenten Zustand",
+      data: "selbstüberwacht, etwa 10¹¹ Tokens",
+      arch: "Transformer mit Diffusions-Kopf, Fit schwächer (NextLat, LLM-JEPA)",
+      relax: "Zustandsrepräsentation: kontinuierlich statt diskret",
+      gain: "bessere Planung, bis zu 3,3-fach schnellere Inferenz (Teoh et al. 2026)",
+      cost: "komplexere Ausgabe, schwächere Architektur-Passung",
+      dataPct: 52,
+      dataShort: "10¹¹",
+      archPct: 46,
+      archTxt: "1 / 3",
+      price: "<b>Der Fit beginnt zu bröckeln.</b> Die Daten bleiben selbstüberwacht, die Architektur wird zum Problem.",
+      hot: false
+    },
+    {
+      name: "JEPA",
+      obj: "Aktion → latenter Zukunftszustand",
+      data: "instrumentierte Umgebungen, etwa 10⁹ Samples",
+      arch: "offen: SSM, DiT, hierarchisch (I-JEPA, V-JEPA 2, Cosmos)",
+      relax: "externe Aktionen und Paardaten",
+      gain: "geschlossene Planung in der echten Welt",
+      cost: "Datenklippe und unbekannte Architektur",
+      dataPct: 12,
+      dataShort: "10⁹",
+      archPct: 14,
+      archTxt: "?",
+      price: "<b>Der Bruch.</b> Daten und Architektur fallen gleichzeitig weg. Hier beginnt die offene Forschung.",
+      hot: true
+    }
+  ];
+
+  const stName = $("#stName");
+  if (stName) {
+    const stNum = $("#stNum");
+    const stObj = $("#stObj");
+    const stData = $("#stData");
+    const stArch = $("#stArch");
+    const stRelax = $("#stRelax");
+    const stGain = $("#stGain");
+    const stCost = $("#stCost");
+    const stDataPct = $("#stDataPct");
+    const stArchPct = $("#stArchPct");
+    const stMeterData = $("#stMeterData");
+    const stMeterArch = $("#stMeterArch");
+    const stPrice = $("#stPrice");
+    const trackFill = $("#trackFill");
+    const track = $("#spectrumTrack");
+    const trackLine = $(".track-line", track);
+    const firstDot = $(".node-dot", track);
+    const range = $("#spectrumRange");
+    const play = $("#spectrumPlay");
+    const nodes = $$(".node", $("#spectrumTrack"));
+    let index = 0;
+    let timer = null;
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      play.setAttribute("aria-pressed", "false");
+      play.textContent = "Auto";
+    }
+
+    function setStation(i) {
+      index = clamp(i, 0, stations.length - 1);
+      const d = stations[index];
+      range.value = index;
+      nodes.forEach((node, j) => {
+        const on = j === index;
+        node.classList.toggle("active", on);
+        node.setAttribute("aria-pressed", String(on));
+      });
+      trackFill.style.width = (index / (stations.length - 1)) * 80 + "%";
+      stName.textContent = d.name;
+      stNum.textContent = "Station " + (index + 1) + " von " + stations.length;
+      stObj.textContent = d.obj;
+      stData.textContent = d.data;
+      stArch.textContent = d.arch;
+      stRelax.textContent = d.relax;
+      stGain.textContent = d.gain;
+      stCost.textContent = d.cost;
+      stDataPct.textContent = d.dataShort;
+      stArchPct.textContent = d.archTxt;
+      stMeterData.style.width = d.dataPct + "%";
+      stMeterArch.style.width = d.archPct + "%";
+      stPrice.innerHTML = d.price;
+      stPrice.classList.toggle("hot", d.hot);
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (index >= stations.length - 1) setStation(0);
+      play.setAttribute("aria-pressed", "true");
+      play.textContent = "Stopp";
+      timer = setInterval(() => {
+        if (index >= stations.length - 1) {
+          stopAuto();
+          return;
+        }
+        setStation(index + 1);
+      }, 2200);
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => {
+        stopAuto();
+        setStation(Number(node.dataset.i));
+      });
+    });
+    range.addEventListener("input", () => {
+      stopAuto();
+      setStation(Number(range.value));
+    });
+    play.addEventListener("click", () => {
+      if (timer) stopAuto();
+      else startAuto();
+    });
+
+    function alignTrack() {
+      if (!track || !trackLine || !firstDot) return;
+      const tr = track.getBoundingClientRect();
+      const dr = firstDot.getBoundingClientRect();
+      const top = dr.top + dr.height / 2 - tr.top;
+      trackLine.style.top = top + "px";
+      trackFill.style.top = top + "px";
+    }
+    window.addEventListener("resize", alignTrack);
+    requestAnimationFrame(alignTrack);
+    setTimeout(alignTrack, 120);
+
+    setStation(0);
+  }
+
+  const chart = $("#dataChart");
+  if (chart) {
+    const vals = [13, 13, 12, 11, 9];
+    const labels = ["NTP", "MTP", "Future", "Next-Latent", "JEPA"];
+    const W = 720;
+    const H = 300;
+    const padL = 56;
+    const padR = 28;
+    const padT = 34;
+    const padB = 58;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const base = padT + plotH;
+    const x = (i) => padL + (i + 0.5) * (plotW / 5);
+    const y = (v) => padT + ((13.5 - v) / (13.5 - 8.5)) * plotH;
+    const barW = (plotW / 5) * 0.52;
+
+    const grid = [9, 11, 13]
+      .map((v, gi) => {
+        const sup = ["⁹", "¹¹", "¹³"][gi];
+        return '<line x1="' + padL + '" y1="' + y(v) + '" x2="' + (W - padR) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,.08)" stroke-width="1"/>' +
+          '<text class="axis-label" x="' + (padL - 10) + '" y="' + (y(v) + 3) + '" text-anchor="end">10' + sup + "</text>";
+      })
+      .join("");
+
+    const bars = vals
+      .map((v, i) => {
+        const top = y(v);
+        const height = base - top;
+        const cls = i === vals.length - 1 ? "bar last" : "bar";
+        return '<rect class="' + cls + '" x="' + (x(i) - barW / 2) + '" y="' + top + '" width="' + barW + '" height="' + height + '" rx="5"><title>' + labels[i] + ": 10" + ["¹³", "¹³", "¹²", "¹¹", "⁹"][i] + " Tokens</title></rect>" +
+          '<text class="bar-value" x="' + x(i) + '" y="' + (top - 8) + '" text-anchor="middle">10' + ["¹³", "¹³", "¹²", "¹¹", "⁹"][i] + "</text>" +
+          '<text class="bar-label" x="' + x(i) + '" y="' + (base + 20) + '" text-anchor="middle">' + labels[i] + "</text>";
+      })
+      .join("");
+
+    const points = vals.map((v, i) => x(i) + "," + y(v)).join(" ");
+    const cliffX = (x(3) + x(4)) / 2;
+    const svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Logarithmische Datenskala von 10 hoch 13 bei NTP bis 10 hoch 9 bei JEPA">' +
+      grid +
+      '<line x1="' + padL + '" y1="' + base + '" x2="' + (W - padR) + '" y2="' + base + '" stroke="rgba(255,255,255,.18)" stroke-width="1"/>' +
+      '<polyline points="' + points + '" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1" stroke-dasharray="4 5"/>' +
+      bars +
+      '<rect class="cliff-band" x="' + (cliffX - 18) + '" y="' + padT + '" width="36" height="' + plotH + '" fill="rgba(255,122,138,.12)" stroke="rgba(255,122,138,.45)" stroke-dasharray="4 4" rx="4"/>' +
+      '<text class="cliff-label" x="' + cliffX + '" y="' + (padT + 14) + '" text-anchor="middle">Datenklippe</text>' +
+      "</svg>";
+    chart.innerHTML = svg;
+
+    const cliffBtn = $("#cliffBtn");
+    const caption = $("#dataCaption");
+    const defaultCaption = caption.innerHTML;
+    const cliffCaption = "<b>Zwischen Next-Latent und JEPA</b> fällt die Datenskala von etwa 10¹¹ auf 10⁹. Der Engpass verschiebt sich von Compute zu Datenerhebung und Instrumentierung.";
+    cliffBtn.addEventListener("click", () => {
+      const on = cliffBtn.getAttribute("aria-pressed") !== "true";
+      cliffBtn.setAttribute("aria-pressed", String(on));
+      cliffBtn.textContent = on ? "Datenklippe ausblenden" : "Datenklippe hervorheben";
+      $$(".cliff-band, .cliff-label", chart).forEach((el) => el.classList.toggle("show", on));
+      caption.innerHTML = on ? cliffCaption : defaultCaption;
+    });
+  }
+
+  const curveCanvas = $("#curveCanvas");
+  if (curveCanvas) {
+    const curveCtx = curveCanvas.getContext("2d");
+    const patchRange = $("#patchRange");
+    const patchLabel = $("#patchLabel");
+    const patchErr = $("#patchErr");
+    const showCurve = $("#showCurve");
+    let patches = 16;
+    let showC = true;
+
+    function signal(x) {
+      return 0.5 + 0.22 * Math.sin(2 * Math.PI * x * 1.25) + 0.12 * Math.sin(2 * Math.PI * x * 3.1 + 0.8);
+    }
+
+    function drawCurve() {
+      const { ctx, w, h } = sizeCanvas(curveCanvas);
+      if (w < 4 || h < 4) return;
+      ctx.clearRect(0, 0, w, h);
+      const pad = 28;
+      const plotW = w - pad * 1.6;
+      const plotH = h - pad * 1.6;
+      const x0 = pad;
+      const y0 = pad;
+      const X = (v) => x0 + v * plotW;
+      const Y = (v) => y0 + (1 - v) * plotH;
+
+      ctx.strokeStyle = "rgba(255,255,255,.06)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = x0 + (i / 4) * plotW;
+        const gy = y0 + (i / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(gx, y0);
+        ctx.lineTo(gx, y0 + plotH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x0, gy);
+        ctx.lineTo(x0 + plotW, gy);
+        ctx.stroke();
+      }
+
+      const N = patches;
+      for (let i = 0; i <= N; i++) {
+        const gx = X(i / N);
+        ctx.strokeStyle = "rgba(255,255,255,.05)";
+        ctx.beginPath();
+        ctx.moveTo(gx, y0);
+        ctx.lineTo(gx, y0 + plotH);
+        ctx.stroke();
+      }
+
+      if (showC) {
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const t = i / 240;
+          const px = X(t);
+          const py = Y(signal(t));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(94,231,255,.85)";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "rgba(94,231,255,.5)";
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const px0 = X(i / N);
+        const px1 = X((i + 1) / N);
+        const val = signal((i + 0.5) / N);
+        const py = Y(val);
+        if (i === 0) ctx.moveTo(px0, py);
+        else ctx.lineTo(px0, py);
+        ctx.lineTo(px1, py);
+      }
+      ctx.strokeStyle = "rgba(167,139,250,.9)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(94,231,255,.75)";
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.textAlign = "left";
+      if (showC) ctx.fillText("Signal", x0 + 6, y0 + 12);
+      ctx.fillStyle = "rgba(167,139,250,.85)";
+      ctx.textAlign = "right";
+      ctx.fillText("was der Transformer sieht", x0 + plotW - 6, y0 + 12);
+
+      let mse = 0;
+      const samples = 400;
+      for (let i = 0; i < samples; i++) {
+        const t = i / (samples - 1);
+        const approx = signal((Math.floor(t * N) + 0.5) / N);
+        const d = signal(t) - approx;
+        mse += d * d;
+      }
+      mse /= samples;
+      patchLabel.textContent = String(N);
+      patchErr.textContent = "Approximationsfehler: " + mse.toFixed(4).replace(".", ",");
+    }
+
+    patchRange.addEventListener("input", () => {
+      patches = Number(patchRange.value);
+      drawCurve();
+    });
+    showCurve.addEventListener("change", () => {
+      showC = showCurve.checked;
+      drawCurve();
+    });
+    redrawers.push(drawCurve);
+    drawCurve();
+  }
+
+  $$(".crit").forEach((card) => {
+    const btn = card.querySelector("button");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const open = card.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Antwort verbergen" : "Antwort zeigen";
+    });
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      redrawers.forEach((fn) => fn());
+    }, 140);
+  });
+})();
+
+</script>
+</body>
+</html>
