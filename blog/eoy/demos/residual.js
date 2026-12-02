@@ -282,7 +282,8 @@
       hoverToken: -1,
       sliding: false,
       userStopped: false,
-      diffOnly: false
+      diffOnly: false,
+      compare: -1
     };
     var gpt2ResumeTimer = 0;
     function qwenPredictionsAsset() {
@@ -1275,26 +1276,43 @@
           '<b style="font-weight:600">' + esc(String(d.token).replace(/^ /, "␣")) + '</b>' +
           '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(1) + '%</small></span>';
       }).join("");
+      var isDiff = gpt2.diffOnly && gpt2.mode === "residual";
+      var mat = gpt2Matrix();
       var prof = (s.stats && s.stats[statKey]) || [];
+      if (isDiff && mat) {
+        prof = mat.map(function (layer, li) {
+          var pm = li > 0 ? mat[li - 1] : null;
+          var m = 0;
+          for (var t = 0; t < layer.length; t++) {
+            for (var d = 0; d < gpt2.hidden; d++) {
+              var av = Math.abs((layer[t][d] || 0) - (pm ? (pm[t][d] || 0) : 0));
+              if (av > m) m = av;
+            }
+          }
+          return m;
+        });
+      }
       var pmax = 1;
       prof.forEach(function (v) { if (v > pmax) pmax = v; });
       var layerNow = Math.round(gpt2.layer);
       var bars = prof.map(function (v, i) {
         var hh = Math.max(2, Math.round(v / pmax * 16));
-        return '<span data-qwen-layer="' + i + '" title="Layer ' + i + ' · max |x| ' + v.toFixed(1) + '" style="display:inline-block;width:5px;height:' + hh + 'px;background:' + (i === layerNow ? 'var(--ls-gold,#e7ad55)' : 'var(--ls-petrol,#004b6f)') + ';opacity:' + (i === layerNow ? '1' : '0.32') + ';border-radius:1px;cursor:pointer"></span>';
+        return '<span data-qwen-layer="' + i + '" title="Layer ' + i + ' · ' + (isDiff ? "max |Δ| " : "max |x| ") + v.toFixed(1) + '" style="display:inline-block;width:5px;height:' + hh + 'px;background:' + (i === layerNow ? 'var(--ls-gold,#e7ad55)' : 'var(--ls-petrol,#004b6f)') + ';opacity:' + (i === layerNow ? '1' : '0.32') + ';border-radius:1px;cursor:pointer"></span>';
       }).join("");
       var topDims = "";
-      var mat = gpt2Matrix();
+      var mxDiff = 0;
       if (mat) {
         var li = Math.max(0, Math.min(mat.length - 1, Math.round(gpt2.layer)));
         var lm = mat[li];
+        var pm = isDiff && li > 0 ? mat[li - 1] : null;
         var best = [];
         for (var d = 0; d < gpt2.hidden; d++) {
           var bv = 0;
           for (var t = 0; t < lm.length; t++) {
-            var vv = Math.abs(lm[t][d] || 0);
+            var vv = Math.abs((lm[t][d] || 0) - (pm ? (pm[t][d] || 0) : 0));
             if (vv > bv) bv = vv;
           }
+          if (bv > mxDiff) mxDiff = bv;
           best.push([d, bv]);
         }
         best.sort(function (a, b) { return b[1] - a[1]; });
@@ -1302,13 +1320,14 @@
           return '<span style="white-space:nowrap">d' + pair[0] + ' <b style="font-weight:600">' + fmtAbs(pair[1]) + '</b></span>';
         }).join(" · ");
       }
-      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + '</span>' +
+      if (isDiff) mx = mxDiff;
+      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + (isDiff ? ' · Δ' : '') + '</span>' +
         '<b>' + gpt2LayerText() + '</b>' +
-        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ") + fmtAbs(mx) + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
+        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + fmtAbs(mx) + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
         '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Nächster Token für „" : "next token for “") + esc(s.text.trim()) + (DE ? "“ (top 8)" : "” (top 8)") + '</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + topItems + '</span>' +
-        '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer") + '">' + bars + '</span>' +
-        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "Größte Dimensionen in dieser Schicht: " : "largest dimensions this layer: ") + topDims + '</span>';
+        '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (isDiff ? (DE ? "Schichtprofil: max |Δ| pro Schicht" : "layer profile: max |Δ| per layer") : (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer")) + '">' + bars + '</span>' +
+        '<span style="color:var(--ls-muted,#758198)">' + (isDiff ? (DE ? "Größte Updates in dieser Schicht: " : "largest updates this layer: ") : (DE ? "Größte Dimensionen in dieser Schicht: " : "largest dimensions this layer: ")) + topDims + '</span>';
     }
     function buildQwenControls() {
       if (!gpt2.samples) return;
@@ -2066,6 +2085,9 @@
             var prev = gpt2Row(bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, gpt2.hidden);
             var delta = (vals[bh.dim] || 0) - (prev[bh.dim] || 0);
             var tok = String(gpt2.data[bh.token].token || "").replace(/^ /, "") || "␣";
+            if (gpt2.diffOnly && gpt2.mode === "residual") {
+              return tok + " · d" + (bh.dim + 1) + " · Δ " + (delta >= 0 ? "+" : "") + delta.toFixed(3);
+            }
             return tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
               (DE ? " → jetzt " : " → now ") + (vals[bh.dim] || 0).toFixed(3) +
               (DE ? " · Δ " : " · Δ ") + (delta >= 0 ? "+" : "") + delta.toFixed(3);
