@@ -325,7 +325,7 @@ class Options(ModalScreen):
             except ValueError: p[k] = float(self.p[k])
         return p
     def action_close(self): self.dismiss(self.collect())
-    def on_button_pressed(self, e): self.dismiss(self.collect())
+    def on_button_pressed(self, e): e.stop(); self.dismiss(self.collect())
 
 BL = " ▁▂▃▄▅▆▇█"
 
@@ -480,8 +480,9 @@ class SoundApp(App):
             self.call_after_refresh(self.refocus)
         self.push_screen(Options(self.p), done)
     def on_button_pressed(self, e):
-        {"run": self.action_run, "all": self.action_pall, "sel": self.action_psel, "solo": self.action_psolo,
-         "stop": self.action_stop, "opts": self.action_options, "vid": self.action_video}[e.button.id](); self.refocus()
+        f = {"run": self.action_run, "all": self.action_pall, "sel": self.action_psel, "solo": self.action_psolo,
+             "stop": self.action_stop, "opts": self.action_options, "vid": self.action_video}.get(e.button.id)
+        if f: f(); self.refocus()
     def on_input_submitted(self, e):
         if e.input.id == "prompt": self.action_run()
     def block(self, t, l, act, hl, ply, w):
