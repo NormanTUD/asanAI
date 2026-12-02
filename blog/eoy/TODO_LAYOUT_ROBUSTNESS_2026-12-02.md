@@ -31,19 +31,27 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
    - Vergleichs-Dropdown, Aria-Label, Vergleichs-Readout und Untertitel nutzen Englisch: `compare`, `— compare —`, `comparison: A above, B below`.
    - **Status:** umgesetzt.
 
+3c. **[x] Tastatur: Ziffern-Sprung entfernen**
+   - Datei: `learnsys.js`
+   - `0`–`9` und mehrstellige Eingaben dürfen nicht mehr zu einer Folie/Position springen.
+   - `Ctrl+0` bleibt damit beim Browser-Zoom-Reset und wird nicht mehr abgefangen.
+   - **Status:** umgesetzt. `pressPositionDigit`, `posBuffer`/`posTimer` und der Keydown-Zweig sind entfernt; `esprima` OK.
+
 ## 2. Als Nächstes / mittel
 
-4. **[ ] Copy Heads: Scrollen und Canvas-Höhe bei kleinen Screens**
+4. **[x] Copy Heads: Scrollen und Canvas-Höhe bei kleinen Screens**
    - Datei: `demos/induction.js`
    - Demo-/Canvas-Bereich muss bei Platzmangel vertikal scrollen.
    - Canvas wächst mit dem verfügbaren Platz, aber mit Maximalhöhe.
    - Der ausgewählte untere Bereich darf nicht dauerhaft abgeschnitten sein.
+   - **Status:** umgesetzt. Der Induktions-Scene-Container scrollt bei Platzmangel; `fit()` vergrößert das Canvas modeabhängig (Copy mind. 520 px, Sequenz 820 px, Circuit 760 px).
 
-5. **[ ] Induktion / “Zwei Schichten, ein Trick”: Überlagerungen beseitigen**
+5. **[x] Induktion / “Zwei Schichten, ein Trick”: Überlagerungen beseitigen**
    - Datei: `demos/induction.js`
    - “nächstes Token: bellt”, “Wofür überhaupt?” und “Hund bellt … Hund bellt” dürfen sich bei kleinen Screens nicht überlagern.
    - Panels/Textblöcke umbrechen oder scrollen, statt übereinander zu liegen.
    - Gleiche Leitplanken wie bei Copy Heads.
+   - **Status:** umgesetzt. Die gestapelte Sequenzansicht bekommt bei engen/short Viewports mindestens 820 px Canvas-Höhe; Tooltip- und Heatmap-Positionen berücksichtigen den Scroll-Offset.
 
 6. **[ ] Concat: vertikales Scrollen ermöglichen**
    - Datei: `demos/headconcat.js`
@@ -82,6 +90,8 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
 
 ## Arbeitsstand
 
-- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3 und 3b; Syntaxcheck von `demos/residual.js` mit `esprima` OK.
-- **Aktuell:** als Nächstes Copy Heads/Induktion in `demos/induction.js`.
+- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3, 3b; Copy Heads und Induktion/“Zwei Schichten” (Punkte 4 und 5); Ziffern-Sprung entfernt (3c).
+- **Syntaxchecks:** `demos/residual.js`, `demos/induction.js`, `learnsys.js` mit `esprima` OK.
+- **Aktuell:** als Nächstes Concat in `demos/headconcat.js`.
+- **Hinweis:** Der Demo-Bereich scrollt bei Induktion vorerst intern; die von dir gewünschte globale Seiten-Scroll-Lösung kommt in Punkt 8.
 - **Hinweis:** Visuelle Prüfung bleibt laut Vorgabe vorerst aus.

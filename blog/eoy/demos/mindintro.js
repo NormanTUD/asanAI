@@ -60,7 +60,7 @@
           '</section>' +
           '<section class="ls-mi2-spectrum" data-tip="' + L("Invertiertes Spektrum: gleiche Worte, anderes Erleben.", "Inverted spectrum: same words, different experience.") + '">' +
             '<div class="ls-mi2-spectrum-head"><span>' + L("Other Minds", "Other minds") + '</span><b>' + L("Gleiche Worte, anderes Erleben", "Same words, different experience") + '</b></div>' +
-            '<p class="ls-mi2-spectrum-lead">' + L("A und B sehen dieselbe Tomate und sagen beide „rot“. Was A innerlich sieht, könnte B „grün“ nennen.", "A and B see the same tomato and both say “red.” What A sees inwardly could be what B calls “green.”") + '</p>' +
+            '<p class="ls-mi2-spectrum-lead">' + L("A und B sehen dieselbe Erdbeere und sagen beide „rot“. Was A innerlich sieht, könnte B „grün“ nennen.", "A and B see the same strawberry and both say “red.” What A sees inwardly could be what B calls “green.”") + '</p>' +
             '<figure class="ls-mi2-spectrum-fig"><img src="inverted_qualia_strawberry.jpg" alt="' + L("Invertierte Qualia: Eine Erdbeere, deren Farben innen anders erlebt werden.", "Inverted qualia: a strawberry whose colours are experienced differently inside.") + '"><figcaption>Was a bee, <a href="https://creativecommons.org/licenses/by-sa/2.5" target="_blank" rel="noopener">CC BY-SA 2.5</a>, via <a href="https://commons.wikimedia.org/wiki/File:Inverted_qualia_of_colour_strawberry.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>; <a href="https://en.wikipedia.org/wiki/Inverted_spectrum" target="_blank" rel="noopener">Inverted spectrum</a>.</figcaption></figure>' +
           '</section>' +
         '</aside>' +

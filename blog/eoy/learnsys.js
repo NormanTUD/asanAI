@@ -171,8 +171,6 @@
   var scrollNavAt = 0;
   var posCount = 10;
   var lastPosCount = -1;
-  var posBuffer = "";
-  var posTimer = 0;
   var suppressHash = false;
   var hashBound = false;
   var booted = false;
@@ -3624,24 +3622,6 @@
       }
     }
   }
-  function pressPositionDigit(digit) {
-    posBuffer += String(digit);
-    clearTimeout(posTimer);
-    posTimer = setTimeout(function () { posBuffer = ""; }, 500);
-    var n = parseInt(posBuffer, 10);
-    if (!isFinite(n)) return;
-    if (posBuffer.length === 1) {
-      goPosition(n > 0 ? n - 1 : 0);
-    } else {
-      goPosition(n > 0 ? n - 1 : 0);
-      posBuffer = "";
-      clearTimeout(posTimer);
-    }
-  }
-  function resetPositionBuffer() {
-    posBuffer = "";
-    clearTimeout(posTimer);
-  }
   function toggleHelp(force) {
     if (!els.help) return;
     var show = typeof force === "boolean" ? force : els.help.hidden;
@@ -4001,17 +3981,15 @@
           return;
         }
         if (els.app && els.app.classList.contains("is-text-open")) { setTextOpen(false); return; }
-        resetPositionBuffer(); hideTip(); toggleHelp(false); return;
+        hideTip(); toggleHelp(false); return;
       }
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
       if (e.target && (e.target.isContentEditable || (e.target.closest && e.target.closest('[contenteditable="true"]')))) return;
       if (e.repeat && cfg.eoySingle) { e.preventDefault(); return; }
-      if (/^[0-9]$/.test(e.key) && !e.altKey) { e.preventDefault(); pressPositionDigit(e.key); return; }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === " " || e.key === "PageDown" || e.key === "PageUp" || e.key === "Home" || e.key === "End") {
         navHintDismissed = true;
         renderNavHint();
       }
-      resetPositionBuffer();
       if (!cfg.eoySingle && e.ctrlKey && !e.altKey && !e.shiftKey) {
         if (e.key === "ArrowRight") { e.preventDefault(); nextFull(); return; }
         if (e.key === "ArrowLeft") { e.preventDefault(); prevFull(); return; }
