@@ -83,7 +83,7 @@
     "17": {
       "kicker": "Raum biegen",
       "title": "Der Raum biegt sich",
-      "body": "Die Wirklichkeit ist sehr hochdimensional. Schriftliche Sprache ist dagegen nur zweidimensional: Es gibt Zeichen, und die stehen auf einer langen Linie. Die Welt wird also zuerst auf Sprache projiziert und dann wieder in einen höheren Raum hochprojiziert. Die Aufgabe eines LLM ist es, Sätze vorherzusagen, die für die Wirklichkeit nützlich sind; diese hochdimensionale Bedeutung projiziert es dann wieder in eine zweidimensionale Bedeutung aus Text.\n\nEin neuronales Netz mit nichtlinearen Aktivierungen kann den Raum falten: In der Demo hebt eine Schicht die Punkte in eine höhere Dimension, eine Aktivierung biegt sie, und eine flache Ebene trennt die Klassen. Das FFN wendet pro Token eine gelernte nichtlineare Transformation an; die Biegung ist eine Intuition, kein wörtliches Falten."
+      "body": "Die Wirklichkeit ist sehr hochdimensional. Schriftliche Sprache ist dagegen nur zweidimensional: Es gibt Zeichen, und die stehen auf einer langen Linie. Die Welt wird also zuerst auf Sprache projiziert. Die Aufgabe eines LLM ist es, aufgrund eines gegebenen Kontextes Sätze vorherzusagen, die für die Wirklichkeit nützlich sind. Die in der Sprache auf zwei Dimensionen projizierte Bedeutung projiziert es in einen höheren Raum, um sie dort zu entfalten, und dann zurück in eine zweidimensionale Bedeutung aus Text.\n\nEin neuronales Netz mit nichtlinearen Aktivierungen kann den Raum falten: In der Demo hebt eine Schicht die Punkte in eine höhere Dimension, eine Aktivierung biegt sie, und eine flache Ebene trennt die Klassen. Das FFN wendet pro Token eine gelernte nichtlineare Transformation an; die Biegung ist eine Intuition, kein wörtliches Falten."
     },
     "18": {
       "kicker": "Feed-Forward-Netzwerk (FFN)",
@@ -240,7 +240,7 @@
     "17": {
       "kicker": "Bending space",
       "title": "Space bends",
-      "body": "Reality is very high-dimensional. Written language, by contrast, is only two-dimensional: there are characters, and they sit on one long line. The world is therefore first projected onto language and then projected back up into a higher space. The task of an LLM is to predict sentences that are useful for reality; it then projects this high-dimensional meaning back into a two-dimensional meaning made of text.\n\nA neural network with nonlinear activations can fold space: a layer lifts the points into a higher dimension, an activation bends them, and a flat plane separates the classes. The FFN applies a learned nonlinear transformation per token; the bend is an intuition, not a literal fold."
+      "body": "Reality is very high-dimensional. Written language, by contrast, is only two-dimensional: there are characters, and they sit on one long line. The world is therefore first projected onto language. The task of an LLM is to predict, given a context, sentences that are useful for reality. It projects the meaning, which language has flattened onto two dimensions, into a higher space so that it can unfold there, and then back into a two-dimensional meaning made of text.\n\nA neural network with nonlinear activations can fold space: a layer lifts the points into a higher dimension, an activation bends them, and a flat plane separates the classes. The FFN applies a learned nonlinear transformation per token; the bend is an intuition, not a literal fold."
     },
     "18": {
       "kicker": "Feed-forward network (FFN)",

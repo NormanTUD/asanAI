@@ -6556,8 +6556,9 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 .ls-rag-doc .ls-rag-pdf-page{font-size:10px}
 .ls-rag-doc .ls-rag-pdf-title h2{font-size:24px;line-height:1}
 .ls-rag-doc .ls-rag-pdf-title span{font-size:6px}
-.ls-rag-pdf-body{position:relative;display:flex;gap:12px;flex:1;min-height:0;overflow:hidden;font-size:clamp(8.2px,.55vw,14px)}
+.ls-rag-pdf-body{position:relative;display:flex;gap:12px;flex:1;min-height:0;overflow:hidden;font-size:max(var(--rag-pdf-fs,8.2px),clamp(8.8px,.55vw,14px))}
 .ls-rag-pdf-media{flex:0 0 130px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ls-rag-pdf-media--right{overflow:hidden;justify-content:flex-start}
 .ls-rag-doc .ls-rag-fig{margin:0;padding:2px;background:transparent}
 .ls-rag-doc .ls-rag-fig img{max-height:140px;width:100%;object-fit:cover}
 .ls-rag-doc .ls-rag-fig--old img{width:auto;max-width:100%;max-height:200px;margin:0 auto;object-fit:contain;background:transparent}
