@@ -25,9 +25,30 @@
     var nietzscheSource = DE
       ? "Friedrich Nietzsche, <i>Morgenröte</i>, Erstes Buch, § 48"
       : "Friedrich Nietzsche, <i>Daybreak</i>, Book I, § 48";
+    var videoSrc = "https://www.youtube-nocookie.com/embed/wawMjJUCMVw";
+    var videoUrl = "https://www.youtube.com/watch?v=wawMjJUCMVw";
+    var videoTitle = DE ? "McCulloch und Pitts: Das erste logische Neuron" : "McCulloch and Pitts: the first logical neuron";
+    var neuronTitle = DE ? "Das erste logische Neuron" : "The first logical neuron";
+    var neuronText = DE
+      ? "Walter Pitts und Warren McCulloch formulierten 1943 das erste logische Neuronenmodell."
+      : "Walter Pitts and Warren McCulloch formulated the first logical neuron model in 1943.";
 
     el.innerHTML =
       '<div class="ls-closing-stage">' +
+      '<div class="ls-closing-top">' +
+        '<div class="ls-closing-note">' +
+          '<span class="ls-closing-kicker">1943 · McCulloch &amp; Pitts</span>' +
+          '<b>' + esc(neuronTitle) + '</b>' +
+          '<p>' + esc(neuronText) + '</p>' +
+        '</div>' +
+        '<figure class="ls-closing-video">' +
+          '<div class="ls-closing-video-frame">' +
+            '<iframe src="' + videoSrc + '" title="' + esc(videoTitle) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+          '</div>' +
+          '<figcaption>Video · <a href="' + videoUrl + '" target="_blank" rel="noopener">YouTube</a></figcaption>' +
+        '</figure>' +
+      '</div>' +
+      '<div class="ls-closing-quotes">' +
       '<figure class="ls-closing-card">' +
         '<span class="ls-closing-index">01</span>' +
         '<blockquote class="ls-closing-text">“' + esc(noe) + '”</blockquote>' +
@@ -40,6 +61,7 @@
           esc(nietzscheAfter) + '</blockquote>' +
         '<figcaption class="ls-closing-source"><a href="' + nietzscheUrl + '" target="_blank" rel="noopener">' + nietzscheSource + '</a></figcaption>' +
       '</figure>' +
+      '</div>' +
       '</div>';
     root.appendChild(el);
 
