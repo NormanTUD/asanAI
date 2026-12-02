@@ -479,7 +479,22 @@
         '<b>' + (gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …")) + '</b>' +
         '<span>' + (gpt2.data ? gpt2.data.length + (DE ? " Token-Streams" : " token streams") : "") + ' · ' + (DE ? "896 Dimensionen" : "896 dimensions") + ' · ' + (DE ? "pro Token normalisiert" : "normalised per token") + '</span>';
     }
+    function buildGpt2Ticks() {
+      if (!gpt2Range) return;
+      var wrap = gpt2Range.querySelector(".ls-res-gpt2-ticks");
+      if (!wrap) return;
+      var total = GPT2_LAYERS.length;
+      if (wrap.children.length === total) return;
+      wrap.innerHTML = "";
+      for (var i = 0; i < total; i++) {
+        var tick = document.createElement("i");
+        tick.style.bottom = (i / Math.max(1, total - 1) * 100).toFixed(3) + "%";
+        if (i % 5 === 0 || i === total - 1) tick.className = "is-major";
+        wrap.appendChild(tick);
+      }
+    }
     function syncGpt2Slider() {
+      buildGpt2Ticks();
       if (!gpt2SliderRow) return;
       gpt2SliderRow.hidden = phase !== "gpt2";
       if (phase !== "gpt2") return;
@@ -1377,7 +1392,7 @@
       var matB = qwenMatrixOf(gpt2.compare);
       var modeLabel = gpt2.mode === "attn" ? "attention" : gpt2.mode === "ffn" ? "FFN" : (DE ? "Residual" : "residual");
       if (!sA || !sB || !matA || !matB) {
-        return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + (DE ? "Vergleich" : "compare") + ' · ' + modeLabel + '</span><b>' + (DE ? "Lade Vergleichsmatrix …" : "Loading comparison matrix …") + '</b>';
+        return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + "compare" + ' · ' + modeLabel + '</span><b>' + (DE ? "Lade Vergleichsmatrix …" : "Loading comparison matrix …") + '</b>';
       }
       var rows = Math.min(matA.length, matB.length);
       var lastA = sA.tokens.length - 1;
@@ -1475,7 +1490,7 @@
         ? '<span style="color:var(--ls-muted,#758198);margin-top:2px">' + (DE ? "Logit-Linse pro Layer (letztes Token, A/B, Layer anklickbar):" : "Logit lens per layer (last token, A/B, click a layer):") + '</span>' +
           '<span style="display:flex;flex-wrap:wrap;gap:3px 4px">' + lensCells.join("") + '</span>'
         : "";
-      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + (DE ? "Vergleich" : "compare") + ' · ' + modeLabel + (gpt2.diffOnly && gpt2.mode === "residual" ? ' · Δ' : '') + '</span>' +
+      return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + "compare" + ' · ' + modeLabel + (gpt2.diffOnly && gpt2.mode === "residual" ? ' · Δ' : '') + '</span>' +
         '<b>' + (DE ? "Letztes Token: A „" : "last token: A “") + esc(sA.text.trim()) + (DE ? "“ vs B „" : "” vs B “") + esc(sB.text.trim()) + (DE ? "“" : "”") + '</b>' +
         '<span>' + (DE ? "gleiche Werte in Layer " : "similar values in layer ") + li + ': ' + similar + ' / ' + gpt2.hidden + ' (' + (DE ? "≤1 % Abweichung" : "≤1% difference") + ')' +
           ' · ' + (DE ? "größtes Δ hier " : "largest Δ here ") + fmtV(maxHere) + '</span>' +
@@ -1517,10 +1532,10 @@
       var lensList = s.lens || [];
       var viewLayer = Math.max(0, Math.min(lensList.length - 1, Math.round(gpt2.target)));
       var viewLensItems = predBars(lensList[viewLayer] || [], 5);
-      var viewLensHTML = viewLensItems
-        ? '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Top 5 Vorhersagen in Layer " + viewLayer + " (letztes Token):" : "Top 5 predictions at layer " + viewLayer + " (last token):") + '</span>' +
-          '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + viewLensItems + '</span>'
-        : "";
+      var viewLensHTML = '<span class="ls-res-top5"' + (viewLensItems ? "" : ' aria-hidden="true"') + '>' +
+        '<span class="ls-res-top5-label">' + (viewLensItems ? (DE ? "Top 5 Vorhersagen in Layer " + viewLayer + " (letztes Token):" : "Top 5 predictions at layer " + viewLayer + " (last token):") : "") + '</span>' +
+        '<span class="ls-res-top5-items">' + viewLensItems + '</span>' +
+        '</span>';
       var lens = lensList.map(function (entry, i) {
         var best = entry && entry[0];
         var tok = best ? escAttr(String(best.token).replace(/^ /, "␣")) : "–";
@@ -1663,10 +1678,10 @@
       layerRow.appendChild(sel);
       var cmp = document.createElement("select");
       cmp.className = "ls-res-compare";
-      cmp.setAttribute("aria-label", DE ? "Mit einem Satz vergleichen" : "Compare with a sentence");
+      cmp.setAttribute("aria-label", "Compare with a sentence");
       var cmpOff = document.createElement("option");
       cmpOff.value = "-1";
-      cmpOff.textContent = DE ? "— vergleichen —" : "— compare —";
+      cmpOff.textContent = "— compare —";
       cmp.appendChild(cmpOff);
       gpt2.samples.forEach(function (s2, i) {
         var o = document.createElement("option");
@@ -1831,13 +1846,13 @@
       g.fillStyle = C.ink;
       g.font = '700 ' + Math.max(11, Math.min(16, w * 0.021)) + 'px "Barlow", sans-serif';
       g.textAlign = "left"; g.textBaseline = "alphabetic";
-      g.fillText("Qwen2-0.5B · " + (DE ? "Residualstrom aller Schichten" : "residual stream, all layers"), left, pad + 22);
+      g.fillText("Qwen2-0.5B · residual stream · all layers", left, pad + 22);
       g.fillStyle = C.soft;
       g.font = '600 ' + Math.max(7, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
       var s = gpt2.samples && gpt2.samples[gpt2.sample];
       if (s) {
         var subtitle = qwenCompareActive()
-          ? (DE ? "Vergleich: A oben, B unten" : "comparison: A above, B below")
+          ? "comparison: A above, B below"
           : ("“" + s.text.trim() + "”");
         g.fillText(subtitle + " · " + gpt2.hidden + (DE ? " Dimensionen" : " dimensions"), left, pad + 38);
       }
@@ -2650,13 +2665,26 @@
     return {
       update: function (s) {
         if (s && s.phase) {
+          var wasGpt2 = phase === "gpt2";
           separate = true;
           phase = s.phase === "stream" ? "stream" : s.phase === "gpt2" ? "gpt2" : "notebook";
           layer = 0;
           streamLayer = 0;
           resetStream();
           if (phase === "stream") { streamLayer = 0; normStep = 0; setStreamTarget(0, false, 0); }
-          if (phase === "gpt2") { loadGpt2Data(); gpt2.layer = 0; gpt2.target = 0; gpt2.userStopped = false; gpt2.playing = true; gpt2.nextAt = performance.now() + 1200; }
+          if (phase === "gpt2") {
+            loadGpt2Data();
+            if (!wasGpt2) {
+              gpt2.layer = 0;
+              gpt2.target = 0;
+              gpt2.userStopped = false;
+              gpt2.playing = true;
+              gpt2.nextAt = performance.now() + 1200;
+            } else {
+              gpt2.playing = !gpt2.userStopped;
+              if (gpt2.playing) gpt2.nextAt = Math.max(gpt2.nextAt || 0, performance.now() + 900);
+            }
+          }
           sync();
           draw();
           ensureLoop();
