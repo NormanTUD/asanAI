@@ -1243,9 +1243,9 @@
             "questions": [
               {
                 "id": "q-box-gauss-2",
-                "title": "Was macht die Methode?",
-                "body": "Sie minimiert die Summe der quadrierten Abstände zwischen Beobachtungen und Modell, den mittleren quadratischen Fehler (MSE). Große Abweichungen zählen quadratisch, kleine kaum.",
-                "tex": "",
+                "title": "Die Formel in 20 Sekunden",
+                "body": "Gesucht ist die Kurve, deren quadratische Abstände zu allen Punkten zusammen am kleinsten sind. Die Summe ist die Methode der kleinsten Quadrate; MSE ist derselbe Fehler, nur durch die Anzahl geteilt.",
+                "tex": "\\underbrace{\\hat\\theta}_{\\text{beste Parameter}} = \\arg\\min_{\\theta} \\underbrace{\\sum_{i=1}^{n} \\underbrace{(y_i - f_\\theta(x_i))^2}_{\\text{quadratischer Abstand}}}_{\\text{Summe aller Fehler}}",
                 "kind": "question"
               }
             ]
@@ -1614,9 +1614,9 @@
             "questions": [
               {
                 "id": "q-box-gauss-2",
-                "title": "Was macht die Methode?",
-                "body": "Sie minimiert die Summe der quadrierten Abstände zwischen Beobachtungen und Modell. MSE ist der gemittelte quadratische Fehler. Große Abweichungen zählen quadratisch, kleine kaum.",
-                "tex": "",
+                "title": "Die Formel in 20 Sekunden",
+                "body": "Gesucht ist die Kurve, deren quadratische Abstände zu allen Punkten zusammen am kleinsten sind. Die Summe ist die Methode der kleinsten Quadrate; MSE ist derselbe Fehler, nur durch die Anzahl geteilt.",
+                "tex": "\\underbrace{\\hat\\theta}_{\\text{beste Parameter}} = \\arg\\min_{\\theta} \\underbrace{\\sum_{i=1}^{n} \\underbrace{(y_i - f_\\theta(x_i))^2}_{\\text{quadratischer Abstand}}}_{\\text{Summe aller Fehler}}",
                 "kind": "question"
               }
             ]
@@ -1700,7 +1700,7 @@
         "title": "Text wird zu IDs",
         "kicker": "Tokenize",
         "watch": "",
-        "body": "Der Tokenizer trennt Texte in kleinere Bestandteile (sogenannte Tokens) auf, sodass diese Bestandteile möglichst viel Text mit möglichst wenig Tokens darstellen können. Diese Tokens können ganze Wörter sein, aber auch Leerzeichen, Satzzeichen oder Teile von Wörtern.\n\nDafür wird ein Algorithmus wie <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) benutzt. Byte Pair Encoding beginnt mit Zeichen oder Bytes und ersetzt wiederholt das häufigste Paar durch ein neues Symbol. Nach vielen Merges wird aus häufigen Zeichenfolgen ein einzelner Token. Das ist Datenkompression, gelernt aus dem Trainingskorpus.\n\nDas basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen.\n\nDer zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat.",
+        "body": "Der Tokenizer trennt Texte in kleinere Bestandteile (sogenannte Tokens) auf, sodass diese Bestandteile möglichst viel Text mit möglichst wenig Tokens darstellen können. Diese Tokens können ganze Wörter sein, aber auch Leerzeichen, Satzzeichen oder Teile von Wörtern.\n\nDafür wird ein Algorithmus wie <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) benutzt. Byte Pair Encoding beginnt mit Zeichen oder Bytes und ersetzt wiederholt das häufigste Paar durch ein neues Symbol. Nach vielen Merges wird aus häufigen Zeichenfolgen ein einzelner Token. Das ist Datenkompression, gelernt aus dem Trainingskorpus.\n\nDas basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen.\n\nDer zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat.\n\nGenau das ist <b>The Bitter Lesson</b> von Richard Sutton: <i>„The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.“</i> Kurz: Handgebaute Algorithmen, die Intelligenz vordenken, verlieren langfristig gegen Verfahren, die dem Computer viel Rechenleistung geben und ihn die Muster selbst finden lassen.",
         "groups": [
           {
             "id": "g-basics",
@@ -1771,7 +1771,7 @@
         ]
       },
       "edit": {
-        "body": "Der Tokenizer trennt Texte in kleinere Bestandteile (sogenannte Tokens) auf, so, dass diese Bestandteile möglichst viel Text mit möglichst wenig Tokens darstellen können. Diese Tokens können ganze Wörter sein, aber auch Leerzeichen, Satzzeichen oder Teile von Wörtern.\n\nDafür wirdein Algorithmus wie <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) benutzt. Byte Pair Encoding beginnt mit Zeichen oder Bytes und ersetzt wiederholt das häufigste Paar durch ein neues Symbol. Nach vielen Merges wird aus häufigen Zeichenfolgen ein einzelner Token. Das ist Datenkompression, gelernt aus dem Trainingskorpus.\n\nDas basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen.\n\nDer zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat.",
+        "body": "Der Tokenizer trennt Texte in kleinere Bestandteile (sogenannte Tokens) auf, so, dass diese Bestandteile möglichst viel Text mit möglichst wenig Tokens darstellen können. Diese Tokens können ganze Wörter sein, aber auch Leerzeichen, Satzzeichen oder Teile von Wörtern.\n\nDafür wirdein Algorithmus wie <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) benutzt. Byte Pair Encoding beginnt mit Zeichen oder Bytes und ersetzt wiederholt das häufigste Paar durch ein neues Symbol. Nach vielen Merges wird aus häufigen Zeichenfolgen ein einzelner Token. Das ist Datenkompression, gelernt aus dem Trainingskorpus.\n\nDas basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen.\n\nDer zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat.\n\nGenau das ist <b>The Bitter Lesson</b> von Richard Sutton: <i>„The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.“</i> Kurz: Handgebaute Algorithmen, die Intelligenz vordenken, verlieren langfristig gegen Verfahren, die dem Computer viel Rechenleistung geben und ihn die Muster selbst finden lassen.",
         "title": "Text wird zu IDs",
         "kicker": "Tokenize",
         "watch": "",

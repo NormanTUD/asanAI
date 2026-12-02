@@ -18,7 +18,7 @@
     "4": {
       "kicker": "Tokenize",
       "title": "Text wird zu IDs",
-      "body": "Der Tokenizer trennt Worte in einzelne Bestandteile. Diese werden mit einem Algorithmus, zum Beispiel <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) getrennt. Das basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen. Der zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat."
+      "body": "Der Tokenizer trennt Worte in einzelne Bestandteile. Diese werden mit einem Algorithmus, zum Beispiel <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>) getrennt. Das basiert auf zwei Gedanken: der erste ist Kompression: es sollen so wenig wie möglich Tokens benutzt werden müssen, um so viel wie möglich zu sagen. Der zweite ist, dass das Netzwerk so auch Worte bearbeiten kann, die es vorher nie gesehen hat, indem es sie in Bestandteile trennt und lernt, wie man Worte aus ihren Bestandteilen heraus versteht, auch wenn man das konkrete Wort vielleicht nie gesehen hat.\n\nGenau das ist <b>The Bitter Lesson</b> von Richard Sutton: <i>„The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.“</i> Kurz: Handgebaute Algorithmen, die Intelligenz vordenken, verlieren langfristig gegen Verfahren, die dem Computer viel Rechenleistung geben und ihn die Muster selbst finden lassen."
     },
     "5": {
       "kicker": "BPE",
@@ -175,7 +175,7 @@
     "4": {
       "kicker": "Tokenize",
       "title": "Text becomes IDs",
-      "body": "The tokenizer splits words into individual pieces. It splits them with an algorithm, for example <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>). Two ideas sit behind it: the first is compression, use as few tokens as possible to say as much as possible. The second is that the network can then process words it has never seen before, because it splits them into pieces and learns how words are built from their pieces, even if it never saw the concrete word."
+      "body": "The tokenizer splits words into individual pieces. It splits them with an algorithm, for example <b>B</b>yte <b>P</b>air <b>E</b>ncoding (<b>BPE</b>). Two ideas sit behind it: the first is compression, use as few tokens as possible to say as much as possible. The second is that the network can then process words it has never seen before, because it splits them into pieces and learns how words are built from their pieces, even if it never saw the concrete word.\n\nThat is exactly <b>The Bitter Lesson</b> by Richard Sutton: <i>“The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.”</i> In short: hand-built algorithms that try to encode how we think lose in the long run to methods that give the computer lots of compute and let it find the patterns itself."
     },
     "5": {
       "kicker": "BPE",
