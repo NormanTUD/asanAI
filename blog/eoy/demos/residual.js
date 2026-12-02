@@ -129,10 +129,9 @@
       gpt2.layer = v;
       gpt2.target = v;
       gpt2.nextAt = 0;
-      gpt2.userStopped = false;
       pauseGpt2(60000);
       syncGpt2Slider();
-      if (readout) readout.innerHTML = gpt2ReadoutHTML();
+      if (readout) readout.innerHTML = qwenReadoutHTML();
       if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
       draw();
     }
@@ -288,8 +287,21 @@
       userStopped: false
     };
     var gpt2ResumeTimer = 0;
-    function gpt2Asset() {
-      return api.asset ? api.asset("gpt2test/qwen_residual_full.json") : "gpt2test/qwen_residual_full.json";
+    function qwenPredictionsAsset() {
+      return api.asset ? api.asset("gpt2test/qwen_predictions.json") : "gpt2test/qwen_predictions.json";
+    }
+    function qwenMatrixAsset(i) {
+      var p = "gpt2test/qwen_matrices/s" + i + ".bin";
+      return api.asset ? api.asset(p) : p;
+    }
+    var qperf = window.__qwenPerf = window.__qwenPerf || {
+      events: [],
+      summary: function () { return this.events.slice(); }
+    };
+    function qlog(name, data) {
+      var t = (window.performance && performance.now) ? performance.now() : Date.now();
+      qperf.events.push({ t: Math.round(t * 10) / 10, name: name, data: data == null ? "" : data });
+      try { console.debug("[qwen] " + name, data == null ? "" : data); } catch (e) {}
     }
     function gpt2Matrix() {
       if (!gpt2.samples || !gpt2.samples[gpt2.sample]) return null;
@@ -400,26 +412,118 @@
       if (gpt2.samples || gpt2.loading) return;
       gpt2.loading = true;
       gpt2.error = "";
-      fetch(gpt2Asset(), { cache: "force-cache" }).then(function (res) {
+      var t0 = performance.now();
+      qlog("predictions:start", qwenPredictionsAsset());
+      prefetchQwenMatrix(0);
+      fetch(qwenPredictionsAsset(), { cache: "force-cache" }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
+        return res.text().then(function (txt) {
+          var t1 = performance.now();
+          var data = JSON.parse(txt);
+          qlog("predictions:parsed", { bytes: txt.length, fetchMs: Math.round(t1 - t0), parseMs: Math.round(performance.now() - t1) });
+          return data;
+        });
       }).then(function (data) {
         if (!data || !data.samples || !data.samples.length) throw new Error("empty data");
-        gpt2.samples = data.samples;
+        gpt2.samples = data.samples.map(function (s) {
+          s.residual = null;
+          s.attn_out = null;
+          s.ffn_out = null;
+          s._loading = false;
+          return s;
+        });
         gpt2.hidden = data.meta.hidden_size;
+        gpt2.nLayers = data.meta.num_hidden_layers;
         rebuildGpt2Layers(data.meta.num_hidden_layers);
         gpt2.loading = false;
         setQwenSample(0);
-        gpt2.playing = !reduced;
-        gpt2.nextAt = performance.now() + 900;
-        gpt2.maxAbs = gpt2MaxAbs();
-        gpt2.activity = gpt2Activity();
-        sync();
-        draw();
-        ensureLoop();
       }).catch(function (err) {
         gpt2.loading = false;
         gpt2.error = String(err && err.message ? err.message : err);
+        qlog("predictions:error", gpt2.error);
+        sync();
+        draw();
+      });
+    }
+    var qwenMatrixPending = {};
+    function fetchQwenMatrix(index) {
+      if (!qwenMatrixPending[index]) {
+        var t0 = performance.now();
+        qwenMatrixPending[index] = fetch(qwenMatrixAsset(index), { cache: "force-cache" }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.arrayBuffer();
+        }).then(function (buf) {
+          qlog("matrix:fetched", { sample: index, bytes: buf.byteLength, fetchMs: Math.round(performance.now() - t0) });
+          return buf;
+        });
+      }
+      return qwenMatrixPending[index];
+    }
+    function prefetchQwenMatrix(index) {
+      var s = gpt2.samples && gpt2.samples[index];
+      if (s && (s.residual || s._loading)) return;
+      fetchQwenMatrix(index).catch(function () {});
+    }
+    function applyQwenMatrix(index, buf, fetchMs) {
+      var s = gpt2.samples && gpt2.samples[index];
+      if (!s) return;
+      var t1 = performance.now();
+      var D = gpt2.hidden;
+      var T = s.tokens.length;
+      var L = gpt2.nLayers || (GPT2_LAYERS.length - 1);
+      var f32 = new Float32Array(buf);
+      var oRes = (L + 1) * T * D;
+      var oAtt = L * T * D;
+      var oFfn = L * T * D;
+      if (f32.length < oRes + oAtt + oFfn) {
+        throw new Error("matrix too short: " + f32.length + " < " + (oRes + oAtt + oFfn));
+      }
+      function slice(off, layers) {
+        var out = [];
+        var p = off;
+        for (var l = 0; l < layers; l++) {
+          var layer = [];
+          for (var t = 0; t < T; t++) {
+            var row = new Array(D);
+            for (var d = 0; d < D; d++) row[d] = f32[p++];
+            layer.push(row);
+          }
+          out.push(layer);
+        }
+        return out;
+      }
+      s.residual = slice(0, L + 1);
+      s.attn_out = slice(oRes, L);
+      s.ffn_out = slice(oRes + oAtt, L);
+      s._loading = false;
+      delete qwenMatrixPending[index];
+      qlog("matrix:decoded", {
+        sample: index,
+        bytes: buf.byteLength,
+        fetchMs: fetchMs,
+        decodeMs: Math.round(performance.now() - t1),
+        values: f32.length
+      });
+      if (gpt2.sample === index) {
+        gpt2.maxAbs = gpt2MaxAbs();
+        gpt2.activity = gpt2Activity();
+      }
+      sync();
+      draw();
+      ensureLoop();
+    }
+    function loadQwenMatrix(index) {
+      var s = gpt2.samples && gpt2.samples[index];
+      if (!s || s.residual || s._loading) return;
+      s._loading = true;
+      var t0 = performance.now();
+      qlog("matrix:start", { sample: index, url: qwenMatrixAsset(index) });
+      fetchQwenMatrix(index).then(function (buf) {
+        applyQwenMatrix(index, buf, Math.round(performance.now() - t0));
+      }).catch(function (err) {
+        s._loading = false;
+        gpt2.error = String(err && err.message ? err.message : err);
+        qlog("matrix:error", gpt2.error);
         sync();
         draw();
       });
@@ -1115,6 +1219,7 @@
     }
     function setQwenSample(index) {
       if (!gpt2.samples || !gpt2.samples[index]) return;
+      var wasStopped = gpt2.userStopped;
       gpt2.sample = index;
       var s = gpt2.samples[index];
       gpt2.data = s.tokens.map(function (tok, i) { return { token: tok, token_id: i, layers: [] }; });
@@ -1124,36 +1229,71 @@
       gpt2.dimOffset = 0;
       gpt2.layer = 0;
       gpt2.target = 0;
-      gpt2.playing = true;
-      gpt2.userStopped = false;
+      gpt2.userStopped = wasStopped;
+      gpt2.playing = !wasStopped && !reduced;
       gpt2.nextAt = performance.now() + 900;
-      gpt2.maxAbs = gpt2MaxAbs();
-      gpt2.activity = gpt2Activity();
+      gpt2.maxAbs = 1;
+      gpt2.activity = [];
+      qlog("sample:switch", { index: index, text: s.text.trim(), stopped: wasStopped, cached: !!s.residual });
+      loadQwenMatrix(index);
+      sync();
+      draw();
+      ensureLoop();
     }
     function qwenReadoutHTML() {
       if (!gpt2.samples || !gpt2.samples[gpt2.sample] || !gpt2.data) {
         return '<span class="ls-res-phase-label">Qwen2-0.5B</span><b>' + (DE ? "Lädt …" : "Loading …") + '</b>';
       }
       var s = gpt2.samples[gpt2.sample];
-      var modeLabel = gpt2.mode === "attn" ? (DE ? "Attention-Output" : "attention output") : gpt2.mode === "ffn" ? "FFN-Output" : (DE ? "Residualstrom" : "residual stream");
-      var mx = 0;
-      if (s.stats) {
-        [s.stats.residual_max, s.stats.attn_max, s.stats.ffn_max].forEach(function (arr) {
-          (arr || []).forEach(function (v) { if (v > mx) mx = v; });
-        });
+      var modeLabel = gpt2.mode === "attn" ? "attention" : gpt2.mode === "ffn" ? "FFN" : (DE ? "Residual" : "residual");
+      var statKey = gpt2.mode === "attn" ? "attn_max" : gpt2.mode === "ffn" ? "ffn_max" : "residual_max";
+      var statArr = (s.stats && s.stats[statKey]) || [];
+      var statIdx = Math.max(0, Math.min(statArr.length - 1, Math.round(gpt2.layer)));
+      var mx = statArr.length ? statArr[statIdx] : 0;
+      function fmtAbs(v) {
+        return v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
       }
-      var topItems = (s.top || []).map(function (d) {
-        var w = Math.max(2, Math.min(58, d.prob * 130));
-        return '<span style="display:inline-flex;align-items:center;gap:4px;margin:1px 7px 1px 0;font-variant-numeric:tabular-nums">' +
-          '<i style="display:inline-block;height:7px;width:' + w + 'px;border-radius:2px;background:var(--ls-gold,#e7ad55)"></i>' +
-          '<em style="font-style:normal;font-weight:600;color:var(--ls-ink,#17243a)">' + esc(String(d.token).replace(/^ /, "␣")) + '</em>' +
-          '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(2) + '%</small></span>';
+      var topItems = (s.top || []).slice(0, 8).map(function (d) {
+        var tw = Math.max(4, Math.min(54, d.prob * 150));
+        return '<span style="display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums">' +
+          '<i style="display:inline-block;height:7px;width:' + tw + 'px;border-radius:2px;background:var(--ls-gold,#e7ad55)"></i>' +
+          '<b style="font-weight:600">' + esc(String(d.token).replace(/^ /, "␣")) + '</b>' +
+          '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(1) + '%</small></span>';
       }).join("");
+      var prof = (s.stats && s.stats[statKey]) || [];
+      var pmax = 1;
+      prof.forEach(function (v) { if (v > pmax) pmax = v; });
+      var layerNow = Math.round(gpt2.layer);
+      var bars = prof.map(function (v, i) {
+        var hh = Math.max(2, Math.round(v / pmax * 16));
+        return '<span data-qwen-layer="' + i + '" title="Layer ' + i + ' · max |x| ' + v.toFixed(1) + '" style="display:inline-block;width:5px;height:' + hh + 'px;background:' + (i === layerNow ? 'var(--ls-gold,#e7ad55)' : 'var(--ls-petrol,#004b6f)') + ';opacity:' + (i === layerNow ? '1' : '0.32') + ';border-radius:1px;cursor:pointer"></span>';
+      }).join("");
+      var topDims = "";
+      var mat = gpt2Matrix();
+      if (mat) {
+        var li = Math.max(0, Math.min(mat.length - 1, Math.round(gpt2.layer)));
+        var lm = mat[li];
+        var best = [];
+        for (var d = 0; d < gpt2.hidden; d++) {
+          var bv = 0;
+          for (var t = 0; t < lm.length; t++) {
+            var vv = Math.abs(lm[t][d] || 0);
+            if (vv > bv) bv = vv;
+          }
+          best.push([d, bv]);
+        }
+        best.sort(function (a, b) { return b[1] - a[1]; });
+        topDims = best.slice(0, 6).map(function (pair) {
+          return '<span style="white-space:nowrap">d' + pair[0] + ' <b style="font-weight:600">' + fmtAbs(pair[1]) + '</b></span>';
+        }).join(" · ");
+      }
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + '</span>' +
         '<b>' + gpt2LayerText() + '</b>' +
-        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (DE ? " Dimensionen · max |x| " : " dimensions · max |x| ") + mx.toFixed(2) + ' · ' + (DE ? "waagrecht scrollen für alle Dimensionen" : "scroll sideways for all dimensions") + '</span>' +
-        '<span style="font-weight:600;color:var(--ls-ink,#17243a)">' + (DE ? "Top-20 nächste Token für „" : "Top-20 next tokens for “") + esc(s.text.trim()) + (DE ? "“" : "”") + '</span>' +
-        '<span style="display:flex;flex-wrap:wrap;gap:2px 0">' + topItems + '</span>';
+        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ") + fmtAbs(mx) + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
+        '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Nächster Token für „" : "next token for “") + esc(s.text.trim()) + (DE ? "“ (top 8)" : "” (top 8)") + '</span>' +
+        '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + topItems + '</span>' +
+        '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer") + '">' + bars + '</span>' +
+        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "Größte Dimensionen in dieser Schicht: " : "largest dimensions this layer: ") + topDims + '</span>';
     }
     function buildQwenControls() {
       if (!gpt2.samples) return;
@@ -1167,6 +1307,7 @@
           gpt2.mode = m.id;
           gpt2.maxAbs = gpt2MaxAbs();
           gpt2.activity = gpt2Activity();
+          qlog("mode:switch", { mode: gpt2.mode });
           sync();
           draw();
         });
@@ -1191,6 +1332,7 @@
       layerRow.appendChild(sel);
     }
     function drawQwen(C, w, h, g, now) {
+      var tStart = performance.now();
       var pad = Math.max(8, Math.min(16, w * 0.018));
       var railW = Math.max(96, Math.min(120, w * 0.2));
       var left = pad + railW;
@@ -1214,24 +1356,24 @@
       var s = gpt2.samples && gpt2.samples[gpt2.sample];
       if (s) g.fillText("“" + s.text.trim() + "” · " + gpt2.hidden + (DE ? " Dimensionen" : " dimensions"), left, pad + 38);
 
-      if (!gpt2.samples || !gpt2.data || !gpt2.data.length) {
+      if (!gpt2.samples || !gpt2.data || !gpt2.data.length || !gpt2Matrix()) {
         g.fillStyle = gpt2.error ? C.lilac : C.muted;
         g.font = '600 ' + Math.max(9, Math.min(12, w * 0.016)) + 'px "Open Sans", sans-serif';
         g.fillText(gpt2.error
           ? (DE ? "Qwen-Daten konnten nicht geladen werden: " + gpt2.error : "Could not load Qwen data: " + gpt2.error)
-          : (DE ? "Lade Qwen-Aktivierungen …" : "Loading Qwen activations …"), left, pad + 62);
+          : (gpt2.samples ? (DE ? "Lade Satz-Matrix …" : "Loading sentence matrix …") : (DE ? "Lade Qwen-Vorhersagen …" : "Loading Qwen predictions …")), left, pad + 62);
         return;
       }
 
       var top = pad + 52;
-      var bottom = h - pad - 34;
+      var bottom = h - pad - 48;
       var rows = gpt2.data.length;
       var gap = Math.max(2, Math.min(5, h * 0.009));
       var rowH = (bottom - top - gap * (rows - 1)) / rows;
       var labelW = Math.min(86, Math.max(48, (right - left) * 0.16));
       var plotX = left + labelW + 6;
       var plotW = Math.max(80, right - plotX - 4);
-      var slot = Math.max(3, Math.min(9, plotW / 96));
+      var slot = Math.max(2, Math.min(5, plotW / 240));
       var visible = Math.max(8, Math.floor(plotW / slot));
       gpt2.visible = Math.min(visible, gpt2.hidden);
       var maxOffset = Math.max(0, gpt2.hidden - gpt2.visible);
@@ -1328,24 +1470,71 @@
         g.fillText("d" + dd, plotX + slot * (dd - offset + 0.5), bottom + 12);
       }
 
-      var sbY = h - pad - 14;
+      var sbY = h - pad - 9;
       var sbX = plotX;
       var sbW = plotW;
       g.fillStyle = V.alpha(C.lineStrong, 0.25);
-      rr(g, sbX, sbY, sbW, 6, 3); g.fill();
+      rr(g, sbX, sbY, sbW, 4, 2); g.fill();
       var thumbW = Math.max(20, sbW * (gpt2.visible / gpt2.hidden));
       var thumbX = sbX + (sbW - thumbW) * (maxOffset ? gpt2.dimOffset / maxOffset : 0);
       g.fillStyle = V.alpha(C.petrol, 0.7);
-      rr(g, thumbX, sbY, thumbW, 6, 3); g.fill();
-      gpt2.scrollTrack = { x: sbX, y: sbY - 4, w: sbW, h: 14 };
+      rr(g, thumbX, sbY, thumbW, 4, 2); g.fill();
+      gpt2.scrollTrack = { x: sbX, y: sbY - 5, w: sbW, h: 14 };
 
       g.fillStyle = C.muted;
       g.font = '600 ' + Math.max(7, Math.min(9, w * 0.011)) + 'px "Open Sans", sans-serif';
       g.textAlign = "left"; g.textBaseline = "alphabetic";
-      g.fillText((DE ? "Dimensionen " : "dimensions ") + offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden + " · " + (DE ? "waagrecht scrollen" : "scroll sideways"), left, h - pad - 6);
-      g.textAlign = "right";
-      g.fillText(activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / " + (GPT2_LAYERS.length - 1) : "transformer block " + activeLayer + " / " + (GPT2_LAYERS.length - 1)), right, h - pad - 6);
+      var leftTxt = (DE ? "Dimensionen " : "dimensions ") + offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden + " · " + (DE ? "waagrecht scrollen" : "scroll sideways");
+      if (g.measureText(leftTxt).width > right - left) {
+        leftTxt = (DE ? "Dimensionen " : "dimensions ") + offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden;
+      }
+      if (g.measureText(leftTxt).width > right - left) {
+        leftTxt = offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden;
+      }
+      g.fillText(leftTxt, left, h - pad - 22);
+      var rightTxt = activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / " + (GPT2_LAYERS.length - 1) : "transformer block " + activeLayer + " / " + (GPT2_LAYERS.length - 1));
+      var lw = g.measureText(leftTxt).width;
+      var rw = g.measureText(rightTxt).width;
+      if (right - rw > left + lw + 18) {
+        g.textAlign = "right";
+        g.fillText(rightTxt, right, h - pad - 22);
+      }
+
+      qperf.drawMs = Math.round((performance.now() - tStart) * 100) / 100;
+      if (performance.now() - (qperf.lastDrawLog || 0) > 1000) {
+        qperf.lastDrawLog = performance.now();
+        qlog("draw", {
+          ms: qperf.drawMs,
+          layer: activeLayer,
+          mode: gpt2.mode,
+          sample: gpt2.sample,
+          offset: offset,
+          visible: gpt2.visible,
+          tokens: rows
+        });
+      }
     }
+    if (readout) readout.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      var sb = target.closest("[data-qwen-sample]");
+      if (sb) {
+        setQwenSample(parseInt(sb.getAttribute("data-qwen-sample"), 10) || 0);
+        return;
+      }
+      var lb = target.closest("[data-qwen-layer]");
+      if (lb) {
+        var li = parseInt(lb.getAttribute("data-qwen-layer"), 10) || 0;
+        gpt2.layer = li;
+        gpt2.target = li;
+        gpt2.userStopped = true;
+        gpt2.playing = false;
+        gpt2.pauseUntil = 0;
+        if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+        sync();
+        draw();
+      }
+    });
     canvas.addEventListener("wheel", function (e) {
       if (phase !== "gpt2") return;
       var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
