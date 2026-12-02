@@ -22,8 +22,7 @@
       quote: "The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.",
       quoteBy: "Richard Sutton, The Bitter Lesson (2019)",
       joke: "Die scherzhafte Variante von Frederick Jelinek (1988): <i>“Every time I fire a linguist, the performance of the speech recognizer goes up.”</i>",
-      inner: "innen: FFN + Attention",
-      outer: "außen: gesamt inkl. Embedding + Output",
+      hoverDefault: "Fahre über einen farbigen Ring: Dann siehst du Modell, genaue Zahl und Anteil.",
       ffn: "FFN",
       attn: "Attention",
       other: "Embedding + Output",
@@ -40,8 +39,7 @@
       quote: "The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin […] We have to learn the bitter lesson that building in how we think we think does not work in the long run.",
       quoteBy: "Richard Sutton, The Bitter Lesson (2019)",
       joke: "Frederick Jelinek's joking version (1988): <i>“Every time I fire a linguist, the performance of the speech recognizer goes up.”</i>",
-      inner: "inner: FFN + attention",
-      outer: "outer: total incl. embedding + output",
+      hoverDefault: "Hover a coloured ring to see the model, exact number, and share.",
       ffn: "FFN",
       attn: "Attention",
       other: "Embedding + output",
@@ -79,8 +77,8 @@
         '<section class="ls-fb-panel">' +
           '<div class="ls-fb-model"><b class="ls-fb-name"></b><span class="ls-fb-detail"></span></div>' +
           '<div class="ls-fb-chart-wrap">' +
-            '<div class="ls-fb-chart"><svg class="ls-fb-svg" viewBox="0 0 200 200" role="img" aria-label="' + esc(labels.inner + ' / ' + labels.outer) + '"><g class="ls-fb-rings"></g></svg><div class="ls-fb-center"><b class="ls-fb-total-value"></b><span>' + esc(labels.total) + '</span></div></div>' +
-            '<div class="ls-fb-ringlabels"><span><i class="is-inner"></i>' + esc(labels.inner) + '</span><span><i class="is-outer"></i>' + esc(labels.outer) + '</span></div>' +
+            '<div class="ls-fb-chart"><svg class="ls-fb-svg" viewBox="0 0 200 200" role="img" aria-label="' + esc(labels.title) + '"><g class="ls-fb-rings"></g></svg><div class="ls-fb-center"><b class="ls-fb-total-value"></b><span>' + esc(labels.total) + '</span></div></div>' +
+            '<p class="ls-fb-hover" aria-live="polite">' + esc(labels.hoverDefault) + '</p>' +
           '</div>' +
           '<div class="ls-fb-legend">' +
             '<span class="is-ffn"><i></i><b class="ls-fb-ffn"></b> ' + esc(labels.ffn) + '</span>' +
@@ -108,13 +106,14 @@
     var trainValue = el.querySelector(".ls-fb-train-value");
     var trainNote = el.querySelector(".ls-fb-train-note");
     var ringsEl = el.querySelector(".ls-fb-rings");
+    var hoverEl = el.querySelector(".ls-fb-hover");
     var tabs = Array.prototype.slice.call(el.querySelectorAll("[data-fb-model]"));
     var index = 0;
 
-    function arc(r, start, len, cls, width) {
+    function arc(r, start, len, cls, width, kind, name, value, pctText, corePct, scope) {
       var C = 2 * Math.PI * r;
       var visible = Math.max(0, len * C - 2.5);
-      return '<circle class="ls-fb-arc ' + cls + '" cx="100" cy="100" r="' + r + '" fill="none" stroke-width="' + width + '" stroke-dasharray="' + visible + ' ' + (C - visible) + '" stroke-dashoffset="' + (-start * C) + '" transform="rotate(-90 100 100)"/>';
+      return '<circle class="ls-fb-arc ' + cls + '" data-kind="' + esc(kind) + '" data-name="' + esc(name) + '" data-value="' + esc(value) + '" data-pct="' + esc(pctText) + '" data-core-pct="' + esc(corePct || "") + '" data-scope="' + esc(scope) + '" cx="100" cy="100" r="' + r + '" fill="none" stroke-width="' + width + '" stroke-dasharray="' + visible + ' ' + (C - visible) + '" stroke-dashoffset="' + (-start * C) + '" transform="rotate(-90 100 100)"/>';
     }
     function render(model) {
       var other = Math.max(0, model.total - model.ffn - model.attn);
@@ -129,12 +128,14 @@
       trainValue.textContent = model.train;
       trainNote.textContent = model.trainNote;
       var ffnInner = model.ffn / coreTotal;
+      ringsEl.classList.remove("has-hot");
+      hoverEl.textContent = labels.hoverDefault;
       ringsEl.innerHTML =
-        arc(78, 0, model.ffn / model.total, "is-ffn is-outer", 14) +
-        arc(78, model.ffn / model.total, model.attn / model.total, "is-attn is-outer", 14) +
-        arc(78, (model.ffn + model.attn) / model.total, other / model.total, "is-other is-outer", 14) +
-        arc(52, 0, ffnInner, "is-ffn is-inner", 18) +
-        arc(52, ffnInner, 1 - ffnInner, "is-attn is-inner", 18);
+        arc(78, 0, model.ffn / model.total, "is-ffn is-outer", 14, "ffn", labels.ffn, mr(model.ffn), pct(model.ffn, model.total), "", "total") +
+        arc(78, model.ffn / model.total, model.attn / model.total, "is-attn is-outer", 14, "attn", labels.attn, mr(model.attn), pct(model.attn, model.total), "", "total") +
+        arc(78, (model.ffn + model.attn) / model.total, other / model.total, "is-other is-outer", 14, "other", labels.other, mr(other), pct(other, model.total), "", "total") +
+        arc(52, 0, ffnInner, "is-ffn is-inner", 18, "ffn", labels.ffn, mr(model.ffn), pct(model.ffn, model.total), pct(model.ffn, coreTotal), "core") +
+        arc(52, ffnInner, 1 - ffnInner, "is-attn is-inner", 18, "attn", labels.attn, mr(model.attn), pct(model.attn, model.total), pct(model.attn, coreTotal), "core");
       tabs.forEach(function (b) {
         var on = b.getAttribute("data-fb-model") === model.id;
         b.classList.toggle("is-on", on);
@@ -151,6 +152,38 @@
         if (found >= 0) go(found);
       });
     });
+    function hoverText(arcEl) {
+      var name = arcEl.getAttribute("data-name");
+      var scope = arcEl.getAttribute("data-scope");
+      var value = arcEl.getAttribute("data-value");
+      var pctText = arcEl.getAttribute("data-pct");
+      var corePct = arcEl.getAttribute("data-core-pct");
+      if (scope === "core") {
+        return name + (DE ? " im Transformer-Kern: " : " in the transformer core: ") + value + " · " + corePct + (DE ? " des Kerns · " : " of the core · ") + pctText + (DE ? " des Gesamtmodells." : " of the total model.");
+      }
+      return name + (DE ? " im Gesamtmodell: " : " in the total model: ") + value + " · " + pctText + ".";
+    }
+    function hot(arcEl) {
+      Array.prototype.forEach.call(ringsEl.querySelectorAll(".ls-fb-arc"), function (a) {
+        a.classList.toggle("is-hot", a === arcEl);
+      });
+      ringsEl.classList.add("has-hot");
+      hoverEl.textContent = hoverText(arcEl);
+    }
+    function clearHot() {
+      Array.prototype.forEach.call(ringsEl.querySelectorAll(".ls-fb-arc"), function (a) { a.classList.remove("is-hot"); });
+      ringsEl.classList.remove("has-hot");
+      hoverEl.textContent = labels.hoverDefault;
+    }
+    ringsEl.addEventListener("pointerover", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest(".ls-fb-arc") : null;
+      if (a) hot(a);
+    });
+    ringsEl.addEventListener("pointerout", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest(".ls-fb-arc") : null;
+      if (a && (!e.relatedTarget || !a.contains(e.relatedTarget))) clearHot();
+    });
+    ringsEl.addEventListener("pointerleave", clearHot);
     render(models[0]);
 
     return {

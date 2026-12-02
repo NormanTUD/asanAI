@@ -9391,3 +9391,10 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-fb-chart{width:136px;height:136px;flex-basis:136px}
   .ls-fb-photo img{height:112px}
 }
+
+.ls-fb-arc{pointer-events:stroke;cursor:help;transition:stroke-dasharray .4s ease,stroke-dashoffset .4s ease,stroke-width .15s ease,opacity .15s ease}
+.ls-fb-rings.has-hot .ls-fb-arc:not(.is-hot){opacity:.35}
+.ls-fb-arc.is-hot{stroke-width:21;filter:drop-shadow(0 0 3px rgba(0,30,40,.22))}
+.ls-fb-hover{margin:0;min-height:3.4em;font:600 9.5px/1.4 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-fb-hover:empty{display:none}
+@media (max-width:560px){.ls-fb-hover{min-height:0}}

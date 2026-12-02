@@ -352,7 +352,7 @@ def strip(c, t, cur, w):
 
 class SoundApp(App):
     CSS = """#top{height:3;} #prompt{width:1fr;} #one{width:20;} #pred{height:auto;padding:0 1;} #mid{height:1fr;}
-    #tokens{width:42;} #vizscroll{width:1fr;border:round $accent;} #viz{padding:0 1;} #think{height:4;padding:0 1;}
+    #tokens{width:42;} #vizscroll{width:1fr;border:round $accent;} #viz{padding:0 1;} #think{height:auto;max-height:18;padding:0 1;}
     #buttons{height:3;} #all{min-width:24;} #status{height:1;padding:0 1;color:$text-muted;}"""
     BINDINGS = [("f5", "pall", "Alle abspielen"), ("f6", "psel", "Markierte"), ("f7", "psolo", "Solo"), ("f8", "stop", "Stop"),
                 ("f3", "up", "Hoch"), ("f4", "down", "Runter"), ("f10", "toggle", "Haken"), ("f2", "options", "Optionen"),
@@ -513,17 +513,19 @@ class SoundApp(App):
             l, act = cur.get(t, (c.L - 1, False)); o.append_text(self.block(t, l, act, hl, ply, w))
         self.query_one("#viz", Static).update(o)
         if hl != self._hl: self._hl = hl; self.query_one("#vizscroll").scroll_to(y=max(0, hl * 4 - 4), animate=False)
-        def trail(t):
-            l = cur.get(t, (c.L - 1, 0))[0]; ws = []
-            for k in range(l + 1):
-                x = c.lt[k][t]
-                if not ws or ws[-1] != x: ws.append(x)
-            return " → ".join(repr(x) for x in ws[-8:])
-        tx = Text.assemble(("Gedanken ", "dim"), (f"{hl} {c.tokens[hl]!r}", "bold"), (": ", "dim"), trail(hl))
-        if c.T - 1 != hl:
-            tx.append("\n"); tx.append_text(Text.assemble(("Satzende ", "dim"), (f"{c.T - 1} {c.tokens[-1]!r}", "bold"),
-                                                          (": ", "dim"), trail(c.T - 1)))
-        self.query_one("#think", Static).update(tx)
+    def grid(t, title):
+        l0 = cur.get(t, (c.L - 1, False))[0]
+        cw = 20; nc = max(1, (self.query_one("#think").size.width - 2) // cw)
+        o = Text(title + "\n", "bold")
+        for l in range(c.L):
+            cell = f"{l:02d} {c.lt[l][t]!r:<10.10} {c.lp[l, t]:>4.0%}".ljust(cw)
+            o.append(cell, "bold black on green" if l == l0 else col(c.lid[l, t]))
+            if (l + 1) % nc == 0: o.append("\n")
+        return o
+    tx = grid(hl, f"Gedanken (Logit Lens) Token {hl} {c.tokens[hl]!r}, Vorhersage fuers naechste Token")
+    if c.T - 1 != hl:
+        tx.append("\n"); tx.append_text(grid(c.T - 1, f"Satzende Token {c.T - 1} {c.tokens[-1]!r}"))
+    self.query_one("#think", Static).update(tx)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
