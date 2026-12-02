@@ -2198,6 +2198,18 @@
     core.canvasTip(canvas, function (x, y) {
       if (phase === "gpt2") {
         if (!gpt2.data) return gpt2.error ? (DE ? "Qwen-Daten fehlen: " + gpt2.error : "Qwen data missing: " + gpt2.error) : (DE ? "Qwen-Daten werden geladen." : "Loading Qwen data.");
+        if (qwenCompareActive() && qwenCompare.geom) {
+          var tgm = qwenCompare.geom;
+          if (x >= tgm.x && x <= tgm.x + tgm.w && y >= tgm.y && y <= tgm.y + tgm.h) {
+            var tLayer = clamp(Math.floor((y - tgm.y) / (tgm.h / tgm.rows)), 0, tgm.rows - 1);
+            var tDim = tgm.offset + clamp(Math.floor((x - tgm.x) / (tgm.w / tgm.cols)), 0, tgm.cols - 1);
+            var tma = qwenMatrixOf(gpt2.sample), tmb = qwenMatrixOf(gpt2.compare);
+            var tav = qwenCmpValue(tma, tLayer, qwenLastToken(gpt2.sample), tDim);
+            var tbv = qwenCmpValue(tmb, tLayer, qwenLastToken(gpt2.compare), tDim);
+            var tdv = tav - tbv;
+            return (DE ? "Layer " : "layer ") + tLayer + " · d" + (tDim + 1) + " · A " + tav.toFixed(2) + " · B " + tbv.toFixed(2) + " · Δ " + (tdv >= 0 ? "+" : "") + tdv.toFixed(2);
+          }
+        }
         for (var li = 0; li < gpt2.layerHits.length; li++) {
           var lh = gpt2.layerHits[li];
           if (x >= lh.x && x <= lh.x + lh.w && y >= lh.y && y <= lh.y + lh.h) {
@@ -2257,6 +2269,23 @@
     });
     canvas.addEventListener("click", function (e) {
       if (phase === "gpt2") {
+        if (qwenCompareActive() && qwenCompare.geom) {
+          var cgm2 = qwenCompare.geom;
+          var cr2 = canvas.getBoundingClientRect();
+          var cmx2 = e.clientX - cr2.left, cmy2 = e.clientY - cr2.top;
+          if (cmx2 >= cgm2.x && cmx2 <= cgm2.x + cgm2.w && cmy2 >= cgm2.y && cmy2 <= cgm2.y + cgm2.h) {
+            var cLayer2 = clamp(Math.floor((cmy2 - cgm2.y) / (cgm2.h / cgm2.rows)), 0, cgm2.rows - 1);
+            gpt2.layer = cLayer2;
+            gpt2.target = cLayer2;
+            gpt2.userStopped = true;
+            gpt2.playing = false;
+            gpt2.pauseUntil = 0;
+            if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+            sync();
+            draw();
+            return;
+          }
+        }
         var gh = pointerGpt2(e);
         if (!gh) {
           if (gpt2.scrollTrack) {
