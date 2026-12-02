@@ -329,6 +329,30 @@
       var s = gpt2.samples && gpt2.samples[sampleIndex];
       return s && s.tokens ? s.tokens.length - 1 : 0;
     }
+    var qwenRangeCache = { key: "", min: 0, max: 0 };
+    function qwenMatrixRange(sampleIndex, mode, diffOnly) {
+      var key = sampleIndex + "|" + mode + "|" + (diffOnly ? 1 : 0);
+      if (qwenRangeCache.key === key) return qwenRangeCache;
+      var mat = qwenMatrixOf(sampleIndex);
+      if (!mat) return null;
+      var min = Infinity, max = -Infinity;
+      for (var l = 0; l < mat.length; l++) {
+        var layer = mat[l] || [];
+        var pm = diffOnly && l > 0 ? mat[l - 1] : null;
+        for (var t = 0; t < layer.length; t++) {
+          var row = layer[t] || [];
+          var prow = pm ? (pm[t] || []) : null;
+          for (var d = 0; d < row.length; d++) {
+            var v = (row[d] || 0) - (prow ? (prow[d] || 0) : 0);
+            if (v < min) min = v;
+            if (v > max) max = v;
+          }
+        }
+      }
+      if (min === Infinity) return null;
+      qwenRangeCache = { key: key, min: min, max: max };
+      return qwenRangeCache;
+    }
     function qwenMatrixRow(sampleIndex, tokenIndex, layerIndex, dims) {
       var src = qwenMatrixOf(sampleIndex);
       if (!src) return [];
@@ -1383,6 +1407,9 @@
       function fmtAbs(v) {
         return v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
       }
+      function fmtSigned(v) {
+        return (v < 0 ? "−" : "") + fmtAbs(Math.abs(v));
+      }
       var topItems = (s.top || []).slice(0, 8).map(function (d) {
         var tw = Math.max(4, Math.min(54, d.prob * 150));
         return '<span style="display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums">' +
@@ -1435,9 +1462,11 @@
         }).join(" · ");
       }
       if (isDiff) mx = mxDiff;
+      var range = mat ? qwenMatrixRange(gpt2.sample, gpt2.mode, isDiff) : null;
+      var rangeTxt = range ? (DE ? ", global Min/Max: " : ", global min/max: ") + fmtSigned(range.min) + " / " + fmtSigned(range.max) : "";
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + (isDiff ? ' · Δ' : '') + '</span>' +
         '<b>' + gpt2LayerText() + '</b>' +
-        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + fmtAbs(mx) + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
+        '<span>' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + fmtAbs(mx) + rangeTxt + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
         '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Nächster Token für „" : "next token for “") + esc(s.text.trim()) + (DE ? "“ (top 8)" : "” (top 8)") + '</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + topItems + '</span>' +
         '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (isDiff ? (DE ? "Schichtprofil: max |Δ| pro Schicht" : "layer profile: max |Δ| per layer") : (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer")) + '">' + bars + '</span>' +
