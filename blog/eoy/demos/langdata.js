@@ -32,8 +32,8 @@
         { t: "Berlin liegt an der Spree.", d: 0.06, ok: true },
         { t: "Die Spree fließt durch Berlin.", d: -0.02, ok: true },
         { t: "Der Fluss, der durch Berlin läuft, ist die Spree.", d: 0.14, ok: true },
-        { t: "Kann schon sein, dass Berlin an der Spree liegt.", d: 0.30, ok: true, label: "relativ nah" },
-        { t: "Berlin liegt an der Elbe.", d: 1.45, ok: false }
+        { t: "Kann schon sein, dass Berlin an der Spree liegt.", d: -0.28, ok: true, label: "relativ nah" },
+        { t: "Berlin liegt an der Elbe.", d: 1.28, ok: false }
       ]
     } : {
       title: "Many sentences, one truth",
@@ -43,8 +43,8 @@
         { t: "The Nile flows through Egypt.", d: 0.06, ok: true },
         { t: "Egypt lies on the Nile.", d: -0.02, ok: true },
         { t: "The river that runs through Egypt is the Nile.", d: 0.14, ok: true },
-        { t: "It may well be that Egypt lies on the Nile.", d: 0.30, ok: true, label: "relatively near" },
-        { t: "The Nile flows through Brazil.", d: 1.45, ok: false }
+        { t: "It may well be that Egypt lies on the Nile.", d: -0.28, ok: true, label: "relatively near" },
+        { t: "The Nile flows through Brazil.", d: 1.28, ok: false }
       ]
     };
     var wikiHtml = DE
@@ -128,7 +128,7 @@
     function truthGeometry(w, h) {
       var padL = 38, padR = 14, padT = 22, padB = 30;
       var yMax = 1.55;
-      function X(i) { return padL + (i / (TRUTH.items.length - 1)) * (w - padL - padR); }
+      function X(i) { var plotW = w - padL - padR; var inset = plotW * 0.08; return padL + inset + (i / (TRUTH.items.length - 1)) * (plotW - 2 * inset); }
       function Y(d) { return h - padB - (d / yMax) * (h - padT - padB); }
       function truthCurve(x) { return 0.10 + 0.06 * Math.sin(x * Math.PI * 1.7); }
       function curveY(x) { return Y(truthCurve(x)); }
@@ -264,10 +264,10 @@
       var padL = geo.padL, padR = geo.padR, padT = geo.padT, padB = geo.padB;
       var curveY = geo.curveY;
       // Wrong items sit outside the truth band; the green band is smooth and wide.
-      var bandOuter = 44;
+      var plotH = h - padT - padB;
+      var bandOuter = Math.max(44, plotH * 0.22);
       var RED = "#c62828";
       var GREEN_FILL = "rgba(99,164,75,.22)";
-      var plotH = h - padT - padB;
       var bandTop = curveY(0.5) - bandOuter;
       var bandBottom = curveY(0.5) + bandOuter;
       var topStop = Math.max(0, Math.min(1, (bandTop - padT) / plotH));
