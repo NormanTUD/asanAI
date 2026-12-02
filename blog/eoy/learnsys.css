@@ -9117,7 +9117,7 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-fx.ls-bs-fx.ls-fx-simple{
   display:grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:max-content auto auto auto;
+  grid-template-rows:max-content max-content max-content max-content;
   grid-template-areas:"inputs" "stage" "tests" "bar";
   gap:12px;
   padding:16px 18px;
