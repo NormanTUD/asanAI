@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Welt im Kopf · World Models Survey interaktiv</title>
+<meta name="description" content="Interaktive Lese-Reise durch den Survey Large Language and Vision-Language Models as World Models: Idee, Frage, Problem, Taxonomie, Evidenz, Grenzen und Zukunft.">
+<style>
+:root{
+  --bg:#04060d;
+  --bg2:#070b16;
+  --panel:rgba(13,20,38,.66);
+  --panel-solid:#0b1222;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#e8eefc;
+  --muted:#93a1c0;
+  --faint:#64718f;
+  --cyan:#5ee7ff;
+  --violet:#a78bfa;
+  --lime:#b6f36b;
+  --magenta:#ff6ec7;
+  --amber:#ffc46b;
+  --green:#6ff0b0;
+  --red:#ff7a8a;
+  --radius:22px;
+  --maxw:1140px;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 740px at 8% -10%,rgba(94,231,255,.12),transparent 62%),
+    radial-gradient(1000px 720px at 96% -4%,rgba(167,139,250,.14),transparent 62%),
+    radial-gradient(900px 900px at 50% 116%,rgba(255,110,199,.08),transparent 62%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:linear-gradient(rgba(94,231,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,231,255,.05) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta),var(--amber));box-shadow:0 0 18px rgba(94,231,255,.6)}
+.rail{position:fixed;left:24px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:3px}
+.rail a{display:flex;align-items:center;gap:10px;padding:5px 4px;color:var(--faint);text-decoration:none;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;transition:color .3s}
+.rail a span{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;transition:all .3s}
+.rail a em{font-style:normal;opacity:0;transform:translateX(-4px);transition:all .3s;white-space:nowrap}
+.rail a:hover,.rail a.active{color:var(--cyan)}
+.rail a:hover em,.rail a.active em{opacity:1;transform:none}
+.rail a.active span{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+main{position:relative;z-index:2}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+.chapter{padding:108px 0 26px;scroll-margin-top:40px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.kicker{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.07;letter-spacing:-.015em;margin:0 0 20px}
+h2 .thin{color:var(--muted);font-style:italic}
+h3{font-family:var(--serif);font-weight:600;font-size:1.25rem;margin:0 0 8px}
+.prose p{max-width:70ch;color:#ccd5ea;font-size:1.05rem;margin:0 0 18px}
+.prose p.small{font-size:.93rem;color:var(--muted)}
+.prose strong{color:var(--text)}
+.prose em{color:var(--cyan);font-style:italic}
+.lede{font-size:1.18rem;color:#d8def0;max-width:62ch;margin:0 auto 28px}
+.card{background:linear-gradient(180deg,rgba(20,30,54,.72),rgba(10,16,30,.76));border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 34px 80px -48px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.insight{margin:30px 0;padding:22px 26px;border-left:2px solid var(--cyan);background:linear-gradient(90deg,rgba(94,231,255,.08),rgba(94,231,255,0));border-radius:0 14px 14px 0;font-family:var(--serif);font-size:1.1rem;color:#e3e9f7;font-style:italic}
+.insight b{font-style:normal;color:var(--cyan)}
+.insight.warn{border-left-color:var(--magenta);background:linear-gradient(90deg,rgba(255,110,199,.08),rgba(255,110,199,0))}
+.insight.warn b{color:var(--magenta)}
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:120px 24px 90px;text-align:center;overflow:hidden}
+#latentCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(4,6,13,0) 20%,rgba(4,6,13,.55) 68%,rgba(4,6,13,.9) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:3;max-width:980px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:20px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3.1rem,10vw,7.8rem);line-height:.93;letter-spacing:-.035em;margin:0 0 24px}
+h1 em{font-style:italic;background:linear-gradient(105deg,var(--cyan) 5%,var(--violet) 45%,var(--magenta) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.paper-title{font-family:var(--mono);font-size:clamp(.78rem,1.5vw,.95rem);color:var(--muted);letter-spacing:.02em;max-width:70ch;margin:0 auto 18px}
+.paper-title b{color:var(--text);font-weight:500}
+.hero-flip{background:linear-gradient(180deg,rgba(94,231,255,.16),rgba(94,231,255,.05));border:1px solid rgba(94,231,255,.45);color:var(--cyan);font-family:var(--sans);font-size:.92rem;letter-spacing:.04em;padding:12px 22px;border-radius:999px;cursor:pointer;transition:transform .3s,box-shadow .3s,background .3s}
+.hero-flip:hover{transform:translateY(-2px);box-shadow:0 14px 34px -16px rgba(94,231,255,.7);background:rgba(94,231,255,.18)}
+.hero-flip span{display:inline-block;transition:transform .3s}
+.hero-flip[aria-expanded="true"] span{transform:rotate(90deg)}
+.hero-answer{max-width:680px;margin:24px auto 0;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(6,11,22,.78);text-align:left;font-family:var(--serif);font-size:1.08rem;color:#dfe5f3}
+.hero-answer[hidden]{display:none}
+.hero-answer b{color:var(--cyan)}
+.metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.metric{font-family:var(--mono);font-size:.72rem;color:var(--muted);border:1px solid var(--line-strong);background:rgba(0,0,0,.22);padding:7px 13px;border-radius:999px}
+.metric b{color:var(--text);font-weight:600}
+.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);animation:bob 2.6s ease-in-out infinite;z-index:3}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.move-card{position:relative;border:1px solid var(--line);border-radius:20px;padding:24px 22px;background:linear-gradient(180deg,rgba(20,30,54,.6),rgba(10,16,30,.66));overflow:hidden;transition:transform .4s,border-color .4s}
+.move-card:hover{transform:translateY(-4px);border-color:rgba(94,231,255,.4)}
+.move-card .num{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;color:var(--faint)}
+.move-card .lab{font-family:var(--serif);font-size:1.3rem;margin:6px 0 8px}
+.move-card p{margin:0;font-size:.92rem;color:var(--muted)}
+.move-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c)}
+.move-card:nth-child(1){--c:var(--cyan)}
+.move-card:nth-child(2){--c:var(--violet)}
+.move-card:nth-child(3){--c:var(--magenta)}
+.move-card:nth-child(4){--c:var(--lime)}
+
+.eqs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}
+.eq{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(0,0,0,.18)}
+.eq-label{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.eq-formula{font-family:var(--mono);font-size:1.02rem;color:var(--text);line-height:1.5}
+.eq-formula .op{color:var(--faint)}
+.eq-note{font-size:.82rem;color:var(--muted);margin-top:8px}
+
+.console{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+.grid-wrap{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:rgba(0,0,0,.28);padding:10px;border-radius:16px;border:1px solid var(--line)}
+.cell{position:relative;aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.05);transition:background .25s,box-shadow .25s,border-color .25s}
+.cell.wall{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 4px,rgba(255,255,255,.02) 4px 8px);border-color:rgba(255,255,255,.12)}
+.cell.goal{box-shadow:inset 0 0 0 1px rgba(255,196,107,.55);background:rgba(255,196,107,.06)}
+.cell.ghost{box-shadow:inset 0 0 0 1px rgba(167,139,250,.45);background:rgba(167,139,250,.055)}
+.cell.model-gap{border-color:rgba(94,231,255,.65);box-shadow:inset 0 0 0 1px rgba(94,231,255,.4)}
+.cell.model-phantom{border-color:rgba(255,196,107,.65);box-shadow:inset 0 0 0 1px rgba(255,196,107,.4)}
+.cell.model-gap::after,.cell.model-phantom::after{position:absolute;right:3px;top:1px;font-family:var(--mono);font-size:8px;line-height:1}
+.cell.model-gap::after{content:"frei?";color:var(--cyan)}
+.cell.model-phantom::after{content:"Wand?";color:var(--amber)}
+.wall-block{position:absolute;inset:20%;border-radius:3px;background:rgba(255,255,255,.14)}
+.goal-ring{position:absolute;inset:26%;border-radius:50%;border:2px solid var(--amber);box-shadow:0 0 12px rgba(255,196,107,.5)}
+.ghost-dot{position:absolute;inset:41%;border-radius:50%;background:var(--violet);opacity:.85}
+.agent-dot{position:absolute;inset:21%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--cyan));box-shadow:0 0 16px rgba(94,231,255,.9);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px rgba(94,231,255,.7)}50%{box-shadow:0 0 22px rgba(94,231,255,1)}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.72rem;color:var(--faint)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .l-wall{background:rgba(255,255,255,.16)}
+.legend .l-gap{border:1px dashed var(--cyan)}
+.legend .l-phantom{border:1px dashed var(--amber)}
+.legend .l-ghost{background:var(--violet)}
+.legend .l-agent{background:var(--cyan);border-radius:50%}
+.console-side{display:flex;flex-direction:column;gap:14px}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.readout div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.18)}
+.readout span{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.readout b{font-family:var(--serif);font-size:1.25rem;color:var(--text);font-weight:600}
+.slider-label{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.slider-label b{color:var(--amber);font-family:var(--mono);font-size:.78rem}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--amber));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:var(--amber);border:2px solid #1a1305;box-shadow:0 0 14px rgba(255,196,107,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--amber);border:2px solid #1a1305;box-shadow:0 0 14px rgba(255,196,107,.8);cursor:pointer}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:rgba(0,0,0,.25);border:1px solid var(--line-strong);color:var(--muted);padding:10px 15px;border-radius:10px;cursor:pointer;font-size:.84rem;transition:all .25s}
+.btn:hover{color:var(--text);border-color:var(--cyan)}
+.btn.primary{background:linear-gradient(180deg,rgba(94,231,255,.22),rgba(94,231,255,.08));border-color:rgba(94,231,255,.6);color:var(--cyan)}
+.btn.primary:hover{box-shadow:0 12px 26px -16px rgba(94,231,255,.8)}
+.btn.ghost{background:none}
+.btn.on{background:rgba(255,110,199,.16);border-color:rgba(255,110,199,.55);color:var(--magenta)}
+.check{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--cyan)}
+.console-status{font-size:.86rem;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(0,0,0,.18);min-height:64px;line-height:1.55}
+.console-status.bad{border-color:rgba(255,122,138,.45);color:var(--red);background:rgba(255,122,138,.06)}
+.console-status.good{border-color:rgba(111,240,176,.4);color:var(--green);background:rgba(111,240,176,.06)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.tab{background:rgba(0,0,0,.22);border:1px solid var(--line-strong);color:var(--muted);padding:9px 15px;border-radius:999px;cursor:pointer;font-size:.84rem;transition:all .25s}
+.tab:hover{color:var(--text)}
+.tab.active{background:rgba(94,231,255,.16);border-color:rgba(94,231,255,.6);color:var(--cyan);box-shadow:0 0 22px -10px rgba(94,231,255,.8)}
+.theory-panel{display:grid;grid-template-columns:1.08fr .92fr;gap:22px}
+.theory-main h3{font-size:1.5rem;margin-bottom:4px}
+.theory-main .tagline{font-family:var(--serif);font-style:italic;color:var(--muted);margin-bottom:16px}
+.theory-main p{font-size:.97rem;color:#ccd5ea;margin:0 0 14px}
+.theory-side{border-left:1px solid var(--line);padding-left:22px}
+.spec{margin-bottom:14px}
+.spec .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.spec .v{font-size:.9rem;color:#d6ddef}
+.spec .v code{font-family:var(--mono);color:var(--amber);font-size:.88em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips span{font-family:var(--mono);font-size:.66rem;color:var(--muted);border:1px solid var(--line-strong);padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.18)}
+.profile{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pbar{font-family:var(--mono);font-size:.58rem;color:var(--faint)}
+.pbar .t{display:flex;justify-content:space-between;margin-bottom:3px}
+.pbar .track{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.cap-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center;margin-top:22px}
+.radar-box{border:1px solid var(--line);border-radius:18px;padding:12px;background:rgba(0,0,0,.16)}
+#radar{width:100%;height:auto;display:block;overflow:visible}
+.radar-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rleg{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.2);border:1px solid var(--line-strong);color:var(--muted);padding:5px 10px;border-radius:999px;font-size:.74rem;cursor:pointer;transition:all .25s}
+.rleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.rleg.off{opacity:.35}
+.rleg:hover{color:var(--text)}
+.raw{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:rgba(0,0,0,.16)}
+.raw summary{cursor:pointer;font-size:.82rem;color:var(--muted)}
+.raw table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.74rem}
+.raw th,.raw td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted)}
+.raw th{color:var(--faint);font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase}
+.raw td:first-child{color:var(--text);white-space:nowrap}
+.hm{font-family:var(--mono);font-size:.62rem;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.hm.h{background:rgba(111,240,176,.14);color:var(--green)}
+.hm.m{background:rgba(255,196,107,.14);color:var(--amber)}
+.hm.l{background:rgba(255,122,138,.12);color:var(--red)}
+.hm.r{background:rgba(167,139,250,.14);color:var(--violet)}
+
+.app-panel{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}
+.app-main p{font-size:.97rem;color:#ccd5ea;margin:0 0 14px}
+.app-side{display:flex;flex-direction:column;gap:12px}
+.app-kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.18)}
+.app-kpi .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.app-kpi .v{font-size:.9rem;color:#d6ddef;margin-top:3px}
+
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+.role{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(0,0,0,.16);transition:transform .3s,border-color .3s}
+.role:hover{transform:translateY(-3px);border-color:rgba(94,231,255,.4)}
+.role .glyph{font-family:var(--serif);font-size:1.5rem;color:var(--cyan);line-height:1;margin-bottom:10px}
+.role h4{font-family:var(--serif);font-size:1.08rem;margin:0 0 6px;font-weight:600}
+.role p{font-size:.82rem;color:var(--muted);margin:0}
+.role .ex{font-family:var(--mono);font-size:.64rem;color:var(--faint);margin-top:10px}
+
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filter button{background:rgba(0,0,0,.2);border:1px solid var(--line-strong);color:var(--muted);padding:7px 13px;border-radius:999px;cursor:pointer;font-size:.78rem;transition:all .25s}
+.filter button:hover{color:var(--text)}
+.filter button.active{background:rgba(255,110,199,.15);border-color:rgba(255,110,199,.55);color:var(--magenta)}
+.challenges{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.challenge{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.16);transition:transform .3s,border-color .3s,opacity .3s}
+.challenge:hover{transform:translateY(-3px);border-color:rgba(255,110,199,.4)}
+.challenge.hide{display:none}
+.challenge .ch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.challenge .glyph{font-family:var(--serif);font-size:1.35rem;color:var(--magenta);line-height:1}
+.challenge .cat{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line-strong);padding:2px 6px;border-radius:999px;white-space:nowrap}
+.challenge h4{font-family:var(--serif);font-size:1.02rem;margin:10px 0 6px;font-weight:600}
+.challenge p{font-size:.82rem;color:var(--muted);margin:0}
+.challenge .cons{font-size:.74rem;color:var(--faint);margin-top:8px;font-style:italic}
+
+.future-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.future{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(180deg,rgba(20,30,54,.5),rgba(10,16,30,.6));position:relative;overflow:hidden}
+.future::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--violet),var(--cyan))}
+.future h4{font-family:var(--serif);font-size:1.12rem;margin:0 0 10px;font-weight:600;padding-left:6px}
+.future .fq{font-size:.84rem;color:#ccd5ea;margin:0 0 8px;padding-left:6px}
+.future .fr{font-size:.8rem;color:var(--muted);padding-left:6px;margin:0 0 8px}
+.future .fp{font-size:.74rem;color:var(--amber);padding-left:6px;margin:0}
+.future .fp b{color:var(--text)}
+
+.funnel{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.funnel-row{display:grid;grid-template-columns:170px 1fr 70px;gap:14px;align-items:center}
+.funnel-row .fl{font-size:.8rem;color:var(--muted);text-align:right}
+.funnel-row .fb{height:26px;border-radius:7px;background:rgba(255,255,255,.05);overflow:hidden}
+.funnel-row .fb i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.funnel-row .fc{font-family:var(--mono);font-size:.8rem;color:var(--text);text-align:right}
+.funnel-row:last-child .fb i{background:linear-gradient(90deg,var(--magenta),var(--amber))}
+.funnel-row:last-child .fc{color:var(--amber);font-weight:600}
+.stages{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:rgba(0,0,0,.16)}
+.stages summary{cursor:pointer;font-size:.84rem;color:var(--muted)}
+.stages ol{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:.84rem}
+.stages li{margin-bottom:6px}
+
+.final{padding:120px 0 60px;text-align:center}
+.final .big{font-family:var(--serif);font-size:clamp(1.8rem,4.6vw,3.2rem);line-height:1.16;max-width:22ch;margin:0 auto 26px}
+.final .big em{color:var(--cyan);font-style:italic}
+.final .quote{max-width:760px;margin:0 auto;padding:30px 34px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(20,30,54,.6),rgba(10,16,30,.72));font-family:var(--serif);font-size:1.16rem;color:#e2e7f3;text-align:left}
+.final .quote b{color:var(--cyan)}
+.stays{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:900px;margin:26px auto 0;text-align:left}
+.stay{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.16)}
+.stay .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.stay p{font-size:.86rem;color:var(--muted);margin:6px 0 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:36px 24px 60px;text-align:center;color:var(--faint);font-size:.82rem}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+footer a:hover{color:var(--cyan);border-color:var(--cyan)}
+footer .src{max-width:820px;margin:0 auto}
+
+@media(max-width:1240px){.rail{display:none}}
+@media(max-width:980px){
+  .moves{grid-template-columns:repeat(2,1fr)}
+  .console,.theory-panel,.cap-wrap,.app-panel{grid-template-columns:1fr}
+  .theory-side{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:16px}
+  .roles{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+  .eqs{grid-template-columns:1fr}
+  .funnel-row{grid-template-columns:110px 1fr 58px;gap:8px}
+  .funnel-row .fl{font-size:.7rem}
+  .stays{grid-template-columns:1fr}
+  .chapter{padding:80px 0 20px}
+  .card{padding:22px}
+}
+@media(max-width:520px){
+  .moves,.roles{grid-template-columns:1fr}
+  .readout{grid-template-columns:1fr}
+  .metrics{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+
+
+.pboard{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:0 auto;padding:10px;background:rgba(0,0,0,.28);border-radius:14px;border:1px solid var(--line)}
+.pcell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem;color:var(--faint);transition:all .35s}
+.pcell.pb{background:radial-gradient(circle at 35% 35%,#3a4150,#0a0d14);border-color:rgba(255,255,255,.2);box-shadow:inset 0 0 10px rgba(0,0,0,.6)}
+.pcell.pw{background:radial-gradient(circle at 35% 35%,#ffffff,#c9d2e6);border-color:rgba(255,255,255,.5);box-shadow:0 0 12px rgba(255,255,255,.18)}
+.pcell.unknown{color:var(--amber);border-color:rgba(255,196,107,.3);background:rgba(255,196,107,.05)}
+.pcell.locked{color:var(--faint);border-style:dashed}
+@media(max-width:720px){.causal{grid-template-columns:1fr!important}.probe{grid-template-columns:1fr!important}}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav class="rail" aria-label="Kapitel">
+  <a href="#zuege" data-rail="zuege"><span></span><em>Vier Züge</em></a>
+  <a href="#idee" data-rail="idee"><span></span><em>Die Idee</em></a>
+  <a href="#frage" data-rail="frage"><span></span><em>Die Frage</em></a>
+  <a href="#landkarte" data-rail="landkarte"><span></span><em>Die Landkarte</em></a>
+  <a href="#pruefung" data-rail="pruefung"><span></span><em>Die Prüfung</em></a>
+  <a href="#bruchlinien" data-rail="bruchlinien"><span></span><em>Die Bruchlinien</em></a>
+  <a href="#tueren" data-rail="tueren"><span></span><em>Offene Türen</em></a>
+  <a href="#methode" data-rail="methode"><span></span><em>Die Methode</em></a>
+  <a href="#merksatz" data-rail="merksatz"><span></span><em>Merksatz</em></a>
+</nav>
+
+<main>
+<section class="hero" id="top">
+  <canvas id="latentCanvas" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">arXiv 2612.00190 · Survey · 30. November 2026</div>
+    <h1>Die Welt <em>im Kopf</em></h1>
+    <p class="paper-title"><b>Large Language and Vision-Language Models as World Models: A Survey</b><br>Azmine Toushik Wasi, Sadia Tasneem Meem, Riashat Islam, Md Rizwan Parvez</p>
+    <p class="lede">Ein Survey über die Frage, ob große Sprach- und Bildmodelle die Welt nur beschreiben, oder ob sie sie innerlich simulieren. Und was fehlt, damit aus Vorhersage Verstehen wird.</p>
+    <button class="hero-flip" id="heroFlip" aria-expanded="false" aria-controls="heroAnswer">Die These in vier Sätzen <span>→</span></button>
+    <div class="hero-answer" id="heroAnswer" hidden>
+      Ein Weltmodell ist ein interner Simulator: es lernt <b>P(s<sub>t+1</sub> | s<sub>t</sub>, a<sub>t</sub>)</b> und erlaubt, zukünftige Verläufe zu prüfen, bevor gehandelt wird. Der Survey ordnet <b>137 Arbeiten</b> in fünf theoretische Paradigmen und vier Anwendungsfelder. Sein Befund: Autoregressive Transformer zeigen emergente Weltstruktur, aber physisch belastbare Weltmodellierung braucht mehr als Next-Token-Vorhersage. Die Zukunft liegt in <b>Hybriden</b> aus generativer Diffusion und symbolischer Erdung.
+    </div>
+    <div class="metrics">
+      <div class="metric"><b>137</b> Papers</div>
+      <div class="metric"><b>5</b> Paradigmen</div>
+      <div class="metric"><b>4</b> Anwendungen</div>
+      <div class="metric"><b>6</b> Vergleichsachsen</div>
+      <div class="metric"><b>1</b> These</div>
+    </div>
+  </div>
+  <div class="scroll-cue">scrollen · die Welt beginnt innen</div>
+</section>
+
+<section class="chapter" id="zuege">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">01 · Das Paper in vier Zügen</div>
+      <h2>Idee, Frage, Problem, <span class="thin">Antwort</span></h2>
+      <div class="prose">
+        <p>Der Survey ist keine Sammlung von Modellen. Er ist ein Argument in vier Schritten. Jeder Schritt verschiebt den Blick: von der Architektur zur Simulation, von der Simulation zur Kausalität, von der Kausalität zur Evaluation.</p>
+      </div>
+    </div>
+    <div class="moves reveal">
+      <div class="move-card">
+        <div class="num">01 / IDEE</div>
+        <div class="lab">Intelligenz als innere Simulation</div>
+        <p>Ein Weltmodell ist ein interner Simulator. Es lernt, wie sich die Welt unter Aktionen verändert, und erlaubt dem Agenten, Folgen zu prüfen, bevor er handelt.</p>
+      </div>
+      <div class="move-card">
+        <div class="num">02 / FRAGE</div>
+        <div class="lab">Papagei oder Simulator?</div>
+        <p>Kodieren LLMs und VLMs nur Oberflächenkorrelationen, oder bilden sie Zustand, Kausalität und Dynamik strukturiert ab? Was trennt Weltmodellieren von reaktiver Sequenzvorhersage?</p>
+      </div>
+      <div class="move-card">
+        <div class="num">03 / PROBLEM</div>
+        <div class="lab">Skalierung stößt an eine Wand</div>
+        <p>Daten sättigen. Offene interaktive Aufgaben brauchen Antizipation statt Mustervervollständigung. Es fehlen Zustandspersistenz, physische Konsistenz, Counterfactuals und aussagekräftige Evaluation.</p>
+      </div>
+      <div class="move-card">
+        <div class="num">04 / ANTWORT</div>
+        <div class="lab">Duale Taxonomie, hybride These</div>
+        <p>137 Arbeiten, fünf Paradigmen, vier Anwendungen. Der Survey schließt: emergente Struktur ja, robuste physische Weltmodellierung nur jenseits von Next-Token-Prediction, in Hybriden aus Diffusion und symbolischer Erdung.</p>
+      </div>
+    </div>
+    <div class="insight reveal">Der wichtigste Satz des Surveys ist eine Verschiebung: Ein Modell ist nicht dann gut, wenn es die Welt <b>beschreibt</b>, sondern wenn es ihre <b>Übergänge</b> so abbildet, dass Planung und Eingriff funktionieren.</div>
+  </div>
+</section>
+
+<section class="chapter" id="idee">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">02 · Die Idee</div>
+      <h2>Ein Modell ist ein <span class="thin">Simulator</span></h2>
+      <div class="prose">
+        <p>Der Survey formalisiert ein Weltmodell als prädiktives System für einen teilweise beobachtbaren, kontrollierten dynamischen Prozess. Der Agent sieht die Welt nie direkt. Er führt einen internen Zustand, aktualisiert ihn und rollt ihn unter hypothetischen Aktionen vorwärts.</p>
+        <p>Das ist der ganze Unterschied zwischen Reagieren und Planen: Der reaktive Agent bildet Beobachtung auf Aktion ab. Der Weltmodell-Agent führt zuerst eine Schleife in seinem Kopf aus, vergleicht mögliche Zukünfte und handelt dann.</p>
+        <p>Die Idee stammt aus Kontrolltheorie und Kognitionswissenschaft: Intelligentes Verhalten entsteht aus interner Simulation, nicht aus einer direkten Reiz-Reaktion-Abbildung. Moderne Weltmodelle lernen diese Dynamik aus Text, Bild und Video.</p>
+      </div>
+    </div>
+    <div class="eqs reveal">
+      <div class="eq">
+        <div class="eq-label">Welt</div>
+        <div class="eq-formula">s<sub>t+1</sub> <span class="op">~</span> P(s<sub>t+1</sub> | s<sub>t</sub>, a<sub>t</sub>)</div>
+        <div class="eq-note">Der latente Zustand und die Aktion bestimmen den nächsten Zustand. Die Beobachtung o<sub>t</sub> entsteht daraus.</div>
+      </div>
+      <div class="eq">
+        <div class="eq-label">Überzeugung</div>
+        <div class="eq-formula">z<sub>t</sub> <span class="op">=</span> f<sub>θ</sub>(o<sub>≤t</sub>, a<sub>&lt;t</sub>)</div>
+        <div class="eq-note">Der Agent verdichtet Beobachtungen und Handlungen zu einem internen Zustand, der für die Zukunft relevant ist.</div>
+      </div>
+      <div class="eq">
+        <div class="eq-label">Übergang</div>
+        <div class="eq-formula">z<sub>t+1</sub> <span class="op">~</span> g<sub>θ</sub>(z<sub>t</sub>, a<sub>t</sub>)</div>
+        <div class="eq-note">Die eigentliche Weltmodell-Funktion. Sie trägt Annahmen über Kontinuität, Kausalität und Kontrollierbarkeit.</div>
+      </div>
+      <div class="eq">
+        <div class="eq-label">Dekoder</div>
+        <div class="eq-formula">ô<sub>t+1</sub> <span class="op">=</span> h<sub>θ</sub>(z<sub>t+1</sub>) &nbsp;·&nbsp; ŝ<sub>t+1</sub> <span class="op">=</span> ψ<sub>θ</sub>(z<sub>t+1</sub>)</div>
+        <div class="eq-note">Optional: zurück in Beobachtungen oder in lesbare, symbolische Größen. Nicht jedes Weltmodell dekodiert.</div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top:34px">
+      <h3 style="font-size:1.45rem">Die Imaginations-Konsole</h3>
+      <p class="prose small" style="max-width:72ch">Das Modell plant im Kopf, die Realität führt nur einen Schritt aus. Drücke „Planen &amp; Schritt“: Der Agent berechnet im Modell einen Pfad, zeigt ihn als violetten Geist und bewegt sich in der echten Welt. Der Regler „Modellfehler“ verändert, was das Modell über die Welt glaubt. Bei null stimmt es mit der Realität überein. Bei hohem Fehler kreuzt der Plan eine reale Wand: Der Agent plant sauber in einer falschen Welt.</p>
+    </div>
+
+    <div class="console card reveal" style="margin-top:18px">
+      <div class="grid-wrap">
+        <div class="grid" id="wmGrid" role="grid" aria-label="Sieben mal sieben Welt mit Agent, Ziel und Wänden"></div>
+        <div class="legend">
+          <span><i class="l-agent"></i>Agent</span>
+          <span><i class="l-wall"></i>reale Wand</span>
+          <span><i class="l-ghost"></i>geplanter Pfad</span>
+          <span><i class="l-gap"></i>Modell hält für frei</span>
+          <span><i class="l-phantom"></i>Modell erfindet Wand</span>
+        </div>
+      </div>
+      <div class="console-side">
+        <div class="readout">
+          <div><span>Schritt</span><b id="wmSteps">0</b></div>
+          <div><span>Planlänge</span><b id="wmPlanLen">-</b></div>
+          <div><span>Modellfehler</span><b id="wmErrVal">0 %</b></div>
+        </div>
+        <div>
+          <div class="slider-label"><label for="wmError">Modellfehler</label><b id="wmErrLabel">0 %</b></div>
+          <input type="range" id="wmError" min="0" max="100" value="0" aria-label="Modellfehler in Prozent">
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="wmStepBtn">Planen &amp; Schritt</button>
+          <button class="btn" id="wmAutoBtn">Auto</button>
+          <button class="btn ghost" id="wmResetBtn">Zurücksetzen</button>
+        </div>
+        <label class="check"><input type="checkbox" id="wmModelView"> Modellansicht zeigen</label>
+        <div class="console-status" id="wmStatus" aria-live="polite">Bereit. Drücke „Planen &amp; Schritt“, um im Modell zu planen.</div>
+      </div>
+    </div>
+    <div class="insight warn reveal">Die Konsole zeigt die Kernspannung des Surveys in einem Bild: Ein perfekter Plan in einem imperfekten Modell ist eine elegante Art zu scheitern. <b>Die Qualität des Weltmodells ist die Qualität der Zukunft, die der Agent sieht.</b></div>
+  </div>
+</section>
+
+<section class="chapter" id="frage">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">03 · Die Frage</div>
+      <h2>Papagei oder <span class="thin">Simulator</span>?</h2>
+      <div class="prose">
+        <p>Die Debatte ist alt und scharf. Die <em>Stochastic-Parrot</em>-These von Bender et al. (2021) sagt: Sprachmodelle reproduzieren Oberflächenstatistik, ohne geerdetes Verständnis. Dagegen stehen theoretische Ergebnisse, dass neuronale Netze latente generative Variablen rekonstruieren können, und empirische Befunde, dass Transformer strukturierte Zustände in ihren Aktivierungen tragen.</p>
+        <p>Der Survey nimmt beide Seiten ernst. Er fragt nicht, ob ein Modell klug klingt, sondern ob in ihm ein <strong>Zustand</strong> existiert, der sich unter Eingriffen wie ein Weltzustand verhält.</p>
+        <p>Benchmarks wie WM-ABench und WorldPrediction machen die Lücke konkret: Bewegungsvorhersage, physische Konsistenz und prozedurale Kompetenz bleiben oft hinter der visuellen Qualität zurück.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:28px">
+      <div class="demo-head" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
+        <div>
+          <h3 style="margin:0">Was im Modell steckt</h3>
+          <p class="prose small" style="margin:4px 0 0;max-width:52ch">Othello-GPT wurde nur auf legalen Zugfolgen trainiert, ohne Brett im Input. Trotzdem lassen sich Brettzustände aus den Aktivierungen lesen. Schiebe die Probentiefe.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="probeOn" checked> Probe aktiv</label>
+      </div>
+      <div class="probe" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-top:18px">
+        <div>
+          <div class="pboard" id="probeBoard" aria-label="Stilisiertes Othello-Brett"></div>
+          <div class="prose small" style="text-align:center;margin-top:10px">Rekonstruiert: <b id="probePct" style="color:var(--amber)">0 %</b></div>
+        </div>
+        <div>
+          <div class="eq-label">Zugfolge im Input</div>
+          <div class="eq-formula" style="font-size:.86rem;line-height:1.8;color:var(--muted)">e3 d6 c4 f5 c5 b4 d3 e6 f4 c6 b5 b3</div>
+          <div class="eq-label" style="margin-top:18px">Probentiefe (Schicht)</div>
+          <input type="range" id="probeDepth" min="0" max="8" value="0" aria-label="Probentiefe">
+          <div class="prose small" style="margin-top:10px;max-width:44ch">Je tiefer die Schicht, desto vollständiger wird der latente Brettzustand lesbar. Das ist eine stilisierte Darstellung des Befunds von Li (2023), keine Messung.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <h3>Beobachten ist nicht Eingreifen</h3>
+      <p class="prose small" style="max-width:64ch;margin:4px 0 14px">Der klassische Einwand gegen rein korrelatives Weltmodellieren. Ein Modell, das nur beobachtet, verwechselt gemeinsame Ursachen mit Ursachen. Der Survey fordert deshalb Interventionstests und do-Kalkül-Konsistenz.</p>
+      <div class="causal" style="display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:center">
+        <svg id="causalSvg" viewBox="0 0 320 220" style="width:100%;height:auto" aria-label="Kausales Diagramm zu Regen, Schirm und nassem Gras">
+          <defs>
+            <marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#93a1c0"/></marker>
+            <marker id="cArrowCut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a8a"/></marker>
+          </defs>
+          <line x1="150" y1="58" x2="78" y2="132" stroke="#93a1c0" stroke-width="2" marker-end="url(#cArrow)"/>
+          <line x1="170" y1="58" x2="242" y2="132" stroke="#93a1c0" stroke-width="2" marker-end="url(#cArrow)"/>
+          <g id="causalCut" style="display:none">
+            <line x1="150" y1="58" x2="78" y2="132" stroke="#ff7a8a" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#cArrowCut)"/>
+            <line x1="104" y1="88" x2="124" y2="108" stroke="#ff7a8a" stroke-width="2.5"/>
+            <line x1="124" y1="88" x2="104" y2="108" stroke="#ff7a8a" stroke-width="2.5"/>
+          </g>
+          <g font-family="ui-sans-serif,system-ui" font-size="12" text-anchor="middle">
+            <circle cx="160" cy="38" r="22" fill="#0b1222" stroke="#5ee7ff" stroke-width="1.5"/><text x="160" y="42" fill="#e8eefc">Regen</text>
+            <circle cx="58" cy="154" r="24" fill="#0b1222" stroke="#a78bfa" stroke-width="1.5"/><text x="58" y="158" fill="#e8eefc">Schirm</text>
+            <circle cx="262" cy="154" r="30" fill="#0b1222" stroke="#b6f36b" stroke-width="1.5"/><text x="262" y="151" fill="#e8eefc">nasses</text><text x="262" y="165" fill="#e8eefc">Gras</text>
+          </g>
+        </svg>
+        <div>
+          <div class="seg" id="causalMode" role="group" aria-label="Kausalmodus" style="display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:4px;gap:4px;background:rgba(0,0,0,.25)">
+            <button class="seg-btn active" data-mode="obs" style="background:linear-gradient(180deg,rgba(94,231,255,.9),rgba(94,231,255,.7));color:#04121a;font-weight:600;border:0;padding:7px 15px;border-radius:999px;cursor:pointer">Beobachten</button>
+            <button class="seg-btn" data-mode="do" style="background:none;border:0;color:var(--muted);padding:7px 15px;border-radius:999px;cursor:pointer">do(Schirm)</button>
+          </div>
+          <div style="margin-top:16px">
+            <div class="bar-row" id="rowObs" style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:12px">
+              <span style="font-size:.76rem;color:var(--muted)">P(Regen | Schirm)</span><b id="valObs" style="font-family:var(--mono);font-size:.76rem;color:var(--cyan)">80 %</b>
+              <div style="grid-column:1/-1;height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden"><i id="barObs" style="display:block;height:100%;width:80%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .8s"></i></div>
+            </div>
+            <div class="bar-row" id="rowDo" style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;opacity:.55">
+              <span style="font-size:.76rem;color:var(--muted)">P(Regen | do(Schirm))</span><b id="valDo" style="font-family:var(--mono);font-size:.76rem;color:var(--violet)">30 %</b>
+              <div style="grid-column:1/-1;height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden"><i id="barDo" style="display:block;height:100%;width:30%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--magenta));transition:width .8s"></i></div>
+            </div>
+          </div>
+          <p class="prose small" id="causalText" style="margin:12px 0 0;max-width:46ch">Ein korrelatives Modell sieht: Schirm oben, also Regen. Die gemeinsame Ursache Regen wird nicht isoliert.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight reveal">Der Survey nennt das die Lücke zwischen <b>sprachlicher Korrelation und physischer Kausalität</b>. Ein Modell kann die Welt treffend beschreiben und trotzdem falsch handeln. Genau deshalb reicht ein größerer Trainingskorpus allein nicht.</div>
+  </div>
+</section>
+
+<section class="chapter" id="landkarte">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">04 · Die Landkarte</div>
+      <h2>Fünf Paradigmen, <span class="thin">eine Welt</span></h2>
+      <div class="prose">
+        <p>Der Survey ordnet die Literatur auf zwei Achsen. Die <strong>theoretische Achse</strong> fragt, wie Zustand repräsentiert und vorhergesagt wird. Die <strong>Anwendungsachse</strong> fragt, wo das Modell eingesetzt wird. Beide Achsen sind unabhängig: Eine Architektur ist keine Anwendung, und eine Anwendung ist keine Architektur.</p>
+      </div>
+    </div>
+
+    <div class="tabs reveal" id="theoryTabs" role="tablist" aria-label="Theoretische Paradigmen">
+      <button class="tab active" data-th="pixel">Pixel-Raum</button>
+      <button class="tab" data-th="latent">Latent-Raum</button>
+      <button class="tab" data-th="neuro">Neuro-symbolisch</button>
+      <button class="tab" data-th="auto">Autoregressiv</button>
+      <button class="tab" data-th="hybrid">Hybrid</button>
+    </div>
+    <div class="card reveal"><div class="theory-panel" id="theoryPanel"></div></div>
+
+    <div class="cap-wrap reveal">
+      <div class="radar-box">
+        <svg id="radar" viewBox="0 0 440 440" role="img" aria-label="Radarvergleich der Paradigmen über sechs Achsen"></svg>
+        <div class="radar-legend" id="radarLegend"></div>
+      </div>
+      <div>
+        <h3>Die Vergleichsachsen</h3>
+        <p class="prose small" style="max-width:48ch">Der Survey vergleicht die Paradigmen qualitativ auf sechs Achsen. <strong>Steuerbarkeit</strong> meint, ob Eingriffe den Zustand direkt ändern. <strong>Kausale Erdung</strong> meint, ob Übergänge an explizite Kausalstruktur gebunden sind. <strong>Langhorizont</strong> meint Konsistenz über viele Schritte. <strong>Lesbarkeit</strong> meint, ob Zustand und Regel inspizierbar sind. <strong>Kosten</strong> meint Rechenaufwand, hier ist hoch teuer, nicht besser. <strong>Planung</strong> meint, ob der vorhergesagte Zustand für Entscheidungen genutzt wird.</p>
+        <p class="prose small" style="max-width:48ch">Die Werte sind qualitativ, keine gemessenen Scores. Der Survey markiert sie ausdrücklich als Zusammenfassung heterogener Studien.</p>
+        <details class="raw">
+          <summary>Rohwerte des Surveys (Tabelle 3)</summary>
+          <table>
+            <thead><tr><th>Paradigma</th><th>Steuerung</th><th>Kausal</th><th>Horizont</th><th>Lesbarkeit</th><th>Kosten</th><th>Planung</th></tr></thead>
+            <tbody>
+              <tr><td>Pixel</td><td><span class="hm l">L</span></td><td><span class="hm l">L</span></td><td><span class="hm l">L</span></td><td><span class="hm l">L</span></td><td><span class="hm h">H</span></td><td><span class="hm l">L</span></td></tr>
+              <tr><td>Latent</td><td><span class="hm m">M</span></td><td><span class="hm m">M</span></td><td><span class="hm r">M-H</span></td><td><span class="hm l">L</span></td><td><span class="hm m">M</span></td><td><span class="hm r">M-H</span></td></tr>
+              <tr><td>Neuro-symbolisch</td><td><span class="hm h">H</span></td><td><span class="hm h">H</span></td><td><span class="hm h">H</span></td><td><span class="hm h">H</span></td><td><span class="hm r">L-M</span></td><td><span class="hm h">H</span></td></tr>
+              <tr><td>Autoregressiv</td><td><span class="hm m">M</span></td><td><span class="hm r">L-M</span></td><td><span class="hm m">M</span></td><td><span class="hm l">L</span></td><td><span class="hm h">H</span></td><td><span class="hm m">M</span></td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+
+    <div class="insight reveal">Realismus allein garantiert kein Verstehen, und Abstraktion allein verliert die Erdung. Der Survey sieht die Konvergenz in <b>modularen Hybriden</b>: generative Wahrnehmung, latente Vorhersage, symbolische Struktur und Retrieval-Erdung in einem System.</div>
+
+    <div class="reveal" style="margin-top:54px">
+      <div class="kicker">Die zweite Achse</div>
+      <h2>Vier Felder, <span class="thin">vier Drücke</span></h2>
+      <div class="prose">
+        <p>Die Anwendungsachse trennt Deployment von Architektur. Dieselbe Idee trifft auf sehr verschiedene Bedingungen: Sicherheit im Straßenverkehr, Latenz in der Robotik, Kontrollierbarkeit im Spiel, Skalierung in der sozialen Simulation.</p>
+      </div>
+    </div>
+    <div class="tabs reveal" id="appTabs" role="tablist" aria-label="Anwendungsfelder">
+      <button class="tab active" data-app="drive">Autonomes Fahren</button>
+      <button class="tab" data-app="robot">Robotik</button>
+      <button class="tab" data-app="game">Spiele &amp; Simulation</button>
+      <button class="tab" data-app="social">Soziale Agenten</button>
+    </div>
+    <div class="card reveal"><div class="app-panel" id="appPanel"></div></div>
+    <div class="prose reveal" style="margin-top:22px">
+      <p class="small">Appendix A nennt zusätzlich <em>medizinische und biologische Systeme</em> als unterschätzte fünfte Richtung. Sie brauchen kausale Interpretierbarkeit, Unsicherheitskalibrierung und Entscheidungsunterstützung unter hohem Einsatz, tauchen in der Haupttaxonomie aber nicht als eigenes Feld auf.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="pruefung">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">05 · Die Prüfung</div>
+      <h2>Was zählt als <span class="thin">Weltmodell</span>?</h2>
+      <div class="prose">
+        <p>Der Survey zieht eine scharfe Grenze. Ein System ist nur dann ein LLM/VLM-basiertes Weltmodell, wenn das Foundation-Modell den prädiktiven Zustand, den Übergang oder die Simulation <strong>liefert oder materiell prägt</strong>, die für Planung oder Counterfactuals genutzt werden.</p>
+        <p>Ein Modell, das nur ein Bild beschreibt, eine Frage beantwortet oder eine Anweisung in eine Aktion übersetzt, qualifiziert nicht. Die Rolle entscheidet, nicht das Etikett.</p>
+      </div>
+    </div>
+    <div class="roles reveal">
+      <div class="role">
+        <div class="glyph">◉</div>
+        <h4>Backbone</h4>
+        <p>Das LLM/VLM liefert den prädiktiven Zustand oder den Übergang selbst. Das Modell ist die Weltmaschine.</p>
+        <div class="ex">Rolle: Weltmodell im engeren Sinn</div>
+      </div>
+      <div class="role">
+        <div class="glyph">◇</div>
+        <h4>Planner</h4>
+        <p>Das LLM/VLM plant über einem separaten Weltmodell. Es denkt über eine Simulation, die es nicht selbst ist.</p>
+        <div class="ex">Rolle: Planung über externer Dynamik</div>
+      </div>
+      <div class="role">
+        <div class="glyph">◎</div>
+        <h4>Grounding</h4>
+        <p>Das LLM/VLM liefert Wahrnehmung oder Sprachbezug für ein separates Dynamikmodell. Es erdet, simuliert aber nicht.</p>
+        <div class="ex">Rolle: Schnittstelle zur Welt</div>
+      </div>
+      <div class="role">
+        <div class="glyph">▣</div>
+        <h4>Kontrastfall</h4>
+        <p>Ein Nicht-LLM/VLM-System wird nur zum architektonischen Vergleich aufgenommen, etwa GameNGen, DIAMOND oder RSSM-Systeme.</p>
+        <div class="ex">Rolle: Vergleich, nicht Korpus</div>
+      </div>
+    </div>
+    <div class="insight reveal">Diese Unterscheidung ist der Grund, warum der Survey aus 1.624 Kandidaten nur <b>137 Arbeiten</b> behält. Viele Systeme nutzen Sprache, aber nur wenige lassen Sprache oder Vision die <b>Dynamik</b> tragen.</div>
+  </div>
+</section>
+
+<section class="chapter" id="bruchlinien">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">06 · Die Bruchlinien</div>
+      <h2>Zehn Stellen, an denen es <span class="thin">reißt</span></h2>
+      <div class="prose">
+        <p>Der Survey listet nicht nur Fortschritt, sondern strukturelle Schwachstellen. Manche sind technisch, manche epistemisch. Alle zusammen erklären, warum ein Weltmodell im Labor beeindruckt und im Einsatz scheitert.</p>
+      </div>
+    </div>
+    <div class="filter reveal" id="challengeFilter" role="group" aria-label="Herausforderungen filtern">
+      <button class="active" data-cat="all">Alle</button>
+      <button data-cat="eff">Effizienz</button>
+      <button data-cat="cons">Konsistenz</button>
+      <button data-cat="data">Daten</button>
+      <button data-cat="sec">Sicherheit</button>
+      <button data-cat="eval">Evaluation</button>
+    </div>
+    <div class="challenges reveal">
+      <article class="challenge" data-cat="eff"><div class="ch-top"><div class="glyph">⏱</div><span class="cat">Effizienz</span></div><h4>Inferenzlatenz</h4><p>Robotik braucht oft unter 100 ms, Cloud-Inferenz kann über 500 ms liegen. Kompression, Destillation und Edge-Cloud-Kooperation helfen, aber predictive fidelity unter Zeitdruck bleibt offen.</p><div class="cons">Konsequenz: Das beste Modell nützt nichts, wenn es zu spät antwortet.</div></article>
+      <article class="challenge" data-cat="cons"><div class="ch-top"><div class="glyph">☁</div><span class="cat">Konsistenz</span></div><h4>Halluzination &amp; Counterfactuals</h4><p>Planung braucht hypothetische Zustände. Sie müssen physikalisch plausibel und umgebungskonsistent bleiben, ohne die generative Flexibilität zu verlieren. Prinzipielle Schranken fehlen.</p><div class="cons">Konsequenz: Kontrollierte Halluzination wird zur Kernfähigkeit, nicht zum Fehler.</div></article>
+      <article class="challenge" data-cat="data"><div class="ch-top"><div class="glyph">◍</div><span class="cat">Daten</span></div><h4>Datensknappheit &amp; Action Alignment</h4><p>Verkörperte Daten sind teuer und sicherheitskritisch. Genie-artige Verfahren lernen aus unlabeled Video, aber latente Aktionen mit echten Interventionen zu alignen ist offen.</p><div class="cons">Konsequenz: Das Modell lernt eine Welt, nicht notwendig unsere.</div></article>
+      <article class="challenge" data-cat="sec"><div class="ch-top"><div class="glyph">⌁</div><span class="cat">Sicherheit</span></div><h4>Trojaner &amp; Backdoors</h4><p>Wenn Weltmodelle physische Agenten steuern, können manipulierte Gewichte unsicheres Verhalten auslösen. Vision-Language-Robotik ist besonders angreifbar.</p><div class="cons">Konsequenz: Sicherheit muss ins Training und Deployment, nicht nur in die Auswertung.</div></article>
+      <article class="challenge" data-cat="eval"><div class="ch-top"><div class="glyph">◬</div><span class="cat">Evaluation</span></div><h4>Pixelmetriken reichen nicht</h4><p>FID und SSIM messen Bilder, nicht Zustand, Kausalität oder Handlungsfolgen. Semantische und relationale Benchmarks wie UNIVERSE oder Open-World Scene Graph zeigen die Lücke.</p><div class="cons">Konsequenz: Wir messen oft die Oberfläche und nennen es Verstehen.</div></article>
+      <article class="challenge" data-cat="eval"><div class="ch-top"><div class="glyph">▦</div><span class="cat">Evaluation</span></div><h4>Benchmark-Fragmentierung</h4><p>WorldSimBench, WorldScore, VBench, VBench-2.0 und T2V-CompBench prüfen jeweils andere Aspekte. Ein gemeinsamer Standard für Zustandsverfolgung, Kausalität und Langhorizont fehlt.</p><div class="cons">Konsequenz: Ergebnisse sind schwer vergleichbar, Fortschritt schwer messbar.</div></article>
+      <article class="challenge" data-cat="cons"><div class="ch-top"><div class="glyph">↝</div><span class="cat">Konsistenz</span></div><h4>Langhorizont-Drift</h4><p>Fehler akkumulieren in latenten Rollouts. Der Zustand degradiert, die Planung verliert den Faden, besonders unter partieller Beobachtung.</p><div class="cons">Konsequenz: Kurze Demos können über lange Fähigkeiten hinwegtäuschen.</div></article>
+      <article class="challenge" data-cat="cons"><div class="ch-top"><div class="glyph">▤</div><span class="cat">Konsistenz</span></div><h4>Zustandspersistenz &amp; Gedächtnis</h4><p>Weltmodelle müssen Entitäten, Objekte und Interaktionen über Zeit tragen. Kontextfenster und implizites Gedächtnis begrenzen das.</p><div class="cons">Konsequenz: Ohne persistente Zustände gibt es keine stabile Welt.</div></article>
+      <article class="challenge" data-cat="data"><div class="ch-top"><div class="glyph">⇄</div><span class="cat">Daten</span></div><h4>Multimodale Ausrichtung</h4><p>Vision, Sprache und Aktion haben unterschiedliche Semantik und Zeitstruktur. Schlechte Ausrichtung senkt Vorhersage und Interpretierbarkeit.</p><div class="cons">Konsequenz: Mehr Modalität ist nicht automatisch mehr Welt.</div></article>
+      <article class="challenge" data-cat="eff"><div class="ch-top"><div class="glyph">⚖</div><span class="cat">Effizienz</span></div><h4>Skalierung vs. Lesbarkeit</h4><p>Neuronale Skalierung opfert Transparenz. Symbolische Struktur gewinnt Transparenz, kostet aber Designaufwand und Skalierung.</p><div class="cons">Konsequenz: Der Trade-off ist nicht gelöst, nur verschoben.</div></article>
+    </div>
+    <div class="insight reveal">Der Survey betont eine gemeinsame Agenda über alle Domänen: <b>Zustandsverfolgung unter Counterfactual-Eingriffen</b>, <b>Langhorizont-Divergenz</b> und <b>Erhalt physischer Invarianten</b> sind die Metriken, die zählen. Sie sind heute über viele Einzelbenchmarks verstreut.</div>
+  </div>
+</section>
+
+<section class="chapter" id="tueren">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">07 · Die offenen Türen</div>
+      <h2>Acht Richtungen, <span class="thin">acht Preise</span></h2>
+      <div class="prose">
+        <p>Der Survey endet nicht mit einem Sieger, sondern mit einem Forschungsprogramm. Jede Richtung hat eine konkrete Frage, eine Richtung und einen expliziten Preis. Das macht die Agenda ehrlich.</p>
+      </div>
+    </div>
+    <div class="future-grid reveal">
+      <div class="future"><h4>Kausale Pretraining-Ziele</h4><p class="fq">Kann ein do-Kalkül-Konsistenz- oder Counterfactual-Invarianz-Loss bei Skalierung mitlaufen, ohne unbezahlbar zu werden?</p><p class="fr">Richtung: Auxiliary Objectives neben der Token-Cross-Entropy.</p><p class="fp"><b>Preis:</b> zusätzliche Gradientenkosten gegen Generalisierung unter Intervention.</p></div>
+      <div class="future"><h4>Standardisierte latente Zustände</h4><p class="fq">Kann es eine gemeinsame „World State Interface“ geben, mit dokumentierter Dimension, Zeitauflösung und Erdungsprotokoll?</p><p class="fr">Richtung: Ein JEPA-Encoder liefert z<sub>t</sub> an einen LLM-Planer.</p><p class="fp"><b>Preis:</b> Expressivität gegen Interoperabilität.</p></div>
+      <div class="future"><h4>Evaluation jenseits von Pixeln</h4><p class="fq">Wie sieht ein Intervention-Benchmark aus, in dem die echten Folgen von do(a<sub>t</sub>) bekannt sind?</p><p class="fr">Richtung: Ground-Truth-Outcomes statt Bildähnlichkeit.</p><p class="fp"><b>Preis:</b> Konstruktionskosten gegen Messschärfe.</p></div>
+      <div class="future"><h4>Skalierbare neuro-symbolische Erdung</h4><p class="fq">Lassen sich symbolische Übergangsregeln gemeinsam mit neuronaler Wahrnehmung lernen, statt sie von Hand zu schreiben?</p><p class="fr">Richtung: Differenzierbare Prädikaten-Induktion.</p><p class="fp"><b>Preis:</b> Prädikaten-Expressivität gegen Gradienten durch diskrete Strukturen.</p></div>
+      <div class="future"><h4>Hybride Architekturen</h4><p class="fq">Wie verbindet man generative Wahrnehmung, latente Vorhersage und symbolische Constraints, ohne das System unregierbar zu machen?</p><p class="fr">Richtung: Faktorisierte Zustände mit Kopplungsfunktion φ.</p><p class="fp"><b>Preis:</b> Koordinations- und Trainingskomplexität.</p></div>
+      <div class="future"><h4>Skalierbares Selbstlernen</h4><p class="fq">Kann unlabeled Video die Datenknappheit brechen, ohne die Aktionserdung zu verlieren?</p><p class="fr">Richtung: Genie-artige latente Aktionsentdeckung, multimodal.</p><p class="fp"><b>Preis:</b> Skalierung gegen kausale Ausrichtung.</p></div>
+      <div class="future"><h4>Robustheit &amp; Sicherheit</h4><p class="fq">Wie werden Weltmodelle gegen Trojaner, Backdoors und gezielte Perturbationen gehärtet, wenn sie physisch handeln?</p><p class="fr">Richtung: Security-aware Training und Verifikation.</p><p class="fp"><b>Preis:</b> Robustheit gegen Offenheit und Flexibilität.</p></div>
+      <div class="future"><h4>Multimodale &amp; kausale Evaluation</h4><p class="fq">Welche Benchmarks messen Zeitkohärenz, Kausalität und Counterfactual-Gültigkeit gemeinsam?</p><p class="fr">Richtung: UNIVERSE, Open-World Scene Graph, EWOK, MMWorld weiterdenken.</p><p class="fp"><b>Preis:</b> Abdeckung gegen Tiefe.</p></div>
+    </div>
+    <div class="insight reveal">Der Survey macht die Preise sichtbar, weil sie sonst als Überraschung auftauchen. <b>Jede Forschungsrichtung ist ein Tausch, kein kostenloser Fortschritt.</b></div>
+  </div>
+</section>
+
+<section class="chapter" id="methode">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">08 · Die Methode</div>
+      <h2>Von 1.624 zu <span class="thin">137</span></h2>
+      <div class="prose">
+        <p>Der Survey ist keine Auswahl nach Bauchgefühl. Er folgt einem achtstufigen Protokoll: Sammlung, Deduplikation, Titel-, Abstract- und Volltextprüfung, LLM/VLM-Relevanz, theoretische Kodierung, Anwendungszuordnung.</p>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px">
+      <div class="funnel" id="funnel">
+        <div class="funnel-row" data-pct="100"><div class="fl">Erstfund</div><div class="fb"><i></i></div><div class="fc">1.624</div></div>
+        <div class="funnel-row" data-pct="83"><div class="fl">nach Deduplikation</div><div class="fb"><i></i></div><div class="fc">1.348</div></div>
+        <div class="funnel-row" data-pct="35"><div class="fl">Titelprüfung</div><div class="fb"><i></i></div><div class="fc">572</div></div>
+        <div class="funnel-row" data-pct="21"><div class="fl">Abstractprüfung</div><div class="fb"><i></i></div><div class="fc">344</div></div>
+        <div class="funnel-row" data-pct="10"><div class="fl">Volltext</div><div class="fb"><i></i></div><div class="fc">167</div></div>
+        <div class="funnel-row" data-pct="8.4"><div class="fl">LLM/VLM-Relevanz</div><div class="fb"><i></i></div><div class="fc">137</div></div>
+      </div>
+      <details class="stages">
+        <summary>Die acht Stufen im Detail</summary>
+        <ol>
+          <li>Datensammlung aus arXiv, ACL Anthology, DBLP, Scopus, IEEE Xplore, SpringerLink, ScienceDirect, NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV, RSS, CoRL, AAAI, IJCAI und weiteren Venues.</li>
+          <li>Deduplikation und Metadatenbereinigung: 1.624 auf 1.348.</li>
+          <li>Titelprüfung auf Weltmodell, Dynamik, latente Zustände, Simulation, Kausalität: 572.</li>
+          <li>Abstractprüfung auf Modellierungsbeitrag, nicht nur Anwendung: 344.</li>
+          <li>Volltextprüfung auf explizite Zustands-, Dynamik- oder Vorhersagemodellierung: 167.</li>
+          <li>LLM/VLM-Relevanzprüfung: Nur Systeme, in denen das Foundation-Modell den prädiktiven Zustand oder Übergang trägt, bleiben: 137.</li>
+          <li>Theoretische Kodierung in die fünf Paradigmen.</li>
+          <li>Anwendungszuordnung zu den vier Domänen, Mehrfachzuordnung erlaubt.</li>
+        </ol>
+      </details>
+    </div>
+    <div class="insight reveal">Die Zahl 137 ist selbst eine These: Der Survey schließt alles aus, wo ein LLM/VLM nur Schnittstelle, Wahrnehmung oder Planer über einem fremden Modell ist. Das ist keine Schwäche, sondern die Bedingung dafür, dass die verglichenen Systeme wirklich vergleichbar sind.</div>
+  </div>
+</section>
+
+<section class="final" id="merksatz">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker" style="text-align:center">09 · Merksatz</div>
+      <p class="big">Realismus ist nicht Verstehen. <em>Hybrid</em> ist die Antwort.</p>
+      <div class="quote">
+        <p style="margin:0 0 14px">Der Survey endet mit einer klaren These: Autoregressive Transformer zeigen emergente topologische und kausale Struktur. Aber robuste physische Weltmodellierung verlangt mehr als Next-Token-Vorhersage. Sie verlangt Hybridarchitekturen, die generative Diffusion mit symbolischer Erdung verbinden.</p>
+        <p style="margin:0;color:var(--muted);font-size:.98rem">Das ist keine Absage an große Modelle. Es ist eine Absage an die Idee, dass Skalierung allein die Lücke zwischen Korrelation und Kausalität schließt.</p>
+      </div>
+      <div class="stays">
+        <div class="stay"><div class="k">Was ein Weltmodell ist</div><p>Ein interner Simulator für Übergänge, der Planung und Counterfactuals ermöglicht. Nicht die Welt selbst, sondern eine Funktion, die ihre Dynamik vorhersagt.</p></div>
+        <div class="stay"><div class="k">Was die Evidenz sagt</div><p>LLMs und VLMs tragen strukturierte Zustände. Aber ihr Trainingsziel optimiert Korrelation, nicht Kausalität. Beides ist wahr, und die Spannung ist der Punkt.</p></div>
+        <div class="stay"><div class="k">Was als Nächstes zählt</div><p>Interventionstests, gemeinsame latente Schnittstellen und Hybride aus generativer und symbolischer Struktur. Evaluation ist die eigentliche Engstelle.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="src">
+    Interaktive Lese-Begleitung zur Survey <a href="https://arxiv.org/abs/2612.00190" target="_blank" rel="noopener">Large Language and Vision-Language Models as World Models: A Survey</a> (arXiv:2612.00190, 30. November 2026) von Azmine Toushik Wasi, Sadia Tasneem Meem, Riashat Islam und Md Rizwan Parvez. Alle Zahlen, Taxonomien, Tabellenwerte und Zitate sind aus dem Paper zusammengefasst. Die interaktiven Demos sind didaktische Illustrationen, keine Messungen aus dem Paper.
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var progress = document.getElementById("progress");
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop;
+    progress.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce){
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("in"); ro.unobserve(e.target); }
+      });
+    }, {threshold:0.1, rootMargin:"0px 0px -40px 0px"});
+    revealEls.forEach(function(el){ ro.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  var railLinks = document.querySelectorAll(".rail a");
+  var sections = [];
+  railLinks.forEach(function(a){
+    var id = a.getAttribute("data-rail");
+    var sec = document.getElementById(id);
+    if (sec) sections.push({el:sec, link:a});
+  });
+  if ("IntersectionObserver" in window){
+    var so = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          railLinks.forEach(function(a){ a.classList.remove("active"); });
+          var m = sections.filter(function(s){ return s.el === e.target; })[0];
+          if (m) m.link.classList.add("active");
+        }
+      });
+    }, {threshold:0.18, rootMargin:"-18% 0px -58% 0px"});
+    sections.forEach(function(s){ so.observe(s.el); });
+  }
+
+  var heroFlip = document.getElementById("heroFlip");
+  var heroAnswer = document.getElementById("heroAnswer");
+  heroFlip.addEventListener("click", function(){
+    var open = heroFlip.getAttribute("aria-expanded") === "true";
+    heroFlip.setAttribute("aria-expanded", String(!open));
+    heroAnswer.hidden = open;
+  });
+
+  var canvas = document.getElementById("latentCanvas");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0;
+  function resizeCanvas(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+  var pts = [];
+  for (var i = 0; i < 150; i++){
+    var th = Math.random() * Math.PI * 2;
+    var ph = Math.acos(2 * Math.random() - 1);
+    var rad = 0.45 + Math.random() * 0.55;
+    pts.push({
+      x: rad * Math.sin(ph) * Math.cos(th),
+      y: rad * Math.cos(ph),
+      z: rad * Math.sin(ph) * Math.sin(th),
+      c: i % 3
+    });
+  }
+  var edges = [];
+  for (var a = 0; a < pts.length; a++){
+    for (var b = a + 1; b < pts.length; b++){
+      var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y, dz = pts[a].z - pts[b].z;
+      if (dx * dx + dy * dy + dz * dz < 0.10) edges.push([a, b]);
+    }
+  }
+  var t = 0;
+  function drawCloud(){
+    if (!W || !H) resizeCanvas();
+    ctx.clearRect(0, 0, W, H);
+    var cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * 0.36;
+    var ay = t * 0.0011, ax = t * 0.0007;
+    var proj = [];
+    for (var k = 0; k < pts.length; k++){
+      var p = pts[k];
+      var x1 = p.x * Math.cos(ay) - p.z * Math.sin(ay);
+      var z1 = p.x * Math.sin(ay) + p.z * Math.cos(ay);
+      var y1 = p.y * Math.cos(ax) - z1 * Math.sin(ax);
+      var z2 = p.y * Math.sin(ax) + z1 * Math.cos(ax);
+      var persp = 1 / (1 + 0.55 * (z2 + 1));
+      proj.push({x: cx + x1 * R * persp, y: cy + y1 * R * persp, z: z2, c: p.c});
+    }
+    ctx.lineWidth = 0.6;
+    for (var e = 0; e < edges.length; e++){
+      var A = proj[edges[e][0]], B = proj[edges[e][1]];
+      var depth = (A.z + B.z) * 0.5;
+      var alpha = Math.max(0.02, 0.14 - depth * 0.05);
+      ctx.strokeStyle = "rgba(94,231,255," + alpha + ")";
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    for (var q = 0; q < proj.length; q++){
+      var P = proj[q];
+      var col = P.c === 0 ? "94,231,255" : P.c === 1 ? "167,139,250" : "255,110,199";
+      var al = Math.max(0.12, 0.55 - P.z * 0.16);
+      ctx.fillStyle = "rgba(" + col + "," + al + ")";
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, Math.max(1, 2.1 * (1 - P.z * 0.18)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduce){ t++; requestAnimationFrame(drawCloud); }
+  }
+  drawCloud();
+
+  var START = {x:0, y:6};
+  var GOAL = {x:6, y:0};
+  var GW = 7, GH = 7;
+  var realWalls = new Set();
+  for (var wy = 0; wy <= 5; wy++) realWalls.add("3," + wy);
+  for (var wy2 = 1; wy2 <= 6; wy2++) realWalls.add("5," + wy2);
+
+  var agent = {x:START.x, y:START.y};
+  var steps = 0;
+  var noProgress = 0;
+  var reached = false;
+  var ghostPath = [];
+  var errorLevel = 0;
+  var autoTimer = null;
+
+  var gridEl = document.getElementById("wmGrid");
+  var stepsEl = document.getElementById("wmSteps");
+  var planLenEl = document.getElementById("wmPlanLen");
+  var errValEl = document.getElementById("wmErrVal");
+  var errLabelEl = document.getElementById("wmErrLabel");
+  var errInput = document.getElementById("wmError");
+  var statusEl = document.getElementById("wmStatus");
+  var modelViewEl = document.getElementById("wmModelView");
+  var stepBtn = document.getElementById("wmStepBtn");
+  var autoBtn = document.getElementById("wmAutoBtn");
+  var resetBtn = document.getElementById("wmResetBtn");
+
+  function keyOf(p){ return p.x + "," + p.y; }
+  function modelWalls(level){
+    var s = new Set(realWalls);
+    if (level > 0) s.delete("3,3");
+    if (level > 33) s.add("1,4");
+    if (level > 66){ s.add("2,2"); s.add("0,3"); }
+    return s;
+  }
+
+  function bfs(start, target, walls){
+    var q = [start];
+    var seen = new Set([keyOf(start)]);
+    var prev = {};
+    var dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    while (q.length){
+      var cur = q.shift();
+      if (cur.x === target.x && cur.y === target.y){
+        var path = [];
+        var node = cur;
+        while (node){ path.push(node); node = prev[keyOf(node)]; }
+        return path.reverse();
+      }
+      for (var d = 0; d < dirs.length; d++){
+        var nx = cur.x + dirs[d][0], ny = cur.y + dirs[d][1];
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+        var k = nx + "," + ny;
+        if (walls.has(k) || seen.has(k)) continue;
+        seen.add(k);
+        prev[k] = cur;
+        q.push({x:nx, y:ny});
+      }
+    }
+    return null;
+  }
+
+  function renderConsole(){
+    var mw = modelWalls(errorLevel);
+    var onGhost = new Set(ghostPath.map(keyOf));
+    var html = "";
+    for (var y = 0; y < GH; y++){
+      for (var x = 0; x < GW; x++){
+        var k = x + "," + y;
+        var cls = "cell";
+        if (realWalls.has(k)) cls += " wall";
+        if (modelViewEl.checked && mw.has(k) && !realWalls.has(k)) cls += " model-phantom";
+        if (modelViewEl.checked && !mw.has(k) && realWalls.has(k)) cls += " model-gap";
+        if (x === GOAL.x && y === GOAL.y) cls += " goal";
+        if (onGhost.has(k) && !(x === agent.x && y === agent.y)) cls += " ghost";
+        var inner = "";
+        if (realWalls.has(k)) inner += '<i class="wall-block"></i>';
+        else if (x === GOAL.x && y === GOAL.y) inner += '<i class="goal-ring"></i>';
+        if (onGhost.has(k) && !(x === agent.x && y === agent.y)) inner += '<i class="ghost-dot"></i>';
+        if (x === agent.x && y === agent.y) inner += '<i class="agent-dot"></i>';
+        html += '<div class="' + cls + '" role="gridcell" aria-label="Feld ' + x + ',' + y + '">' + inner + '</div>';
+      }
+    }
+    gridEl.innerHTML = html;
+    stepsEl.textContent = String(steps);
+    planLenEl.textContent = ghostPath.length ? String(ghostPath.length - 1) : "-";
+    errValEl.textContent = errorLevel + " %";
+    errLabelEl.textContent = errorLevel + " %";
+  }
+
+  function setStatus(text, kind){
+    statusEl.textContent = text;
+    statusEl.className = "console-status" + (kind ? " " + kind : "");
+  }
+
+  function computeGhost(){
+    var path = bfs(agent, GOAL, modelWalls(errorLevel));
+    ghostPath = path || [];
+  }
+
+  function planAndStep(){
+    if (reached) return;
+    computeGhost();
+    if (!ghostPath.length){ renderConsole(); setStatus("Das Modell findet keinen Weg zum Ziel.", "bad"); return; }
+    var next = ghostPath[1];
+    var invalid = ghostPath.some(function(p){ return realWalls.has(keyOf(p)); });
+    var beforeX = agent.x, beforeY = agent.y;
+    if (next){
+      steps++;
+      if (!realWalls.has(keyOf(next))){ agent = {x:next.x, y:next.y}; }
+      if (agent.x === GOAL.x && agent.y === GOAL.y){ reached = true; stopAuto(); }
+    }
+    if (agent.x === beforeX && agent.y === beforeY) noProgress++; else noProgress = 0;
+    renderConsole();
+    if (reached){
+      setStatus("Ziel erreicht nach " + steps + " Schritten. Der Plan hat getragen.", "good");
+    } else if (invalid){
+      setStatus("Warnung: Der Plan kreuzt eine reale Wand. Das Modell glaubt an eine Lücke, die es nicht gibt. Der Agent bleibt stehen und plant erneut.", "bad");
+    } else {
+      setStatus("Das Modell plant " + (ghostPath.length - 1) + " Schritte. Die erste Aktion wurde in der Realität ausgeführt.", "");
+    }
+    if (noProgress >= 8 && !reached){ stopAuto(); setStatus("Der Agent hängt in einer falschen Modellannahme. Senke den Modellfehler, damit der Plan wieder trägt.", "bad"); }
+  }
+
+  function startAuto(){
+    if (autoTimer) return;
+    if (reached) resetWorld();
+    autoBtn.classList.add("on");
+    autoBtn.textContent = "Auto aus";
+    autoTimer = setInterval(planAndStep, 430);
+  }
+  function stopAuto(){
+    if (autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+    autoBtn.classList.remove("on");
+    autoBtn.textContent = "Auto";
+  }
+  function resetWorld(){
+    stopAuto();
+    agent = {x:START.x, y:START.y};
+    steps = 0; noProgress = 0; reached = false; ghostPath = [];
+    renderConsole();
+    setStatus("Zurückgesetzt. Bereit für einen neuen Plan.", "");
+  }
+
+  errInput.addEventListener("input", function(){
+    errorLevel = Number(errInput.value);
+    if (!reached){ computeGhost(); renderConsole(); }
+    else { renderConsole(); }
+    if (errorLevel === 0) setStatus("Das Modell stimmt mit der Realität überein. Der Plan sollte tragen.", "");
+    else setStatus("Das Modell weicht von der Realität ab. Beobachte den violetten Plan und die reale Wand.", "bad");
+  });
+  stepBtn.addEventListener("click", planAndStep);
+  autoBtn.addEventListener("click", function(){ if (autoTimer) stopAuto(); else startAuto(); });
+  resetBtn.addEventListener("click", resetWorld);
+  modelViewEl.addEventListener("change", renderConsole);
+
+  computeGhost();
+  renderConsole();
+  setStatus("Bereit. Drücke „Planen & Schritt“, um im Modell zu planen.", "");
+
+  var probeBoard = document.getElementById("probeBoard");
+  var probeDepth = document.getElementById("probeDepth");
+  var probeOn = document.getElementById("probeOn");
+  var probePct = document.getElementById("probePct");
+  var probeCells = [
+    {d:"b", th:1},{d:"b", th:2},{d:"b", th:3},{d:"w", th:4},
+    {d:"b", th:2},{d:"w", th:1},{d:"w", th:3},{d:"w", th:5},
+    {d:"b", th:4},{d:"", th:0},{d:"w", th:2},{d:"", th:0},
+    {d:"", th:0},{d:"w", th:6},{d:"", th:0},{d:"", th:0}
+  ];
+  function renderProbe(){
+    var depth = Number(probeDepth.value);
+    var on = probeOn.checked;
+    var total = 0, revealed = 0;
+    var html = "";
+    for (var i = 0; i < probeCells.length; i++){
+      var c = probeCells[i];
+      var cls = "pcell";
+      var inner = "";
+      if (c.d){
+        total++;
+        if (!on){
+          cls += " locked";
+          inner = "?";
+        } else if (depth >= c.th){
+          cls += c.d === "b" ? " pb" : " pw";
+          revealed++;
+        } else {
+          cls += " unknown";
+          inner = "?";
+        }
+      }
+      html += '<div class="' + cls + '">' + inner + '</div>';
+    }
+    probeBoard.innerHTML = html;
+    probePct.textContent = total ? Math.round(100 * revealed / total) + " %" : "0 %";
+  }
+  probeDepth.addEventListener("input", renderProbe);
+  probeOn.addEventListener("change", renderProbe);
+  renderProbe();
+
+  var causalCut = document.getElementById("causalCut");
+  var causalMode = document.getElementById("causalMode");
+  var rowObs = document.getElementById("rowObs");
+  var rowDo = document.getElementById("rowDo");
+  var causalText = document.getElementById("causalText");
+  causalMode.addEventListener("click", function(e){
+    var b = e.target.closest("[data-mode]");
+    if (!b) return;
+    var mode = b.getAttribute("data-mode");
+    causalMode.querySelectorAll("[data-mode]").forEach(function(x){
+      x.classList.remove("active");
+      x.style.background = "none";
+      x.style.color = "var(--muted)";
+      x.style.fontWeight = "400";
+    });
+    b.classList.add("active");
+    b.style.background = "linear-gradient(180deg,rgba(94,231,255,.9),rgba(94,231,255,.7))";
+    b.style.color = "#04121a";
+    b.style.fontWeight = "600";
+    if (mode === "do"){
+      causalCut.style.display = "";
+      rowObs.style.opacity = ".55";
+      rowDo.style.opacity = "1";
+      causalText.textContent = "Ein kausales Modell weiß: Schirm aufspannen macht keinen Regen. Die Kante Regen → Schirm wird gekappt. Die gemeinsame Ursache bleibt sichtbar.";
+    } else {
+      causalCut.style.display = "none";
+      rowObs.style.opacity = "1";
+      rowDo.style.opacity = ".55";
+      causalText.textContent = "Ein korrelatives Modell sieht: Schirm oben, also Regen. Die gemeinsame Ursache Regen wird nicht isoliert.";
+    }
+  });
+
+  var THEORY = {
+    pixel: {
+      title: "Pixel-Raum",
+      tag: "Die Zukunft als Video.",
+      what: "Pixel-Raum-Modelle setzen Simulation mit hochauflösender Video-Generierung gleich. Wenn ein Modell zukünftige Frames unter Beobachtung und Aktion vorhersagt, approximiert es die Dynamik implizit. Der Vorhersageziel ist die Beobachtung selbst: Z ≡ O.",
+      strength: "Hohe perzeptive Treue, breite visuelle Priors aus Internet-Video, einfache Skalierung über generative Diffusion und Video-Transformer.",
+      limit: "Die Dynamik bleibt in den Gewichten verborgen. Es gibt kein explizites z_t für Planung oder Eingriff. Visuelle Realität garantiert keine prozedurale Kompetenz, und physische Kausalität bricht oft.",
+      state: "Z ≡ O, Beobachtungsraum",
+      trans: "P(o<sub>t+1</sub> | o<sub>≤t</sub>, a<sub>t</sub>)",
+      ex: "Vid2World, GameNGen, Sora, Genie, Cosmos, WorldDreamer, NWM, MAGI-1, PhyT2V, WorldGen, Aether, LatticeWorld",
+      vals: [1,1,1,1,3,1]
+    },
+    latent: {
+      title: "Latent-Raum",
+      tag: "Nicht das Bild, sondern der Zustand.",
+      what: "Latente Modelle lernen einen kompakten internen Zustand z_t und definieren den Übergang direkt im Repräsentationsraum. Sie optimieren Vorhersage-Effizienz statt Pixel-Rekonstruktion. JEPA sagt zukünftige Embeddings vorher, RSSM trennt deterministische Struktur von stochastischer Unsicherheit.",
+      strength: "Schnelle Imagination, geringe Latenz, sample-effiziente Kontrolle, lange Rollouts. Besonders attraktiv für Robotik und eingebettete Steuerung.",
+      limit: "Der latente Raum ist oft opak. Aggressive Kompression kann politikrelevante Details verlieren, wie DIAMOND betont. Ohne Dekoder fehlt die Kontrollierbarkeit und Lesbarkeit.",
+      state: "z<sub>t</sub> ∈ ℝ<sup>d</sup>, d ≪ dim(O)",
+      trans: "z<sub>t+1</sub> ~ g<sub>θ</sub>(z<sub>t</sub>, a<sub>t</sub>)",
+      ex: "I-JEPA, V-JEPA, V-JEPA 2, VL-JEPA, JEPA-T, TI-JEPA, LLM-JEPA, Dreamer, RSSM, IRIS, DIAMOND, TokenWM, R-WoM",
+      vals: [2,2,2.5,1,2,2.5]
+    },
+    neuro: {
+      title: "Neuro-symbolisch & Code",
+      tag: "Regeln, die man lesen kann.",
+      what: "Symbolische Weltmodelle repräsentieren Dynamik als Prädikate, Graphen oder ausführbare Programme. Der Übergang T(z_t, a_t) wird durch logische, physikalische oder prozedurale Constraints bestimmt. Neuronale Komponenten erden oder inferieren die Symbole.",
+      strength: "Höchste Steuerbarkeit, kausale Nachvollziehbarkeit, Interpretierbarkeit, Counterfactual-Simulation und Verifikation. Fehler sind lokalisierbar.",
+      limit: "Geringere Skalierung und Flexibilität. Programmsynthese ist teuer, Designaufwand hoch, offene visuelle Welten schwer in Symbole zu zwingen.",
+      state: "z<sub>t</sub> ∈ {G, P, C}: Graph, Prädikat, Programm",
+      trans: "z<sub>t+1</sub> = T(z<sub>t</sub>, a<sub>t</sub>) mit Constraints",
+      ex: "Text2World, Pixels-to-Predicates, SWAP, WorldCloner, VisualPredicator, LLMPhy, OneLife, WALL-E 2.0, React, WorldCoder, GIF-MCTS, ProgGen",
+      vals: [3,3,3,3,1.5,3]
+    },
+    auto: {
+      title: "Autoregressiv",
+      tag: "Das nächste Token als Weltzustand.",
+      what: "Autoregressive Foundation-Modelle lernen p(x_t | x_<t) über Tokens. Der Survey interpretiert Self-Attention als impliziten Übergangsoperator über einen tokenisierten Zustand. Othello-GPT zeigt, dass dabei lineare Brettrepräsentationen entstehen können.",
+      strength: "Skalierung, Allgemeinheit, Sprach- und Multimodalitätsbreite, emergente strukturierte Zustände in den Aktivierungen.",
+      limit: "Das Trainingsziel optimiert Token-Korrelation, nicht Kausalität. Der gelernte Operator ist statistisch, nicht kausal. Konfundierte Assoziationen werden genauso verstärkt wie physische Regeln.",
+      state: "tokenisierter Kontext x<sub>≤t</sub> bzw. z<sub>t</sub> in hidden states",
+      trans: "p(x<sub>t</sub> | x<sub>&lt;t</sub>) bzw. p(x<sub>t</sub> | x<sub>&lt;t</sub>, v)",
+      ex: "GPT-4o, o3, o4, GPT-5, GPT-6, Gemini, Claude, Command-A, Llama, Qwen3, Step-3, InternVL3, Qwen-VL2.5, GLM-4.5V, Gemma-3, Kimi-VL-Thinking",
+      vals: [2,1.5,2,1,3,2]
+    },
+    hybrid: {
+      title: "Hybride Mischungen",
+      tag: "Mehrere Sprachen für dieselbe Welt.",
+      what: "Hybride kombinieren mehrere Zustandsrepräsentationen oder Übergangsmechanismen. Objektzentrierte Modelle zerlegen Szenen in Entitäten, MoWM verbindet Pixel- und Latentdynamik, GIT-STORM koppelt diskrete und kontinuierliche Übergänge. Die Kopplungsfunktion φ tauscht Information zwischen den Komponenten.",
+      strength: "Balance aus perzeptivem Detail, Abstraktion und expliziten Constraints. Faktorisierte Approximation der wahren Dynamik, mehrere induktive Biases gleichzeitig.",
+      limit: "Koordination und Training werden komplex. Die entscheidende Frage ist, ob die Kopplung Steuerbarkeit und Langhorizont genug verbessert, um den Preis zu rechtfertigen.",
+      state: "z<sub>t</sub> = {z<sup>pixel</sup>, z<sup>latent</sup>, z<sup>symbolic</sup>}",
+      trans: "z<sup>(i)</sup><sub>t+1</sub> = g<sup>(i)</sup><sub>θ</sub>(z<sup>(i)</sup><sub>t</sub>, a<sub>t</sub>, φ(z<sup>(−i)</sup><sub>t</sub>))",
+      ex: "Objektzentrierte Modelle mit Slot Attention, MoWM, GIT-STORM",
+      vals: null
+    }
+  };
+
+  var theoryPanel = document.getElementById("theoryPanel");
+  var theoryTabs = document.getElementById("theoryTabs");
+  function renderTheory(id){
+    var d = THEORY[id];
+    var profile = "";
+    if (d.vals){
+      var labels = ["Steuerung","Kausal","Horizont","Lesbarkeit","Kosten","Planung"];
+      profile = '<div class="profile">';
+      for (var i = 0; i < 6; i++){
+        var pct = Math.round((d.vals[i] / 3) * 100);
+        profile += '<div class="pbar"><div class="t"><span>' + labels[i] + '</span><span>' + d.vals[i].toFixed(1).replace(".0","") + '</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div></div>';
+      }
+      profile += '</div>';
+    } else {
+      profile = '<div class="prose small" style="margin-top:8px">Keine Tabellenzeile: Hybrid ist die Synthese, die der Survey als Zielrichtung beschreibt.</div>';
+    }
+    theoryPanel.innerHTML =
+      '<div class="theory-main"><h3>' + d.title + '</h3><div class="tagline">' + d.tag + '</div>' +
+      '<p>' + d.what + '</p>' +
+      '<p><strong>Stärke.</strong> ' + d.strength + '</p>' +
+      '<p><strong>Grenze.</strong> ' + d.limit + '</p></div>' +
+      '<div class="theory-side">' +
+        '<div class="spec"><div class="k">Zustandsraum</div><div class="v">' + d.state + '</div></div>' +
+        '<div class="spec"><div class="k">Übergang</div><div class="v"><code>' + d.trans + '</code></div></div>' +
+        '<div class="spec"><div class="k">Beispiele</div><div class="chips">' + d.ex.split(", ").map(function(x){ return "<span>" + x + "</span>"; }).join("") + '</div></div>' +
+        '<div class="spec"><div class="k">Profil</div>' + profile + '</div>' +
+      '</div>';
+  }
+  theoryTabs.addEventListener("click", function(e){
+    var b = e.target.closest("[data-th]");
+    if (!b) return;
+    theoryTabs.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    renderTheory(b.getAttribute("data-th"));
+  });
+  renderTheory("pixel");
+
+  var APP = {
+    drive: {
+      title: "Autonomes Fahren",
+      intro: "Hochriskantes Feld, in dem Sicherheit, geometrische Treue und aktionskonditionierte Vorhersage zusammenkommen. Weltmodelle wandern von Hilfsmodulen zu Kernen von Planung, Validierung und Closed-Loop-Simulation.",
+      ex: "GAIA-1, DriveDreamer, Copilot4D, OccWorld, OccSora, DrivingGPT, ImagiDrive, NWM, ACT-Bench",
+      shift: "Von visuell plausibler Rollout-Generierung zu geometriebewusster, aktionskonditionierter Simulation. Robustheit entscheidet sich unter Intervention und Langhorizont, nicht im Bild.",
+      bottleneck: "Geometrische Treue und Echtzeitlatenz unter Sensorrauschen."
+    },
+    robot: {
+      title: "Verkörperte Robotik",
+      intro: "Strenge Latenz, Sicherheit und Generalisierung. Weltmodelle müssen in physikalisch geerdeten Umgebungen in Echtzeit entscheiden. Der Survey sieht eine klare Tendenz zu hierarchischen Designs: schnelle reaktive Kontrolle plus langsame deliberative Planung.",
+      ex: "RADI, WPT, TrajWorld, Cosmos, PWTF, Aesop, DayDreamer, FLARE, RAWM, X-Mobility",
+      shift: "Von monolithischen Modellen zu latenzbewusster Struktur. Kompakte latente Vorhersage, Gedächtnis und Retrieval werden mit schnellen Regelkreisen kombiniert.",
+      bottleneck: "Aktionskonditionierte Datenknappheit und Sim-to-Real-Transfer."
+    },
+    game: {
+      title: "Interaktive Simulation & Spiele",
+      intro: "Weltmodelle werden zu programmierbaren Engines für Wahrnehmung, Physik und nutzergesteuerte Generierung. Latente Aktionsräume aus Video ermöglichen kontrollierbare Umgebungen, codebasierte Ansätze zeigen, dass ausführbare Programme in strukturierten Welten die Pixelvorhersage schlagen können.",
+      ex: "Genie, Yume, Voyager, CARD, HuWo, Roboscape",
+      shift: "Von passiven Prädiktoren zu kontrollierbaren generativen Engines, in denen latente Aktionen, Code und multimodale Eingaben die Weltentwicklung gemeinsam steuern.",
+      bottleneck: "Kontrollierbare Langhorizont-Kohärenz in offenen Umgebungen."
+    },
+    social: {
+      title: "Soziale & agentische Simulation",
+      intro: "Soziale Weltmodelle modellieren Multi-Agenten-Interaktion, Gedächtnis und emergentes kollektives Verhalten. Generative Agents verbinden Erinnerung, Reflexion und Planung. SWM ergänzt relationale und Theory-of-Mind-Repräsentationen. SocioVerse skaliert auf Millionen von Agenten.",
+      ex: "Generative Agents, SWM, SocioVerse, dezentrale Transformer-MARL, WebDreamer, WMA, WebEvolver",
+      shift: "Weltmodelle kodieren nicht nur physische Dynamik, sondern Überzeugungen, Erinnerung und Koordination. Der Survey sieht eine Konvergenz von Weltmodellierung und multi-agenten Kognitionssystemen.",
+      bottleneck: "Theory-of-Mind-Modellierung und Skalierung jenseits weniger hundert Agenten."
+    }
+  };
+  var appPanel = document.getElementById("appPanel");
+  var appTabs = document.getElementById("appTabs");
+  function renderApp(id){
+    var d = APP[id];
+    appPanel.innerHTML =
+      '<div class="app-main"><h3>' + d.title + '</h3><p>' + d.intro + '</p>' +
+      '<p><strong>Verschiebung.</strong> ' + d.shift + '</p>' +
+      '<div class="spec"><div class="k">Beispiele</div><div class="chips">' + d.ex.split(", ").map(function(x){ return "<span>" + x + "</span>"; }).join("") + '</div></div></div>' +
+      '<div class="app-side"><div class="app-kpi"><div class="k">Engstelle</div><div class="v">' + d.bottleneck + '</div></div>' +
+      '<div class="app-kpi"><div class="k">Was zählt</div><div class="v">Zustandsverfolgung unter Intervention, Langhorizont-Divergenz, Erhalt physischer Invarianten.</div></div></div>';
+  }
+  appTabs.addEventListener("click", function(e){
+    var b = e.target.closest("[data-app]");
+    if (!b) return;
+    appTabs.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    renderApp(b.getAttribute("data-app"));
+  });
+  renderApp("drive");
+
+  var CAP = [
+    {id:"pixel", name:"Pixel", color:"#5ee7ff", vals:[1,1,1,1,3,1]},
+    {id:"latent", name:"Latent", color:"#a78bfa", vals:[2,2,2.5,1,2,2.5]},
+    {id:"neuro", name:"Neuro-symbolisch", color:"#b6f36b", vals:[3,3,3,3,1.5,3]},
+    {id:"auto", name:"Autoregressiv", color:"#ff6ec7", vals:[2,1.5,2,1,3,2]}
+  ];
+  var AXES = ["Steuerung","Kausalität","Langhorizont","Lesbarkeit","Kosten","Planung"];
+  var radarSvg = document.getElementById("radar");
+  var radarLegend = document.getElementById("radarLegend");
+  var visible = new Set(CAP.map(function(c){ return c.id; }));
+  function polar(i, r){
+    var a = -Math.PI / 2 + i * (2 * Math.PI / AXES.length);
+    return {x:220 + Math.cos(a) * r, y:220 + Math.sin(a) * r, a:a};
+  }
+  function drawRadar(){
+    var html = "";
+    for (var ring = 1; ring <= 3; ring++){
+      var pts = [];
+      for (var i = 0; i < AXES.length; i++){ var p = polar(i, 130 * ring / 3); pts.push(p.x + "," + p.y); }
+      html += '<polygon points="' + pts.join(" ") + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>';
+    }
+    for (var j = 0; j < AXES.length; j++){
+      var e = polar(j, 130);
+      html += '<line x1="220" y1="220" x2="' + e.x + '" y2="' + e.y + '" stroke="rgba(255,255,255,.1)" stroke-width="1"/>';
+      var lx = 220 + Math.cos(e.a) * 158, ly = 220 + Math.sin(e.a) * 158;
+      var anchor = Math.cos(e.a) > 0.25 ? "start" : Math.cos(e.a) < -0.25 ? "end" : "middle";
+      html += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-family="ui-monospace,monospace" font-size="10" fill="#93a1c0">' + AXES[j] + '</text>';
+    }
+    CAP.forEach(function(s){
+      if (!visible.has(s.id)) return;
+      var pts = [];
+      for (var k = 0; k < 6; k++){ var p = polar(k, 130 * s.vals[k] / 3); pts.push(p.x + "," + p.y); }
+      html += '<polygon points="' + pts.join(" ") + '" fill="' + s.color + '" fill-opacity=".13" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"/>';
+      for (var m = 0; m < 6; m++){ var q = polar(m, 130 * s.vals[m] / 3); html += '<circle cx="' + q.x + '" cy="' + q.y + '" r="2.6" fill="' + s.color + '"/>'; }
+    });
+    html += '<text x="220" y="432" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#64718f">qualitativ · Kosten: hoch = teuer</text>';
+    radarSvg.innerHTML = html;
+  }
+  function renderLegend(){
+    radarLegend.innerHTML = CAP.map(function(s){
+      return '<button class="rleg' + (visible.has(s.id) ? "" : " off") + '" data-r="' + s.id + '"><i style="background:' + s.color + '"></i>' + s.name + '</button>';
+    }).join("");
+  }
+  radarLegend.addEventListener("click", function(e){
+    var b = e.target.closest("[data-r]");
+    if (!b) return;
+    var id = b.getAttribute("data-r");
+    if (visible.has(id)) visible.delete(id); else visible.add(id);
+    renderLegend(); drawRadar();
+  });
+  renderLegend(); drawRadar();
+
+  var filter = document.getElementById("challengeFilter");
+  var challenges = document.querySelectorAll(".challenge");
+  filter.addEventListener("click", function(e){
+    var b = e.target.closest("[data-cat]");
+    if (!b) return;
+    filter.querySelectorAll("button").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    var cat = b.getAttribute("data-cat");
+    challenges.forEach(function(c){
+      c.classList.toggle("hide", cat !== "all" && c.getAttribute("data-cat") !== cat);
+    });
+  });
+
+  var funnel = document.getElementById("funnel");
+  function growFunnel(){
+    funnel.querySelectorAll(".funnel-row").forEach(function(row){
+      var pct = Number(row.getAttribute("data-pct"));
+      var bar = row.querySelector(".fb i");
+      bar.style.width = pct + "%";
+    });
+  }
+  if ("IntersectionObserver" in window){
+    var fo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ growFunnel(); fo.disconnect(); } });
+    }, {threshold:0.3});
+    fo.observe(funnel);
+  } else {
+    growFunnel();
+  }
+})();
+</script>
+
+</body>
+</html>
