@@ -9316,3 +9316,49 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
   .ls-main{min-height:max(520px, calc(100vh - var(--ls-nav-safe, 56px)))}
   .ls-stage{min-height:520px}
 }
+
+/* FFN parameter budget: show where the billions actually sit. */
+.ls-fb{height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:9px;padding:2px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;color:var(--ls-ink)}
+.ls-fb-head{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ls-fb-kicker{font:700 var(--ls-fs-micro)/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--ls-gold)}
+.ls-fb-head>b{font:700 clamp(18px,1.8vw,23px)/1.08 "Barlow",sans-serif;color:var(--ls-ink);letter-spacing:-.02em}
+.ls-fb-head>p{margin:0;max-width:72ch;font:400 var(--ls-fs-small)/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-fb-tabs{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.ls-fb-tab{appearance:none;border:1px solid var(--ls-line);border-radius:0;background:rgba(255,255,255,.75);padding:6px 10px;font:700 10px/1 "Open Sans",sans-serif;color:var(--ls-petrol);cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.ls-fb-tab:hover{border-color:var(--ls-gold);background:#fff}
+.ls-fb-tab.is-on{background:var(--ls-petrol);border-color:var(--ls-petrol);color:#fff}
+.ls-fb-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(210px,.85fr);gap:10px;align-items:start;min-width:0}
+.ls-fb-panel{display:flex;flex-direction:column;gap:8px;min-width:0;padding:11px 12px;border:1px solid var(--ls-line);border-top:3px solid var(--ls-gold);background:linear-gradient(180deg,#fff,rgba(250,248,241,.72));box-shadow:0 10px 24px -22px rgba(0,30,40,.3)}
+.ls-fb-model{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.ls-fb-name{font:700 clamp(17px,1.6vw,21px)/1.05 "Barlow",sans-serif;color:var(--ls-ink)}
+.ls-fb-detail{font:600 9px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-total{display:flex;align-items:baseline;gap:6px;font:600 10px/1.2 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-total-value{font:700 clamp(19px,2vw,26px)/1 "Barlow",sans-serif;color:var(--ls-petrol);letter-spacing:-.02em}
+.ls-fb-bar{display:flex;height:24px;min-height:24px;border:1px solid var(--ls-line);background:var(--ls-line);overflow:hidden}
+.ls-fb-seg{display:block;min-width:0;transition:flex .45s ease}
+.ls-fb-seg.is-ffn{background:var(--ls-gold)}
+.ls-fb-seg.is-attn{background:var(--ls-petrol)}
+.ls-fb-seg.is-other{background:var(--ls-line-strong)}
+.ls-fb-legend{display:flex;flex-wrap:wrap;gap:5px 10px;font:600 9.5px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-legend span{display:inline-flex;align-items:center;gap:4px}
+.ls-fb-legend i{display:block;width:7px;height:7px}
+.ls-fb-legend .is-ffn i{background:var(--ls-gold)}
+.ls-fb-legend .is-attn i{background:var(--ls-petrol)}
+.ls-fb-legend .is-other i{background:var(--ls-line-strong)}
+.ls-fb-legend b{color:var(--ls-ink);font-weight:700}
+.ls-fb-note{margin:0;font:600 10.5px/1.4 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-fb-training{display:flex;flex-direction:column;gap:1px;margin-top:auto;padding-top:7px;border-top:1px dashed var(--ls-line)}
+.ls-fb-training>span{font:700 8px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ls-muted)}
+.ls-fb-training>b{font:700 16px/1.1 "Barlow",sans-serif;color:var(--ls-petrol)}
+.ls-fb-training>small{font:600 9px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ls-fb-photo{margin:0;border:1px solid var(--ls-line);background:#fff;overflow:hidden}
+.ls-fb-photo img{display:block;width:100%;height:150px;object-fit:cover}
+.ls-fb-photo figcaption{padding:5px 7px;font:600 8px/1.3 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-photo-note{margin:0;font:600 9px/1.35 "Open Sans",sans-serif;color:var(--ls-muted)}
+.ls-fb-bitter{display:flex;flex-direction:column;gap:2px;margin:auto 0 0;padding:7px 8px;border-left:3px solid var(--ls-green);background:rgba(99,164,75,.07);font:600 9.5px/1.35 "Open Sans",sans-serif;color:var(--ls-soft)}
+.ls-fb-bitter b{font:700 9px/1.2 "Barlow",sans-serif;color:var(--ls-petrol);text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:520px){
+  .ls-fb-body{grid-template-columns:1fr}
+  .ls-fb-photo img{height:120px}
+}

@@ -1196,9 +1196,9 @@
     });
     if (!visible.length) return "";
     var count = questionCount(visible.map(function (x) { return x.group; }));
-    var rootOpen = LOCAL_EDITOR ? " open" : "";
-    var firstGroupOpen = LOCAL_EDITOR ? " open" : "";
-    var firstQuestionOpen = LOCAL_EDITOR && (count === 1 || state.depth === "deep") ? " open" : "";
+    var rootOpen = " open";
+    var firstGroupOpen = " open";
+    var firstQuestionOpen = "";
     var html = '<div class="ls-depth-tree">' +
       '<details class="ls-deepbox ls-deepbox--root"' + rootOpen + '>' +
         '<summary>' + esc(t("moreKnowledge")) +
@@ -1219,7 +1219,7 @@
       var groupTitle = (state.edit && !editFormMode)
         ? '<span class="ls-inline-edit ls-inline-gtitle" contenteditable="true" spellcheck="true" data-edit-group-title="' + gi + '">' + esc(g.title || t("moreKnowledge")) + '</span>'
         : titleHTML(g.title || t("moreKnowledge"));
-      html += '<details class="ls-deepbox ls-qgroup" data-qid="' + esc(g.id) + '"' + (fi === 0 ? firstGroupOpen : "") + '>' +
+      html += '<details class="ls-deepbox ls-qgroup" data-qid="' + esc(g.id) + '"' + firstGroupOpen + '>' +
         '<summary>' + groupTitle +
           (g.sources ? ' <span class="ls-depth-count">' + g.sources.length + '</span>' : '') +
           ((state.edit && !editFormMode) ? ' <button type="button" class="ls-inline-del" data-edit-remove-group="' + gi + '" aria-label="' + esc(LANG === "de" ? "Gruppe löschen" : "Delete group") + '" title="' + esc(LANG === "de" ? "Gruppe löschen" : "Delete group") + '">×</button>' : '') +

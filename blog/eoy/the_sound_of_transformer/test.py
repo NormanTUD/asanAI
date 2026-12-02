@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, math, time, wave
+import argparse, hashlib, json, math, os, re, time, wave
 from types import SimpleNamespace as NS
 import numpy as np, torch
 from rich.text import Text
@@ -12,10 +12,11 @@ from textual.widgets.option_list import Option
 try: import sounddevice as sd
 except Exception: sd = None
 
-SR, TB, XF = 44100, 4096, 40
+SR, TB, XF, OUT = 44100, 4096, 40, "wav_out"
 PAL = [196, 208, 220, 118, 48, 45, 39, 63, 129, 201, 213, 250]
 hsh = lambda i: (np.asarray(i, dtype=np.int64) * 2654435761) & 0xFFFFFFFF
 col = lambda i: f"color({PAL[int(hsh(i) >> 16) % len(PAL)]})"
+EXCL = {"autoplay", "video_auto", "video_res", "video_fps", "max_new", "cache"}
 
 @torch.no_grad()
 def capture(m, tok, text, dev, mx):
@@ -110,8 +111,9 @@ def voice(cyc, amp, semi, f0, p):
     i0 = ph.astype(int) % S; i1 = (i0 + 1) % S; fq = ph - np.floor(ph)
     tab = lambda l: cyc[l, i0] * (1 - fq) + cyc[l, i1] * fq
     y = (tab(l0) * (1 - w) + tab(l1) * w) * mix(amp)
-    env = np.ones(tot); fi, fo = min(tot, int(.02 * SR)), min(tot, int(.35 * SR))
-    env[:fi] = np.linspace(0, 1, fi); env[-fo:] *= np.linspace(1, 0, fo)
+    env = np.ones(tot); fi, fo = min(tot, int(p["fade_in_ms"] * SR / 1000)), min(tot, int(p["fade_out_ms"] * SR / 1000))
+    if fi > 0: env[:fi] = np.linspace(0, 1, fi)
+    if fo > 0: env[-fo:] *= np.linspace(1, 0, fo)
     return (y * env).astype(np.float32)
 
 def reverb(o, secs, wet=.35):
@@ -123,15 +125,21 @@ def reverb(o, secs, wet=.35):
         r[:, c] = np.fft.irfft(np.fft.rfft(o[:, c], N) * np.fft.rfft(ir, N), N)[:len(o) + n]
     return np.pad(o, ((0, n), (0, 0))) * (1 - wet) + r * wet * 2
 
+def layers(c, p):
+    a = int(max(0, min(p["l_start"], c.L - 1))); b = int(max(a, min(p["l_end"], c.L - 1)))
+    return np.arange(a, b + 1, max(1, int(p["layer_step"])))[::-1 if p["reverse"] else 1]
+
+def mkinfo(c, toks, p):
+    return dict(ax=p["axes"], ls=p["layer_ms"] / 1000, st=p["stagger_ms"] / 1000, ly=layers(c, p).tolist(), toks=list(toks))
+
 def synth(c, toks, p):
     srcs, P = prep(c, p); ax = p["axes"]; pm = ["LTD".index(a) for a in ax]
-    a = int(max(0, min(p["l_start"], c.L - 1))); b = int(max(a, min(p["l_end"], c.L - 1)))
-    ly = np.arange(a, b + 1)[::-1 if p["reverse"] else 1]
+    ly = layers(c, p)
     view = lambda x: x[ly][:, toks].transpose(pm)
     ok = set(ax[:2]) == {"L", "T"}
     lens = lambda x: (x[ly][:, toks].T if ax[0] == "T" else x[ly][:, toks]) if ok else None
     ID, EN = lens(c.lid), lens(c.le)
-    sc = SC[p["scale"]]; n = len(sc); f0 = 440 * 2 ** ((p["base"] - 69) / 12); md = p["pitch_mode"]
+    sc = SC[p["scale"]]; n = len(sc); f0 = 440 * 2 ** ((p["base"] - 69) / 12 + p["octave"]); md = p["pitch_mode"]
     if ID is None and "lens" in md: md = "chord"
     vs = []
     for s in srcs:
@@ -151,21 +159,99 @@ def synth(c, toks, p):
                 if md == "lens": semi = semi + 12 * ((h >> 20) % 2)
             elif md == "rise": semi = quant(rl * 12, sc)
             semi = base + semi
-            ta = 2.5 * np.clip(EN[:, v], 0, 1) if (p["lens_bright"] and EN is not None) else np.zeros(tn)
-            sig = voice(cycles(V[:, v], f0 * 2 ** (semi.max() / 12), p, ta), .3 + .7 * rl ** .7, semi, f0, p)
+            ta = p["bright_amt"] * np.clip(EN[:, v], 0, 1) if (p["lens_bright"] and EN is not None) else np.zeros(tn)
+            d = p["amp_depth"]
+            sig = voice(cycles(V[:, v], f0 * 2 ** (semi.max() / 12), p, ta), (1 - d) + d * rl ** .7, semi, f0, p)
             if p["source"] == "split": gl, gr = (1., .2) if s == "attn" else (.2, 1.)
             elif p["stereo"]:
-                pan = .5 + ((v / (nv - 1) if nv > 1 else .5) - .5) * .8
+                pan = .5 + ((v / (nv - 1) if nv > 1 else .5) - .5) * p["pan_width"]
                 gl, gr = np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)
             else: gl = gr = .707
             vs.append((sig, int(v * p["stagger_ms"] * SR / 1000), gl, gr))
     N = max(o + len(g) for g, o, _, _ in vs); out = np.zeros((N, 2), np.float32)
     for g, o, gl, gr in vs: out[o:o + len(g), 0] += g * gl; out[o:o + len(g), 1] += g * gr
     if p["reverb"] > 0: out = reverb(out, float(p["reverb"]))
-    out = out / (np.abs(out).max() + 1e-9)
-    out = np.tanh(out * 1.2) / np.tanh(1.2) * .9 * float(np.clip(p["volume"], 0, 1))
-    info = dict(ax=ax, ls=p["layer_ms"] / 1000, st=p["stagger_ms"] / 1000, ly=ly.tolist(), toks=list(toks))
-    return out.astype(np.float32), info
+    out = out / (np.abs(out).max() + 1e-9); dr = float(p["drive"])
+    out = np.tanh(out * dr) / np.tanh(dr) * .9 * float(np.clip(p["volume"], 0, 1))
+    return out.astype(np.float32)
+
+def readwav(f):
+    with wave.open(f) as w: return (np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2) / 32767).astype(np.float32)
+
+def writewav(f, a):
+    with wave.open(f, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes())
+
+def curs(pl, el):
+    cur, ply = {}, None
+    if pl["ax"] == "LTD":
+        n = len(pl["ly"])
+        for r, t in enumerate(pl["toks"]):
+            k = int((el - r * pl["st"]) / pl["ls"]); cur[t] = (pl["ly"][min(max(k, 0), n - 1)], 0 <= k < n)
+    elif pl["ax"][0] == "T":
+        k = int(el / pl["ls"])
+        if 0 <= k < len(pl["toks"]): ply = pl["toks"][k]
+    return cur, ply
+
+def make_video(c, vis, info, a, wp, text, res, fps, prog):
+    import shutil, subprocess
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.collections import PolyCollection, LineCollection
+    from matplotlib.colors import hsv_to_rgb
+    out = wp[:-4] + f"_{res}p{fps}.mp4"
+    if os.path.exists(out): return out, True
+    if not shutil.which("ffmpeg"): raise RuntimeError("ffmpeg nicht gefunden (z.B. apt install ffmpeg)")
+    tk = info["toks"]; n = len(tk); B = 128; bg = "#0b0b14"
+    idx = np.arange(B * 4) * vis.shape[-1] // (B * 4)
+    Vb = vis[:, tk][..., idx].reshape(c.L, n, B, 4)
+    Vn = np.take_along_axis(Vb, np.abs(Vb).argmax(-1)[..., None], -1)[..., 0]
+    Vn = np.clip(Vn / (np.percentile(np.abs(Vn), 99) + 1e-9), -1, 1)
+    hue = ((hsh(c.lid[:, tk]) >> 16) & 0xFFFF) / 65535.0
+    img = hsv_to_rgb(np.stack([hue, np.full_like(hue, .75), .3 + .7 * np.clip(c.lp[:, tk] / .5, 0, 1)], -1)).transpose(1, 0, 2)
+    fig = Figure(figsize=(16, 9), dpi=res / 9, facecolor=bg); FigureCanvasAgg(fig)
+    axb = fig.add_axes([.19, .07, .48, .82], facecolor=bg); axs = fig.add_axes([.70, .07, .28, .82], facecolor=bg)
+    yc = n - 1 - np.arange(n); fs = max(5, min(13, 240 / n))
+    axb.set_xlim(0, 1); axb.set_ylim(-.5, n - .5); axb.set_yticks(yc); axb.set_xticks([])
+    axb.tick_params(colors="white", labelsize=fs)
+    for s in axb.spines.values(): s.set_visible(False)
+    axs.imshow(img, aspect="auto", extent=(0, c.L, n - .5, -.5), interpolation="nearest")
+    axs.set_yticks([]); axs.set_xlabel("Layer", color="white"); axs.tick_params(colors="white")
+    fig.text(.02, .95, text[:110], color="white", fontsize=16, weight="bold")
+    clk = fig.text(.98, .95, "", color="#aaaaaa", fontsize=14, ha="right")
+    pc = PolyCollection([[[0, 0]] * 4], linewidths=0); axb.add_collection(pc)
+    lc = LineCollection([], colors="white", linewidths=max(1.5, res / 400)); axs.add_collection(lc)
+    w = .8 / B; X0 = np.arange(B) / B
+    xs = np.broadcast_to(X0[None, :, None] + np.array([0, 1, 1, 0]) * w, (n, B, 4))
+    POS, NEG = np.array([.2, .9, 1., 1.]), np.array([1., .3, .8, 1.])
+    tka = np.array(tk); nf = int(np.ceil(len(a) / SR * fps)); W, H = fig.canvas.get_width_height()
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps),
+           "-i", "-", "-i", wp, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
+           "-c:a", "aac", "-b:a", "192k", "-shortest", out]
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        for f in range(nf):
+            el = f / fps; cur, ply = curs(info, el)
+            ls = [cur.get(t, (c.L - 1, False)) for t in tk]
+            h = Vn[[l for l, _ in ls], np.arange(n)]
+            ys = yc[:, None, None] + (.45 * h)[..., None] * np.array([0, 0, 1, 1])
+            pc.set_verts(np.stack([xs, ys], -1).reshape(-1, 4, 2))
+            al = (.3 + .7 * (tka == ply)) if ply is not None else (.4 + .6 * np.array([x for _, x in ls])) if cur else np.full(n, .9)
+            fc = np.where(h[..., None] >= 0, POS, NEG); fc[..., 3] = al[:, None]; pc.set_facecolor(fc.reshape(-1, 4))
+            lc.set_segments([[(l + .5, r - .5), (l + .5, r + .5)] for r, (l, x) in enumerate(ls) if x])
+            axb.set_yticklabels([f"{t}:{c.tokens[t]!r:.12} → {c.lt[l][t]!r:.10}" for t, (l, _) in zip(tk, ls)], fontsize=fs)
+            clk.set_text(f"{el:5.1f}s")
+            fig.canvas.draw(); pr.stdin.write(fig.canvas.buffer_rgba().tobytes())
+            if f % 10 == 0: prog(f, nf)
+        pr.stdin.close(); pr.wait()
+    except Exception:
+        try: pr.kill()
+        except Exception: pass
+        if os.path.exists(out): os.remove(out)
+        raise
+    if pr.returncode: raise RuntimeError(f"ffmpeg Fehlercode {pr.returncode}")
+    return out, False
 
 NOTES = [("C2", 36), ("G2", 43), ("C3", 48), ("G3", 55), ("C4", 60)]
 SPEC = [
@@ -179,18 +265,31 @@ SPEC = [
         ("Obertoene weich", "clean_soft"), ("Obertoene dunkel", "clean_dark")], "bar_soft"),
     ("maxharm", "Max. Obertoene", "select", [("alle", 1000), ("64", 64), ("32", 32), ("16", 16)], 1000),
     ("lens_bright", "Helligkeit = Lens-Sicherheit", "switch", None, True),
+    ("bright_amt", "Helligkeits-Staerke", "select", [("sanft", 1.), ("normal", 2.5), ("stark", 4.)], 2.5),
     ("pitch_mode", "Tonhoehe", "select", [("Akkord + Lens", "chord+lens"), ("Lens-Melodie", "lens"), ("Akkord", "chord"),
         ("alle gleich", "unison"), ("steigt mit Norm", "rise")], "chord+lens"),
     ("base", "Grundton", "select", NOTES, 48),
+    ("octave", "Oktave", "select", [("-2", -2), ("-1", -1), ("0", 0), ("+1", 1), ("+2", 2)], 0),
     ("scale", "Tonleiter", "select", [(k, k) for k in SC], "pentatonic"),
     ("smooth", "Uebergang", "select", [("fliessend", "smooth"), ("diskret", "discrete")], "smooth"),
     ("layer_ms", "Dauer pro Zeitschritt", "select", [(f"{x} ms", x) for x in (150, 250, 400, 700, 1200)], 400),
     ("stagger_ms", "Versatz pro Stimme", "select", [("keiner", 0), ("40 ms", 40), ("80 ms", 80), ("150 ms", 150), ("300 ms", 300)], 80),
     ("l_start", "Start-Layer", "input", None, 0), ("l_end", "End-Layer", "input", None, 99),
-    ("reverse", "Layer rueckwaerts", "switch", None, False), ("stereo", "Stereo", "switch", None, True),
+    ("layer_step", "Layer-Schritt (jeder n-te)", "select", [("1", 1), ("2", 2), ("3", 3), ("4", 4)], 1),
+    ("reverse", "Layer rueckwaerts", "switch", None, False),
+    ("stereo", "Stereo", "switch", None, True),
+    ("pan_width", "Pan-Breite", "select", [("schmal", .3), ("mittel", .6), ("breit", .8), ("voll", 1.)], .8),
+    ("amp_depth", "Dynamik folgt Norm", "select", [("konstant", 0.), ("leicht", .35), ("normal", .7), ("voll", 1.)], .7),
+    ("fade_in_ms", "Fade-in ms", "input", None, 20), ("fade_out_ms", "Fade-out ms", "input", None, 350),
+    ("drive", "Saettigung", "select", [("weich", .5), ("normal", 1.2), ("warm", 2.5), ("hart", 5.)], 1.2),
     ("reverb", "Raum", "select", [("trocken", 0), ("Raum", .8), ("Halle", 2.), ("Kathedrale", 4.)], 2.),
-    ("volume", "Lautstaerke 0..1", "input", None, .8), ("max_new", "Max. neue Tokens (ohne Haken)", "input", None, 40),
+    ("volume", "Lautstaerke 0..1", "input", None, .8),
+    ("max_new", "Max. neue Tokens (ohne Haken)", "input", None, 40),
     ("autoplay", "Auto-Play nach Run", "switch", None, True),
+    ("cache", "WAV-Cache benutzen", "switch", None, True),
+    ("video_auto", "Video automatisch nach Run", "switch", None, False),
+    ("video_res", "Video-Aufloesung", "select", [("720p", 720), ("1080p", 1080), ("4K", 2160)], 1080),
+    ("video_fps", "Video-FPS", "select", [("15", 15), ("24", 24), ("30", 30), ("60", 60)], 24),
 ]
 DEF = {k: d for k, _, _, _, d in SPEC}
 
@@ -248,11 +347,12 @@ class SoundApp(App):
     #buttons{height:3;} #all{min-width:20;} #status{height:1;padding:0 1;color:$text-muted;}"""
     BINDINGS = [("f5", "pall", "Alles"), ("f6", "psel", "Markierte"), ("f7", "psolo", "Solo"), ("f8", "stop", "Stop"),
                 ("f3", "up", "Hoch"), ("f4", "down", "Runter"), ("f10", "toggle", "Haken"), ("f2", "options", "Optionen"),
-                ("f9", "export", "WAV"), ("ctrl+t", "one", "1 Token"), ("ctrl+r", "run", "Run")]
-    def __init__(self, m, tok, dev):
-        super().__init__(); self.m, self.tok, self.dev = m, tok, dev
-        self.p = dict(DEF); self.c = self.vis = self.audio = self._play = self._shown = self._hl = None
-        self.vs = 1.0; self.sel = set(); self.blk = {}
+                ("f9", "path", "Pfad"), ("f11", "video", "Video"), ("ctrl+t", "one", "1 Token"), ("ctrl+r", "run", "Run")]
+    def __init__(self, m, tok, dev, mname):
+        super().__init__(); self.m, self.tok, self.dev, self.mname = m, tok, dev, mname
+        self.p = dict(DEF); self.c = self.vis = self._play = self._shown = self._hl = self.last = None
+        self.vs = 1.0; self.sel = set(); self.blk = {}; self.text = ""; self.mx = 1
+        os.makedirs(OUT, exist_ok=True)
     def compose(self):
         yield Header()
         with Horizontal(id="top"):
@@ -266,7 +366,7 @@ class SoundApp(App):
         with Horizontal(id="buttons"):
             yield Button("▶  ALLES", id="all", variant="success"); yield Button("▶ Markierte", id="sel")
             yield Button("▶ Solo", id="solo"); yield Button("■ Stop", id="stop", variant="error")
-            yield Button("⚙ Optionen", id="opts"); yield Button("WAV", id="wav")
+            yield Button("🎬 Video", id="vid"); yield Button("⚙ Optionen", id="opts")
         yield Static("Klick auf ein Token = solo abspielen · F10 = Haken", id="status"); yield Footer()
     def on_mount(self):
         for w in [*self.query(Button), *self.query(Checkbox), self.query_one("#tokens"), self.query_one("#vizscroll")]:
@@ -283,23 +383,52 @@ class SoundApp(App):
         if self.c:
             s, P = prep(self.c, self.p); self.vis = P[s[0]][0]
             self.vs = float(np.percentile(np.abs(self.vis), 99)) + 1e-9; self._shown = None; self.blk.clear()
+    def base(self, toks, p):
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", self.text).strip("_")[:60] or "prompt"
+        key = json.dumps([self.mname, self.text, self.mx, list(toks), {k: v for k, v in sorted(p.items()) if k not in EXCL}], default=str)
+        return f"{slug}_{hashlib.md5(key.encode()).hexdigest()}"
+    def render_file(self, toks, p):
+        wp = os.path.join(OUT, self.base(toks, p) + ".wav"); info = mkinfo(self.c, toks, p)
+        if p["cache"] and os.path.exists(wp): return readwav(wp), info, wp, True
+        a = synth(self.c, toks, p); writewav(wp, a); return a, info, wp, False
     def action_run(self):
         t = self.query_one("#prompt", Input).value
         if not t.strip(): return
         mx = 1 if self.query_one("#one", Checkbox).value else int(self.p["max_new"])
-        self.action_stop(); self.st("generiere und analysiere ...")
-        self.run_worker(lambda: self._cap(t, mx), thread=True, exclusive=True, group="cap")
-    def _cap(self, t, mx):
-        try: c = capture(self.m, self.tok, t, self.dev, mx)
+        self.action_stop(); self.st("1/3 generiere und analysiere ...")
+        self.run_worker(lambda: self._job(t, mx), thread=True, exclusive=True, group="cap")
+    def _job(self, t, mx):
+        try:
+            c = capture(self.m, self.tok, t, self.dev, mx)
+            self.call_from_thread(self._done, c, t, mx)
+            self.call_from_thread(self.st, "2/3 rendere Audio (wird gespeichert) ...")
+            toks, p = list(range(c.T)), dict(self.p)
+            r = self.render_file(toks, p)
         except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
-        self.call_from_thread(self._done, c)
-    def _done(self, c):
-        self.c = c; self.sel = set(range(c.T)); ol = self.query_one("#tokens", OptionList)
+        self.call_from_thread(self._start, *r, toks, p, p["autoplay"])
+        if p["video_auto"]: self.call_from_thread(self.action_video)
+    def _done(self, c, t, mx):
+        self.c, self.text, self.mx = c, t, mx; self.sel = set(range(c.T)); ol = self.query_one("#tokens", OptionList)
         ol.clear_options(); ol.add_options([Option(self.lab(i)) for i in range(c.T)]); ol.highlighted = c.T - 1
         self.query_one("#pred", Static).update(Text.assemble(("Text: ", "dim"), c.ptxt, (c.gtxt, "bold green"),
             (f"\n{c.T - c.n0} neue Tokens{'  ·  <|endoftext|> erreicht' if c.ended else ''}", "dim")))
-        self.refresh_vis(); self.st(f"{c.L} Layer · {c.T} Tokens · D={c.attn.shape[-1]}"); self.refocus()
-        if self.p["autoplay"]: self.action_pall()
+        self.refresh_vis(); self.refocus()
+    def play(self, toks):
+        if not toks: self.st("Keine Tokens ausgewaehlt."); return
+        self.st("rendere Audio ..."); p = dict(self.p)
+        self.run_worker(lambda: self._rend(toks, p), thread=True, exclusive=True, group="render")
+    def _rend(self, toks, p):
+        try: r = self.render_file(toks, p)
+        except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
+        self.call_from_thread(self._start, *r, toks, p, True)
+    def _start(self, a, info, wp, hit, toks, p, go):
+        self.action_stop(); self.last = dict(a=a, info=info, wp=wp, p=p)
+        msg = f"{'Cache' if hit else 'gespeichert'}: {wp}  ({len(a) / SR:.1f}s)"
+        if go and sd is not None:
+            sd.play(a, SR); info.update(t0=time.monotonic(), dur=len(a) / SR); self._play = info; msg = "spiele · " + msg
+        elif go: msg = "sounddevice fehlt · " + msg
+        else: msg = "bereit (F5 spielt) · " + msg
+        self.st(msg)
     def action_pall(self): self.c and self.play(list(range(self.c.T)))
     def action_psel(self): self.c and self.play(sorted(self.sel))
     def action_psolo(self):
@@ -317,26 +446,19 @@ class SoundApp(App):
         if self.c and h is not None:
             self.sel ^= {h}; ol.replace_option_prompt_at_index(h, self.lab(h)); self._shown = None
     def action_one(self): cb = self.query_one("#one", Checkbox); cb.value = not cb.value
-    def play(self, toks):
-        if not toks: self.st("Keine Tokens ausgewaehlt."); return
-        self.st("rendere ..."); p = dict(self.p)
-        self.run_worker(lambda: self._rend(toks, p), thread=True, exclusive=True, group="render")
-    def _rend(self, toks, p):
-        try: a, i = synth(self.c, toks, p)
-        except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
-        self.call_from_thread(self._start, a, i)
-    def _start(self, a, i):
-        self.audio = a; self.action_stop()
-        if sd is None: self.st("sounddevice fehlt -> WAV mit F9."); return
-        sd.play(a, SR); i.update(t0=time.monotonic(), dur=len(a) / SR); self._play = i
-        self.st(f"spiele {len(i['toks'])} Token(s), {len(a) / SR:.1f}s")
-    def action_export(self):
-        if self.audio is None: self.st("Erst abspielen."); return
-        n = time.strftime("transformer_%Y%m%d_%H%M%S.wav")
-        with wave.open(n, "wb") as f:
-            f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR)
-            f.writeframes((np.clip(self.audio, -1, 1) * 32767).astype("<i2").tobytes())
-        self.st(f"gespeichert: {n}")
+    def action_path(self): self.st(f"Letzte Datei: {self.last['wp']}" if self.last else "Noch nichts gerendert.")
+    def action_video(self):
+        if not self.last: self.st("Erst Audio rendern (Run)."); return
+        L, res, fps = self.last, int(self.p["video_res"]), int(self.p["video_fps"])
+        self.st(f"Video {res}p {fps}fps startet ...")
+        self.run_worker(lambda: self._vid(L, res, fps), thread=True, exclusive=True, group="vid")
+    def _vid(self, L, res, fps):
+        try:
+            s, P = prep(self.c, L["p"])
+            out, hit = make_video(self.c, P[s[0]][0], L["info"], L["a"], L["wp"], self.text, res, fps,
+                                  lambda f, n: self.call_from_thread(self.st, f"Video {f}/{n} Frames ..."))
+        except Exception as e: self.call_from_thread(self.st, f"Video-Fehler: {e!r}"); return
+        self.call_from_thread(self.st, f"Video {'(Cache)' if hit else 'fertig'}: {out}")
     def action_options(self):
         def done(p):
             if p: self.p.update(p); self.refresh_vis()
@@ -344,7 +466,7 @@ class SoundApp(App):
         self.push_screen(Options(self.p), done)
     def on_button_pressed(self, e):
         {"run": self.action_run, "all": self.action_pall, "sel": self.action_psel, "solo": self.action_psolo,
-         "stop": self.action_stop, "opts": self.action_options, "wav": self.action_export}[e.button.id](); self.refocus()
+         "stop": self.action_stop, "opts": self.action_options, "vid": self.action_video}[e.button.id](); self.refocus()
     def on_input_submitted(self, e):
         if e.input.id == "prompt": self.action_run()
     def block(self, t, l, act, hl, ply, w):
@@ -366,13 +488,7 @@ class SoundApp(App):
         if pl:
             el = time.monotonic() - pl["t0"]
             if el > pl["dur"]: self._play = pl = None; self._shown = None
-            elif pl["ax"] == "LTD":
-                for r, t in enumerate(pl["toks"]):
-                    k = int((el - r * pl["st"]) / pl["ls"]); n = len(pl["ly"])
-                    cur[t] = (pl["ly"][min(max(k, 0), n - 1)], 0 <= k < n)
-            elif pl["ax"][0] == "T":
-                k = int(el / pl["ls"])
-                if 0 <= k < len(pl["toks"]): ply = pl["toks"][k]
+            else: cur, ply = curs(pl, el)
         key = (hl, tuple(sorted(cur.items())), ply, bool(pl), len(self.sel))
         if key == self._shown: return
         self._shown = key
@@ -399,7 +515,7 @@ def main():
     print("lade Modell ...")
     tok = AutoTokenizer.from_pretrained(a.model)
     m = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float32).to(a.device).eval()
-    SoundApp(m, tok, a.device).run()
+    SoundApp(m, tok, a.device, a.model).run()
 
 if __name__ == "__main__":
     main()
