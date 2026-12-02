@@ -33,9 +33,14 @@ The demo should show:
 - Readout shows token count, hidden dimensions, local `max |x|` measured from the current matrix, and global min/max.
 - Numbers are fixed-width with tabular numerals (`min-width:5ch` / `6ch`) so the layout does not jump.
 - Layer profile bars and readout values are clickable and set the target layer.
-- Layer slider snaps to integer layers.
+- Manual slider drag is direct and continuous:
+  - while dragging, `gpt2.layer` and `gpt2.target` follow the pointer continuously,
+  - the thumb uses the continuous layer position,
+  - the readout updates at most once per animation frame,
+  - on release, the target snaps to the nearest integer and the layer animates to it.
 - Layer/canvas transitions animate smoothly.
 - Logit lens strip shows 25 layers for the last token. Each cell is a clickable button with `data-qwen-layer`, top-1 token + probability, and a tooltip containing the top 5.
+- A dedicated **top 5 predictions for the currently viewed layer** is shown in the readout and updates while dragging or changing layers. The final-layer top 8 remains separately labelled.
 
 ### Compare view
 
@@ -74,6 +79,7 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
   - `deltaN = lerp(daN, dbN, diffLayerMix)`,
   - `rowN = lerp(curN, deltaN, diffMix)`.
 - This avoids re-normalising blended values, which caused visible bar-scale breathing during the transition.
+- While the slider is dragged in diff mode, the delta is read directly at the continuous `gpt2.layer` position and normalised, so scrubbing is immediate. After release, the normal 620 ms crossfade animates from the last dragged delta to the snapped target delta.
 - The HTML readout is crossfaded on diff toggle only: `renderQwenReadout(true)` clones the old readout, paints it opaque, swaps in the new content, and fades the old layer out over 620 ms.
 - Ghost bars / gold connectors use `prevLayer = max(0, ceil(gpt2.layer) - 1)`, which removes the old jump at the first 4% after a layer boundary.
 
@@ -112,6 +118,18 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
    - The diff toggle calls `sync(true)` so the canvas and the readout animate together.
    - Repeated toggles remove previously cloned ghost layers before cloning.
 
+6. **Made manual slider drag continuous**
+   - `setGpt2Layer` no longer rounds while `gpt2.sliding` is true; it sets both layer and target to the pointer position.
+   - `syncGpt2Slider` follows the continuous layer position while dragging or animating, then snaps.
+   - Pointer release snaps to the nearest integer and animates.
+   - Readout rebuilds are throttled with `scheduleQwenReadout()` / `requestAnimationFrame`.
+   - Diff mode uses `qwenDeltaAt(...)` for direct continuous delta scrubbing.
+
+7. **Added current-layer top 5 predictions**
+   - `qwenReadoutHTML` now renders `Top 5 predictions at layer N (last token)` from `s.lens[N]`.
+   - The layer index follows `Math.round(gpt2.target)`, so it updates while dragging and when clicking lens/profile layers.
+   - The final-layer top 8 is separately labelled `Top 8 at the end (layer 24)`.
+
 ## Verification already done
 
 - `demos/residual.js` parses with `esprima`.
@@ -136,9 +154,15 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
   - smooth bell-shaped fade over roughly 620 ms,
   - readout region now changes over the same transition instead of switching in one frame,
   - no console errors.
+- Manual slider drag:
+  - pointer drag from layer 1 to 17 produced 14 unique canvas frames, one per move,
+  - thumb `--pos` advanced continuously from 5% to 70%, while `aria-valuenow` advanced 1→17,
+  - top-5 panel changed with the layer (checked layers 2, 7, 14, 22),
+  - same behaviour with diff-only enabled,
+  - no console errors.
 - Temporary `_preview19.html` was removed; HTTP server and Chromium were stopped.
 
-The user has **not yet confirmed** the new diff-only motion visually.
+The user has **not yet confirmed** the latest slider/top-5 behaviour visually.
 
 ## Known open issues / likely next checks
 
@@ -279,6 +303,9 @@ The test scripts used were:
 - `/tmp/opencode/test_diff_smooth.py`
 - `/tmp/opencode/test_diff_toggle.py`
 - `/tmp/opencode/test_normal_smooth.py`
+- `/tmp/opencode/test_slider_drag.py`
+- `/tmp/opencode/test_slider_diff_drag.py`
+- `/tmp/opencode/test_top5_adapt.py`
 
 They may disappear with `/tmp`; recreate using the CDP helper if needed.
 

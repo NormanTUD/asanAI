@@ -128,12 +128,18 @@
     function setGpt2Layer(v) {
       if (!gpt2.data) return;
       v = clamp(v, 0, GPT2_LAYERS.length - 1);
-      gpt2.target = Math.round(v);
       gpt2.nextAt = 0;
-      if (reduced) gpt2.layer = gpt2.target;
-      pauseGpt2(60000);
+      if (gpt2.sliding) {
+        gpt2.target = v;
+        gpt2.layer = v;
+        gpt2.playing = false;
+      } else {
+        gpt2.target = Math.round(v);
+        if (reduced) gpt2.layer = gpt2.target;
+        pauseGpt2(60000);
+      }
       syncGpt2Slider();
-      if (readout) readout.innerHTML = qwenReadoutHTML();
+      scheduleQwenReadout();
       if (gpt2Output) gpt2Output.textContent = gpt2LayerText();
       draw();
       ensureLoop();
@@ -141,6 +147,7 @@
     if (gpt2Range) {
       gpt2Range.addEventListener("pointerdown", function (e) {
         gpt2.sliding = true;
+        pauseGpt2(60000);
         try { gpt2Range.setPointerCapture(e.pointerId); } catch (err) {}
         setGpt2Layer(gpt2SliderValue(e));
         e.preventDefault();
@@ -178,7 +185,11 @@
         ensureLoop();
       });
       ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(function (ev) {
-        gpt2Range.addEventListener(ev, function () { gpt2.sliding = false; });
+        gpt2Range.addEventListener(ev, function () {
+          if (!gpt2.sliding) return;
+          gpt2.sliding = false;
+          if (phase === "gpt2") setGpt2Layer(gpt2.target);
+        });
       });
     }
     var size = null;
@@ -299,7 +310,8 @@
       diffLayerMix: 1,
       diffLayerStart: 0,
       compare: -1,
-      controlsMode: ""
+      controlsMode: "",
+      readoutRaf: 0
     };
     var gpt2ResumeTimer = 0;
     function qwenPredictionsAsset() {
@@ -393,6 +405,16 @@
       var prev = qwenMatrixRow(sampleIndex, tokenIndex, li - 1, dims);
       return cur.map(function (v, i) { return v - (prev[i] || 0); });
     }
+    function qwenDeltaAt(sampleIndex, tokenIndex, layerPos, dims) {
+      var src = qwenMatrixOf(sampleIndex);
+      if (!src) return [];
+      var lo = Math.floor(layerPos);
+      var hi = Math.min(src.length - 1, lo + 1);
+      var t = clamp(layerPos - lo, 0, 1);
+      var a = qwenDeltaRow(sampleIndex, tokenIndex, lo, dims);
+      var b = qwenDeltaRow(sampleIndex, tokenIndex, hi, dims);
+      return a.map(function (v, i) { return v + ((b[i] == null ? v : b[i]) - v) * t; });
+    }
     function gpt2Row(tokenIndex, layerIndex, dims) {
       return qwenMatrixRow(gpt2.sample, tokenIndex, layerIndex, dims);
     }
@@ -468,7 +490,8 @@
       if (gpt2Range) {
         var max = Math.max(1, GPT2_LAYERS.length - 1);
         var snapped = Math.round(gpt2.target);
-        gpt2Range.style.setProperty("--pos", (clamp(snapped / max, 0, 1) * 100).toFixed(3) + "%");
+        var posValue = (gpt2.sliding || Math.abs(gpt2.target - gpt2.layer) > 0.002) ? gpt2.layer : snapped;
+        gpt2Range.style.setProperty("--pos", (clamp(posValue / max, 0, 1) * 100).toFixed(3) + "%");
         gpt2Range.setAttribute("aria-valuemax", String(GPT2_LAYERS.length - 1));
         gpt2Range.setAttribute("aria-valuenow", String(snapped));
         gpt2Range.setAttribute("aria-valuetext", gpt2LayerText(snapped));
@@ -1480,14 +1503,24 @@
       function fmtSigned(v) {
         return (v < 0 ? "−" : "") + fmtAbs(Math.abs(v));
       }
-      var topItems = (s.top || []).slice(0, 8).map(function (d) {
-        var tw = Math.max(4, Math.min(54, d.prob * 150));
-        return '<span style="display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums">' +
-          '<i style="display:inline-block;height:7px;width:' + tw + 'px;border-radius:2px;background:var(--ls-gold,#e7ad55)"></i>' +
-          '<b style="font-weight:600">' + esc(String(d.token).replace(/^ /, "␣")) + '</b>' +
-          '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(1) + '%</small></span>';
-      }).join("");
-      var lens = (s.lens || []).map(function (entry, i) {
+      function predBars(list, limit) {
+        return (list || []).slice(0, limit).map(function (d) {
+          var tw = Math.max(4, Math.min(54, d.prob * 150));
+          return '<span style="display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums">' +
+            '<i style="display:inline-block;height:7px;width:' + tw + 'px;border-radius:2px;background:var(--ls-gold,#e7ad55)"></i>' +
+            '<b style="font-weight:600">' + esc(String(d.token).replace(/^ /, "␣")) + '</b>' +
+            '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(1) + '%</small></span>';
+        }).join("");
+      }
+      var topItems = predBars(s.top, 8);
+      var lensList = s.lens || [];
+      var viewLayer = Math.max(0, Math.min(lensList.length - 1, Math.round(gpt2.target)));
+      var viewLensItems = predBars(lensList[viewLayer] || [], 5);
+      var viewLensHTML = viewLensItems
+        ? '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Top 5 Vorhersagen in Layer " + viewLayer + " (letztes Token):" : "Top 5 predictions at layer " + viewLayer + " (last token):") + '</span>' +
+          '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + viewLensItems + '</span>'
+        : "";
+      var lens = lensList.map(function (entry, i) {
         var best = entry && entry[0];
         var tok = best ? escAttr(String(best.token).replace(/^ /, "␣")) : "–";
         var pct = best ? Math.round(best.prob * 100) : 0;
@@ -1566,8 +1599,9 @@
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + (isDiff ? ' · Δ' : '') + '</span>' +
         '<b>' + gpt2LayerText() + '</b>' +
         '<span style="font-variant-numeric:tabular-nums">' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + mxTxt + rangeTxt + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
-        '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Nächster Token für „" : "next token for “") + esc(s.text.trim()) + (DE ? "“ (top 8)" : "” (top 8)") + '</span>' +
+        '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Top 8 am Ende (Layer 24) für „" : "top 8 at the end (layer 24) for “") + esc(s.text.trim()) + (DE ? "“" : "”") + '</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + topItems + '</span>' +
+        viewLensHTML +
         lensHTML +
         '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (isDiff ? (DE ? "Schichtprofil: max |Δ| pro Schicht" : "layer profile: max |Δ| per layer") : (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer")) + '">' + bars + '</span>' +
         '<span style="color:var(--ls-muted,#758198)">' + (isDiff ? (DE ? "Größte Updates in dieser Schicht: " : "largest updates this layer: ") : (DE ? "Größte Dimensionen in dieser Schicht: " : "largest dimensions this layer: ")) + topDims + '</span>';
@@ -1709,18 +1743,26 @@
         var prevN = prev.map(function (v) { return clamp((v - curMean) / curStd, -3.2, 3.2); });
         var rowN = curN;
         if (diffMix > 0) {
-          var da = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerFrom, gpt2.hidden);
-          var db = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerTo, gpt2.hidden);
-          var dm = clamp(gpt2.diffLayerMix, 0, 1);
-          var daMean = gpt2Mean(da);
-          var daStd = Math.max(0.0001, gpt2Std(da, daMean));
-          var dbMean = gpt2Mean(db);
-          var dbStd = Math.max(0.0001, gpt2Std(db, dbMean));
-          var deltaN = da.map(function (v, i) {
-            var an = clamp((v - daMean) / daStd, -3.2, 3.2);
-            var bn = clamp(((db[i] == null ? v : db[i]) - dbMean) / dbStd, -3.2, 3.2);
-            return an + (bn - an) * dm;
-          });
+          var deltaN;
+          if (gpt2.sliding) {
+            var dv = qwenDeltaAt(sampleIndex, t, gpt2.layer, gpt2.hidden);
+            var dvMean = gpt2Mean(dv);
+            var dvStd = Math.max(0.0001, gpt2Std(dv, dvMean));
+            deltaN = dv.map(function (v) { return clamp((v - dvMean) / dvStd, -3.2, 3.2); });
+          } else {
+            var da = qwenDeltaAt(sampleIndex, t, gpt2.diffLayerFrom, gpt2.hidden);
+            var db = qwenDeltaAt(sampleIndex, t, gpt2.diffLayerTo, gpt2.hidden);
+            var dm = clamp(gpt2.diffLayerMix, 0, 1);
+            var daMean = gpt2Mean(da);
+            var daStd = Math.max(0.0001, gpt2Std(da, daMean));
+            var dbMean = gpt2Mean(db);
+            var dbStd = Math.max(0.0001, gpt2Std(db, dbMean));
+            deltaN = da.map(function (v, i) {
+              var an = clamp((v - daMean) / daStd, -3.2, 3.2);
+              var bn = clamp(((db[i] == null ? v : db[i]) - dbMean) / dbStd, -3.2, 3.2);
+              return an + (bn - an) * dm;
+            });
+          }
           rowN = curN.map(function (v, i) { return v + ((deltaN[i] == null ? v : deltaN[i]) - v) * diffMix; });
         }
         var linePts = [];
@@ -1825,12 +1867,19 @@
       var barW = Math.max(1, Math.min(7, slot * 0.72));
       var activeLayer = Math.round(gpt2.layer);
       var prevLayer = Math.max(0, Math.ceil(gpt2.layer) - 1);
-      if (gpt2.diffOnly && gpt2.mode === "residual" && gpt2.diffLayerTo !== gpt2.target) {
-        gpt2.diffLayerFrom = gpt2.diffLayerTo;
-        gpt2.diffLayerTo = gpt2.target;
-        gpt2.diffLayerMix = 0;
-        gpt2.diffLayerStart = reduced ? 0 : now;
-        if (reduced) gpt2.diffLayerMix = 1;
+      if (gpt2.diffOnly && gpt2.mode === "residual") {
+        if (gpt2.sliding) {
+          gpt2.diffLayerFrom = gpt2.layer;
+          gpt2.diffLayerTo = gpt2.layer;
+          gpt2.diffLayerMix = 1;
+          gpt2.diffLayerStart = 0;
+        } else if (gpt2.diffLayerTo !== gpt2.target) {
+          gpt2.diffLayerFrom = gpt2.diffLayerTo;
+          gpt2.diffLayerTo = gpt2.target;
+          gpt2.diffLayerMix = 0;
+          gpt2.diffLayerStart = reduced ? 0 : now;
+          if (reduced) gpt2.diffLayerMix = 1;
+        }
       }
       gpt2.hits = [];
       gpt2.tokenHits = [];
@@ -2041,8 +2090,19 @@
         });
       }
     }
+    function scheduleQwenReadout() {
+      if (gpt2.readoutRaf) return;
+      gpt2.readoutRaf = requestAnimationFrame(function () {
+        gpt2.readoutRaf = 0;
+        if (phase === "gpt2") renderQwenReadout(false);
+      });
+    }
     function renderQwenReadout(fade) {
       if (!readout) return;
+      if (gpt2.readoutRaf) {
+        cancelAnimationFrame(gpt2.readoutRaf);
+        gpt2.readoutRaf = 0;
+      }
       var html = qwenReadoutHTML();
       if (!fade || reduced) {
         readout.innerHTML = html;
