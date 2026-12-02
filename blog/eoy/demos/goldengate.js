@@ -17,7 +17,7 @@
             '<svg class="ia-status-wifi" viewBox="0 0 18 14"><path d="M2 5.5c4-3.8 10-3.8 14 0M4.6 8.2c2.5-2.3 6.3-2.3 8.8 0M7.2 10.9c1-.9 2.6-.9 3.6 0M9 13h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
             '<svg class="ia-status-battery" viewBox="0 0 20 11"><rect x="0.75" y="0.75" width="15.5" height="9.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.6" y="2.6" width="10" height="5.8" rx="1.2" fill="currentColor"/><path d="M18 3.6v3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
           '</span></div>' +
-          '<div class="ia-chat-appbar"><span>' + (DE ? "KI-Chat" : "AI chat") + '</span><i class="ia-chat-live" aria-hidden="true"></i></div>' +
+          '<div class="ia-chat-appbar"><span>Golden Gate Claude 🌉</span><i class="ia-chat-live" aria-hidden="true"></i></div>' +
           '<div class="ia-chat-thread" aria-live="polite">' +
             (DE
               ? '<div class="ia-chat-msg is-user"><span class="ia-chat-role">Du</span><span class="ia-chat-bubble">Wie soll ich 10 $ ausgeben?</span></div>' +

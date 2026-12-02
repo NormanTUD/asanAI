@@ -64,6 +64,18 @@
         {
           id: "4821", heading: L("In der Malschicht", "Wawel and the Old Town"), angle: 91, filler: true,
           text: L("In der Malerei zählt das Craquelé zu den auffälligsten Altersspuren. Die Risse hängen von Bildträger, Pigmenten und Bindemitteln ab; mit der Zeit füllen sie sich mit dunkleren Partikeln und treten deutlicher hervor.", "Wawel Castle and Wawel Cathedral stand on the banks of the Vistula. The city is also home to the Jagiellonian University and the Rynek Główny, the largest medieval market square in Europe.")
+        },
+        {
+          id: "4822", heading: L("Kraniche", "Cranes"), angle: 86, filler: true,
+          text: L("Kraniche sind große, langbeinige Zugvögel. Viele Arten fliegen in keilförmigen Formationen über weite Strecken.", "Cranes are large, long-legged migratory birds. Many species fly in V-shaped formations over long distances.")
+        },
+        {
+          id: "4823", heading: L("Krebse", "Crabs"), angle: 89, filler: true,
+          text: L("Krebse sind Krebstiere mit einem harten Außenskelett. Viele Arten leben im Wasser, einige auch an Land.", "Crabs are crustaceans with a hard exoskeleton. Many species live in water, some also on land.")
+        },
+        {
+          id: "4824", heading: L("Krokodile", "Crocodiles"), angle: 92, filler: true,
+          text: L("Krokodile sind gepanzerte Reptilien, die im Wasser und an Land leben. Sie sind wechselwarm und legen Eier.", "Crocodiles are armoured reptiles that live in water and on land. They are cold-blooded and lay eggs.")
         }
       ]
     };
@@ -74,7 +86,7 @@
     var SELECTED = ["4815", "4816"];
     var TOTAL_CHUNKS = 8151;
     var EXCERPT_START = 4815;
-    var EXCERPT_END = 4821;
+    var EXCERPT_END = 4824;
 
     function chunkById(id) {
       return ARTICLE.paragraphs.filter(function (p) { return p.id === id; })[0] || null;
@@ -82,7 +94,7 @@
     function fits(p) { return p.angle <= THRESHOLD; }
     function fitValue(p) { return Math.max(0, Math.min(1, 1 - p.angle / 90)); }
     function chunkTitle(id, heading) {
-      return L("Chunk " + id + " von " + TOTAL_CHUNKS + " · Auszug 4815–4821 · " + heading, "Chunk " + id + " of " + TOTAL_CHUNKS + " · excerpt 4815–4821 · " + heading);
+      return L("Chunk " + id + " von " + TOTAL_CHUNKS + " · Auszug 4815–4824 · " + heading, "Chunk " + id + " of " + TOTAL_CHUNKS + " · excerpt 4815–4824 · " + heading);
     }
     function vectorValues(p, n) {
       var seed = 0;
@@ -144,6 +156,9 @@
             fillerFigureHTML() +
             '<section class="ls-rag-pdf-chunk" data-c="4820" data-angle="88" title="' + esc(chunkTitle("4820", ARTICLE.paragraphs[5].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[5].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[5].text) + '</p></section>' +
             '<section class="ls-rag-pdf-chunk" data-c="4821" data-angle="91" title="' + esc(chunkTitle("4821", ARTICLE.paragraphs[6].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[6].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[6].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4822" data-angle="86" title="' + esc(chunkTitle("4822", ARTICLE.paragraphs[7].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[7].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[7].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4823" data-angle="89" title="' + esc(chunkTitle("4823", ARTICLE.paragraphs[8].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[8].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[8].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4824" data-angle="92" title="' + esc(chunkTitle("4824", ARTICLE.paragraphs[9].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[9].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[9].text) + '</p></section>' +
           '</div>' +
         '</div>' +
         '<footer class="ls-rag-pdf-foot"><span>' + esc(L("Enzyklopädie · Kraken", "Encyclopædia · octopodes")) + '</span><span>' + esc(L("Seite 417", "page 417")) + '</span></footer>' +
@@ -172,7 +187,7 @@
           '<div class="ls-rag-doc-head"><span class="ls-rag-fileicon">PDF</span><div><b>encyclopaedia.pdf</b><small class="ls-rag-doc-status"></small></div><span class="ls-rag-doc-tag">' + esc(L("außerhalb des LLM", "outside the LLM")) + '</span></div>' +
           '<div class="ls-rag-doc-body">' +
             '<div class="ls-rag-pdf-wrap">' + pdfHTML() + '<div class="ls-rag-scanfx" aria-hidden="true"><i></i></div></div>' +
-            '<div class="ls-rag-rail"><div class="ls-rag-rail-head">' + esc(L("Nur Text · Chunk-Vektoren", "Text only · chunk vectors")) + '</div><div class="ls-rag-rail-meta">' + TOTAL_CHUNKS + ' ' + esc(L("Chunks gesamt", "chunks total")) + ' · ' + esc(L("Auszug 4815–4821", "excerpt 4815–4821")) + '</div><div class="ls-rag-threshold">' + esc(L("Grenzwinkel 35°", "threshold 35°")) + '</div><div class="ls-rag-rail-more" title="' + esc(L("Davor: Chunks 1–4814", "Before: chunks 1–4814")) + '">…</div><div class="ls-rag-rail-list">' + railHTML() + '</div><div class="ls-rag-rail-more" title="' + esc(L("Danach: Chunks 4822–8151", "After: chunks 4822–8151")) + '">…</div></div>' +
+            '<div class="ls-rag-rail"><div class="ls-rag-rail-head">' + esc(L("Nur Text · Chunk-Vektoren", "Text only · chunk vectors")) + '</div><div class="ls-rag-rail-meta">' + TOTAL_CHUNKS + ' ' + esc(L("Chunks gesamt", "chunks total")) + ' · ' + esc(L("Auszug 4815–4824", "excerpt 4815–4824")) + '</div><div class="ls-rag-threshold">' + esc(L("Grenzwinkel 35°", "threshold 35°")) + '</div><div class="ls-rag-rail-more" title="' + esc(L("Davor: Chunks 1–4814", "Before: chunks 1–4814")) + '">…</div><div class="ls-rag-rail-list">' + railHTML() + '</div><div class="ls-rag-rail-more" title="' + esc(L("Danach: Chunks 4825–8151", "After: chunks 4825–8151")) + '">…</div></div>' +
           '</div>' +
         '</div>' +
         '<div class="ls-rag-phone-col">' +
@@ -302,7 +317,7 @@
       });
       state.timers.push(setTimeout(function () {
         completeScan();
-        if (docStatus) docStatus.textContent = L("Auszug 4815–4821 · 35°", "excerpt 4815–4821 · 35°");
+        if (docStatus) docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
       }, 2450));
     }
 
@@ -556,7 +571,7 @@
       if (ragContextBox) ragContextBox.hidden = true;
       if (hasFile) {
         fileStatus.textContent = state.step === 1
-          ? L("Auszug 4815–4821", "excerpt 4815–4821")
+          ? L("Auszug 4815–4824", "excerpt 4815–4824")
           : state.step === 2
             ? L("Winkel werden geprüft", "checking angles")
             : L("Antwort folgt", "answer follows");
@@ -618,15 +633,15 @@
         docStatus.textContent = "";
         attachBtn.classList.add("is-hint");
       } else if (state.step === 1) {
-        docStatus.textContent = L("Auszug 4815–4821 · 35°", "excerpt 4815–4821 · 35°");
+        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
         if (restoring) completeScan(); else startScan();
       } else if (state.step === 2) {
         completeScan();
-        docStatus.textContent = L("Auszug 4815–4821 · 35°", "excerpt 4815–4821 · 35°");
+        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
         if (restoring || state.anglesShown) restoreAngles(); else stepTwoAngles();
       } else if (state.step === 3) {
         completeScan();
-        docStatus.textContent = L("Auszug 4815–4821 · 35°", "excerpt 4815–4821 · 35°");
+        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
         if (restoring) restoreContext(); else stepThreeContext();
       }
       if (state.step >= 1) requestAnimationFrame(function () { fitPdfText(); });

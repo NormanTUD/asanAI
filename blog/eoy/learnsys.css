@@ -8417,12 +8417,25 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-fx-promptmode .ls-fx-underbrace em{font-size:8px}
 /* Hallucinations: keep both windows, show risk map, never overlap source/claims. */
 .ls-hx-winfoot{display:none!important}
-.ls-hx-verify-body{overflow-y:auto;gap:5px}
-.ls-hx-verify-body .ls-hx-risktab{display:grid!important;max-height:none!important;overflow:visible!important;flex:0 0 auto;gap:4px}
-.ls-hx-verify-body .ls-hx-risk{overflow:visible}
-.ls-hx-verify-body .ls-hx-risk-svg{display:block!important;min-height:64px}
-.ls-hx-verify-body .ls-hx-risk-svg svg{display:block;max-height:82px}
-.ls-hx-verify-body .ls-hx-measures{min-height:0}
+.ls-hx-verify-body{overflow-y:auto;gap:8px;padding:10px 11px 12px}
+.ls-hx-verify-body .ls-hx-risktab{display:grid!important;max-height:none!important;overflow:visible!important;flex:0 0 auto;gap:7px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk{overflow:visible;min-height:clamp(220px,34vh,310px);padding:10px 12px;gap:6px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-head{font-size:11px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-head b{font-size:13px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-head span{font-size:9.5px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg{display:flex!important;flex:1 1 auto;min-height:170px;align-items:stretch}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-svg svg{display:block;width:100%;height:100%;max-height:none}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-q-label,
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-axis-label,
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-axis-title{font-size:11px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-dot text{font-size:10.5px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-risk-caption{font-size:11px;line-height:1.35}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measures{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure{padding:6px 7px;gap:3px;border-radius:7px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure b{font-size:10.5px;line-height:1.2}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure p{display:-webkit-box;font-size:9.5px;line-height:1.35;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure-status{font-size:8.5px}
+.ls-hx-verify-body .ls-hx-risktab .ls-hx-measure-icon{width:20px;height:20px;font-size:9.5px;border-radius:5px}
 .ls-hx-verify-body .ls-hx-source{flex:0 0 auto;overflow:visible;padding:5px 6px}
 .ls-hx-verify-body .ls-hx-source-body{max-height:62px;overflow:auto}
 .ls-hx-verify-body .ls-hx-source-note{font-size:8px}

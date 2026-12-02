@@ -320,7 +320,6 @@
     ];
     var selected = Math.max(0, Math.min(TYPES.length - 1, lastSelected));
     var activeMeasure = {};
-    var measureAutoTimers = [];
     var activeClaim = 0;
 
     var el = document.createElement("div");
@@ -540,23 +539,6 @@
       var part = parts.filter(function (p) { return p.ev === claim.ev; })[0];
       return part ? part.text : "";
     }
-    function clearMeasureAuto() {
-      measureAutoTimers.forEach(function (timer) { clearTimeout(timer); });
-      measureAutoTimers = [];
-    }
-    function autoMeasureSequence() {
-      clearMeasureAuto();
-      activeMeasure = {};
-      var i = 0;
-      function step() {
-        if (i >= MEASURES.length) return;
-        activeMeasure[MEASURES[i].id] = true;
-        i++;
-        render();
-        measureAutoTimers.push(setTimeout(step, 360));
-      }
-      step();
-    }
     function renderChips() {
       chips.innerHTML = TYPES.map(function (t, i) {
         return '<button type="button" class="ls-hx-chip is-' + t.color + (i === selected ? ' is-on' : '') + '" data-type="' + i + '" role="tab" aria-selected="' + (i === selected ? 'true' : 'false') + '" data-tip="' + L("Wechselt den Halluzinationstyp und damit Frage, Quelle und Prüfung.", "Switches the hallucination type and with it the question, source, and check.") + '">' +
@@ -572,7 +554,6 @@
           if (keepRag) activeMeasure.source = true;
           activeClaim = 0;
           render();
-          autoMeasureSequence();
         });
       });
     }
@@ -684,7 +665,6 @@
       measuresEl.querySelectorAll("[data-measure]").forEach(function (b) {
         b.addEventListener("click", function () {
           stopTour();
-          clearMeasureAuto();
           var id = b.getAttribute("data-measure");
           activeMeasure[id] = !activeMeasure[id];
           activeClaim = 0;
@@ -921,7 +901,6 @@
       });
     });
     render();
-    autoMeasureSequence();
     renderRag();
     selectTab("chat");
     if (ragOpen) ragOpen.addEventListener("click", function () {
@@ -950,8 +929,9 @@
       next: function () {
         stopTour();
         selectTab("chat");
-        if (!activeMeasure.source) {
-          activeMeasure.source = true;
+        var next = MEASURES.filter(function (m) { return !activeMeasure[m.id]; })[0];
+        if (next) {
+          activeMeasure[next.id] = true;
           activeClaim = 0;
           render();
           return true;
@@ -961,7 +941,6 @@
           activeMeasure = {};
           activeClaim = 0;
           render();
-          autoMeasureSequence();
           return true;
         }
         return false;
@@ -969,15 +948,15 @@
       prev: function () {
         stopTour();
         selectTab("chat");
-        if (selected > 0) {
-          selected--;
-          activeMeasure = {};
+        var active = MEASURES.filter(function (m) { return activeMeasure[m.id]; });
+        if (active.length) {
+          delete activeMeasure[active[active.length - 1].id];
           activeClaim = 0;
           render();
-          autoMeasureSequence();
           return true;
         }
-        if (activeMeasure.source) {
+        if (selected > 0) {
+          selected--;
           activeMeasure = {};
           activeClaim = 0;
           render();
@@ -985,8 +964,8 @@
         }
         return false;
       },
-      hasNext: function () { return selected < TYPES.length - 1 || !activeMeasure.source; },
-      hasPrev: function () { return !(currentTab === "chat" && !activeMeasure.source && selected === 0); },
+      hasNext: function () { return selected < TYPES.length - 1 || MEASURES.some(function (m) { return !activeMeasure[m.id]; }); },
+      hasPrev: function () { return !(currentTab === "chat" && !MEASURES.some(function (m) { return activeMeasure[m.id]; }) && selected === 0); },
       resize: function () {},
       destroy: function () { stopTour(); el.remove(); }
     };
