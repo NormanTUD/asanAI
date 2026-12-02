@@ -371,9 +371,9 @@
       return n === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + n + " / " + total : "transformer block " + n + " / " + total);
     }
     function gpt2ReadoutHTML() {
-      return '<span class="ls-res-phase-label">GPT-2</span>' +
+      return '<span class="ls-res-phase-label">Qwen2-0.5B</span>' +
         '<b>' + (gpt2.data ? gpt2LayerText() : (DE ? "Lädt …" : "Loading …")) + '</b>' +
-        '<span>' + (gpt2.data ? gpt2.data.length + (DE ? " Token-Streams" : " token streams") : "") + ' · ' + (DE ? "50 von 768 Dimensionen" : "50 of 768 dimensions") + ' · ' + (DE ? "pro Token normalisiert" : "normalised per token") + '</span>';
+        '<span>' + (gpt2.data ? gpt2.data.length + (DE ? " Token-Streams" : " token streams") : "") + ' · ' + (DE ? "896 Dimensionen" : "896 dimensions") + ' · ' + (DE ? "pro Token normalisiert" : "normalised per token") + '</span>';
     }
     function syncGpt2Slider() {
       if (!gpt2SliderRow) return;
@@ -504,6 +504,23 @@
         decodeMs: Math.round(performance.now() - t1),
         values: f32.length
       });
+      if (!qperf.readyLogged) {
+        qperf.readyLogged = true;
+        try {
+          var first = qperf.events.length ? qperf.events[0].t : performance.now();
+          var pred = qperf.events.filter(function (e) { return e.name === "predictions:parsed"; })[0];
+          console.info("[qwen] ready", {
+            predictionsBytes: pred ? pred.data.bytes : null,
+            matrixBytes: buf.byteLength,
+            fetchMs: fetchMs,
+            decodeMs: Math.round(performance.now() - t1),
+            totalMs: Math.round(performance.now() - first),
+            tokens: T,
+            dimensions: D,
+            layers: L
+          });
+        } catch (e) {}
+      }
       if (gpt2.sample === index) {
         gpt2.maxAbs = gpt2MaxAbs();
         gpt2.activity = gpt2Activity();
@@ -2025,7 +2042,7 @@
     });
     core.canvasTip(canvas, function (x, y) {
       if (phase === "gpt2") {
-        if (!gpt2.data) return gpt2.error ? (DE ? "GPT-2-Daten fehlen: " + gpt2.error : "GPT-2 data missing: " + gpt2.error) : (DE ? "GPT-2-Daten werden geladen." : "Loading GPT-2 data.");
+        if (!gpt2.data) return gpt2.error ? (DE ? "Qwen-Daten fehlen: " + gpt2.error : "Qwen data missing: " + gpt2.error) : (DE ? "Qwen-Daten werden geladen." : "Loading Qwen data.");
         for (var li = 0; li < gpt2.layerHits.length; li++) {
           var lh = gpt2.layerHits[li];
           if (x >= lh.x && x <= lh.x + lh.w && y >= lh.y && y <= lh.y + lh.h) {
