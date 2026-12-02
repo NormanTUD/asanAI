@@ -307,6 +307,26 @@
       var s = gpt2.samples[gpt2.sample];
       return gpt2.mode === "attn" ? s.attn_out : gpt2.mode === "ffn" ? s.ffn_out : s.residual;
     }
+    function qwenMatrixOf(sampleIndex) {
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      if (!s) return null;
+      return gpt2.mode === "attn" ? s.attn_out : gpt2.mode === "ffn" ? s.ffn_out : s.residual;
+    }
+    function qwenCompareActive() {
+      return gpt2.compare >= 0 && gpt2.compare !== gpt2.sample &&
+        !!gpt2Matrix() && !!qwenMatrixOf(gpt2.compare);
+    }
+    function qwenCmpValue(mat, li, token, dim) {
+      var v = (mat[li] && mat[li][token] && mat[li][token][dim]) || 0;
+      if (gpt2.diffOnly && gpt2.mode === "residual" && li > 0) {
+        v -= (mat[li - 1] && mat[li - 1][token] && mat[li - 1][token][dim]) || 0;
+      }
+      return v;
+    }
+    function qwenLastToken(sampleIndex) {
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      return s && s.tokens ? s.tokens.length - 1 : 0;
+    }
     function gpt2Row(tokenIndex, layerIndex, dims) {
       var src = gpt2Matrix();
       if (!src) return [];
