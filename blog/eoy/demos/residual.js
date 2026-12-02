@@ -103,8 +103,7 @@
       '<div class="ls-res-toolbar"><div class="ls-res-phases" role="group" aria-label="' + (DE ? "Ansicht" : "View") + '"></div><div class="ls-scene-row ls-res-layers"></div></div>' +
       '<div class="ls-res-stage"><div class="ls-res-gpt2-rail" hidden><div class="ls-res-gpt2-rail-body"><div class="ls-res-gpt2-rail-copy"><span class="ls-res-gpt2-rail-kicker">Layer 0–24</span><output class="ls-res-gpt2-layer">Start</output></div><div class="ls-res-gpt2-slider ls-res-gpt2-range" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" aria-orientation="vertical" aria-label="' + (DE ? "Layer im Residualstrom" : "Layer in the residual stream") + '"><span class="ls-res-gpt2-track" aria-hidden="true"></span><span class="ls-res-gpt2-fill" aria-hidden="true"></span><span class="ls-res-gpt2-thumb" aria-hidden="true"></span></div></div><button type="button" class="ls-res-gpt2-stop">Stopp</button></div><canvas class="ls-canvas" role="img"></canvas></div>' +
       '<div class="ls-res-note" aria-live="polite" hidden></div>' +
-      '<div class="ls-res-readout" aria-live="polite"></div>' +
-      '<p class="ls-res-caption"></p>';
+      '<div class="ls-res-readout" aria-live="polite"></div>';
     root.appendChild(el);
     var stage = el.querySelector(".ls-res-stage");
     var canvas = el.querySelector("canvas");
@@ -116,8 +115,6 @@
     var gpt2Stop = el.querySelector(".ls-res-gpt2-stop");
     var readout = el.querySelector(".ls-res-readout");
     var streamNote = el.querySelector(".ls-res-note");
-    var caption = el.querySelector(".ls-res-caption");
-    caption.setAttribute("data-tip", DE ? "Ordnet die Ansicht didaktisch ein." : "Gives the didactic framing of the view.");
     function gpt2SliderValue(e) {
       var r = gpt2Range.getBoundingClientRect();
       var t = r.height ? clamp((e.clientY - r.top) / r.height, 0, 1) : 0;
@@ -368,7 +365,7 @@
     function gpt2LayerText() {
       var n = Math.round(gpt2.layer);
       var total = GPT2_LAYERS.length - 1;
-      return n === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + n + " / " + total : "transformer block " + n + " / " + total);
+      return n === 0 ? "Embedding" : (DE ? "Transformer-Block " + n + " / " + total : "transformer block " + n + " / " + total);
     }
     function gpt2ReadoutHTML() {
       return '<span class="ls-res-phase-label">Qwen2-0.5B</span>' +
@@ -1232,7 +1229,7 @@
       g.textAlign = "left"; g.textBaseline = "alphabetic";
       g.fillText(DE ? "Gezeigt werden nur die ersten 50 der insgesamt 768 Dimensionen." : "Only the first 50 of 768 dimensions are shown.", left, h - pad - 7);
       g.textAlign = "right";
-      g.fillText(activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
+      g.fillText(activeLayer === 0 ? "Embedding" : (DE ? "Transformer-Block " + activeLayer + " / 12" : "transformer block " + activeLayer + " / 12"), right, h - pad - 7);
     }
     function setQwenSample(index) {
       if (!gpt2.samples || !gpt2.samples[index]) return;
@@ -1417,14 +1414,9 @@
         var label = String(gpt2.data[t].token || "").replace(/^ /, "") || "␣";
         if (label.length > 12) label = label.slice(0, 11) + "…";
         g.fillStyle = hoverRow ? C.ink : C.petrol;
-        g.font = '700 ' + Math.max(7, Math.min(11, rowH * 0.34)) + 'px "Open Sans", sans-serif';
+        g.font = '700 ' + Math.max(9, Math.min(13, rowH * 0.42)) + 'px "Open Sans", sans-serif';
         g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(label, left + 2, yMid - (rowH > 26 ? 3 : 0));
-        if (rowH > 22) {
-          g.fillStyle = C.muted;
-          g.font = '600 ' + Math.max(6, Math.min(8, rowH * 0.24)) + 'px "Open Sans", sans-serif';
-          g.fillText("#" + (t + 1), left + 2, yMid + Math.max(7, rowH * 0.22));
-        }
+        g.fillText(label, left + 2, yMid);
 
         g.strokeStyle = V.alpha(C.lineStrong, 0.35);
         g.setLineDash([2, 3]);
@@ -1509,7 +1501,7 @@
         leftTxt = offset + "–" + (offset + gpt2.visible - 1) + " / " + gpt2.hidden;
       }
       g.fillText(leftTxt, left, h - pad - 22);
-      var rightTxt = activeLayer === 0 ? (DE ? "Embedding (Keim)" : "embedding (seed)") : (DE ? "Transformer-Block " + activeLayer + " / " + (GPT2_LAYERS.length - 1) : "transformer block " + activeLayer + " / " + (GPT2_LAYERS.length - 1));
+      var rightTxt = activeLayer === 0 ? "Embedding" : (DE ? "Transformer-Block " + activeLayer + " / " + (GPT2_LAYERS.length - 1) : "transformer block " + activeLayer + " / " + (GPT2_LAYERS.length - 1));
       var lw = g.measureText(leftTxt).width;
       var rw = g.measureText(rightTxt).width;
       if (right - rw > left + lw + 18) {
@@ -1659,16 +1651,6 @@
         });
       }
     }
-    function setCaptions(noteText, streamText) {
-      caption.innerHTML = '<span class="ls-res-caption-view"></span><span class="ls-res-caption-view"></span>';
-      var views = caption.children;
-      views[0].textContent = noteText;
-      views[1].textContent = streamText;
-      views[0].classList.toggle("is-ghost", phase !== "notebook");
-      views[1].classList.toggle("is-ghost", phase !== "stream");
-      views[0].setAttribute("aria-hidden", phase === "notebook" ? "false" : "true");
-      views[1].setAttribute("aria-hidden", phase === "stream" ? "false" : "true");
-    }
     function sync() {
       var C = pal();
       syncPhaseButtons(C);
@@ -1684,7 +1666,6 @@
         readout.hidden = false;
         if (typeof buildQwenControls === "function") buildQwenControls();
         readout.innerHTML = qwenReadoutHTML();
-        caption.hidden = true;
         var gAria = gpt2.samples
           ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable.")
           : (DE ? "Qwen-Aktivierungen werden geladen." : "Qwen activations are loading.");
@@ -1692,8 +1673,6 @@
         canvas.setAttribute("data-tip", DE ? "Qwen2-0.5B: alle Tokens durch 24 Blöcke; waagrecht scrollen zeigt alle 896 Dimensionen." : "Qwen2-0.5B: all tokens through 24 blocks; scroll sideways to see all 896 dimensions.");
         return;
       }
-      var noteCaption = DE ? "Starke Vereinfachung, keine Messung: Die fünf Notizbuch-Schichten stehen für Gruppen vieler echter Schichten. In einem 32-Schichten-Modell arbeiten die ersten ~10 grob an Tokens, Positionen, lokalem Rauschen und ersten abstrakten Merkmalen; die nächsten ~15–20 an komplexeren, oft unbenannten Bedeutungsrichtungen; die letzten ~6–8 an Aufgabenausrichtung und nächster-Token-Vorhersage. Das ist modellabhängig (Tenney et al., 2019; Lad et al., 2024)." : "Strong simplification, not a measurement: the five notebook layers stand for groups of many real layers. In a 32-layer model, the first ~10 work roughly on tokens, positions, local noise, and first abstract features; the next ~15–20 on more complex meaning directions that often have no human label; the final ~6–8 on task alignment and next-token prediction. This depends on the model (Tenney et al., 2019; Lad et al., 2024).";
-      var streamCaption = "";
       if (streamNote) {
         streamNote.hidden = phase !== "stream";
         streamNote.textContent = phase === "stream"
@@ -1711,8 +1690,6 @@
         readout.innerHTML = "";
         readout.hidden = true;
       }
-      caption.hidden = phase !== "notebook";
-      setCaptions(noteCaption, streamCaption);
       var aria = phase === "notebook"
         ? (layer ? (DE ? "Notizbuch mit fünf Schichten. Schicht " + layer + " von 5." : "Notebook with five layers. Layer " + layer + " of 5.") : (DE ? "Notizbuch mit den Tokens und fünf Schichten. Noch keine Schicht geöffnet." : "Notebook with the tokens and five layers. No layer opened yet."))
         : (DE ? "Residual Stream x " + streamLayer + " mit sechs Dimensionen: vorherige Outputs plus Transformer-Block." : "Residual stream x " + streamLayer + " with six dimensions: previous outputs plus transformer block.");
