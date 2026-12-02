@@ -286,6 +286,7 @@
       compare: -1
     };
     var gpt2ResumeTimer = 0;
+    var qwenCompare = { canvas: null, key: "", geom: null };
     function qwenPredictionsAsset() {
       return api.asset ? api.asset("gpt2test/qwen_predictions.json") : "gpt2test/qwen_predictions.json";
     }
@@ -1423,6 +1424,62 @@
       diffLabel.appendChild(diffBox);
       diffLabel.appendChild(document.createTextNode(DE ? " nur Differenzen" : " only differences"));
       layerRow.appendChild(diffLabel);
+    }
+    function buildQwenCompareImage(C, plotW, plotH, offset, cols) {
+      var matA = qwenMatrixOf(gpt2.sample);
+      var matB = qwenMatrixOf(gpt2.compare);
+      if (!matA || !matB) return false;
+      var rows = Math.min(matA.length, matB.length);
+      var lastA = qwenLastToken(gpt2.sample);
+      var lastB = qwenLastToken(gpt2.compare);
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var key = [gpt2.sample, gpt2.compare, gpt2.mode, gpt2.diffOnly ? 1 : 0, offset, cols, Math.round(plotW), Math.round(plotH), dpr].join("|");
+      if (qwenCompare.key === key && qwenCompare.canvas) return true;
+      if (!qwenCompare.canvas) qwenCompare.canvas = document.createElement("canvas");
+      var cv = qwenCompare.canvas;
+      cv.width = Math.max(1, Math.ceil(plotW * dpr));
+      cv.height = Math.max(1, Math.ceil(plotH * dpr));
+      var x = cv.getContext("2d");
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.clearRect(0, 0, plotW, plotH);
+      var t0 = performance.now();
+      var scale = 1e-6;
+      for (var l = 0; l < rows; l++) {
+        for (var d = 0; d < gpt2.hidden; d++) {
+          var av = Math.abs(qwenCmpValue(matA, l, lastA, d) - qwenCmpValue(matB, l, lastB, d));
+          if (av > scale) scale = av;
+        }
+      }
+      var logScale = Math.log1p(scale);
+      var cw = plotW / cols;
+      var ch = plotH / rows;
+      var pos = C.blue || C.petrol;
+      var neg = C.gold;
+      for (var l2 = 0; l2 < rows; l2++) {
+        var y = l2 * ch;
+        for (var c = 0; c < cols; c++) {
+          var dim = offset + c;
+          var diff = qwenCmpValue(matA, l2, lastA, dim) - qwenCmpValue(matB, l2, lastB, dim);
+          var ad = Math.abs(diff);
+          if (ad <= 1e-9) continue;
+          var tt = Math.log1p(ad) / logScale;
+          if (tt < 0.015) continue;
+          x.fillStyle = V.alpha(diff >= 0 ? pos : neg, 0.12 + 0.88 * Math.min(1, tt));
+          x.fillRect(c * cw, y, cw + 0.6, ch + 0.6);
+        }
+      }
+      qwenCompare.key = key;
+      qwenCompare.geom = { rows: rows, cols: cols, offset: offset, scale: scale };
+      qlog("compare:heatmap", {
+        sample: gpt2.sample,
+        compare: gpt2.compare,
+        rows: rows,
+        cols: cols,
+        offset: offset,
+        scale: Math.round(scale * 100) / 100,
+        ms: Math.round((performance.now() - t0) * 10) / 10
+      });
+      return true;
     }
     function drawQwen(C, w, h, g, now) {
       var tStart = performance.now();
