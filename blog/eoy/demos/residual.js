@@ -193,6 +193,7 @@
       });
     }
     var size = null;
+    var stageResizeObserver = null;
     var phase = "notebook";
     var layer = 0;
     var streamLayer = 0;
@@ -2458,7 +2459,7 @@
       }
       return false;
     }
-    function resize() { size = api.fit(canvas, stage); draw(); }
+    function resize() { size = api.fit(canvas, canvas); draw(); }
     function pointerBar(e) {
       if (phase !== "stream") return -1;
       var r = canvas.getBoundingClientRect();
@@ -2639,6 +2640,10 @@
     });
     window.addEventListener("resize", resize);
     window.addEventListener("tm:theme", function () { draw(); });
+    if (window.ResizeObserver) {
+      stageResizeObserver = new ResizeObserver(function () { resize(); });
+      stageResizeObserver.observe(stage);
+    }
     resize();
     sync();
     draw();
@@ -2691,6 +2696,7 @@
         raf = 0;
         if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
         window.removeEventListener("resize", resize);
+        if (stageResizeObserver) stageResizeObserver.disconnect();
         el.remove();
       }
     };
