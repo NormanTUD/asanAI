@@ -66,7 +66,11 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
     - Fokus: keine Überlagerung, kein abgeschnittener Inhalt, vertikales Scrollen funktioniert.
     - Deutsch und Englisch gleich prüfen.
 
-## Offene Fragen an den Nutzer
+## Entscheidungen (geklärt)
 
-1. Bei Platzmangel: Soll die ganze Folie vertikal scrollen (empfohlen), oder nur der Demo-Bereich intern?
-2. Welcher Zielbereich ist verbindlich: Browser-Zoom bis 200/300 % und Viewports bis ca. 360 px, oder reicht ein kleinerer Bereich?
+1. **Scroll-Fallback:** Die ganze Folie scrollt vertikal. Canvas/Demo wachsen vorher bis zu einer gedeckelten Maximalhöhe.
+2. **Zielbereich:** Layout muss bis **300 % Browser-Zoom** und **360 px Viewportbreite** ohne Überlagerung und ohne abgeschnittenen Inhalt funktionieren.
+
+## Nächster Start
+
+Mit den drei Qwen-Punkten beginnen, weil sie lokal begrenzt und schnell prüfbar sind.
