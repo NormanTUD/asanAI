@@ -280,6 +280,7 @@
       layerHits: [],
       hoverDim: -1,
       hoverToken: -1,
+      hoverSample: -1,
       sliding: false,
       userStopped: false,
       diffOnly: false,
@@ -287,7 +288,6 @@
       controlsMode: ""
     };
     var gpt2ResumeTimer = 0;
-    var qwenCompare = { canvas: null, key: "", geom: null };
     function qwenPredictionsAsset() {
       return api.asset ? api.asset("gpt2test/qwen_predictions.json") : "gpt2test/qwen_predictions.json";
     }
@@ -329,12 +329,25 @@
       var s = gpt2.samples && gpt2.samples[sampleIndex];
       return s && s.tokens ? s.tokens.length - 1 : 0;
     }
-    function gpt2Row(tokenIndex, layerIndex, dims) {
-      var src = gpt2Matrix();
+    function qwenMatrixRow(sampleIndex, tokenIndex, layerIndex, dims) {
+      var src = qwenMatrixOf(sampleIndex);
       if (!src) return [];
       var li = Math.max(0, Math.min(src.length - 1, Math.floor(layerIndex)));
       var row = src[li][tokenIndex] || [];
       return dims ? row.slice(0, dims) : row;
+    }
+    function qwenTokenValueAt(sampleIndex, tokenIndex, layerPos, dims) {
+      var src = qwenMatrixOf(sampleIndex);
+      if (!src) return [];
+      var lo = Math.floor(layerPos);
+      var hi = Math.min(src.length - 1, lo + 1);
+      var t = ease(clamp(layerPos - lo, 0, 1));
+      var a = qwenMatrixRow(sampleIndex, tokenIndex, lo, dims);
+      var b = qwenMatrixRow(sampleIndex, tokenIndex, hi, dims);
+      return a.map(function (v, i) { return v + ((b[i] == null ? v : b[i]) - v) * t; });
+    }
+    function gpt2Row(tokenIndex, layerIndex, dims) {
+      return qwenMatrixRow(gpt2.sample, tokenIndex, layerIndex, dims);
     }
     function gpt2BlendRow(layerIndex, dims) {
       if (!gpt2.data) return [];
@@ -581,12 +594,7 @@
       return gpt2BlendRow(prevLayer, dims);
     }
     function gpt2TokenAt(tokenIndex, layerPos, dims) {
-      var lo = Math.floor(layerPos);
-      var hi = Math.min(GPT2_LAYERS.length - 1, lo + 1);
-      var t = ease(clamp(layerPos - lo, 0, 1));
-      var a = gpt2Row(tokenIndex, lo, dims);
-      var b = gpt2Row(tokenIndex, hi, dims);
-      return a.map(function (v, i) { return v + ((b[i] == null ? v : b[i]) - v) * t; });
+      return qwenTokenValueAt(gpt2.sample, tokenIndex, layerPos, dims);
     }
     function gpt2Mean(values) {
       return values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : 0;
@@ -1147,9 +1155,7 @@
 
       var top = pad + 52;
       var bottom = h - pad - 24;
-      var rows = gpt2.data.length;
       var gap = Math.max(2, Math.min(5, h * 0.009));
-      var rowH = (bottom - top - gap * (rows - 1)) / rows;
       var labelW = Math.min(74, Math.max(42, (right - left) * 0.16));
       var plotX = left + labelW + 6;
       var plotW = Math.max(80, right - plotX - 4);
@@ -1268,6 +1274,9 @@
       gpt2.token = 0;
       gpt2.fromToken = 0;
       gpt2.tokenMix = 1;
+      gpt2.hoverDim = -1;
+      gpt2.hoverToken = -1;
+      gpt2.hoverSample = -1;
       gpt2.dimOffset = 0;
       gpt2.layer = 0;
       gpt2.target = 0;
@@ -1356,7 +1365,7 @@
         '<span style="display:flex;flex-wrap:wrap;gap:3px 14px">' + preds(sA, "A") + preds(sB, "B") + '</span>' +
         '<span>' + (DE ? "Layer mit größtem mittleren Δ: " : "layer with largest mean Δ: ") + bestLayer + ' · d' + bestDim + ' · A ' + fmtV(bestLayerA) + ' / B ' + fmtV(bestLayerB) + ' · Δ ' + fmtV(bestLayerDiff) + '</span>' +
         '<span>' + (DE ? "größte Unterschiede: " : "largest differences: ") + topHere + '</span>' +
-        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "blau: A größer · gold: B größer · blass: gleich · pro Layer normiert" : "blue: A larger · gold: B larger · pale: equal · normalised per layer") + '</span>';
+        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "A oben, B unten · gleiche Layer und Dimensionen · pro Token normiert" : "A above, B below · same layer and dimensions · normalised per token") + '</span>';
     }
     function qwenReadoutHTML() {
       if (!gpt2.samples || !gpt2.samples[gpt2.sample] || !gpt2.data) {
@@ -1488,6 +1497,9 @@
       cmp.addEventListener("change", function () {
         var v = parseInt(cmp.value, 10);
         gpt2.compare = isNaN(v) ? -1 : v;
+        gpt2.hoverDim = -1;
+        gpt2.hoverToken = -1;
+        gpt2.hoverSample = -1;
         if (gpt2.compare >= 0) loadQwenMatrix(gpt2.compare);
         qlog("compare:set", { sample: gpt2.sample, compare: gpt2.compare });
         sync();
@@ -1511,80 +1523,89 @@
       diffLabel.appendChild(document.createTextNode(DE ? " nur Differenzen" : " only differences"));
       layerRow.appendChild(diffLabel);
     }
-    function buildQwenCompareImage(C, plotW, plotH, offset, cols) {
-      var matA = qwenMatrixOf(gpt2.sample);
-      var matB = qwenMatrixOf(gpt2.compare);
-      if (!matA || !matB) return false;
-      var rows = Math.min(matA.length, matB.length);
-      var lastA = qwenLastToken(gpt2.sample);
-      var lastB = qwenLastToken(gpt2.compare);
-      var key = [gpt2.sample, gpt2.compare, gpt2.mode, gpt2.diffOnly ? 1 : 0, offset, cols].join("|");
-      if (qwenCompare.key === key && qwenCompare.canvas) return true;
-      if (!qwenCompare.canvas) qwenCompare.canvas = document.createElement("canvas");
-      var cv = qwenCompare.canvas;
-      cv.width = Math.max(1, cols);
-      cv.height = Math.max(1, rows);
-      var x = cv.getContext("2d");
-      var t0 = performance.now();
-      if (!qwenCompare.probe) {
-        qwenCompare.probe = document.createElement("canvas");
-        qwenCompare.probe.width = 1;
-        qwenCompare.probe.height = 1;
-      }
-      var pctx = qwenCompare.probe.getContext("2d");
-      function rgb(color) {
-        pctx.clearRect(0, 0, 1, 1);
-        pctx.fillStyle = color;
-        pctx.fillRect(0, 0, 1, 1);
-        var d = pctx.getImageData(0, 0, 1, 1).data;
-        return [d[0], d[1], d[2]];
-      }
-      var posRgb = rgb(C.blue || C.petrol);
-      var negRgb = rgb(C.gold);
-      var img = x.createImageData(cols, rows);
-      var px = img.data;
-      var gmax = 1e-6;
-      var cmpDiffMode = gpt2.diffOnly && gpt2.mode === "residual";
-      for (var l2 = 0; l2 < rows; l2++) {
-        var rowA = matA[l2] && matA[l2][lastA];
-        var rowB = matB[l2] && matB[l2][lastB];
-        var prevA = cmpDiffMode && l2 > 0 && matA[l2 - 1] ? matA[l2 - 1][lastA] : null;
-        var prevB = cmpDiffMode && l2 > 0 && matB[l2 - 1] ? matB[l2 - 1][lastB] : null;
-        var lmax = 1e-6;
-        for (var dAll = 0; dAll < gpt2.hidden; dAll++) {
-          var aAll = Math.abs(((rowA ? rowA[dAll] || 0 : 0) - (prevA ? prevA[dAll] || 0 : 0)) - ((rowB ? rowB[dAll] || 0 : 0) - (prevB ? prevB[dAll] || 0 : 0)));
-          if (aAll > lmax) lmax = aAll;
+    function drawQwenRows(C, g, sampleIndex, areaTop, areaBottom, left, right, plotX, plotW, slot, offset, visible, barW, activeLayer, prevLayer, palette, gap) {
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      var toks = sampleIndex === gpt2.sample && gpt2.data ? gpt2.data : (s ? s.tokens : []);
+      var rows = toks.length;
+      if (!rows) return;
+      var rowH = (areaBottom - areaTop - gap * (rows - 1)) / rows;
+      for (var t = 0; t < rows; t++) {
+        var y0 = areaTop + t * (rowH + gap);
+        var yMid = y0 + rowH * 0.52;
+        var half = Math.max(4, rowH * 0.34);
+        var hoverRow = gpt2.hoverToken === t && gpt2.hoverSample === sampleIndex;
+        g.fillStyle = hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
+        g.fillRect(left, y0, right - left, rowH);
+        g.strokeStyle = V.alpha(C.line, 0.45);
+        g.beginPath(); g.moveTo(left, y0 + rowH); g.lineTo(right, y0 + rowH); g.stroke();
+
+        var tk = toks[t];
+        var label = String((tk && tk.token != null ? tk.token : tk) || "").replace(/^ /, "") || "␣";
+        if (label.length > 12) label = label.slice(0, 11) + "…";
+        g.fillStyle = hoverRow ? C.ink : C.petrol;
+        g.font = '700 ' + Math.max(9, Math.min(13, rowH * 0.42)) + 'px "Open Sans", sans-serif';
+        g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillText(label, left + 2, yMid);
+
+        g.strokeStyle = V.alpha(C.lineStrong, 0.35);
+        g.setLineDash([2, 3]);
+        g.beginPath(); g.moveTo(plotX, yMid); g.lineTo(plotX + plotW, yMid); g.stroke();
+        g.setLineDash([]);
+
+        var cur = qwenTokenValueAt(sampleIndex, t, gpt2.layer, gpt2.hidden);
+        var prev = qwenMatrixRow(sampleIndex, t, prevLayer, gpt2.hidden);
+        var diffMode = gpt2.diffOnly && gpt2.mode === "residual";
+        var rowVals = cur;
+        if (diffMode) {
+          rowVals = cur.map(function (v, i) { return v - (activeLayer > 0 ? (prev[i] || 0) : 0); });
         }
-        if (lmax > gmax) gmax = lmax;
-        var logScale = Math.log1p(lmax);
-        for (var c = 0; c < cols; c++) {
-          var dim = offset + c;
-          var diff = ((rowA ? rowA[dim] || 0 : 0) - (prevA ? prevA[dim] || 0 : 0)) - ((rowB ? rowB[dim] || 0 : 0) - (prevB ? prevB[dim] || 0 : 0));
-          var ad = Math.abs(diff);
-          if (ad <= 1e-9) continue;
-          var tt = Math.log1p(ad) / logScale;
-          if (tt < 0.015) continue;
-          var rgbv = diff >= 0 ? posRgb : negRgb;
-          var idx = (l2 * cols + c) * 4;
-          px[idx] = rgbv[0];
-          px[idx + 1] = rgbv[1];
-          px[idx + 2] = rgbv[2];
-          px[idx + 3] = Math.round((0.12 + 0.88 * Math.min(1, tt)) * 255);
+        var mean = gpt2Mean(rowVals);
+        var std = Math.max(0.0001, gpt2Std(rowVals, mean));
+        var linePts = [];
+        for (var d = 0; d < visible; d++) {
+          var dim = offset + d;
+          var cx = plotX + slot * (d + 0.5);
+          var x = cx - barW / 2;
+          var pv = clamp(((prev[dim] || 0) - mean) / std, -3.2, 3.2);
+          var cv = clamp(((rowVals[dim] || 0) - mean) / std, -3.2, 3.2);
+          var py = yMid - pv * half / 2.4;
+          var cy = yMid - cv * half / 2.4;
+          if (hoverRow && gpt2.hoverDim === dim) {
+            g.fillStyle = V.alpha(C.line, 0.14);
+            g.fillRect(plotX + slot * d, y0, slot, rowH);
+          }
+          if (!diffMode) {
+            g.fillStyle = V.alpha(C.sky, 0.28);
+            g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
+          }
+          g.fillStyle = cv >= 0 ? V.alpha(palette[0], 0.82) : V.alpha(palette[1], 0.82);
+          g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
+          if (!diffMode && activeLayer > 0 && gpt2.mode === "residual") {
+            g.strokeStyle = V.alpha(C.gold, 0.85);
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
+          }
+          linePts.push([cx, cy]);
+          gpt2.hits.push({ sample: sampleIndex, token: t, dim: dim, x: plotX + slot * d, y: y0, w: slot, h: rowH });
+        }
+        if (linePts.length > 1) {
+          g.save();
+          g.shadowColor = V.alpha(C.petrol, 0.3);
+          g.shadowBlur = 7;
+          g.strokeStyle = V.alpha(C.petrol, 0.22);
+          g.lineWidth = 1.5;
+          g.beginPath();
+          g.moveTo(linePts[0][0], linePts[0][1]);
+          for (var li = 1; li < linePts.length - 1; li++) {
+            var xc = (linePts[li][0] + linePts[li + 1][0]) / 2;
+            var yc = (linePts[li][1] + linePts[li + 1][1]) / 2;
+            g.quadraticCurveTo(linePts[li][0], linePts[li][1], xc, yc);
+          }
+          g.lineTo(linePts[linePts.length - 1][0], linePts[linePts.length - 1][1]);
+          g.stroke();
+          g.restore();
         }
       }
-      x.putImageData(img, 0, 0);
-      qwenCompare.key = key;
-      qwenCompare.geom = { rows: rows, cols: cols, offset: offset, scale: gmax };
-      qlog("compare:heatmap", {
-        sample: gpt2.sample,
-        compare: gpt2.compare,
-        rows: rows,
-        cols: cols,
-        offset: offset,
-        scale: Math.round(gmax * 100) / 100,
-        ms: Math.round((performance.now() - t0) * 10) / 10
-      });
-      return true;
     }
     function drawQwen(C, w, h, g, now) {
       var tStart = performance.now();
@@ -1609,7 +1630,12 @@
       g.fillStyle = C.soft;
       g.font = '600 ' + Math.max(7, Math.min(9.5, w * 0.012)) + 'px "Open Sans", sans-serif';
       var s = gpt2.samples && gpt2.samples[gpt2.sample];
-      if (s) g.fillText("“" + s.text.trim() + "” · " + gpt2.hidden + (DE ? " Dimensionen" : " dimensions"), left, pad + 38);
+      if (s) {
+        var subtitle = qwenCompareActive()
+          ? (DE ? "Vergleich: A oben, B unten" : "comparison: A above, B below")
+          : ("“" + s.text.trim() + "”");
+        g.fillText(subtitle + " · " + gpt2.hidden + (DE ? " Dimensionen" : " dimensions"), left, pad + 38);
+      }
 
       if (!gpt2.samples || !gpt2.data || !gpt2.data.length || !gpt2Matrix()) {
         g.fillStyle = gpt2.error ? C.lilac : C.muted;
@@ -1644,109 +1670,27 @@
 
       var cmpActive = qwenCompareActive();
       if (cmpActive) {
-        var cmpRows = Math.min(gpt2Matrix().length, qwenMatrixOf(gpt2.compare).length);
-        buildQwenCompareImage(C, plotW, bottom - top, offset, gpt2.visible);
-        if (qwenCompare.canvas) {
-          var smooth = g.imageSmoothingEnabled;
-          g.imageSmoothingEnabled = false;
-          g.drawImage(qwenCompare.canvas, plotX, top, plotW, bottom - top);
-          g.imageSmoothingEnabled = smooth;
-        }
-        qwenCompare.geom = { rows: cmpRows, cols: gpt2.visible, offset: offset, x: plotX, y: top, w: plotW, h: bottom - top, scale: qwenCompare.geom ? qwenCompare.geom.scale : 1 };
-        var cmpRowH = (bottom - top) / cmpRows;
-        g.fillStyle = C.muted;
-        g.font = '600 ' + Math.max(6, Math.min(8, cmpRowH * 0.5)) + 'px "Open Sans", sans-serif';
-        g.textAlign = "right"; g.textBaseline = "middle";
-        var cmpStep = Math.max(1, Math.ceil(cmpRows / 6));
-        for (var cl = 0; cl < cmpRows; cl += cmpStep) g.fillText(String(cl), plotX - 6, top + (cl + 0.5) * cmpRowH);
-        var curRowCmp = clamp(Math.round(gpt2.layer), 0, cmpRows - 1);
-        g.fillStyle = V.alpha(C.gold, 0.14);
-        g.fillRect(plotX, top + curRowCmp * cmpRowH, plotW, cmpRowH);
-        g.strokeStyle = V.alpha(C.gold, 0.65);
-        g.strokeRect(plotX + 0.5, top + curRowCmp * cmpRowH + 0.5, plotW - 1, cmpRowH - 1);
-        if (gpt2.hoverToken >= 0 && gpt2.hoverDim >= offset && gpt2.hoverDim < offset + gpt2.visible) {
-          g.strokeStyle = V.alpha(C.ink, 0.55);
-          g.lineWidth = 1;
-          g.strokeRect(plotX + (gpt2.hoverDim - offset) * (plotW / gpt2.visible) + 0.5, top + gpt2.hoverToken * cmpRowH + 0.5, plotW / gpt2.visible - 1, cmpRowH - 1);
-        }
-        gpt2.hits = [];
+        var headerH = Math.max(14, Math.min(22, (bottom - top) * 0.045));
+        var divider = Math.max(10, Math.min(18, (bottom - top) * 0.035));
+        var paneH = Math.max(10, (bottom - top - divider - headerH * 2) / 2);
+        var aTop = top + headerH;
+        var aBottom = aTop + paneH;
+        var bTop = aBottom + divider + headerH;
+        var bBottom = Math.min(bottom, bTop + paneH);
+        var sA = gpt2.samples[gpt2.sample], sB = gpt2.samples[gpt2.compare];
+        g.font = '700 ' + Math.max(9, Math.min(12, w * 0.015)) + 'px "Open Sans", sans-serif';
+        g.textAlign = "left"; g.textBaseline = "alphabetic";
+        g.fillStyle = C.blue;
+        g.fillText("A · " + (sA ? sA.text.trim() : ""), left + 2, top + headerH - 4);
+        g.fillStyle = C.petrol;
+        g.fillText("B · " + (sB ? sB.text.trim() : ""), left + 2, aBottom + divider + headerH - 4);
+        g.strokeStyle = V.alpha(C.lineStrong, 0.6);
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(left, aBottom + divider / 2); g.lineTo(right, aBottom + divider / 2); g.stroke();
+        drawQwenRows(C, g, gpt2.sample, aTop, aBottom, left, right, plotX, plotW, slot, offset, gpt2.visible, barW, activeLayer, prevLayer, palette, gap);
+        drawQwenRows(C, g, gpt2.compare, bTop, bBottom, left, right, plotX, plotW, slot, offset, gpt2.visible, barW, activeLayer, prevLayer, palette, gap);
       } else {
-      for (var t = 0; t < rows; t++) {
-        var y0 = top + t * (rowH + gap);
-        var yMid = y0 + rowH * 0.52;
-        var half = Math.max(4, rowH * 0.34);
-        var hoverRow = gpt2.hoverToken === t;
-        g.fillStyle = hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
-        g.fillRect(left, y0, right - left, rowH);
-        g.strokeStyle = V.alpha(C.line, 0.45);
-        g.beginPath(); g.moveTo(left, y0 + rowH); g.lineTo(right, y0 + rowH); g.stroke();
-
-        var label = String(gpt2.data[t].token || "").replace(/^ /, "") || "␣";
-        if (label.length > 12) label = label.slice(0, 11) + "…";
-        g.fillStyle = hoverRow ? C.ink : C.petrol;
-        g.font = '700 ' + Math.max(9, Math.min(13, rowH * 0.42)) + 'px "Open Sans", sans-serif';
-        g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(label, left + 2, yMid);
-
-        g.strokeStyle = V.alpha(C.lineStrong, 0.35);
-        g.setLineDash([2, 3]);
-        g.beginPath(); g.moveTo(plotX, yMid); g.lineTo(plotX + plotW, yMid); g.stroke();
-        g.setLineDash([]);
-
-        var cur = gpt2TokenAt(t, gpt2.layer, gpt2.hidden);
-        var prev = gpt2Row(t, prevLayer, gpt2.hidden);
-        var diffMode = gpt2.diffOnly && gpt2.mode === "residual";
-        var rowVals = cur;
-        if (diffMode) {
-          rowVals = cur.map(function (v, i) { return v - (activeLayer > 0 ? (prev[i] || 0) : 0); });
-        }
-        var mean = gpt2Mean(rowVals);
-        var std = Math.max(0.0001, gpt2Std(rowVals, mean));
-        var linePts = [];
-        for (var d = 0; d < gpt2.visible; d++) {
-          var dim = offset + d;
-          var cx = plotX + slot * (d + 0.5);
-          var x = cx - barW / 2;
-          var pv = clamp(((prev[dim] || 0) - mean) / std, -3.2, 3.2);
-          var cv = clamp(((rowVals[dim] || 0) - mean) / std, -3.2, 3.2);
-          var py = yMid - pv * half / 2.4;
-          var cy = yMid - cv * half / 2.4;
-          if (hoverRow && gpt2.hoverDim === dim) {
-            g.fillStyle = V.alpha(C.line, 0.14);
-            g.fillRect(plotX + slot * d, y0, slot, rowH);
-          }
-          if (!diffMode) {
-            g.fillStyle = V.alpha(C.sky, 0.28);
-            g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
-          }
-          g.fillStyle = cv >= 0 ? V.alpha(palette[0], 0.82) : V.alpha(palette[1], 0.82);
-          g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
-          if (!diffMode && activeLayer > 0 && gpt2.mode === "residual") {
-            g.strokeStyle = V.alpha(C.gold, 0.85);
-            g.lineWidth = 1;
-            g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
-          }
-          linePts.push([cx, cy]);
-          gpt2.hits.push({ token: t, dim: dim, x: plotX + slot * d, y: y0, w: slot, h: rowH });
-        }
-        if (linePts.length > 1) {
-          g.save();
-          g.shadowColor = V.alpha(C.petrol, 0.3);
-          g.shadowBlur = 7;
-          g.strokeStyle = V.alpha(C.petrol, 0.22);
-          g.lineWidth = 1.5;
-          g.beginPath();
-          g.moveTo(linePts[0][0], linePts[0][1]);
-          for (var li = 1; li < linePts.length - 1; li++) {
-            var xc = (linePts[li][0] + linePts[li + 1][0]) / 2;
-            var yc = (linePts[li][1] + linePts[li + 1][1]) / 2;
-            g.quadraticCurveTo(linePts[li][0], linePts[li][1], xc, yc);
-          }
-          g.lineTo(linePts[linePts.length - 1][0], linePts[linePts.length - 1][1]);
-          g.stroke();
-          g.restore();
-        }
-      }
+        drawQwenRows(C, g, gpt2.sample, top, bottom, left, right, plotX, plotW, slot, offset, gpt2.visible, barW, activeLayer, prevLayer, palette, gap);
       }
 
       g.fillStyle = C.muted;
@@ -2263,35 +2207,22 @@
         var hits = groups[gi][1];
         for (var i = 0; i < hits.length; i++) {
           var h = hits[i];
-          if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return { kind: groups[gi][0], i: h.i, token: h.token, dim: h.dim };
+          if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return { kind: groups[gi][0], i: h.i, token: h.token, dim: h.dim, sample: h.sample };
         }
       }
       return null;
     }
     canvas.addEventListener("pointermove", function (e) {
       if (phase === "gpt2") {
-        if (qwenCompareActive() && qwenCompare.geom) {
-          var cgm = qwenCompare.geom;
-          var cr = canvas.getBoundingClientRect();
-          var cmx = e.clientX - cr.left, cmy = e.clientY - cr.top;
-          var cok = cmx >= cgm.x && cmx <= cgm.x + cgm.w && cmy >= cgm.y && cmy <= cgm.y + cgm.h;
-          var cLayer = cok ? clamp(Math.floor((cmy - cgm.y) / (cgm.h / cgm.rows)), 0, cgm.rows - 1) : -1;
-          var cDim = cok ? cgm.offset + clamp(Math.floor((cmx - cgm.x) / (cgm.w / cgm.cols)), 0, cgm.cols - 1) : -1;
-          canvas.style.cursor = cok ? "help" : "default";
-          if (cDim !== gpt2.hoverDim || cLayer !== gpt2.hoverToken) {
-            gpt2.hoverDim = cDim;
-            gpt2.hoverToken = cLayer;
-            draw();
-          }
-          return;
-        }
         var gh = pointerGpt2(e);
         var gd = gh ? gh.dim : -1;
         var gt = gh ? gh.token : -1;
+        var gs = gh && gh.sample != null ? gh.sample : -1;
         canvas.style.cursor = gh ? "help" : "default";
-        if (gd !== gpt2.hoverDim || gt !== gpt2.hoverToken) {
+        if (gd !== gpt2.hoverDim || gt !== gpt2.hoverToken || gs !== gpt2.hoverSample) {
           gpt2.hoverDim = gd;
           gpt2.hoverToken = gt;
+          gpt2.hoverSample = gs;
           draw();
         }
         return;
@@ -2311,18 +2242,6 @@
     core.canvasTip(canvas, function (x, y) {
       if (phase === "gpt2") {
         if (!gpt2.data) return gpt2.error ? (DE ? "Qwen-Daten fehlen: " + gpt2.error : "Qwen data missing: " + gpt2.error) : (DE ? "Qwen-Daten werden geladen." : "Loading Qwen data.");
-        if (qwenCompareActive() && qwenCompare.geom) {
-          var tgm = qwenCompare.geom;
-          if (x >= tgm.x && x <= tgm.x + tgm.w && y >= tgm.y && y <= tgm.y + tgm.h) {
-            var tLayer = clamp(Math.floor((y - tgm.y) / (tgm.h / tgm.rows)), 0, tgm.rows - 1);
-            var tDim = tgm.offset + clamp(Math.floor((x - tgm.x) / (tgm.w / tgm.cols)), 0, tgm.cols - 1);
-            var tma = qwenMatrixOf(gpt2.sample), tmb = qwenMatrixOf(gpt2.compare);
-            var tav = qwenCmpValue(tma, tLayer, qwenLastToken(gpt2.sample), tDim);
-            var tbv = qwenCmpValue(tmb, tLayer, qwenLastToken(gpt2.compare), tDim);
-            var tdv = tav - tbv;
-            return (DE ? "Layer " : "layer ") + tLayer + " · d" + (tDim + 1) + " · A " + tav.toFixed(2) + " · B " + tbv.toFixed(2) + " · Δ " + (tdv >= 0 ? "+" : "") + tdv.toFixed(2);
-          }
-        }
         for (var li = 0; li < gpt2.layerHits.length; li++) {
           var lh = gpt2.layerHits[li];
           if (x >= lh.x && x <= lh.x + lh.w && y >= lh.y && y <= lh.y + lh.h) {
@@ -2341,14 +2260,18 @@
         for (var bi = 0; bi < gpt2.hits.length; bi++) {
           var bh = gpt2.hits[bi];
           if (x >= bh.x && x <= bh.x + bh.w && y >= bh.y && y <= bh.y + bh.h) {
-            var vals = gpt2TokenAt(bh.token, gpt2.layer, gpt2.hidden);
-            var prev = gpt2Row(bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, gpt2.hidden);
+            var sampleIndex = bh.sample == null ? gpt2.sample : bh.sample;
+            var vals = qwenTokenValueAt(sampleIndex, bh.token, gpt2.layer, gpt2.hidden);
+            var prev = qwenMatrixRow(sampleIndex, bh.token, Math.round(gpt2.layer) === 0 ? 0 : Math.round(gpt2.layer) - 1, gpt2.hidden);
             var delta = (vals[bh.dim] || 0) - (prev[bh.dim] || 0);
-            var tok = String(gpt2.data[bh.token].token || "").replace(/^ /, "") || "␣";
+            var sampleTokens = gpt2.samples && gpt2.samples[sampleIndex] ? gpt2.samples[sampleIndex].tokens : [];
+            var tokRaw = sampleIndex === gpt2.sample && gpt2.data[bh.token] ? gpt2.data[bh.token].token : sampleTokens[bh.token];
+            var tok = String(tokRaw || "").replace(/^ /, "") || "␣";
+            var tag = gpt2.compare >= 0 ? (sampleIndex === gpt2.sample ? "A · " : "B · ") : "";
             if (gpt2.diffOnly && gpt2.mode === "residual") {
-              return tok + " · d" + (bh.dim + 1) + " · Δ " + (delta >= 0 ? "+" : "") + delta.toFixed(3);
+              return tag + tok + " · d" + (bh.dim + 1) + " · Δ " + (delta >= 0 ? "+" : "") + delta.toFixed(3);
             }
-            return tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
+            return tag + tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
               (DE ? " → jetzt " : " → now ") + (vals[bh.dim] || 0).toFixed(3) +
               (DE ? " · Δ " : " · Δ ") + (delta >= 0 ? "+" : "") + delta.toFixed(3);
           }
@@ -2373,32 +2296,16 @@
       return "";
     });
     canvas.addEventListener("pointerleave", function () {
-      if (hoverDim === -1 && gpt2.hoverDim === -1 && gpt2.hoverToken === -1) return;
+      if (hoverDim === -1 && gpt2.hoverDim === -1 && gpt2.hoverToken === -1 && gpt2.hoverSample === -1) return;
       hoverDim = -1;
       gpt2.hoverDim = -1;
       gpt2.hoverToken = -1;
+      gpt2.hoverSample = -1;
       canvas.style.cursor = "default";
       draw();
     });
     canvas.addEventListener("click", function (e) {
       if (phase === "gpt2") {
-        if (qwenCompareActive() && qwenCompare.geom) {
-          var cgm2 = qwenCompare.geom;
-          var cr2 = canvas.getBoundingClientRect();
-          var cmx2 = e.clientX - cr2.left, cmy2 = e.clientY - cr2.top;
-          if (cmx2 >= cgm2.x && cmx2 <= cgm2.x + cgm2.w && cmy2 >= cgm2.y && cmy2 <= cgm2.y + cgm2.h) {
-            var cLayer2 = clamp(Math.floor((cmy2 - cgm2.y) / (cgm2.h / cgm2.rows)), 0, cgm2.rows - 1);
-            gpt2.layer = cLayer2;
-            gpt2.target = cLayer2;
-            gpt2.userStopped = true;
-            gpt2.playing = false;
-            gpt2.pauseUntil = 0;
-            if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
-            sync();
-            draw();
-            return;
-          }
-        }
         var gh = pointerGpt2(e);
         if (!gh) {
           if (gpt2.scrollTrack) {
@@ -2412,6 +2319,7 @@
           }
           return;
         }
+        if (gh.sample != null && gh.sample !== gpt2.sample) return;
         if (gh.kind === "token") {
           gpt2.token = gh.i;
           gpt2.layer = 0;
