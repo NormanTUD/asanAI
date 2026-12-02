@@ -1544,17 +1544,22 @@
       var img = x.createImageData(cols, rows);
       var px = img.data;
       var gmax = 1e-6;
+      var cmpDiffMode = gpt2.diffOnly && gpt2.mode === "residual";
       for (var l2 = 0; l2 < rows; l2++) {
+        var rowA = matA[l2] && matA[l2][lastA];
+        var rowB = matB[l2] && matB[l2][lastB];
+        var prevA = cmpDiffMode && l2 > 0 && matA[l2 - 1] ? matA[l2 - 1][lastA] : null;
+        var prevB = cmpDiffMode && l2 > 0 && matB[l2 - 1] ? matB[l2 - 1][lastB] : null;
         var lmax = 1e-6;
         for (var dAll = 0; dAll < gpt2.hidden; dAll++) {
-          var aAll = Math.abs(qwenCmpValue(matA, l2, lastA, dAll) - qwenCmpValue(matB, l2, lastB, dAll));
+          var aAll = Math.abs(((rowA ? rowA[dAll] || 0 : 0) - (prevA ? prevA[dAll] || 0 : 0)) - ((rowB ? rowB[dAll] || 0 : 0) - (prevB ? prevB[dAll] || 0 : 0)));
           if (aAll > lmax) lmax = aAll;
         }
         if (lmax > gmax) gmax = lmax;
         var logScale = Math.log1p(lmax);
         for (var c = 0; c < cols; c++) {
           var dim = offset + c;
-          var diff = qwenCmpValue(matA, l2, lastA, dim) - qwenCmpValue(matB, l2, lastB, dim);
+          var diff = ((rowA ? rowA[dim] || 0 : 0) - (prevA ? prevA[dim] || 0 : 0)) - ((rowB ? rowB[dim] || 0 : 0) - (prevB ? prevB[dim] || 0 : 0));
           var ad = Math.abs(diff);
           if (ad <= 1e-9) continue;
           var tt = Math.log1p(ad) / logScale;
