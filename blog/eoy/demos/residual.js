@@ -1537,6 +1537,25 @@
       gpt2.layerHits = [];
       var palette = gpt2.mode === "attn" ? [C.green, C.gold] : gpt2.mode === "ffn" ? [C.gold, C.lilac] : [C.blue, C.lilac];
 
+      var cmpActive = qwenCompareActive();
+      if (cmpActive) {
+        var cmpRows = Math.min(gpt2Matrix().length, qwenMatrixOf(gpt2.compare).length);
+        buildQwenCompareImage(C, plotW, bottom - top, offset, gpt2.visible);
+        if (qwenCompare.canvas) g.drawImage(qwenCompare.canvas, plotX, top, plotW, bottom - top);
+        qwenCompare.geom = { rows: cmpRows, cols: gpt2.visible, offset: offset, x: plotX, y: top, w: plotW, h: bottom - top, scale: qwenCompare.geom ? qwenCompare.geom.scale : 1 };
+        var cmpRowH = (bottom - top) / cmpRows;
+        g.fillStyle = C.muted;
+        g.font = '600 ' + Math.max(6, Math.min(8, cmpRowH * 0.5)) + 'px "Open Sans", sans-serif';
+        g.textAlign = "right"; g.textBaseline = "middle";
+        var cmpStep = Math.max(1, Math.ceil(cmpRows / 6));
+        for (var cl = 0; cl < cmpRows; cl += cmpStep) g.fillText(String(cl), plotX - 6, top + (cl + 0.5) * cmpRowH);
+        var curRowCmp = clamp(Math.round(gpt2.layer), 0, cmpRows - 1);
+        g.fillStyle = V.alpha(C.gold, 0.14);
+        g.fillRect(plotX, top + curRowCmp * cmpRowH, plotW, cmpRowH);
+        g.strokeStyle = V.alpha(C.gold, 0.65);
+        g.strokeRect(plotX + 0.5, top + curRowCmp * cmpRowH + 0.5, plotW - 1, cmpRowH - 1);
+        gpt2.hits = [];
+      } else {
       for (var t = 0; t < rows; t++) {
         var y0 = top + t * (rowH + gap);
         var yMid = y0 + rowH * 0.52;
@@ -1612,6 +1631,7 @@
           g.stroke();
           g.restore();
         }
+      }
       }
 
       g.fillStyle = C.muted;
@@ -2137,6 +2157,21 @@
     }
     canvas.addEventListener("pointermove", function (e) {
       if (phase === "gpt2") {
+        if (qwenCompareActive() && qwenCompare.geom) {
+          var cgm = qwenCompare.geom;
+          var cr = canvas.getBoundingClientRect();
+          var cmx = e.clientX - cr.left, cmy = e.clientY - cr.top;
+          var cok = cmx >= cgm.x && cmx <= cgm.x + cgm.w && cmy >= cgm.y && cmy <= cgm.y + cgm.h;
+          var cLayer = cok ? clamp(Math.floor((cmy - cgm.y) / (cgm.h / cgm.rows)), 0, cgm.rows - 1) : -1;
+          var cDim = cok ? cgm.offset + clamp(Math.floor((cmx - cgm.x) / (cgm.w / cgm.cols)), 0, cgm.cols - 1) : -1;
+          canvas.style.cursor = cok ? "help" : "default";
+          if (cDim !== gpt2.hoverDim || cLayer !== gpt2.hoverToken) {
+            gpt2.hoverDim = cDim;
+            gpt2.hoverToken = cLayer;
+            draw();
+          }
+          return;
+        }
         var gh = pointerGpt2(e);
         var gd = gh ? gh.dim : -1;
         var gt = gh ? gh.token : -1;
