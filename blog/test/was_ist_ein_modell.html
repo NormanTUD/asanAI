@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Was ist ein Modell? · Modelltheorie interaktiv</title>
+<meta name="description" content="Eine interaktive Reise durch die Modelltheorie: Signatur, Struktur, Wahrheit, Modelle, Kompaktheit und definierbare Mengen.">
+<style>
+:root{
+  --bg:#070b14;
+  --bg2:#0a1020;
+  --panel:rgba(18,25,42,.62);
+  --panel-solid:#101728;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#e9edf7;
+  --muted:#9aa6c2;
+  --faint:#6b7794;
+  --gold:#f0c47a;
+  --gold-2:#e0a24e;
+  --teal:#63d8c9;
+  --rose:#f0799a;
+  --violet:#a99bff;
+  --green:#6fe0a8;
+  --red:#ff8080;
+  --radius:22px;
+  --maxw:1120px;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 760px at 8% -8%,rgba(99,216,201,.11),transparent 60%),
+    radial-gradient(1000px 700px at 96% 0%,rgba(169,155,255,.13),transparent 62%),
+    radial-gradient(900px 900px at 50% 112%,rgba(240,196,122,.09),transparent 62%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(70px)}
+.aurora i{position:absolute;display:block;border-radius:50%;opacity:.5;animation:drift 26s ease-in-out infinite}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,rgba(99,216,201,.32),transparent 66%)}
+.aurora i:nth-child(2){width:42vw;height:42vw;right:-10vw;top:-6vw;background:radial-gradient(circle,rgba(169,155,255,.34),transparent 66%);animation-delay:-9s}
+.aurora i:nth-child(3){width:52vw;height:52vw;left:24vw;bottom:-30vw;background:radial-gradient(circle,rgba(240,196,122,.22),transparent 66%);animation-delay:-17s}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-3vw,0) scale(1.12)}}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:40;background:linear-gradient(90deg,var(--teal),var(--violet),var(--gold));box-shadow:0 0 18px rgba(240,196,122,.6)}
+.rail{position:fixed;left:26px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:4px}
+.rail a{display:flex;align-items:center;gap:10px;padding:6px 4px;color:var(--faint);text-decoration:none;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;transition:color .3s}
+.rail a span{width:8px;height:8px;border-radius:50%;border:1px solid currentColor;transition:all .3s}
+.rail a em{font-style:normal;opacity:0;transform:translateX(-4px);transition:all .3s;white-space:nowrap}
+.rail a:hover,.rail a.active{color:var(--gold)}
+.rail a:hover em,.rail a.active em{opacity:1;transform:none}
+.rail a.active span{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+main{position:relative;z-index:2}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+.chapter{padding:110px 0 30px;scroll-margin-top:40px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.08;letter-spacing:-.015em;margin:0 0 20px}
+h2 .thin{color:var(--muted);font-style:italic}
+.prose p{max-width:68ch;color:#cfd6e8;font-size:1.06rem;margin:0 0 18px}
+.prose p.small{font-size:.95rem;color:var(--muted)}
+.prose strong{color:var(--text)}
+.prose em{color:var(--gold);font-style:italic}
+.lede{font-size:1.18rem;color:#d7dcec;max-width:60ch;margin:0 auto 30px}
+.card{background:linear-gradient(180deg,rgba(28,36,58,.7),rgba(13,19,33,.72));border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 30px 70px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.card + .card{margin-top:22px}
+.insight{margin:30px 0;padding:22px 26px;border-left:2px solid var(--gold);background:linear-gradient(90deg,rgba(240,196,122,.08),rgba(240,196,122,0));border-radius:0 14px 14px 0;font-family:var(--serif);font-size:1.12rem;color:#e6e9f3;font-style:italic}
+.insight b{font-style:normal;color:var(--gold)}
+.formula{font-family:var(--mono);font-size:clamp(1rem,2.4vw,1.45rem);text-align:center;padding:20px 10px;color:#e7ebf6;letter-spacing:.02em}
+.formula .v{color:var(--teal)}
+.formula .r{color:var(--gold)}
+.formula .o{color:var(--faint)}
+.formula .q{color:var(--violet)}
+
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:120px 24px 90px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;top:8%;bottom:8%;left:50%;width:1px;background:linear-gradient(180deg,transparent,rgba(240,196,122,.5),rgba(169,155,255,.4),transparent);box-shadow:0 0 40px rgba(240,196,122,.35)}
+.hero-side{position:absolute;top:42px;font-family:var(--mono);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--faint)}
+.hero-side.l{left:48px}
+.hero-side.r{right:48px;color:#8f9bd0}
+.hero-symbols{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.hero-symbols span{position:absolute;font-family:var(--serif);color:rgba(99,216,201,.5);font-size:1.5rem;animation:float 9s ease-in-out infinite}
+.hero-symbols span:nth-child(2n){color:rgba(169,155,255,.5)}
+.hero-symbols span:nth-child(3n){color:rgba(240,196,122,.5)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.hero-inner{position:relative;z-index:3;max-width:900px}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,9.5vw,7.4rem);line-height:.95;letter-spacing:-.03em;margin:0 0 26px}
+h1 em{font-style:italic;background:linear-gradient(105deg,var(--gold) 10%,var(--rose) 45%,var(--violet) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-flip{margin-top:6px;background:linear-gradient(180deg,rgba(240,196,122,.16),rgba(240,196,122,.05));border:1px solid rgba(240,196,122,.45);color:var(--gold);font-family:var(--sans);font-size:.92rem;letter-spacing:.04em;padding:12px 22px;border-radius:999px;cursor:pointer;transition:transform .3s,box-shadow .3s,background .3s}
+.hero-flip:hover{transform:translateY(-2px);box-shadow:0 14px 34px -16px rgba(240,196,122,.7);background:rgba(240,196,122,.18)}
+.hero-flip span{display:inline-block;transition:transform .3s}
+.hero-flip[aria-expanded="true"] span{transform:rotate(90deg)}
+.hero-answer{max-width:620px;margin:24px auto 0;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(10,16,32,.72);text-align:left;font-family:var(--serif);font-size:1.1rem;color:#dfe4f2}
+.hero-answer[hidden]{display:none}
+.hero-answer b{color:var(--gold)}
+.scroll-cue{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+.demo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.demo-title{font-family:var(--serif);font-size:1.35rem;color:var(--text)}
+.demo-sub{font-size:.88rem;color:var(--muted);margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:4px;gap:4px;background:rgba(0,0,0,.25)}
+.seg-btn{background:none;border:0;color:var(--muted);font-family:var(--serif);font-size:1.05rem;padding:7px 18px;border-radius:999px;cursor:pointer;transition:all .3s}
+.seg-btn.active{background:linear-gradient(180deg,rgba(240,196,122,.9),rgba(224,162,78,.9));color:#1a1305;font-weight:600}
+.numline{position:relative;height:150px;margin:22px 0 6px}
+.numline .axis{position:absolute;left:6%;right:6%;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.numline .tick{position:absolute;top:50%;width:1px;height:9px;transform:translate(-50%,-50%);background:rgba(255,255,255,.22)}
+.numline .tick.major{height:15px;background:rgba(255,255,255,.5)}
+.numline .dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%}
+.numline .dot span{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--mono);font-size:.74rem;white-space:nowrap;color:var(--text)}
+.numline .dot.teal{background:var(--teal);box-shadow:0 0 18px rgba(99,216,201,.8);color:var(--teal)}
+.numline .dot.violet{background:var(--violet);box-shadow:0 0 18px rgba(169,155,255,.8);color:var(--violet)}
+.numline .dot.gold{background:var(--gold);box-shadow:0 0 22px rgba(240,196,122,.9);color:var(--gold)}
+.numline .dot span{color:var(--muted)}
+.numline .dot.gold span{color:var(--gold)}
+.numline .gap{position:absolute;top:50%;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(255,128,128,.6) 0 6px,transparent 6px 12px)}
+.numline .noelem{position:absolute;top:calc(50% + 16px);transform:translateX(-50%);font-family:var(--mono);font-size:.7rem;color:var(--red);white-space:nowrap}
+.pop{animation:pop .55s cubic-bezier(.2,1.3,.3,1)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}70%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.verdict{font-size:.98rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.v-badge{display:inline-block;font-family:var(--mono);font-size:.76rem;padding:3px 10px;border-radius:999px;margin-right:10px}
+.v-badge.ok{background:rgba(111,224,168,.14);color:var(--green);border:1px solid rgba(111,224,168,.4)}
+.v-badge.bad{background:rgba(255,128,128,.13);color:var(--red);border:1px solid rgba(255,128,128,.4)}
+
+.stack{display:flex;flex-direction:column;gap:0;margin:12px 0}
+.layer{background:linear-gradient(180deg,rgba(28,36,58,.6),rgba(13,19,33,.6));border:1px solid var(--line);border-radius:16px;padding:18px 22px;transition:border-color .3s,transform .3s}
+.layer:hover{border-color:rgba(240,196,122,.4);transform:translateX(4px)}
+.layer summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.layer summary::-webkit-details-marker{display:none}
+.layer .ltag{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);min-width:80px}
+.layer .lname{font-family:var(--serif);font-size:1.25rem;color:var(--text)}
+.layer .lnote{color:var(--muted);font-size:.92rem}
+.layer[open]{border-color:rgba(240,196,122,.45);background:linear-gradient(180deg,rgba(38,48,74,.72),rgba(13,19,33,.72))}
+.layer .ldetail{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-strong);color:#cdd5e7;font-size:.98rem;max-width:70ch}
+.layer .ldetail code{font-family:var(--mono);color:var(--gold);font-size:.9em}
+.stack .arrow{display:flex;justify-content:center;padding:8px 0;color:var(--faint);font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;gap:10px;align-items:center}
+.stack .arrow::before{content:"";width:1px;height:22px;background:linear-gradient(180deg,var(--line-strong),transparent)}
+.defform{margin-top:24px;padding:22px 24px;border:1px solid rgba(99,216,201,.32);border-radius:16px;background:linear-gradient(90deg,rgba(99,216,201,.07),transparent);font-family:var(--serif);font-size:1.06rem;color:#dde3f1}
+.defform code{font-family:var(--mono);color:var(--gold);font-size:.92em}
+.defform .se{display:block;margin-top:8px;color:var(--muted);font-family:var(--sans);font-size:.9rem}
+
+.lab{display:grid;grid-template-columns:1.04fr .96fr;gap:22px;margin-top:26px}
+.panel{background:linear-gradient(180deg,rgba(28,36,58,.68),rgba(13,19,33,.72));border:1px solid var(--line);border-radius:20px;padding:22px}
+.panel h3{font-family:var(--serif);font-weight:600;font-size:1.15rem;margin:0 0 4px;color:var(--text)}
+.panel .hint{font-size:.82rem;color:var(--faint);margin:0 0 14px}
+.sizebtns{display:flex;gap:6px;margin-bottom:10px}
+.sizebtns button{background:rgba(0,0,0,.25);border:1px solid var(--line-strong);color:var(--muted);width:34px;height:30px;border-radius:8px;cursor:pointer;font-family:var(--mono);font-size:.85rem;transition:all .25s}
+.sizebtns button.active{background:rgba(240,196,122,.2);color:var(--gold);border-color:rgba(240,196,122,.6)}
+#graph{width:100%;height:280px;display:block}
+.gnode circle{transition:fill .25s,stroke .25s}
+.gnode:hover circle{stroke:var(--gold)}
+#matrix{display:grid;gap:5px;margin-top:8px}
+.mx-corner{width:22px}
+.mx-head{font-family:var(--mono);font-size:.72rem;color:var(--faint);display:grid;place-items:center;min-height:22px}
+.mx-cell{aspect-ratio:1;border:1px solid var(--line-strong);background:rgba(0,0,0,.24);border-radius:8px;color:var(--gold);cursor:pointer;font-size:.7rem;line-height:1;transition:all .2s;display:grid;place-items:center;min-height:26px}
+.mx-cell:hover{border-color:rgba(240,196,122,.6)}
+.mx-cell.on{background:rgba(240,196,122,.22);border-color:rgba(240,196,122,.7);box-shadow:inset 0 0 14px rgba(240,196,122,.25)}
+.sent{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.sent:last-child{border-bottom:0}
+.sent-label{font-size:.95rem;color:#dbe1ef}
+.sent-tex{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:2px}
+.sent-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.truth{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.truth.t{background:rgba(111,224,168,.13);color:var(--green);border:1px solid rgba(111,224,168,.35)}
+.truth.f{background:rgba(255,128,128,.11);color:var(--red);border:1px solid rgba(255,128,128,.32)}
+.axiom{background:none;border:1px solid var(--line-strong);color:var(--faint);font-size:.68rem;letter-spacing:.06em;padding:3px 9px;border-radius:999px;cursor:pointer;transition:all .25s}
+.axiom:hover{color:var(--text);border-color:var(--line-strong)}
+.axiom.on{background:rgba(169,155,255,.18);border-color:rgba(169,155,255,.6);color:var(--violet)}
+.model-verdict{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);transition:all .4s}
+.model-verdict .vd-icon{font-family:var(--serif);font-size:1.7rem;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-strong);flex-shrink:0}
+.model-verdict strong{display:block;font-size:.98rem}
+.model-verdict span{display:block;font-size:.85rem;color:var(--muted)}
+.model-verdict.yes{border-color:rgba(111,224,168,.5);background:linear-gradient(90deg,rgba(111,224,168,.1),transparent)}
+.model-verdict.yes .vd-icon{color:var(--green);border-color:rgba(111,224,168,.6);box-shadow:0 0 22px rgba(111,224,168,.3)}
+.model-verdict.no{border-color:rgba(255,128,128,.45);background:linear-gradient(90deg,rgba(255,128,128,.08),transparent)}
+.model-verdict.no .vd-icon{color:var(--red);border-color:rgba(255,128,128,.5)}
+
+.axioms{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 26px}
+.axiom-chip{background:rgba(0,0,0,.22);border:1px solid var(--line-strong);color:var(--muted);padding:9px 16px;border-radius:999px;cursor:pointer;font-size:.85rem;transition:all .25s;display:flex;align-items:center;gap:8px}
+.axiom-chip .dotbox{width:9px;height:9px;border-radius:3px;border:1px solid currentColor;transition:all .25s}
+.axiom-chip:hover{color:var(--text)}
+.axiom-chip.on{background:rgba(240,196,122,.16);border-color:rgba(240,196,122,.65);color:var(--gold)}
+.axiom-chip.on .dotbox{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.model-card{border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;background:rgba(0,0,0,.18);transition:all .45s cubic-bezier(.2,.7,.2,1);position:relative;overflow:hidden}
+.model-card::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .4s}
+.model-card.is-model{border-color:rgba(111,224,168,.5);background:linear-gradient(180deg,rgba(111,224,168,.09),rgba(0,0,0,.18));transform:translateY(-3px)}
+.model-card.is-model::after{box-shadow:inset 0 0 30px rgba(111,224,168,.16)}
+.model-card.is-out{opacity:.42;filter:saturate(.4)}
+.model-card .m-name{font-family:var(--serif);font-size:1.35rem;color:var(--text);display:flex;justify-content:space-between;align-items:baseline}
+.model-card .m-desc{font-size:.8rem;color:var(--muted);margin:2px 0 8px;min-height:2.4em}
+.model-card .fails{font-family:var(--mono);font-size:.65rem;color:var(--faint);letter-spacing:.02em;min-height:2.4em;line-height:1.5}
+.model-card.is-model .fails{color:var(--green)}
+.model-card.is-out .fails{color:var(--rose)}
+.mini{width:100%;height:58px;display:block}
+.m-axis{stroke:rgba(255,255,255,.22);stroke-width:1.4}
+.m-dot{fill:var(--gold);opacity:.8}
+.m-dot.t{fill:var(--teal);opacity:.8}
+.m-dot.v{fill:var(--violet);opacity:.8}
+.m-edge{stroke:var(--gold);stroke-width:1.8;fill:none;opacity:.75}
+.m-label{font-family:var(--mono);font-size:9px;fill:var(--muted)}
+.galois{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:24px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.18)}
+.galois .g-side{text-align:center}
+.galois .g-side b{font-family:var(--serif);font-size:1.15rem;color:var(--gold);display:block}
+.galois .g-side span{font-size:.8rem;color:var(--muted)}
+.galois .g-mid{font-family:var(--mono);color:var(--faint);font-size:.8rem;text-align:center;line-height:1.5}
+#mod-verdict{margin-top:18px;font-size:.95rem;color:var(--muted);text-align:center}
+#mod-verdict b{color:var(--gold)}
+
+.myths{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.myth{border:1px solid var(--line);border-radius:18px;padding:22px;background:rgba(0,0,0,.16)}
+.myth .mh{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+.myth.no .mh{color:var(--rose)}
+.myth.yes .mh{color:var(--green)}
+.myth p{margin:0;font-size:.98rem;color:#cfd6e8}
+.myth.no{border-color:rgba(240,121,154,.28)}
+.myth.yes{border-color:rgba(111,224,168,.28)}
+
+.range-row{display:flex;align-items:center;gap:18px;margin:20px 0 6px}
+.range-row label{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);border:2px solid #1a1305;box-shadow:0 0 16px rgba(240,196,122,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:2px solid #1a1305;box-shadow:0 0 16px rgba(240,196,122,.8);cursor:pointer}
+.csize-out{font-family:var(--serif);font-size:1.8rem;color:var(--gold);min-width:2ch;text-align:right}
+.cdots{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0;min-height:30px}
+.cdots i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff5df,var(--gold));box-shadow:0 0 12px rgba(240,196,122,.45);animation:pop2 .35s ease both}
+@keyframes pop2{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.ctheory{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.ctheory span{font-family:var(--mono);font-size:.7rem;color:var(--teal);border:1px solid rgba(99,216,201,.35);background:rgba(99,216,201,.08);padding:2px 8px;border-radius:999px}
+
+.defgrid{display:grid;grid-template-columns:1.02fr .98fr;gap:22px;margin-top:24px}
+#defgraph{width:100%;height:320px;display:block}
+.dnode{cursor:pointer;transition:all .3s}
+.dnode circle{transition:fill .3s,stroke .3s}
+.dnode.hit circle{fill:rgba(240,196,122,.9);stroke:#fff3d6;filter:drop-shadow(0 0 9px rgba(240,196,122,.9))}
+.dnode.hit text{fill:#1a1305}
+.dnode.param circle{stroke:var(--violet);stroke-width:2.6}
+.dnode.param text{fill:var(--violet)}
+.dnode text{font-family:var(--mono);font-size:11px;fill:var(--text);pointer-events:none}
+.def-controls{display:flex;flex-direction:column;gap:12px}
+.def-controls label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.def-controls select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line-strong);color:var(--text);font-family:var(--sans);font-size:.9rem;padding:10px 12px;border-radius:10px;outline:none;cursor:pointer}
+.def-controls select:focus{border-color:rgba(240,196,122,.6)}
+.def-out{margin-top:6px;padding:18px 20px;border:1px solid rgba(240,196,122,.32);border-radius:14px;background:linear-gradient(90deg,rgba(240,196,122,.07),transparent)}
+.def-out .f{font-family:var(--mono);font-size:1rem;color:var(--gold);margin-bottom:8px}
+.def-out .r{font-family:var(--serif);font-size:1.15rem;color:var(--text)}
+.def-out .n{font-size:.82rem;color:var(--muted);margin-top:8px}
+
+.theorems{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:8px}
+.thm{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(28,36,58,.55),rgba(13,19,33,.6));transition:transform .4s,border-color .4s;position:relative;overflow:hidden}
+.thm:hover{transform:translateY(-4px);border-color:rgba(240,196,122,.45)}
+.thm .glyph{font-family:var(--serif);font-size:1.9rem;color:var(--gold);line-height:1;margin-bottom:12px}
+.thm h4{font-family:var(--serif);font-size:1.2rem;margin:0 0 8px;font-weight:600}
+.thm p{font-size:.9rem;color:var(--muted);margin:0}
+.thm .who{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:12px}
+
+.final{padding:120px 0 60px;text-align:center}
+.final .big{font-family:var(--serif);font-size:clamp(1.7rem,4.4vw,3rem);line-height:1.18;max-width:20ch;margin:0 auto 26px}
+.final .big em{color:var(--gold);font-style:italic}
+.final .quote{max-width:720px;margin:0 auto;padding:30px 34px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(28,36,58,.6),rgba(13,19,33,.7));font-family:var(--serif);font-size:1.18rem;color:#e2e7f3;text-align:left}
+.final .quote b{color:var(--gold)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:36px 24px 60px;text-align:center;color:var(--faint);font-size:.82rem}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+footer a:hover{color:var(--gold);border-color:var(--gold)}
+
+@media(max-width:1240px){.rail{display:none}}
+@media(max-width:860px){
+  .lab,.defgrid,.myths{grid-template-columns:1fr}
+  .chapter{padding:80px 0 20px}
+  .card{padding:22px}
+  .hero-side{display:none}
+  .galois{grid-template-columns:1fr;gap:8px}
+  .galois .g-mid{transform:rotate(90deg)}
+}
+@media(max-width:720px){
+  .hero-symbols{display:none}
+}
+@media(max-width:520px){
+  .demo-head{flex-direction:column}
+  .numline{height:130px}
+  .sent{flex-direction:column;align-items:flex-start}
+  .sent-side{flex-direction:row;align-items:center}
+  .range-row{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="miniArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0c47a"/></marker></defs></svg>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="progress"></div>
+
+<nav class="rail" aria-label="Kapitel">
+  <a href="#syntax" data-rail="syntax"><span></span><em>Syntax &amp; Semantik</em></a>
+  <a href="#anatomie" data-rail="anatomie"><span></span><em>Anatomie</em></a>
+  <a href="#wahrheit" data-rail="wahrheit"><span></span><em>Wahrheit</em></a>
+  <a href="#modelle" data-rail="modelle"><span></span><em>Viele Modelle</em></a>
+  <a href="#nicht" data-rail="nicht"><span></span><em>Was es nicht ist</em></a>
+  <a href="#kompaktheit" data-rail="kompaktheit"><span></span><em>Kompaktheit</em></a>
+  <a href="#definierbar" data-rail="definierbar"><span></span><em>Definierbar</em></a>
+  <a href="#saetze" data-rail="saetze"><span></span><em>Die Sätze</em></a>
+  <a href="#schluss" data-rail="schluss"><span></span><em>Merksatz</em></a>
+</nav>
+
+<main>
+<section class="hero" id="top">
+  <div class="hero-side l">Syntax</div>
+  <div class="hero-side r">Semantik</div>
+  <div class="hero-symbols" aria-hidden="true">
+    <span style="left:12%;top:24%">∀</span>
+    <span style="left:20%;top:66%">∃</span>
+    <span style="left:31%;top:34%">→</span>
+    <span style="left:9%;top:48%">∧</span>
+    <span style="right:13%;top:28%">⊨</span>
+    <span style="right:22%;top:62%">●</span>
+    <span style="right:31%;top:40%">◯</span>
+    <span style="right:10%;top:48%">◇</span>
+  </div>
+  <div class="hero-inner">
+    <div class="eyebrow">Modelltheorie · eine Einführung</div>
+    <h1>Was ist ein <em>Modell</em>?</h1>
+    <p class="lede">Ein Satz ist eine Zeichenkette. Wahr wird er erst, wenn eine Struktur ihm Bedeutung gibt. Die Modelltheorie macht diesen Sprung sichtbar.</p>
+    <button class="hero-flip" id="heroFlip" aria-expanded="false" aria-controls="heroAnswer">Die kurze Antwort <span>→</span></button>
+    <div class="hero-answer" id="heroAnswer" hidden>
+      Ein <b>Modell</b> einer Theorie <b>T</b> ist eine Struktur <b>M</b>, in der jeder Satz von <b>T</b> gilt: man schreibt <b>M ⊨ T</b>. Die Struktur liefert die Dinge, die Theorie liefert die Bedingungen. Ein Modell ist eine mögliche Welt, in der die Bedingungen wahr werden.
+    </div>
+  </div>
+  <div class="scroll-cue">scrollen · zwei Welten warten</div>
+</section>
+
+<section class="chapter" id="syntax">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">01 · Syntax &amp; Semantik</div>
+      <h2>Zwei Welten, <span class="thin">ein Satz</span></h2>
+      <div class="prose">
+        <p>Ein Satz der Mathematik ist zuerst einmal eine Zeichenkette. Ob er wahr ist, entscheidet nicht die Zeichenkette. Es entscheidet die Struktur, auf die wir sie beziehen.</p>
+        <p>Nimm den Satz, der sagt, dass die Ordnung dicht ist: zwischen je zwei verschiedenen Punkten liegt ein weiterer. Derselbe Satz gilt in den rationalen Zahlen und scheitert in den ganzen Zahlen. Der Unterschied liegt nicht im Satz. Er liegt in der Struktur.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:28px">
+      <div class="demo-head">
+        <div>
+          <div class="demo-title">Derselbe Satz, zwei Strukturen</div>
+          <div class="demo-sub">Eine Formel ist nur Tinte, bis eine Struktur ihr Bedeutung gibt.</div>
+        </div>
+        <div class="seg" role="group" aria-label="Struktur wählen">
+          <button class="seg-btn active" data-world="Q" aria-label="Rationale Zahlen">ℚ</button>
+          <button class="seg-btn" data-world="Z" aria-label="Ganze Zahlen">ℤ</button>
+        </div>
+      </div>
+      <div class="formula"><span class="v">∀x</span> <span class="v">∀y</span> <span class="o">(</span> <span class="v">x</span> <span class="r">&lt;</span> <span class="v">y</span> <span class="o">→</span> <span class="q">∃z</span> <span class="o">(</span> <span class="v">x</span> <span class="r">&lt;</span> <span class="v">z</span> <span class="o">∧</span> <span class="v">z</span> <span class="r">&lt;</span> <span class="v">y</span> <span class="o">)</span> <span class="o">)</span></div>
+      <div class="numline" id="numline" aria-live="polite"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="prose reveal" style="margin-top:30px">
+        <p>Die Formel ist <em>Syntax</em>: ein Alphabet mit Regeln. Die Punkte auf der Zahlengeraden sind <em>Semantik</em>: wirkliche Dinge mit wirklichen Beziehungen. Ein Modell ist die Brücke dazwischen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="anatomie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">02 · Anatomie</div>
+      <h2>Signatur, Struktur, <span class="thin">Modell</span></h2>
+      <div class="prose">
+        <p>Die Modelltheorie trennt drei Dinge, die im Alltag oft verschwimmen: die Sprache, die Deutung und die Bedingung. Klicke die Ebenen auf, um zu sehen, was jeweils dazukommt.</p>
+      </div>
+    </div>
+
+    <div class="stack reveal">
+      <details class="layer" open>
+        <summary>
+          <span class="ltag">Sprache</span>
+          <span class="lname">Signatur L</span>
+          <span class="lnote">Namen ohne Bedeutung</span>
+        </summary>
+        <div class="ldetail">Eine Signatur listet die Symbole auf, die verwendet werden dürfen: Konstanten wie <code>c</code>, Funktionszeichen wie <code>f</code>, Relationszeichen wie <code>R</code>, jeweils mit einer Stelligkeit. Mehr sagt die Signatur nicht. Sie ist Grammatik, kein Inhalt.</div>
+      </details>
+      <div class="arrow">Deutung</div>
+      <details class="layer">
+        <summary>
+          <span class="ltag">Träger</span>
+          <span class="lname">Struktur M</span>
+          <span class="lnote">eine Menge plus Interpretation</span>
+        </summary>
+        <div class="ldetail">Eine <code>L</code>-Struktur besteht aus einer nichtleeren Menge <code>|M|</code> und einer Deutung jedes Symbols: <code>c</code> wird ein Element, <code>f</code> eine Funktion, <code>R</code> eine Relation auf <code>|M|</code>. Erst hier bekommen die Namen Inhalt.</div>
+      </details>
+      <div class="arrow">Erfüllung</div>
+      <details class="layer">
+        <summary>
+          <span class="ltag">Bedingung</span>
+          <span class="lname">Theorie T</span>
+          <span class="lnote">eine Menge von Sätzen</span>
+        </summary>
+        <div class="ldetail">Eine Theorie ist eine Menge von Sätzen, also von Formeln ohne freie Variablen. Jeder Satz ist eine Forderung an eine Struktur. Die Theorie sammelt diese Forderungen.</div>
+      </details>
+      <div class="arrow">und wenn alles gilt</div>
+      <details class="layer">
+        <summary>
+          <span class="ltag">Modell</span>
+          <span class="lname">M ⊨ T</span>
+          <span class="lnote">die Struktur erfüllt die Theorie</span>
+        </summary>
+        <div class="ldetail">Eine Struktur <code>M</code> ist ein <em>Modell</em> von <code>T</code>, wenn jeder Satz aus <code>T</code> in <code>M</code> gilt. Man schreibt <code>M ⊨ T</code>. Das ist die ganze Definition. Alles Weitere entfaltet, was daraus folgt.</div>
+      </details>
+    </div>
+
+    <div class="defform reveal">
+      Sei <code>L</code> eine Signatur. Eine <code>L</code>-Struktur <code>M</code> ist ein Paar <code>(|M|, …)</code>, wobei <code>|M|</code> eine nichtleere Menge ist und jedes Symbol von <code>L</code> auf <code>|M|</code> gedeutet wird. Eine <code>L</code>-Theorie <code>T</code> ist eine Menge von <code>L</code>-Sätzen. Dann:
+      <span class="se"><code>M ⊨ T</code> &nbsp;genau dann, wenn&nbsp; <code>M ⊨ φ</code> für jedes <code>φ ∈ T</code>.</span>
+    </div>
+
+    <div class="insight reveal">Ein Modell ist keine Formel, die man löst. Ein Modell ist eine <b>Struktur</b>, die eine Formel wahr macht. Die Formel bleibt dieselbe, die Struktur entscheidet.</div>
+  </div>
+</section>
+
+<section class="chapter" id="wahrheit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">03 · Der Moment der Wahrheit</div>
+      <h2>⊨ <span class="thin">bedeutet: es gilt</span></h2>
+      <div class="prose">
+        <p>Baue eine kleine Struktur. Die Matrix legt fest, welche Punkte auf welche zeigen. Jeder Satz in der Liste ist sofort wahr oder falsch. Schalte Axiome dazu und prüfe, ob deine Struktur ein Modell der Theorie ist.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="panel">
+        <h3>Deine Struktur</h3>
+        <p class="hint">Klicke eine Zelle der Matrix, um R(a,b) ein- oder auszuschalten.</p>
+        <div class="sizebtns" role="group" aria-label="Größe des Trägers">
+          <button data-size="2" aria-label="Trägergröße 2">2</button>
+          <button data-size="3" class="active" aria-label="Trägergröße 3">3</button>
+          <button data-size="4" aria-label="Trägergröße 4">4</button>
+        </div>
+        <svg id="graph" viewBox="0 0 200 200" role="img" aria-label="Gerichteter Graph der Relation R"></svg>
+        <div id="matrix" role="group" aria-label="Relationsmatrix"></div>
+      </div>
+      <div class="panel">
+        <h3>Sätze &amp; Theorie</h3>
+        <p class="hint">⊨ wahr heißt: dieser Satz gilt in deiner Struktur. Axiom heißt: nimm ihn in T auf.</p>
+        <div id="sentences"></div>
+        <div class="model-verdict idle" id="model-verdict"></div>
+      </div>
+    </div>
+
+    <div class="prose reveal" style="margin-top:28px">
+      <p>Die Schreibweise <em>M ⊨ φ</em> liest man als „M erfüllt φ“ oder „φ gilt in M“. Die Wahrheit wird von innen definiert: <em>∀x</em> bedeutet, dass alle Elemente des Trägers geprüft werden, <em>∃x</em>, dass mindestens eines genügt. Nichts anderes steckt dahinter.</p>
+      <p>Alfred Tarski hat in den 1930er-Jahren die saubere Definition dieses „Gilt in“ gegeben. Sie macht Wahrheit zu einer mathematischen Relation zwischen einer Struktur und einer Formel.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="modelle">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">04 · Eine Theorie, viele Modelle</div>
+      <h2>Die Theorie beschreibt <span class="thin">eine Klasse</span></h2>
+      <div class="prose">
+        <p>Eine Theorie legt nicht eine einzige Welt fest. Sie legt fest, welche Welten zulässig sind. Wähle Axiome und beobachte, wie die Menge der Modelle schrumpft. Jedes Axiom ist ein Filter über dem Raum der Strukturen.</p>
+      </div>
+    </div>
+
+    <div class="axioms reveal" id="axioms" role="group" aria-label="Axiome wählen">
+      <button class="axiom-chip" data-ax="transitiv"><span class="dotbox"></span>Transitivität</button>
+      <button class="axiom-chip" data-ax="dicht"><span class="dotbox"></span>Dichtheit</button>
+      <button class="axiom-chip" data-ax="keinmin"><span class="dotbox"></span>kein Minimum</button>
+      <button class="axiom-chip" data-ax="keinmax"><span class="dotbox"></span>kein Maximum</button>
+    </div>
+
+    <div class="gallery reveal">
+      <article class="model-card" data-model="Q" data-fails="">
+        <div class="m-name">ℚ <span style="font-size:.75rem;color:var(--muted)">abzählbar</span></div>
+        <div class="m-desc">Die rationalen Zahlen mit ihrer üblichen Ordnung.</div>
+        <svg class="mini" viewBox="0 0 200 58" aria-hidden="true">
+          <line x1="8" y1="29" x2="192" y2="29" class="m-axis"/>
+          <circle cx="18" cy="29" r="2.6" class="m-dot t"/><circle cx="34" cy="29" r="2.6" class="m-dot"/><circle cx="45" cy="29" r="2.6" class="m-dot t"/><circle cx="63" cy="29" r="2.6" class="m-dot"/><circle cx="72" cy="29" r="2.6" class="m-dot t"/><circle cx="89" cy="29" r="2.6" class="m-dot"/><circle cx="100" cy="29" r="2.6" class="m-dot t"/><circle cx="117" cy="29" r="2.6" class="m-dot"/><circle cx="128" cy="29" r="2.6" class="m-dot t"/><circle cx="146" cy="29" r="2.6" class="m-dot"/><circle cx="157" cy="29" r="2.6" class="m-dot t"/><circle cx="176" cy="29" r="2.6" class="m-dot"/>
+        </svg>
+        <div class="fails"></div>
+      </article>
+      <article class="model-card" data-model="R" data-fails="">
+        <div class="m-name">ℝ <span style="font-size:.75rem;color:var(--muted)">überabzählbar</span></div>
+        <div class="m-desc">Die reellen Zahlen, ebenfalls dicht und ohne Enden.</div>
+        <svg class="mini" viewBox="0 0 200 58" aria-hidden="true">
+          <line x1="8" y1="29" x2="192" y2="29" class="m-axis"/>
+          <circle cx="20" cy="29" r="2.6" class="m-dot v"/><circle cx="33" cy="29" r="2.6" class="m-dot"/><circle cx="48" cy="29" r="2.6" class="m-dot v"/><circle cx="60" cy="29" r="2.6" class="m-dot"/><circle cx="77" cy="29" r="2.6" class="m-dot v"/><circle cx="86" cy="29" r="2.6" class="m-dot"/><circle cx="103" cy="29" r="2.6" class="m-dot v"/><circle cx="115" cy="29" r="2.6" class="m-dot"/><circle cx="130" cy="29" r="2.6" class="m-dot v"/><circle cx="143" cy="29" r="2.6" class="m-dot"/><circle cx="161" cy="29" r="2.6" class="m-dot v"/><circle cx="176" cy="29" r="2.6" class="m-dot"/>
+        </svg>
+        <div class="fails"></div>
+      </article>
+      <article class="model-card" data-model="Z" data-fails="dicht">
+        <div class="m-name">ℤ <span style="font-size:.75rem;color:var(--muted)">diskret</span></div>
+        <div class="m-desc">Ganze Zahlen: geordnet, aber ohne Lücke.</div>
+        <svg class="mini" viewBox="0 0 200 58" aria-hidden="true">
+          <line x1="8" y1="29" x2="192" y2="29" class="m-axis"/>
+          <circle cx="28" cy="29" r="3.4" class="m-dot"/><circle cx="66" cy="29" r="3.4" class="m-dot"/><circle cx="104" cy="29" r="3.4" class="m-dot"/><circle cx="142" cy="29" r="3.4" class="m-dot"/><circle cx="180" cy="29" r="3.4" class="m-dot"/>
+        </svg>
+        <div class="fails"></div>
+      </article>
+      <article class="model-card" data-model="C3" data-fails="dicht keinmin keinmax">
+        <div class="m-name">C₃ <span style="font-size:.75rem;color:var(--muted)">endlich</span></div>
+        <div class="m-desc">Die Kette 0 &lt; 1 &lt; 2, mit Anfang und Ende.</div>
+        <svg class="mini" viewBox="0 0 200 58" aria-hidden="true">
+          <line x1="46" y1="29" x2="88" y2="29" class="m-edge" marker-end="url(#miniArrow)"/>
+          <line x1="112" y1="29" x2="154" y2="29" class="m-edge" marker-end="url(#miniArrow)"/>
+          <circle cx="38" cy="29" r="6" class="m-dot"/><circle cx="100" cy="29" r="6" class="m-dot"/><circle cx="162" cy="29" r="6" class="m-dot"/>
+        </svg>
+        <div class="fails"></div>
+      </article>
+      <article class="model-card" data-model="cycle" data-fails="transitiv dicht">
+        <div class="m-name">Zyklus <span style="font-size:.75rem;color:var(--muted)">kein Anfang</span></div>
+        <div class="m-desc">Ein Pfeilkreis a → b → c → a, ohne Ordnung.</div>
+        <svg class="mini" viewBox="0 0 200 58" aria-hidden="true">
+          <path d="M100 25 L140 25" class="m-edge" marker-end="url(#miniArrow)"/>
+          <path d="M136 33 L104 47" class="m-edge" marker-end="url(#miniArrow)"/>
+          <path d="M96 47 L64 33" class="m-edge" marker-end="url(#miniArrow)"/>
+          <circle cx="100" cy="20" r="5" class="m-dot t"/><circle cx="145" cy="29" r="5" class="m-dot"/><circle cx="58" cy="29" r="5" class="m-dot"/>
+        </svg>
+        <div class="fails"></div>
+      </article>
+    </div>
+
+    <div class="galois reveal">
+      <div class="g-side"><b>T</b><span>Theorie: gewählte Axiome</span></div>
+      <div class="g-mid">Mod(T)<br>⇅<br>Th(Mod(T))</div>
+      <div class="g-side"><b>Mod(T)</b><span>die Strukturen, die alle Axiome erfüllen</span></div>
+    </div>
+    <div id="mod-verdict" class="reveal" aria-live="polite"></div>
+
+    <div class="insight reveal">Zwischen Theorien und Modellklassen liegt eine <b>Galois-Verbindung</b>: <b>T ⊆ Th(M)</b> genau dann, wenn <b>M ⊨ T</b>. Eine Theorie und ihre Modelle sind zwei Ansichten derselben Sache. ℚ und ℝ sind beide Modelle der dichten Ordnung, und doch nicht isomorph: die eine Struktur ist abzählbar, die andere nicht.</div>
+  </div>
+</section>
+
+<section class="chapter" id="nicht">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">05 · Klarstellung</div>
+      <h2>Was ein Modell <span class="thin">nicht ist</span></h2>
+      <div class="prose">
+        <p>Das Wort „Modell“ trägt im Alltag viel Gepäck. In der Modelltheorie ist es enger und präziser. Die Abgrenzung hilft, den Begriff sauber zu halten.</p>
+      </div>
+    </div>
+    <div class="myths reveal">
+      <div class="myth no">
+        <div class="mh">kein Modell</div>
+        <p>Ein Modell ist nicht die Formel selbst. Die Zeichenkette ist Syntax. Sie wird erst durch eine Struktur wahr oder falsch.</p>
+      </div>
+      <div class="myth no">
+        <div class="mh">kein Modell</div>
+        <p>Ein Modell ist nicht der Beweis einer Aussage. Ein Beweis zeigt, dass etwas aus den Axiomen folgt. Ein Modell zeigt, dass die Axiome überhaupt erfüllbar sind.</p>
+      </div>
+      <div class="myth no">
+        <div class="mh">kein Modell</div>
+        <p>Ein Modell ist nicht die eine wahre Wirklichkeit. Dieselbe Theorie hat meist viele Modelle, und keines davon ist allein dadurch ausgezeichnet, dass es ein Modell ist.</p>
+      </div>
+      <div class="myth yes">
+        <div class="mh">ein Modell</div>
+        <p>Ein Modell ist eine Struktur, in der die Sätze einer Theorie gelten. Es ist ein Zeuge dafür, dass die Theorie konsistent ist, und zugleich ein Punkt im Raum ihrer Möglichkeiten.</p>
+      </div>
+    </div>
+    <div class="prose reveal" style="margin-top:28px">
+      <p>Diese Verschiebung ist der eigentliche Gedanke der Modelltheorie: Wahrheit ist keine Eigenschaft von Text. Wahrheit ist eine Beziehung zwischen Text und Struktur.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="kompaktheit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">06 · Kompaktheit</div>
+      <h2>Erster Ordnung <span class="thin">kann das Unendliche nicht fassen</span></h2>
+      <div class="prose">
+        <p>Nimm die unendliche Theorie <em>T<sub>∞</sub></em>, die für jedes <em>k</em> fordert: „es gibt mindestens <em>k</em> Elemente“. Jede endliche Teilmenge davon hat ein Modell, denn ein genügend großer endlicher Träger erfüllt alle endlich vielen Forderungen. Nach dem Kompaktheitssatz hat dann auch ganz <em>T<sub>∞</sub></em> ein Modell. Jedes solche Modell muss unendlich sein.</p>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:26px">
+      <div class="range-row">
+        <label for="csize">Forderung: mindestens</label>
+        <input type="range" id="csize" min="1" max="16" value="4">
+        <div class="csize-out"><span id="csize-out">4</span> <span style="font-size:.8rem;color:var(--muted);font-family:var(--sans)">Elemente</span></div>
+      </div>
+      <div class="cdots" id="cdots" aria-hidden="true"></div>
+      <div class="ctheory" id="ctheory"></div>
+      <div class="verdict" style="margin-top:20px">
+        <span class="v-badge ok">endlich erfüllbar</span>
+        Jede endliche Auswahl dieser Sätze hat ein Modell: nimm einfach genügend Elemente. Also hat die ganze unendliche Theorie eines, und das Modell ist unendlich.
+      </div>
+    </div>
+    <div class="insight reveal">Der Satz von <b>Löwenheim und Skolem</b> verschärft das: Hat eine Theorie in abzählbarer Sprache überhaupt ein unendliches Modell, dann hat sie Modelle in jeder unendlichen Mächtigkeit. Keine Theorie erster Ordnung kann sagen: „Es gibt nur abzählbar viele Dinge und keine mehr.“</div>
+  </div>
+</section>
+
+<section class="chapter" id="definierbar">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">07 · Definierbare Mengen</div>
+      <h2>Formeln <span class="thin">schneiden Mengen aus</span></h2>
+      <div class="prose">
+        <p>In einer Struktur definiert jede Formel mit einer freien Variablen eine Teilmenge des Trägers. Wähle eine Formel und einen Parameter. Die goldenen Punkte sind genau die Elemente, die die Formel erfüllen.</p>
+      </div>
+    </div>
+    <div class="defgrid reveal">
+      <div class="panel">
+        <svg id="defgraph" viewBox="0 0 200 200" role="img" aria-label="Struktur mit sechs Punkten und gerichteten Kanten"></svg>
+      </div>
+      <div class="panel">
+        <div class="def-controls">
+          <label for="defFormula">Formel</label>
+          <select id="defFormula">
+            <option value="in">R(x, a) · x zeigt auf a</option>
+            <option value="out">R(a, x) · a zeigt auf x</option>
+            <option value="succ">∃y R(x, y) · x hat einen Pfeil hinaus</option>
+            <option value="sink">¬∃y R(x, y) · x ist isoliert</option>
+            <option value="mutual">∃y (x ≠ y ∧ R(x, y) ∧ R(y, x)) · wechselseitig</option>
+          </select>
+          <div class="def-out">
+            <div class="f" id="def-formula">R(x, a)</div>
+            <div class="r" id="def-result">{ c }</div>
+            <div class="n" id="def-count">1 Element</div>
+          </div>
+          <p class="hint" style="margin:0">Klicke einen Punkt, um den Parameter a zu verschieben.</p>
+        </div>
+      </div>
+    </div>
+    <div class="prose reveal" style="margin-top:28px">
+      <p>Hier zeigt sich die Nähe zur algebraischen Geometrie, die auch die nLab-Seite betont: Definierbare Mengen verhalten sich wie Nullstellenmengen von Gleichungen. Eine Formel ist die modelltheoretische Version einer Gleichung, und die Menge der Lösungen ist die definierbare Menge.</p>
+      <p>Der Unterschied ist der Rahmen: Statt Polynomen über einem Körper erlaubt die Modelltheorie beliebige Relationen und Quantoren. Genau dadurch wird der Begriff auf Graphen, Ordnungen, Gruppen und fast jede andere Struktur übertragbar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="saetze">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">08 · Die großen Sätze</div>
+      <h2>Warum das <span class="thin">funktioniert</span></h2>
+      <div class="prose">
+        <p>Die Modelltheorie hat Sätze, die erklären, warum Syntax und Semantik so gut zusammenpassen. Vier davon tragen fast alles.</p>
+      </div>
+    </div>
+    <div class="theorems reveal">
+      <div class="thm">
+        <div class="glyph">⊢ ⊨</div>
+        <h4>Vollständigkeit</h4>
+        <p>Eine Theorie erster Ordnung ist genau dann konsistent, wenn sie ein Modell hat. Aus „nicht widersprüchlich“ folgt also „erfüllbar“.</p>
+        <div class="who">Gödel, 1929</div>
+      </div>
+      <div class="thm">
+        <div class="glyph">◻</div>
+        <h4>Kompaktheit</h4>
+        <p>Eine Theorie hat genau dann ein Modell, wenn jede endliche Teilmenge eines hat. Endliche Prüfbarkeit reicht für unendliche Konsequenzen.</p>
+        <div class="who">Gödel · Malcev</div>
+      </div>
+      <div class="thm">
+        <div class="glyph">↕</div>
+        <h4>Löwenheim-Skolem</h4>
+        <p>Hat eine Theorie ein unendliches Modell, dann hat sie Modelle in jeder unendlichen Mächtigkeit. Größe lässt sich nicht erzwingen.</p>
+        <div class="who">Löwenheim · Skolem</div>
+      </div>
+      <div class="thm">
+        <div class="glyph">∏</div>
+        <h4>Łoś</h4>
+        <p>Ein Satz gilt im Ultraprodukt einer Familie genau dann, wenn er in fast allen Faktoren gilt. Modelle lassen sich zu neuen Modellen verkleben.</p>
+        <div class="who">Łoś, 1955</div>
+      </div>
+    </div>
+    <div class="insight reveal">Zusammen sagen diese Sätze: Erster Ordnung ist <b>großzügig</b>. Sie kann unendliche Strukturen nicht bis auf Isomorphie festnageln, und genau deshalb ist sie so flexibel. Die Nichtstandardmodelle der Arithmetik sind kein Fehler, sondern die Konsequenz.</div>
+  </div>
+</section>
+
+<section class="final" id="schluss">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker" style="text-align:center">09 · Merksatz</div>
+      <p class="big">Ein Modell ist eine <em>mögliche Welt</em>, in der eine Theorie wahr wird.</p>
+      <div class="quote">
+        <p style="margin:0">Die Formel bleibt dieselbe. Die Struktur entscheidet, ob sie gilt. Deshalb ist ein Modell niemals nur eine Antwort, sondern immer ein <b>Ort</b>, an dem eine Frage beantwortet wird. Die Modelltheorie untersucht genau diese Orte und alles, was zwischen ihnen und ihren Beschreibungen passiert.</p>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:34px">
+      <p class="prose small" style="text-align:center;max-width:60ch;margin:0 auto">Eine Frage zum Weiterdenken: Wenn dieselbe Theorie viele Modelle hat, was genau beschreibt sie dann? Nicht eine Welt, sondern eine <em>Familie</em> von Welten. Das ist der Unterschied zwischen einer Beschreibung und der Sache selbst.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  Gebaut nach der nLab-Seite <a href="https://ncatlab.org/nlab/show/model+theory" target="_blank" rel="noopener">model theory</a>.
+  Klassische Darstellungen: Hodges, <em>A Shorter Model Theory</em> (1997); Marker, <em>Model Theory: An Introduction</em> (2002); Tent und Ziegler, <em>A Course in Model Theory</em> (2012).
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var progress = document.getElementById("progress");
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop;
+    progress.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce){
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("in"); ro.unobserve(e.target); }
+      });
+    }, {threshold:0.12, rootMargin:"0px 0px -40px 0px"});
+    revealEls.forEach(function(el){ ro.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  var railLinks = document.querySelectorAll(".rail a");
+  var sections = [];
+  railLinks.forEach(function(a){
+    var id = a.getAttribute("data-rail");
+    var sec = document.getElementById(id);
+    if (sec) sections.push({id:id, el:sec, link:a});
+  });
+  if ("IntersectionObserver" in window){
+    var so = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          railLinks.forEach(function(a){ a.classList.remove("active"); });
+          var match = sections.filter(function(s){ return s.el === e.target; })[0];
+          if (match) match.link.classList.add("active");
+        }
+      });
+    }, {threshold:0.2, rootMargin:"-20% 0px -55% 0px"});
+    sections.forEach(function(s){ so.observe(s.el); });
+  }
+
+  var heroFlip = document.getElementById("heroFlip");
+  var heroAnswer = document.getElementById("heroAnswer");
+  heroFlip.addEventListener("click", function(){
+    var open = heroFlip.getAttribute("aria-expanded") === "true";
+    heroFlip.setAttribute("aria-expanded", String(!open));
+    heroAnswer.hidden = open;
+  });
+
+  var numline = document.getElementById("numline");
+  var verdict = document.getElementById("verdict");
+  var worldButtons = document.querySelectorAll(".seg-btn");
+
+  function clear(el){ while (el.firstChild) el.removeChild(el.firstChild); }
+  function add(html){ numline.insertAdjacentHTML("beforeend", html); }
+
+  function renderWorld(world){
+    clear(numline);
+    add('<div class="axis"></div>');
+    if (world === "Q"){
+      for (var v = 0.14; v <= 0.87; v += 0.065){
+        add('<div class="tick" style="left:' + (v * 100) + '%"></div>');
+      }
+      add('<div class="dot teal pop" style="left:24%"><span>x = 0</span></div>');
+      add('<div class="dot violet pop" style="left:76%"><span>y = 1</span></div>');
+      add('<div class="dot gold pop" style="left:50%"><span>z = ½</span></div>');
+      verdict.innerHTML = '<span class="v-badge ok">⊨ wahr</span> Zwischen 0 und 1 liegt ½. Der Satz gilt in ℚ.';
+    } else {
+      add('<div class="tick major" style="left:42%"></div>');
+      add('<div class="tick major" style="left:58%"></div>');
+      add('<div class="gap" style="left:42%;width:16%"></div>');
+      add('<div class="dot teal pop" style="left:42%"><span>x = 0</span></div>');
+      add('<div class="dot violet pop" style="left:58%"><span>y = 1</span></div>');
+      add('<div class="noelem" style="left:50%">keine ganze Zahl</div>');
+      verdict.innerHTML = '<span class="v-badge bad">⊭ falsch</span> Zwischen 0 und 1 liegt keine ganze Zahl. Der Satz gilt nicht in ℤ.';
+    }
+  }
+  worldButtons.forEach(function(b){
+    b.addEventListener("click", function(){
+      worldButtons.forEach(function(x){ x.classList.remove("active"); });
+      b.classList.add("active");
+      renderWorld(b.getAttribute("data-world"));
+    });
+  });
+  renderWorld("Q");
+
+  var nodeNames = ["a","b","c","d","e","f"];
+  var adj = [];
+  var n = 3;
+  var selected = new Set();
+  var graph = document.getElementById("graph");
+  var matrix = document.getElementById("matrix");
+  var sentBox = document.getElementById("sentences");
+  var modelVerdict = document.getElementById("model-verdict");
+
+  function resetAdj(size){
+    adj = [];
+    for (var i = 0; i < size; i++){
+      var row = [];
+      for (var j = 0; j < size; j++) row.push(false);
+      adj.push(row);
+    }
+  }
+
+  function nodePos(i, size){
+    var r = 66, cx = 100, cy = 100;
+    var ang = -Math.PI / 2 + i * (2 * Math.PI / size);
+    return {x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang)};
+  }
+
+  function drawGraph(){
+    var size = adj.length;
+    var parts = [];
+    parts.push('<defs><marker id="grArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0c47a"></path></marker></defs>');
+    for (var s = 0; s < size; s++){
+      if (adj[s][s]){
+        var p = nodePos(s, size);
+        parts.push('<path d="M ' + (p.x - 11) + ' ' + (p.y - 4) + ' C ' + (p.x - 40) + ' ' + (p.y - 38) + ', ' + (p.x + 40) + ' ' + (p.y - 38) + ', ' + (p.x + 11) + ' ' + (p.y - 4) + '" fill="none" stroke="#f0c47a" stroke-width="2.2" marker-end="url(#grArrow)"></path>');
+      }
+    }
+    for (var i = 0; i < size; i++){
+      for (var j = 0; j < size; j++){
+        if (i === j || !adj[i][j]) continue;
+        var a = nodePos(i, size), b = nodePos(j, size);
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d = Math.sqrt(dx * dx + dy * dy) || 1;
+        var ux = dx / d, uy = dy / d;
+        var sx = a.x + ux * 15, sy = a.y + uy * 15;
+        var ex = b.x - ux * 15, ey = b.y - uy * 15;
+        parts.push('<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey + '" stroke="#f0c47a" stroke-width="2.2" marker-end="url(#grArrow)"></line>');
+      }
+    }
+    for (var k = 0; k < size; k++){
+      var q = nodePos(k, size);
+      parts.push('<g class="gnode"><circle cx="' + q.x + '" cy="' + q.y + '" r="14" fill="#101728" stroke="rgba(255,255,255,.3)" stroke-width="1.5"></circle><text x="' + q.x + '" y="' + (q.y + 4) + '" text-anchor="middle" font-size="12" fill="#e9edf7" font-family="ui-monospace,monospace">' + nodeNames[k] + '</text></g>');
+    }
+    graph.innerHTML = parts.join("");
+  }
+
+  function drawMatrix(){
+    var size = adj.length;
+    var html = '<div class="mx-corner"></div>';
+    for (var j = 0; j < size; j++) html += '<div class="mx-head">' + nodeNames[j] + '</div>';
+    for (var i = 0; i < size; i++){
+      html += '<div class="mx-head">' + nodeNames[i] + '</div>';
+      for (var k = 0; k < size; k++){
+        html += '<button class="mx-cell' + (adj[i][k] ? ' on' : '') + '" data-i="' + i + '" data-j="' + k + '" aria-pressed="' + adj[i][k] + '" aria-label="R(' + nodeNames[i] + ',' + nodeNames[k] + ') umschalten">' + (adj[i][k] ? '●' : '') + '</button>';
+      }
+    }
+    matrix.innerHTML = html;
+    matrix.style.gridTemplateColumns = 'auto repeat(' + size + ', minmax(0,1fr))';
+  }
+
+  var SENTENCES = [
+    {id:"s1", label:"Jeder Punkt zeigt auf einen Punkt", tex:"∀x ∃y R(x,y)",
+      test:function(){ for (var i = 0; i < n; i++){ var ok = false; for (var j = 0; j < n; j++){ if (adj[i][j]) ok = true; } if (!ok) return false; } return true; }},
+    {id:"s2", label:"Ein Punkt zeigt auf alle", tex:"∃x ∀y R(x,y)",
+      test:function(){ for (var i = 0; i < n; i++){ var ok = true; for (var j = 0; j < n; j++){ if (!adj[i][j]) ok = false; } if (ok) return true; } return false; }},
+    {id:"s3", label:"Niemand zeigt auf sich selbst", tex:"∀x ¬R(x,x)",
+      test:function(){ for (var i = 0; i < n; i++){ if (adj[i][i]) return false; } return true; }},
+    {id:"s4", label:"Je zwei Punkte sind vergleichbar", tex:"∀x∀y (R(x,y) ∨ R(y,x) ∨ x=y)",
+      test:function(){ for (var i = 0; i < n; i++){ for (var j = 0; j < n; j++){ if (i !== j && !adj[i][j] && !adj[j][i]) return false; } } return true; }},
+    {id:"s5", label:"Es gibt ein wechselseitiges Paar", tex:"∃x∃y (x≠y ∧ R(x,y) ∧ R(y,x))",
+      test:function(){ for (var i = 0; i < n; i++){ for (var j = 0; j < n; j++){ if (i !== j && adj[i][j] && adj[j][i]) return true; } } return false; }}
+  ];
+
+  function drawSentences(){
+    var html = "";
+    for (var k = 0; k < SENTENCES.length; k++){
+      var s = SENTENCES[k];
+      var truth = s.test();
+      var inT = selected.has(s.id);
+      html += '<div class="sent">'
+        + '<div class="sent-main"><div class="sent-label">' + s.label + '</div><div class="sent-tex">' + s.tex + '</div></div>'
+        + '<div class="sent-side"><span class="truth ' + (truth ? "t" : "f") + '">' + (truth ? "⊨ wahr" : "⊭ falsch") + '</span>'
+        + '<button class="axiom' + (inT ? " on" : "") + '" data-axiom="' + s.id + '" aria-pressed="' + inT + '" aria-label="Als Axiom aufnehmen: ' + s.label + '">Axiom</button></div>'
+        + '</div>';
+    }
+    sentBox.innerHTML = html;
+  }
+
+  function drawModelVerdict(){
+    if (selected.size === 0){
+      modelVerdict.className = "model-verdict idle";
+      modelVerdict.innerHTML = '<span class="vd-icon">T</span><div><strong>Noch keine Theorie.</strong><span>Wähle rechts mindestens einen Satz als Axiom. Dann prüfen wir, ob deine Struktur ein Modell davon ist.</span></div>';
+      return;
+    }
+    var failing = [];
+    selected.forEach(function(id){
+      var s = SENTENCES.filter(function(x){ return x.id === id; })[0];
+      if (s && !s.test()) failing.push(s.label);
+    });
+    if (failing.length === 0){
+      modelVerdict.className = "model-verdict yes";
+      modelVerdict.innerHTML = '<span class="vd-icon">⊨</span><div><strong>M ist ein Modell von T.</strong><span>Alle ' + selected.size + ' gewählten Sätze gelten in dieser Struktur.</span></div>';
+    } else {
+      modelVerdict.className = "model-verdict no";
+      modelVerdict.innerHTML = '<span class="vd-icon">⊭</span><div><strong>Kein Modell von T.</strong><span>Es scheitert an: ' + failing.join(", ") + '.</span></div>';
+    }
+  }
+
+  function drawAll(){
+    drawGraph();
+    drawMatrix();
+    drawSentences();
+    drawModelVerdict();
+  }
+
+  matrix.addEventListener("click", function(e){
+    var cell = e.target.closest(".mx-cell");
+    if (!cell) return;
+    var i = Number(cell.getAttribute("data-i"));
+    var j = Number(cell.getAttribute("data-j"));
+    adj[i][j] = !adj[i][j];
+    drawAll();
+  });
+
+  sentBox.addEventListener("click", function(e){
+    var btn = e.target.closest(".axiom");
+    if (!btn) return;
+    var id = btn.getAttribute("data-axiom");
+    if (selected.has(id)) selected.delete(id); else selected.add(id);
+    drawSentences();
+    drawModelVerdict();
+  });
+
+  document.querySelectorAll(".sizebtns button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".sizebtns button").forEach(function(x){ x.classList.remove("active"); });
+      b.classList.add("active");
+      n = Number(b.getAttribute("data-size"));
+      resetAdj(n);
+      drawAll();
+    });
+  });
+
+  resetAdj(3);
+  drawAll();
+
+  var AXIOM_LABEL = {transitiv:"Transitivität", dicht:"Dichtheit", keinmin:"kein Minimum", keinmax:"kein Maximum"};
+  var theory = new Set();
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".model-card"));
+  var modVerdict = document.getElementById("mod-verdict");
+
+  function updateModels(){
+    var count = 0;
+    cards.forEach(function(card){
+      var fails = (card.getAttribute("data-fails") || "").split(/\s+/).filter(Boolean);
+      var activeFails = fails.filter(function(f){ return theory.has(f); });
+      var isModel = activeFails.length === 0;
+      card.classList.toggle("is-model", isModel);
+      card.classList.toggle("is-out", !isModel);
+      if (isModel) count++;
+      var label = card.querySelector(".fails");
+      if (theory.size === 0) label.textContent = "Modell der leeren Theorie";
+      else if (isModel) label.textContent = "erfüllt alle Axiome";
+      else label.textContent = "scheitert: " + activeFails.map(function(f){ return AXIOM_LABEL[f]; }).join(", ");
+    });
+    if (theory.size === 0){
+      modVerdict.innerHTML = "Die leere Theorie hat <b>" + count + "</b> von " + cards.length + " Strukturen als Modelle. Jede Struktur erfüllt sie, weil sie nichts fordert.";
+    } else {
+      modVerdict.innerHTML = "Deine Theorie hat <b>" + count + "</b> von " + cards.length + " Strukturen als Modelle. Je mehr Axiome, desto kleiner die Klasse.";
+    }
+  }
+
+  document.getElementById("axioms").addEventListener("click", function(e){
+    var chip = e.target.closest(".axiom-chip");
+    if (!chip) return;
+    var ax = chip.getAttribute("data-ax");
+    if (theory.has(ax)) theory.delete(ax); else theory.add(ax);
+    chip.classList.toggle("on", theory.has(ax));
+    updateModels();
+  });
+  updateModels();
+
+  var csize = document.getElementById("csize");
+  var csizeOut = document.getElementById("csize-out");
+  var cdots = document.getElementById("cdots");
+  var ctheory = document.getElementById("ctheory");
+
+  function updateCompactness(){
+    var v = Number(csize.value);
+    csizeOut.textContent = String(v);
+    var dots = "";
+    for (var i = 0; i < v; i++) dots += '<i style="animation-delay:' + (i * 0.02) + 's"></i>';
+    cdots.innerHTML = dots;
+    var chips = "";
+    for (var k = 1; k <= v; k++) chips += "<span>φ" + k + "</span>";
+    ctheory.innerHTML = chips;
+  }
+  csize.addEventListener("input", updateCompactness);
+  updateCompactness();
+
+  var defNodes = [
+    {id:"a", x:100, y:24},
+    {id:"b", x:168, y:62},
+    {id:"c", x:168, y:138},
+    {id:"d", x:100, y:176},
+    {id:"e", x:32, y:138},
+    {id:"f", x:32, y:62}
+  ];
+  var defEdges = [["a","b"],["b","c"],["c","a"],["c","d"],["d","e"],["e","d"]];
+  var defParam = "a";
+  var defFormula = "in";
+  var defGraph = document.getElementById("defgraph");
+  var defSelect = document.getElementById("defFormula");
+  var defFormulaEl = document.getElementById("def-formula");
+  var defResultEl = document.getElementById("def-result");
+  var defCountEl = document.getElementById("def-count");
+
+  function defNode(id){ return defNodes.filter(function(x){ return x.id === id; })[0]; }
+
+  function defEval(){
+    var set = [];
+    defNodes.forEach(function(nd){
+      var id = nd.id;
+      var hasOut = defEdges.some(function(e){ return e[0] === id; });
+      var hasIn = defEdges.some(function(e){ return e[1] === id; });
+      var hit = false;
+      if (defFormula === "in") hit = defEdges.some(function(e){ return e[0] === id && e[1] === defParam; });
+      else if (defFormula === "out") hit = defEdges.some(function(e){ return e[0] === defParam && e[1] === id; });
+      else if (defFormula === "succ") hit = hasOut;
+      else if (defFormula === "sink") hit = !hasOut;
+      else if (defFormula === "mutual") hit = defEdges.some(function(e){ return e[0] === id && e[1] !== id && defEdges.some(function(f){ return f[0] === e[1] && f[1] === id; }); });
+      if (hit) set.push(id);
+    });
+    return set;
+  }
+
+  function drawDefGraph(){
+    var set = defEval();
+    var parts = [];
+    parts.push('<defs><marker id="defArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0c47a"></path></marker></defs>');
+    defEdges.forEach(function(e){
+      var a = defNode(e[0]), b = defNode(e[1]);
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / d, uy = dy / d;
+      var sx = a.x + ux * 16, sy = a.y + uy * 16;
+      var ex = b.x - ux * 16, ey = b.y - uy * 16;
+      parts.push('<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey + '" stroke="rgba(240,196,122,.55)" stroke-width="2" marker-end="url(#defArrow)"></line>');
+    });
+    defNodes.forEach(function(nd){
+      var cls = "dnode";
+      if (set.indexOf(nd.id) !== -1) cls += " hit";
+      if (nd.id === defParam) cls += " param";
+      parts.push('<g class="' + cls + '" data-node="' + nd.id + '" tabindex="0" role="button" aria-label="Parameter ' + nd.id + ' wählen"><circle cx="' + nd.x + '" cy="' + nd.y + '" r="15" fill="#101728" stroke="rgba(255,255,255,.3)" stroke-width="1.6"></circle><text x="' + nd.x + '" y="' + (nd.y + 4) + '" text-anchor="middle">' + nd.id + '</text></g>');
+    });
+    defGraph.innerHTML = parts.join("");
+  }
+
+  function drawDefReadout(){
+    var set = defEval();
+    var f = "";
+    if (defFormula === "in") f = "R(x, " + defParam + ")";
+    else if (defFormula === "out") f = "R(" + defParam + ", x)";
+    else if (defFormula === "succ") f = "∃y R(x, y)";
+    else if (defFormula === "sink") f = "¬∃y R(x, y)";
+    else if (defFormula === "mutual") f = "∃y (x ≠ y ∧ R(x, y) ∧ R(y, x))";
+    defFormulaEl.textContent = f;
+    defResultEl.textContent = set.length ? "{ " + set.join(", ") + " }" : "∅";
+    defCountEl.textContent = set.length + (set.length === 1 ? " Element" : " Elemente");
+  }
+
+  function drawDefAll(){ drawDefGraph(); drawDefReadout(); }
+
+  defGraph.addEventListener("click", function(e){
+    var g = e.target.closest(".dnode");
+    if (!g) return;
+    defParam = g.getAttribute("data-node");
+    drawDefAll();
+  });
+  defGraph.addEventListener("keydown", function(e){
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var g = e.target.closest(".dnode");
+    if (!g) return;
+    e.preventDefault();
+    defParam = g.getAttribute("data-node");
+    drawDefAll();
+  });
+  defSelect.addEventListener("change", function(){
+    defFormula = defSelect.value;
+    drawDefAll();
+  });
+  drawDefAll();
+})();
+</script>
+</body>
+</html>
