@@ -1351,7 +1351,7 @@
         '<span style="display:flex;flex-wrap:wrap;gap:3px 14px">' + preds(sA, "A") + preds(sB, "B") + '</span>' +
         '<span>' + (DE ? "Layer mit größtem mittleren Δ: " : "layer with largest mean Δ: ") + bestLayer + ' · d' + bestDim + ' · A ' + fmtV(bestLayerA) + ' / B ' + fmtV(bestLayerB) + ' · Δ ' + fmtV(bestLayerDiff) + '</span>' +
         '<span>' + (DE ? "größte Unterschiede: " : "largest differences: ") + topHere + '</span>' +
-        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "blau: A größer · gold: B größer · blass: gleich" : "blue: A larger · gold: B larger · pale: equal") + '</span>';
+        '<span style="color:var(--ls-muted,#758198)">' + (DE ? "blau: A größer · gold: B größer · blass: gleich · pro Layer normiert" : "blue: A larger · gold: B larger · pale: equal · normalised per layer") + '</span>';
     }
     function qwenReadoutHTML() {
       if (!gpt2.samples || !gpt2.samples[gpt2.sample] || !gpt2.data) {
@@ -1633,6 +1633,11 @@
         g.fillRect(plotX, top + curRowCmp * cmpRowH, plotW, cmpRowH);
         g.strokeStyle = V.alpha(C.gold, 0.65);
         g.strokeRect(plotX + 0.5, top + curRowCmp * cmpRowH + 0.5, plotW - 1, cmpRowH - 1);
+        if (gpt2.hoverToken >= 0 && gpt2.hoverDim >= offset && gpt2.hoverDim < offset + gpt2.visible) {
+          g.strokeStyle = V.alpha(C.ink, 0.55);
+          g.lineWidth = 1;
+          g.strokeRect(plotX + (gpt2.hoverDim - offset) * (plotW / gpt2.visible) + 0.5, top + gpt2.hoverToken * cmpRowH + 0.5, plotW / gpt2.visible - 1, cmpRowH - 1);
+        }
         gpt2.hits = [];
       } else {
       for (var t = 0; t < rows; t++) {
