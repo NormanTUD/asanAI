@@ -513,19 +513,26 @@ class SoundApp(App):
             l, act = cur.get(t, (c.L - 1, False)); o.append_text(self.block(t, l, act, hl, ply, w))
         self.query_one("#viz", Static).update(o)
         if hl != self._hl: self._hl = hl; self.query_one("#vizscroll").scroll_to(y=max(0, hl * 4 - 4), animate=False)
-    def grid(t, title):
-        l0 = cur.get(t, (c.L - 1, False))[0]
-        cw = 20; nc = max(1, (self.query_one("#think").size.width - 2) // cw)
-        o = Text(title + "\n", "bold")
-        for l in range(c.L):
-            cell = f"{l:02d} {c.lt[l][t]!r:<10.10} {c.lp[l, t]:>4.0%}".ljust(cw)
-            o.append(cell, "bold black on green" if l == l0 else col(c.lid[l, t]))
-            if (l + 1) % nc == 0: o.append("\n")
-        return o
-    tx = grid(hl, f"Gedanken (Logit Lens) Token {hl} {c.tokens[hl]!r}, Vorhersage fuers naechste Token")
-    if c.T - 1 != hl:
-        tx.append("\n"); tx.append_text(grid(c.T - 1, f"Satzende Token {c.T - 1} {c.tokens[-1]!r}"))
-    self.query_one("#think", Static).update(tx)
+        def trail(t):
+            l = cur.get(t, (c.L - 1, 0))[0]; ws = []
+            for k in range(l + 1):
+                x = c.lt[k][t]
+                if not ws or ws[-1] != x: ws.append(x)
+            return " → ".join(repr(x) for x in ws[-8:])
+
+        def grid(t, title):
+            l0 = cur.get(t, (c.L - 1, False))[0]
+            cw = 20; nc = max(1, (self.query_one("#think").size.width - 2) // cw)
+            o = Text(title + "\n", "bold")
+            for l in range(c.L):
+                cell = f"{l:02d} {c.lt[l][t]!r:<10.10} {c.lp[l, t]:>4.0%}".ljust(cw)
+                o.append(cell, "bold black on green" if l == l0 else col(c.lid[l, t]))
+                if (l + 1) % nc == 0: o.append("\n")
+            return o
+        tx = grid(hl, f"Gedanken (Logit Lens) Token {hl} {c.tokens[hl]!r}, Vorhersage fuers naechste Token")
+        if c.T - 1 != hl:
+            tx.append("\n"); tx.append_text(grid(c.T - 1, f"Satzende Token {c.T - 1} {c.tokens[-1]!r}"))
+        self.query_one("#think", Static).update(tx)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
