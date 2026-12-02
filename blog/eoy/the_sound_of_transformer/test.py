@@ -7,8 +7,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from textual.app import App
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Checkbox, Footer, Header, Input, Label, Select, SelectionList, Static, Switch
-from textual.widgets.selection_list import Selection
+from textual.widgets import Button, Checkbox, Footer, Header, Input, Label, OptionList, Select, Static, Switch
+from textual.widgets.option_list import Option
 try: import sounddevice as sd
 except Exception: sd = None
 
@@ -96,7 +96,7 @@ def cycles(V, fmax, p, ta):
     if cl: X = np.abs(X) * np.exp(-1j * np.pi / 2)
     km = max(1, int(min(0.45 * SR / fmax, TB // 2 - 1, X.shape[1] - 1, p["maxharm"])))
     S = np.zeros((V.shape[0], TB // 2 + 1), complex); S[:, 1:km + 1] = X[:, 1:km + 1]
-    return peak(np.fft.irfft(S, TB, axis=1))
+    return peak(np.fft.irfft(S, TB, axis=1)).astype(np.float32)
 
 def voice(cyc, amp, semi, f0, p):
     Ls, S = cyc.shape
@@ -112,7 +112,7 @@ def voice(cyc, amp, semi, f0, p):
     y = (tab(l0) * (1 - w) + tab(l1) * w) * mix(amp)
     env = np.ones(tot); fi, fo = min(tot, int(.02 * SR)), min(tot, int(.35 * SR))
     env[:fi] = np.linspace(0, 1, fi); env[-fo:] *= np.linspace(1, 0, fo)
-    return y * env
+    return (y * env).astype(np.float32)
 
 def reverb(o, secs, wet=.35):
     n = int(SR * secs); t = np.arange(n) / SR; rng = np.random.RandomState(1)
@@ -159,7 +159,7 @@ def synth(c, toks, p):
                 gl, gr = np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)
             else: gl = gr = .707
             vs.append((sig, int(v * p["stagger_ms"] * SR / 1000), gl, gr))
-    N = max(o + len(g) for g, o, _, _ in vs); out = np.zeros((N, 2))
+    N = max(o + len(g) for g, o, _, _ in vs); out = np.zeros((N, 2), np.float32)
     for g, o, gl, gr in vs: out[o:o + len(g), 0] += g * gl; out[o:o + len(g), 1] += g * gr
     if p["reverb"] > 0: out = reverb(out, float(p["reverb"]))
     out = out / (np.abs(out).max() + 1e-9)
@@ -189,7 +189,7 @@ SPEC = [
     ("l_start", "Start-Layer", "input", None, 0), ("l_end", "End-Layer", "input", None, 99),
     ("reverse", "Layer rueckwaerts", "switch", None, False), ("stereo", "Stereo", "switch", None, True),
     ("reverb", "Raum", "select", [("trocken", 0), ("Raum", .8), ("Halle", 2.), ("Kathedrale", 4.)], 2.),
-    ("volume", "Lautstaerke 0..1", "input", None, .8), ("max_new", "Max. neue Tokens", "input", None, 40),
+    ("volume", "Lautstaerke 0..1", "input", None, .8), ("max_new", "Max. neue Tokens (ohne Haken)", "input", None, 40),
     ("autoplay", "Auto-Play nach Run", "switch", None, True),
 ]
 DEF = {k: d for k, _, _, _, d in SPEC}
@@ -244,41 +244,45 @@ def strip(c, t, cur, w):
 
 class SoundApp(App):
     CSS = """#top{height:3;} #prompt{width:1fr;} #one{width:20;} #pred{height:auto;padding:0 1;} #mid{height:1fr;}
-    #tokens{width:38;} #vizscroll{width:1fr;border:round $accent;} #viz{padding:0 1;} #think{height:4;padding:0 1;}
+    #tokens{width:42;} #vizscroll{width:1fr;border:round $accent;} #viz{padding:0 1;} #think{height:4;padding:0 1;}
     #buttons{height:3;} #all{min-width:20;} #status{height:1;padding:0 1;color:$text-muted;}"""
     BINDINGS = [("f5", "pall", "Alles"), ("f6", "psel", "Markierte"), ("f7", "psolo", "Solo"), ("f8", "stop", "Stop"),
                 ("f3", "up", "Hoch"), ("f4", "down", "Runter"), ("f10", "toggle", "Haken"), ("f2", "options", "Optionen"),
                 ("f9", "export", "WAV"), ("ctrl+t", "one", "1 Token"), ("ctrl+r", "run", "Run")]
     def __init__(self, m, tok, dev):
         super().__init__(); self.m, self.tok, self.dev = m, tok, dev
-        self.p = dict(DEF); self.c = self.vis = self.audio = self._play = self._shown = self._hl = None; self.vs = 1.0
+        self.p = dict(DEF); self.c = self.vis = self.audio = self._play = self._shown = self._hl = None
+        self.vs = 1.0; self.sel = set(); self.blk = {}
     def compose(self):
         yield Header()
         with Horizontal(id="top"):
             yield Input(value="The capital of France is", id="prompt", placeholder="Text, Enter = Generieren")
-            yield Checkbox("nur 1 Token", id="one"); yield Button("Run", id="run", variant="primary")
+            yield Checkbox("nur 1 Token", True, id="one"); yield Button("Run", id="run", variant="primary")
         yield Static("", id="pred")
         with Horizontal(id="mid"):
-            yield SelectionList(id="tokens")
+            yield OptionList(id="tokens")
             with VerticalScroll(id="vizscroll"): yield Static("", id="viz")
         yield Static("", id="think")
         with Horizontal(id="buttons"):
             yield Button("▶  ALLES", id="all", variant="success"); yield Button("▶ Markierte", id="sel")
             yield Button("▶ Solo", id="solo"); yield Button("■ Stop", id="stop", variant="error")
             yield Button("⚙ Optionen", id="opts"); yield Button("WAV", id="wav")
-        yield Static("", id="status"); yield Footer()
+        yield Static("Klick auf ein Token = solo abspielen · F10 = Haken", id="status"); yield Footer()
     def on_mount(self):
-        for w in [*self.query(Button), *self.query(Checkbox), *self.query(SelectionList), self.query_one("#vizscroll")]:
+        for w in [*self.query(Button), *self.query(Checkbox), self.query_one("#tokens"), self.query_one("#vizscroll")]:
             w.can_focus = False
-        self.query_one("#prompt", Input).focus(); self.set_interval(.05, self.tick); self.action_run()
+        self.query_one("#prompt", Input).focus(); self.set_interval(.08, self.tick); self.action_run()
     def st(self, m): self.query_one("#status", Static).update(Text(m))
     def refocus(self):
         pr = self.query_one("#prompt", Input)
         if len(self.screen_stack) == 1 and self.focused is not pr: pr.focus()
+    def lab(self, i):
+        c = self.c
+        return Text(f"{'[x]' if i in self.sel else '[ ]'} {i:>2}: {c.tokens[i]!r} → {c.lt[-1][i]!r}", style="green" if i >= c.n0 else "")
     def refresh_vis(self):
         if self.c:
             s, P = prep(self.c, self.p); self.vis = P[s[0]][0]
-            self.vs = float(np.percentile(np.abs(self.vis), 99)) + 1e-9; self._shown = None
+            self.vs = float(np.percentile(np.abs(self.vis), 99)) + 1e-9; self._shown = None; self.blk.clear()
     def action_run(self):
         t = self.query_one("#prompt", Input).value
         if not t.strip(): return
@@ -290,25 +294,28 @@ class SoundApp(App):
         except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
         self.call_from_thread(self._done, c)
     def _done(self, c):
-        self.c = c; sl = self.query_one("#tokens", SelectionList); sl.clear_options()
-        sl.add_options([Selection(Text(f"{i:>2}: {t!r} → {c.lt[-1][i]!r}", style="green" if i >= c.n0 else ""), i, True)
-                        for i, t in enumerate(c.tokens)])
-        sl.highlighted = c.T - 1
+        self.c = c; self.sel = set(range(c.T)); ol = self.query_one("#tokens", OptionList)
+        ol.clear_options(); ol.add_options([Option(self.lab(i)) for i in range(c.T)]); ol.highlighted = c.T - 1
         self.query_one("#pred", Static).update(Text.assemble(("Text: ", "dim"), c.ptxt, (c.gtxt, "bold green"),
             (f"\n{c.T - c.n0} neue Tokens{'  ·  <|endoftext|> erreicht' if c.ended else ''}", "dim")))
         self.refresh_vis(); self.st(f"{c.L} Layer · {c.T} Tokens · D={c.attn.shape[-1]}"); self.refocus()
         if self.p["autoplay"]: self.action_pall()
     def action_pall(self): self.c and self.play(list(range(self.c.T)))
-    def action_psel(self): self.c and self.play(sorted(self.query_one("#tokens", SelectionList).selected))
+    def action_psel(self): self.c and self.play(sorted(self.sel))
     def action_psolo(self):
         if self.c:
-            h = self.query_one("#tokens", SelectionList).highlighted; self.play([self.c.T - 1 if h is None else h])
+            h = self.query_one("#tokens", OptionList).highlighted; self.play([self.c.T - 1 if h is None else h])
+    def on_option_list_option_selected(self, e):
+        if self.c: self.play([e.option_index])
     def action_stop(self):
         if sd: sd.stop()
         self._play = self._shown = None
-    def action_up(self): self.query_one("#tokens", SelectionList).action_cursor_up()
-    def action_down(self): self.query_one("#tokens", SelectionList).action_cursor_down()
-    def action_toggle(self): self.query_one("#tokens", SelectionList).action_select()
+    def action_up(self): self.query_one("#tokens", OptionList).action_cursor_up()
+    def action_down(self): self.query_one("#tokens", OptionList).action_cursor_down()
+    def action_toggle(self):
+        ol = self.query_one("#tokens", OptionList); h = ol.highlighted
+        if self.c and h is not None:
+            self.sel ^= {h}; ol.replace_option_prompt_at_index(h, self.lab(h)); self._shown = None
     def action_one(self): cb = self.query_one("#one", Checkbox); cb.value = not cb.value
     def play(self, toks):
         if not toks: self.st("Keine Tokens ausgewaehlt."); return
@@ -340,10 +347,20 @@ class SoundApp(App):
          "stop": self.action_stop, "opts": self.action_options, "wav": self.action_export}[e.button.id](); self.refocus()
     def on_input_submitted(self, e):
         if e.input.id == "prompt": self.action_run()
+    def block(self, t, l, act, hl, ply, w):
+        c = self.c; k = (t, l, act, t == hl, t == ply, t in self.sel, w)
+        if k in self.blk: return self.blk[k]
+        o = Text(); stl = ("bold " if t == hl else "") + ("green" if t >= c.n0 else "white") + ("" if t in self.sel else " dim")
+        o.append(f"{'♪' if t == ply else '▶' if t == hl else ' '}{t:>2} {c.tokens[t]!r}", stl)
+        o.append(f"   L{l:<2} Lens: ", "dim"); o.append(f"{c.lt[l][t]!r} {c.lp[l, t]:.0%}\n", col(c.lid[l, t]))
+        u, d = bars(self.vis[l, t], w, self.vs)
+        o.append_text(u); o.append("\n"); o.append_text(d); o.append("\n"); o.append_text(strip(c, t, l if act else None, w)); o.append("\n")
+        if len(self.blk) > 4000: self.blk.clear()
+        self.blk[k] = o; return o
     def tick(self):
         self.refocus()
         if not self.c or self.vis is None: return
-        c = self.c; sl = self.query_one("#tokens", SelectionList); hl = sl.highlighted
+        c = self.c; ol = self.query_one("#tokens", OptionList); hl = ol.highlighted
         hl = hl if (hl is not None and hl < c.T) else c.T - 1
         cur, ply, pl = {}, None, self._play
         if pl:
@@ -356,19 +373,12 @@ class SoundApp(App):
             elif pl["ax"][0] == "T":
                 k = int(el / pl["ls"])
                 if 0 <= k < len(pl["toks"]): ply = pl["toks"][k]
-        key = (hl, tuple(sorted(cur.items())), ply, bool(pl))
+        key = (hl, tuple(sorted(cur.items())), ply, bool(pl), len(self.sel))
         if key == self._shown: return
         self._shown = key
-        w = max(24, min(160, self.query_one("#vizscroll").size.width - 6)); sel = set(sl.selected); o = Text()
+        w = max(24, min(160, self.query_one("#vizscroll").size.width - 6)); o = Text()
         for t in range(c.T):
-            l, act = cur.get(t, (c.L - 1, False))
-            stl = ("bold " if t == hl else "") + ("green" if t >= c.n0 else "white") + ("" if t in sel else " dim")
-            o.append(f"{'♪' if t == ply else '▶' if t == hl else ' '}{t:>2} {c.tokens[t]!r}", stl)
-            o.append(f"   L{l:<2} Lens: ", "dim")
-            o.append(f"{c.lt[l][t]!r} {c.lp[l, t]:.0%}\n", col(c.lid[l, t]))
-            u, d = bars(self.vis[l, t], w, self.vs)
-            o.append_text(u); o.append("\n"); o.append_text(d); o.append("\n")
-            o.append_text(strip(c, t, l if act else None, w)); o.append("\n")
+            l, act = cur.get(t, (c.L - 1, False)); o.append_text(self.block(t, l, act, hl, ply, w))
         self.query_one("#viz", Static).update(o)
         if hl != self._hl: self._hl = hl; self.query_one("#vizscroll").scroll_to(y=max(0, hl * 4 - 4), animate=False)
         def trail(t):
