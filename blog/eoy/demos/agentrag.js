@@ -79,35 +79,35 @@
         },
         {
           id: "4825", heading: L("Krustentiere", "Crustaceans"), angle: 87, filler: true,
-          text: L("Krustentiere sind wirbellose Tiere mit einem harten Außenskelett. Zu ihnen gehören Krebse, Garnelen und Krabben; viele Arten leben im Wasser, einige auch an Land.", "Crustaceans are invertebrates with a hard exoskeleton. They include crabs, shrimps and lobsters; many species live in water, some also on land.")
+          text: L("Krustentiere sind wirbellose Tiere mit einem harten Außenskelett. Zu ihnen gehören Krebse, Garnelen und Krabben; viele Arten leben im Wasser, einige auch an Land. Viele Arten häuten sich, wenn sie wachsen, und bilden anschließend einen neuen Panzer. Ihre Larven durchlaufen oft mehrere frei schwimmende Stadien.", "Crustaceans are invertebrates with a hard exoskeleton. They include crabs, shrimps and lobsters; many species live in water, some also on land. Many species moult as they grow and then form a new shell. Their larvae often pass through several free-swimming stages.")
         },
         {
           id: "4826", heading: L("Kuckucke", "Cuckoos"), angle: 90, filler: true,
-          text: L("Kuckucke sind schlanke Vögel, die vor allem durch ihren Ruf bekannt sind. Viele Arten legen ihre Eier in fremde Nester; die Jungvögel werden von den Wirtseltern aufgezogen.", "Cuckoos are slender birds best known for their call. Many species lay their eggs in other birds' nests; the chicks are raised by the host parents.")
+          text: L("Kuckucke sind schlanke Vögel, die vor allem durch ihren Ruf bekannt sind. Viele Arten legen ihre Eier in fremde Nester; die Jungvögel werden von den Wirtseltern aufgezogen. Ihr Ruf ist vor allem im Frühling zu hören; einige Arten ziehen als Langstreckenzieher bis nach Afrika. Das Weibchen legt meist nur ein Ei pro fremdem Nest.", "Cuckoos are slender birds best known for their call. Many species lay their eggs in other birds' nests; the chicks are raised by the host parents. Their call is heard mainly in spring; some species migrate long distances as far as Africa. The female usually lays only one egg in each host nest.")
         },
         {
           id: "4827", heading: L("Kudus", "Kudus"), angle: 84, filler: true,
-          text: L("Kudus sind afrikanische Antilopen mit langen, spiralig gedrehten Hörnern. Sie leben in Busch- und Waldlandschaften und sind vor allem in der Dämmerung aktiv.", "Kudus are African antelopes with long, spiralling horns. They live in bush and woodland and are mainly active at dusk and dawn.")
+          text: L("Kudus sind afrikanische Antilopen mit langen, spiralig gedrehten Hörnern. Sie leben in Busch- und Waldlandschaften und sind vor allem in der Dämmerung aktiv. Die Männchen tragen die Hörner, die Weibchen meist keine; bei Gefahr springen sie mit hohen Sätzen durch das Gebüsch. Kudus sind scheu und leben meist einzeln oder in kleinen Gruppen.", "Kudus are African antelopes with long, spiralling horns. They live in bush and woodland and are mainly active at dusk and dawn. Males carry the horns, females usually do not; when threatened they leap through the bush in high bounds. Kudus are shy and usually live alone or in small groups.")
         },
         {
           id: "4828", heading: L("Kugelfische", "Pufferfish"), angle: 91, filler: true,
-          text: L("Kugelfische können sich bei Gefahr mit Wasser oder Luft aufblasen. Viele Arten sind durch das Gift Tetrodotoxin geschützt, das in ihren Organen vorkommt.", "Pufferfish can inflate themselves with water or air when threatened. Many species are protected by tetrodotoxin, a poison found in their organs.")
+          text: L("Kugelfische können sich bei Gefahr mit Wasser oder Luft aufblasen. Viele Arten sind durch das Gift Tetrodotoxin geschützt, das in ihren Organen vorkommt. Das Gift schützt sie vor Fressfeinden; für Menschen ist der Verzehr ohne fachkundige Zubereitung lebensgefährlich. Bei Gefahr pumpen sie Wasser in den Magen und strecken ihre Stacheln aus.", "Pufferfish can inflate themselves with water or air when threatened. Many species are protected by tetrodotoxin, a poison found in their organs. The poison protects them from predators; for humans, eating them without expert preparation can be life-threatening. When threatened they pump water into the stomach and extend their spines.")
         },
         {
           id: "4829", heading: L("Kuhreiher", "Cattle egrets"), angle: 86, filler: true,
-          text: L("Kuhreiher sind kleine Reiher, die oft in der Nähe von Weidetieren stehen. Sie fressen Insekten, die von den Tieren aufgescheucht werden, und brüten in Kolonien.", "Cattle egrets are small herons that often stand near grazing animals. They eat insects disturbed by the animals and breed in colonies.")
+          text: L("Kuhreiher sind kleine Reiher, die oft in der Nähe von Weidetieren stehen. Sie fressen Insekten, die von den Tieren aufgescheucht werden, und brüten in Kolonien. Sie folgen oft Herden und Landmaschinen, weil diese Insekten aufscheuchen; ursprünglich stammen sie aus Afrika. Inzwischen leben sie auch in vielen anderen warmen Regionen.", "Cattle egrets are small herons that often stand near grazing animals. They eat insects disturbed by the animals and breed in colonies. They often follow herds and farm machinery because these disturb insects; they originally come from Africa. They now also live in many other warm regions.")
         },
         {
           id: "4830", heading: L("Kühe", "Cows"), angle: 89, filler: true,
-          text: L("Kühe sind domestizierte Rinder und leben in Herden. Sie sind Wiederkäuer und verdauen Pflanzen mit Hilfe von Mikroorganismen in mehreren Magenkammern.", "Cows are domesticated cattle and live in herds. They are ruminants and digest plants with the help of microorganisms in several stomach chambers.")
+          text: L("Kühe sind domestizierte Rinder und leben in Herden. Sie sind Wiederkäuer und verdauen Pflanzen mit Hilfe von Mikroorganismen in mehreren Magenkammern. Eine Kuh kann über den Tag verteilt viele Male fressen und ruht sich dazwischen zum Wiederkäuen aus. Milchkühe geben je nach Rasse und Fütterung täglich viele Liter Milch.", "Cows are domesticated cattle and live in herds. They are ruminants and digest plants with the help of microorganisms in several stomach chambers. A cow can feed many times over the day and rests in between to chew the cud. Depending on breed and feed, dairy cows produce many litres of milk each day.")
         },
         {
           id: "4831", heading: L("Küken", "Chicks"), angle: 85, filler: true,
-          text: L("Küken sind junge Vögel, die aus dem Ei schlüpfen. Bei Nestflüchtern können sie sofort laufen und selbst Nahrung suchen; bei Nesthockern bleiben sie zunächst im Nest.", "Chicks are young birds that hatch from eggs. Precocial chicks can walk and search for food immediately; altricial chicks stay in the nest at first.")
+          text: L("Küken sind junge Vögel, die aus dem Ei schlüpfen. Bei Nestflüchtern können sie sofort laufen und selbst Nahrung suchen; bei Nesthockern bleiben sie zunächst im Nest. Bei Hühnern schlüpfen die Küken nach etwa drei Wochen Brutzeit und bleiben anfangs dicht bei der Henne. Sie lernen schnell, Futter zu picken und Gefahren zu erkennen.", "Chicks are young birds that hatch from eggs. Precocial chicks can walk and search for food immediately; altricial chicks stay in the nest at first. In chickens, chicks hatch after about three weeks of incubation and stay close to the hen at first. They quickly learn to peck for food and recognise danger.")
         },
         {
           id: "4832", heading: L("Küstenvögel", "Coastal birds"), angle: 92, filler: true,
-          text: L("Küstenvögel leben an Stränden, Klippen und Wattflächen. Viele Arten haben lange Beine zum Waten und suchen im Schlick nach Würmern, Muscheln und Krebstieren.", "Coastal birds live on beaches, cliffs and tidal flats. Many species have long legs for wading and search the mud for worms, shellfish and crustaceans.")
+          text: L("Küstenvögel leben an Stränden, Klippen und Wattflächen. Viele Arten haben lange Beine zum Waten und suchen im Schlick nach Würmern, Muscheln und Krebstieren. Bei Flut ziehen sie sich auf höher gelegene Rastplätze zurück; bei Niedrigwasser kehren sie zum Fressen ins Watt zurück. Viele Arten brüten in großen Kolonien an der Küste.", "Coastal birds live on beaches, cliffs and tidal flats. Many species have long legs for wading and search the mud for worms, shellfish and crustaceans. At high tide they retreat to higher roosts; at low tide they return to the flats to feed. Many species breed in large colonies along the coast.")
         }
       ]
     };
