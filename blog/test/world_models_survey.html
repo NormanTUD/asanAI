@@ -343,7 +343,7 @@ footer .src{max-width:820px;margin:0 auto}
     <div class="eyebrow">arXiv 2612.00190 · Survey · 30. November 2026</div>
     <h1>Die Welt <em>im Kopf</em></h1>
     <p class="paper-title"><b>Large Language and Vision-Language Models as World Models: A Survey</b><br>Azmine Toushik Wasi, Sadia Tasneem Meem, Riashat Islam, Md Rizwan Parvez</p>
-    <p class="lede">Ein Survey über die Frage, ob große Sprach- und Bildmodelle die Welt nur beschreiben, oder ob sie sie innerlich simulieren. Und was fehlt, damit aus Vorhersage Verstehen wird.</p>
+    <p class="lede">Ein Survey über die Frage, ob große Sprach- und Bildmodelle die Welt nur beschreiben oder sie innerlich simulieren. Und was fehlt, damit aus Vorhersage Verstehen wird.</p>
     <button class="hero-flip" id="heroFlip" aria-expanded="false" aria-controls="heroAnswer">Die These in vier Sätzen <span>→</span></button>
     <div class="hero-answer" id="heroAnswer" hidden>
       Ein Weltmodell ist ein interner Simulator: es lernt <b>P(s<sub>t+1</sub> | s<sub>t</sub>, a<sub>t</sub>)</b> und erlaubt, zukünftige Verläufe zu prüfen, bevor gehandelt wird. Der Survey ordnet <b>137 Arbeiten</b> in fünf theoretische Paradigmen und vier Anwendungsfelder. Sein Befund: Autoregressive Transformer zeigen emergente Weltstruktur, aber physisch belastbare Weltmodellierung braucht mehr als Next-Token-Vorhersage. Die Zukunft liegt in <b>Hybriden</b> aus generativer Diffusion und symbolischer Erdung.
@@ -402,7 +402,7 @@ footer .src{max-width:820px;margin:0 auto}
       <div class="prose">
         <p>Der Survey formalisiert ein Weltmodell als prädiktives System für einen teilweise beobachtbaren, kontrollierten dynamischen Prozess. Der Agent sieht die Welt nie direkt. Er führt einen internen Zustand, aktualisiert ihn und rollt ihn unter hypothetischen Aktionen vorwärts.</p>
         <p>Das ist der ganze Unterschied zwischen Reagieren und Planen: Der reaktive Agent bildet Beobachtung auf Aktion ab. Der Weltmodell-Agent führt zuerst eine Schleife in seinem Kopf aus, vergleicht mögliche Zukünfte und handelt dann.</p>
-        <p>Die Idee stammt aus Kontrolltheorie und Kognitionswissenschaft: Intelligentes Verhalten entsteht aus interner Simulation, nicht aus einer direkten Reiz-Reaktion-Abbildung. Moderne Weltmodelle lernen diese Dynamik aus Text, Bild und Video.</p>
+        <p>Die Idee stammt aus Kontrolltheorie, Kognitionswissenschaft und Reinforcement Learning: Intelligentes Verhalten entsteht aus interner Simulation, nicht aus einer direkten Reiz-Reaktion-Abbildung. Moderne Weltmodelle lernen diese Dynamik aus Text, Bild und Video.</p>
       </div>
     </div>
     <div class="eqs reveal">
@@ -473,7 +473,7 @@ footer .src{max-width:820px;margin:0 auto}
       <div class="kicker">03 · Die Frage</div>
       <h2>Papagei oder <span class="thin">Simulator</span>?</h2>
       <div class="prose">
-        <p>Die Debatte ist alt und scharf. Die <em>Stochastic-Parrot</em>-These von Bender et al. (2021) sagt: Sprachmodelle reproduzieren Oberflächenstatistik, ohne geerdetes Verständnis. Dagegen stehen theoretische Ergebnisse, dass neuronale Netze latente generative Variablen rekonstruieren können, und empirische Befunde, dass Transformer strukturierte Zustände in ihren Aktivierungen tragen.</p>
+        <p>Die Debatte ist alt und scharf. Die <em>Stochastic-Parrot</em>-These von Bender et al. (2021) sagt: Sprachmodelle reproduzieren Oberflächenstatistik, ohne geerdetes Verständnis. Dagegen stehen theoretische Ergebnisse, dass neuronale Netze unter geeigneten induktiven Biases und Multi-Task-Training latente generative Variablen rekonstruieren können, und empirische Befunde, dass Transformer strukturierte Zustände in ihren Aktivierungen tragen.</p>
         <p>Der Survey nimmt beide Seiten ernst. Er fragt nicht, ob ein Modell klug klingt, sondern ob in ihm ein <strong>Zustand</strong> existiert, der sich unter Eingriffen wie ein Weltzustand verhält.</p>
         <p>Benchmarks wie WM-ABench und WorldPrediction machen die Lücke konkret: Bewegungsvorhersage, physische Konsistenz und prozedurale Kompetenz bleiben oft hinter der visuellen Qualität zurück.</p>
       </div>
@@ -504,7 +504,7 @@ footer .src{max-width:820px;margin:0 auto}
 
     <div class="card reveal" style="margin-top:22px">
       <h3>Beobachten ist nicht Eingreifen</h3>
-      <p class="prose small" style="max-width:64ch;margin:4px 0 14px">Der klassische Einwand gegen rein korrelatives Weltmodellieren. Ein Modell, das nur beobachtet, verwechselt gemeinsame Ursachen mit Ursachen. Der Survey fordert deshalb Interventionstests und do-Kalkül-Konsistenz.</p>
+      <p class="prose small" style="max-width:64ch;margin:4px 0 14px">Der klassische Einwand gegen rein korrelatives Weltmodellieren. Ein Modell, das nur beobachtet, verwechselt Korrelation mit Kausalität. Der Survey fordert deshalb Interventionstests und do-Kalkül-Konsistenz.</p>
       <div class="causal" style="display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:center">
         <svg id="causalSvg" viewBox="0 0 320 220" style="width:100%;height:auto" aria-label="Kausales Diagramm zu Regen, Schirm und nassem Gras">
           <defs>
@@ -540,6 +540,7 @@ footer .src{max-width:820px;margin:0 auto}
             </div>
           </div>
           <p class="prose small" id="causalText" style="margin:12px 0 0;max-width:46ch">Ein korrelatives Modell sieht: Schirm oben, also Regen. Die gemeinsame Ursache Regen wird nicht isoliert.</p>
+          <p class="prose small" style="margin:6px 0 0;color:var(--faint);font-size:.72rem">Illustrative Werte, keine Messung.</p>
         </div>
       </div>
     </div>
@@ -574,7 +575,7 @@ footer .src{max-width:820px;margin:0 auto}
       </div>
       <div>
         <h3>Die Vergleichsachsen</h3>
-        <p class="prose small" style="max-width:48ch">Der Survey vergleicht die Paradigmen qualitativ auf sechs Achsen. <strong>Steuerbarkeit</strong> meint, ob Eingriffe den Zustand direkt ändern. <strong>Kausale Erdung</strong> meint, ob Übergänge an explizite Kausalstruktur gebunden sind. <strong>Langhorizont</strong> meint Konsistenz über viele Schritte. <strong>Lesbarkeit</strong> meint, ob Zustand und Regel inspizierbar sind. <strong>Kosten</strong> meint Rechenaufwand, hier ist hoch teuer, nicht besser. <strong>Planung</strong> meint, ob der vorhergesagte Zustand für Entscheidungen genutzt wird.</p>
+        <p class="prose small" style="max-width:48ch">Der Survey vergleicht die Paradigmen qualitativ auf sechs Achsen. <strong>Steuerbarkeit</strong> meint, ob Eingriffe den Zustand direkt ändern. <strong>Kausale Erdung</strong> meint, ob Übergänge an explizite Kausalstruktur gebunden sind. <strong>Langhorizont</strong> meint Konsistenz über viele Schritte. <strong>Lesbarkeit</strong> meint, ob Zustand und Regel inspizierbar sind. <strong>Kosten</strong> meint Rechenaufwand. Auf dieser Achse heißt hoch: teuer, nicht besser. <strong>Planung</strong> meint, ob der vorhergesagte Zustand für Entscheidungen genutzt wird.</p>
         <p class="prose small" style="max-width:48ch">Die Werte sind qualitativ, keine gemessenen Scores. Der Survey markiert sie ausdrücklich als Zusammenfassung heterogener Studien.</p>
         <details class="raw">
           <summary>Rohwerte des Surveys (Tabelle 3)</summary>
@@ -608,7 +609,7 @@ footer .src{max-width:820px;margin:0 auto}
     </div>
     <div class="card reveal"><div class="app-panel" id="appPanel"></div></div>
     <div class="prose reveal" style="margin-top:22px">
-      <p class="small">Appendix A nennt zusätzlich <em>medizinische und biologische Systeme</em> als unterschätzte fünfte Richtung. Sie brauchen kausale Interpretierbarkeit, Unsicherheitskalibrierung und Entscheidungsunterstützung unter hohem Einsatz, tauchen in der Haupttaxonomie aber nicht als eigenes Feld auf.</p>
+      <p class="small">Appendix A nennt zusätzlich <em>medizinische und biologische Systeme</em> als mögliche fünfte Richtung. Sie brauchen kausale Interpretierbarkeit, Unsicherheitskalibrierung und Entscheidungsunterstützung unter hohem Einsatz, tauchen in der Haupttaxonomie aber nicht als eigenes Feld auf.</p>
     </div>
   </div>
 </section>
@@ -619,7 +620,7 @@ footer .src{max-width:820px;margin:0 auto}
       <div class="kicker">05 · Die Prüfung</div>
       <h2>Was zählt als <span class="thin">Weltmodell</span>?</h2>
       <div class="prose">
-        <p>Der Survey zieht eine scharfe Grenze. Ein System ist nur dann ein LLM/VLM-basiertes Weltmodell, wenn das Foundation-Modell den prädiktiven Zustand, den Übergang oder die Simulation <strong>liefert oder materiell prägt</strong>, die für Planung oder Counterfactuals genutzt werden.</p>
+        <p>Der Survey zieht eine scharfe Grenze. Ein System ist nur dann ein LLM/VLM-basiertes Weltmodell, wenn das Foundation-Modell einen internen prädiktiven Zustand, eine Übergangsvorhersage oder eine Simulation, die für Planung oder Counterfactuals genutzt wird, <strong>liefert oder materiell prägt</strong>.</p>
         <p>Ein Modell, das nur ein Bild beschreibt, eine Frage beantwortet oder eine Anweisung in eine Aktion übersetzt, qualifiziert nicht. Die Rolle entscheidet, nicht das Etikett.</p>
       </div>
     </div>
@@ -634,7 +635,7 @@ footer .src{max-width:820px;margin:0 auto}
         <div class="glyph">◇</div>
         <h4>Planner</h4>
         <p>Das LLM/VLM plant über einem separaten Weltmodell. Es denkt über eine Simulation, die es nicht selbst ist.</p>
-        <div class="ex">Rolle: Planung über externer Dynamik</div>
+        <div class="ex">Rolle: Planung über einem externen Weltmodell</div>
       </div>
       <div class="role">
         <div class="glyph">◎</div>
@@ -671,9 +672,9 @@ footer .src{max-width:820px;margin:0 auto}
       <button data-cat="eval">Evaluation</button>
     </div>
     <div class="challenges reveal">
-      <article class="challenge" data-cat="eff"><div class="ch-top"><div class="glyph">⏱</div><span class="cat">Effizienz</span></div><h4>Inferenzlatenz</h4><p>Robotik braucht oft unter 100 ms, Cloud-Inferenz kann über 500 ms liegen. Kompression, Destillation und Edge-Cloud-Kooperation helfen, aber predictive fidelity unter Zeitdruck bleibt offen.</p><div class="cons">Konsequenz: Das beste Modell nützt nichts, wenn es zu spät antwortet.</div></article>
+      <article class="challenge" data-cat="eff"><div class="ch-top"><div class="glyph">⏱</div><span class="cat">Effizienz</span></div><h4>Inferenzlatenz</h4><p>Robotik braucht oft unter 100 ms, Cloud-Inferenz kann über 500 ms liegen. Kompression, Destillation und Edge-Cloud-Kooperation helfen, aber die Vorhersagetreue unter Zeitdruck bleibt offen.</p><div class="cons">Konsequenz: Das beste Modell nützt nichts, wenn es zu spät antwortet.</div></article>
       <article class="challenge" data-cat="cons"><div class="ch-top"><div class="glyph">☁</div><span class="cat">Konsistenz</span></div><h4>Halluzination &amp; Counterfactuals</h4><p>Planung braucht hypothetische Zustände. Sie müssen physikalisch plausibel und umgebungskonsistent bleiben, ohne die generative Flexibilität zu verlieren. Prinzipielle Schranken fehlen.</p><div class="cons">Konsequenz: Kontrollierte Halluzination wird zur Kernfähigkeit, nicht zum Fehler.</div></article>
-      <article class="challenge" data-cat="data"><div class="ch-top"><div class="glyph">◍</div><span class="cat">Daten</span></div><h4>Datensknappheit &amp; Action Alignment</h4><p>Verkörperte Daten sind teuer und sicherheitskritisch. Genie-artige Verfahren lernen aus unlabeled Video, aber latente Aktionen mit echten Interventionen zu alignen ist offen.</p><div class="cons">Konsequenz: Das Modell lernt eine Welt, nicht notwendig unsere.</div></article>
+      <article class="challenge" data-cat="data"><div class="ch-top"><div class="glyph">◍</div><span class="cat">Daten</span></div><h4>Datenknappheit &amp; Aktionsausrichtung</h4><p>Verkörperte Daten sind teuer und sicherheitskritisch. Genie-artige Verfahren lernen aus unbeschriftetem Video, aber latente Aktionen mit echten Interventionen auszurichten ist offen.</p><div class="cons">Konsequenz: Das Modell lernt eine Welt, nicht notwendig unsere.</div></article>
       <article class="challenge" data-cat="sec"><div class="ch-top"><div class="glyph">⌁</div><span class="cat">Sicherheit</span></div><h4>Trojaner &amp; Backdoors</h4><p>Wenn Weltmodelle physische Agenten steuern, können manipulierte Gewichte unsicheres Verhalten auslösen. Vision-Language-Robotik ist besonders angreifbar.</p><div class="cons">Konsequenz: Sicherheit muss ins Training und Deployment, nicht nur in die Auswertung.</div></article>
       <article class="challenge" data-cat="eval"><div class="ch-top"><div class="glyph">◬</div><span class="cat">Evaluation</span></div><h4>Pixelmetriken reichen nicht</h4><p>FID und SSIM messen Bilder, nicht Zustand, Kausalität oder Handlungsfolgen. Semantische und relationale Benchmarks wie UNIVERSE oder Open-World Scene Graph zeigen die Lücke.</p><div class="cons">Konsequenz: Wir messen oft die Oberfläche und nennen es Verstehen.</div></article>
       <article class="challenge" data-cat="eval"><div class="ch-top"><div class="glyph">▦</div><span class="cat">Evaluation</span></div><h4>Benchmark-Fragmentierung</h4><p>WorldSimBench, WorldScore, VBench, VBench-2.0 und T2V-CompBench prüfen jeweils andere Aspekte. Ein gemeinsamer Standard für Zustandsverfolgung, Kausalität und Langhorizont fehlt.</p><div class="cons">Konsequenz: Ergebnisse sind schwer vergleichbar, Fortschritt schwer messbar.</div></article>
@@ -696,13 +697,13 @@ footer .src{max-width:820px;margin:0 auto}
       </div>
     </div>
     <div class="future-grid reveal">
-      <div class="future"><h4>Kausale Pretraining-Ziele</h4><p class="fq">Kann ein do-Kalkül-Konsistenz- oder Counterfactual-Invarianz-Loss bei Skalierung mitlaufen, ohne unbezahlbar zu werden?</p><p class="fr">Richtung: Auxiliary Objectives neben der Token-Cross-Entropy.</p><p class="fp"><b>Preis:</b> zusätzliche Gradientenkosten gegen Generalisierung unter Intervention.</p></div>
+      <div class="future"><h4>Kausale Pretraining-Ziele</h4><p class="fq">Kann ein do-Kalkül-Konsistenz- oder Counterfactual-Invarianz-Loss bei Skalierung mitlaufen, ohne unbezahlbar zu werden?</p><p class="fr">Richtung: Hilfsziele neben der Token-Cross-Entropy.</p><p class="fp"><b>Preis:</b> zusätzliche Gradientenkosten gegen Generalisierung unter Intervention.</p></div>
       <div class="future"><h4>Standardisierte latente Zustände</h4><p class="fq">Kann es eine gemeinsame „World State Interface“ geben, mit dokumentierter Dimension, Zeitauflösung und Erdungsprotokoll?</p><p class="fr">Richtung: Ein JEPA-Encoder liefert z<sub>t</sub> an einen LLM-Planer.</p><p class="fp"><b>Preis:</b> Expressivität gegen Interoperabilität.</p></div>
-      <div class="future"><h4>Evaluation jenseits von Pixeln</h4><p class="fq">Wie sieht ein Intervention-Benchmark aus, in dem die echten Folgen von do(a<sub>t</sub>) bekannt sind?</p><p class="fr">Richtung: Ground-Truth-Outcomes statt Bildähnlichkeit.</p><p class="fp"><b>Preis:</b> Konstruktionskosten gegen Messschärfe.</p></div>
+      <div class="future"><h4>Evaluation jenseits von Pixeln</h4><p class="fq">Wie sieht ein Intervention-Benchmark aus, in dem die echten Folgen von do(a<sub>t</sub>) bekannt sind?</p><p class="fr">Richtung: echte Interventionsfolgen statt Bildähnlichkeit.</p><p class="fp"><b>Preis:</b> Konstruktionskosten gegen Messschärfe.</p></div>
       <div class="future"><h4>Skalierbare neuro-symbolische Erdung</h4><p class="fq">Lassen sich symbolische Übergangsregeln gemeinsam mit neuronaler Wahrnehmung lernen, statt sie von Hand zu schreiben?</p><p class="fr">Richtung: Differenzierbare Prädikaten-Induktion.</p><p class="fp"><b>Preis:</b> Prädikaten-Expressivität gegen Gradienten durch diskrete Strukturen.</p></div>
       <div class="future"><h4>Hybride Architekturen</h4><p class="fq">Wie verbindet man generative Wahrnehmung, latente Vorhersage und symbolische Constraints, ohne das System unregierbar zu machen?</p><p class="fr">Richtung: Faktorisierte Zustände mit Kopplungsfunktion φ.</p><p class="fp"><b>Preis:</b> Koordinations- und Trainingskomplexität.</p></div>
-      <div class="future"><h4>Skalierbares Selbstlernen</h4><p class="fq">Kann unlabeled Video die Datenknappheit brechen, ohne die Aktionserdung zu verlieren?</p><p class="fr">Richtung: Genie-artige latente Aktionsentdeckung, multimodal.</p><p class="fp"><b>Preis:</b> Skalierung gegen kausale Ausrichtung.</p></div>
-      <div class="future"><h4>Robustheit &amp; Sicherheit</h4><p class="fq">Wie werden Weltmodelle gegen Trojaner, Backdoors und gezielte Perturbationen gehärtet, wenn sie physisch handeln?</p><p class="fr">Richtung: Security-aware Training und Verifikation.</p><p class="fp"><b>Preis:</b> Robustheit gegen Offenheit und Flexibilität.</p></div>
+      <div class="future"><h4>Skalierbares Selbstlernen</h4><p class="fq">Kann unbeschriftetes Video die Datenknappheit brechen, ohne die Aktionserdung zu verlieren?</p><p class="fr">Richtung: Genie-artige latente Aktionsentdeckung, multimodal.</p><p class="fp"><b>Preis:</b> Skalierung gegen kausale Ausrichtung.</p></div>
+      <div class="future"><h4>Robustheit &amp; Sicherheit</h4><p class="fq">Wie werden Weltmodelle gegen Trojaner, Backdoors und gezielte Perturbationen gehärtet, wenn sie physisch handeln?</p><p class="fr">Richtung: sicherheitsbewusstes Training und Verifikation.</p><p class="fp"><b>Preis:</b> Robustheit gegen Offenheit und Flexibilität.</p></div>
       <div class="future"><h4>Multimodale &amp; kausale Evaluation</h4><p class="fq">Welche Benchmarks messen Zeitkohärenz, Kausalität und Counterfactual-Gültigkeit gemeinsam?</p><p class="fr">Richtung: UNIVERSE, Open-World Scene Graph, EWOK, MMWorld weiterdenken.</p><p class="fp"><b>Preis:</b> Abdeckung gegen Tiefe.</p></div>
     </div>
     <div class="insight reveal">Der Survey macht die Preise sichtbar, weil sie sonst als Überraschung auftauchen. <b>Jede Forschungsrichtung ist ein Tausch, kein kostenloser Fortschritt.</b></div>
@@ -751,7 +752,7 @@ footer .src{max-width:820px;margin:0 auto}
       <div class="kicker" style="text-align:center">09 · Merksatz</div>
       <p class="big">Realismus ist nicht Verstehen. <em>Hybrid</em> ist die Antwort.</p>
       <div class="quote">
-        <p style="margin:0 0 14px">Der Survey endet mit einer klaren These: Autoregressive Transformer zeigen emergente topologische und kausale Struktur. Aber robuste physische Weltmodellierung verlangt mehr als Next-Token-Vorhersage. Sie verlangt Hybridarchitekturen, die generative Diffusion mit symbolischer Erdung verbinden.</p>
+        <p style="margin:0 0 14px">Der Survey endet mit einer klaren These: Autoregressive Transformer zeigen emergente topologische und kausale Strukturen. Aber robuste physische Weltmodellierung verlangt mehr als Next-Token-Vorhersage. Sie verlangt Hybridarchitekturen, die generative Diffusion mit symbolischer Erdung verbinden.</p>
         <p style="margin:0;color:var(--muted);font-size:.98rem">Das ist keine Absage an große Modelle. Es ist eine Absage an die Idee, dass Skalierung allein die Lücke zwischen Korrelation und Kausalität schließt.</p>
       </div>
       <div class="stays">
@@ -766,7 +767,7 @@ footer .src{max-width:820px;margin:0 auto}
 
 <footer>
   <div class="src">
-    Interaktive Lese-Begleitung zur Survey <a href="https://arxiv.org/abs/2612.00190" target="_blank" rel="noopener">Large Language and Vision-Language Models as World Models: A Survey</a> (arXiv:2612.00190, 30. November 2026) von Azmine Toushik Wasi, Sadia Tasneem Meem, Riashat Islam und Md Rizwan Parvez. Alle Zahlen, Taxonomien, Tabellenwerte und Zitate sind aus dem Paper zusammengefasst. Die interaktiven Demos sind didaktische Illustrationen, keine Messungen aus dem Paper.
+    Interaktive Lese-Begleitung zum Survey <a href="https://arxiv.org/abs/2612.00190" target="_blank" rel="noopener">Large Language and Vision-Language Models as World Models: A Survey</a> (arXiv:2612.00190, 30. November 2026) von Azmine Toushik Wasi, Sadia Tasneem Meem, Riashat Islam und Md Rizwan Parvez. Alle Zahlen, Taxonomien und Tabellenwerte sind aus dem Paper übernommen und zusammengefasst; die Formulierungen sind eigene Zusammenfassungen. Die interaktiven Demos sind didaktische Illustrationen, keine Messungen aus dem Paper.
   </div>
 </footer>
 
@@ -1247,7 +1248,7 @@ footer .src{max-width:820px;margin:0 auto}
       intro: "Soziale Weltmodelle modellieren Multi-Agenten-Interaktion, Gedächtnis und emergentes kollektives Verhalten. Generative Agents verbinden Erinnerung, Reflexion und Planung. SWM ergänzt relationale und Theory-of-Mind-Repräsentationen. SocioVerse skaliert auf Millionen von Agenten.",
       ex: "Generative Agents, SWM, SocioVerse, dezentrale Transformer-MARL, WebDreamer, WMA, WebEvolver",
       shift: "Weltmodelle kodieren nicht nur physische Dynamik, sondern Überzeugungen, Erinnerung und Koordination. Der Survey sieht eine Konvergenz von Weltmodellierung und multi-agenten Kognitionssystemen.",
-      bottleneck: "Theory-of-Mind-Modellierung und Skalierung jenseits weniger hundert Agenten."
+      bottleneck: "Theory-of-Mind-Modellierung und Skalierung jenseits von Hunderten von Agenten."
     }
   };
   var appPanel = document.getElementById("appPanel");

@@ -863,7 +863,6 @@
       ['<kbd>D</kbd>', t("helpDepth")],
       ['<kbd>↓</kbd>', t("helpDown")],
       ['<span class="ls-help-scroll">↕</span>', t("helpScroll")],
-      ['<kbd>F</kbd>', t("helpFocus")],
       ['<kbd>E</kbd>', t("editHint")],
       ['<kbd>+</kbd> / <kbd>−</kbd>', t("helpFont")],
       ['<kbd>?</kbd> / <kbd>Esc</kbd>', t("helpHelp")]
@@ -4036,7 +4035,6 @@
         go(cfg.singleDay ? state.day : cfg.days.length - 1, (endDay ? Math.max(0, visibleCount(endDay) - 1) : 0));
       }
       else if (e.key === "r" || e.key === "R") { e.preventDefault(); shuffle(); }
-      else if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFocus(); }
       else if (e.key === "e" || e.key === "E") { e.preventDefault(); toggleEdit(); }
       else if (e.key === "d" || e.key === "D") { e.preventDefault(); openDepth(); }
       else if (e.altKey && e.key === "0") { e.preventDefault(); setFont(1); }
