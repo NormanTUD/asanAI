@@ -281,7 +281,8 @@
       hoverDim: -1,
       hoverToken: -1,
       sliding: false,
-      userStopped: false
+      userStopped: false,
+      diffOnly: false
     };
     var gpt2ResumeTimer = 0;
     function qwenPredictionsAsset() {
@@ -1344,6 +1345,22 @@
         ensureLoop();
       });
       layerRow.appendChild(sel);
+      var diffLabel = document.createElement("label");
+      diffLabel.className = "ls-res-diff";
+      diffLabel.style.cssText = "display:inline-flex;align-items:center;gap:5px;font:600 11px 'Open Sans',sans-serif;color:var(--ls-muted);text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap";
+      diffLabel.setAttribute("data-tip", DE ? "Residual: zeigt nur das Update pro Schicht, nicht den vollen Wert." : "Residual: shows only the per-layer update, not the full value.");
+      var diffBox = document.createElement("input");
+      diffBox.type = "checkbox";
+      diffBox.checked = !!gpt2.diffOnly;
+      diffBox.addEventListener("change", function () {
+        gpt2.diffOnly = diffBox.checked;
+        qlog("diff:toggle", { on: gpt2.diffOnly, mode: gpt2.mode });
+        sync();
+        draw();
+      });
+      diffLabel.appendChild(diffBox);
+      diffLabel.appendChild(document.createTextNode(DE ? " nur Differenzen" : " only differences"));
+      layerRow.appendChild(diffLabel);
     }
     function drawQwen(C, w, h, g, now) {
       var tStart = performance.now();
@@ -1425,26 +1442,33 @@
 
         var cur = gpt2TokenAt(t, gpt2.layer, gpt2.hidden);
         var prev = gpt2Row(t, prevLayer, gpt2.hidden);
-        var mean = gpt2Mean(cur);
-        var std = Math.max(0.0001, gpt2Std(cur, mean));
+        var diffMode = gpt2.diffOnly && gpt2.mode === "residual";
+        var rowVals = cur;
+        if (diffMode) {
+          rowVals = cur.map(function (v, i) { return v - (activeLayer > 0 ? (prev[i] || 0) : 0); });
+        }
+        var mean = gpt2Mean(rowVals);
+        var std = Math.max(0.0001, gpt2Std(rowVals, mean));
         var linePts = [];
         for (var d = 0; d < gpt2.visible; d++) {
           var dim = offset + d;
           var cx = plotX + slot * (d + 0.5);
           var x = cx - barW / 2;
           var pv = clamp(((prev[dim] || 0) - mean) / std, -3.2, 3.2);
-          var cv = clamp(((cur[dim] || 0) - mean) / std, -3.2, 3.2);
+          var cv = clamp(((rowVals[dim] || 0) - mean) / std, -3.2, 3.2);
           var py = yMid - pv * half / 2.4;
           var cy = yMid - cv * half / 2.4;
           if (hoverRow && gpt2.hoverDim === dim) {
             g.fillStyle = V.alpha(C.line, 0.14);
             g.fillRect(plotX + slot * d, y0, slot, rowH);
           }
-          g.fillStyle = V.alpha(C.sky, 0.28);
-          g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
+          if (!diffMode) {
+            g.fillStyle = V.alpha(C.sky, 0.28);
+            g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
+          }
           g.fillStyle = cv >= 0 ? V.alpha(palette[0], 0.82) : V.alpha(palette[1], 0.82);
           g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
-          if (activeLayer > 0 && gpt2.mode === "residual") {
+          if (!diffMode && activeLayer > 0 && gpt2.mode === "residual") {
             g.strokeStyle = V.alpha(C.gold, 0.85);
             g.lineWidth = 1;
             g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
