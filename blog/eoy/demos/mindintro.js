@@ -45,8 +45,8 @@
           '</div>' +
         '</section>' +
         '<aside class="ls-mi2-right">' +
-          '<section class="ls-mi2-mary" data-mi-mary data-tip="' + L("Marys Zimmer: Klick zeigt ihr den roten Apfel.", "Mary's room: click to show her the red apple.") + '">' +
-            '<div class="ls-mi2-room"><span class="ls-mi2-apple is-bw"></span><span class="ls-mi2-apple is-red"></span><span class="ls-mi2-room-label">' + L("grau", "grey") + '</span><span class="ls-mi2-room-label is-right">' + L("rot", "red") + '</span></div>' +
+          '<section class="ls-mi2-mary" data-mi-mary>' +
+            '<div class="ls-mi2-room"><span class="ls-mi2-apple is-bw" aria-hidden="true">🍎</span><span class="ls-mi2-apple is-red" aria-hidden="true">🍎</span><span class="ls-mi2-room-label">' + L("grau", "grey") + '</span><span class="ls-mi2-room-label is-right">' + L("rot", "red") + '</span></div>' +
             '<div class="ls-mi2-mary-text">' +
               '<b>Mary\'s Room</b>' +
               '<p>' + L("Mary kennt alle physikalischen Fakten über Farben, sieht aber nie Rot. Was passiert, wenn sie ihn zum ersten Mal sieht?", "Mary knows every physical fact about colour, but never sees red. What happens when she sees it for the first time?") + '</p>' +
