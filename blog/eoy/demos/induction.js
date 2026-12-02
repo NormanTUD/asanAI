@@ -7,7 +7,7 @@
   if (!document.getElementById("ls-induction-style")) {
     var st = document.createElement("style");
     st.id = "ls-induction-style";
-    st.textContent = '.ls-ind-scene{position:relative;width:100%;height:100%;min-height:360px;overflow:hidden;background:transparent}.ls-ind-scene .ls-ind-canvas{display:block;width:100%;height:100%;min-height:360px}.ls-ind-tip{position:absolute;z-index:20;max-width:260px;padding:6px 8px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--ls-canvas-bg,var(--tm-paper,#fff));color:var(--ls-ink,var(--tm-ink,#000));font:13px/1.45 "Open Sans",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.12);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-tip.is-on{opacity:1}.ls-ind-heat{position:absolute;z-index:21;width:270px;padding:6px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-paper,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-heat.is-on{opacity:1}.ls-ind-heat canvas{display:block;width:270px;height:200px}';
+    st.textContent = '.ls-ind-scene{position:relative;width:100%;height:100%;min-height:360px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:transparent}.ls-ind-scene .ls-ind-canvas{display:block;width:100%;height:100%;min-height:360px}.ls-ind-tip{position:absolute;z-index:20;max-width:260px;padding:6px 8px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--ls-canvas-bg,var(--tm-paper,#fff));color:var(--ls-ink,var(--tm-ink,#000));font:13px/1.45 "Open Sans",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.12);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-tip.is-on{opacity:1}.ls-ind-heat{position:absolute;z-index:21;width:270px;padding:6px;border:1px solid var(--tm-line-strong,#b9c8c3);background:var(--tm-paper,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14);pointer-events:none;opacity:0;transition:opacity .12s;border-radius:4px}.ls-ind-heat.is-on{opacity:1}.ls-ind-heat canvas{display:block;width:270px;height:200px}';
     document.head.appendChild(st);
   }
 
@@ -1147,8 +1147,9 @@
       tipEl.classList.remove("is-on");
       drawAttnHeat(heatCtx, layer);
       heatEl.classList.add("is-on");
+      var sy = host.scrollTop || 0;
       var left = Math.max(8, Math.min(x + 14, W - 292));
-      var top = Math.max(8, Math.min(y + 14, H - 222));
+      var top = Math.max(8, Math.min(y - sy + 14, H - 222));
       heatEl.style.left = left + "px";
       heatEl.style.top = top + "px";
     }
@@ -1721,11 +1722,12 @@
       heatEl.classList.remove("is-on");
       tipEl.textContent = hit.text;
       tipEl.classList.add("is-on");
+      var sy = host.scrollTop || 0;
       var left = Math.max(8, Math.min(x + 14, W - 270));
       tipEl.style.left = left + "px";
       tipEl.style.top = "0px";
       var tipH = tipEl.offsetHeight || 0;
-      var top = Math.max(8, Math.min(y + 14, H - tipH - 8));
+      var top = Math.max(8, Math.min(y - sy + 14, H - tipH - 8));
       tipEl.style.top = top + "px";
     }
 
@@ -1741,8 +1743,21 @@
       else drawSequence(ctx);
     }
 
+    function sceneNeededHeight(width, height) {
+      var tight = width < 680 || height < 620;
+      if (!tight) return Math.max(360, height);
+      if (mode === "sequence") return Math.max(height, width < 680 ? 820 : 760);
+      if (mode === "circuit") return Math.max(height, width < 520 ? 760 : 680);
+      if (mode === "copy") return Math.max(height, 520);
+      if (mode === "heads") return Math.max(height, 640);
+      if (mode === "emergence") return Math.max(height, 560);
+      return Math.max(360, height);
+    }
     function fit() {
-      var r = api.fit(canvas, host);
+      var hr = host.getBoundingClientRect();
+      var need = sceneNeededHeight(hr.width, hr.height);
+      canvas.style.height = need + "px";
+      var r = api.fit(canvas, canvas);
       W = r.w;
       H = r.h;
       ctx = r.ctx;
@@ -1777,7 +1792,7 @@
       counter = nextCounter;
       setAria();
       setCanvasTip();
-      draw();
+      fit();
     }
 
     function onTheme() {
