@@ -16,7 +16,9 @@ SR, TB, XF, OUT = 44100, 4096, 40, "wav_out"
 PAL = [196, 208, 220, 118, 48, 45, 39, 63, 129, 201, 213, 250]
 hsh = lambda i: (np.asarray(i, dtype=np.int64) * 2654435761) & 0xFFFFFFFF
 col = lambda i: f"color({PAL[int(hsh(i) >> 16) % len(PAL)]})"
-EXCL = {"autoplay", "video_auto", "video_res", "video_fps", "max_new", "cache"}
+slug = lambda s, n=60: re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")[:n] or "x"
+md5 = lambda o: hashlib.md5(json.dumps(o, default=str).encode()).hexdigest()
+EXCL = {"video_auto", "video_res", "video_fps", "max_new", "cache", "prerender"}
 
 @torch.no_grad()
 def capture(m, tok, text, dev, mx):
@@ -111,6 +113,7 @@ def voice(cyc, amp, semi, f0, p):
     i0 = ph.astype(int) % S; i1 = (i0 + 1) % S; fq = ph - np.floor(ph)
     tab = lambda l: cyc[l, i0] * (1 - fq) + cyc[l, i1] * fq
     y = (tab(l0) * (1 - w) + tab(l1) * w) * mix(amp)
+    if p["trem"] > 0: y = y * (1 - p["trem"] * (.5 + .5 * np.sin(2 * np.pi * 5.5 * np.arange(tot) / SR)))
     env = np.ones(tot); fi, fo = min(tot, int(p["fade_in_ms"] * SR / 1000)), min(tot, int(p["fade_out_ms"] * SR / 1000))
     if fi > 0: env[:fi] = np.linspace(0, 1, fi)
     if fo > 0: env[-fo:] *= np.linspace(1, 0, fo)
@@ -141,6 +144,7 @@ def synth(c, toks, p):
     ID, EN = lens(c.lid), lens(c.le)
     sc = SC[p["scale"]]; n = len(sc); f0 = 440 * 2 ** ((p["base"] - 69) / 12 + p["octave"]); md = p["pitch_mode"]
     if ID is None and "lens" in md: md = "chord"
+    dts = [0.] if p["detune"] == 0 else [-p["detune"], p["detune"]]
     vs = []
     for s in srcs:
         V, R = view(P[s][0]), view(P[s][1])
@@ -160,14 +164,17 @@ def synth(c, toks, p):
             elif md == "rise": semi = quant(rl * 12, sc)
             semi = base + semi
             ta = p["bright_amt"] * np.clip(EN[:, v], 0, 1) if (p["lens_bright"] and EN is not None) else np.zeros(tn)
-            d = p["amp_depth"]
-            sig = voice(cycles(V[:, v], f0 * 2 ** (semi.max() / 12), p, ta), (1 - d) + d * rl ** .7, semi, f0, p)
+            d = p["amp_depth"]; cy = cycles(V[:, v], f0 * 2 ** (semi.max() / 12 + max(dts) / 1200), p, ta)
             if p["source"] == "split": gl, gr = (1., .2) if s == "attn" else (.2, 1.)
             elif p["stereo"]:
                 pan = .5 + ((v / (nv - 1) if nv > 1 else .5) - .5) * p["pan_width"]
                 gl, gr = np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)
             else: gl = gr = .707
-            vs.append((sig, int(v * p["stagger_ms"] * SR / 1000), gl, gr))
+            for j, dc in enumerate(dts):
+                sig = voice(cy, (1 - d) + d * rl ** .7, semi, f0 * 2 ** (dc / 1200), p)
+                a, b = (gl, gr) if j == 0 else (gr, gl)
+                k = 1. if len(dts) == 1 else .7
+                vs.append((sig, int(v * p["stagger_ms"] * SR / 1000), a * k, b * k))
     N = max(o + len(g) for g, o, _, _ in vs); out = np.zeros((N, 2), np.float32)
     for g, o, gl, gr in vs: out[o:o + len(g), 0] += g * gl; out[o:o + len(g), 1] += g * gr
     if p["reverb"] > 0: out = reverb(out, float(p["reverb"]))
@@ -280,13 +287,15 @@ SPEC = [
     ("stereo", "Stereo", "switch", None, True),
     ("pan_width", "Pan-Breite", "select", [("schmal", .3), ("mittel", .6), ("breit", .8), ("voll", 1.)], .8),
     ("amp_depth", "Dynamik folgt Norm", "select", [("konstant", 0.), ("leicht", .35), ("normal", .7), ("voll", 1.)], .7),
+    ("trem", "Tremolo", "select", [("aus", 0.), ("sanft", .15), ("mittel", .35), ("stark", .6)], 0.),
+    ("detune", "Detune/Chorus (Cent)", "select", [("aus", 0.), ("5", 5.), ("12", 12.), ("25", 25.)], 0.),
     ("fade_in_ms", "Fade-in ms", "input", None, 20), ("fade_out_ms", "Fade-out ms", "input", None, 350),
     ("drive", "Saettigung", "select", [("weich", .5), ("normal", 1.2), ("warm", 2.5), ("hart", 5.)], 1.2),
     ("reverb", "Raum", "select", [("trocken", 0), ("Raum", .8), ("Halle", 2.), ("Kathedrale", 4.)], 2.),
     ("volume", "Lautstaerke 0..1", "input", None, .8),
     ("max_new", "Max. neue Tokens (ohne Haken)", "input", None, 40),
-    ("autoplay", "Auto-Play nach Run", "switch", None, True),
     ("cache", "WAV-Cache benutzen", "switch", None, True),
+    ("prerender", "Einzeltokens beim Run vorrendern", "switch", None, False),
     ("video_auto", "Video automatisch nach Run", "switch", None, False),
     ("video_res", "Video-Aufloesung", "select", [("720p", 720), ("1080p", 1080), ("4K", 2160)], 1080),
     ("video_fps", "Video-FPS", "select", [("15", 15), ("24", 24), ("30", 30), ("60", 60)], 24),
@@ -344,19 +353,19 @@ def strip(c, t, cur, w):
 class SoundApp(App):
     CSS = """#top{height:3;} #prompt{width:1fr;} #one{width:20;} #pred{height:auto;padding:0 1;} #mid{height:1fr;}
     #tokens{width:42;} #vizscroll{width:1fr;border:round $accent;} #viz{padding:0 1;} #think{height:4;padding:0 1;}
-    #buttons{height:3;} #all{min-width:20;} #status{height:1;padding:0 1;color:$text-muted;}"""
-    BINDINGS = [("f5", "pall", "Alles"), ("f6", "psel", "Markierte"), ("f7", "psolo", "Solo"), ("f8", "stop", "Stop"),
+    #buttons{height:3;} #all{min-width:24;} #status{height:1;padding:0 1;color:$text-muted;}"""
+    BINDINGS = [("f5", "pall", "Alle abspielen"), ("f6", "psel", "Markierte"), ("f7", "psolo", "Solo"), ("f8", "stop", "Stop"),
                 ("f3", "up", "Hoch"), ("f4", "down", "Runter"), ("f10", "toggle", "Haken"), ("f2", "options", "Optionen"),
                 ("f9", "path", "Pfad"), ("f11", "video", "Video"), ("ctrl+t", "one", "1 Token"), ("ctrl+r", "run", "Run")]
     def __init__(self, m, tok, dev, mname):
         super().__init__(); self.m, self.tok, self.dev, self.mname = m, tok, dev, mname
         self.p = dict(DEF); self.c = self.vis = self._play = self._shown = self._hl = self.last = None
-        self.vs = 1.0; self.sel = set(); self.blk = {}; self.text = ""; self.mx = 1
+        self.vs = 1.0; self.sel = set(); self.blk = {}; self.text = ""; self.mx = 1; self.dir = OUT
         os.makedirs(OUT, exist_ok=True)
     def compose(self):
         yield Header()
         with Horizontal(id="top"):
-            yield Input(value="The capital of France is", id="prompt", placeholder="Text, Enter = Generieren")
+            yield Input(value="The capital of France is", id="prompt", placeholder="Text, Enter = Generieren + Speichern")
             yield Checkbox("nur 1 Token", True, id="one"); yield Button("Run", id="run", variant="primary")
         yield Static("", id="pred")
         with Horizontal(id="mid"):
@@ -364,14 +373,14 @@ class SoundApp(App):
             with VerticalScroll(id="vizscroll"): yield Static("", id="viz")
         yield Static("", id="think")
         with Horizontal(id="buttons"):
-            yield Button("▶  ALLES", id="all", variant="success"); yield Button("▶ Markierte", id="sel")
+            yield Button("▶  ALLE ABSPIELEN", id="all", variant="success"); yield Button("▶ Markierte", id="sel")
             yield Button("▶ Solo", id="solo"); yield Button("■ Stop", id="stop", variant="error")
             yield Button("🎬 Video", id="vid"); yield Button("⚙ Optionen", id="opts")
-        yield Static("Klick auf ein Token = solo abspielen · F10 = Haken", id="status"); yield Footer()
+        yield Static("Enter = generieren + speichern (kein Autoplay) · Klick auf Token = solo · F10 = Haken", id="status"); yield Footer()
     def on_mount(self):
         for w in [*self.query(Button), *self.query(Checkbox), self.query_one("#tokens"), self.query_one("#vizscroll")]:
             w.can_focus = False
-        self.query_one("#prompt", Input).focus(); self.set_interval(.08, self.tick); self.action_run()
+        self.query_one("#prompt", Input).focus(); self.set_interval(.1, self.tick); self.action_run()
     def st(self, m): self.query_one("#status", Static).update(Text(m))
     def refocus(self):
         pr = self.query_one("#prompt", Input)
@@ -383,12 +392,13 @@ class SoundApp(App):
         if self.c:
             s, P = prep(self.c, self.p); self.vis = P[s[0]][0]
             self.vs = float(np.percentile(np.abs(self.vis), 99)) + 1e-9; self._shown = None; self.blk.clear()
-    def base(self, toks, p):
-        slug = re.sub(r"[^A-Za-z0-9]+", "_", self.text).strip("_")[:60] or "prompt"
-        key = json.dumps([self.mname, self.text, self.mx, list(toks), {k: v for k, v in sorted(p.items()) if k not in EXCL}], default=str)
-        return f"{slug}_{hashlib.md5(key.encode()).hexdigest()}"
+    def wavpath(self, toks, p):
+        c = self.c; n = len(toks)
+        w = "alle" if n == c.T else f"tok{toks[0]:02d}_{slug(c.tokens[toks[0]], 20)}" if n == 1 else "sel_" + "-".join(map(str, toks))[:30]
+        h = md5([self.mname, self.text, self.mx, list(toks), {k: v for k, v in sorted(p.items()) if k not in EXCL}])
+        return os.path.join(self.dir, f"{slug(self.text, 50)}_{w}_{h}.wav")
     def render_file(self, toks, p):
-        wp = os.path.join(OUT, self.base(toks, p) + ".wav"); info = mkinfo(self.c, toks, p)
+        wp = self.wavpath(toks, p); info = mkinfo(self.c, toks, p)
         if p["cache"] and os.path.exists(wp): return readwav(wp), info, wp, True
         a = synth(self.c, toks, p); writewav(wp, a); return a, info, wp, False
     def action_run(self):
@@ -398,36 +408,41 @@ class SoundApp(App):
         self.action_stop(); self.st("1/3 generiere und analysiere ...")
         self.run_worker(lambda: self._job(t, mx), thread=True, exclusive=True, group="cap")
     def _job(self, t, mx):
+        ui = self.call_from_thread
         try:
             c = capture(self.m, self.tok, t, self.dev, mx)
-            self.call_from_thread(self._done, c, t, mx)
-            self.call_from_thread(self.st, "2/3 rendere Audio (wird gespeichert) ...")
-            toks, p = list(range(c.T)), dict(self.p)
-            r = self.render_file(toks, p)
-        except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
-        self.call_from_thread(self._start, *r, toks, p, p["autoplay"])
-        if p["video_auto"]: self.call_from_thread(self.action_video)
-    def _done(self, c, t, mx):
-        self.c, self.text, self.mx = c, t, mx; self.sel = set(range(c.T)); ol = self.query_one("#tokens", OptionList)
+            d = os.path.join(OUT, f"{slug(t, 60)}_{md5([self.mname, t, mx])}"); os.makedirs(d, exist_ok=True)
+            ui(self._done, c, t, mx, d)
+            ui(self.st, "2/3 rendere Gesamtdatei ...")
+            p = dict(self.p); r = self.render_file(list(range(c.T)), p)
+            ui(self._start, *r, False)
+            if p["prerender"] and c.T > 1:
+                for i in range(c.T):
+                    ui(self.st, f"3/3 Einzeltoken {i + 1}/{c.T} ..."); self.render_file([i], p)
+            ui(self.st, f"fertig · bereit zum Abspielen · Ordner: {d}")
+        except Exception as e: ui(self.st, f"Fehler: {e!r}"); return
+        if p["video_auto"]: ui(self.action_video)
+    def _done(self, c, t, mx, d):
+        self.c, self.text, self.mx, self.dir = c, t, mx, d; self.sel = set(range(c.T)); ol = self.query_one("#tokens", OptionList)
         ol.clear_options(); ol.add_options([Option(self.lab(i)) for i in range(c.T)]); ol.highlighted = c.T - 1
         self.query_one("#pred", Static).update(Text.assemble(("Text: ", "dim"), c.ptxt, (c.gtxt, "bold green"),
             (f"\n{c.T - c.n0} neue Tokens{'  ·  <|endoftext|> erreicht' if c.ended else ''}", "dim")))
         self.refresh_vis(); self.refocus()
     def play(self, toks):
         if not toks: self.st("Keine Tokens ausgewaehlt."); return
-        self.st("rendere Audio ..."); p = dict(self.p)
+        self.st("lade/rendere Audio ..."); p = dict(self.p)
         self.run_worker(lambda: self._rend(toks, p), thread=True, exclusive=True, group="render")
     def _rend(self, toks, p):
         try: r = self.render_file(toks, p)
         except Exception as e: self.call_from_thread(self.st, f"Fehler: {e!r}"); return
-        self.call_from_thread(self._start, *r, toks, p, True)
-    def _start(self, a, info, wp, hit, toks, p, go):
-        self.action_stop(); self.last = dict(a=a, info=info, wp=wp, p=p)
+        self.call_from_thread(self._start, *r, True)
+    def _start(self, a, info, wp, hit, go):
+        self.action_stop(); self.last = dict(a=a, info=info, wp=wp, p=dict(self.p))
         msg = f"{'Cache' if hit else 'gespeichert'}: {wp}  ({len(a) / SR:.1f}s)"
         if go and sd is not None:
             sd.play(a, SR); info.update(t0=time.monotonic(), dur=len(a) / SR); self._play = info; msg = "spiele · " + msg
         elif go: msg = "sounddevice fehlt · " + msg
-        else: msg = "bereit (F5 spielt) · " + msg
+        else: msg = "bereit · " + msg
         self.st(msg)
     def action_pall(self): self.c and self.play(list(range(self.c.T)))
     def action_psel(self): self.c and self.play(sorted(self.sel))
@@ -448,7 +463,7 @@ class SoundApp(App):
     def action_one(self): cb = self.query_one("#one", Checkbox); cb.value = not cb.value
     def action_path(self): self.st(f"Letzte Datei: {self.last['wp']}" if self.last else "Noch nichts gerendert.")
     def action_video(self):
-        if not self.last: self.st("Erst Audio rendern (Run)."); return
+        if not self.last: self.st("Erst Run druecken."); return
         L, res, fps = self.last, int(self.p["video_res"]), int(self.p["video_fps"])
         self.st(f"Video {res}p {fps}fps startet ...")
         self.run_worker(lambda: self._vid(L, res, fps), thread=True, exclusive=True, group="vid")
@@ -512,6 +527,7 @@ class SoundApp(App):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu"); a = ap.parse_args()
+    torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
     print("lade Modell ...")
     tok = AutoTokenizer.from_pretrained(a.model)
     m = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float32).to(a.device).eval()
