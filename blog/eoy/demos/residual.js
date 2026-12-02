@@ -8,6 +8,11 @@
     var ease = core.ease;
     var clamp = core.clamp;
     var esc = core.esc;
+    function escAttr(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
     var SENTENCE = DE ? "Die Katze saß auf der Matte weil sie müde war" : "The cat sat on the mat because she was tired";
     var SENTENCE_PAIRS = DE
       ? [["Die", ""], ["Katze", "att"], ["saß", "ffn"], ["auf", ""], ["der", ""], ["Matte", ""], ["weil", ""], ["sie", "att"], ["müde", "ffn"], ["war", ""]]
@@ -285,6 +290,14 @@
       sliding: false,
       userStopped: false,
       diffOnly: false,
+      diffMix: 0,
+      diffTarget: 0,
+      diffFrom: 0,
+      diffStart: 0,
+      diffLayerFrom: 0,
+      diffLayerTo: 0,
+      diffLayerMix: 1,
+      diffLayerStart: 0,
       compare: -1,
       controlsMode: ""
     };
@@ -370,6 +383,15 @@
       var a = qwenMatrixRow(sampleIndex, tokenIndex, lo, dims);
       var b = qwenMatrixRow(sampleIndex, tokenIndex, hi, dims);
       return a.map(function (v, i) { return v + ((b[i] == null ? v : b[i]) - v) * t; });
+    }
+    function qwenDeltaRow(sampleIndex, tokenIndex, layerIndex, dims) {
+      var src = qwenMatrixOf(sampleIndex);
+      if (!src) return [];
+      var li = Math.max(0, Math.min(src.length - 1, Math.floor(layerIndex)));
+      var cur = qwenMatrixRow(sampleIndex, tokenIndex, li, dims);
+      if (li === 0) return cur;
+      var prev = qwenMatrixRow(sampleIndex, tokenIndex, li - 1, dims);
+      return cur.map(function (v, i) { return v - (prev[i] || 0); });
     }
     function gpt2Row(tokenIndex, layerIndex, dims) {
       return qwenMatrixRow(gpt2.sample, tokenIndex, layerIndex, dims);
@@ -475,7 +497,7 @@
       var t0 = performance.now();
       qlog("predictions:start", qwenPredictionsAsset());
       prefetchQwenMatrix(0);
-      fetch(qwenPredictionsAsset(), { cache: "force-cache" }).then(function (res) {
+      fetch(qwenPredictionsAsset(), { cache: "no-cache" }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.text().then(function (txt) {
           var t1 = performance.now();
@@ -1306,6 +1328,13 @@
       gpt2.dimOffset = 0;
       gpt2.layer = 0;
       gpt2.target = 0;
+      gpt2.diffMix = gpt2.diffOnly ? 1 : 0;
+      gpt2.diffTarget = gpt2.diffMix;
+      gpt2.diffStart = 0;
+      gpt2.diffLayerFrom = 0;
+      gpt2.diffLayerTo = 0;
+      gpt2.diffLayerMix = 1;
+      gpt2.diffLayerStart = 0;
       gpt2.userStopped = wasStopped;
       gpt2.playing = !wasStopped && !reduced;
       gpt2.nextAt = performance.now() + 900;
@@ -1384,11 +1413,50 @@
       var topHere = top.slice(0, 5).map(function (p) {
         return '<span style="white-space:nowrap">d' + p[0] + ' <small style="color:var(--ls-muted,#758198)">A ' + fmtV(p[1]) + ' / B ' + fmtV(p[2]) + '</small> <b style="font-weight:600">Δ ' + (p[3] >= 0 ? "+" : "−") + fmtV(Math.abs(p[3])) + '</b></span>';
       }).join(" · ");
+      var lensA = sA.lens || [], lensB = sB.lens || [];
+      var lensCount = Math.max(lensA.length, lensB.length);
+      function lensTitle(entry) {
+        return (entry || []).slice(0, 5).map(function (d) {
+          return String(d.token).replace(/^ /, "␣") + " " + (d.prob * 100).toFixed(1) + "%";
+        }).join(" · ");
+      }
+      function lensLine(entry, tag, color) {
+        var best = entry && entry[0];
+        var tok = best ? escAttr(String(best.token).replace(/^ /, "␣")) : "–";
+        var pct = best ? Math.round(best.prob * 100) : 0;
+        var alpha = best ? Math.max(0.35, Math.min(1, best.prob * 2.2)) : 0.25;
+        return '<span style="display:flex;gap:3px;align-items:baseline;max-width:100%;overflow:hidden;white-space:nowrap;color:' + color + '">' +
+          '<b style="font-size:8px;font-weight:700">' + tag + '</b>' +
+          '<span style="font-size:9px;overflow:hidden;text-overflow:ellipsis;opacity:' + alpha.toFixed(2) + '">' + tok + '</span>' +
+          '<small style="font-size:8px;color:var(--ls-muted,#758198)">' + pct + '%</small></span>';
+      }
+      var lensCells = [];
+      for (var ll = 0; ll < lensCount; ll++) {
+        var ea = lensA[ll], eb = lensB[ll];
+        if ((!ea || !ea.length) && (!eb || !eb.length)) continue;
+        var lensCurrent = ll === Math.round(gpt2.target);
+        var lensText = "Layer " + ll + " · A: " + lensTitle(ea) + " · B: " + lensTitle(eb);
+        lensCells.push('<button type="button" data-qwen-layer="' + ll + '" title="' + escAttr(lensText) + '" style="' +
+          'appearance:none;border:1px solid ' + (lensCurrent ? 'var(--ls-gold,#e7ad55)' : 'var(--ls-line,#d8d2c4)') + ';' +
+          'background:' + (lensCurrent ? 'var(--ls-gold-soft,#f6e2bd)' : 'var(--ls-paper,#fffdf8)') + ';' +
+          'font:600 9px/1.1 "Open Sans",sans-serif;letter-spacing:0;text-transform:none;padding:2px 5px;' +
+          'min-width:78px;max-width:124px;border-radius:3px;cursor:pointer;text-align:left;' +
+          'display:inline-flex;flex-direction:column;gap:1px">' +
+          '<small style="font-size:8px;color:var(--ls-muted,#758198);font-weight:600">L' + ll + '</small>' +
+          lensLine(ea, "A", "var(--ls-blue,#3f6fb3)") +
+          lensLine(eb, "B", "var(--ls-petrol,#004b6f)") +
+          '</button>');
+      }
+      var lensHTML = lensCells.length
+        ? '<span style="color:var(--ls-muted,#758198);margin-top:2px">' + (DE ? "Logit-Linse pro Layer (letztes Token, A/B, Layer anklickbar):" : "Logit lens per layer (last token, A/B, click a layer):") + '</span>' +
+          '<span style="display:flex;flex-wrap:wrap;gap:3px 4px">' + lensCells.join("") + '</span>'
+        : "";
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + (DE ? "Vergleich" : "compare") + ' · ' + modeLabel + (gpt2.diffOnly && gpt2.mode === "residual" ? ' · Δ' : '') + '</span>' +
         '<b>' + (DE ? "Letztes Token: A „" : "last token: A “") + esc(sA.text.trim()) + (DE ? "“ vs B „" : "” vs B “") + esc(sB.text.trim()) + (DE ? "“" : "”") + '</b>' +
         '<span>' + (DE ? "gleiche Werte in Layer " : "similar values in layer ") + li + ': ' + similar + ' / ' + gpt2.hidden + ' (' + (DE ? "≤1 % Abweichung" : "≤1% difference") + ')' +
           ' · ' + (DE ? "größtes Δ hier " : "largest Δ here ") + fmtV(maxHere) + '</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:3px 14px">' + preds(sA, "A") + preds(sB, "B") + '</span>' +
+        lensHTML +
         '<span>' + (DE ? "Layer mit größtem mittleren Δ: " : "layer with largest mean Δ: ") + bestLayer + ' · d' + bestDim + ' · A ' + fmtV(bestLayerA) + ' / B ' + fmtV(bestLayerB) + ' · Δ ' + fmtV(bestLayerDiff) + '</span>' +
         '<span>' + (DE ? "größte Unterschiede: " : "largest differences: ") + topHere + '</span>' +
         '<span style="color:var(--ls-muted,#758198)">' + (DE ? "A oben, B unten · gleiche Layer und Dimensionen · pro Token normiert" : "A above, B below · same layer and dimensions · normalised per token") + '</span>';
@@ -1419,6 +1487,29 @@
           '<b style="font-weight:600">' + esc(String(d.token).replace(/^ /, "␣")) + '</b>' +
           '<small style="color:var(--ls-muted,#758198)">' + (d.prob * 100).toFixed(1) + '%</small></span>';
       }).join("");
+      var lens = (s.lens || []).map(function (entry, i) {
+        var best = entry && entry[0];
+        var tok = best ? escAttr(String(best.token).replace(/^ /, "␣")) : "–";
+        var pct = best ? Math.round(best.prob * 100) : 0;
+        var title = "Layer " + i + ": " + (entry || []).slice(0, 5).map(function (d) {
+          return String(d.token).replace(/^ /, "␣") + " " + (d.prob * 100).toFixed(1) + "%";
+        }).join(" · ");
+        var current = i === Math.round(gpt2.target);
+        var alpha = best ? Math.max(0.35, Math.min(1, best.prob * 2.2)) : 0.25;
+        return '<button type="button" data-qwen-layer="' + i + '" title="' + escAttr(title) + '" style="' +
+          'appearance:none;border:1px solid ' + (current ? 'var(--ls-gold,#e7ad55)' : 'var(--ls-line,#d8d2c4)') + ';' +
+          'background:' + (current ? 'var(--ls-gold-soft,#f6e2bd)' : 'var(--ls-paper,#fffdf8)') + ';' +
+          'color:var(--ls-petrol,#004b6f);font:600 9px/1.15 "Open Sans",sans-serif;letter-spacing:0;text-transform:none;' +
+          'padding:2px 5px;min-width:52px;max-width:92px;border-radius:3px;cursor:pointer;text-align:left;' +
+          'display:inline-flex;flex-direction:column;gap:1px">' +
+          '<span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:' + alpha.toFixed(2) + '">' + tok + '</span>' +
+          '<small style="color:var(--ls-muted,#758198);font-size:8px;font-weight:600;letter-spacing:0;text-transform:none">L' + i + ' · ' + pct + '%</small>' +
+          '</button>';
+      }).join("");
+      var lensHTML = lens
+        ? '<span style="color:var(--ls-muted,#758198);margin-top:2px">' + (DE ? "Logit-Linse pro Layer (letztes Token, Layer anklickbar):" : "Logit lens per layer (last token, click a layer):") + '</span>' +
+          '<span style="display:flex;flex-wrap:wrap;gap:3px 4px">' + lens + '</span>'
+        : "";
       var isDiff = gpt2.diffOnly && gpt2.mode === "residual";
       var mat = gpt2Matrix();
       var prof = (s.stats && s.stats[statKey]) || [];
@@ -1477,8 +1568,26 @@
         '<span style="font-variant-numeric:tabular-nums">' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + mxTxt + rangeTxt + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
         '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Nächster Token für „" : "next token for “") + esc(s.text.trim()) + (DE ? "“ (top 8)" : "” (top 8)") + '</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:3px 12px">' + topItems + '</span>' +
+        lensHTML +
         '<span style="display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:4px" title="' + (isDiff ? (DE ? "Schichtprofil: max |Δ| pro Schicht" : "layer profile: max |Δ| per layer") : (DE ? "Schichtprofil: max |x| pro Schicht" : "layer profile: max |x| per layer")) + '">' + bars + '</span>' +
         '<span style="color:var(--ls-muted,#758198)">' + (isDiff ? (DE ? "Größte Updates in dieser Schicht: " : "largest updates this layer: ") : (DE ? "Größte Dimensionen in dieser Schicht: " : "largest dimensions this layer: ")) + topDims + '</span>';
+    }
+    function animateDiff(on) {
+      gpt2.diffFrom = clamp(gpt2.diffMix, 0, 1);
+      gpt2.diffTarget = on ? 1 : 0;
+      if (reduced) {
+        gpt2.diffMix = gpt2.diffTarget;
+        gpt2.diffStart = 0;
+      } else {
+        gpt2.diffStart = performance.now();
+      }
+      if (on) {
+        var moving = Math.abs(gpt2.target - gpt2.layer) > 0.002;
+        gpt2.diffLayerFrom = gpt2.layer;
+        gpt2.diffLayerTo = gpt2.target;
+        gpt2.diffLayerMix = moving && !reduced ? 0 : 1;
+        gpt2.diffLayerStart = moving && !reduced ? performance.now() : 0;
+      }
     }
     function buildQwenControls() {
       if (!gpt2.samples) return;
@@ -1552,9 +1661,11 @@
       diffBox.checked = !!gpt2.diffOnly;
       diffBox.addEventListener("change", function () {
         gpt2.diffOnly = diffBox.checked;
+        animateDiff(gpt2.diffOnly);
         qlog("diff:toggle", { on: gpt2.diffOnly, mode: gpt2.mode });
         sync();
         draw();
+        ensureLoop();
       });
       diffLabel.appendChild(diffBox);
       diffLabel.appendChild(document.createTextNode(DE ? " nur Differenzen" : " only differences"));
@@ -1591,10 +1702,14 @@
 
         var cur = qwenTokenValueAt(sampleIndex, t, gpt2.layer, gpt2.hidden);
         var prev = qwenMatrixRow(sampleIndex, t, prevLayer, gpt2.hidden);
-        var diffMode = gpt2.diffOnly && gpt2.mode === "residual";
+        var diffMix = gpt2.mode === "residual" ? clamp(gpt2.diffMix, 0, 1) : 0;
         var rowVals = cur;
-        if (diffMode) {
-          rowVals = cur.map(function (v, i) { return v - (activeLayer > 0 ? (prev[i] || 0) : 0); });
+        if (diffMix > 0) {
+          var da = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerFrom, gpt2.hidden);
+          var db = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerTo, gpt2.hidden);
+          var dm = clamp(gpt2.diffLayerMix, 0, 1);
+          var deltaVals = da.map(function (v, i) { return v + ((db[i] == null ? v : db[i]) - v) * dm; });
+          rowVals = cur.map(function (v, i) { return v + ((deltaVals[i] == null ? v : deltaVals[i]) - v) * diffMix; });
         }
         var mean = gpt2Mean(rowVals);
         var std = Math.max(0.0001, gpt2Std(rowVals, mean));
@@ -1611,14 +1726,14 @@
             g.fillStyle = V.alpha(C.line, 0.14);
             g.fillRect(plotX + slot * d, y0, slot, rowH);
           }
-          if (!diffMode) {
-            g.fillStyle = V.alpha(C.sky, 0.28);
+          if (diffMix < 0.999) {
+            g.fillStyle = V.alpha(C.sky, 0.28 * (1 - diffMix));
             g.fillRect(x, Math.min(yMid, py), barW, Math.max(1, Math.abs(py - yMid)));
           }
           g.fillStyle = cv >= 0 ? V.alpha(palette[0], 0.82) : V.alpha(palette[1], 0.82);
           g.fillRect(x, Math.min(yMid, cy), barW, Math.max(1, Math.abs(cy - yMid)));
-          if (!diffMode && activeLayer > 0 && gpt2.mode === "residual") {
-            g.strokeStyle = V.alpha(C.gold, 0.85);
+          if (diffMix < 0.999 && activeLayer > 0 && gpt2.mode === "residual") {
+            g.strokeStyle = V.alpha(C.gold, 0.85 * (1 - diffMix));
             g.lineWidth = 1;
             g.beginPath(); g.moveTo(cx, py); g.lineTo(cx, cy); g.stroke();
           }
@@ -1699,7 +1814,14 @@
       var offset = Math.round(gpt2.dimOffset);
       var barW = Math.max(1, Math.min(7, slot * 0.72));
       var activeLayer = Math.round(gpt2.layer);
-      var prevLayer = gpt2.layer - activeLayer < 0.04 ? Math.max(0, activeLayer - 1) : activeLayer;
+      var prevLayer = Math.max(0, Math.ceil(gpt2.layer) - 1);
+      if (gpt2.diffOnly && gpt2.mode === "residual" && gpt2.diffLayerTo !== gpt2.target) {
+        gpt2.diffLayerFrom = gpt2.diffLayerTo;
+        gpt2.diffLayerTo = gpt2.target;
+        gpt2.diffLayerMix = 0;
+        gpt2.diffLayerStart = reduced ? 0 : now;
+        if (reduced) gpt2.diffLayerMix = 1;
+      }
       gpt2.hits = [];
       gpt2.tokenHits = [];
       gpt2.layerHits = [];
@@ -2016,6 +2138,22 @@
       }
     }
     function stepGpt2(now) {
+      if (gpt2.diffStart) {
+        var dt = clamp((now - gpt2.diffStart) / 620, 0, 1);
+        gpt2.diffMix = gpt2.diffFrom + (gpt2.diffTarget - gpt2.diffFrom) * ease(dt);
+        if (dt >= 1) {
+          gpt2.diffMix = gpt2.diffTarget;
+          gpt2.diffStart = 0;
+        }
+      }
+      if (gpt2.diffLayerStart) {
+        var dl = clamp((now - gpt2.diffLayerStart) / 620, 0, 1);
+        gpt2.diffLayerMix = ease(dl);
+        if (dl >= 1) {
+          gpt2.diffLayerMix = 1;
+          gpt2.diffLayerStart = 0;
+        }
+      }
       if (!gpt2.data || reduced) return;
       if (gpt2.tokenStart) {
         gpt2.tokenMix = clamp((now - gpt2.tokenStart) / 620, 0, 1);
@@ -2066,7 +2204,7 @@
       if (phase === "gpt2") syncGpt2Slider();
       draw(now);
       if (running && !reduced && (phase === "stream" || noteStart ||
-        (phase === "gpt2" && (gpt2.playing || Math.abs(gpt2.target - gpt2.layer) > 0.002)))) ensureLoop();
+        (phase === "gpt2" && (gpt2.playing || gpt2.diffStart || gpt2.diffLayerStart || Math.abs(gpt2.target - gpt2.layer) > 0.002)))) ensureLoop();
     }
     function resetStream() {
       baseShown = START_BASE.slice(); attnShown = zeros(); ffnShown = zeros();
@@ -2442,7 +2580,8 @@
       resume: function () {
         running = true;
         draw();
-        if (phase === "stream" || noteStart || (phase === "gpt2" && gpt2.playing)) ensureLoop();
+        if (phase === "stream" || noteStart ||
+          (phase === "gpt2" && (gpt2.playing || gpt2.diffStart || Math.abs(gpt2.target - gpt2.layer) > 0.002))) ensureLoop();
       },
       destroy: function () {
         running = false;

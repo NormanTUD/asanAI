@@ -11,6 +11,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 
 MODEL = "Qwen/Qwen2-0.5B"
 TOPK = 20
+LENS_TOPK = 5
 
 # Deliberately short prompts that end at a prediction point. The first three are
 # the exact same statement in EN / DE / FR; every last token is "is"/"ist"/"est"
@@ -54,6 +55,8 @@ model = AutoModelForCausalLM.from_pretrained(
 blk = model.model.layers
 n_layers = model.config.num_hidden_layers
 hidden = model.config.hidden_size
+final_norm = model.model.norm
+lm_head = model.get_output_embeddings()
 print(f"[load] layers={n_layers} hidden={hidden}")
 
 full = {
@@ -96,6 +99,18 @@ for s in SENTENCES:
     top = [{"token": tok.decode([int(i)]), "prob": round(float(p), 6)}
            for p, i in zip(topv, topi)]
 
+    # Logit lens: apply the final RMSNorm and the tied unembedding to every
+    # layer's residual stream at the last token, so the view can show how the
+    # next-token prediction develops layer by layer.
+    lens = []
+    for h in out.hidden_states:
+        with torch.inference_mode():
+            lens_probs = torch.softmax(lm_head(final_norm(h[0, -1:]))[0].float(), dim=-1)
+        lens_v, lens_i = torch.topk(lens_probs, LENS_TOPK)
+        lens.append([{"token": tok.decode([int(i)]), "prob": round(float(p), 6)}
+                     for p, i in zip(lens_v, lens_i)])
+    lens[-1] = top[:LENS_TOPK]
+
     def maxabs(mat):  # mat [token][dim]
         return max(abs(x) for row in mat for x in row)
 
@@ -111,7 +126,7 @@ for s in SENTENCES:
     full["samples"].append({
         "text": s, "tokens": toks, "residual": residual,
         "attn_out": attn, "ffn_out": ffn, "attn_weights": attn_w,
-        "top": top, "stats": stats,
+        "top": top, "lens": lens, "stats": stats,
     })
     print(f"\n[{time.time()-t0:5.2f}s] {' '.join(repr(t) for t in toks)}  (T={T})")
     print("   top20:", ", ".join(f"{d['token']!r} {d['prob']*100:.2f}%" for d in top))
