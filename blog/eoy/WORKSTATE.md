@@ -68,8 +68,13 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
   - delta rows come from `qwenDeltaRow(...)`,
   - `diffLayerMix` eases from 0 to 1 over 620 ms.
 - This crossfades directly from the old layer delta to the new target delta. It deliberately avoids sweeping through every unstable intermediate delta when jumping several layers.
-- The main bars blend from full values to the crossfaded delta:
-  - `rowVals = cur + (deltaVals - cur) * diffMix`.
+- Normalisation is done separately for the full row and for each delta endpoint, then the **normalised bar positions** are blended:
+  - `curN` from full `cur`,
+  - `daN` and `dbN` from the two delta rows,
+  - `deltaN = lerp(daN, dbN, diffLayerMix)`,
+  - `rowN = lerp(curN, deltaN, diffMix)`.
+- This avoids re-normalising blended values, which caused visible bar-scale breathing during the transition.
+- The HTML readout is crossfaded on diff toggle only: `renderQwenReadout(true)` clones the old readout, paints it opaque, swaps in the new content, and fades the old layer out over 620 ms.
 - Ghost bars / gold connectors use `prevLayer = max(0, ceil(gpt2.layer) - 1)`, which removes the old jump at the first 4% after a layer boundary.
 
 ## Recent changes in this session
@@ -82,7 +87,8 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
      - `gpt2.diffLayerFrom` / `gpt2.diffLayerTo`,
      - `gpt2.diffLayerMix` / `gpt2.diffLayerStart`,
      - 620 ms ease, matching the other 620 ms transitions.
-   - `drawQwenRows` now uses the crossfaded delta for diff mode instead of `cur - prev * diffMix`.
+   - `drawQwenRows` now blends normalised positions (`curN`, `daN`, `dbN`) rather than normalising blended raw values.
+   - This removes bar-scale breathing during the transition.
    - Headless frame tests now show a smooth bell-shaped change instead of sharp jumps.
    - Ghost bars / connectors now use `prevLayer = max(0, ceil(gpt2.layer) - 1)` in the Qwen view.
 
@@ -101,6 +107,11 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
    - Normal label: `Logit lens per layer (last token, click a layer):` / German equivalent.
    - Compare label: `Logit lens per layer (last token, A/B, click a layer):` / German equivalent.
 
+5. **Crossfaded the HTML readout on diff toggle**
+   - `renderQwenReadout(fade)` clones the old readout, covers the new content with it, and fades the clone out over 620 ms.
+   - The diff toggle calls `sync(true)` so the canvas and the readout animate together.
+   - Repeated toggles remove previously cloned ghost layers before cloning.
+
 ## Verification already done
 
 - `demos/residual.js` parses with `esprima`.
@@ -117,12 +128,13 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
   - no console errors.
 - Normal layer animation:
   - smooth, monotonically settling frame differences.
-- Diff-only layer jump:
-  - smooth bell-shaped crossfade,
+- Diff-only layer jump (autoplay stopped, jump to layer 8):
+  - smooth bell-shaped crossfade in canvas frame differences,
   - no sharp first-frame jump from the old `prevLayer` logic,
   - no console errors.
 - Diff-only toggle:
   - smooth bell-shaped fade over roughly 620 ms,
+  - readout region now changes over the same transition instead of switching in one frame,
   - no console errors.
 - Temporary `_preview19.html` was removed; HTTP server and Chromium were stopped.
 
@@ -273,8 +285,8 @@ They may disappear with `/tmp`; recreate using the CDP helper if needed.
 ## Suggested next steps
 
 1. Ask the user to hard-reload and confirm whether the lens is now visible/clickable in both normal and compare modes.
-2. If diff-only still feels less smooth, consider:
-   - animating the HTML readout values with the same 620 ms timing,
-   - making profile bars follow `gpt2.layer` instead of `gpt2.target`,
-   - handling mid-crossfade retargeting without restarting from the old target delta.
+2. If diff-only still feels less smooth, identify which part is still abrupt:
+   - HTML readout/profile during **layer changes** (currently only crossfaded on diff toggle),
+   - autoplay layer changes in diff mode (readout still updates instantly each layer),
+   - rapid retargeting during an unfinished crossfade.
 3. Do not regenerate model data externally. If the `1709` value is still important, it must be explained or supplied by the user from a local source.

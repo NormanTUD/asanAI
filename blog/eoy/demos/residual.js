@@ -1663,7 +1663,7 @@
         gpt2.diffOnly = diffBox.checked;
         animateDiff(gpt2.diffOnly);
         qlog("diff:toggle", { on: gpt2.diffOnly, mode: gpt2.mode });
-        sync();
+        sync(true);
         draw();
         ensureLoop();
       });
@@ -1703,23 +1703,33 @@
         var cur = qwenTokenValueAt(sampleIndex, t, gpt2.layer, gpt2.hidden);
         var prev = qwenMatrixRow(sampleIndex, t, prevLayer, gpt2.hidden);
         var diffMix = gpt2.mode === "residual" ? clamp(gpt2.diffMix, 0, 1) : 0;
-        var rowVals = cur;
+        var curMean = gpt2Mean(cur);
+        var curStd = Math.max(0.0001, gpt2Std(cur, curMean));
+        var curN = cur.map(function (v) { return clamp((v - curMean) / curStd, -3.2, 3.2); });
+        var prevN = prev.map(function (v) { return clamp((v - curMean) / curStd, -3.2, 3.2); });
+        var rowN = curN;
         if (diffMix > 0) {
           var da = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerFrom, gpt2.hidden);
           var db = qwenDeltaRow(sampleIndex, t, gpt2.diffLayerTo, gpt2.hidden);
           var dm = clamp(gpt2.diffLayerMix, 0, 1);
-          var deltaVals = da.map(function (v, i) { return v + ((db[i] == null ? v : db[i]) - v) * dm; });
-          rowVals = cur.map(function (v, i) { return v + ((deltaVals[i] == null ? v : deltaVals[i]) - v) * diffMix; });
+          var daMean = gpt2Mean(da);
+          var daStd = Math.max(0.0001, gpt2Std(da, daMean));
+          var dbMean = gpt2Mean(db);
+          var dbStd = Math.max(0.0001, gpt2Std(db, dbMean));
+          var deltaN = da.map(function (v, i) {
+            var an = clamp((v - daMean) / daStd, -3.2, 3.2);
+            var bn = clamp(((db[i] == null ? v : db[i]) - dbMean) / dbStd, -3.2, 3.2);
+            return an + (bn - an) * dm;
+          });
+          rowN = curN.map(function (v, i) { return v + ((deltaN[i] == null ? v : deltaN[i]) - v) * diffMix; });
         }
-        var mean = gpt2Mean(rowVals);
-        var std = Math.max(0.0001, gpt2Std(rowVals, mean));
         var linePts = [];
         for (var d = 0; d < visible; d++) {
           var dim = offset + d;
           var cx = plotX + slot * (d + 0.5);
           var x = cx - barW / 2;
-          var pv = clamp(((prev[dim] || 0) - mean) / std, -3.2, 3.2);
-          var cv = clamp(((rowVals[dim] || 0) - mean) / std, -3.2, 3.2);
+          var pv = prevN[dim] || 0;
+          var cv = rowN[dim] || 0;
           var py = yMid - pv * half / 2.4;
           var cy = yMid - cv * half / 2.4;
           if (hoverRow && gpt2.hoverDim === dim) {
@@ -2031,7 +2041,39 @@
         });
       }
     }
-    function sync() {
+    function renderQwenReadout(fade) {
+      if (!readout) return;
+      var html = qwenReadoutHTML();
+      if (!fade || reduced) {
+        readout.innerHTML = html;
+        return;
+      }
+      var old = readout.cloneNode(true);
+      old.removeAttribute("aria-live");
+      old.setAttribute("aria-hidden", "true");
+      Array.prototype.forEach.call(old.querySelectorAll('[aria-hidden="true"]'), function (node) {
+        node.remove();
+      });
+      old.style.position = "absolute";
+      old.style.left = "0";
+      old.style.right = "0";
+      old.style.top = "0";
+      old.style.margin = "0";
+      old.style.padding = "0";
+      old.style.background = "var(--ls-paper,#fffdf8)";
+      old.style.pointerEvents = "none";
+      old.style.zIndex = "4";
+      old.style.transition = "opacity 620ms ease";
+      old.style.opacity = "1";
+      readout.style.position = "relative";
+      readout.innerHTML = html;
+      readout.appendChild(old);
+      requestAnimationFrame(function () { old.style.opacity = "0"; });
+      setTimeout(function () {
+        if (old.parentNode) old.parentNode.removeChild(old);
+      }, 680);
+    }
+    function sync(fadeReadout) {
       var C = pal();
       syncPhaseButtons(C);
       syncLayerButtons(C);
@@ -2045,7 +2087,7 @@
         }
         readout.hidden = false;
         if (typeof buildQwenControls === "function" && (!layerRow.querySelector(".ls-res-sentence") || gpt2.controlsMode !== gpt2.mode)) buildQwenControls();
-        readout.innerHTML = qwenReadoutHTML();
+        renderQwenReadout(fadeReadout);
         var gAria = gpt2.samples
           ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable.")
           : (DE ? "Qwen-Aktivierungen werden geladen." : "Qwen activations are loading.");
