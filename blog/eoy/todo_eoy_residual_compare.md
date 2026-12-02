@@ -1,6 +1,6 @@
 # EOY day 19 residual demo — compare/diff work
 
-Status: in progress. Keep this file and the opencode todo list in sync after each chunk.
+Status: compare + diff-only implemented and tested; final cleanup open. Keep this file and the opencode todo list in sync.
 Constraint from the user: the remote server currently allows only **2 requests/minute**.
 Work in small, self-contained chunks. Do not rewrite huge blocks in one go.
 
@@ -115,3 +115,39 @@ Work in small, self-contained chunks. Do not rewrite huge blocks in one go.
   and restore their values from `gpt2.sample`, `gpt2.compare`, `gpt2.diffOnly`.
 - Do not break the notebook view or the disabled stream branch.
 - Update DE and EN data strings together.
+
+## Status 2026-12-02 (implemented)
+
+- Applied the learnsys diff to `residualSteps[0].body` (DE/EN): goal sentence,
+  demo caveat, Qwen measurement paragraph; blockquote removed. The unused
+  `residualNotebookStep` copy was reverted.
+- Compare implemented: second select in `buildQwenControls`; last-token heatmap
+  (layer × dimension), per-layer-normalised log colours, offscreen `ImageData`
+  cache (5–7 ms build), tooltip, click-to-layer + stop, readout with A/B top
+  predictions, similar count (≤1 % per dim), largest-mean-Δ layer/dim, top
+  differences, legend.
+- Diff-only checkbox next to the select: residual shows `Δ = x_l − x_{l−1}`,
+  readout shows `max |Δ|` + largest updates, tooltip shows Δ, layer profile uses Δ.
+- Controls are not rebuilt on every autoplay tick (dropdowns stay open); compare
+  resets to `-1` when the main sentence equals it.
+- Measurements (Playwright, local `php -S`): predictions 142 ms / 15.5 KB, first
+  matrix 34 ms after predictions, decode 30 ms; sentence switch ~236 ms; draw
+  7–20 ms; compare heatmap 5–7 ms; visible ~226 dims desktop, ~116 at 420 px; no
+  new page errors (only the two pre-existing `Unexpected token '<'`).
+- Validation run: `node --check demos/residual.js`, `node --check data.js`,
+  `php -l 19.php`; DE left text contains the new paragraphs; caption absent;
+  mobile no horizontal overflow; compare/diff behavior verified.
+
+### Still open / optional
+
+- Visual check in **dark theme** for the compare heatmap and diff bars (colours
+  come from `C`, but not yet screenshotted).
+- `only show differences` is applied to residual only; attn/FFN already show the
+  added contribution. Decide whether to grey the checkbox in those modes.
+- Dead GPT-2 code (`drawGpt2`, `gpt2ReadoutHTML`, unreachable stream branch with
+  GPT-2/768 text) still present; safe to remove in a cleanup pass.
+- `_page.php` preview still has only the ResNet sentence (no goal/Qwen
+  paragraphs). Not part of the diff; update only if the preview should mirror
+  the body.
+- Final commit not made (the user has not asked).
+
