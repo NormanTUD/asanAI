@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Hoere einen Transformer: ganzer Residual-Vektor = ein Wellenzyklus, Layer = Zeit, Token = Stimme."""
-import argparse, time, wave
+"""Hoere einen Transformer: Residual-Vektor = Wellenzyklus, Layer = Zeit, Token = Stimme,
+Logit Lens = Melodie + Helligkeit."""
+import argparse, math, time, wave
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,7 +11,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import (Button, Footer, Header, Input, Label, Select,
+from textual.widgets import (Button, Checkbox, Footer, Header, Input, Label, Select,
                              SelectionList, Static, Switch)
 from textual.widgets.selection_list import Selection
 
@@ -23,29 +24,53 @@ SR = 44100
 TABLE = 4096
 XF = 40  # ms Crossfade im diskreten Modus
 DEFAULT_PROMPT = "The capital of France is"
+PALETTE = [196, 208, 220, 118, 48, 45, 39, 63, 129, 201, 213, 250]
+
+
+def lens_hash(i):
+    """Deterministischer Hash einer Token-ID (int oder np-Array)."""
+    return (np.asarray(i, dtype=np.int64) * 2654435761) & 0xFFFFFFFF
+
+
+def tok_color(i):
+    return f"color({PALETTE[int(lens_hash(i) >> 16) % len(PALETTE)]})"
 
 # ----------------------------------------------------------------------------
-# Capture
+# Generieren + Capture
 # ----------------------------------------------------------------------------
 @dataclass
 class Capture:
     tokens: list
+    n_prompt: int
+    prompt_txt: str
+    gen_txt: str
+    ended: bool
     attn: np.ndarray      # [L, T, D]
     ffn: np.ndarray       # [L, T, D]
     post: np.ndarray      # [L, T, D]
-    lens_txt: list        # [L][T] -> Top-1 Token nach diesem Layer
-    lens_p: list          # [L][T] -> Wahrscheinlichkeit
-    pred: list            # Top-5 finale Vorhersage
+    lens_id: np.ndarray   # [L, T] Top-1 der Lens
+    lens_p: np.ndarray    # [L, T] Wahrscheinlichkeit
+    lens_ent: np.ndarray  # [L, T] Entropie, normiert 0..1
+    lens_txt: list        # [L][T] Text des Top-1
     L: int
     T: int
 
 
 @torch.no_grad()
-def capture(model, tok, text, device):
+def generate_ids(model, tok, text, device, max_new):
     enc = tok(text, return_tensors="pt").to(device)
+    out = model.generate(**enc, max_new_tokens=max(1, int(max_new)), do_sample=False,
+                         pad_token_id=tok.eos_token_id)
+    return out[0].tolist(), enc.input_ids.shape[1]
+
+
+@torch.no_grad()
+def capture(model, tok, ids, n_prompt, device):
+    x = torch.tensor([ids], device=device)
     layers = model.model.layers
-    L = len(layers)
-    attn, ffn, post, lens = [None] * L, [None] * L, [None] * L, [None] * L
+    L, T = len(layers), len(ids)
+    attn, ffn, post = [None] * L, [None] * L, [None] * L
+    lid, lp, lent = [None] * L, [None] * L, [None] * L
     hooks = []
 
     def first(o):
@@ -60,9 +85,11 @@ def capture(model, tok, text, device):
         def h(m, a, o):
             hs = first(o)[0]
             post[i] = hs.float().cpu().numpy()
-            pr = model.lm_head(model.model.norm(hs)).float().softmax(-1)
+            logp = model.lm_head(model.model.norm(hs)).float().log_softmax(-1)
+            pr = logp.exp()
+            ent = -(pr * logp).sum(-1) / math.log(logp.shape[-1])
             v, ix = pr.max(-1)
-            lens[i] = (ix.cpu().numpy(), v.cpu().numpy())
+            lid[i], lp[i], lent[i] = ix.cpu().numpy(), v.cpu().numpy(), ent.cpu().numpy()
         return h
 
     for i, layer in enumerate(layers):
@@ -70,20 +97,26 @@ def capture(model, tok, text, device):
                   layer.mlp.register_forward_hook(mk(ffn, i)),
                   layer.register_forward_hook(mk_layer(i))]
     try:
-        out = model(**enc, use_cache=False)
+        model(input_ids=x, use_cache=False)
     finally:
         for h in hooks:
             h.remove()
 
-    ids = enc.input_ids[0].tolist()
-    T = len(ids)
-    pr = out.logits[0, -1].float().softmax(-1)
-    tp = pr.topk(5)
-    pred = [(tok.decode([int(i)]), float(p)) for p, i in zip(tp.values, tp.indices)]
-    lens_txt = [[tok.decode([int(lens[l][0][t])]) for t in range(T)] for l in range(L)]
-    lens_p = [[float(lens[l][1][t]) for t in range(T)] for l in range(L)]
-    return Capture([tok.decode([i]) for i in ids], np.stack(attn), np.stack(ffn),
-                   np.stack(post), lens_txt, lens_p, pred, L, T)
+    cache = {}
+
+    def dec(i):
+        i = int(i)
+        if i not in cache:
+            cache[i] = tok.decode([i])
+        return cache[i]
+
+    lid, lp, lent = np.stack(lid), np.stack(lp), np.stack(lent)
+    lens_txt = [[dec(lid[l, t]) for t in range(T)] for l in range(L)]
+    return Capture([dec(i) for i in ids], n_prompt, tok.decode(ids[:n_prompt]),
+                   tok.decode(ids[n_prompt:]),
+                   T > n_prompt and ids[-1] == tok.eos_token_id,
+                   np.stack(attn), np.stack(ffn), np.stack(post),
+                   lid, lp, lent, lens_txt, L, T)
 
 # ----------------------------------------------------------------------------
 # Vorbereitung: Balken normieren
@@ -95,12 +128,20 @@ def prepare(cap, p):
     for s in srcs:
         x = raw[s]
         n = np.log1p(np.linalg.norm(x, axis=-1))                 # [L, T]
-        rel[s] = (n - n.min()) / (n.max() - n.min() + 1e-9)
-        if p["dimnorm"] == "equal":
+        lo, hi = np.percentile(n, 5), np.percentile(n, 95)       # robust gegen Attention-Sink
+        rel[s] = np.clip((n - lo) / (hi - lo + 1e-9), 0, 1)
+        mode = p["dimnorm"]
+        if mode == "tokencontrast" and x.shape[1] < 2:
+            mode = "contrast"
+        if mode == "contrast":
+            x = x - x.mean((0, 1), keepdims=True)                # nur das Besondere hoeren
+        elif mode == "tokencontrast":
+            x = x - x.mean(1, keepdims=True)                     # Token gegeneinander
+        if mode == "raw":
+            x = x / (np.abs(x).max() + 1e-9)
+        else:
             rms = np.sqrt((x ** 2).mean((0, 1), keepdims=True)) + 1e-8
             x = np.tanh(x / rms / 2)                             # jede Dimension gleich wichtig
-        else:
-            x = x / (np.abs(x).max() + 1e-9)
         pre[s] = x.astype(np.float32)
     return srcs, pre, rel
 
@@ -133,7 +174,6 @@ def pos_semitone(i, scale):
 # ----------------------------------------------------------------------------
 # Klang
 # ----------------------------------------------------------------------------
-# Klangfarbe: (Tilt, Phase)  Tilt: Obertoene ~ k^-tilt; Phase "data" = echte Balkenform
 VOICES = {
     "bar_raw": (0.0, "data"),
     "bar_soft": (1.0, "data"),
@@ -147,17 +187,18 @@ def peak(w):
     return w / (np.abs(w).max(axis=-1, keepdims=True) + 1e-9)
 
 
-def make_cycles(V, fmax, p):
-    """V: [Ls, D] -> [Ls, TABLE]. Der ganze Vektor bestimmt das Spektrum des Zyklus."""
+def make_cycles(V, fmax, p, tilt_add):
+    """V: [Ls, D] -> [Ls, TABLE]. tilt_add: [Ls] zusaetzliche Daempfung der Obertoene pro Layer."""
     tilt, phase = VOICES[p["voice"]]
     X = np.fft.rfft(V - V.mean(1, keepdims=True), axis=1)
-    k = np.arange(X.shape[1])
-    X = X * np.maximum(k, 1.0) ** (-tilt)
+    k = np.maximum(np.arange(X.shape[1]), 1.0)
+    X = X * k[None, :] ** (-(tilt + tilt_add)[:, None])
     if phase == "sine":
         X = np.abs(X) * np.exp(-1j * np.pi / 2)
-    kmax = int(min(0.45 * SR / fmax, TABLE // 2 - 1, X.shape[1] - 1))
+    kmax = int(min(0.45 * SR / fmax, TABLE // 2 - 1, X.shape[1] - 1, p["maxharm"]))
+    kmax = max(kmax, 1)
     spec = np.zeros((V.shape[0], TABLE // 2 + 1), dtype=complex)
-    spec[:, 1:kmax + 1] = X[:, 1:kmax + 1]                       # bandbegrenzt -> kein Aliasing
+    spec[:, 1:kmax + 1] = X[:, 1:kmax + 1]
     return peak(np.fft.irfft(spec, TABLE, axis=1))
 
 
@@ -187,8 +228,7 @@ def render_voice(cyc, amp, semi, f0, p):
     tab = lambda l: cyc[l, i0] * (1 - fq) + cyc[l, i1] * fq
     y = (tab(l0) * (1 - w) + tab(l1) * w) * mix(amp)
     env = np.ones(total)
-    fi = min(total, int(0.02 * SR))
-    fo = min(total, int(0.35 * SR))
+    fi, fo = min(total, int(0.02 * SR)), min(total, int(0.35 * SR))
     env[:fi] = np.linspace(0, 1, fi)
     env[-fo:] *= np.linspace(1, 0, fo)
     return y * env
@@ -202,10 +242,9 @@ def reverb(out, secs, wet=0.35):
     res = np.zeros((len(out) + n, 2))
     for c in range(2):
         ir = rng.randn(n) * np.exp(-6.9 * t / secs)
-        ir = np.convolve(ir, np.ones(6) / 6, mode="same")        # dunkler
+        ir = np.convolve(ir, np.ones(6) / 6, mode="same")
         ir /= np.sqrt((ir ** 2).sum()) + 1e-9
-        y = np.fft.irfft(np.fft.rfft(out[:, c], N) * np.fft.rfft(ir, N), N)[:len(out) + n]
-        res[:, c] = y
+        res[:, c] = np.fft.irfft(np.fft.rfft(out[:, c], N) * np.fft.rfft(ir, N), N)[:len(out) + n]
     dry = np.pad(out, ((0, n), (0, 0)))
     return dry * (1 - wet) + res * wet * 2.0
 
@@ -217,20 +256,32 @@ def synth(cap, toks, p):
     layers = np.arange(a, b + 1)
     if p["reverse"]:
         layers = layers[::-1]
-    scale = SCALES[p["scale"]]
+    sc = SCALES[p["scale"]]
+    n = len(sc)
     f0 = 440.0 * 2 ** ((p["base"] - 69) / 12)
     mode = p["pitch_mode"]
     voices = []
     for r, t in enumerate(toks):
-        base = pos_semitone(t % (3 * len(scale)), scale) if mode in ("chord", "chord+rise") else 0
         for s in srcs:
             V = pre[s][layers, t]
             rl = rel[s][layers, t]
-            if mode in ("rise", "chord+rise"):
-                semi = base + quantize(rl * 12, scale)
-            else:
-                semi = np.full(len(layers), float(base))
-            cyc = make_cycles(V, f0 * 2 ** (semi.max() / 12), p)
+            ids = cap.lens_id[layers, t]
+            ent = cap.lens_ent[layers, t]
+            base, semi = 0.0, np.zeros(len(layers))
+            if mode == "chord":
+                base = pos_semitone(t % (3 * n), sc)
+            elif mode == "chord+lens":
+                base = pos_semitone(t % n, sc)
+            if mode in ("lens", "chord+lens"):
+                h = lens_hash(ids)
+                semi = np.asarray(sc, float)[(h >> 8) % n]
+                if mode == "lens":
+                    semi = semi + 12 * ((h >> 20) % 2)
+            elif mode == "rise":
+                semi = quantize(rl * 12, sc)
+            semi = base + semi
+            tilt_add = 2.5 * np.clip(ent, 0, 1) if p["lens_bright"] else np.zeros(len(layers))
+            cyc = make_cycles(V, f0 * 2 ** (semi.max() / 12), p, tilt_add)
             amp = 0.3 + 0.7 * rl ** 0.7
             sig = render_voice(cyc, amp, semi, f0, p)
             if p["source"] == "split":
@@ -264,29 +315,37 @@ SPEC = [
     ("source", "Quelle", "select",
      [("Beides: Attention + FFN", "both"), ("Nur Attention", "attn"), ("Nur FFN", "ffn"),
       ("Residual absolut", "resid"), ("Split: Attn links / FFN rechts", "split")], "both"),
+    ("dimnorm", "Balken-Normierung", "select",
+     [("Kontrast: Mittel pro Dimension weg", "contrast"),
+      ("Token-Kontrast: Tokens gegeneinander", "tokencontrast"),
+      ("Dimensionen ausgleichen", "equal"), ("roh", "raw")], "contrast"),
     ("voice", "Klangfarbe", "select",
      [("Balkenform roh (hart)", "bar_raw"), ("Balkenform weich", "bar_soft"),
       ("Balkenform dunkel", "bar_dark"), ("Obertoene sauber, weich", "clean_soft"),
       ("Obertoene sauber, dunkel", "clean_dark")], "bar_soft"),
-    ("dimnorm", "Balken-Normierung", "select",
-     [("Dimensionen ausgleichen", "equal"), ("roh", "raw")], "equal"),
+    ("maxharm", "Max. Obertoene", "select",
+     [("alle", 1000), ("64", 64), ("32", 32), ("16", 16)], 1000),
+    ("lens_bright", "Helligkeit folgt Lens-Sicherheit", "switch", None, True),
+    ("pitch_mode", "Tonhoehe", "select",
+     [("Akkord + Lens-Melodie", "chord+lens"), ("Lens-Melodie", "lens"),
+      ("Akkord (Stufe nach Position)", "chord"), ("alle gleich", "unison"),
+      ("steigt mit Layer-Norm", "rise")], "chord+lens"),
+    ("base", "Grundton", "select", NOTES, 48),
+    ("scale", "Tonleiter", "select", [(k, k) for k in SCALES], "pentatonic"),
     ("smooth", "Uebergang zw. Layern", "select", [("fliessend", "smooth"), ("diskret", "discrete")], "smooth"),
     ("layer_ms", "Dauer pro Layer", "select",
      [("150 ms", 150), ("250 ms", 250), ("400 ms", 400), ("700 ms", 700), ("1200 ms", 1200)], 400),
+    ("stagger_ms", "Versatz pro Token (Welle)", "select",
+     [("keiner (alle gleichzeitig)", 0), ("40 ms", 40), ("80 ms", 80), ("150 ms", 150), ("300 ms", 300)], 80),
     ("l_start", "Start-Layer", "input", None, 0),
     ("l_end", "End-Layer", "input", None, 99),
     ("reverse", "Layer rueckwaerts", "switch", None, False),
-    ("stagger_ms", "Versatz pro Token (Welle)", "select",
-     [("keiner (alle gleichzeitig)", 0), ("40 ms", 40), ("80 ms", 80), ("150 ms", 150), ("300 ms", 300)], 80),
-    ("pitch_mode", "Tonhoehe", "select",
-     [("Akkord (Stufe nach Position)", "chord"), ("alle gleich", "unison"),
-      ("steigt mit Layer-Norm", "rise"), ("Akkord + Norm", "chord+rise")], "chord"),
-    ("base", "Grundton", "select", NOTES, 48),
-    ("scale", "Tonleiter", "select", [(k, k) for k in SCALES], "pentatonic"),
     ("stereo", "Stereo nach Position", "switch", None, True),
     ("reverb", "Raum", "select",
      [("trocken", 0), ("Raum", 0.8), ("Halle", 2.0), ("Kathedrale", 4.0)], 2.0),
     ("volume", "Lautstaerke 0..1", "input", None, 0.8),
+    ("max_new", "Max. neue Tokens", "input", None, 40),
+    ("autoplay", "Nach Run automatisch abspielen", "switch", None, True),
 ]
 DEFAULTS = {k: d for k, _, _, _, d in SPEC}
 
@@ -296,8 +355,9 @@ class Options(ModalScreen):
     CSS = """
     Options { align: center middle; }
     #box { width: 84; height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
+    #box VerticalScroll { height: 1fr; }
     .row { height: 3; }
-    .row Label { width: 32; padding: 1 0; }
+    .row Label { width: 34; padding: 1 0; }
     .row Select, .row Input { width: 1fr; }
     #done { margin-top: 1; width: 100%; }
     """
@@ -323,7 +383,8 @@ class Options(ModalScreen):
             yield Button("Fertig", id="done", variant="primary")
 
     def collect(self):
-        p = {}
+        p = {
+        }
         for key, _, kind, _, default in SPEC:
             w = self.query_one(f"#o_{key}")
             if kind == "input":
@@ -342,59 +403,77 @@ class Options(ModalScreen):
         self.dismiss(self.collect())
 
 # ----------------------------------------------------------------------------
-# Bar-Chart des Vektors (positiv oben, negativ unten)
+# Anzeige: alle Bar-Charts gleichzeitig
 # ----------------------------------------------------------------------------
 BL = " ▁▂▃▄▅▆▇█"
 
 
-def bar_chart(v, width=64, rows=3):
+def bars(v, width, scale):
+    """Zwei Zeilen: positive Balken oben (cyan), negative unten (magenta). Gemeinsame Skala."""
     D = len(v)
     edges = np.linspace(0, D, width + 1).astype(int)
-    col = []
-    for e0, e1 in zip(edges[:-1], edges[1:]):
-        c = v[e0:max(e1, e0 + 1)]
-        col.append(c[np.abs(c).argmax()])
-    col = np.array(col)
-    col = col / (np.abs(col).max() + 1e-9)
-    eig = np.round(np.abs(col) * rows * 8).astype(int)
-    out = Text()
-    for r in range(rows - 1, -1, -1):
-        for c, e in zip(col, eig):
-            out.append(BL[int(np.clip(e - r * 8, 0, 8))] if c >= 0 else " ", style="cyan")
-        out.append("\n")
-    out.append("─" * width + "\n", style="dim")
-    for r in range(rows):
-        for c, e in zip(col, eig):
-            f = int(np.clip(e - r * 8, 0, 8))
-            if c >= 0 or f == 0:
-                out.append(" ")
-            elif f == 8:
-                out.append("█", style="magenta")
+    col = np.zeros(width)
+    for i, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
+        c = v[a:max(b, a + 1)]
+        col[i] = c[np.abs(c).argmax()]
+    lv = np.clip(np.round(np.abs(col) / (scale + 1e-9) * 8), 0, 8).astype(int)
+    up, dn = Text(), Text()
+    for c, l in zip(col, lv):
+        if c >= 0:
+            up.append(BL[l], style="cyan")
+            dn.append(" ")
+        else:
+            up.append(" ")
+            if l == 0:
+                dn.append(" ")
+            elif l == 8:
+                dn.append("█", style="magenta")
             else:
-                out.append(BL[8 - f], style="reverse magenta")
-        out.append("\n")
+                dn.append(BL[8 - l], style="reverse magenta")
+    return up, dn
+
+
+def lens_strip(cap, t, cur, width):
+    """Ein Streifen ueber alle Layer. Farbe = Lens-Token, hell = sicher, gedimmt = unsicher."""
+    w = max(1, width // cap.L)
+    out = Text()
+    for l in range(cap.L):
+        if l == cur:
+            out.append("█" * w, style="bold white")
+            continue
+        p = float(cap.lens_p[l, t])
+        ch = "█" if p >= 0.3 else "▒"
+        st = tok_color(cap.lens_id[l, t]) + ("" if p >= 0.1 else " dim")
+        out.append(ch * w, style=st)
     return out
 
 # ----------------------------------------------------------------------------
 # App
 # ----------------------------------------------------------------------------
+BLOCK = 4  # Zeilen pro Token in der Visualisierung
+
+
 class SoundApp(App):
     CSS = """
     #top { height: 3; }
     #prompt { width: 1fr; }
+    #one { width: 20; }
     #pred { height: auto; padding: 0 1; }
     #mid { height: 1fr; }
-    #tokens { width: 30; }
-    #viz { width: 1fr; border: round $accent; padding: 0 1; }
-    #think { height: 3; padding: 0 1; color: $text; }
+    #tokens { width: 38; }
+    #vizscroll { width: 1fr; border: round $accent; }
+    #viz { padding: 0 1; }
+    #think { height: 4; padding: 0 1; }
     #buttons { height: 3; }
     #all { min-width: 20; }
     #status { height: 1; padding: 0 1; color: $text-muted; }
     """
     BINDINGS = [("f5", "play_all", "Alles"), ("f6", "play_sel", "Markierte"),
                 ("f7", "play_solo", "Solo"), ("f8", "stop", "Stop"),
+                ("f3", "up", "Hoch"), ("f4", "down", "Runter"),
+                ("f10", "toggle", "Haken"),
                 ("f2", "options", "Optionen"), ("f9", "export", "WAV"),
-                ("ctrl+r", "run", "Run")]
+                ("ctrl+t", "one", "Nur 1 Token"), ("ctrl+r", "run", "Run")]
 
     def __init__(self, model, tok, device):
         super().__init__()
@@ -402,19 +481,23 @@ class SoundApp(App):
         self.p = dict(DEFAULTS)
         self.cap = None
         self.vis = None
+        self.vscale = 1.0
         self.audio = None
         self._play = None
         self._shown = None
+        self._hl = None
 
     def compose(self) -> ComposeResult:
         yield Header()
         with Horizontal(id="top"):
-            yield Input(value=DEFAULT_PROMPT, id="prompt", placeholder="Text eingeben, Enter = Run")
+            yield Input(value=DEFAULT_PROMPT, id="prompt", placeholder="Text eingeben, Enter = Generieren")
+            yield Checkbox("nur 1 Token", id="one")
             yield Button("Run", id="run", variant="primary")
         yield Static("Vorhersage: -", id="pred")
         with Horizontal(id="mid"):
             yield SelectionList(id="tokens")
-            yield Static("", id="viz")
+            with VerticalScroll(id="vizscroll"):
+                yield Static("", id="viz")
         yield Static("", id="think")
         with Horizontal(id="buttons"):
             yield Button("▶  ALLES", id="all", variant="success")
@@ -427,6 +510,11 @@ class SoundApp(App):
         yield Footer()
 
     def on_mount(self):
+        # Nur das Prompt-Feld darf Fokus haben -> Tippen landet immer dort
+        for w in list(self.query(Button)) + list(self.query(Checkbox)) + list(self.query(SelectionList)):
+            w.can_focus = False
+        self.query_one("#vizscroll").can_focus = False
+        self.query_one("#prompt", Input).focus()
         self.set_interval(0.05, self.tick)
         self.action_run()
 
@@ -434,23 +522,35 @@ class SoundApp(App):
     def status(self, msg):
         self.query_one("#status", Static).update(Text(msg))
 
+    def refocus(self):
+        if len(self.screen_stack) == 1:
+            pr = self.query_one("#prompt", Input)
+            if self.focused is not pr:
+                pr.focus()
+
     def refresh_vis(self):
         if self.cap:
             srcs, pre, _ = prepare(self.cap, self.p)
             self.vis = pre[srcs[0]]
+            self.vscale = float(np.percentile(np.abs(self.vis), 99)) + 1e-9
             self._shown = None
 
-    # ---- Run
+    # ---- Generieren
     def action_run(self):
         text = self.query_one("#prompt", Input).value
         if not text.strip():
             return
-        self.status("rechne ...")
-        self.run_worker(lambda: self._capture_job(text), thread=True, exclusive=True, group="cap")
+        one = self.query_one("#one", Checkbox).value
+        max_new = 1 if one else int(self.p["max_new"])
+        self.action_stop()
+        self.status("generiere und analysiere ...")
+        self.run_worker(lambda: self._capture_job(text, max_new), thread=True,
+                        exclusive=True, group="cap")
 
-    def _capture_job(self, text):
+    def _capture_job(self, text, max_new):
         try:
-            cap = capture(self.model, self.tok, text, self.device)
+            ids, n_prompt = generate_ids(self.model, self.tok, text, self.device, max_new)
+            cap = capture(self.model, self.tok, ids, n_prompt, self.device)
         except Exception as e:  # noqa
             self.call_from_thread(self.status, f"Fehler: {e!r}")
             return
@@ -458,16 +558,26 @@ class SoundApp(App):
 
     def _after_capture(self, cap):
         self.cap = cap
-        pred = "  ".join(f"{t!r} {p:.0%}" for t, p in cap.pred[1:4])
-        self.query_one("#pred", Static).update(
-            Text.assemble(("Vorhersage: ", "dim"), (repr(cap.pred[0][0]), "bold green"),
-                          (f" {cap.pred[0][1]:.0%}", "green"), (f"   |  weitere: {pred}", "dim")))
+        nxt = cap.lens_txt[cap.L - 1]
         sl = self.query_one("#tokens", SelectionList)
         sl.clear_options()
-        sl.add_options([Selection(Text(f"{i}: {t!r}"), i, True) for i, t in enumerate(cap.tokens)])
+        items = []
+        for i, t in enumerate(cap.tokens):
+            gen = i >= cap.n_prompt
+            label = Text(f"{i:>2}: {t!r} → {nxt[i]!r}", style="green" if gen else "")
+            items.append(Selection(label, i, True))
+        sl.add_options(items)
+        sl.highlighted = cap.T - 1
+        n_gen = cap.T - cap.n_prompt
+        end = "  ·  <|endoftext|> erreicht" if cap.ended else ""
+        self.query_one("#pred", Static).update(Text.assemble(
+            ("Text: ", "dim"), cap.prompt_txt, (cap.gen_txt, "bold green"),
+            (f"\n{n_gen} neue Tokens{end}", "dim")))
         self.refresh_vis()
-        self.status(f"{cap.L} Layer · {cap.T} Tokens · D={cap.attn.shape[-1]}  —  F5 spielt alles")
-        self.query_one("#all", Button).focus()
+        self.status(f"{cap.L} Layer · {cap.T} Tokens · D={cap.attn.shape[-1]}")
+        self.refocus()
+        if self.p["autoplay"]:
+            self.action_play_all()
 
     # ---- Abspielen
     def action_play_all(self):
@@ -489,13 +599,27 @@ class SoundApp(App):
         self._play = None
         self._shown = None
 
+    def action_up(self):
+        self.query_one("#tokens", SelectionList).action_cursor_up()
+
+    def action_down(self):
+        self.query_one("#tokens", SelectionList).action_cursor_down()
+
+    def action_toggle(self):
+        self.query_one("#tokens", SelectionList).action_select()
+
+    def action_one(self):
+        cb = self.query_one("#one", Checkbox)
+        cb.value = not cb.value
+
     def play(self, toks):
         if not toks:
             self.status("Keine Tokens ausgewaehlt.")
             return
         self.status("rendere ...")
         p = dict(self.p)
-        self.run_worker(lambda: self._render_job(toks, p), thread=True, exclusive=True, group="render")
+        self.run_worker(lambda: self._render_job(toks, p), thread=True,
+                        exclusive=True, group="render")
 
     def _render_job(self, toks, p):
         try:
@@ -531,55 +655,95 @@ class SoundApp(App):
             if p:
                 self.p.update(p)
                 self.refresh_vis()
+            self.call_after_refresh(self.refocus)
         self.push_screen(Options(self.p), done)
 
     def on_button_pressed(self, e: Button.Pressed):
         {"run": self.action_run, "all": self.action_play_all, "sel": self.action_play_sel,
          "solo": self.action_play_solo, "stop": self.action_stop,
          "opts": self.action_options, "wav": self.action_export}[e.button.id]()
+        self.refocus()
 
     def on_input_submitted(self, e: Input.Submitted):
         if e.input.id == "prompt":
             self.action_run()
 
-    # ---- Anzeige
+    # ---- Live-Anzeige
     def tick(self):
+        self.refocus()
         if not self.cap or self.vis is None:
             return
         c = self.cap
-        hl = self.query_one("#tokens", SelectionList).highlighted
-        t = hl if (hl is not None and hl < c.T) else c.T - 1
-        cur, pl = None, self._play
+        sl = self.query_one("#tokens", SelectionList)
+        hl = sl.highlighted
+        hl = hl if (hl is not None and hl < c.T) else c.T - 1
+
+        # aktueller Layer pro Token (Welle mit Versatz)
+        cur = {}
+        pl = self._play
         if pl:
             el = time.monotonic() - pl["t0"]
             if el > pl["dur"]:
                 self._play = pl = None
+                self._shown = None
             else:
-                r = pl["ranks"].get(t)
-                if r is not None:
+                for t, r in pl["ranks"].items():
                     k = int((el - r * pl["stagger_s"]) / pl["layer_s"])
-                    if 0 <= k < len(pl["layers"]):
-                        cur = pl["layers"][k]
-        layer = cur if cur is not None else c.L - 1
-        key = (t, layer, cur is not None)
+                    if k < 0:
+                        cur[t] = (pl["layers"][0], False)
+                    elif k < len(pl["layers"]):
+                        cur[t] = (pl["layers"][k], True)
+                    else:
+                        cur[t] = (pl["layers"][-1], False)
+        key = (hl, tuple(sorted(cur.items())), bool(pl))
         if key == self._shown:
             return
         self._shown = key
+
         viz = self.query_one("#viz", Static)
-        width = max(20, min(140, viz.size.width - 4))
-        head = Text(f"Token {t} {c.tokens[t]!r}  ·  Layer {layer}/{c.L - 1}  "
-                    f"·  {'spielt' if cur is not None else 'Ruhe'}\n", style="bold")
-        bar = Text("".join("█" if l <= layer else "░" for l in range(c.L)) + "\n\n", style="green")
-        viz.update(Text.assemble(head, bar, bar_chart(self.vis[layer, t], width)))
-        words = []
-        for l in range(layer + 1):
-            w = c.lens_txt[l][t]
-            if not words or words[-1] != w:
-                words.append(w)
-        trail = " → ".join(repr(w) for w in words[-8:])
-        self.query_one("#think", Static).update(Text.assemble(
-            ("Gedanken (Logit Lens): ", "dim"), trail,
-            f"\nLayer {layer} haelt das Token fuer {c.lens_txt[layer][t]!r} (p={c.lens_p[layer][t]:.2f})"))
+        width = max(24, min(160, self.query_one("#vizscroll").size.width - 6))
+        selected = set(sl.selected)
+        out = Text()
+        for t in range(c.T):
+            layer, active = cur.get(t, (c.L - 1, False))
+            gen = t >= c.n_prompt
+            mark = "▶" if t == hl else " "
+            style = ("bold " if t == hl else "") + ("green" if gen else "white")
+            if t not in selected:
+                style += " dim"
+            word = c.lens_txt[layer][t]
+            out.append(f"{mark}{t:>2} {c.tokens[t]!r}", style=style)
+            out.append(f"   L{layer:<2} Lens: ", style="dim")
+            out.append(f"{word!r} {c.lens_p[layer, t]:.0%}\n", style=tok_color(c.lens_id[layer, t]))
+            up, dn = bars(self.vis[layer, t], width, self.vscale)
+            out.append_text(up); out.append("\n")
+            out.append_text(dn); out.append("\n")
+            out.append_text(lens_strip(c, t, layer if active else None, width))
+            out.append("\n")
+        viz.update(out)
+        if hl != self._hl:
+            self._hl = hl
+            self.query_one("#vizscroll").scroll_to(y=max(0, hl * BLOCK - BLOCK), animate=False)
+
+        # Gedankenverlauf: markiertes Token und letztes Token
+        def trail(t):
+            layer = cur.get(t, (c.L - 1, False))[0]
+            words = []
+            for l in range(layer + 1):
+                w = c.lens_txt[l][t]
+                if not words or words[-1] != w:
+                    words.append(w)
+            return " → ".join(repr(w) for w in words[-8:])
+
+        last = c.T - 1
+        txt = Text.assemble(("Gedanken Token ", "dim"), (f"{hl} {c.tokens[hl]!r}", "bold"),
+                            (": ", "dim"), trail(hl))
+        if last != hl:
+            txt.append("\n")
+            txt.append_text(Text.assemble(("Gedanken Satzende ", "dim"),
+                                          (f"{last} {c.tokens[last]!r}", "bold"),
+                                          (": ", "dim"), trail(last)))
+        self.query_one("#think", Static).update(txt)
 
 
 def main():

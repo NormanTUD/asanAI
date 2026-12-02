@@ -53,28 +53,32 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
    - Gleiche Leitplanken wie bei Copy Heads.
    - **Status:** umgesetzt. Die gestapelte Sequenzansicht bekommt bei engen/short Viewports mindestens 820 px Canvas-Höhe; Tooltip- und Heatmap-Positionen berücksichtigen den Scroll-Offset.
 
-6. **[ ] Concat: vertikales Scrollen ermöglichen**
+6. **[x] Concat: vertikales Scrollen ermöglichen**
    - Datei: `demos/headconcat.js`
    - Inhalt unterhalb des sichtbaren Bereichs muss erreichbar sein.
    - Keine abgeschnittenen Zeilen/Buttons.
+   - **Status:** umgesetzt. `.ls-hc-scene` füllt jetzt die Höhe, startet oben und scrollt vertikal; die alte `min-height`-Falle bei <980 px ist entfernt.
 
-7. **[ ] Aktivierung: Formel darf nicht hinter dem Plot verschwinden**
+7. **[x] Aktivierung: Formel darf nicht hinter dem Plot verschwinden**
    - Datei: `demos/activation.js`
    - Formel, “Eigene CSV”, “ReLU(x)=max(0,x)” bleiben sichtbar oder sind scrollbar erreichbar.
    - Plot und Text skalieren gemeinsam mit der Höhe.
+   - **Status:** umgesetzt. Scene scrollt bei Platzmangel; Plot hat Mindesthöhe 220 px, Controls/Readout wachsen mit, Formel-Pille liegt über dem Plot und bleibt begrenzt scrollbar.
 
-8. **[ ] Globales Zoom-/Kleinbildschirm-Verhalten vereinheitlichen**
+8. **[x] Globales Zoom-/Kleinbildschirm-Verhalten vereinheitlichen**
    - Dateien: `learnsys.css` plus betroffene Demos
    - Einheitliche Regeln für `min-height:0`, `overflow:auto`, Canvas-Maximalhöhe und Umbruch.
    - Keine absoluten Overlays, die bei Browser-Zoom oder kleinem Viewport Inhalte überdecken.
    - Gilt insbesondere für alle oben genannten Demos.
+   - **Status:** umgesetzt. Bei `max-width:720px` oder `max-height:620px` sind `html`/`body` scrollbar, `.ls-app` wird relativ und das `.ls-main`/`.ls-stage` behalten eine Mindesthöhe. Zusätzlich scrollen die betroffenen Demos bei Bedarf intern.
 
 ## 3. Größer / Design
 
-9. **[ ] “Zwei Tori werden getrennt” an den restlichen Folienstil angleichen**
+9. **[x] “Zwei Tori werden getrennt” an den restlichen Folienstil angleichen**
    - Datei: `demos/topology.js`, ggf. `learnsys.css`
    - Gleiche Typografie, Karten, Farben und Abstände wie die übrigen Demos.
    - Optisch schöner und konsistenter, aber weiterhin passend und responsive.
+   - **Status:** umgesetzt. Runde 18-px-Karte/Pillen entfernt, Typografie und Abstände an die übrigen Folien angeglichen, Stage bleibt bei kleinen Viewports scrollbar.
 
 ## 4. Abschluss
 
@@ -85,13 +89,13 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
 
 ## Entscheidungen (geklärt)
 
-1. **Scroll-Fallback:** Die ganze Folie scrollt vertikal. Canvas/Demo wachsen vorher bis zu einer gedeckelten Maximalhöhe.
+1. **Scroll-Fallback:** Die ganze Folie scrollt vertikal. Canvas/Demo wachsen vorher bis zu einer benötigten Mindesthöhe; einzelne interaktive Demos scrollen zusätzlich intern.
 2. **Zielbereich:** Layout muss bis **300 % Browser-Zoom** und **360 px Viewportbreite** ohne Überlagerung und ohne abgeschnittenen Inhalt funktionieren.
 
 ## Arbeitsstand
 
-- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3, 3b; Copy Heads und Induktion/“Zwei Schichten” (Punkte 4 und 5); Ziffern-Sprung entfernt (3c).
-- **Syntaxchecks:** `demos/residual.js`, `demos/induction.js`, `learnsys.js` mit `esprima` OK.
-- **Aktuell:** als Nächstes Concat in `demos/headconcat.js`.
-- **Hinweis:** Der Demo-Bereich scrollt bei Induktion vorerst intern; die von dir gewünschte globale Seiten-Scroll-Lösung kommt in Punkt 8.
+- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3, 3b; Copy Heads und Induktion/“Zwei Schichten” (Punkte 4 und 5); Concat (6); Aktivierung (7); globales Zoom-/Seiten-Scroll-Verhalten (8); „Zwei Tori“-Stil (9); Ziffern-Sprung entfernt (3c).
+- **Syntaxchecks:** `demos/residual.js`, `demos/induction.js`, `demos/headconcat.js`, `demos/activation.js`, `demos/topology.js`, `learnsys.js` mit `esprima` OK.
+- **Aktuell:** Implementierung abgeschlossen; offen ist nur die visuelle Endkontrolle (Punkt 10), die laut Vorgabe noch nicht gestartet ist.
+- **Hinweis:** Bei Induktion wächst das Canvas auf die nötige Mindesthöhe und der Scene-Container scrollt zusätzlich; global scrollt die Seite bei `max-width:720px` oder `max-height:620px`.
 - **Hinweis:** Visuelle Prüfung bleibt laut Vorgabe vorerst aus.
