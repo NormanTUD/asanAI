@@ -1518,24 +1518,33 @@
       var rows = Math.min(matA.length, matB.length);
       var lastA = qwenLastToken(gpt2.sample);
       var lastB = qwenLastToken(gpt2.compare);
-      var dpr = Math.min(2, window.devicePixelRatio || 1);
-      var key = [gpt2.sample, gpt2.compare, gpt2.mode, gpt2.diffOnly ? 1 : 0, offset, cols, Math.round(plotW), Math.round(plotH), dpr].join("|");
+      var key = [gpt2.sample, gpt2.compare, gpt2.mode, gpt2.diffOnly ? 1 : 0, offset, cols].join("|");
       if (qwenCompare.key === key && qwenCompare.canvas) return true;
       if (!qwenCompare.canvas) qwenCompare.canvas = document.createElement("canvas");
       var cv = qwenCompare.canvas;
-      cv.width = Math.max(1, Math.ceil(plotW * dpr));
-      cv.height = Math.max(1, Math.ceil(plotH * dpr));
+      cv.width = Math.max(1, cols);
+      cv.height = Math.max(1, rows);
       var x = cv.getContext("2d");
-      x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      x.clearRect(0, 0, plotW, plotH);
       var t0 = performance.now();
+      if (!qwenCompare.probe) {
+        qwenCompare.probe = document.createElement("canvas");
+        qwenCompare.probe.width = 1;
+        qwenCompare.probe.height = 1;
+      }
+      var pctx = qwenCompare.probe.getContext("2d");
+      function rgb(color) {
+        pctx.clearRect(0, 0, 1, 1);
+        pctx.fillStyle = color;
+        pctx.fillRect(0, 0, 1, 1);
+        var d = pctx.getImageData(0, 0, 1, 1).data;
+        return [d[0], d[1], d[2]];
+      }
+      var posRgb = rgb(C.blue || C.petrol);
+      var negRgb = rgb(C.gold);
+      var img = x.createImageData(cols, rows);
+      var px = img.data;
       var gmax = 1e-6;
-      var cw = plotW / cols;
-      var ch = plotH / rows;
-      var pos = C.blue || C.petrol;
-      var neg = C.gold;
       for (var l2 = 0; l2 < rows; l2++) {
-        var y = l2 * ch;
         var lmax = 1e-6;
         for (var dAll = 0; dAll < gpt2.hidden; dAll++) {
           var aAll = Math.abs(qwenCmpValue(matA, l2, lastA, dAll) - qwenCmpValue(matB, l2, lastB, dAll));
@@ -1550,10 +1559,15 @@
           if (ad <= 1e-9) continue;
           var tt = Math.log1p(ad) / logScale;
           if (tt < 0.015) continue;
-          x.fillStyle = V.alpha(diff >= 0 ? pos : neg, 0.12 + 0.88 * Math.min(1, tt));
-          x.fillRect(c * cw, y, cw + 0.6, ch + 0.6);
+          var rgbv = diff >= 0 ? posRgb : negRgb;
+          var idx = (l2 * cols + c) * 4;
+          px[idx] = rgbv[0];
+          px[idx + 1] = rgbv[1];
+          px[idx + 2] = rgbv[2];
+          px[idx + 3] = Math.round((0.12 + 0.88 * Math.min(1, tt)) * 255);
         }
       }
+      x.putImageData(img, 0, 0);
       qwenCompare.key = key;
       qwenCompare.geom = { rows: rows, cols: cols, offset: offset, scale: gmax };
       qlog("compare:heatmap", {
@@ -1627,7 +1641,12 @@
       if (cmpActive) {
         var cmpRows = Math.min(gpt2Matrix().length, qwenMatrixOf(gpt2.compare).length);
         buildQwenCompareImage(C, plotW, bottom - top, offset, gpt2.visible);
-        if (qwenCompare.canvas) g.drawImage(qwenCompare.canvas, plotX, top, plotW, bottom - top);
+        if (qwenCompare.canvas) {
+          var smooth = g.imageSmoothingEnabled;
+          g.imageSmoothingEnabled = false;
+          g.drawImage(qwenCompare.canvas, plotX, top, plotW, bottom - top);
+          g.imageSmoothingEnabled = smooth;
+        }
         qwenCompare.geom = { rows: cmpRows, cols: gpt2.visible, offset: offset, x: plotX, y: top, w: plotW, h: bottom - top, scale: qwenCompare.geom ? qwenCompare.geom.scale : 1 };
         var cmpRowH = (bottom - top) / cmpRows;
         g.fillStyle = C.muted;
