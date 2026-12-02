@@ -1384,6 +1384,29 @@
         ensureLoop();
       });
       layerRow.appendChild(sel);
+      var cmp = document.createElement("select");
+      cmp.className = "ls-res-compare";
+      cmp.setAttribute("aria-label", DE ? "Mit einem Satz vergleichen" : "Compare with a sentence");
+      var cmpOff = document.createElement("option");
+      cmpOff.value = "-1";
+      cmpOff.textContent = DE ? "— vergleichen —" : "— compare —";
+      cmp.appendChild(cmpOff);
+      gpt2.samples.forEach(function (s2, i) {
+        var o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = "vs. " + (i + 1) + ". " + s2.text.trim();
+        if (i === gpt2.compare) o.selected = true;
+        cmp.appendChild(o);
+      });
+      cmp.addEventListener("change", function () {
+        var v = parseInt(cmp.value, 10);
+        gpt2.compare = isNaN(v) ? -1 : v;
+        if (gpt2.compare >= 0) loadQwenMatrix(gpt2.compare);
+        qlog("compare:set", { sample: gpt2.sample, compare: gpt2.compare });
+        sync();
+        draw();
+      });
+      layerRow.appendChild(cmp);
       var diffLabel = document.createElement("label");
       diffLabel.className = "ls-res-diff";
       diffLabel.style.cssText = "display:inline-flex;align-items:center;gap:5px;font:600 11px 'Open Sans',sans-serif;color:var(--ls-muted);text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap";
