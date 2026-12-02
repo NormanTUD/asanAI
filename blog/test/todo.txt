@@ -13,3 +13,5 @@ https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretab
 https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretability-and-studying-superposition=
 
 https://arxiv.org/abs/2312.03729
+
+https://arxiv.org/html/2403.03867v1
