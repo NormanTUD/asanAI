@@ -22,18 +22,26 @@ def capture(m, tok, text, dev, mx):
     enc = tok(text, return_tensors="pt").to(dev)
     ids = m.generate(**enc, max_new_tokens=int(mx), do_sample=False, pad_token_id=tok.eos_token_id)[0].tolist()
     n0, T, Ls = enc.input_ids.shape[1], len(ids), m.model.layers
-    L = len(Ls); A, F, hk = [None] * L, [None] * L, []
-    def mk(S, i):
-        def h(mod, a, o):
-            o = o[0] if isinstance(o, tuple) else o
-            S[i] = o.reshape(-1, o.shape[-1])[-T:].float().cpu()
+    L = len(Ls); M, O, hk = [None] * L, [None] * L, []
+    def fix(x, i, name):
+        x = x[0] if isinstance(x, tuple) else x
+        x = x[0] if x.dim() == 3 else x
+        assert x.shape[0] == T, f"{name} Layer {i}: Form {tuple(x.shape)}, erwartet {T} Tokens"
+        return x.float().cpu()
+    def mk_mid(i):
+        def h(mod, a): M[i] = fix(a[0], i, "mid")
+        return h
+    def mk_out(i):
+        def h(mod, a, o): O[i] = fix(o, i, "out")
         return h
     for i, l in enumerate(Ls):
-        hk += [l.self_attn.register_forward_hook(mk(A, i)), l.mlp.register_forward_hook(mk(F, i))]
+        hk += [l.post_attention_layernorm.register_forward_pre_hook(mk_mid(i)), l.register_forward_hook(mk_out(i))]
     try: out = m(input_ids=torch.tensor([ids], device=dev), use_cache=False, output_hidden_states=True)
     finally: [h.remove() for h in hk]
-    A, F = torch.stack(A), torch.stack(F)
-    post = out.hidden_states[0][0].float().cpu()[None] + torch.cumsum(A + F, 0)
+    M, O = torch.stack(M), torch.stack(O)
+    emb = out.hidden_states[0][0].float().cpu()[None]
+    pre = torch.cat([emb, O[:-1]], 0)
+    A, F, post = M - pre, O - M, O
     lid, lp, le = [], [], []
     for l in range(L):
         lg = m.lm_head(m.model.norm(post[l].to(dev, m.dtype))).float().log_softmax(-1); p = lg.exp()
