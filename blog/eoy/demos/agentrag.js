@@ -67,15 +67,47 @@
         },
         {
           id: "4822", heading: L("Kraniche", "Cranes"), angle: 86, filler: true,
-          text: L("Kraniche sind große, langbeinige Zugvögel. Viele Arten fliegen in keilförmigen Formationen über weite Strecken.", "Cranes are large, long-legged migratory birds. Many species fly in V-shaped formations over long distances.")
+          text: L("Kraniche sind große, langbeinige Zugvögel. Viele Arten fliegen in keilförmigen Formationen über weite Strecken. Auf langen Flügen wechseln sie sich in der Spitze ab, um den Luftwiderstand zu teilen.", "Cranes are large, long-legged migratory birds. Many species fly in V-shaped formations over long distances. On long flights they take turns at the front to share the air resistance.")
         },
         {
           id: "4823", heading: L("Krebse", "Crabs"), angle: 89, filler: true,
-          text: L("Krebse sind Krebstiere mit einem harten Außenskelett. Viele Arten leben im Wasser, einige auch an Land.", "Crabs are crustaceans with a hard exoskeleton. Many species live in water, some also on land.")
+          text: L("Krebse sind Krebstiere mit einem harten Außenskelett. Viele Arten leben im Wasser, einige auch an Land. Ihre Scheren dienen der Nahrungsaufnahme, der Verteidigung und der Kommunikation; manche Krabben wandern zur Fortpflanzung in großen Gruppen.", "Crabs are crustaceans with a hard exoskeleton. Many species live in water, some also on land. Their claws are used for feeding, defence and communication; some crabs migrate in large groups to breed.")
         },
         {
           id: "4824", heading: L("Krokodile", "Crocodiles"), angle: 92, filler: true,
-          text: L("Krokodile sind gepanzerte Reptilien, die im Wasser und an Land leben. Sie sind wechselwarm und legen Eier.", "Crocodiles are armoured reptiles that live in water and on land. They are cold-blooded and lay eggs.")
+          text: L("Krokodile sind gepanzerte Reptilien, die im Wasser und an Land leben. Sie sind wechselwarm und legen Eier. Ihr Biss gehört zu den stärksten im Tierreich; bei Kälte können sie ihren Stoffwechsel stark herunterfahren und monatelang ohne Nahrung auskommen.", "Crocodiles are armoured reptiles that live in water and on land. They are cold-blooded and lay eggs. Their bite is among the strongest in the animal kingdom; in cold conditions they can greatly slow their metabolism and survive for months without food.")
+        },
+        {
+          id: "4825", heading: L("Krustentiere", "Crustaceans"), angle: 87, filler: true,
+          text: L("Krustentiere sind wirbellose Tiere mit einem harten Außenskelett. Zu ihnen gehören Krebse, Garnelen und Krabben; viele Arten leben im Wasser, einige auch an Land.", "Crustaceans are invertebrates with a hard exoskeleton. They include crabs, shrimps and lobsters; many species live in water, some also on land.")
+        },
+        {
+          id: "4826", heading: L("Kuckucke", "Cuckoos"), angle: 90, filler: true,
+          text: L("Kuckucke sind schlanke Vögel, die vor allem durch ihren Ruf bekannt sind. Viele Arten legen ihre Eier in fremde Nester; die Jungvögel werden von den Wirtseltern aufgezogen.", "Cuckoos are slender birds best known for their call. Many species lay their eggs in other birds' nests; the chicks are raised by the host parents.")
+        },
+        {
+          id: "4827", heading: L("Kudus", "Kudus"), angle: 84, filler: true,
+          text: L("Kudus sind afrikanische Antilopen mit langen, spiralig gedrehten Hörnern. Sie leben in Busch- und Waldlandschaften und sind vor allem in der Dämmerung aktiv.", "Kudus are African antelopes with long, spiralling horns. They live in bush and woodland and are mainly active at dusk and dawn.")
+        },
+        {
+          id: "4828", heading: L("Kugelfische", "Pufferfish"), angle: 91, filler: true,
+          text: L("Kugelfische können sich bei Gefahr mit Wasser oder Luft aufblasen. Viele Arten sind durch das Gift Tetrodotoxin geschützt, das in ihren Organen vorkommt.", "Pufferfish can inflate themselves with water or air when threatened. Many species are protected by tetrodotoxin, a poison found in their organs.")
+        },
+        {
+          id: "4829", heading: L("Kuhreiher", "Cattle egrets"), angle: 86, filler: true,
+          text: L("Kuhreiher sind kleine Reiher, die oft in der Nähe von Weidetieren stehen. Sie fressen Insekten, die von den Tieren aufgescheucht werden, und brüten in Kolonien.", "Cattle egrets are small herons that often stand near grazing animals. They eat insects disturbed by the animals and breed in colonies.")
+        },
+        {
+          id: "4830", heading: L("Kühe", "Cows"), angle: 89, filler: true,
+          text: L("Kühe sind domestizierte Rinder und leben in Herden. Sie sind Wiederkäuer und verdauen Pflanzen mit Hilfe von Mikroorganismen in mehreren Magenkammern.", "Cows are domesticated cattle and live in herds. They are ruminants and digest plants with the help of microorganisms in several stomach chambers.")
+        },
+        {
+          id: "4831", heading: L("Küken", "Chicks"), angle: 85, filler: true,
+          text: L("Küken sind junge Vögel, die aus dem Ei schlüpfen. Bei Nestflüchtern können sie sofort laufen und selbst Nahrung suchen; bei Nesthockern bleiben sie zunächst im Nest.", "Chicks are young birds that hatch from eggs. Precocial chicks can walk and search for food immediately; altricial chicks stay in the nest at first.")
+        },
+        {
+          id: "4832", heading: L("Küstenvögel", "Coastal birds"), angle: 92, filler: true,
+          text: L("Küstenvögel leben an Stränden, Klippen und Wattflächen. Viele Arten haben lange Beine zum Waten und suchen im Schlick nach Würmern, Muscheln und Krebstieren.", "Coastal birds live on beaches, cliffs and tidal flats. Many species have long legs for wading and search the mud for worms, shellfish and crustaceans.")
         }
       ]
     };
@@ -86,7 +118,7 @@
     var SELECTED = ["4815", "4816"];
     var TOTAL_CHUNKS = 8151;
     var EXCERPT_START = 4815;
-    var EXCERPT_END = 4824;
+    var EXCERPT_END = 4832;
 
     function chunkById(id) {
       return ARTICLE.paragraphs.filter(function (p) { return p.id === id; })[0] || null;
@@ -94,7 +126,7 @@
     function fits(p) { return p.angle <= THRESHOLD; }
     function fitValue(p) { return Math.max(0, Math.min(1, 1 - p.angle / 90)); }
     function chunkTitle(id, heading) {
-      return L("Chunk " + id + " von " + TOTAL_CHUNKS + " · Auszug 4815–4824 · " + heading, "Chunk " + id + " of " + TOTAL_CHUNKS + " · excerpt 4815–4824 · " + heading);
+      return L("Chunk " + id + " von " + TOTAL_CHUNKS + " · Auszug 4815–4832 · " + heading, "Chunk " + id + " of " + TOTAL_CHUNKS + " · excerpt 4815–4832 · " + heading);
     }
     function vectorValues(p, n) {
       var seed = 0;
@@ -159,6 +191,14 @@
             '<section class="ls-rag-pdf-chunk" data-c="4822" data-angle="86" title="' + esc(chunkTitle("4822", ARTICLE.paragraphs[7].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[7].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[7].text) + '</p></section>' +
             '<section class="ls-rag-pdf-chunk" data-c="4823" data-angle="89" title="' + esc(chunkTitle("4823", ARTICLE.paragraphs[8].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[8].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[8].text) + '</p></section>' +
             '<section class="ls-rag-pdf-chunk" data-c="4824" data-angle="92" title="' + esc(chunkTitle("4824", ARTICLE.paragraphs[9].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[9].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[9].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4825" data-angle="87" title="' + esc(chunkTitle("4825", ARTICLE.paragraphs[10].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[10].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[10].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4826" data-angle="90" title="' + esc(chunkTitle("4826", ARTICLE.paragraphs[11].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[11].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[11].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4827" data-angle="84" title="' + esc(chunkTitle("4827", ARTICLE.paragraphs[12].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[12].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[12].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4828" data-angle="91" title="' + esc(chunkTitle("4828", ARTICLE.paragraphs[13].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[13].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[13].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4829" data-angle="86" title="' + esc(chunkTitle("4829", ARTICLE.paragraphs[14].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[14].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[14].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4830" data-angle="89" title="' + esc(chunkTitle("4830", ARTICLE.paragraphs[15].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[15].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[15].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4831" data-angle="85" title="' + esc(chunkTitle("4831", ARTICLE.paragraphs[16].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[16].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[16].text) + '</p></section>' +
+            '<section class="ls-rag-pdf-chunk" data-c="4832" data-angle="92" title="' + esc(chunkTitle("4832", ARTICLE.paragraphs[17].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[17].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[17].text) + '</p></section>' +
           '</div>' +
         '</div>' +
         '<footer class="ls-rag-pdf-foot"><span>' + esc(L("Enzyklopädie · Kraken", "Encyclopædia · octopodes")) + '</span><span>' + esc(L("Seite 417", "page 417")) + '</span></footer>' +
@@ -187,7 +227,7 @@
           '<div class="ls-rag-doc-head"><span class="ls-rag-fileicon">PDF</span><div><b>encyclopaedia.pdf</b><small class="ls-rag-doc-status"></small></div><span class="ls-rag-doc-tag">' + esc(L("außerhalb des LLM", "outside the LLM")) + '</span></div>' +
           '<div class="ls-rag-doc-body">' +
             '<div class="ls-rag-pdf-wrap">' + pdfHTML() + '<div class="ls-rag-scanfx" aria-hidden="true"><i></i></div></div>' +
-            '<div class="ls-rag-rail"><div class="ls-rag-rail-head">' + esc(L("Nur Text · Chunk-Vektoren", "Text only · chunk vectors")) + '</div><div class="ls-rag-rail-meta">' + TOTAL_CHUNKS + ' ' + esc(L("Chunks gesamt", "chunks total")) + ' · ' + esc(L("Auszug 4815–4824", "excerpt 4815–4824")) + '</div><div class="ls-rag-threshold">' + esc(L("Grenzwinkel 35°", "threshold 35°")) + '</div><div class="ls-rag-rail-more" title="' + esc(L("Davor: Chunks 1–4814", "Before: chunks 1–4814")) + '">…</div><div class="ls-rag-rail-list">' + railHTML() + '</div><div class="ls-rag-rail-more" title="' + esc(L("Danach: Chunks 4825–8151", "After: chunks 4825–8151")) + '">…</div></div>' +
+            '<div class="ls-rag-rail"><div class="ls-rag-rail-head">' + esc(L("Nur Text · Chunk-Vektoren", "Text only · chunk vectors")) + '</div><div class="ls-rag-rail-meta">' + TOTAL_CHUNKS + ' ' + esc(L("Chunks gesamt", "chunks total")) + ' · ' + esc(L("Auszug 4815–4832", "excerpt 4815–4832")) + '</div><div class="ls-rag-threshold">' + esc(L("Grenzwinkel 35°", "threshold 35°")) + '</div><div class="ls-rag-rail-more" title="' + esc(L("Davor: Chunks 1–4814", "Before: chunks 1–4814")) + '">…</div><div class="ls-rag-rail-list">' + railHTML() + '</div><div class="ls-rag-rail-more" title="' + esc(L("Danach: Chunks 4833–8151", "After: chunks 4833–8151")) + '">…</div></div>' +
           '</div>' +
         '</div>' +
         '<div class="ls-rag-phone-col">' +
@@ -317,7 +357,7 @@
       });
       state.timers.push(setTimeout(function () {
         completeScan();
-        if (docStatus) docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
+        if (docStatus) docStatus.textContent = L("Auszug 4815–4832 · 35°", "excerpt 4815–4832 · 35°");
       }, 2450));
     }
 
@@ -571,7 +611,7 @@
       if (ragContextBox) ragContextBox.hidden = true;
       if (hasFile) {
         fileStatus.textContent = state.step === 1
-          ? L("Auszug 4815–4824", "excerpt 4815–4824")
+          ? L("Auszug 4815–4832", "excerpt 4815–4832")
           : state.step === 2
             ? L("Winkel werden geprüft", "checking angles")
             : L("Antwort folgt", "answer follows");
@@ -633,15 +673,15 @@
         docStatus.textContent = "";
         attachBtn.classList.add("is-hint");
       } else if (state.step === 1) {
-        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
+        docStatus.textContent = L("Auszug 4815–4832 · 35°", "excerpt 4815–4832 · 35°");
         if (restoring) completeScan(); else startScan();
       } else if (state.step === 2) {
         completeScan();
-        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
+        docStatus.textContent = L("Auszug 4815–4832 · 35°", "excerpt 4815–4832 · 35°");
         if (restoring || state.anglesShown) restoreAngles(); else stepTwoAngles();
       } else if (state.step === 3) {
         completeScan();
-        docStatus.textContent = L("Auszug 4815–4824 · 35°", "excerpt 4815–4824 · 35°");
+        docStatus.textContent = L("Auszug 4815–4832 · 35°", "excerpt 4815–4832 · 35°");
         if (restoring) restoreContext(); else stepThreeContext();
       }
       if (state.step >= 1) requestAnimationFrame(function () { fitPdfText(); });

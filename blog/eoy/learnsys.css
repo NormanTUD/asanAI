@@ -7390,9 +7390,9 @@ body{--scads-surface:var(--ls-stage-bg);--scads-surface-alt:var(--ls-stage-bg)}
 @media (max-width:620px){.ls-il-grid{grid-template-columns:1fr}}
 
 /* FFN: one continuous feed-forward stage with a large activation trace. */
-.ls-ffn-scene{grid-template-rows:auto auto minmax(260px,1fr) auto;gap:12px;padding:6px 4px;overflow:auto}
+.ls-ffn-scene{grid-template-rows:max-content max-content max-content max-content;gap:12px;padding:6px 4px;overflow:auto;align-content:start}
 .ls-ffn-stepper{font-size:12px;gap:10px}
-.ls-ffn-contexts{border:0;background:transparent}
+.ls-ffn-contexts{min-height:max-content;border:0;background:transparent}
 .ls-ffn-context{border:0;background:transparent;padding:0;gap:10px}
 .ls-ffn-flow{gap:10px}
 .ls-ffn-head{font-size:10px;letter-spacing:.1em;padding-bottom:5px}
