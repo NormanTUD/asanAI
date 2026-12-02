@@ -1522,20 +1522,20 @@
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
       x.clearRect(0, 0, plotW, plotH);
       var t0 = performance.now();
-      var scale = 1e-6;
-      for (var l = 0; l < rows; l++) {
-        for (var d = 0; d < gpt2.hidden; d++) {
-          var av = Math.abs(qwenCmpValue(matA, l, lastA, d) - qwenCmpValue(matB, l, lastB, d));
-          if (av > scale) scale = av;
-        }
-      }
-      var logScale = Math.log1p(scale);
+      var gmax = 1e-6;
       var cw = plotW / cols;
       var ch = plotH / rows;
       var pos = C.blue || C.petrol;
       var neg = C.gold;
       for (var l2 = 0; l2 < rows; l2++) {
         var y = l2 * ch;
+        var lmax = 1e-6;
+        for (var dAll = 0; dAll < gpt2.hidden; dAll++) {
+          var aAll = Math.abs(qwenCmpValue(matA, l2, lastA, dAll) - qwenCmpValue(matB, l2, lastB, dAll));
+          if (aAll > lmax) lmax = aAll;
+        }
+        if (lmax > gmax) gmax = lmax;
+        var logScale = Math.log1p(lmax);
         for (var c = 0; c < cols; c++) {
           var dim = offset + c;
           var diff = qwenCmpValue(matA, l2, lastA, dim) - qwenCmpValue(matB, l2, lastB, dim);
@@ -1548,14 +1548,14 @@
         }
       }
       qwenCompare.key = key;
-      qwenCompare.geom = { rows: rows, cols: cols, offset: offset, scale: scale };
+      qwenCompare.geom = { rows: rows, cols: cols, offset: offset, scale: gmax };
       qlog("compare:heatmap", {
         sample: gpt2.sample,
         compare: gpt2.compare,
         rows: rows,
         cols: cols,
         offset: offset,
-        scale: Math.round(scale * 100) / 100,
+        scale: Math.round(gmax * 100) / 100,
         ms: Math.round((performance.now() - t0) * 10) / 10
       });
       return true;
