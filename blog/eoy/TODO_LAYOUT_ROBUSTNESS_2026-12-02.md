@@ -31,11 +31,11 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
    - Vergleichs-Dropdown, Aria-Label, Vergleichs-Readout und Untertitel nutzen Englisch: `compare`, `— compare —`, `comparison: A above, B below`.
    - **Status:** umgesetzt.
 
-3c. **[x] Tastatur: Ziffern-Sprung entfernen**
+3c. **[x] Tastatur: Ziffern-Sprung nur ohne Modifikatortasten**
    - Datei: `learnsys.js`
-   - `0`–`9` und mehrstellige Eingaben dürfen nicht mehr zu einer Folie/Position springen.
-   - `Ctrl+0` bleibt damit beim Browser-Zoom-Reset und wird nicht mehr abgefangen.
-   - **Status:** umgesetzt. `pressPositionDigit`, `posBuffer`/`posTimer` und der Keydown-Zweig sind entfernt; `esprima` OK.
+   - `0`–`9` und mehrstellige Eingaben springen weiterhin zu einer Folie/Position.
+   - Mit `Ctrl`, `Cmd/⌘` oder `Alt` darf der Ziffern-Sprung nicht aktiv werden; `Ctrl+0` bleibt Browser-Zoom-Reset.
+   - **Status:** umgesetzt. `pressPositionDigit`, `posBuffer`/`posTimer` und Keydown-Zweig sind wieder da, mit Guard `!e.ctrlKey && !e.metaKey && !e.altKey`; `esprima` OK.
 
 ## 2. Als Nächstes / mittel
 
@@ -94,7 +94,7 @@ Ziel: Keine Überlagerungen, kein abgeschnittener Inhalt, kein “nicht scrollba
 
 ## Arbeitsstand
 
-- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3, 3b; Copy Heads und Induktion/“Zwei Schichten” (Punkte 4 und 5); Concat (6); Aktivierung (7); globales Zoom-/Seiten-Scroll-Verhalten (8); „Zwei Tori“-Stil (9); Ziffern-Sprung entfernt (3c).
+- **Fertig umgesetzt:** Qwen-Punkte 1, 2, 3, 3b; Copy Heads und Induktion/“Zwei Schichten” (Punkte 4 und 5); Concat (6); Aktivierung (7); globales Zoom-/Seiten-Scroll-Verhalten (8); „Zwei Tori“-Stil (9); Ziffern-Sprung wiederhergestellt, aber ohne Modifikatortasten (3c).
 - **Syntaxchecks:** `demos/residual.js`, `demos/induction.js`, `demos/headconcat.js`, `demos/activation.js`, `demos/topology.js`, `learnsys.js` mit `esprima` OK.
 - **Aktuell:** Implementierung abgeschlossen; offen ist nur die visuelle Endkontrolle (Punkt 10), die laut Vorgabe noch nicht gestartet ist.
 - **Hinweis:** Bei Induktion wächst das Canvas auf die nötige Mindesthöhe und der Scene-Container scrollt zusätzlich; global scrollt die Seite bei `max-width:720px` oder `max-height:620px`.

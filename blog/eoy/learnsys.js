@@ -170,6 +170,8 @@
   var ignoreScroll = false;
   var scrollNavAt = 0;
   var posCount = 10;
+  var posBuffer = "";
+  var posTimer = 0;
   var lastPosCount = -1;
   var suppressHash = false;
   var hashBound = false;
@@ -3566,6 +3568,22 @@
     }
     if (state.day < cfg.days.length - 1) go(state.day + 1, 0);
   }
+  function pressPositionDigit(digit) {
+    posBuffer += String(digit);
+    clearTimeout(posTimer);
+    posTimer = setTimeout(function () { posBuffer = ""; }, 500);
+    var n = parseInt(posBuffer, 10);
+    if (!isFinite(n)) return;
+    goPosition(n > 0 ? n - 1 : 0);
+    if (posBuffer.length > 1) {
+      posBuffer = "";
+      clearTimeout(posTimer);
+    }
+  }
+  function resetPositionBuffer() {
+    posBuffer = "";
+    clearTimeout(posTimer);
+  }
   function goPosition(n) {
     if (!cfg.days.length) return;
     n = Math.max(0, parseInt(n, 10) || 0);
@@ -3981,7 +3999,7 @@
           return;
         }
         if (els.app && els.app.classList.contains("is-text-open")) { setTextOpen(false); return; }
-        hideTip(); toggleHelp(false); return;
+        resetPositionBuffer(); hideTip(); toggleHelp(false); return;
       }
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
       if (e.target && (e.target.isContentEditable || (e.target.closest && e.target.closest('[contenteditable="true"]')))) return;
@@ -4003,6 +4021,7 @@
       if (e.shiftKey && e.key === "ArrowLeft") { e.preventDefault(); prevDay(); return; }
       if (e.key === "PageDown") { e.preventDefault(); nextDay(); return; }
       if (e.key === "PageUp") { e.preventDefault(); prevDay(); return; }
+      if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); pressPositionDigit(e.key); return; }
       if (e.key === "ArrowDown" && openNextClosedBox()) { e.preventDefault(); return; }
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
