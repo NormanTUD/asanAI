@@ -283,7 +283,8 @@
       sliding: false,
       userStopped: false,
       diffOnly: false,
-      compare: -1
+      compare: -1,
+      controlsMode: ""
     };
     var gpt2ResumeTimer = 0;
     var qwenCompare = { canvas: null, key: "", geom: null };
@@ -1258,6 +1259,10 @@
       if (!gpt2.samples || !gpt2.samples[index]) return;
       var wasStopped = gpt2.userStopped;
       gpt2.sample = index;
+      if (gpt2.compare === index) {
+        gpt2.compare = -1;
+        gpt2.controlsMode = "";
+      }
       var s = gpt2.samples[index];
       gpt2.data = s.tokens.map(function (tok, i) { return { token: tok, token_id: i, layers: [] }; });
       gpt2.token = 0;
@@ -1431,6 +1436,8 @@
     }
     function buildQwenControls() {
       if (!gpt2.samples) return;
+      layerRow.innerHTML = "";
+      gpt2.controlsMode = gpt2.mode;
       [{ id: "residual", label: "Residual" }, { id: "attn", label: "Attention" }, { id: "ffn", label: "FFN" }].forEach(function (m) {
         var b = document.createElement("button");
         b.type = "button";
@@ -1834,10 +1841,8 @@
       });
     }
     function syncLayerButtons(C) {
+      if (phase === "gpt2") return;
       layerRow.innerHTML = "";
-      if (phase === "gpt2") {
-        return;
-      }
       if (phase === "notebook") {
         var colors = noteColors(C);
         var startChip = document.createElement("button");
@@ -1911,7 +1916,7 @@
             : "Real GPT-2 activations for all seven tokens of “Curiouser and curiouser!” (Lewis Carroll, Alice’s Adventures in Wonderland, 1865). On the left, the vertical slider selects the embedding or one of the 12 transformer blocks; on the right, all token streams run simultaneously, one below the other. Values are normalised per token so you can see what each block adds. The embedding is the seed; the gold update shows the change, and the shape drifts through the 12 blocks as a manifold. GPT-2 normalises before attention/FFN (pre-LN); only the first 50 of 768 dimensions are shown.";
         }
         readout.hidden = false;
-        if (typeof buildQwenControls === "function") buildQwenControls();
+        if (typeof buildQwenControls === "function" && (!layerRow.querySelector(".ls-res-sentence") || gpt2.controlsMode !== gpt2.mode)) buildQwenControls();
         readout.innerHTML = qwenReadoutHTML();
         var gAria = gpt2.samples
           ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable.")
