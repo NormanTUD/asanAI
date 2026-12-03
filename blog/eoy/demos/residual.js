@@ -2309,7 +2309,7 @@
         var tk = toks[t];
         var label = String((tk && tk.token != null ? tk.token : tk) || "").replace(/^ /, "") || "␣";
         if (label.length > 12) label = label.slice(0, 11) + "…";
-        if (audioRow) label = "♪ " + label;
+        if (audioRow) label = label + " ♪";
         g.fillStyle = audioRow ? C.gold : hoverRow ? C.ink : C.petrol;
         g.font = '700 ' + Math.max(9, Math.min(13, rowH * 0.42)) + 'px "Open Sans", sans-serif';
         g.textAlign = "left"; g.textBaseline = "middle";
