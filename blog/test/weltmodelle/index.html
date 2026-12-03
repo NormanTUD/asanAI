@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wie Transformer Weltmodelle bilden · Paper Lab</title>
+<meta name="description" content="Eine interaktive deutsche Erzählung darüber, wie Transformer rechnen, interne Weltmodelle ausbilden, reale Weltmodelle versagen und was ein Modell überhaupt ist.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="../paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="../index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="../index_papers.html">Alle Paper</a>
+    <a href="#modell">Modell</a>
+    <a href="#mechanik">Mechanik</a>
+    <a href="#welt">Welt</a>
+    <a href="#fazit">Fazit</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#modell"><span></span><em>Modell</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#superposition"><span></span><em>Superposition</em></a>
+  <a href="#welt"><span></span><em>Welt</em></a>
+  <a href="#probe"><span></span><em>Probe</em></a>
+  <a href="#floor"><span></span><em>Floor</em></a>
+  <a href="#erzaehlen"><span></span><em>Erzählen</em></a>
+  <a href="#fazit"><span></span><em>Fazit</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · Kombiseite · Weltmodelle</p>
+      <h1>Wie Transformer <em>Welt</em> bilden</h1>
+      <p class="lede">Mechanik, interne Modelle, reale Weltmodelle und der Modellbegriff. Eine Erzählung in sieben Interactives, gebaut auf den neuesten Papern.</p>
+      <div class="chips">
+        <span class="chip"><b>7</b> Interactives</span>
+        <span class="chip"><b>6</b> Kernpaper</span>
+        <span class="chip"><b>1</b> These</span>
+      </div>
+      <a class="scroll-cue" href="#modell">Anfangen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="modell">
+      <p class="kicker">1 · Der Modellbegriff</p>
+      <h2>Ein Modell ist eine <span class="thin">kontrollierte Vereinfachung</span></h2>
+      <div class="prose">
+        <p>Ein Modell kopiert die Welt nicht. Es wählt eine Auflösung, eine Frage und eine Form der Beschreibung. Diese Wahl ist keine Nebensache. Sie entscheidet, welche Unterschiede sichtbar werden und welche verschwinden. Ein Modell, das den Trend richtig trifft, kann jedes Detail verfehlen. Ein Modell, das jedes Detail trifft, kann im Rauschen untergehen.</p>
+        <p>Deshalb ist die Frage „ist das Modell richtig?“ zu grob. Richtig wofür? Für den Trend, für die Ausreißer, für die nächste Entscheidung? Die Antwort hängt von der Auflösung ab, die man braucht. Diese Seite beginnt mit dieser Einsicht, weil sie für alles Weitere gilt: für Mechanik, für Weltmodelle und für Evaluation.</p>
+      </div>
+      <div class="insight">Die erste Frage an ein Modell ist nicht „wie genau ist es?“, sondern <b>„welche Auflösung der Welt braucht die Frage?“</b></div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="resolution" aria-label="Grobkorung einer Funktion mit Auflösungsregler"></canvas>
+          <span class="hint">Auflösung schieben · Trend und Detail vergleichen</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="r-res">Auflösung</label><output data-for="resolution">16</output></div>
+            <input id="r-res" type="range" min="2" max="64" step="1" value="16" data-ctl="resolution">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Frage</label></div>
+            <div class="seg">
+              <button type="button" data-seg="question" data-val="trend" class="on">Trend</button>
+              <button type="button" data-seg="question" data-val="detail">Detail</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Die gezackte Linie ist die wahre Funktion, die Stufenlinie das Modell. Niedrige Auflösung trifft den Trend, hohe Auflösung das Detail.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">2 · Wie Transformer rechnen</p>
+      <h2>Der Kopf <span class="thin">interpoliert</span> N-Gramme</h2>
+      <div class="prose">
+        <p>Ein Induction Head sucht im Kontext nach einer früheren Stelle, an der dasselbe Muster vorkam, und kopiert die damalige Fortsetzung. Das ist ein einfacher Algorithmus, aber er ist nicht hart. Die Aufmerksamkeit ist weich. Jede ähnliche Stelle trägt mit einem Gewicht bei. Dadurch funktioniert der Kopf auch bei unscharfen Mustern.</p>
+        <p>Das Papier von D'Angelo und Kollegen zeigt, dass dieser Mechanismus einem klassischen N-Gramm-Schätzer mit Jelinek-Mercer-Smoothing entspricht. Ein Teil der Masse kommt aus dem spezifischen Kontext, der Rest aus einem Rückfallmodell. Das BOS-Token wirkt wie ein Dirichlet-Pseudo-Zähler und glättet seltene Kontexte. Der Transformer zählt also nicht nur, er regularisiert.</p>
+      </div>
+      <div class="insight lime">In-Context-Learning ist an dieser Stelle <b>keine Magie</b>, sondern eine gelernte, weiche Form von Sprachstatistik.</div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="ngram" aria-label="N-Gramm-Interpolation mit Kontextbögen und nächste-Token-Verteilung"></canvas>
+          <span class="hint">λ, α und n verändern · Balken beobachten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="k-n">Kontextlänge n</label><output data-for="order">2</output></div>
+            <input id="k-n" type="range" min="1" max="3" step="1" value="2" data-ctl="order">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="k-lam">λ (Kontextgewicht)</label><output data-for="lambda">0,60</output></div>
+            <input id="k-lam" type="range" min="0" max="1" step="0.01" value="0.6" data-ctl="lambda">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="k-a">α (BOS-Pseudo-Zähler)</label><output data-for="alpha">0,20</output></div>
+            <input id="k-a" type="range" min="0" max="2" step="0.05" value="0.2" data-ctl="alpha">
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Spielzeugkorpus. Die Einzelseite <a href="../paper_11_ngram_interpolation.html">Paper 11</a> erklärt Herleitung und Grenzen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="superposition">
+      <p class="kicker">3 · Superposition</p>
+      <h2>Ball oder <span class="thin">Box</span></h2>
+      <div class="prose">
+        <p>Ein Netz speichert mehr Features als es Dimensionen hat. Diese Überbelegung heißt Superposition. Sie ist effizient, aber sie erzeugt Interferenz. Wenn viele Features in wenigen Richtungen leben, hängt die Berechenbarkeit einer Booleschen Funktion davon ab, wie sich Fehler summieren.</p>
+        <p>Das Papier unterscheidet zwei Geometrien. Die Ball-Geometrie misst den erwarteten Fehler mit der euklidischen Norm. Viele kleine Abweichungen mitteln sich. Die Box-Geometrie misst den größten Koordinatenfehler. Ein einzelnes Feature, das aus der Reihe fällt, kippt die Funktion. Für AND ist die Box strenger, für OR oft die Ball. Daraus folgen unterschiedliche Dimensionsschwellen.</p>
+      </div>
+      <div class="insight">Superposition hat nicht eine Kapazitätsgrenze, sondern <b>mehrere, je nach Fehlergeometrie</b>.</div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="ballbox" aria-label="Superposition, Ball- und Box-Geometrie, Boolesche Gates und Fehlerquote"></canvas>
+          <span class="hint">Gate und Geometrie wechseln · Schwelle schieben</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="s-d">Features d</label><output data-for="features">12</output></div>
+            <input id="s-d" type="range" min="4" max="24" step="1" value="12" data-ctl="features">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="s-th">Schwelle θ</label><output data-for="threshold">0,80</output></div>
+            <input id="s-th" type="range" min="0" max="1.4" step="0.01" value="0.8" data-ctl="threshold">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Gate</label></div>
+            <div class="seg">
+              <button type="button" data-seg="gate" data-val="and" class="on">AND</button>
+              <button type="button" data-seg="gate" data-val="or">OR</button>
+              <button type="button" data-seg="gate" data-val="maj">Majority</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Geometrie</label></div>
+            <div class="seg">
+              <button type="button" data-seg="geom" data-val="ball" class="on">Ball</button>
+              <button type="button" data-seg="geom" data-val="box">Box</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Simulation. Die Einzelseite <a href="../paper_12_ball_box.html">Paper 12</a> erklärt die Schwellen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="welt">
+      <p class="kicker">4 · Interne Weltmodelle</p>
+      <h2>Die Welt <span class="thin">verschiebt</span> sich</h2>
+      <div class="prose">
+        <p>Ein Sprachmodell kann eine Welt intern darstellen, ohne sie zu benutzen. Bei einer Graph-Tracking-Aufgabe zeigt sich diese Lücke: Das Modell liest den Graphen, verlässt sich bei der Vorhersage aber nicht auf ihn. Few-Shot-Demonstrationen aus verschiedenen Welten schließen die Lücke teilweise.</p>
+        <p>Die Autoren finden in neun Modellen aus sieben Familien dieselbe Struktur. Die Weltrepräsentation verschiebt sich nach den Demonstrationen in eine fast orthogonale Richtung. Interventionen auf dieser Repräsentation schaden selektiv. Die Repräsentation ist also nicht nur lesbar, sondern kausal genutzt. Verbesserungen zeigen sich auch auf ARC-AGI, Web-Agent-Aufgaben und Othello.</p>
+      </div>
+      <div class="insight lime">Repräsentation ist nicht Nutzung. <b>Few-Shot-Beispiele erzeugen einen neuen Unterraum, der tatsächlich gebraucht wird.</b></div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="fewshot" aria-label="Graph-Tracking-Aufgabe, mehrere Welten, Repräsentationswinkel und Genauigkeiten"></canvas>
+          <span class="hint">Demos erhöhen · Intervention einschalten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="w-demos">Demonstrationen</label><output data-for="demos">0</output></div>
+            <input id="w-demos" type="range" min="0" max="5" step="1" value="0" data-ctl="demos">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Intervention</label></div>
+            <div class="seg">
+              <button type="button" data-seg="intervention" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="intervention" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Synthetische Aufgabe. Die Einzelseite <a href="../paper_08_fewshot_world.html">Paper 08</a> erklärt die Sonde und die Intervention.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="probe">
+      <p class="kicker">5 · Die Probe-Illusion</p>
+      <h2>Was das Modell sagt und was es <span class="thin">weiß</span></h2>
+      <div class="prose">
+        <p>Man kann ein Modell nach seiner Wahrheitseinschätzung fragen oder eine Sonde auf seine internen Zustände trainieren. Oft stimmen beide nicht überein. Die starke Interpretation lautet: Das Modell lügt. Das Papier zeigt eine unspektakulärere Erklärung. In vielen Fällen ist die Sonde besser kalibriert, besonders bei unsicheren Aussagen.</p>
+        <p>Die Autoren trennen drei Klassen: Konfabulation, Täuschung und Heterogenität. Query und Probe können auf verschiedenen Teilmengen besser sein. Ein Ensemble hilft. Der Dissens ist damit nicht automatisch ein mentaler Zustand. Er ist ein Muster im Verhältnis von Ausgabe, Repräsentation und Wahrheit.</p>
+      </div>
+      <div class="insight warn">Eine genauere Sonde bedeutet nicht automatisch, dass das Modell die Wahrheit kennt und sie <b>verschweigt</b>.</div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="dissonance" aria-label="Streudiagramm von Query- und Probe-Konfidenz mit Dissens-Zonen"></canvas>
+          <span class="hint">Kalibrierung erhöhen · Ensemble einschalten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="q-cal">Kalibrierung</label><output data-for="calibration">0,35</output></div>
+            <input id="q-cal" type="range" min="0" max="1" step="0.01" value="0.35" data-ctl="calibration">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="q-unc">Unsicherheit</label><output data-for="uncertainty">0,50</output></div>
+            <input id="q-unc" type="range" min="0" max="1" step="0.01" value="0.5" data-ctl="uncertainty">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Ensemble</label></div>
+            <div class="seg">
+              <button type="button" data-seg="ensemble" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="ensemble" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Synthetische Aussagen. Die Einzelseite <a href="../paper_06_cognitive_dissonance.html">Paper 06</a> erklärt die drei Klassen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="floor">
+      <p class="kicker">6 · Was ist ein Modell?</p>
+      <h2>Der <span class="thin">Boden</span> der Weltmodelle</h2>
+      <div class="prose">
+        <p>Weltmodelle werden oft mit absoluten Scores verglichen. Das Kopieren des letzten Frames ist ein trivialer Baseline. Wenn dieser Baseline bereits hohe Werte erreicht, dann misst der Score zu einem großen Teil die Persistenz der Szene, nicht die Vorhersage. In 28 von 38 Zellen überschreitet Copy-Last-Frame die Schwelle 0,5.</p>
+        <p>Das Papier führt den Persistence Floor ein und normalisiert dagegen. Der Lift = (Modell − Floor) / (Ceiling − Floor) isoliert den Fortschritt oberhalb des trivialen Baselines. Der Floor verschiebt sich je nach Readout um 0,55 bis 1,37. Der Lift bleibt dabei stabil. Ein Modell kann über 0,5 liegen und trotzdem nicht besser sein als das Kopieren.</p>
+      </div>
+      <div class="insight">Ein Score ohne Floor ist eine Prüfung ohne Nullpunkt. <b>Der Lift sagt, ob das Modell wirklich etwas hinzufügt.</b></div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="floors" aria-label="38 Benchmark-Zellen, Copy-Last-Frame-Floor, Modellscore und Lift"></canvas>
+          <span class="hint">Horizont schieben · Readout wechseln</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="z-k">Horizont</label><output data-for="horizon">5</output></div>
+            <input id="z-k" type="range" min="1" max="8" step="1" value="5" data-ctl="horizon">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Readout</label></div>
+            <div class="seg">
+              <button type="button" data-seg="readout" data-val="dim" class="on">pro Dimension</button>
+              <button type="button" data-seg="readout" data-val="patch">pro Patch</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Werte. Die Einzelseite <a href="../paper_10_persistence_floors.html">Paper 10</a> erklärt die 38 Zellen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="erzaehlen">
+      <p class="kicker">7 · Reale Weltmodelle</p>
+      <h2>Erzählen <span class="thin">verliert</span> die Welt</h2>
+      <div class="prose">
+        <p>Ein Weltmodell kann eine Interaktion in Text fassen oder den latenten Zustand fortschreiben. Für die Vorhersage ist das Erzählen oft der falsche Flaschenhals. Bei Horizont fünf verliert Text-Rendering zwischen 89 und 100 Prozent des Signals. Das latente Modell Social-JEPA ist 2,8 bis 3,9 Mal genauer und 1.059 bis 2.314 Mal schneller.</p>
+        <p>Der Grund ist strukturell. Text ist eine diskrete Kompression. Ein reicher latenter Zustand muss in Worte übersetzt und beim nächsten Schritt wieder rekonstruiert werden. Beide Abbildungen sind verlustbehaftet. JEPA sagt die nächste Einbettung direkt voraus und vermeidet den Umweg. Das heißt nicht, dass Sprache wertlos ist. Es heißt, dass sie für diese Aufgabe der falsche Kanal ist.</p>
+      </div>
+      <div class="insight lime">Für feine Interaktionsdynamik ist <b>latente Vorhersage</b> der bessere Weg. Text bleibt für Kommunikation und Erklärung wertvoll.</div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="imagine" aria-label="Interaktionsdynamik, Vorhersagehorizont und Signalverlust"></canvas>
+          <span class="hint">Horizont schieben · JEPA und Text vergleichen</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="e-k">Horizont k</label><output data-for="horizon">5</output></div>
+            <input id="e-k" type="range" min="1" max="5" step="1" value="5" data-ctl="horizon">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Modell</label></div>
+            <div class="seg">
+              <button type="button" data-seg="model" data-val="jepa" class="on">Social-JEPA</button>
+              <button type="button" data-seg="model" data-val="text">Text-Rendering</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Werte. Die Einzelseite <a href="../paper_09_imagine.html">Paper 09</a> erklärt LID-Bench.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="fazit">
+      <p class="kicker">8 · Fazit</p>
+      <h2>Die vierfache <span class="thin">Trennung</span></h2>
+      <div class="prose">
+        <p>Die Seite trägt eine These: Ein Modell ist eine kontrollierte Vereinfachung, keine Kopie. Daraus folgen vier Trennungen. Repräsentation ist nicht Readout. Readout ist nicht Nutzung. Score ist nicht Simulation. Und Kapazität ist nicht nur eine Zahl, sondern eine Zahl plus eine Geometrie.</p>
+        <p>Die Mechanik zeigt, wie Transformer rechnen: mit weichen N-Gramm-Schätzern, Superposition und linearen Richtungen. Die internen Weltmodelle zeigen, dass Repräsentationen kausal genutzt werden können, wenn die Beispiele stimmen. Die reale Weltmodell-Forschung zeigt, dass die Evaluation oft den trivialen Baseline übersieht und dass Text als Zwischenformat teuer ist. Der Modellbegriff verbindet all das: Jede dieser Fragen ist eine Frage nach der richtigen Auflösung.</p>
+        <p>Die Einzelseiten gehen tiefer. Diese Kombiseite ist der rote Faden. Wer weiterlesen will, findet unten die Quellen und die Links zu den interaktiven Einzelseiten.</p>
+      </div>
+      <div class="source card">
+        <p><b>Quellen.</b> Olsson et al. (2022) Induction Heads · Nanda (2023) Othello-GPT · Liu et al. (2024) Cognitive Dissonance · Jiang et al. (2024) Origins of Linear Representations · Matsutani et al. (2026) Few-Shot World Representations · Platnick et al. (2026) Imagine, Don't Narrate · Surazhsky et al. (2026) Persistence Floors · D'Angelo et al. (2026) Induction Heads Interpolate N-Grams · Li et al. (2026) The Ball and the Box.</p>
+        <a class="btn" href="../index_papers.html">Alle Einzelseiten ↗</a>
+      </div>
+      <div class="pager">
+        <a href="../was_ist_ein_modell.html"><span class="dir">Vertiefung</span><strong>Was ist ein Modell?</strong></a>
+        <a class="right" href="../world_models_survey.html"><span class="dir">Vertiefung</span><strong>World Models Survey</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · Kombiseite · gebaut auf den Einzelseiten</span>
+    <span><a href="../index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="../paperlab.js"></script>
+</body>
+</html>

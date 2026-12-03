@@ -1,7 +1,8 @@
 diese paper mouthwateringly gorgeous interaktives html js machen:
 
-STATUS: 3/12 Seiten fertig. Fertige Seiten: paper_01_topology.html, paper_02_persistence.html, paper_03_gap_tda.html.
-Nächste Seite: paper_04_induction_heads.html.
+STATUS: 12/12 Seiten der ersten Liste fertig. Fertige Seiten: paper_01_topology.html bis paper_12_ball_box.html.
+Nächste Seiten: paper_13_gauge_icosahedral.html, paper_14_geometric_deep_learning.html.
+Index: index_papers.html. Kombiseite: weltmodelle/index.html.
 
 [done] https://arxiv.org/abs/2004.06093
        → paper_01_topology.html (Topology of deep neural networks)
@@ -12,39 +13,39 @@ Nächste Seite: paper_04_induction_heads.html.
 [done] https://www.sciencedirect.com/science/article/pii/S0925231224005587
        → paper_03_gap_tda.html (Predicting the generalization gap with TDA)
 
-[working on] https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html
+[done] https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html
        → paper_04_induction_heads.html
 
-[ ] https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretability-and-studying-superposition=
+[done] https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretability-and-studying-superposition=
        → paper_05_othello.html
 
-[ ] https://arxiv.org/abs/2312.03729
+[done] https://arxiv.org/abs/2312.03729
        → paper_06_cognitive_dissonance.html
 
-[ ] https://arxiv.org/html/2403.03867v1
+[done] https://arxiv.org/html/2403.03867v1
        → paper_07_linear_origins.html
 
 # --- 2026-12-02: Neue Recherche, Top 3 + alle gefundenen Paper ---
 
 TOP 3 (am ehesten erklären: interne Modelle, reale Weltmodelle, Modellbegriff):
-1. [ ] https://arxiv.org/abs/2609.24352
+1. [done] https://arxiv.org/abs/2609.24352
    → paper_08_fewshot_world.html
    Few-Shot Demonstrations Elicit the Use of In-Context World Representations in LLMs
    Warum: direkteste Antwort auf interne Weltmodelle; Few-Shot verschiebt Repräsentation fast orthogonal, macht sie kausal nutzbar; ARC-AGI, Web-Agents, Othello.
-2. [ ] https://arxiv.org/abs/2612.01242
+2. [done] https://arxiv.org/abs/2612.01242
    → paper_09_imagine.html
    Imagine, Don't Narrate: The Generative Bottleneck in World Models of Interaction Dynamics
    Warum: neuestes Paper, reale Weltmodelle; Text-Rendering verliert 89-100% Signal bei k=5; Social-JEPA 2.8-3.9x genauer, 1.059-2.314x schneller.
-3. [ ] https://arxiv.org/abs/2611.39709
+3. [done] https://arxiv.org/abs/2611.39709
    → paper_10_persistence_floors.html
    Persistence Floors: What Copying the Last Frame Already Scores in World-Model Evaluation
    Warum: stärkster Modell-/Benchmark-Schock; Copy-last-frame überschreitet in 28/38 Zellen 0.5; Lift statt Rohscore.
 
 Pflicht-Ergänzung Mechanik:
-- [ ] https://arxiv.org/abs/2607.02800
+- [done] https://arxiv.org/abs/2607.02800
   → paper_11_ngram_interpolation.html
   Induction Heads Interpolate N-Grams (Jelinek-Mercer-/Dirichlet-Smoothing)
-- [ ] https://arxiv.org/abs/2610.11744
+- [done] https://arxiv.org/abs/2610.11744
   → paper_12_ball_box.html
   The Ball and the Box: Two Geometries of Computation in Superposition
 
@@ -84,3 +85,17 @@ Geprüfte Sonderwünsche:
 - 2611.21609: Quantenpunkte, nicht relevant.
 - 2610.06171: Fußgänger-Simulation, randrelevant für Weltmodell-Safety.
 - 2611.28524: Krypto-Tail-Risk, nicht relevant.
+
+
+# --- Nachtrag 2026-12-03: zwei weitere Papers (1902.04615 doppelt verlinkt) ---
+
+[working on] https://arxiv.org/abs/1902.04615
+[working on] https://arxiv.org/html/1902.04615v3
+    → paper_13_gauge_icosahedral.html
+    Gauge Equivariant Convolutional Networks and the Icosahedral CNN
+    (Cohen, Weiler, Kicanaoglu, Welling, ICML 2019; die HTML-v3 ist dieselbe Arbeit)
+
+[ ] https://arxiv.org/abs/2104.13478
+    → paper_14_geometric_deep_learning.html
+    Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges
+    (Bronstein, Bruna, Cohen, Veličković, 2021)

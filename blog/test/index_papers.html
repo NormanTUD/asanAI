@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paper Lab · Interaktive Lektüre</title>
+<meta name="description" content="Vierzehn Paper aus Topologie, Mechanistik, Weltmodellen und geometrischem Deep Learning, als interaktive deutsche Erklärseiten.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="weltmodelle/index.html">Weltmodelle</a>
+    <a href="#topologie">Topologie</a>
+    <a href="#mechanik">Mechanik</a>
+    <a href="#weltmodelle">Weltmodelle</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 14 Paper · Deutsch · Interaktiv</p>
+      <h1>Lesen, bis es <em>klick</em> macht</h1>
+      <p class="lede">Vierzehn Paper aus Topologie, Mechanistik, Weltmodellen und geometrischem Deep Learning. Jede Seite erklärt, was das Paper sagt, warum es funktioniert, und lässt dich die Kernidee anfassen.</p>
+      <div class="chips">
+        <span class="chip"><b>12</b> Seiten fertig</span>
+        <span class="chip"><b>2</b> in Arbeit</span>
+        <span class="chip"><b>1</b> Kombiseite</span>
+      </div>
+      <a class="scroll-cue" href="#topologie">Loslegen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="topologie">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Teil 1</p>
+          <h2>Topologie und <span class="thin">Generalisierung</span></h2>
+        </div>
+        <p class="note">Form messen, Komplexität lesen, Fehler vorhersagen.</p>
+      </div>
+      <div class="grid-cards">
+        <a class="pcard" href="paper_01_topology.html" style="--c:var(--cyan)">
+          <div class="top"><span class="num">01</span><span class="yr">2020</span></div>
+          <h3>Die Form zerfällt</h3>
+          <p>ReLU-Netze falten den Datenraum, bis die Betti-Zahlen verschwinden. Tiefe verteilt die topologische Arbeit.</p>
+          <span class="go">Topology of deep neural networks →</span>
+        </a>
+        <a class="pcard" href="paper_02_persistence.html" style="--c:var(--violet)">
+          <div class="top"><span class="num">02</span><span class="yr">2019</span></div>
+          <h3>Was die Gewichte zusammenhalten</h3>
+          <p>Ein Netz als gewichteter Graph. Die p-Norm seiner Persistenzdiagramme wird zu einer Komplexitätsmaßzahl.</p>
+          <span class="go">Neural Persistence →</span>
+        </a>
+        <a class="pcard" href="paper_03_gap_tda.html" style="--c:var(--lime)">
+          <div class="top"><span class="num">03</span><span class="yr">2024</span></div>
+          <h3>Die Lücke hat eine Form</h3>
+          <p>Aktivierungskorrelationen, persistente Homologie und ein Prädiktor für die Generalisierungslücke, ohne Testset.</p>
+          <span class="go">Predicting the generalization gap →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Teil 2</p>
+          <h2>Mechanik und <span class="thin">Repräsentation</span></h2>
+        </div>
+        <p class="note">Schaltkreise, Weltmodelle im Kleinen, lineare Richtungen.</p>
+      </div>
+      <div class="grid-cards">
+        <a class="pcard" href="paper_04_induction_heads.html" style="--c:var(--amber)">
+          <div class="top"><span class="num">04</span><span class="yr">2022</span></div>
+          <h3>Der Kopf, der nachsieht</h3>
+          <p>Induction Heads kopieren Muster aus dem Kontext. Ein Phasenwechsel macht den Schaltkreis sichtbar.</p>
+          <span class="go">In-context Learning and Induction Heads →</span>
+        </a>
+        <a class="pcard" href="paper_05_othello.html" style="--c:var(--magenta)">
+          <div class="top"><span class="num">05</span><span class="yr">2023</span></div>
+          <h3>Meine und ihre Welt</h3>
+          <p>Othello-GPT speichert das Brett linear, sobald man schwarz/weiß durch meine/ihre ersetzt. Eine Intervention ändert das Spiel.</p>
+          <span class="go">Othello-GPT →</span>
+        </a>
+        <a class="pcard" href="paper_06_cognitive_dissonance.html" style="--c:var(--red)">
+          <div class="top"><span class="num">06</span><span class="yr">2024</span></div>
+          <h3>Was das Modell sagt und was es weiß</h3>
+          <p>Query und Probe widersprechen sich. Oft ist das Kalibrierung, nicht Täuschung. Ein Ensemble hilft.</p>
+          <span class="go">Cognitive Dissonance →</span>
+        </a>
+        <a class="pcard" href="paper_07_linear_origins.html" style="--c:var(--sky,var(--cyan))">
+          <div class="top"><span class="num">07</span><span class="yr">2024</span></div>
+          <h3>Warum Konzepte zu Richtungen werden</h3>
+          <p>Softmax, Cross-Entropy und der implizite Bias des Gradienten machen lineare Repräsentationen zur natürlichen Lösung.</p>
+          <span class="go">On the Origins of Linear Representations →</span>
+        </a>
+        <a class="pcard" href="paper_11_ngram_interpolation.html" style="--c:var(--emerald,var(--lime))">
+          <div class="top"><span class="num">11</span><span class="yr">2026</span></div>
+          <h3>Der Kopf zählt mit</h3>
+          <p>Induction Heads interpolieren N-Gramme wie Jelinek-Mercer. BOS wirkt als Dirichlet-Pseudo-Zähler.</p>
+          <span class="go">Induction Heads Interpolate N-Grams →</span>
+        </a>
+        <a class="pcard" href="paper_12_ball_box.html" style="--c:var(--amber)">
+          <div class="top"><span class="num">12</span><span class="yr">2026</span></div>
+          <h3>Ball oder Box</h3>
+          <p>Superposition hat zwei Fehlergeometrien. Für AND, OR und Majority ergeben sich unterschiedliche Dimensionsschwellen.</p>
+          <span class="go">The Ball and the Box →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="weltmodelle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Teil 3</p>
+          <h2>Weltmodelle und <span class="thin">Evaluation</span></h2>
+        </div>
+        <p class="note">Was im Kopf passiert, wenn ein Modell eine Welt vorhersagt.</p>
+      </div>
+      <div class="grid-cards">
+        <a class="pcard" href="paper_08_fewshot_world.html" style="--c:var(--cyan)">
+          <div class="top"><span class="num">08</span><span class="yr">2026</span></div>
+          <h3>Die Welt verschiebt sich</h3>
+          <p>Few-Shot-Demonstrationen aus verschiedenen Welten verschieben die Repräsentation fast orthogonal und machen sie kausal nutzbar.</p>
+          <span class="go">Few-Shot World Representations →</span>
+        </a>
+        <a class="pcard" href="paper_09_imagine.html" style="--c:var(--magenta)">
+          <div class="top"><span class="num">09</span><span class="yr">2026</span></div>
+          <h3>Erzählen verliert die Welt</h3>
+          <p>Text-Rendering verliert bei Horizont 5 fast das ganze Signal. Latente Vorhersage ist genauer und tausende Male schneller.</p>
+          <span class="go">Imagine, Don't Narrate →</span>
+        </a>
+        <a class="pcard" href="paper_10_persistence_floors.html" style="--c:var(--lime)">
+          <div class="top"><span class="num">10</span><span class="yr">2026</span></div>
+          <h3>Der Boden der Weltmodelle</h3>
+          <p>Copy-Last-Frame liegt in 28 von 38 Zellen über 0,5. Der Lift trennt Persistenz von echter Vorhersage.</p>
+          <span class="go">Persistence Floors →</span>
+        </a>
+        <a class="pcard" href="weltmodelle/index.html" style="--c:var(--violet)">
+          <div class="top"><span class="num">K</span><span class="yr">Kombi</span></div>
+          <h3>Wie Transformer Weltmodelle bilden</h3>
+          <p>Die lange Erzählung: Mechanik, interne Weltmodelle, reale Weltmodelle, der Modellbegriff und die Überraschungen.</p>
+          <span class="go">Zur Kombiseite →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="geometrie">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Teil 4</p>
+          <h2>Geometrie und <span class="thin">Symmetrie</span></h2>
+        </div>
+        <p class="note">Die neue Liste. Zwei Seiten sind noch in Arbeit.</p>
+      </div>
+      <div class="grid-cards">
+        <a class="pcard" href="paper_13_gauge_icosahedral.html" style="--c:var(--cyan)">
+          <div class="top"><span class="num">13</span><span class="yr">2019</span></div>
+          <h3>Gauge auf dem Ikosaeder</h3>
+          <p>Äquivariante Faltungen auf gekrümmten Flächen. Der Ikosaeder macht die Sphäre mit einem einzigen conv2d berechenbar.</p>
+          <span class="go">Gauge Equivariant CNNs →</span>
+        </a>
+        <a class="pcard" href="paper_14_geometric_deep_learning.html" style="--c:var(--violet)">
+          <div class="top"><span class="num">14</span><span class="yr">2021</span></div>
+          <h3>Das große geometrische Bild</h3>
+          <p>Grids, Gruppen, Graphen, Geodesics und Gauges: ein gemeinsames Framework für CNNs, RNNs, GNNs und Transformer.</p>
+          <span class="go">Geometric Deep Learning →</span>
+        </a>
+        <div class="pcard" style="--c:var(--faint);opacity:.65">
+          <div class="top"><span class="num">?</span><span class="yr">bald</span></div>
+          <h3>Weitere Paper</h3>
+          <p>Die Liste wächst. Neue Einträge kommen zuerst in <code>todo.txt</code>, dann als Seite hierher.</p>
+          <span class="go">In Arbeit</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="start">
+      <div class="card">
+        <p class="kicker">Start here</p>
+        <h2>Wo anfangen?</h2>
+        <div class="prose">
+          <p>Wenn du wissen willst, <em>warum</em> tiefe Netze funktionieren, beginne mit <a href="paper_01_topology.html">Paper 01</a> und <a href="paper_02_persistence.html">02</a>. Wenn dich Mechanistik interessiert, gehe direkt zu <a href="paper_04_induction_heads.html">04</a>, <a href="paper_05_othello.html">05</a> und <a href="paper_11_ngram_interpolation.html">11</a>. Für Weltmodelle ist die Kombiseite <a href="weltmodelle/index.html">Wie Transformer Weltmodelle bilden</a> der beste Einstieg, danach <a href="paper_09_imagine.html">09</a> und <a href="paper_10_persistence_floors.html">10</a>.</p>
+          <p>Jede Seite ist eigenständig. Die Pfeile unten führen zur nächsten, aber du kannst auch springen.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · 14 Paper · gebaut für neugierige Menschen</span>
+    <span><a href="todo.txt">todo.txt</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

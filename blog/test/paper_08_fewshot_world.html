@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Few-Shot-Weltrepräsentationen · Paper Lab</title>
+<meta name="description" content="Wie Few-Shot-Demonstrationen die interne Weltrepräsentation von LLMs verschieben und nutzbar machen, erklärt an Matsutani et al. (2026).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_07_linear_origins.html">Vorheriges</a>
+    <a href="paper_09_imagine.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 08 · In-Context-Welt</p>
+      <h1>Die Welt <em>verschiebt</em> sich</h1>
+      <p class="lede">Wenige Beispiele im Prompt verändern nicht nur die Ausgabe. Sie verschieben die interne Repräsentation der Welt in eine Richtung, die das Modell tatsächlich benutzt.</p>
+      <p class="paperline"><b>Few-Shot Demonstrations Elicit the Use of In-Context World Representations in LLMs</b> · Kohsei Matsutani et al. · 2026 · arXiv:2609.24352</p>
+      <div class="chips">
+        <span class="chip"><b>9 Modelle</b> aus 7 Familien</span>
+        <span class="chip"><b>fast orthogonal</b> verschoben</span>
+        <span class="chip"><b>kausal</b> per Intervention</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Eine Welt kodieren heißt noch nicht, sie benutzen</h2>
+      <div class="prose">
+        <p>Ein Agent muss aus Beobachtungen den latenten Zustand seiner Umgebung erschließen und für die nächste Entscheidung nutzen. Bei einem Sprachmodell heißt das: Aus dem Kontext muss eine Repräsentation entstehen, die die Vorhersage wirklich steuert. Repräsentation und Nutzung sind zwei verschiedene Dinge.</p>
+        <p>Frühere Arbeiten zeigen bei einer Graph-Tracking-Aufgabe eine Lücke. Das Modell kann den Graphen unter Umständen aus dem Kontext lesen, verlässt sich bei der Vorhersage aber nicht auf ihn. Es gibt also einen Unterschied zwischen „intern dargestellt“ und „kausal genutzt“.</p>
+        <p>Das Papier fragt, ob Few-Shot-Demonstrationen diese Lücke schließen. Jede Demonstration stammt aus einer anderen Welt mit eigener Graphtopologie. Die Frage ist, was diese Beispiele im Inneren verändern.</p>
+      </div>
+      <div class="insight">Eine Repräsentation, die man auslesen kann, ist noch nicht eine Repräsentation, die das Modell <b>benutzt</b>. Few-Shot-Beispiele scheinen genau diesen Unterschied zu machen.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Mehrere Welten erzwingen die Trennung</h2>
+      <div class="prose">
+        <p>In einer einzelnen Welt kann ein Modell konkrete Beobachtungen memorieren, ohne die gemeinsame Struktur zu extrahieren. Wenn die Demonstrationen aus verschiedenen Welten stammen, reicht Memorieren nicht mehr. Das Modell muss trennen, was zur Aufgabe gehört und was zur jeweiligen Welt. Daraus entsteht eine abstraktere Repräsentation.</p>
+        <p>Die Autoren trainieren eine lineare Sonde auf die versteckten Zustände. Die Sonde liest eine niedrigdimensionale Repräsentation des Graphen. Mit wenigen Demonstrationen verschiebt sich diese Repräsentation in eine Richtung, die fast orthogonal zum ursprünglichen Unterraum liegt. Das ist keine kleine Justierung, sondern ein neuer Unterraum.</p>
+        <p>Entscheidend ist die kausale Prüfung. Stört man die verschobene Repräsentation, bricht die Leistung stärker ein als bei Interventionen auf anderen Unterräumen. Die Repräsentation ist also nicht nur lesbar, sondern wird von der Vorhersage genutzt.</p>
+      </div>
+      <div class="formula"><span class="lbl">Sonde und Intervention</span>
+        ŝ = W h + b &nbsp;·&nbsp; h′ = h − proj<sub>Δ</sub>(h) + α Δ
+        <span class="dim">· h ist der versteckte Zustand, Δ die verschobene Weltrepräsentation, ŝ die geschätzte Graphstruktur</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Neun Modelle, sieben Familien, ein Muster</h2>
+      <div class="prose">
+        <p>Die Autoren testen neun Modelle aus sieben Modellfamilien. In allen verbessert die Few-Shot-Erweiterung die Vorhersage auf der Graph-Tracking-Aufgabe. Die Sonde zeigt: Nach den Demonstrationen liegt die Weltrepräsentation in einer anderen Richtung. Die Verschiebung ist fast orthogonal zum ursprünglichen Unterraum, nicht eine Verlängerung desselben Musters.</p>
+        <p>Die Interventionen stützen die kausale Interpretation. Stört man die verschobene Repräsentation, leidet die Leistung selektiv. Stört man andere Unterräume, ist der Effekt schwächer. Das unterscheidet eine Sonde, die eine Korrelation findet, von einer Sonde, die eine benutzte Variable trifft.</p>
+        <p>Die Demonstrationen helfen auch auf ARC-AGI-1 und 2, bei Web-Agent-Aufgaben und bei Othello. Der Mechanismus trägt also über die synthetische Graph-Aufgabe hinaus. Die Verbesserung ist nicht auf einen einzelnen Datensatz zugeschnitten.</p>
+      </div>
+      <div class="insight lime">Die Verschiebung ist <b>fast orthogonal</b>. Das Modell baut nicht einfach die alte Repräsentation aus. Es bewegt sich in einen neuen Unterraum, der für die Aufgabe besser lesbar und besser nutzbar ist.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Beispiele erzeugen Nutzungsdruck</h2>
+      <div class="prose">
+        <p>Eine Demonstration ist ein Beispiel für eine Eingabe-Ausgabe-Beziehung. Mehrere Demonstrationen aus verschiedenen Welten erzeugen einen Druck, die gemeinsame Regel zu extrahieren. Das Modell kann nicht einfach eine Welt memorieren, weil die nächste Demonstration eine andere Welt zeigt. Es muss eine Repräsentation finden, die über die Welten hinweg funktioniert.</p>
+        <p>Die fast orthogonale Verschiebung ist plausibel, weil die neue Repräsentation eine andere Art von Information kodiert. Die alte beschreibt vielleicht die konkrete Beobachtungsfolge, die neue die abstrakte Graphstruktur. Das sind verschiedene Richtungen im Aktivierungsraum, nicht nur verschiedene Werte entlang derselben Richtung.</p>
+        <p>Die kausale Nutzung folgt aus der Aufgabe. Wenn das Modell die nächste Kante vorhersagen soll und die Demonstrationen aus verschiedenen Welten stammen, ist die abstrakte Repräsentation der einzige Weg, der konsistent funktioniert. Das Modell wird gezwungen, sie nicht nur zu berechnen, sondern auch für die Ausgabe zu verwenden.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die Logik</span>
+        eine Welt &nbsp;→&nbsp; Memorieren reicht<br>
+        viele Welten &nbsp;→&nbsp; gemeinsame Struktur muss extrahiert und genutzt werden
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein klarer Mechanismus, kein allgemeiner Beweis</h2>
+      <div class="prose">
+        <p>Die Graph-Tracking-Aufgabe ist synthetisch. Sie hat eine klare latente Struktur und eine eindeutige Antwort. Das macht sie ideal für eine kontrollierte Untersuchung, aber einfacher als eine offene Agentenaufgabe. Die Ergebnisse zeigen einen Mechanismus in diesem Setting, nicht die universelle Form jeder Weltrepräsentation.</p>
+        <p>Die Sonde ist linear. Sie kann eine nichtlineare Repräsentation übersehen oder nur einen Teil des Bildes erfassen. Die Interventionen sind ein stärkeres Signal, aber ebenfalls selektiv und nicht perfekt. Die Autoren interpretieren sie als Evidenz für kausale Nutzung, nicht als vollständigen Beweis.</p>
+        <p>Die Verbesserungen auf ARC-AGI, Web-Agent-Aufgaben und Othello sind wichtige externe Validierungen. Sie garantieren aber nicht, dass der Effekt in jeder Aufgabe gleich stark ist. Die Arbeit liefert ein präzises Bild eines Mechanismus und einen guten Grund, ihn weiter zu untersuchen.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist empirisch und mechanistisch: <b>Few-Shot-Beispiele verschieben die Weltrepräsentation und erhöhen ihre kausale Nutzung.</b> Das ist ein Befund über diese Modelle und Aufgaben, kein universelles Gesetz.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Wie sich die Repräsentation dreht</h2>
+      <div class="prose">
+        <p>Links läuft eine Graph-Tracking-Aufgabe. Der Pfad A → B → C → D ist hervorgehoben. Unten liegen fünf Welten mit unterschiedlichen Graphtopologien. Der Regler <b>Demos</b> erhöht die Zahl der gezeigten Welten. Rechts dreht sich der Repräsentationsvektor. Der Winkel θ zwischen altem und neuem Vektor wächst, bis die Richtungen fast orthogonal sind.</p>
+        <p>Die Balken zeigen die Genauigkeit der linearen Sonde und der Aufgabe. Mit mehr Demonstrationen steigen beide. Schalte <b>Intervention</b> ein, um zu sehen, was passiert, wenn man die verschobene Repräsentation stört: Die Leistung fällt auf Zufallsniveau. Die Demo ist eine schematische Rekonstruktion, keine Originalmessung.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="fewshot" aria-label="Graph-Tracking-Aufgabe, mehrere Welten, Repräsentationswinkel und Genauigkeiten"></canvas>
+          <span class="hint">Demos erhöhen · Intervention einschalten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="f-demos">Demonstrationen</label><output data-for="demos">0</output></div>
+            <input id="f-demos" type="range" min="0" max="5" step="1" value="0" data-ctl="demos">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Intervention</label></div>
+            <div class="seg">
+              <button type="button" data-seg="intervention" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="intervention" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Synthetische Aufgabe. Die echte Studie testet neun Modelle aus sieben Familien und prüft die Verschiebung mit linearer Sonde und selektiven Interventionen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Matsutani und Kollegen zeigen, dass Few-Shot-Demonstrationen aus verschiedenen Welten die Weltrepräsentation von LLMs in eine fast orthogonale Richtung verschieben und ihre kausale Nutzung erhöhen. Interventionen auf dieser Repräsentation schaden selektiv. Die Verbesserungen reichen bis ARC-AGI, Web-Agent-Aufgaben und Othello.</p>
+        <a class="btn" href="https://arxiv.org/abs/2609.24352" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_07_linear_origins.html"><span class="dir">Zurück</span><strong>Ursprung linearer Repräsentationen</strong></a>
+        <a class="right" href="paper_09_imagine.html"><span class="dir">Weiter</span><strong>Imagine, Don't Narrate</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

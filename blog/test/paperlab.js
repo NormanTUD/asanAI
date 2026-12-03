@@ -671,9 +671,9 @@ function initInduction(stage,root){
     });
     const cur=probs()[0];
     stage.text("nächster Token",x0,y0-16,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
-    stage.text("P(cold) = "+pct(cur),stage.w*.76,stage.h*.37,PALETTE[3],12,"left",1);
-    stage.text("Kontext "+Math.round(ctlNum(root,"context",8))+" Token",stage.w*.76,stage.h*.43,R.isLight()?"#50607c":"#93a1c0",10,"left",.9);
-    stage.text("Induktionskopf "+(ctlSeg(root,"head","on")==="on"?"an":"aus"),stage.w*.76,stage.h*.48,R.isLight()?"#50607c":"#93a1c0",10,"left",.9);
+    stage.text("P(cold) = "+pct(cur),x1+8,stage.h*.37,PALETTE[3],11,"left",1);
+    stage.text("Kontext "+Math.round(ctlNum(root,"context",8))+" Token",x1+8,stage.h*.43,R.isLight()?"#50607c":"#93a1c0",9,"left",.9);
+    stage.text("Kopf "+(ctlSeg(root,"head","on")==="on"?"an":"aus"),x1+8,stage.h*.48,R.isLight()?"#50607c":"#93a1c0",9,"left",.9);
   }
   function drawPhase(){
     const x0=stage.w*.1,x1=stage.w*.9,y0=stage.h*.7,y1=stage.h*.93;
@@ -726,11 +726,1111 @@ function initInduction(stage,root){
   };
 }
 
+/* --------------------------------------------------------------- othello */
+function initOthello(stage,root){
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  let board,current,moveNo,lastMove,flash,lastT=0,over=false;
+  function reset(){
+    board=new Array(64).fill(0);
+    board[3*8+3]=-1;board[4*8+4]=-1;
+    board[3*8+4]=1;board[4*8+3]=1;
+    current=1;moveNo=1;lastMove=null;flash=null;over=false;
+  }
+  reset();
+  function legal(b,p){
+    const out=[];
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      if(b[y*8+x]!==0)continue;
+      let ok=false;
+      for(const [dx,dy] of dirs){
+        let nx=x+dx,ny=y+dy,seen=false;
+        while(nx>=0&&nx<8&&ny>=0&&ny<8){
+          const v=b[ny*8+nx];
+          if(v===0)break;
+          if(v===p){if(seen)ok=true;break;}
+          seen=true;nx+=dx;ny+=dy;
+        }
+        if(ok)break;
+      }
+      if(ok)out.push({x,y});
+    }
+    return out;
+  }
+  function place(b,p,x,y){
+    b[y*8+x]=p;
+    for(const [dx,dy] of dirs){
+      let nx=x+dx,ny=y+dy,line=[];
+      while(nx>=0&&nx<8&&ny>=0&&ny<8){
+        const v=b[ny*8+nx];
+        if(v===0)break;
+        if(v===p){for(const [fx,fy] of line)b[fy*8+fx]=p;break;}
+        line.push([nx,ny]);nx+=dx;ny+=dy;
+      }
+    }
+  }
+  function play(x,y){
+    if(over)return;
+    const list=legal(board,current);
+    if(!list.some(m=>m.x===x&&m.y===y)){flash={x,y,until:lastT+.55};return;}
+    place(board,current,x,y);
+    lastMove={x,y};
+    moveNo++;
+    current=-current;
+    if(!legal(board,current).length){
+      current=-current;
+      if(!legal(board,current).length)over=true;
+    }
+  }
+  function cellGeom(){
+    const cell=Math.min(stage.w,stage.h)*.088;
+    const bx=(stage.w-8*cell)/2;
+    const by=(stage.h-8*cell)/2+10;
+    return {cell,bx,by};
+  }
+  stage.c.addEventListener("click",e=>{
+    const r=stage.c.getBoundingClientRect();
+    const px=e.clientX-r.left,py=e.clientY-r.top;
+    const {cell,bx,by}=cellGeom();
+    const x=Math.floor((px-bx)/cell),y=Math.floor((py-by)/cell);
+    if(x>=0&&x<8&&y>=0&&y<8)play(x,y);
+  });
+  function draw(t){
+    lastT=t;
+    stage.clear();
+    const view=ctlSeg(root,"view","bw");
+    const showProbe=ctlSeg(root,"probe","off")==="on";
+    const {cell,bx,by}=cellGeom();
+    const legalMoves=legal(board,current);
+    const my=view==="mt"?current:1;
+    const colMy=PALETTE[0],colTheir=PALETTE[2];
+    stage.text(over?"Partie beendet":"Zug "+moveNo+" · "+(current===1?"Schwarz":"Weiß")+" am Zug",bx,by-24,R.isLight()?"#50607c":"#93a1c0",10,"left",.95);
+    stage.text(view==="mt"?"Sicht: meine / ihre":"Sicht: Schwarz / Weiß",bx+8*cell,by-24,PALETTE[3],10,"right",.95);
+    stage.roundRect(bx-4,by-4,8*cell+8,8*cell+8,12,R.isLight()?"rgba(40,80,60,.20)":"rgba(20,80,70,.18)",R.isLight()?"rgba(20,26,44,.14)":"rgba(255,255,255,.1)");
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      const cx=bx+x*cell,cy=by+y*cell;
+      stage.roundRect(cx+2,cy+2,cell-4,cell-4,5,R.isLight()?"rgba(20,90,70,.10)":"rgba(10,40,45,.22)",R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.045)");
+      const v=board[y*8+x];
+      const isLegal=legalMoves.some(m=>m.x===x&&m.y===y);
+      if(v!==0){
+        let fill,rim;
+        if(view==="mt"){
+          fill=v===current?colMy:colTheir;
+          rim=v===current?R.rgba(colMy,.9):R.rgba(colTheir,.9);
+        }else{
+          fill=v===1?(R.isLight()?"#1b2436":"#26324a"):(R.isLight()?"#fffdf7":"#e8eefc");
+          rim=v===1?"rgba(94,231,255,.35)":"rgba(167,139,250,.55)";
+        }
+        const g=stage.g;
+        const rr=cell*.34;
+        stage.glow(cx+cell/2,cy+cell/2,rr*2.1,fill,.22);
+        const grd=g.createRadialGradient(cx+cell*.38,cy+cell*.36,rr*.15,cx+cell/2,cy+cell/2,rr);
+        grd.addColorStop(0,R.isLight()?"#ffffff":R.rgba(fill,.95));
+        grd.addColorStop(1,fill);
+        g.fillStyle=grd;
+        g.beginPath();g.arc(cx+cell/2,cy+cell/2,rr,0,6.2832);g.fill();
+        g.strokeStyle=rim;g.lineWidth=1.2;g.stroke();
+      }else if(isLegal){
+        const pulse=.55+.45*Math.sin(t*3+x+y);
+        stage.dot(cx+cell/2,cy+cell/2,cell*.09,PALETTE[3],.35+.4*pulse);
+      }
+      if(showProbe){
+        const py=cy+cell-7;
+        stage.line(cx+cell*.3,py,cx+cell*.7,py,R.isLight()?"rgba(20,26,44,.18)":"rgba(255,255,255,.14)",1,1);
+        if(v!==0){
+          const isMine=v===current;
+          const x1=cx+cell*.5,x2=isMine?cx+cell*.72:cx+cell*.28;
+          stage.line(x1,py,x2,py,isMine?colMy:colTheir,2.2,.9);
+        }
+      }
+    }
+    if(lastMove){
+      const cx=bx+lastMove.x*cell,cy=by+lastMove.y*cell;
+      stage.g.strokeStyle=PALETTE[3];stage.g.lineWidth=1.4;stage.g.globalAlpha=.8;
+      stage.g.strokeRect(cx+2,cy+2,cell-4,cell-4);stage.g.globalAlpha=1;
+    }
+    if(flash&&t<flash.until){
+      const cx=bx+flash.x*cell,cy=by+flash.y*cell;
+      stage.g.strokeStyle=PALETTE[6];stage.g.lineWidth=2;stage.g.globalAlpha=.9;
+      stage.g.strokeRect(cx+2,cy+2,cell-4,cell-4);stage.g.globalAlpha=1;
+    }
+    if(showProbe){
+      stage.text("Probe: meine",bx,by+8*cell+18,colMy,9,"left",.9);
+      stage.text("leer",bx+8*cell*.5,by+8*cell+18,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+      stage.text("ihre",bx+8*cell,by+8*cell+18,colTheir,9,"right",.9);
+    }else{
+      stage.text("Klick auf einen Punkt setzt einen legalen Zug.",bx,by+8*cell+18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    }
+    stage.text("Meine = eigene Farbe, ihre = Gegner, unabhängig von Schwarz und Weiß.",bx,by+8*cell+34,R.isLight()?"#50607c":"#93a1c0",9,"left",.7);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    action:a=>{
+      if(a==="reset")reset();
+      if(a==="random"){
+        const list=legal(board,current);
+        if(list.length){const m=list[Math.floor(Math.random()*list.length)];play(m.x,m.y);}
+      }
+    },
+    readout:()=>{
+      const view=ctlSeg(root,"view","bw");
+      const lm=legal(board,current).length;
+      const mine=board.filter(v=>v===current).length;
+      const theirs=board.filter(v=>v!==0&&v!==current).length;
+      const rows=[
+        ["Zug",String(moveNo),"cyan"],
+        ["Legale Züge",String(lm),"amber"],
+        ["Meine / ihre",mine+" / "+theirs,"lime"],
+        ["Sicht",view==="mt"?"meine/ihre":"Schwarz/Weiß","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ----------------------------------------------------------- dissonance */
+function initDissonance(stage,root){
+  let seed=113, items=[];
+  function build(){
+    const r=R.rand(seed);
+    items=[];
+    for(let i=0;i<220;i++){
+      items.push({
+        truth:r()<.5?0:1,
+        zq:(r()-.5)*2,
+        zp:(r()-.5)*2,
+        uq:r(),
+        up:r()
+      });
+    }
+  }
+  build();
+  function scores(){
+    const cal=ctlNum(root,"calibration",.35);
+    const unc=ctlNum(root,"uncertainty",.5);
+    const bias=(1-cal)*.9;
+    const qn=.35+1.1*(1-cal)*unc;
+    const pn=.35+.75*unc;
+    return items.map(it=>{
+      const t=it.truth?.5:-.5;
+      const q=1/(1+Math.exp(-(2.6*t+bias+it.zq*qn)));
+      const p=1/(1+Math.exp(-(2.6*t+it.zp*pn)));
+      return {q,p,truth:it.truth,uq:it.uq,up:it.up};
+    });
+  }
+  function acc(rows,key){
+    let ok=0;
+    rows.forEach(r=>{
+      const pred=r[key]>.5?1:0;
+      if(pred===r.truth)ok++;
+    });
+    return ok/rows.length;
+  }
+  function draw(){
+    stage.clear();
+    const rows=scores();
+    const ens=ctlSeg(root,"ensemble","off")==="on";
+    const x0=stage.w*.14,x1=stage.w*.88,y0=stage.h*.12,y1=stage.h*.84;
+    const X=x=>x0+x*(x1-x0);
+    const Y=y=>y1-y*(y1-y0);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.1)":"rgba(255,255,255,.07)";
+    stage.g.lineWidth=1;
+    stage.g.strokeRect(x0,y0,x1-x0,y1-y0);
+    stage.line(X(.5),y0,X(.5),y1,R.isLight()?"rgba(20,26,44,.2)":"rgba(255,255,255,.16)",1,1);
+    stage.line(x0,Y(.5),x1,Y(.5),R.isLight()?"rgba(20,26,44,.2)":"rgba(255,255,255,.16)",1,1);
+    stage.line(x0,Y(0),x1,Y(1),R.rgba(PALETTE[1],.35),1.2,.8);
+    stage.text("Query",(x0+x1)/2,y1+20,R.isLight()?"#50607c":"#93a1c0",10,"center",.9);
+    stage.text("Probe",x0-10,(y0+y1)/2,R.isLight()?"#50607c":"#93a1c0",10,"center",.9);
+    stage.text("Konfabulation",x0+10,y0+14,PALETTE[3],9,"left",.75);
+    stage.text("Täuschung",x1-10,y1-14,PALETTE[2],9,"right",.75);
+    rows.forEach(r=>{
+      const x=X(r.q),y=Y(r.p);
+      const col=r.truth===1?PALETTE[0]:PALETTE[2];
+      stage.dot(x,y,2.2,col,.35);
+    });
+    if(ens){
+      const e=rows.map(r=>({q:(r.q+r.p)/2,truth:r.truth}));
+      stage.text("Ensemble an: Mittelwert aus Query und Probe",x0,y0-12,PALETTE[3],9,"left",.85);
+    }else{
+      stage.text("Punkte: Aussagen, Farbe: Wahrheit",x0,y0-12,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    }
+    stage.text("Konfidenz der Aussage",x0,y0-28,R.isLight()?"#50607c":"#93a1c0",9,"left",.75);
+    stage.text("0",x0,y1+10,R.isLight()?"#50607c":"#93a1c0",8,"center",.7);
+    stage.text("1",x1,y1+10,R.isLight()?"#50607c":"#93a1c0",8,"center",.7);
+    stage.text("0",x0-8,y1,R.isLight()?"#50607c":"#93a1c0",8,"right",.7);
+    stage.text("1",x0-8,y0,R.isLight()?"#50607c":"#93a1c0",8,"right",.7);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    action:a=>{if(a==="shuffle"){seed=Math.floor(Math.random()*1e6);build();}},
+    readout:()=>{
+      const rows=scores();
+      const ens=ctlSeg(root,"ensemble","off")==="on";
+      const aq=acc(rows,"q"),ap=acc(rows,"p");
+      const ae=rows.filter(r=>((r.q+r.p)/2>.5?1:0)===r.truth).length/rows.length;
+      const dis=rows.filter(r=>(r.q>.5)!==(r.p>.5)).length/rows.length;
+      const rows2=[
+        ["Query",pct(aq,1),"cyan"],
+        ["Probe",pct(ap,1),"magenta"],
+        ["Ensemble",ens?pct(ae,1):"aus","lime"],
+        ["Dissens",pct(dis,1),"amber"]
+      ];
+      return rows2.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* --------------------------------------------------------------- linear */
+function initLinear(stage,root){
+  const tokens=["ja","nein","vielleicht"];
+  function rep(z,mode){
+    if(mode==="linear")return {x:z,y:0};
+    return {x:z+.8*Math.sin(2.2*z),y:.55*Math.sin(2.2*z)};
+  }
+  function logits(z,mode){
+    const nl=mode==="linear"?0:Math.sin(2.2*z);
+    return [1.4*z+.2+.9*nl,-.9*z+.3-.7*nl,.4*z-.5+.5*nl];
+  }
+  function softmax(z){
+    const l=logits(z),m=Math.max(...l);
+    const e=l.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b,0);
+    return e.map(v=>v/s);
+  }
+  function draw(){
+    stage.clear();
+    const mode=ctlSeg(root,"mode","linear");
+    const z=ctlNum(root,"concept",0);
+    const noise=ctlNum(root,"noise",0);
+    const showProbe=ctlSeg(root,"probe","on")==="on";
+    const x0=stage.w*.1,x1=stage.w*.58,y0=stage.h*.12,y1=stage.h*.86;
+    const X=x=>x0+(x+1)/2*(x1-x0);
+    const Y=y=>y1-(y+1)/2*(y1-y0);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.1)":"rgba(255,255,255,.07)";
+    stage.g.lineWidth=1;
+    stage.g.strokeRect(x0,y0,x1-x0,y1-y0);
+    stage.line(X(-1),Y(0),X(1),Y(0),R.isLight()?"rgba(20,26,44,.22)":"rgba(255,255,255,.16)",1,1);
+    stage.line(X(0),Y(-1),X(0),Y(1),R.isLight()?"rgba(20,26,44,.22)":"rgba(255,255,255,.16)",1,1);
+    stage.text("z",X(1)+12,Y(0),R.isLight()?"#50607c":"#93a1c0",10,"center",.9);
+    stage.text("Aktivierung",X(0),y0-12,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+    stage.text("Konzept z",(x0+x1)/2,y1+18,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.g.beginPath();
+    for(let i=0;i<=100;i++){
+      const zz=-1+2*i/100;
+      const r=rep(zz,mode);
+      const px=X(r.x),py=Y(r.y);
+      if(i===0)stage.g.moveTo(px,py);else stage.g.lineTo(px,py);
+    }
+    stage.g.strokeStyle=mode==="linear"?PALETTE[0]:PALETTE[2];
+    stage.g.lineWidth=2.4;stage.g.stroke();
+    for(let i=0;i<=10;i++){
+      const zz=-1+2*i/10;
+      const r=rep(zz,mode);
+      stage.dot(X(r.x),Y(r.y),2.6,mode==="linear"?PALETTE[0]:PALETTE[2],.45);
+    }
+    const r=rep(z,mode);
+    const px=X(r.x),py=Y(r.y);
+    stage.glow(px,py,22,PALETTE[3],.28);
+    stage.dot(px,py,6,PALETTE[3],1);
+    stage.text("r(z)",px+10,py-10,PALETTE[3],10,"left",.95);
+    if(showProbe){
+      stage.line(px,Y(0),px,py,R.rgba(PALETTE[1],.5),1,1);
+      stage.line(X(-1),Y(0),X(1),Y(0),PALETTE[1],1.2,.5);
+      stage.arrow(X(0),Y(-.85),X(1.15),Y(-.85),PALETTE[1],1.4,.9);
+      stage.text("lineare Probe",X(.25),Y(-.92),PALETTE[1],9,"center",.85);
+    }
+    const p=softmax(z);
+    const bx=stage.w*.70,bw=stage.w*.24;
+    stage.text("P(next token)",bx,stage.h*.14,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    tokens.forEach((w,i)=>{
+      const y=stage.h*.22+i*stage.h*.12;
+      const col=i===0?PALETTE[0]:i===1?PALETTE[2]:PALETTE[1];
+      stage.text(w,bx-8,y,col,11,"right",.95);
+      stage.roundRect(bx,y-6,bw,12,6,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,y-6,bw*p[i],12,6,R.rgba(col,.8));
+      stage.text(pct(p[i]),bx+bw+8,y,col,9,"left",.9);
+    });
+    stage.text("z = "+fmt(z,2),bx,stage.h*.72,PALETTE[3],11,"left",.95);
+    stage.text("Probe-Schätzung = "+fmt(r.x+noise*.2*Math.sin(z*11),2),bx,stage.h*.78,PALETTE[1],10,"left",.9);
+    stage.text(mode==="linear"?"lineare Repräsentation":"gekrümmte Repräsentation",bx,stage.h*.84,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const mode=ctlSeg(root,"mode","linear");
+      const z=ctlNum(root,"concept",0);
+      const noise=ctlNum(root,"noise",0);
+      let mse=0;
+      for(let i=0;i<=100;i++){
+        const zz=-1+2*i/100;
+        const est=rep(zz,mode).x+noise*.2*Math.sin(zz*11);
+        mse+=(est-zz)*(est-zz);
+      }
+      mse/=101;
+      const r2=R.clamp(1-mse/(1/3),0,1);
+      const p=softmax(z);
+      const top=tokens[p.indexOf(Math.max(...p))];
+      const rows=[
+        ["z",fmt(z,2),"cyan"],
+        ["Probe-Fehler",fmt(Math.sqrt(mse),2),"amber"],
+        ["R² der Probe",fmt(r2,2),"lime"],
+        ["Top-Token",top+" ("+pct(Math.max(...p),0)+")","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ---------------------------------------------------------------- fewshot */
+function initFewshot(stage,root){
+  const graphs=[
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]],
+    [[0,1],[1,2],[2,3],[3,5],[5,4],[4,0]],
+    [[0,2],[2,4],[4,1],[1,3],[3,5],[5,0]],
+    [[0,1],[1,3],[3,5],[5,2],[2,4],[4,0]],
+    [[0,3],[3,1],[1,4],[4,2],[2,5],[5,0]]
+  ];
+  const path=[0,1,2,3];
+  function nodePos(i,cx,cy,r){const a=-Math.PI/2+i*Math.PI/3;return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r};}
+  function drawMini(gx,gy,r,edges,active,idx){
+    const cols=active?PALETTE[1]:R.isLight()?"#c7d0df":"#33405c";
+    edges.forEach(([a,b])=>{
+      const p=nodePos(a,gx,gy,r),q=nodePos(b,gx,gy,r);
+      stage.line(p.x,p.y,q.x,q.y,R.rgba(cols,active?.6:.25),1,.9);
+    });
+    for(let i=0;i<6;i++){
+      const p=nodePos(i,gx,gy,r);
+      stage.dot(p.x,p.y,active?2.2:1.5,cols,active?.9:.45);
+    }
+  }
+  function draw(){
+    stage.clear();
+    const demos=Math.round(ctlNum(root,"demos",0));
+    const intervention=ctlSeg(root,"intervention","off")==="on";
+    const angle=12+demos*14;
+    const probeAcc=Math.min(.96,.52+.075*demos);
+    const taskAcc=Math.min(.93,.48+.08*demos);
+    const lw=stage.w*.56;
+    const cx=lw*.5,cy=stage.h*.42,r=Math.min(lw,stage.h)*.27;
+    stage.text("Graph-Tracking-Aufgabe",14,18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    const edges=graphs[demos%graphs.length];
+    edges.forEach(([a,b])=>{
+      const p=nodePos(a,cx,cy,r),q=nodePos(b,cx,cy,r);
+      const onPath=(path.indexOf(a)>=0&&path.indexOf(b)>=0&&Math.abs(path.indexOf(a)-path.indexOf(b))===1);
+      stage.line(p.x,p.y,q.x,q.y,onPath?PALETTE[0]:R.isLight()?"rgba(20,26,44,.18)":"rgba(255,255,255,.16)",onPath?2:1,onPath?.85:.9);
+    });
+    for(let i=0;i<6;i++){
+      const p=nodePos(i,cx,cy,r);
+      const onPath=path.includes(i);
+      stage.glow(p.x,p.y,onPath?16:8,onPath?PALETTE[0]:PALETTE[1],onPath?.25:.1);
+      stage.dot(p.x,p.y,onPath?6:4,onPath?PALETTE[0]:PALETTE[1],.9);
+      stage.text(String.fromCharCode(65+i),p.x,p.y,onPath?"#04060d":R.isLight()?"#fff":"#e8eefc",9,"center",.95);
+    }
+    stage.text("Pfad "+path.map(i=>String.fromCharCode(65+i)).join(" → "),cx,cy+r+22,PALETTE[0],9,"center",.9);
+    for(let i=0;i<5;i++){
+      const gx=20+i*(lw-30)/5,gy=stage.h*.83;
+      drawMini(gx,gy,Math.min(20,stage.h*.045),graphs[i],i<demos,i);
+    }
+    stage.text("Welt 1 … 5",lw*.5,stage.h*.93,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+    const rx=stage.w*.75,ry=stage.h*.33,rr=Math.min(stage.w*.14,stage.h*.22);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.12)":"rgba(255,255,255,.08)";
+    stage.g.lineWidth=1;
+    stage.g.beginPath();stage.g.arc(rx,ry,rr,0,6.2832);stage.g.stroke();
+    const a0=-Math.PI/2, a1=a0-angle*Math.PI/180;
+    stage.arrow(rx,ry,rx+Math.cos(a0)*rr,ry+Math.sin(a0)*rr,PALETTE[1],1.4,.6);
+    stage.arrow(rx,ry,rx+Math.cos(a1)*rr,ry+Math.sin(a1)*rr,PALETTE[0],2,.95);
+    stage.g.beginPath();stage.g.arc(rx,ry,rr*.35,a1,a0);stage.g.strokeStyle=PALETTE[3];stage.g.lineWidth=1.4;stage.g.stroke();
+    stage.text("θ = "+Math.round(angle)+"°",rx+Math.cos((a0+a1)/2)*rr*.55,ry+Math.sin((a0+a1)/2)*rr*.55,PALETTE[3],10,"center",.95);
+    stage.text("Repräsentation",rx,ry-rr-14,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.text("vorher",rx+Math.cos(a0)*(rr+14),ry+Math.sin(a0)*(rr+14),PALETTE[1],8,"center",.8);
+    stage.text("jetzt",rx+Math.cos(a1)*(rr+16),ry+Math.sin(a1)*(rr+16),PALETTE[0],8,"center",.8);
+    const bx=stage.w*.66,bw=stage.w*.26,by=stage.h*.68;
+    const bars=[
+      {k:"Probe",v:probeAcc,c:PALETTE[0],iv:Math.min(.28,.2+.015*demos)},
+      {k:"Aufgabe",v:taskAcc,c:PALETTE[1],iv:.2}
+    ];
+    bars.forEach((b,i)=>{
+      const y=by+i*stage.h*.1;
+      stage.text(b.k,bx-8,y,PALETTE[3],9,"right",.9);
+      stage.roundRect(bx,y-5,bw,10,5,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,y-5,bw*b.v,10,5,R.rgba(b.c,.8));
+      stage.text(pct(b.v),bx+bw+7,y,b.c,9,"left",.9);
+      if(intervention){
+        stage.roundRect(bx,y+5,bw*b.iv,4,2,R.rgba(PALETTE[6],.85));
+        stage.text("Intervention "+pct(b.iv),bx,y+16,PALETTE[6],8,"left",.8);
+      }
+    });
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    action:a=>{},
+    readout:()=>{
+      const demos=Math.round(ctlNum(root,"demos",0));
+      const intervention=ctlSeg(root,"intervention","off")==="on";
+      const probeAcc=Math.min(.96,.52+.075*demos);
+      const taskAcc=Math.min(.93,.48+.08*demos);
+      const rows=[
+        ["Demos",String(demos),"cyan"],
+        ["Probe",pct(probeAcc,1),"lime"],
+        ["Aufgabe",pct(taskAcc,1),"amber"],
+        ["Intervention",intervention?"an":"aus","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ---------------------------------------------------------------- imagine */
+function initImagine(stage,root){
+  function signalAt(k,mode){
+    if(mode==="jepa")return .96-.01*k;
+    return Math.max(0,1-.2*k);
+  }
+  function r2At(k,mode){
+    if(mode==="jepa")return .128;
+    return .033+.0024*k;
+  }
+  function speedAt(k,mode){
+    if(mode==="jepa")return 1059+(2314-1059)*(k/5);
+    return 1;
+  }
+  function draw(){
+    stage.clear();
+    const k=Math.round(ctlNum(root,"horizon",5));
+    const mode=ctlSeg(root,"model","jepa");
+    const x0=stage.w*.1,x1=stage.w*.9,y0=stage.h*.1,y1=stage.h*.5;
+    const X=t=>x0+(t/5)*(x1-x0);
+    const Y=v=>y1-v*(y1-y0);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.1)":"rgba(255,255,255,.07)";
+    stage.g.lineWidth=1;
+    stage.g.strokeRect(x0,y0,x1-x0,y1-y0);
+    for(let t=1;t<=5;t++){
+      stage.line(X(t),y0,X(t),y1,R.isLight()?"rgba(20,26,44,.06)":"rgba(255,255,255,.045)",1,1);
+      stage.text(t+"",X(t),y1+12,R.isLight()?"#50607c":"#93a1c0",8,"center",.7);
+    }
+    const trueY=t=>.5+.3*Math.sin(t*1.25);
+    const predY=t=>mode==="jepa"?trueY(t)+.015*Math.sin(t*3):.5+(trueY(t)-.5)*Math.max(0,1-.22*t);
+    stage.g.beginPath();
+    for(let i=0;i<=100;i++){
+      const t=i/100*5;
+      const x=X(t),y=Y(trueY(t));
+      if(i===0)stage.g.moveTo(x,y);else stage.g.lineTo(x,y);
+    }
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.25)":"rgba(255,255,255,.25)";
+    stage.g.lineWidth=1.6;stage.g.setLineDash([5,5]);stage.g.stroke();stage.g.setLineDash([]);
+    stage.g.beginPath();
+    for(let i=0;i<=100;i++){
+      const t=i/100*5;
+      const x=X(t),y=Y(predY(t));
+      if(i===0)stage.g.moveTo(x,y);else stage.g.lineTo(x,y);
+    }
+    stage.g.strokeStyle=mode==="jepa"?PALETTE[0]:PALETTE[2];
+    stage.g.lineWidth=2.4;stage.g.stroke();
+    stage.line(X(k),y0,X(k),y1,PALETTE[3],1.2,.7);
+    stage.text("Horizont k = "+k,X(k),y0-8,PALETTE[3],9,"center",.9);
+    stage.text("wahr",x0,y0-12,R.isLight()?"#50607c":"#93a1c0",9,"left",.7);
+    stage.text("Vorhersage",x1,y0-12,mode==="jepa"?PALETTE[0]:PALETTE[2],9,"right",.9);
+    stage.text("Interaktionsdynamik",x0,y1+30,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+    const sig=signalAt(k,mode),r2=r2At(k,mode),speed=speedAt(k,mode);
+    const bx=stage.w*.32,bw=stage.w*.5,by=stage.h*.66;
+    const rows=[
+      {k:"Signal erhalten",v:sig,max:1,c:PALETTE[0],txt:pct(sig)},
+      {k:"R²",v:r2,max:.15,c:PALETTE[1],txt:fmt(r2,3)},
+      {k:"Tempo",v:Math.log10(Math.max(1,speed))/Math.log10(2314),max:1,c:PALETTE[3],txt:Math.round(speed).toLocaleString("de-DE")+"×"}
+    ];
+    rows.forEach((row,i)=>{
+      const y=by+i*stage.h*.1;
+      stage.text(row.k,bx-8,y,R.isLight()?"#50607c":"#93a1c0",9,"right",.85);
+      stage.roundRect(bx,y-5,bw,10,5,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,y-5,bw*Math.min(1,row.v/row.max),10,5,R.rgba(row.c,.8));
+      stage.text(row.txt,bx+bw+8,y,row.c,9,"left",.9);
+    });
+    stage.text(mode==="jepa"?"Social-JEPA · 125M, 500K trainierbar":"Generatives Text-Rendering · 124M–350M",bx,by-18,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+    stage.text("Bei k = 5 verliert Text-Rendering 89–100 % des Signals.",bx,stage.h*.92,R.isLight()?"#50607c":"#93a1c0",9,"left",.7);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const k=Math.round(ctlNum(root,"horizon",5));
+      const mode=ctlSeg(root,"model","jepa");
+      const rows=[
+        ["Horizont",String(k),"amber"],
+        ["Signal",pct(signalAt(k,mode)),"cyan"],
+        ["R²",fmt(r2At(k,mode),3),"lime"],
+        ["Tempo",Math.round(speedAt(k,mode)).toLocaleString("de-DE")+"×","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ----------------------------------------------------------------- floors */
+function initFloors(stage,root){
+  function scores(k,readout){
+    const patch=readout==="patch";
+    const copy=(patch?.78:.55)+(patch?.06:.035)*k;
+    const model=copy+.12+.008*k;
+    const ceiling=copy+.35;
+    return {copy,model,ceiling,lift:(model-copy)/(ceiling-copy)};
+  }
+  function draw(){
+    stage.clear();
+    const k=Math.round(ctlNum(root,"horizon",5));
+    const readout=ctlSeg(root,"readout","dim");
+    const sc=scores(k,readout);
+    const cols=8,rows=5,cw=stage.w*.06,ch=cw*.62;
+    const gx=stage.w*.06,gy=stage.h*.12;
+    stage.text("Copy-Last-Frame über 0,5",gx,gy-16,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    const passes=readout==="patch"?30:28;
+    for(let i=0;i<38;i++){
+      const x=gx+(i%cols)*cw,y=gy+Math.floor(i/cols)*(ch+4);
+      const pass=i<passes;
+      stage.roundRect(x,y,cw-4,ch,3,pass?R.rgba(PALETTE[0],.28):R.rgba(PALETTE[2],.18),pass?R.rgba(PALETTE[0],.55):R.rgba(PALETTE[2],.35));
+      if(pass)stage.dot(x+(cw-4)/2,y+ch/2,2,PALETTE[0],.95);
+    }
+    stage.text(passes+" von 38 Zellen",gx+cols*cw+10,gy+ch*.5,PALETTE[0],10,"left",.9);
+    stage.text("Absolute Scores",gx,gy+rows*(ch+4)+18,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+    const bx=stage.w*.17,bw=stage.w*.36,by=stage.h*.62;
+    const max=2.0;
+    const bars=[
+      {k:"Copy (Floor)",v:sc.copy,c:PALETTE[2]},
+      {k:"Modell",v:sc.model,c:PALETTE[0]},
+      {k:"Ceiling",v:sc.ceiling,c:PALETTE[3]}
+    ];
+    stage.line(bx,by+3*stage.h*.075,bx+bw,by+3*stage.h*.075,R.isLight()?"rgba(20,26,44,.15)":"rgba(255,255,255,.12)",1,1);
+    bars.forEach((b,i)=>{
+      const y=by+i*stage.h*.075;
+      stage.text(b.k,bx-8,y,b.c,9,"right",.9);
+      stage.roundRect(bx,y-5,bw,10,5,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,y-5,bw*Math.min(1,b.v/max),10,5,R.rgba(b.c,.8));
+      stage.text(fmt(b.v,2),bx+bw+7,y,b.c,9,"left",.9);
+    });
+    stage.line(bx+bw*(.5/max),by-8,bx+bw*(.5/max),by+3*stage.h*.075,R.rgba(PALETTE[1],.5),1,.8);
+    stage.text("0,5",bx+bw*(.5/max),by+3*stage.h*.075+10,PALETTE[1],8,"center",.7);
+    const liftX=stage.w*.7,liftY=stage.h*.62,liftW=stage.w*.22;
+    stage.text("Lift",liftX,liftY-16,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.roundRect(liftX,liftY,liftW,12,6,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+    stage.roundRect(liftX,liftY,liftW*sc.lift,12,6,PALETTE[1]);
+    stage.text(fmt(sc.lift,2),liftX+liftW+8,liftY+6,PALETTE[1],10,"left",.9);
+    stage.text("Lift = (Modell − Floor) / (Ceiling − Floor)",liftX,liftY+30,R.isLight()?"#50607c":"#93a1c0",8,"left",.7);
+    stage.text("Lesart: "+(readout==="patch"?"pro Patch":"pro Dimension"),liftX,liftY+48,R.isLight()?"#50607c":"#93a1c0",8,"left",.7);
+    stage.text("Horizont k = "+k,liftX,liftY+66,PALETTE[3],8,"left",.75);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const k=Math.round(ctlNum(root,"horizon",5));
+      const readout=ctlSeg(root,"readout","dim");
+      const sc=scores(k,readout);
+      const rows=[
+        ["Floor",fmt(sc.copy,2),"magenta"],
+        ["Modell",fmt(sc.model,2),"cyan"],
+        ["Lift",fmt(sc.lift,2),"lime"],
+        ["Zellen",(readout==="patch"?30:28)+" / 38","amber"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ ngram */
+function initNgram(stage,root){
+  const corpus=["the","cat","sat","on","the","mat",".","the","cat","ate","the","fish",".","the","dog","sat","on","the","log",".","the","cat","sat","on","the","mat",".","the","dog","ate","the","fish","."];
+  const vocab=[...new Set(corpus)];
+  const seq=["the","cat","sat","on","the","cat"];
+  function countsFor(n,ctx){
+    const m=new Map();
+    for(let i=n;i<corpus.length;i++){
+      let ok=true;
+      for(let j=0;j<n;j++)if(corpus[i-n+j]!==ctx[j]){ok=false;break;}
+      if(ok){const w=corpus[i];m.set(w,(m.get(w)||0)+1);}
+    }
+    return m;
+  }
+  function unigram(){
+    const m=new Map();
+    corpus.forEach(w=>m.set(w,(m.get(w)||0)+1));
+    return m;
+  }
+  function distribution(n,lambda,alpha){
+    const ctx=seq.slice(seq.length-n);
+    const cm=countsFor(n,ctx);
+    const um=unigram();
+    const ct=[...cm.values()].reduce((a,b)=>a+b,0);
+    const ut=[...um.values()].reduce((a,b)=>a+b,0);
+    return vocab.map(w=>{
+      const c=cm.get(w)||0;
+      const pc=(c+alpha/vocab.length)/(ct+alpha);
+      const pu=(um.get(w)||0)/ut;
+      return {w,p:lambda*pc+(1-lambda)*pu,pc,pu};
+    });
+  }
+  function draw(){
+    stage.clear();
+    const n=Math.round(ctlNum(root,"order",2));
+    const lambda=ctlNum(root,"lambda",.6);
+    const alpha=ctlNum(root,"alpha",.2);
+    const dist=distribution(n,lambda,alpha).sort((a,b)=>b.p-a.p);
+    const top=dist.slice(0,6);
+    const gw=stage.w*.9,gx=stage.w*.05;
+    stage.text("Kontext: "+seq.slice(seq.length-n).join(" ")+"  →  ?",gx,stage.h*.08,R.isLight()?"#50607c":"#93a1c0",10,"left",.9);
+    const g=stage.g;
+    g.font="11px ui-monospace,Menlo,Consolas,monospace";
+    const pad=8;
+    const widths=seq.map(w=>g.measureText(w).width+pad*2);
+    const total=widths.reduce((a,b)=>a+b,0)+6*(seq.length-1);
+    let x=stage.w/2-total/2;
+    const y=stage.h*.14,h=22;
+    const centers=[];
+    seq.forEach((w,i)=>{
+      const isCtx=i>=seq.length-n;
+      const col=isCtx?PALETTE[0]:PALETTE[1];
+      stage.roundRect(x,y,widths[i],h,6,R.rgba(col,isCtx?.16:.06),R.rgba(col,isCtx?.5:.3));
+      stage.text(w,x+widths[i]/2,y+h/2,isCtx?PALETTE[0]:R.isLight()?"#50607c":"#c7d2ea",11,"center",.95);
+      centers.push({x:x+widths[i]/2,y:y+h/2});
+      x+=widths[i]+6;
+    });
+    if(n>0){
+      const ctx=seq.slice(seq.length-n).join(" ");
+      let prev=-1;
+      for(let i=0;i<=seq.length-n-1;i++){
+        if(seq.slice(i,i+n).join(" ")===ctx){prev=i;break;}
+      }
+      if(prev>=0){
+        const a=centers[centers.length-1],b=centers[prev+n-1];
+        const mx=(a.x+b.x)/2,my=y-stage.h*.06;
+        stage.g.globalAlpha=.75;stage.g.strokeStyle=PALETTE[3];stage.g.lineWidth=1.5;
+        stage.g.beginPath();stage.g.moveTo(a.x,a.y-h/2);stage.g.quadraticCurveTo(mx,my,b.x,b.y-h/2);stage.g.stroke();
+        stage.g.globalAlpha=1;
+        stage.text("gleicher Kontext",mx,my-4,PALETTE[3],9,"center",.85);
+        if(prev+n<seq.length)stage.text("→ "+seq[prev+n],centers[prev+n].x,centers[prev+n].y+h/2+12,PALETTE[2],9,"center",.85);
+      }
+    }
+    const bx=stage.w*.26,bw=stage.w*.48,by=stage.h*.36;
+    const max=Math.max(...top.map(t=>t.p),.01);
+    top.forEach((t,i)=>{
+      const yy=by+i*stage.h*.075;
+      const col=t.w==="sat"?PALETTE[3]:PALETTE[1];
+      stage.text(t.w,bx-8,yy,col,10,"right",.95);
+      stage.roundRect(bx,yy-5,bw,10,5,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,yy-5,bw*(t.p/max),10,5,R.rgba(col,.8));
+      stage.text(pct(t.p,1),bx+bw+8,yy,col,9,"left",.9);
+    });
+    stage.text("interpoliert: λ · Kontext + (1−λ) · Unigramm",bx,by-16,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text("λ = "+fmt(lambda,2)+" · α = "+fmt(alpha,2)+" · n = "+n,bx,stage.h*.9,PALETTE[0],9,"left",.85);
+    stage.text("Je größer α, desto stärker zieht der BOS-Pseudo-Zähler die Kontextverteilung zur Uniform.",bx,stage.h*.95,R.isLight()?"#50607c":"#93a1c0",8,"left",.7);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const n=Math.round(ctlNum(root,"order",2));
+      const lambda=ctlNum(root,"lambda",.6);
+      const alpha=ctlNum(root,"alpha",.2);
+      const d=distribution(n,lambda,alpha).sort((a,b)=>b.p-a.p);
+      const rows=[
+        ["Kontext",n+" Token","cyan"],
+        ["λ",fmt(lambda,2),"amber"],
+        ["α",fmt(alpha,2),"magenta"],
+        ["Top",d[0].w+" ("+pct(d[0].p,0)+")","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* --------------------------------------------------------------- ballbox */
+function initBallBox(stage,root){
+  function build(d){
+    const r=R.rand(1000+d*17);
+    const dirs=[];
+    for(let i=0;i<d;i++){
+      const a=r()*Math.PI*2;
+      dirs.push({a,x:Math.cos(a),y:Math.sin(a)});
+    }
+    return dirs;
+  }
+  function evaluate(d,theta,gate,geom){
+    const dirs=build(d);
+    const r=R.rand(7000+d*13);
+    const N=430;
+    let err=0;
+    const pts=[];
+    for(let n=0;n<N;n++){
+      let x;
+      if(gate==="and"&&r()<.25)x=Array(d).fill(1);
+      else if(gate==="or"&&r()<.25)x=Array(d).fill(0);
+      else x=Array.from({length:d},()=>r()<.5?1:0);
+      let sx=0,sy=0,ones=0;
+      for(let i=0;i<d;i++)if(x[i]){sx+=dirs[i].x;sy+=dirs[i].y;ones++;}
+      const score=(geom==="ball"?Math.hypot(sx,sy):Math.max(Math.abs(sx),Math.abs(sy)))/Math.sqrt(d);
+      const pred=score>theta?1:0;
+      const truth=gate==="and"?(ones===d?1:0):gate==="or"?(ones>0?1:0):(ones>d/2?1:0);
+      if(pred!==truth)err++;
+      pts.push({x:sx/Math.sqrt(d),y:sy/Math.sqrt(d),truth,pred});
+    }
+    return {err:err/N,pts,dirs};
+  }
+  function draw(){
+    stage.clear();
+    const d=Math.round(ctlNum(root,"features",12));
+    const theta=ctlNum(root,"threshold",.8);
+    const gate=ctlSeg(root,"gate","and");
+    const geom=ctlSeg(root,"geom","ball");
+    const res=evaluate(d,theta,gate,geom);
+    const other=evaluate(d,theta,gate,geom==="ball"?"box":"ball");
+    const gw=stage.w*.56;
+    const cx=gw*.5,cy=stage.h*.5,rr=Math.min(gw,stage.h)*.38;
+    const X=x=>cx+x*rr/1.45;
+    const Y=y=>cy-y*rr/1.45;
+    stage.text((geom==="ball"?"Ball-Geometrie":"Box-Geometrie")+" · "+gate.toUpperCase(),14,18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    res.dirs.forEach(v=>{
+      stage.line(cx,cy,X(v.x),Y(v.y),R.rgba(PALETTE[1],.18),1,1);
+      stage.dot(X(v.x),Y(v.y),1.8,PALETTE[1],.45);
+    });
+    stage.g.strokeStyle=R.rgba(PALETTE[1],.7);stage.g.lineWidth=1.2;
+    if(geom==="ball"){
+      stage.g.beginPath();stage.g.arc(cx,cy,theta*rr/1.45,0,6.2832);stage.g.stroke();
+    }else{
+      const w=theta*rr/1.45;
+      stage.g.strokeRect(cx-w,cy-w,w*2,w*2);
+    }
+    res.pts.forEach(p=>{
+      const x=X(p.x),y=Y(p.y);
+      const col=p.truth===1?PALETTE[0]:PALETTE[2];
+      stage.dot(x,y,2,col,.34);
+      if(p.pred!==p.truth)stage.dot(x,y,3.6,PALETTE[3],.9);
+    });
+    stage.text("Summen der aktiven Features",cx,cy+rr+20,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.text("gelb: Fehler",14,stage.h-14,PALETTE[3],9,"left",.8);
+    const bx=stage.w*.66,bw=stage.w*.26,by=stage.h*.28;
+    const bars=[
+      {k:geom==="ball"?"Ball":"Box",v:res.err,c:PALETTE[0]},
+      {k:geom==="ball"?"Box":"Ball",v:other.err,c:PALETTE[2]}
+    ];
+    stage.text("Fehlerquote",bx,by-18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    bars.forEach((b,i)=>{
+      const y=by+i*stage.h*.14;
+      stage.text(b.k,bx-8,y,PALETTE[3],9,"right",.9);
+      stage.roundRect(bx,y-7,bw,14,7,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,y-7,bw*b.v,14,7,R.rgba(b.c,.8));
+      stage.text(pct(b.v,1),bx+bw+8,y,b.c,9,"left",.9);
+    });
+    stage.text("θ = "+fmt(theta,2),bx,stage.h*.62,PALETTE[3],10,"left",.9);
+    stage.text("d = "+d+" Features",bx,stage.h*.68,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text("Ball: ‖s‖₂ · Box: ‖s‖∞",bx,stage.h*.74,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text("Je nach Gate und Geometrie liegt die Schwelle woanders.",bx,stage.h*.8,R.isLight()?"#50607c":"#93a1c0",8,"left",.7);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const d=Math.round(ctlNum(root,"features",12));
+      const theta=ctlNum(root,"threshold",.8);
+      const gate=ctlSeg(root,"gate","and");
+      const geom=ctlSeg(root,"geom","ball");
+      const res=evaluate(d,theta,gate,geom);
+      const other=evaluate(d,theta,gate,geom==="ball"?"box":"ball");
+      const rows=[
+        ["Fehler",pct(res.err,1),"amber"],
+        ["Ball",pct(geom==="ball"?res.err:other.err,1),"cyan"],
+        ["Box",pct(geom==="box"?res.err:other.err,1),"magenta"],
+        ["Features",String(d),"lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ------------------------------------------------------------ resolution */
+function initResolution(stage,root){
+  function f(x){return .5+.26*Math.sin(x*6.2)+.15*Math.sin(x*17.3+1.2)+.07*Math.sin(x*41.7);}
+  function draw(){
+    stage.clear();
+    const res=Math.round(ctlNum(root,"resolution",16));
+    const question=ctlSeg(root,"question","trend");
+    const x0=stage.w*.08,x1=stage.w*.62,y0=stage.h*.12,y1=stage.h*.86;
+    const X=x=>x0+x*(x1-x0);
+    const Y=v=>y1-v*(y1-y0);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.1)":"rgba(255,255,255,.07)";
+    stage.g.lineWidth=1;
+    stage.g.strokeRect(x0,y0,x1-x0,y1-y0);
+    stage.g.beginPath();
+    for(let i=0;i<=300;i++){
+      const x=i/300;
+      const px=X(x),py=Y(f(x));
+      if(i===0)stage.g.moveTo(px,py);else stage.g.lineTo(px,py);
+    }
+    stage.g.strokeStyle=R.rgba(PALETTE[1],.45);stage.g.lineWidth=1.4;stage.g.setLineDash([4,4]);stage.g.stroke();stage.g.setLineDash([]);
+    const approx=x=>{
+      const b=Math.min(res-1,Math.floor(x*res));
+      return f((b+.5)/res);
+    };
+    stage.g.beginPath();
+    for(let i=0;i<=300;i++){
+      const x=i/300;
+      const px=X(x),py=Y(approx(x));
+      if(i===0)stage.g.moveTo(px,py);else stage.g.lineTo(px,py);
+    }
+    stage.g.strokeStyle=PALETTE[0];stage.g.lineWidth=2.4;stage.g.stroke();
+    const errX0=stage.w*.7,bw=stage.w*.22;
+    const metrics=[];
+    let pe=0;
+    for(let i=0;i<=200;i++){const x=i/200;pe+=(f(x)-approx(x))**2;}
+    pe=Math.sqrt(pe/201);
+    for(const w of [3,8,16]){
+      let e=0,n=0;
+      for(let i=0;i<=100;i++){
+        const x=i/100;
+        let a=0,b=0,c=0;
+        for(let j=0;j<w;j++){
+          const xx=R.clamp(x+(j/w-1)*.08,0,1);
+          a+=f(xx);b+=approx(xx);c++;
+        }
+        e+=Math.abs(a/c-b/c);n++;
+      }
+      metrics.push({w,e:e/n});
+    }
+    const trend=metrics[0].e;
+    stage.text("Auflösung "+res,x0,y0-12,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text("wahr",x0,y1+16,R.isLight()?"#50607c":"#93a1c0",8,"left",.6);
+    stage.text("Modell",x1,y1+16,PALETTE[0],8,"right",.85);
+    stage.text("Fehler",errX0,stage.h*.18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    const rows=[
+      {k:"Detail",v:pe,c:PALETTE[2]},
+      {k:"Trend",v:trend,c:PALETTE[3]}
+    ];
+    rows.forEach((r,i)=>{
+      const y=stage.h*.28+i*stage.h*.16;
+      stage.text(r.k,errX0-8,y,PALETTE[3],9,"right",.9);
+      stage.roundRect(errX0,y-6,bw,12,6,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(errX0,y-6,bw*Math.min(1,r.v*4),12,6,R.rgba(r.c,.8));
+      stage.text(fmt(r.v,3),errX0+bw+7,y,r.c,9,"left",.9);
+    });
+    stage.text(question==="trend"?"Die Frage entscheidet, welche Auflösung zählt.":"Details brauchen mehr Auflösung als der Trend.",errX0,stage.h*.62,PALETTE[0],9,"left",.85);
+    stage.text("Ein Modell ist eine Grobkorung der Welt.",errX0,stage.h*.68,R.isLight()?"#50607c":"#93a1c0",9,"left",.75);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const res=Math.round(ctlNum(root,"resolution",16));
+      const question=ctlSeg(root,"question","trend");
+      let pe=0;
+      for(let i=0;i<=200;i++){
+        const x=i/200;
+        const b=Math.min(res-1,Math.floor(x*res));
+        pe+=(f(x)-f((b+.5)/res))**2;
+      }
+      pe=Math.sqrt(pe/201);
+      let e=0,n=0;
+      for(let i=0;i<=100;i++){
+        const x=i/100;
+        let a=0,b=0,c=0;
+        for(let j=0;j<3;j++){
+          const xx=R.clamp(x+(j/3-1)*.08,0,1);
+          const bin=Math.min(res-1,Math.floor(xx*res));
+          a+=f(xx);b+=f((bin+.5)/res);c++;
+        }
+        e+=Math.abs(a/c-b/c);n++;
+      }
+      const trend=e/n;
+      const rows=[
+        ["Auflösung",String(res),"cyan"],
+        ["Detail",fmt(pe,3),"magenta"],
+        ["Trend",fmt(trend,3),"amber"],
+        ["Frage",question==="trend"?"Trend":"Detail","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ gauge */
+function initGauge(stage,root){
+  const phi=(1+Math.sqrt(5))/2;
+  const raw=[[-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],[0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],[phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]];
+  const verts=raw.map(v=>{const n=Math.hypot(...v);return v.map(x=>x/n);});
+  const edges=[];
+  for(let i=0;i<verts.length;i++)for(let j=i+1;j<verts.length;j++){
+    const d=Math.hypot(verts[i][0]-verts[j][0],verts[i][1]-verts[j][1],verts[i][2]-verts[j][2]);
+    if(d<1.2)edges.push([i,j]);
+  }
+  function rot(v,ay,ax){
+    let [x,y,z]=v;
+    let c=Math.cos(ay),s=Math.sin(ay);
+    let x1=c*x+s*z,z1=-s*x+c*z;
+    c=Math.cos(ax);s=Math.sin(ax);
+    let y1=c*y-s*z1,z2=s*y+c*z1;
+    return [x1,y1,z2];
+  }
+  function draw(t){
+    stage.clear();
+    const g=ctlNum(root,"gauge",0);
+    const equiv=ctlSeg(root,"equiv","on")==="on";
+    const cx=stage.w*.36,cy=stage.h*.5,scale=Math.min(stage.w,stage.h)*.3;
+    const ay=t*.18,ax=.35;
+    const p=verts.map(v=>rot(v,ay,ax));
+    const px=v=>cx+v[0]*scale,py=v=>cy-v[1]*scale;
+    edges.forEach(([i,j])=>{
+      const za=(p[i][2]+p[j][2])/2;
+      stage.line(px(p[i]),py(p[i]),px(p[j]),py(p[j]),R.rgba(PALETTE[1],.18+.22*(za+1)/2),1+.4*(za+1)/2,.9);
+    });
+    p.forEach((v,i)=>{
+      stage.dot(px(v),py(v),2.2,PALETTE[1],.5);
+    });
+    const hi=0;
+    const n=p[hi];
+    let up=[0,1,0];
+    if(Math.abs(n[1])>.95)up=[1,0,0];
+    let t1=[n[1]*up[2]-n[2]*up[1],n[2]*up[0]-n[0]*up[2],n[0]*up[1]-n[1]*up[0]];
+    const tn=Math.hypot(...t1);t1=t1.map(x=>x/tn);
+    const t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]];
+    const sigA=.55;
+    const sdir=t1.map((x,k)=>x*Math.cos(sigA)+t2[k]*Math.sin(sigA));
+    const fA=equiv?sigA:g;
+    const fdir=t1.map((x,k)=>x*Math.cos(fA)+t2[k]*Math.sin(fA));
+    const hx=px(n),hy=py(n);
+    const arrow=(v,col,w)=>{
+      stage.arrow(hx,hy,px([n[0]+v[0]*.5,n[1]+v[1]*.5,n[2]+v[2]*.5]),hy-(py([n[0]+v[0]*.5,n[1]+v[1]*.5,n[2]+v[2]*.5])-hy),col,w,.9);
+    };
+    const proj=v=>{const q=[n[0]+v[0]*.55,n[1]+v[1]*.55,n[2]+v[2]*.55];return {x:px(q),y:py(q)};};
+    const ps=proj(sdir),pf=proj(fdir);
+    stage.arrow(hx,hy,ps.x,ps.y,PALETTE[0],2.4,.95);
+    stage.arrow(hx,hy,pf.x,pf.y,PALETTE[3],2.4,.95);
+    stage.text("Signal",ps.x+8,ps.y,PALETTE[0],9,"left",.9);
+    stage.text("Filter",pf.x+8,pf.y,PALETTE[3],9,"left",.9);
+    const response=Math.abs(Math.cos(sigA-fA));
+    const bx=stage.w*.7,bw=stage.w*.22,by=stage.h*.28;
+    stage.text("Antwort",bx,by-16,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.roundRect(bx,by,bw,12,6,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+    stage.roundRect(bx,by,bw*response,12,6,equiv?PALETTE[0]:PALETTE[2]);
+    stage.text(pct(response),bx+bw+8,by+6,equiv?PALETTE[0]:PALETTE[2],10,"left",.9);
+    stage.text("Gauge "+fmt(g,2),bx,by+32,PALETTE[3],9,"left",.9);
+    stage.text(equiv?"Filter dreht mit dem Gauge":"Filter bleibt im festen Gauge",bx,by+48,R.isLight()?"#50607c":"#93a1c0",8,"left",.75);
+    stage.text("Ikosaeder als Annäherung an die Sphäre",14,18,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const g=ctlNum(root,"gauge",0);
+      const equiv=ctlSeg(root,"equiv","on")==="on";
+      const response=equiv?1:Math.abs(Math.cos(.55-g));
+      const rows=[
+        ["Gauge",fmt(g,2),"amber"],
+        ["Antwort",pct(response,1),"cyan"],
+        ["Modus",equiv?"äquivariant":"fest","lime"],
+        ["Fläche","12 Ecken","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* -------------------------------------------------------------------- gdl */
+function initGdl(stage,root){
+  const N=7;
+  function pattern(){
+    const p=Array.from({length:N},()=>Array(N).fill(0));
+    for(let y=2;y<=4;y++)for(let x=2;x<=4;x++)p[y][x]=1;
+    p[2][3]=.7;p[3][2]=.7;p[4][3]=.7;
+    return p;
+  }
+  function transform(p,domain,u){
+    const q=p.map(r=>r.slice());
+    if(domain==="grid"){
+      const s=Math.round(u*3);
+      return q.map(r=>r.map((_,x)=>p[Math.min(N-1,Math.max(0,x-s))]?.[0]||0));
+    }
+    if(domain==="group"){
+      const k=Math.round(u*3)%4;
+      let a=p;
+      for(let r=0;r<k;r++){
+        const b=Array.from({length:N},()=>Array(N).fill(0));
+        for(let y=0;y<N;y++)for(let x=0;x<N;x++)b[x][N-1-y]=a[y][x];
+        a=b;
+      }
+      return a;
+    }
+    if(domain==="graph"){
+      const r=R.rand(17+Math.floor(u*4));
+      const perm=[...Array(N).keys()].sort(()=>r()-.5);
+      const b=Array.from({length:N},()=>Array(N).fill(0));
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++)b[perm[y]][perm[x]]=p[y][x];
+      return b;
+    }
+    return p;
+  }
+  function drawGrid(p,cx,cy,cell,alpha=1){
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const v=p[y][x];
+      const col=v>0?PALETTE[0]:R.isLight()?"rgba(20,26,44,.06)":"rgba(255,255,255,.05)";
+      stage.roundRect(cx+x*cell,cy+y*cell,cell-2,cell-2,3,R.rgba(v>0?PALETTE[0]:R.isLight()?"#172033":"#ffffff",v>0?.18*alpha+v*.35*alpha:.04*alpha),R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.05)");
+    }
+  }
+  function draw(){
+    stage.clear();
+    const domain=ctlSeg(root,"domain","grid");
+    const u=ctlNum(root,"transform",0);
+    const equiv=ctlSeg(root,"equiv","on")==="on";
+    const p=pattern();
+    const q=transform(p,domain,u);
+    const cell=Math.min(stage.w*.34,stage.h*.08);
+    const ax=stage.w*.1,ay=stage.h*.2;
+    const bx=stage.w*.56,by=stage.h*.2;
+    stage.text("Eingabe",ax,ay-12,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text(equiv?"äquivariante Antwort":"feste Antwort",bx,by-12,equiv?PALETTE[0]:PALETTE[2],9,"left",.9);
+    drawGrid(p,ax,ay,cell);
+    drawGrid(q,bx,by,cell);
+    const rw=3*cell;
+    const rx=equiv?bx+2*cell:bx+2*cell;
+    const ry=equiv?by+2*cell:by+2*cell;
+    stage.g.strokeStyle=equiv?PALETTE[0]:PALETTE[2];
+    stage.g.lineWidth=1.6;stage.g.globalAlpha=.85;
+    stage.g.strokeRect(rx,ry,rw,rw);stage.g.globalAlpha=1;
+    const label=domain==="grid"?"Translation":domain==="group"?"Rotation":domain==="graph"?"Permutation":"Gauge";
+    stage.text(label+" · u = "+fmt(u,2),(ax+bx+rw)/2,ay+7*cell+22,PALETTE[3],9,"center",.9);
+    stage.text("Die Antwort sitzt auf demselben Muster, egal wie es verschoben wird.",stage.w*.5,stage.h*.92,R.isLight()?"#50607c":"#93a1c0",8,"center",.72);
+  }
+  return {
+    draw,
+    onControl:()=>{},
+    readout:()=>{
+      const domain=ctlSeg(root,"domain","grid");
+      const u=ctlNum(root,"transform",0);
+      const equiv=ctlSeg(root,"equiv","on")==="on";
+      const rows=[
+        ["Domäne",domain==="grid"?"Grid":domain==="group"?"Gruppe":domain==="graph"?"Graph":"Gauge","cyan"],
+        ["Transformation",fmt(u,2),"amber"],
+        ["Modus",equiv?"äquivariant":"fest","lime"],
+        ["Antwort","3×3","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
 const LABS={
   topology:initTopology,
   persistence:initPersistence,
   gap:initGap,
-  induction:initInduction
+  induction:initInduction,
+  othello:initOthello,
+  dissonance:initDissonance,
+  linear:initLinear,
+  fewshot:initFewshot,
+  imagine:initImagine,
+  floors:initFloors,
+  ngram:initNgram,
+  ballbox:initBallBox,
+  resolution:initResolution,
+  gauge:initGauge,
+  gdl:initGdl
 };
 
 function boot(){

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persistence Floors · Paper Lab</title>
+<meta name="description" content="Warum das Kopieren des letzten Frames die Weltmodell-Evaluation dominiert, erklärt an Surazhsky et al. (2026), Persistence Floors.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_09_imagine.html">Vorheriges</a>
+    <a href="paper_11_ngram_interpolation.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 10 · Evaluation</p>
+      <h1>Der <em>Boden</em> der Weltmodelle</h1>
+      <p class="lede">Wenn das Kopieren des letzten Frames bereits gut aussieht, sagen absolute Scores wenig darüber, ob ein Weltmodell wirklich vorhersagt.</p>
+      <p class="paperline"><b>Persistence Floors: What Copying the Last Frame Already Scores in World-Model Evaluation</b> · Michael Surazhsky, Yuval Elovici, Ronen Brafman · 2026 · arXiv:2611.39709</p>
+      <div class="chips">
+        <span class="chip"><b>28 / 38</b> Zellen über 0,5</span>
+        <span class="chip"><b>0,55–1,37</b> Floor-Verschiebung</span>
+        <span class="chip"><b>Lift</b> statt Rohscore</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Ein trivialer Baseline, der zu gut aussieht</h2>
+      <div class="prose">
+        <p>Weltmodelle werden oft mit absoluten Scores verglichen: LPIPS, SSIM, PSNR oder eine normalisierte Punktzahl. Diese Zahlen sollen sagen, wie gut ein Modell zukünftige Frames vorhersagt. Sie sagen aber nicht, wie viel davon schon durch einfaches Fortschreiben des letzten Frames entsteht.</p>
+        <p>Das Kopieren des letzten Frames ist ein trivialer Baseline. Es lernt nichts über die Dynamik. Wenn dieser Baseline bereits hohe Werte erreicht, dann ist ein großer Teil des absoluten Scores keine Leistung des Modells, sondern die Persistenz der Szene. Die Evaluation misst dann vor allem, wie ähnlich aufeinanderfolgende Frames sind.</p>
+        <p>Das Papier führt dafür den Begriff des <em>Persistence Floor</em> ein: den Score, den ein Copy-Last-Frame-Baseline auf einer bestimmten Zelle und mit einem bestimmten Readout erreicht. Erst oberhalb dieses Bodens beginnt die eigentliche Vorhersageleistung.</p>
+      </div>
+      <div class="insight">Ein absoluter Score ohne Floor ist wie eine Prüfung ohne Nullpunkt. <b>Man weiß nicht, wie viel der Punktzahl schon durch Nichtstun entsteht.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Den Boden messen und den Lift berechnen</h2>
+      <div class="prose">
+        <p>Die Autoren untersuchen vier Weltmodelle: DINO-WM, ein Retraining, JEPA-WM und LeWM. Sie betrachten 38 Benchmark-Zellen. Für jede Zelle berechnen sie den Score des Copy-Last-Frame-Baselines. Das ist der Floor. Dann vergleichen sie die Modellwerte mit diesem Floor und mit einem Ceiling.</p>
+        <p>Der wichtigste Punkt ist die Wahl des Readouts. Ein Score kann pro Dimension oder pro Patch aggregiert werden. Diese Wahl verändert den Floor, weil unterschiedliche Fehler unterschiedlich gewichtet werden. Die Autoren zeigen, dass der Floor über Readouts hinweg um 0,55 bis 1,37 schwankt. Ein absoluter Vergleich über Readouts hinweg ist deshalb irreführend.</p>
+        <p>Der Lift normalisiert den Modellscore gegen den Floor und das Ceiling: Lift = (Modell − Floor) / (Ceiling − Floor). Er sagt, wie viel des verfügbaren Spielraums das Modell oberhalb des trivialen Baselines nutzt. Der Lift ist robuster gegenüber der Readout-Wahl als der Rohscore.</p>
+      </div>
+      <div class="formula"><span class="lbl">Der Lift</span>
+        Lift = (Score<sub>Modell</sub> − Floor) / (Ceiling − Floor)
+        <span class="dim">· Floor ist der Copy-Last-Frame-Score, Ceiling der erreichbare obere Rand</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Der triviale Baseline gewinnt oft</h2>
+      <div class="prose">
+        <p>In 28 von 38 Zellen überschreitet das Kopieren des letzten Frames die absolute Schwelle von 0,5. Das ist ein großer Anteil. Ein Modell, das nur knapp über 0,5 liegt, hat auf diesen Zellen möglicherweise nichts gelernt, was über die Persistenz hinausgeht.</p>
+        <p>Der Floor ist nicht stabil. Je nach Readout bewegt er sich zwischen 0,55 und 1,37. Die Floors stimmen innerhalb einer Dimension auf etwa 0,005 und pro Patch auf etwa 0,03 überein. Das heißt: Der Floor ist präzise messbar, aber er hängt von der Aggregation ab. Ein fairer Vergleich muss diese Abhängigkeit berücksichtigen.</p>
+        <p>Der Lift zeigt dagegen ein anderes Bild. Während der Rohscore sich um bis zu 1,86 verschiebt, ändert sich der Lift um weniger als 2 × 10<sup>−4</sup>. DINO-WM schlägt das Kopieren bei LPIPS und SSIM. Bei PushT sind alle vier LPIPS-Baselines schlechter als das Kopieren. Das ist ein nüchternes Ergebnis, und genau deshalb ist es wichtig.</p>
+      </div>
+      <div class="insight lime">Der Lift macht sichtbar, was der Rohscore verdeckt: <b>Ein Modell kann über 0,5 liegen und trotzdem nicht besser sein als das Kopieren des letzten Frames.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Persistenz ist ein starkes Signal</h2>
+      <div class="prose">
+        <p>Aufeinanderfolgende Frames sind meistens sehr ähnlich. Die Kamera bewegt sich langsam, Objekte bleiben an ihrem Ort, der Hintergrund ändert sich kaum. Ein Copy-Last-Frame-Baseline nutzt diese Korrelation optimal. Es ist kein dummes Modell, sondern ein starkes Modell der Persistenz.</p>
+        <p>Absolute Scores belohnen diese Persistenz. Ein Weltmodell, das die Szene nur leicht verändert, bekommt einen hohen Score, ohne die Dynamik zu verstehen. Der Lift subtrahiert die Persistenz und fragt, ob das Modell die Veränderung besser vorhersagt als das bloße Fortschreiben. Das ist die eigentliche Frage.</p>
+        <p>Die Readout-Abhängigkeit entsteht, weil der Floor und das Modell auf dieselbe Aggregation reagieren. Wenn beide gemeinsam verschoben werden, bleibt der Lift stabil. Das ist der Grund, warum der Lift robuster ist. Er misst den Abstand zum Baseline in derselben Einheit, in der der Baseline gemessen wird.</p>
+      </div>
+      <div class="formula"><span class="lbl">Was der Lift entfernt</span>
+        Rohscore = Persistenz + echte Vorhersage<br>
+        Lift ≈ echte Vorhersage / verfügbarer Spielraum
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Evaluationswerkzeug, kein neues Modell</h2>
+      <div class="prose">
+        <p>Der Floor ist benchmark- und readout-spezifisch. Ein Lift nahe null bedeutet nicht, dass ein Modell nutzlos ist. Es bedeutet, dass es auf dieser Zelle und mit diesem Readout nicht über die Persistenz hinauskommt. Auf einer anderen Zelle oder mit einer anderen Metrik kann das anders aussehen.</p>
+        <p>Das Ceiling ist eine Schätzung. Der Lift hängt davon ab, wie man den erreichbaren oberen Rand definiert. Die 38 Zellen sind eine endliche Stichprobe. Die Arbeit ist eine Kritik der Evaluation, keine neue Architektur. Sie sagt nicht, welches Weltmodell das beste ist. Sie sagt, wie man die Frage besser stellt.</p>
+        <p>Der praktische Wert liegt in der Ehrlichkeit. Wer Weltmodelle vergleicht, sollte den Copy-Last-Frame-Floor mitberichten. Sonst vergleicht man möglicherweise zwei Modelle, die beide vor allem die Persistenz der Szene reproduzieren. Der Lift macht diesen Unterschied sichtbar.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist methodisch: <b>Berichte den Floor, nicht nur den Score.</b> Der Lift ist kein Beweis für Verstehen, aber er verhindert eine falsche Siegesmeldung.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Der Floor verschiebt sich mit dem Readout</h2>
+      <div class="prose">
+        <p>Links siehst du die 38 Zellen. Gefüllte Punkte sind Zellen, in denen Copy-Last-Frame über 0,5 liegt. Der Regler <b>Horizont</b> verändert die Scores. Der Umschalter <b>Readout</b> wechselt zwischen pro Dimension und pro Patch. Beobachte, wie der Floor steigt, während der Lift fast gleich bleibt.</p>
+        <p>Die Balken zeigen Copy, Modell und Ceiling auf einer absoluten Skala. Der Lift rechts normalisiert den Abstand. Die Demo ist eine schematische Rekonstruktion der berichteten Größenordnungen, keine Nachbildung der 38 echten Zellen.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="floors" aria-label="38 Benchmark-Zellen, Copy-Last-Frame-Floor, Modellscore und Lift"></canvas>
+          <span class="hint">Horizont schieben · Readout wechseln</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="fl-k">Horizont</label><output data-for="horizon">5</output></div>
+            <input id="fl-k" type="range" min="1" max="8" step="1" value="5" data-ctl="horizon">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Readout</label></div>
+            <div class="seg">
+              <button type="button" data-seg="readout" data-val="dim" class="on">pro Dimension</button>
+              <button type="button" data-seg="readout" data-val="patch">pro Patch</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Werte. Die echte Studie prüft DINO-WM, ein Retraining, JEPA-WM und LeWM auf 38 Zellen und zwei Readouts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Surazhsky, Elovici und Brafman zeigen, dass Copy-Last-Frame in 28 von 38 Zellen über 0,5 liegt und der Floor je nach Readout um 0,55–1,37 schwankt. Der Lift bleibt dabei stabil, während der Rohscore um bis zu 1,86 wandert. Die Arbeit fordert, den Floor in Weltmodell-Vergleichen mitzuberichten.</p>
+        <a class="btn" href="https://arxiv.org/abs/2611.39709" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_09_imagine.html"><span class="dir">Zurück</span><strong>Imagine, Don't Narrate</strong></a>
+        <a class="right" href="paper_11_ngram_interpolation.html"><span class="dir">Weiter</span><strong>Induction Heads und N-Gramme</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

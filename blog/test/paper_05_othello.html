@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Othello-GPT · Paper Lab</title>
+<meta name="description" content="Othello-GPT hat eine lineare Weltrepräsentation, wenn man sie in meine und ihre übersetzt. Erklärt an Neel Nandas Analyse von 2023.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_04_induction_heads.html">Vorheriges</a>
+    <a href="paper_06_cognitive_dissonance.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 05 · Weltmodell</p>
+      <h1>Meine und <em>ihre</em> Welt</h1>
+      <p class="lede">Othello-GPT lernt das Brett, obwohl es nur den nächsten legalen Zug vorhersagt. Die entscheidende Repräsentation ist nicht schwarz gegen weiß. Sie ist meine gegen ihre.</p>
+      <p class="paperline"><b>Actually, Othello-GPT Has A Linear Emergent World Representation</b> · Neel Nanda · 2023 · Analyse eines 8-Schicht-GPT-2</p>
+      <div class="chips">
+        <span class="chip"><b>8×8</b> Brett</span>
+        <span class="chip"><b>512</b> Residual-Dimensionen</span>
+        <span class="chip"><b>Linie</b> statt XOR</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Ein Modell, das nur Züge vorhersagt, kennt das Brett</h2>
+      <div class="prose">
+        <p>Othello ist ein Brettspiel mit einem einfachen Zugformat. Ein Modell kann lernen, den nächsten legalen Zug vorherzusagen, ohne jemals das Brett zu sehen. Die Ausgabe ist nur eine Zugnummer. Trotzdem hat das ursprüngliche Othello-GPT gelernt, den Zustand des Bretts intern zu berechnen. Eine Sonde kann das Brett aus dem Residualstrom auslesen.</p>
+        <p>Die ursprüngliche Arbeit fand einen Unterschied. Eine lineare Sonde scheiterte an der Brettrekonstruktion und machte einen Fehler von 20,4 Prozent. Eine nichtlineare Sonde mit einer versteckten ReLU-Schicht funktionierte sehr gut, mit 1,7 Prozent Fehler. Das sah nach einem starken Argument dafür aus, dass die Repräsentation des Bretts nichtlinear ist.</p>
+        <p>Neel Nanda untersuchte das Modell genauer. Seine Frage war: Ist die Repräsentation wirklich nichtlinear, oder sucht die lineare Sonde in der falschen Koordinate? Wenn die Sonde nur die falsche Frage stellt, dann ist die Nichtlinearität eine Illusion. Die Antwort ist genau das.</p>
+      </div>
+      <div class="insight">Die lineare Sonde scheiterte nicht, weil das Brett nichtlinear gespeichert ist. Sie scheiterte, weil sie <b>schwarz und weiß</b> fragte, während das Modell <b>meine und ihre</b> rechnet.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Die Farben wechseln mit dem Spieler</h2>
+      <div class="prose">
+        <p>Das Modell spielt beide Seiten. In einer Partie ist es abwechselnd Schwarz und Weiß. Die Regeln sind farbsymmetrisch: Ein legaler Zug für Schwarz wird zu einem legalen Zug für Weiß, wenn man alle Steine umdreht. Aus der Perspektive des Modells ist die natürliche Frage deshalb nicht „liegt hier ein schwarzer Stein?“, sondern „liegt hier mein Stein?“.</p>
+        <p>Nanda trainierte eine lineare Sonde auf dieser Koordinate. Statt drei Richtungen pro Feld für leer, schwarz und weiß bildete er zwei Richtungen: eine für „meine Farbe“ und eine für „leer“. Für Schwarz am Zug ist die „meine“-Richtung die Differenz aus schwarzer und weißer Richtung. Für Weiß am Zug dreht sich das Vorzeichen um.</p>
+        <p>Mit dieser Übersetzung funktioniert die lineare Sonde fast perfekt. Sie funktioniert auch, wenn man sie zwischen geraden und ungeraden Zügen hin- und herüberträgt, indem man die Bedeutung von „meine“ und „ihre“ vertauscht. Die scheinbare Nichtlinearität war ein XOR aus zwei linearen Faktoren: „Ich spiele Weiß“ und „dieses Feld hat meine Farbe“.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die zwei Richtungen</span>
+        my = black_dir − white_dir &nbsp;·&nbsp; blank = blank_dir − ½ black_dir − ½ white_dir
+        <span class="dim">· die dritte Richtung fällt weg, weil Softmax translationsinvariant ist</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Eine lineare Sonde, die das Brett wirklich liest</h2>
+      <div class="prose">
+        <p>Das Modell ist ein 8-Schicht-GPT-2 mit einem Vokabular von 61 Zügen. Es wird auf synthetischen Othello-Partien trainiert und sagt den nächsten Zug voraus. Der Residualstrom hat 512 Dimensionen. Für die 60 spielbaren Felder braucht eine Zwei-Richtungen-Sonde 120 Dimensionen, also knapp ein Viertel des Residualstroms.</p>
+        <p>Die Sonde auf Schicht 6 erreicht eine hohe Genauigkeit. Sie überträgt sich auf andere Schichten, besonders auf Schicht 4. Und sie lässt sich kausal einsetzen. Nanda projiziert den Residualstrom auf die „meine“-Richtung eines Feldes und negiert die Koordinate. Danach ändert das Modell seine Zugvorhersage so, als hätte sich die Brettbelegung geändert, auch wenn der neue Zustand durch legale Züge gar nicht erreichbar ist.</p>
+        <p>Das ist der starke Teil. Eine Sonde allein könnte eine vestigiale oder zufällige Struktur lesen. Eine Intervention, die das Verhalten gezielt ändert, zeigt, dass die Repräsentation kausal genutzt wird. Die Interventionen sind Fallstudien und nicht perfekt, aber sie funktionieren in den ersten Versuchen ohne umfangreiche Suche. Das Modell macht in der editierten Stellung legale Züge.</p>
+      </div>
+      <div class="insight lime">Die Repräsentation ist nicht nur lesbar. Sie ist <b>editierbar</b>. Ein einzelner Richtungswechsel an einer Aktivierung reicht, um das Weltmodell des Modells zu ändern.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Die Symmetrie des Spiels wird zur Koordinate</h2>
+      <div class="prose">
+        <p>Ein lineares Modell kann nur dann gut funktionieren, wenn die Zielgröße in einer passenden Basis linear ist. In der Basis „schwarz/weiß“ ist die Brettbelegung für das Modell nicht linear, weil sich die Bedeutung der Farben mit jedem Zug umdreht. In der Basis „meine/ihre“ ist sie linear. Der Wechsel der Basis ist kein Trick, sondern die natürliche Beschreibung des Problems.</p>
+        <p>Das erklärt auch, warum die nichtlineare Sonde so gut war. Sie konnte die beiden linearen Faktoren selbst berechnen: Sie lernte, ob das Modell gerade Weiß spielt, und ob ein Feld die eigene Farbe hat, und kombinierte beides mit einem XOR. Eine lineare Sonde kann dieses XOR nicht in einem Schritt lernen, wenn sie die Parität nicht kennt. Sobald man die Parität vorgibt, verschwindet das Problem.</p>
+        <p>Die Intervention funktioniert, weil die Sonde eine Richtung findet, die das Modell tatsächlich verwendet. Das ist der Unterschied zwischen einer Sonde, die nur Korrelationen ausnutzt, und einer, die eine kausale Variable trifft. Nanda betont, dass die Interventionen selbst nicht perfekt sind. Aber die Kombination aus linearer Lesbarkeit und gezielter Editierbarkeit ist deutlich stärker als eine Sonde allein.</p>
+      </div>
+      <div class="formula"><span class="lbl">Was die nichtlineare Sonde gelernt hatte</span>
+        board_state = (ich spiele Weiß) XOR (Feld hat meine Farbe)
+        <span class="dim">· zwei lineare Faktoren, ein XOR. In der richtigen Basis wird daraus eine lineare Größe.</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Toy-Modell, kein Beweis für jede Sprache</h2>
+      <div class="prose">
+        <p>Othello ist ein kleines, klar definiertes Spiel. Es gibt einen wahren Brettzustand, eine endliche Zahl von Zügen und eine exakte Regel. Eine Sprache hat nichts davon in dieser Klarheit. Dass Othello-GPT eine lineare Weltrepräsentation hat, heißt nicht, dass ein großes Sprachmodell seine Welt auf dieselbe Weise speichert.</p>
+        <p>Das Modell ist außerdem überparametrisiert für die Aufgabe. Es hat viel mehr Kapazität als nötig, und es wurde mit Dropout trainiert. Beides macht das Modell robuster, aber auch schwerer sauber zu interpretieren. Die Interventionen sind Fallstudien, keine systematische Benchmark. Nanda sagt selbst, dass die Editierbarkeit mit Hyperparametern justiert werden musste und nicht perfekt ist.</p>
+        <p>Der Wert der Arbeit liegt in der Methode. Sie zeigt, wie man eine scheinbar nichtlineare Repräsentation durch einen Perspektivwechsel linear macht. Sie stützt die Hypothese, dass Modelle Merkmale als Richtungen speichern. Sie beweist nicht, dass jede interne Größe linear ist. Sie zeigt, dass die lineare Hypothese stärker ist, als die erste Othello-Studie vermuten ließ.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>In diesem Toy-Modell ist die Weltrepräsentation linear, sobald man die richtige Koordinate wählt.</b> Mehr behauptet die Analyse nicht.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Das Brett aus zwei Perspektiven</h2>
+      <div class="prose">
+        <p>Das Brett ist ein echter Othello-Regelapparat. Klicke auf einen leuchtenden Punkt, um einen legalen Zug zu setzen. Die Steine werden umgedreht, der Spieler wechselt, und die legalen Züge werden neu berechnet. In der Sicht <b>Schwarz/Weiß</b> siehst du die absolute Belegung. In der Sicht <b>meine/ihre</b> werden die eigenen Steine cyan und die gegnerischen magentafarben, und die Zuordnung dreht sich mit jedem Zug um.</p>
+        <p>Schalte die <b>Probe</b> ein. Unter jedem Feld erscheint eine kleine Achse: cyan nach rechts bedeutet „mein Stein“, magenta nach links bedeutet „ihr Stein“, die Mitte bedeutet leer. Das ist die Zwei-Richtungen-Darstellung, die Nanda benutzt. Die Demo zeigt die Idee, nicht das trainierte Modell. Die Sonde ist hier eine Visualisierung der Brettbelegung, keine gelernte lineare Sonde.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="othello" aria-label="Interaktives Othello-Brett mit meine-ihre-Sicht und Probe"></canvas>
+          <span class="hint">Klick auf einen legalen Zug · Sicht wechseln</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label>Sicht</label></div>
+            <div class="seg">
+              <button type="button" data-seg="view" data-val="bw" class="on">Schwarz/Weiß</button>
+              <button type="button" data-seg="view" data-val="mt">meine/ihre</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Probe</label></div>
+            <div class="seg">
+              <button type="button" data-seg="probe" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="probe" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Partie</label></div>
+            <div class="seg">
+              <button type="button" data-action="random">Zufallszug</button>
+              <button type="button" data-action="reset">Neu starten</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Echte Othello-Regeln, 8×8. Die „Probe“ ist eine Visualisierung der Zwei-Richtungen-Idee, keine Modellsonde.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Die Analyse</h2>
+      <div class="source card">
+        <p>Neel Nanda zeigt, dass Othello-GPT eine lineare Repräsentation des Bretts hat, wenn man sie als „meine/ihre“ statt „schwarz/weiß“ liest. Eine lineare Sonde liest das Brett, und eine lineare Intervention ändert die legalen Züge des Modells. Die ursprüngliche Othello-GPT-Studie stammt von Kenneth Li und Kollegen.</p>
+        <a class="btn" href="https://www.neelnanda.io/mechanistic-interpretability/othello" target="_blank" rel="noopener">Analyse öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_04_induction_heads.html"><span class="dir">Zurück</span><strong>Induction Heads</strong></a>
+        <a class="right" href="paper_06_cognitive_dissonance.html"><span class="dir">Weiter</span><strong>Cognitive Dissonance</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

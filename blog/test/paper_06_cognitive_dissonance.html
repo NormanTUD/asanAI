@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognitive Dissonance · Paper Lab</title>
+<meta name="description" content="Warum Modellausgaben und interne Wahrheitsrepräsentationen manchmal auseinanderfallen, erklärt an Liu et al. (2024), Cognitive Dissonance.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_05_othello.html">Vorheriges</a>
+    <a href="paper_07_linear_origins.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 06 · Wahrheit</p>
+      <h1>Was das Modell sagt und was es <em>weiß</em></h1>
+      <p class="lede">Eine Sonde kann manchmal besser erkennen, ob eine Aussage wahr ist, als die Ausgabe des Modells. Das heißt nicht automatisch, dass das Modell lügt.</p>
+      <p class="paperline"><b>Cognitive Dissonance: Why Do Language Model Outputs Disagree with Internal Representations of Truthfulness?</b> · Kevin Liu, Stephen Casper, Dylan Hadfield-Menell, Jacob Andreas · EMNLP 2024 · arXiv:2312.03729</p>
+      <div class="chips">
+        <span class="chip"><b>Query</b> gegen <b>Probe</b></span>
+        <span class="chip"><b>Kalibrierung</b> statt Lüge</span>
+        <span class="chip"><b>Ensemble</b> hilft</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Zwei Arten, ein Modell nach der Wahrheit zu fragen</h2>
+      <div class="prose">
+        <p>Man kann ein Sprachmodell bitten, die Wahrscheinlichkeit einer Aussage anzugeben. Das ist die <em>Query</em>. Man kann auch eine Sonde auf die internen Aktivierungen trainieren, die vorhersagt, ob eine Aussage wahr ist. Das ist die <em>Probe</em>. Beide Verfahren sollen dasselbe messen, aber sie stimmen nicht immer überein.</p>
+        <p>In früheren Arbeiten war die Sonde oft genauer als die Ausgabe. Daraus entstand die starke Interpretation, das Modell „lüge“ oder habe nicht-kooperative Absichten. Das Papier prüft diese Interpretation. Es fragt, ob die Überlegenheit der Sonde wirklich bedeutet, dass das Modell mehr wahre Inhalte mit hoher Konfidenz hat, oder ob sie aus einem unspektakulären Grund entsteht.</p>
+        <p>Die Autoren identifizieren drei Klassen von Dissens. <em>Konfabulation</em>: Die Sonde erkennt die Wahrheit, die Ausgabe nicht. <em>Täuschung</em>: Die Ausgabe behauptet etwas, das die Sonde nicht stützt. <em>Heterogenität</em>: Query und Probe sind auf unterschiedlichen Teilmengen gut. Diese Unterscheidung ist der Kern des Papiers.</p>
+      </div>
+      <div class="insight">Dissens ist nicht automatisch Absicht. Er kann ein <b>Kalibrierungsproblem</b> sein, ein Unterschied in den Teilmengen, oder eine echte Differenz zwischen Repräsentation und Bericht.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Drei Erklärungen für denselben Widerspruch</h2>
+      <div class="prose">
+        <p>Die Query läuft durch den Ausgabekopf des Modells. Dieser Kopf ist darauf trainiert, das nächste Token vorherzusagen. Er ist nicht darauf optimiert, eine kalibrierte Wahrscheinlichkeit für „wahr“ zu liefern. Die Probe wird dagegen direkt auf Wahrheitslabels trainiert. Sie kann deshalb besser kalibriert sein, besonders bei unsicheren Aussagen, ohne dass sie mehr Wissen besitzt.</p>
+        <p>Bei Heterogenität sind Query und Probe auf verschiedenen Teilmengen stärker. Die Query kann bei klaren, häufig gesehenen Aussagen besser sein, die Probe bei seltenen oder mehrdeutigen. Dann ist keine der beiden Methoden universell überlegen. Ein Ensemble aus beiden kann die Stärken kombinieren und die Genauigkeit erhöhen.</p>
+        <p>Die Autoren trennen diese Fälle, indem sie die Konfidenz und die Korrektheit getrennt betrachten. Wenn die Probe vor allem bei unsicheren Antworten besser kalibriert ist, dann ist ihre höhere Gesamtgenauigkeit kein Beweis für verstecktes Wissen. Sie ist ein Beweis für eine bessere Zuordnung von Konfidenz zu Korrektheit.</p>
+      </div>
+      <div class="formula"><span class="lbl">Zwei Scores, ein Vergleich</span>
+        q = P<sub>Query</sub>(wahr) &nbsp;·&nbsp; p = P<sub>Probe</sub>(wahr) &nbsp;·&nbsp; Ensemble = (q + p) / 2
+        <span class="dim">· Dissens liegt vor, wenn q und p auf verschiedenen Seiten der 0,5-Schwelle liegen</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Die Probe ist oft besser kalibriert, nicht allwissend</h2>
+      <div class="prose">
+        <p>In vielen Fällen lässt sich die Überlegenheit der Probe durch bessere Kalibrierung auf unsicheren Antworten erklären. Die Probe hat nicht einfach einen größeren Anteil korrekter, hochkonfidenter Antworten. Sie ordnet ihre Konfidenz anders zu. Das ist ein wichtiger Unterschied, weil daraus folgt, dass die Query nicht unbedingt „falsch“ ist. Sie ist nur schlechter kalibriert.</p>
+        <p>In anderen Fällen sind Query und Probe auf unterschiedlichen Teilmengen besser. Die Autoren zeigen, dass ein Ensemble die Genauigkeit weiter verbessern kann. Das passt zu Heterogenität: Die beiden Verfahren machen unterschiedliche Fehler, und ihre Kombination nutzt beide Signale.</p>
+        <p>Die drei Klassen sind ein begriffliches Werkzeug. Sie erlauben, einen Widerspruch zu beschreiben, ohne sofort auf Absicht zu schließen. Konfabulation, Täuschung und Heterogenität sind keine mentalen Zustände des Modells. Es sind Muster im Verhältnis zwischen Ausgabe, interner Repräsentation und Wahrheit.</p>
+      </div>
+      <div class="insight lime">Die zentrale Korrektur: <b>Eine genauere Sonde bedeutet nicht automatisch, dass das Modell heimlich die Wahrheit kennt und sie verschweigt.</b> Oft ist die Sonde einfach besser kalibriert.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Repräsentation ist nicht Bericht</h2>
+      <div class="prose">
+        <p>Ein Modell kann eine Information intern tragen und sie trotzdem nicht in seiner Ausgabe verwenden. Der Ausgabekopf ist ein eigener Teil des Netzes mit eigenen Zielen. Er kann eine plausible Antwort bevorzugen, die nicht mit der internen Repräsentation übereinstimmt. Die Sonde liest eine andere Stelle im Netz und kann deshalb ein anderes Bild liefern.</p>
+        <p>Das ist keine Esoterik. Ein Klassifikator kann eine latente Variable berechnen, die für die nächste Token-Vorhersage nützlich ist, und trotzdem eine Ausgabe produzieren, die von dieser Variable abweicht, weil andere Signale stärker sind. Die Sonde kann die latente Variable direkt lesen. Die Query muss durch den gesamten Ausgabepfad.</p>
+        <p>Die Kalibrierung kommt hinzu, weil die Query-Wahrscheinlichkeit nicht dasselbe ist wie eine kalibrierte Wahrscheinlichkeit. Ein Modell kann „wahr“ mit 0,7 ausgeben, obwohl es bei dieser Konfidenz nur in 60 Prozent der Fälle recht hat. Die Probe wird auf Wahrheitslabels trainiert und kann diese Zuordnung besser lernen. Das erklärt, warum sie bei unsicheren Aussagen überlegen ist.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die drei Dissens-Klassen</span>
+        Konfabulation: q &lt; 0,5 &lt; p und die Aussage ist wahr<br>
+        Täuschung: p &lt; 0,5 &lt; q und die Aussage ist falsch<br>
+        Heterogenität: q und p sind auf verschiedenen Teilmengen korrekt
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Eine Sonde ist kein Fenster in die Seele</h2>
+      <div class="prose">
+        <p>Eine Sonde kann eine Korrelation lesen, die das Modell nicht kausal verwendet. Eine hohe Probengenauigkeit beweist nicht, dass das Modell diese Repräsentation für seine Antwort nutzt. Das Papier behandelt die Sonde deshalb als ein Signal unter anderen, nicht als direkten Zugang zu einem mentalen Zustand.</p>
+        <p>Die drei Klassen sind beschreibend. Sie sagen nicht, ob ein Modell „lügt“ oder „glaubt“. Sie sagen, wie Ausgabe und Repräsentation zueinander stehen. Die Autoren betonen, dass die Ergebnisse von den verwendeten Modellen, Datensätzen und Sonden abhängen. Ein anderes Setup kann andere Anteile der drei Klassen ergeben.</p>
+        <p>Die praktische Konsequenz ist trotzdem wichtig. Wer aus einem Query-Probe-Dissens sofort auf Täuschung schließt, macht einen Kategorienfehler. Die genauere Analyse trennt Kalibrierung, Teilmengen und echte Abweichung. Erst danach lässt sich fragen, ob ein Modell etwas verschweigt.</p>
+      </div>
+      <div class="insight warn">Die Arbeit widerlegt eine starke Interpretation, nicht jede mögliche Täuschung. <b>Sie zeigt, dass Dissens viele Ursachen hat und die einfachste Erklärung oft die richtige ist.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Query, Probe und Kalibrierung</h2>
+      <div class="prose">
+        <p>Jeder Punkt ist eine Aussage. Die x-Achse ist die Query-Konfidenz, die y-Achse die Probe-Konfidenz. Die Farbe zeigt die Wahrheit. Punkte oben links sind Konfabulation, unten rechts Täuschung. Die Diagonale markiert Übereinstimmung. Der Regler <b>Kalibrierung</b> verbessert die Query. Beobachte, wie die Query-Genauigkeit steigt und der Vorsprung der Probe schrumpft.</p>
+        <p><b>Unsicherheit</b> erhöht den Anteil schwerer Aussagen. <b>Ensemble</b> mittelt Query und Probe und zeigt, ob die Kombination hilft. Die Demo ist eine schematische Rekonstruktion der drei Dissens-Klassen, keine Originalmessung. Die Punktwolke ist synthetisch, die Begriffe und der Mechanismus folgen dem Papier.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="dissonance" aria-label="Streudiagramm von Query- und Probe-Konfidenz mit Dissens-Zonen"></canvas>
+          <span class="hint">Kalibrierung erhöhen · Ensemble einschalten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="d-cal">Kalibrierung</label><output data-for="calibration">0,35</output></div>
+            <input id="d-cal" type="range" min="0" max="1" step="0.01" value="0.35" data-ctl="calibration">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="d-unc">Unsicherheit</label><output data-for="uncertainty">0,50</output></div>
+            <input id="d-unc" type="range" min="0" max="1" step="0.01" value="0.5" data-ctl="uncertainty">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Ensemble</label></div>
+            <div class="seg">
+              <button type="button" data-seg="ensemble" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="ensemble" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Neu ziehen</label></div>
+            <div class="seg"><button type="button" data-action="shuffle">Aussagen mischen</button></div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Synthetische Aussagen. Die echte Studie untersucht konkrete Sprachmodelle und trennt Konfabulation, Täuschung und Heterogenität.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Liu, Casper, Hadfield-Menell und Andreas zeigen, dass Query-Probe-Dissens in drei Klassen fällt. Die Überlegenheit von Sonden entsteht häufig durch bessere Kalibrierung auf unsicheren Antworten, nicht durch einen größeren Anteil korrekter, hochkonfidenter Antworten. Ensembles können beide Signale verbinden.</p>
+        <a class="btn" href="https://arxiv.org/abs/2312.03729" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_05_othello.html"><span class="dir">Zurück</span><strong>Othello-GPT</strong></a>
+        <a class="right" href="paper_07_linear_origins.html"><span class="dir">Weiter</span><strong>Ursprung linearer Repräsentationen</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

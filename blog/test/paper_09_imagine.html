@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imagine, Don't Narrate · Paper Lab</title>
+<meta name="description" content="Warum latente Weltmodelle Interaktionsdynamik besser vorhersagen als Text-Rendering, erklärt an Platnick et al. (2026).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_08_fewshot_world.html">Vorheriges</a>
+    <a href="paper_10_persistence_floors.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 09 · Weltmodell</p>
+      <h1>Erzählen <em>verliert</em> die Welt</h1>
+      <p class="lede">Ein Weltmodell kann eine Interaktion in Worte fassen oder den latenten Zustand fortschreiben. Für Vorhersage ist das Erzählen oft der falsche Flaschenhals.</p>
+      <p class="paperline"><b>Imagine, Don't Narrate: The Generative Bottleneck in World Models of Interaction Dynamics</b> · Daniel Platnick, Marjan Alirezaie, Hossein Rahnama · 2026 · arXiv:2612.01242</p>
+      <div class="chips">
+        <span class="chip"><b>LID-Bench</b> mit Orakel-Zuständen</span>
+        <span class="chip"><b>89–100 %</b> Signalverlust bei k = 5</span>
+        <span class="chip"><b>1.059–2.314×</b> schneller</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Beschreiben ist nicht dasselbe wie Vorhersagen</h2>
+      <div class="prose">
+        <p>Ein Weltmodell für soziale Interaktionen muss feine Signale verfolgen: Vertrauen, Kooperation, Rückzug, Eskalation. Ein generatives Modell kann diese Dynamik als Text beschreiben. Es erzeugt eine Erzählung, die für Menschen lesbar ist. Die Frage ist, ob diese Erzählung die Information enthält, die für die nächste Vorhersage gebraucht wird.</p>
+        <p>Das Papier untersucht genau diesen Unterschied. Es vergleicht generative Modelle, die eine Interaktion als Text rendern, mit einem Modell, das direkt im latenten Raum vorhersagt. Der Vergleich ist fair, weil beide auf demselben Benchmark mit Orakel-Zuständen arbeiten. Der Unterschied liegt nicht in der verfügbaren Information, sondern in der Form, in der sie weitergereicht wird.</p>
+        <p>Die These ist, dass das Erzählen einen Flaschenhals einführt. Ein reicher latenter Zustand muss in diskrete Worte komprimiert und beim nächsten Schritt wieder rekonstruiert werden. Dabei gehen Signale verloren, die für die Interaktion wichtig sind, aber sprachlich schwer zu fassen.</p>
+      </div>
+      <div class="insight">Text ist eine <b>Kompressionsform</b>. Für Kommunikation ist das ein Vorteil. Für die Vorhersage einer feinen Interaktionsdynamik ist es ein Verlust.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Im latenten Raum denken, nicht in Worten</h2>
+      <div class="prose">
+        <p>Die Autoren bauen LID-Bench, einen Benchmark für Interaktionsdynamik. Die Modelle erhalten Orakel-Zustände, also eine sehr gute Beschreibung des aktuellen Zustands. Ein generatives Modell rendert daraus Text und sagt daraus die Zukunft voraus. Social-JEPA sagt die nächste latente Repräsentation direkt voraus, ohne den Umweg über Sprache.</p>
+        <p>Social-JEPA ist ein Joint Embedding Predictive Architecture. Es hat 125 Millionen Parameter, aber nur 500.000 davon sind trainierbar. Das Modell ist also klein und effizient. Der Vergleich mit generativen Modellen von 124 bis 350 Millionen Parametern zeigt, ob die Architektur oder die Ausgabeform den Unterschied macht.</p>
+        <p>Der entscheidende Punkt ist die Trennung von Repräsentation und Rendering. Beide Modelle bekommen dieselbe Information. Nur das eine muss sie in Text übersetzen, bevor es weiterrechnet. Wenn das Rendering der Flaschenhals ist, dann sollte das latente Modell bei gleicher Information deutlich besser abschneiden.</p>
+      </div>
+      <div class="formula"><span class="lbl">Zwei Wege</span>
+        Text: s<sub>t</sub> → text → s<sub>t+1</sub><br>
+        JEPA: s<sub>t</sub> → f(s<sub>t</sub>) → ŝ<sub>t+1</sub>
+        <span class="dim">· s ist der latente Zustand, f ein Prädiktor im Einbettungsraum</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Der Text verliert fast das ganze Signal</h2>
+      <div class="prose">
+        <p>Bei einem Horizont von fünf Schritten verliert das Text-Rendering zwischen 89 und 100 Prozent des relevanten Signals. Das ist kein kleiner Qualitätsunterschied. Die Erzählung bleibt lesbar, aber die für die Vorhersage nötige Information ist weitgehend verschwunden. Social-JEPA behält deutlich mehr vom Zustand.</p>
+        <p>Das latente Modell ist außerdem genauer und sehr viel schneller. Es erreicht ein R² von 0,128 gegenüber 0,033 bis 0,045 bei den generativen Modellen. Das ist ein Faktor von etwa 2,8 bis 3,9. Und es ist 1.059- bis 2.314-mal schneller, weil es keinen Text generieren und wieder einlesen muss.</p>
+        <p>Die Zahlen sind keine Marketingwerte. Sie kommen aus einem Benchmark, der die Orakel-Zustände kontrolliert. Gerade weil beide Modelle dieselbe Ausgangsinformation haben, zeigt der Unterschied, wie viel das Rendering kostet. Der Flaschenhals ist die Form der Zwischenrepräsentation, nicht das Wissen über den Zustand.</p>
+      </div>
+      <div class="insight lime">Das Ergebnis ist eine <b>Aussage über den Flaschenhals</b>: Wenn ein Modell die Welt erst in Worte fassen muss, verliert es Information, die es für die nächste Vorhersage braucht.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Latente Zustände sind reicher als Sätze</h2>
+      <div class="prose">
+        <p>Ein Satz kann eine Interaktion beschreiben, aber er muss sich für eine Form entscheiden. Er sagt „die Person wirkt unsicher“ und lässt offen, wie unsicher, in welcher Dimension, mit welcher Tendenz. Der latente Zustand kann diese feinen Unterschiede tragen. Für die nächste Vorhersage zählen sie.</p>
+        <p>Das generative Modell muss den latenten Zustand in Text komprimieren und beim nächsten Schritt aus dem Text rekonstruieren. Jede dieser beiden Abbildungen ist verlustbehaftet. Bei kurzen Horizonten fällt der Verlust weniger auf. Bei längeren Horizonten summiert er sich, bis das Signal fast verschwunden ist.</p>
+        <p>Social-JEPA vermeidet beide Abbildungen. Es sagt direkt die nächste Einbettung voraus. Das ist effizienter, weil keine Tokenfolge erzeugt werden muss, und es ist genauer, weil der kontinuierliche Zustand erhalten bleibt. Die Architektur ist nicht magisch. Sie passt einfach besser zur Aufgabe.</p>
+      </div>
+      <div class="formula"><span class="lbl">Der Verlust entsteht zweimal</span>
+        latenter Zustand &nbsp;→&nbsp; Text &nbsp;→&nbsp; latenter Zustand
+        <span class="dim">· jede Pfeilrichtung ist eine verlustbehaftete Abbildung; JEPA hat nur einen Pfeil</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Text ist nicht nutzlos, nur hier der falsche Kanal</h2>
+      <div class="prose">
+        <p>LID-Bench ist ein spezifischer Benchmark für Interaktionsdynamik. Die Ergebnisse sagen nicht, dass Textgenerierung für alle Aufgaben schlechter ist. Für Kommunikation mit Menschen, für Erklärungen und für Planung in Sprache kann Text der richtige Kanal sein. Das Papier vergleicht Vorhersagequalität und Effizienz, nicht den gesamten Wert eines Modells.</p>
+        <p>Social-JEPA ist mit 125 Millionen Parametern klein. Es ist kein allgemeines Sprachmodell und kein Beweis, dass latente Vorhersage jede Aufgabe löst. Die Architektur muss zur Aufgabe passen. Der Benchmark zeigt, dass sie für diese Art von Dynamik besser passt.</p>
+        <p>Latente Modelle sind außerdem schwerer zu interpretieren. Ein Text sagt dir, was das Modell glaubt. Eine Einbettung sagt es nicht ohne Weiteres. Der Gewinn an Genauigkeit und Geschwindigkeit hat einen Preis an Lesbarkeit. Die Arbeit macht diesen Trade-off sichtbar.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>Für die Vorhersage feiner Interaktionsdynamik ist das Erzählen ein Flaschenhals.</b> Daraus folgt nicht, dass Sprache als Ausgabe wertlos ist.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Wie viel Signal überlebt den Horizont?</h2>
+      <div class="prose">
+        <p>Die Kurve oben ist die wahre Interaktionsdynamik. Die farbige Linie ist die Vorhersage. Stelle den <b>Horizont</b> auf fünf und wechsle zwischen <b>Social-JEPA</b> und <b>Text-Rendering</b>. Beim Textmodell fällt die Vorhersage mit der Zeit Richtung Mittelwert, weil das gerenderte Signal verblasst. JEPA bleibt näher an der Kurve.</p>
+        <p>Die Balken unten zeigen Signal, R² und Geschwindigkeit. Die Werte folgen den im Papier berichteten Größenordnungen. Die Demo ist eine schematische Rekonstruktion der Kernaussage, keine Nachbildung des Benchmarks.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="imagine" aria-label="Interaktionsdynamik, Vorhersagehorizont und Signalverlust"></canvas>
+          <span class="hint">Horizont schieben · JEPA und Text vergleichen</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="im-k">Horizont k</label><output data-for="horizon">5</output></div>
+            <input id="im-k" type="range" min="1" max="5" step="1" value="5" data-ctl="horizon">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Modell</label></div>
+            <div class="seg">
+              <button type="button" data-seg="model" data-val="jepa" class="on">Social-JEPA</button>
+              <button type="button" data-seg="model" data-val="text">Text-Rendering</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Werte nach den berichteten Größenordnungen. Die echte Studie nutzt LID-Bench mit Orakel-Zuständen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Platnick, Alirezaie und Rahnama zeigen mit LID-Bench, dass generative Text-Rendering-Modelle bei langen Horizonten fast das gesamte Interaktionssignal verlieren. Social-JEPA sagt latent voraus, ist 2,8–3,9-mal genauer und 1.059–2.314-mal schneller.</p>
+        <a class="btn" href="https://arxiv.org/abs/2612.01242" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_08_fewshot_world.html"><span class="dir">Zurück</span><strong>Few-Shot-Weltrepräsentationen</strong></a>
+        <a class="right" href="paper_10_persistence_floors.html"><span class="dir">Weiter</span><strong>Persistence Floors</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

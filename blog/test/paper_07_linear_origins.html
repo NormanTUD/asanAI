@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ursprung linearer Repräsentationen · Paper Lab</title>
+<meta name="description" content="Warum Sprachmodelle Konzepte als Richtungen speichern, erklärt an Jiang et al. (2024), On the Origins of Linear Representations in Large Language Models.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_06_cognitive_dissonance.html">Vorheriges</a>
+    <a href="paper_08_fewshot_world.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 07 · Repräsentation</p>
+      <h1>Warum Konzepte zu <em>Richtungen</em> werden</h1>
+      <p class="lede">Sprachmodelle speichern hochrangige Begriffe oft als gerade Linien im Aktivierungsraum. Das Papier erklärt, warum das keine Laune des Trainings ist.</p>
+      <p class="paperline"><b>On the Origins of Linear Representations in Large Language Models</b> · Yibo Jiang, Goutham Rajendran, Pradeep Ravikumar, Bryon Aragam, Victor Veitch · 2024 · arXiv:2403.03867</p>
+      <div class="chips">
+        <span class="chip"><b>latentes Konzept</b> z</span>
+        <span class="chip"><b>Softmax</b> und Cross-Entropy</span>
+        <span class="chip"><b>Impliziter Bias</b> des Gradienten</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Eine lineare Struktur, die niemand explizit trainiert</h2>
+      <div class="prose">
+        <p>In großen Sprachmodellen lassen sich viele Begriffe als Richtungen auslesen. Man kann eine Sonde trainieren, die eine Eigenschaft wie Wahrheit, Sentiment oder Thema aus den Aktivierungen liest. Oft funktioniert das linear: Ein Skalarprodukt mit einer Richtung genügt. Das ist erstaunlich, weil niemand dem Modell gesagt hat, dass es Begriffe als gerade Linien speichern soll.</p>
+        <p>Die naheliegende Erklärung wäre, dass die lineare Struktur ein zufälliges Nebenprodukt einer sehr großen Optimierung ist. Das Papier verfolgt eine stärkere These. Die lineare Repräsentation entsteht aus der Kombination von drei Dingen: einer latenten Konzeptdynamik in den Daten, der Softmax-Cross-Entropy-Ziel Funktion und dem impliziten Bias des Gradientenabstiegs.</p>
+        <p>Wenn diese drei zusammenkommen, ist die lineare Lösung die natürliche Lösung. Das Modell muss keine komplizierte nichtlineare Kodierung lernen. Es muss nur eine Richtung finden, die den latenten Zustand in die Logits übersetzt. Genau das tut es.</p>
+      </div>
+      <div class="insight">Lineare Repräsentationen sind kein Rätsel, das man nachträglich erklären muss. Sie sind die <b>einfachste Lösung</b> für eine Aufgabe, die aus einem latenten Konzept und einer Softmax-Ausgabe besteht.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Ein latentes Konzept, das den nächsten Token steuert</h2>
+      <div class="prose">
+        <p>Das Papier baut ein einfaches latentes Variablenmodell. Ein Konzept z<sub>t</sub> beschreibt den Zustand, der den nächsten Token bestimmt. Das Konzept entwickelt sich über die Zeit, etwa durch eine lineare Dynamik mit Rauschen. Der nächste Token wird aus einer Softmax-Verteilung über die Logits gezogen, die von z<sub>t</sub> abhängen.</p>
+        <p>In diesem Modell ist die wahre Beziehung zwischen Konzept und Logits linear. Die Frage ist, ob ein neuronales Netz diese lineare Beziehung auch dann findet, wenn es nur die Tokenfolgen sieht. Die Autoren zeigen, dass die Ziel Funktion und der Gradientenabstieg genau darauf hinarbeiten. Das Netz lernt eine lineare Abbildung von der versteckten Repräsentation auf die Logits.</p>
+        <p>Der implizite Bias ist der zweite Teil. Gradientenabstieg bevorzugt unter vielen passenden Lösungen diejenige mit geringer Komplexität. Eine lineare Richtung ist einfacher als eine gekrümmte Mannigfaltigkeit. Wenn beide die Daten gleich gut erklären, gewinnt die lineare. Das Konzept wird dadurch zu einer Richtung im Aktivierungsraum.</p>
+      </div>
+      <div class="formula"><span class="lbl">Das vereinfachte Modell</span>
+        z<sub>t+1</sub> = A z<sub>t</sub> + ε &nbsp;·&nbsp; p(x<sub>t+1</sub> | z<sub>t</sub>) = softmax(W z<sub>t</sub> + b)
+        <span class="dim">· z ist das latente Konzept, x der nächste Token, A und W sind lineare Abbildungen</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Die lineare Struktur erscheint im Experiment</h2>
+      <div class="prose">
+        <p>Die Autoren trainieren Modelle auf Daten, die aus dem latenten Variablenmodell erzeugt werden. In diesen Experimenten entstehen lineare Repräsentationen der Konzepte. Das bestätigt, dass die einfache Struktur des Modells ausreicht, um lineare Repräsentationen hervorzubringen. Man braucht keine komplexe Architektur und keine besondere Regularisierung.</p>
+        <p>Zusätzlich prüfen sie Vorhersagen der Theorie an LLaMA-2. Das ist wichtig, weil ein Modell auf echten Textdaten ganz andere Bedingungen hat als ein synthetisches Modell. Die Übereinstimmung ist kein Beweis, dass die Theorie jede Eigenschaft von LLaMA-2 erklärt. Sie ist Evidenz dafür, dass der Mechanismus auch außerhalb des Spielzeugmodells relevant bleibt.</p>
+        <p>Die Theorie macht konkrete Vorhersagen darüber, wann eine lineare Repräsentation entstehen sollte und wann nicht. Zum Beispiel sollte die Struktur von der Art abhängen, wie das Konzept die nächste Token-Verteilung steuert. Das macht die Arbeit mehr als eine nachträgliche Erklärung einer bekannten Beobachtung. Sie gibt dem Phänomen eine Ursache.</p>
+      </div>
+      <div class="insight lime">Die lineare Repräsentation ist <b>eine Vorhersage der Theorie</b>, nicht nur eine Beschreibung der Messung. Das ist der Unterschied zwischen „wir sehen Linien“ und „wir verstehen, warum Linien entstehen“.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Softmax macht aus einer Richtung eine Verteilung</h2>
+      <div class="prose">
+        <p>Die Softmax-Funktion nimmt einen Vektor von Logits und macht daraus eine Wahrscheinlichkeitsverteilung. Wenn die Logits linear von einem latenten Konzept abhängen, dann verschiebt sich die Verteilung entlang einer geraden Linie im Logit-Raum, wenn sich das Konzept ändert. Das ist eine sehr einfache Form der Steuerung. Ein Netz, das diese Form findet, kann das Konzept effizient nutzen.</p>
+        <p>Cross-Entropy bestraft falsche Wahrscheinlichkeiten. Um die richtige Verteilung zu erzeugen, muss das Netz die relevanten Unterschiede im Konzept in die Logits übertragen. Eine lineare Übertragung reicht dafür aus, wenn das Konzept selbst linear in die richtige Richtung zeigt. Das Netz muss also nur eine Richtung und eine Skalierung lernen, nicht eine ganze gekrümmte Funktion.</p>
+        <p>Der implizite Bias sorgt dafür, dass unter den vielen möglichen Lösungen die einfache gewinnt. Das ist keine explizite Regularisierung. Es ist eine Eigenschaft des Optimierungsprozesses. Die Kombination aus Aufgabenstruktur und Optimierungsbias macht die lineare Repräsentation zur stabilen Lösung.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die Kette</span>
+        latentes Konzept &nbsp;→&nbsp; lineare Logits &nbsp;→&nbsp; Softmax &nbsp;→&nbsp; nächster Token<br>
+        <span class="dim">und der Gradientenabstieg wählt die einfachste lineare Abbildung, die dazu passt</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Modell der Entstehung, kein Gesetz für alles</h2>
+      <div class="prose">
+        <p>Das latente Variablenmodell ist eine Vereinfachung. Es nimmt an, dass ein Konzept den nächsten Token über eine lineare Abbildung steuert. In einem echten Sprachmodell gibt es viele Konzepte, nichtlineare Wechselwirkungen und eine Trainingsverteilung, die nicht aus dem Modell selbst stammt. Die Theorie erklärt einen Mechanismus, nicht die gesamte Landschaft.</p>
+        <p>Die LLaMA-2-Experimente sind eine Bestätigung ausgewählter Vorhersagen. Sie sind kein Beweis, dass jede lineare Sonde eine kausale Repräsentation trifft. Eine lineare Struktur kann auch dann entstehen, wenn das Modell sie nicht für die Aufgabe nutzt. Die Arbeit zeigt, warum lineare Strukturen plausibel und erwartbar sind. Sie zeigt nicht, dass alle nützlichen Merkmale linear sind.</p>
+        <p>Die Ergebnisse schließen nichtlineare Repräsentationen nicht aus. Sie sagen, dass lineare Repräsentationen unter bestimmten Bedingungen die natürliche Lösung sind. In komplexeren Settings können mehrere Mechanismen nebeneinander existieren. Die Theorie ist ein Werkzeug, um zu fragen, wann welcher Mechanismus dominiert.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>Die lineare Repräsentation ist unter den Bedingungen des Modells die erwartbare Lösung.</b> Sie ist kein universelles Gesetz über jedes Merkmal jedes Modells.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Eine Linie, eine Kurve, eine Probe</h2>
+      <div class="prose">
+        <p>Der Regler <b>Konzept z</b> bewegt den latenten Zustand. Im Modus <b>linear</b> liegen die Repräsentationen auf einer geraden Linie. Die lineare Probe liest den Wert direkt ab. Im Modus <b>gekrümmt</b> verbiegt sich die Mannigfaltigkeit, und dieselbe lineare Probe macht einen systematischen Fehler. Beobachte den R²-Wert und den Probe-Fehler.</p>
+        <p><b>Rauschen</b> erhöht die Streuung. <b>Probe</b> blendet die Projektion ein. Die Balken rechts zeigen, wie das Konzept die nächste Token-Verteilung verschiebt. Die Demo ist eine schematische Rekonstruktion der Papieridee. Sie zeigt den Unterschied zwischen einer linearen und einer gekrümmten Repräsentation, nicht das Training eines echten Modells.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="linear" aria-label="Latentes Konzept, lineare und gekrümmte Repräsentation, lineare Probe und Token-Wahrscheinlichkeiten"></canvas>
+          <span class="hint">Konzept schieben · linear und gekrümmt vergleichen</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="l-z">Konzept z</label><output data-for="concept">0,00</output></div>
+            <input id="l-z" type="range" min="-1" max="1" step="0.01" value="0" data-ctl="concept">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="l-noise">Rauschen</label><output data-for="noise">0,00</output></div>
+            <input id="l-noise" type="range" min="0" max="1" step="0.05" value="0" data-ctl="noise">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Repräsentation</label></div>
+            <div class="seg">
+              <button type="button" data-seg="mode" data-val="linear" class="on">linear</button>
+              <button type="button" data-seg="mode" data-val="curved">gekrümmt</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Probe</label></div>
+            <div class="seg">
+              <button type="button" data-seg="probe" data-val="on" class="on">an</button>
+              <button type="button" data-seg="probe" data-val="off">aus</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Darstellung. Die echte Arbeit leitet die lineare Repräsentation aus einem latenten Variablenmodell ab und prüft Vorhersagen an LLaMA-2.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Jiang und Kollegen zeigen, dass die nächste-Token-Vorhersage mit Softmax und Cross-Entropy zusammen mit dem impliziten Bias des Gradientenabstiegs lineare Repräsentationen von Konzepten begünstigt. Experimente mit einem latenten Variablenmodell und Prüfungen an LLaMA-2 stützen die Theorie.</p>
+        <a class="btn" href="https://arxiv.org/abs/2403.03867" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_06_cognitive_dissonance.html"><span class="dir">Zurück</span><strong>Cognitive Dissonance</strong></a>
+        <a class="right" href="paper_08_fewshot_world.html"><span class="dir">Weiter</span><strong>Few-Shot-Weltrepräsentationen</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

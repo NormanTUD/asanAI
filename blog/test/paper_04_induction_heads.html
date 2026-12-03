@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Induction Heads · Paper Lab</title>
+<meta name="description" content="Wie Induction Heads In-Context-Learning erzeugen, erklärt an Olsson et al. (2022), In-context Learning and Induction Heads.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_03_gap_tda.html">Vorheriges</a>
+    <a href="paper_05_othello.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 04 · Mechanik</p>
+      <h1>Der Kopf, der <em>nachsieht</em></h1>
+      <p class="lede">Ein Transformer kann ein Muster aus dem Kontext aufgreifen, ohne dass seine Gewichte sich ändern. Ein kleiner Schaltkreis aus zwei Attention-Heads macht das möglich.</p>
+      <p class="paperline"><b>In-context Learning and Induction Heads</b> · Catherine Olsson, Nelson Elhage, Neel Nanda et al. · Anthropic · Transformer Circuits Thread, 2022</p>
+      <div class="chips">
+        <span class="chip"><b>[A][B] … [A] → [B]</b></span>
+        <span class="chip"><b>2 Schichten</b> nötig</span>
+        <span class="chip"><b>Phase Change</b> bei 2,5–5 Mrd. Token</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Warum wird ein Modell im Kontext besser?</h2>
+      <div class="prose">
+        <p>Bei einem Sprachmodell sinkt der Verlust für spätere Token im Kontext. Das ist zunächst die Grundaufgabe eines Sequenzmodells: frühere Zeichen sollen spätere vorhersagen. Interessant wird es, wenn diese Fähigkeit flexibel wird. Das Modell kann eine Aufgabe aus wenigen Beispielen im Prompt erkennen, eine Übersetzung nachahmen oder ein Muster fortsetzen, ohne dass ein Gradientenschritt nötig wäre.</p>
+        <p>Man nennt das In-Context-Learning. Es sieht aus wie Lernen, obwohl die Gewichte fest bleiben. Die naheliegende Erklärung wäre, dass das Modell n-Gramme aus dem Training memoriert. Aber ein Memorierer würde bei einer zufälligen, im Training nie gesehenen Sequenz versagen. Ein Modell, das die Regel „nach A kommt B, also kommt nach dem nächsten A wieder B“ anwendet, würde sie fortsetzen.</p>
+        <p>Das Papier fragt, ob ein bestimmter Schaltkreis diese Regel implementiert: der <em>Induction Head</em>. Und es fragt, ob dieser Schaltkreis den größten Teil des In-Context-Learnings erklärt. Die Antwort ist ein indirekter, aber breiter Beweis, der von kleinen Aufmerksamkeitsmodellen bis zu großen Modellen reicht.</p>
+      </div>
+      <div class="insight">In-Context-Learning ist kein mysteriöses Nebenprodukt. Es hat einen <b>konkreten Algorithmus im Inneren</b>: suche im Kontext nach dem, was beim letzten Mal nach diesem Token kam.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Zwei Heads arbeiten zusammen</h2>
+      <div class="prose">
+        <p>Ein Induction Head ist kein einzelnes Neuron, sondern ein Schaltkreis aus zwei Attention-Heads in verschiedenen Schichten. Der erste Head ist ein <em>Previous-Token-Head</em>. Er kopiert Information über das vorherige Token in die Repräsentation des aktuellen Tokens. Der zweite Head nutzt diese Information, um nach einer früheren Stelle zu suchen, an der das aktuelle Token A vorkam, und attendiert auf das Token B, das damals folgte.</p>
+        <p>Das Ergebnis ist eine einfache Regel. Wenn die Sequenz irgendwo [A][B] enthält und später wieder A auftaucht, erhöht der Kopf die Wahrscheinlichkeit für B. Das funktioniert auch dann, wenn A und B nicht exakt gleich sind, sondern nur ähnlich. In größeren Modellen wird daraus eine unscharfe Suche nach dem nächsten Nachbarn im Einbettungsraum.</p>
+        <p>Der Schaltkreis braucht mindestens zwei Schichten. Ein einzelner Attention-Head berechnet seine Aufmerksamkeitsgewichte nur aus dem Quell- und Ziel-Token. Um nach dem Token zu suchen, das <em>vor</em> einem anderen kam, muss eine frühere Schicht diese Information bereits in die Repräsentation geschrieben haben. Deshalb gibt es in einem einlagigen Modell keine Induction Heads.</p>
+      </div>
+      <div class="formula"><span class="lbl">Der Kern des Algorithmus</span>
+        … [A] [B] … [A] &nbsp;→&nbsp; P(B | Kontext) ↑
+        <span class="dim">· A und B sind Token, der Kopf sucht die frühere A-Position und kopiert das folgende B</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Sechs Beweislinien für einen Schaltkreis</h2>
+      <div class="prose">
+        <p>Die Autoren untersuchen 34 Transformer über den Trainingsverlauf und mehr als 50.000 Attention-Head-Ablationen. Die erste Beobachtung ist ein <em>Phasenwechsel</em>. Früh im Training, grob zwischen 2,5 und 5 Milliarden Token, springt die In-Context-Learning-Fähigkeit von weniger als 0,15 Nats auf etwa 0,4 Nats. Im selben Fenster entstehen Induction Heads. Der Trainingsverlust zeigt an dieser Stelle eine sichtbare Beule, und die Trajektorie des Modells im Raum der Token-Vorhersagen knickt ab.</p>
+        <p>Die zweite Beobachtung ist interventionell. Die Autoren bauen eine „smeared key“-Architektur, in der die Schlüssel eines Heads zwischen aktuellem und vorherigem Token interpolieren. Dadurch können auch einlagige Modelle Induction Heads ausbilden. Tatsächlich verschiebt sich der Phasenwechsel in einlagigen Modellen nach vorne, und in mehrschichtigen Modellen tritt er früher auf. Die Fähigkeit folgt der Architektur, nicht nur der Trainingsdauer.</p>
+        <p>Die dritte Beobachtung ist eine direkte Ablation. Entfernt man Induction Heads zur Testzeit, bricht ein großer Teil des In-Context-Learnings zusammen. In kleinen Aufmerksamkeitsmodellen stammt fast das gesamte In-Context-Learning aus diesen Heads. Die vierte Beobachtung zeigt, dass dieselben Heads auch abstraktere Aufgaben tragen: wörtliches Kopieren, Übersetzen, Mustervervollständigung. Die fünfte erklärt den Mechanismus in kleinen Modellen. Die sechste zeigt, dass die Phänomene von kleinen zu großen Modellen kontinuierlich verlaufen.</p>
+      </div>
+      <div class="insight lime">Über <b>75 Prozent</b> des späteren In-Context-Learnings entstehen in diesem einen frühen Fenster. Der Phasenwechsel ist der makroskopische Schatten eines mikroskopischen Schaltkreises.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Ein Algorithmus, keine Tabelle</h2>
+      <div class="prose">
+        <p>Ein Induction Head speichert keine feste Liste von Bigrammen. Er entkoppelt A und B. Die Regel gilt für beliebige Token, solange das Muster im Kontext vorkommt. Deshalb kann der Kopf auch außerhalb der Trainingsverteilung funktionieren, wenn die lokalen Statistiken im Kontext repräsentativ sind. Das ist der Unterschied zwischen einem Nachschlagewerk und einem Algorithmus.</p>
+        <p>Die Fähigkeit, aus wenigen Beispielen zu verallgemeinern, entsteht also nicht aus einem mysteriösen Lernprozess zur Laufzeit. Sie entsteht aus einer Suche im Kontext. Der Kopf findet eine frühere Instanz und kopiert die Fortsetzung. Bei größeren Modellen wird diese Suche unscharf, und aus dem Kopieren wird eine Art Analogiebildung. Ein Wort in einer anderen Sprache kann dann als „ähnlich genug“ erkannt werden.</p>
+        <p>Der Phasenwechsel erklärt, warum die Fähigkeit plötzlich auftaucht. Sobald die beiden Heads zusammenspielen, steht der Algorithmus zur Verfügung. Vorher gibt es die Zutaten, aber nicht die Komposition. Das Training muss die Gewichte so organisieren, dass der eine Head die Information liefert, die der andere braucht.</p>
+      </div>
+      <div class="formula"><span class="lbl">Smeared Key</span>
+        k<sub>j</sub> ≈ σ(α) k<sub>j</sub> + (1 − σ(α)) k<sub>j−1</sub>
+        <span class="dim">· mit dieser Interpolation kann ein einschichtiges Modell die Vorher-Token-Information direkt in den Schlüssel schreiben</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Stark bei kleinen Modellen, korrelativ bei großen</h2>
+      <div class="prose">
+        <p>Die Evidenz ist für kleine Aufmerksamkeitsmodelle am stärksten. Dort können die Autoren den Schaltkreis mechanistisch nachweisen und per Ablation ausschalten. In großen Modellen mit MLPs ist die Evidenz korrelativ. Es könnte sein, dass ein gemeinsamer latenter Faktor sowohl die Induction Heads als auch andere Mechanismen des In-Context-Learnings hervorbringt.</p>
+        <p>Die Autoren diskutieren diese Konfounder offen. Sie weisen auch darauf hin, dass die In-Context-Learning-Metrik selbst eine Wahl ist: der Unterschied zwischen dem 500. und dem 50. Token. Andere Token-Indizes ändern die Zahlen, aber nicht die qualitative Geschichte. Und die Aussage „Induction Heads erklären die Mehrheit“ ist am Phasenwechsel stärker als am Ende des Trainings, weil sich die Mechanismen später verändern können.</p>
+        <p>Das Papier ist ein Beispiel für indirekte Evidenz in der Interpretierbarkeit. Es behauptet nicht, den gesamten Mechanismus großer Modelle zu kennen. Es baut einen Fall aus mehreren unabhängigen Beobachtungen, die alle auf denselben Schaltkreis zeigen. Genau diese Art von Argument wird in der mechanistischen Interpretierbarkeit häufig gebraucht.</p>
+      </div>
+      <div class="insight warn">Die Kernaussage ist stark, aber sie bleibt eine <b>empirische Fallkonstruktion</b>: korrelativ, interventionell und mechanistisch, nicht ein vollständiger Beweis für jedes große Modell.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Muster im Kontext und der Phasenwechsel</h2>
+      <div class="prose">
+        <p>Oben siehst du eine Tokenfolge. Der letzte Token ist <b>winter</b>. Ein früheres <b>winter</b> wurde von <b>cold</b> gefolgt. Der gelbe Bogen ist der Präfix-Match, der rosa Bogen die Kopie. Die Balken zeigen die nächste Token-Wahrscheinlichkeit. Ziehe die <b>Kontextlänge</b> nach unten, bis das frühere winter aus dem Kontext fällt: Dann verschwindet der Vorteil für cold, und die Verteilung wird flach.</p>
+        <p><b>Rauschen</b> macht den Match unscharf. <b>Kopf aus</b> entfernt den Boost vollständig. Unten siehst du den Phasenwechsel über zehn Milliarden Trainings-Token. Der Marker folgt dem Regler <b>Training</b>. Stelle das Modell auf <b>1 Schicht</b>, und die Kurve bleibt flach, weil ohne die zweite Schicht kein Induction Head entstehen kann.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="induction" aria-label="Tokenfolge mit Induction-Head-Bögen, Wahrscheinlichkeiten und Phasenwechsel-Kurve"></canvas>
+          <span class="hint">Kontext kürzen · Kopf abschalten · Training schieben</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="i-ctx">Kontextlänge</label><output data-for="context">8</output></div>
+            <input id="i-ctx" type="range" min="3" max="8" step="1" value="8" data-ctl="context">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="i-noise">Rauschen</label><output data-for="noise">0,00</output></div>
+            <input id="i-noise" type="range" min="0" max="1" step="0.05" value="0" data-ctl="noise">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Induktionskopf</label></div>
+            <div class="seg">
+              <button type="button" data-seg="head" data-val="on" class="on">an</button>
+              <button type="button" data-seg="head" data-val="off">aus</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Modell</label></div>
+            <div class="seg">
+              <button type="button" data-seg="model" data-val="two" class="on">2 Schichten</button>
+              <button type="button" data-seg="model" data-val="one">1 Schicht</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="i-train">Training</label><output data-for="training">4,0</output></div>
+            <input id="i-train" type="range" min="0" max="10" step="0.1" value="4" data-ctl="training">
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Die obere Hälfte ist eine schematische Rekonstruktion des Schaltkreises. Die untere Kurve folgt den im Papier berichteten Werten: unter 0,15 Nats vor dem Fenster, etwa 0,4 Nats danach.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Olsson, Elhage, Nanda und Kollegen zeigen mit sechs komplementären Argumenten, dass Induction Heads einen großen Teil des In-Context-Learnings tragen. Der Phasenwechsel im Training ist die makroskopische Spur ihrer Entstehung.</p>
+        <a class="btn" href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noopener">Paper öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_03_gap_tda.html"><span class="dir">Zurück</span><strong>Generalisierungslücke</strong></a>
+        <a class="right" href="paper_05_othello.html"><span class="dir">Weiter</span><strong>Othello-GPT</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

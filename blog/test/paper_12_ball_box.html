@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ball und Box · Paper Lab</title>
+<meta name="description" content="Zwei Geometrien der Berechnung in Superposition: Ball und Box, erklärt an Li et al. (2026), The Ball and the Box.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_11_ngram_interpolation.html">Vorheriges</a>
+    <a href="paper_13_gauge_icosahedral.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 12 · Superposition</p>
+      <h1>Ball oder <em>Box</em></h1>
+      <p class="lede">Wenn viele Features in wenigen Dimensionen leben, entscheidet die Geometrie des Fehlers, ob eine Boolesche Funktion noch berechenbar ist.</p>
+      <p class="paperline"><b>The Ball and the Box: Two Geometries of Computation in Superposition</b> · Xiaoyu Li et al. · 2026 · arXiv:2610.11744</p>
+      <div class="chips">
+        <span class="chip"><b>Superposition</b></span>
+        <span class="chip"><b>AND / OR / Majority</b></span>
+        <span class="chip"><b>Ball</b> gegen <b>Box</b></span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Rechnen, wenn Features sich den Platz teilen</h2>
+      <div class="prose">
+        <p>Ein neuronales Netz hat mehr Features als Dimensionen. Diese Überbelegung heißt Superposition. Viele Merkmale werden als Richtungen in einem gemeinsamen Raum gespeichert, obwohl sie sich gegenseitig stören. Das ist effizient, aber es macht Berechnungen fragil.</p>
+        <p>Eine Boolesche Funktion wie AND fragt, ob alle relevanten Features aktiv sind. OR fragt, ob mindestens eines aktiv ist. Majority fragt, ob mehr als die Hälfte aktiv ist. In Superposition muss das Netz diese Funktionen aus überlagerten Richtungen lesen. Die Frage ist, wie viele Dimensionen es dafür braucht.</p>
+        <p>Das Papier zeigt, dass die Antwort von der <em>Geometrie</em> des Fehlers abhängt. Zählt man den erwarteten Fehler pro Feature, entsteht eine Ball-Geometrie. Verlangt man, dass alle Features gemeinsam zuverlässig sind, entsteht eine Box-Geometrie. Die beiden führen zu unterschiedlichen Dimensionsschwellen.</p>
+      </div>
+      <div class="insight">Superposition ist kein reiner Speichertrick. Sie verändert, <b>welche Art von Fehler</b> eine Berechnung zerstört. Die Geometrie entscheidet, ob AND, OR oder Majority noch funktioniert.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Zwei Normen, zwei Fehlerbegriffe</h2>
+      <div class="prose">
+        <p>Die Autoren modellieren die gelesene Summe als Vektor s. Bei der Ball-Geometrie misst man den Fehler mit der euklidischen Norm ‖s‖₂. Das entspricht dem erwarteten Fehler über viele Features: Viele kleine Abweichungen summieren sich. Bei der Box-Geometrie misst man den größten Koordinatenfehler ‖s‖∞. Das entspricht der gemeinsamen Zuverlässigkeit: Ein einziges Feature, das aus der Reihe fällt, kann die ganze Funktion kippen.</p>
+        <p>Für AND ist die Box natürlicherweise strenger. Alle Features müssen aktiv und korrekt gelesen werden. Ein einzelner Ausreißer zerstört die Konjunktion. Für OR ist es umgekehrt: Ein einziges aktives Feature reicht, also ist die Ball-Geometrie oft passender. Majority liegt dazwischen.</p>
+        <p>Aus dieser Unterscheidung leiten die Autoren Dimensionsschwellen ab. Sie sagen, wie viele Dimensionen nötig sind, damit eine gegebene Fehlerrate erreicht wird. Die Schwellen unterscheiden sich je nach Gate und Geometrie. Für die paarweise Konjunktion gibt es einen besonderen Übergang.</p>
+      </div>
+      <div class="formula"><span class="lbl">Zwei Lesarten derselben Summe</span>
+        Ball: score = ‖s‖₂ &nbsp;·&nbsp; Box: score = ‖s‖∞<br>
+        pred = 1[score &gt; θ] &nbsp;·&nbsp; Fehler = P(pred ≠ gate(x))
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Die Schwelle hängt vom Gate und von der Norm ab</h2>
+      <div class="prose">
+        <p>Für Konjunktion, Disjunktion und Majority ergeben sich unterschiedliche Dimensionsschwellen. Die Autoren zeigen, dass die Ball-Geometrie und die Box-Geometrie nicht dieselbe Antwort liefern. Wer nur den durchschnittlichen Fehler betrachtet, überschätzt möglicherweise die Robustheit einer Konjunktion. Wer nur den schlimmsten Fall betrachtet, unterschätzt möglicherweise die Robustheit einer Disjunktion.</p>
+        <p>Besonders interessant ist die paarweise Konjunktion. Dort gibt es einen Übergang: Ab einer bestimmten Dimension ändert sich das Verhalten qualitativ. Das ist kein glatter Skalierungseffekt, sondern eine Schwelle, an der die Geometrie des Fehlers umschlägt. Solche Übergänge sind wichtig, weil sie erklären, warum manche Funktionen plötzlich verfügbar werden, wenn die Kapazität steigt.</p>
+        <p>Die Ergebnisse sind theoretisch hergeleitet und in Experimenten geprüft. Sie zeigen, dass die Geometrie nicht nur eine mathematische Spitzfindigkeit ist. Sie bestimmt, welche Funktionen in Superposition zuverlässig berechenbar sind und welche nicht.</p>
+      </div>
+      <div class="insight lime">Die Kernaussage: <b>Superposition hat nicht eine Schwelle, sondern mehrere.</b> Welche gilt, hängt davon ab, ob der Fehler sich mittelt oder ob er gemeinsam getragen werden muss.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Fehler mitteln sich oder sie kippen</h2>
+      <div class="prose">
+        <p>Bei vielen Features summieren sich kleine Störungen. Die euklidische Norm ist die natürliche Größe für diese Art von Fehler. Sie wächst mit der Anzahl der beteiligten Features, aber sie mittelt auch. Ein einzelnes lautes Feature kann in der Summe untergehen. Das ist die Ball-Geometrie.</p>
+        <p>Bei einer Konjunktion reicht ein einziges falsches Feature, um die Aussage zu kippen. Der Fehler wird nicht gemittelt, er wird getragen. Die Box-Geometrie misst genau diesen schlimmsten Koordinatenfehler. Deshalb ist die Konjunktion empfindlicher gegenüber Superposition als die Disjunktion.</p>
+        <p>Die Dimensionsschwellen folgen aus dieser Unterscheidung. Sie sind keine willkürlichen Konstanten, sondern Konsequenzen der Art, wie Fehler in der jeweiligen Funktion wirken. Das Papier macht damit einen allgemeinen Punkt: Die Kapazität eines Modells ist nicht nur eine Zahl. Sie ist eine Zahl plus eine Geometrie.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die Intuition</span>
+        AND: alle müssen stimmen &nbsp;→&nbsp; Box (maximaler Fehler)<br>
+        OR: eines reicht &nbsp;→&nbsp; Ball (gemittelter Fehler)<br>
+        Majority: die Mitte zählt &nbsp;→&nbsp; eigene Schwelle
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Modell der Berechnung, kein Abbild jedes Netzes</h2>
+      <div class="prose">
+        <p>Die Analyse betrachtet Boolesche Gates in einem idealisierten Superpositionsmodell. Echte Netze haben nichtlineare Aktivierungen, mehrere Schichten und gelernte Readout-Richtungen. Die Schwellen sind theoretische Vorhersagen für dieses Modell, nicht Messungen an jedem trainierten Transformer.</p>
+        <p>Die Geometrie hängt auch von der Konstruktion der Features ab. Wie die Richtungen verteilt sind, wie stark sie überlappen, wie das Readout aussieht: All das beeinflusst die Ergebnisse. Das Papier wählt eine klare Modellklasse und leitet daraus präzise Aussagen ab. Es behauptet nicht, dass jede Superposition genau dieser Geometrie folgt.</p>
+        <p>Der Wert liegt in der Unterscheidung. Wer über Kapazität in Superposition spricht, sollte angeben, welchen Fehlerbegriff er meint. Die Arbeit liefert dafür ein Vokabular und konkrete Schwellen. Sie ersetzt keine empirische Untersuchung eines bestimmten Modells, aber sie sagt, worauf man dabei achten muss.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>Die Dimensionsschwelle ist geometrieabhängig.</b> Ein pauschales „mehr Dimensionen sind besser“ verdeckt die eigentliche Struktur.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Ball, Box und die Fehlerquote</h2>
+      <div class="prose">
+        <p>Jeder Punkt ist die Summe der aktiven Feature-Richtungen für eine zufällige Boolesche Eingabe. Die Farbe zeigt den wahren Gate-Wert. Die Linie ist die Entscheidungsgrenze: ein Kreis in der Ball-Geometrie, ein Quadrat in der Box-Geometrie. Gelbe Punkte sind Fehler.</p>
+        <p>Verändere <b>Features</b>, <b>Schwelle</b>, <b>Gate</b> und <b>Geometrie</b>. Beobachte, wie sich die Fehlerquote und die Grenze verschieben. Die Demo ist eine schematische Simulation, keine Nachbildung der exakten Schwellen aus dem Papier.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="ballbox" aria-label="Superposition, Ball- und Box-Geometrie, Boolesche Gates und Fehlerquote"></canvas>
+          <span class="hint">Gate und Geometrie wechseln · Schwelle schieben</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="b-d">Features d</label><output data-for="features">12</output></div>
+            <input id="b-d" type="range" min="4" max="24" step="1" value="12" data-ctl="features">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="b-th">Schwelle θ</label><output data-for="threshold">0,80</output></div>
+            <input id="b-th" type="range" min="0" max="1.4" step="0.01" value="0.8" data-ctl="threshold">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Gate</label></div>
+            <div class="seg">
+              <button type="button" data-seg="gate" data-val="and" class="on">AND</button>
+              <button type="button" data-seg="gate" data-val="or">OR</button>
+              <button type="button" data-seg="gate" data-val="maj">Majority</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Geometrie</label></div>
+            <div class="seg">
+              <button type="button" data-seg="geom" data-val="ball" class="on">Ball</button>
+              <button type="button" data-seg="geom" data-val="box">Box</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische Simulation. Die echte Arbeit leitet Dimensionsschwellen für Konjunktion, Disjunktion und Majority her und zeigt einen Übergang für die paarweise Konjunktion.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Li und Kollegen zeigen, dass Berechnung in Superposition zwei Geometrien hat: die Ball-Geometrie des erwarteten Fehlers und die Box-Geometrie der gemeinsamen Zuverlässigkeit. Daraus folgen unterschiedliche Dimensionsschwellen für Konjunktion, Disjunktion und Majority sowie ein Übergang für die paarweise Konjunktion.</p>
+        <a class="btn" href="https://arxiv.org/abs/2610.11744" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_11_ngram_interpolation.html"><span class="dir">Zurück</span><strong>Induction Heads und N-Gramme</strong></a>
+        <a class="right" href="paper_13_gauge_icosahedral.html"><span class="dir">Weiter</span><strong>Gauge Equivariant CNNs</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Induction Heads und N-Gramme · Paper Lab</title>
+<meta name="description" content="Wie Induction Heads N-Gramme interpolieren und warum das wie Jelinek-Mercer-Smoothing aussieht, erklärt an D'Angelo et al. (2026).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_10_persistence_floors.html">Vorheriges</a>
+    <a href="paper_12_ball_box.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 11 · N-Gramme</p>
+      <h1>Der Kopf <em>zählt</em> mit</h1>
+      <p class="lede">Induction Heads sind keine Nachschlagetabelle. Sie mischen Kontextzählungen mit einem Rückfall auf einfachere Statistik, fast wie ein klassischer N-Gramm-Schätzer.</p>
+      <p class="paperline"><b>Induction Heads Interpolate N-Grams</b> · Francesco D'Angelo, Oguz Kaan Yuksel, Swathi Shree Narashiman, Nicolas Flammarion · 2026 · arXiv:2607.02800</p>
+      <div class="chips">
+        <span class="chip"><b>Jelinek-Mercer</b></span>
+        <span class="chip"><b>BOS</b> als Pseudo-Zähler</span>
+        <span class="chip"><b>weiche</b> Kontextsuche</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Was rechnet ein Induction Head eigentlich?</h2>
+      <div class="prose">
+        <p>Ein Induction Head findet eine frühere Stelle im Kontext, an der dasselbe Muster vorkam, und kopiert die damalige Fortsetzung. Das ist eine schöne mechanistische Geschichte. Aber sie lässt offen, welcher <em>Schätzer</em> dahintersteht. Zählt der Kopf exakt? Gewichtet er unscharf? Was passiert, wenn das Muster nur ähnlich ist?</p>
+        <p>Das Papier verbindet den Schaltkreis mit einem alten Werkzeug aus der Sprachmodellierung: dem N-Gramm-Modell. Ein N-Gramm-Modell zählt, welche Token auf einen Kontext folgen. Wenn ein Kontext selten ist, fällt es auf kürzere Kontexte oder auf die unigramme Verteilung zurück. Genau diese Interpolation könnte der Kopf lernen.</p>
+        <p>Die Autoren fragen, ob ein Transformer mit disentangled Heads den klassischen Schätzer nachbildet. Wenn ja, dann ist In-Context-Learning zum Teil eine gelernte Form der N-Gramm-Statistik, nicht ein mysteriöser Sprung zu einer anderen Art des Lernens.</p>
+      </div>
+      <div class="insight">Die Frage ist nicht, ob der Kopf kopiert. Die Frage ist, <b>wie er zwischen exaktem Kontext, ähnlichem Kontext und globaler Statistik abwägt</b>.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Weiche Suche plus Interpolation</h2>
+      <div class="prose">
+        <p>Ein Induction Head berechnet Aufmerksamkeitsgewichte über den Kontext. Diese Gewichte sind eine weiche Form des Zählens: Jede passende frühere Stelle trägt ein, wie ähnlich sie zum aktuellen Kontext ist. Aus den gewichteten Fortsetzungen entsteht eine Verteilung über den nächsten Token.</p>
+        <p>Diese Verteilung wird mit einer einfacheren Verteilung interpoliert. Das ist Jelinek-Mercer-Smoothing: Ein Teil der Masse kommt aus dem spezifischen Kontext, der Rest aus einem Rückfallmodell. Der Parameter λ steuert, wie stark der Kontext zählt. Bei λ = 1 zählt nur der Kontext, bei λ = 0 nur der Rückfall.</p>
+        <p>Das BOS-Token spielt eine besondere Rolle. Es wirkt wie ein Dirichlet-Pseudo-Zähler: Es fügt jeder möglichen Fortsetzung eine kleine Grundmasse hinzu. Dadurch wird die Verteilung glatter, und seltene Kontexte fallen nicht auf null. Die Autoren zeigen, dass dieses Verhalten aus der Architektur folgt, nicht aus einem nachträglichen Trick.</p>
+      </div>
+      <div class="formula"><span class="lbl">Jelinek-Mercer mit Pseudo-Zählern</span>
+        p(w | ctx) = λ · p<sub>ML</sub>(w | ctx) + (1 − λ) · p<sub>backoff</sub>(w)<br>
+        p<sub>ML</sub>(w | ctx) = (c(w, ctx) + α/V) / (c(ctx) + α)
+        <span class="dim">· α ist die Stärke des BOS-Pseudo-Zählers, V die Vokabulargröße</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Der Transformer verhält sich wie ein glatter Zähler</h2>
+      <div class="prose">
+        <p>In einem disentangled Transformer, also einer vereinfachten Architektur mit getrennten Rollen für die Heads, lässt sich der Schätzer analytisch herleiten. Der Aufmerksamkeitsmechanismus implementiert eine weiche Kontextsuche, und die Ausgabe entspricht einer Interpolation von N-Gramm-Zählungen. Die Autoren zeigen, dass die gelernten Aufmerksamkeitsmuster zu dieser Rechnung passen.</p>
+        <p>Empirisch vergleichen sie das Modell mit zählbasierten Baselines. Der Transformer erreicht vergleichbare oder bessere Ergebnisse. Besonders wichtig ist, dass er die Rolle des BOS-Tokens reproduziert: Das Modell nutzt das Anfangszeichen als Pseudo-Zähler, um seltene Kontexte zu glätten. Das ist ein starkes Indiz dafür, dass die N-Gramm-Interpretation nicht nur eine Analogie ist.</p>
+        <p>Die Arbeit liefert damit eine Brücke zwischen Mechanistik und klassischer Sprachstatistik. Der Induction Head ist kein Sonderfall, der nichts mit N-Grammen zu tun hat. Er ist eine gelernte, weiche und kontextabhängige Form davon.</p>
+      </div>
+      <div class="insight lime">Der Kopf <b>interpoliert</b>: exakter Kontext, ähnlicher Kontext und globale Statistik werden gegeneinander abgewogen. Das erklärt, warum er auch bei unscharfen Mustern funktioniert.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Aufmerksamkeit ist ein weicher Zähler</h2>
+      <div class="prose">
+        <p>Ein Zähler ist hart: Ein Kontext passt oder passt nicht. Aufmerksamkeit ist weich: Jede Stelle bekommt ein Gewicht, das von der Ähnlichkeit abhängt. Diese Weichheit ist kein Nachteil. Sie erlaubt dem Modell, von ähnlichen Kontexten zu lernen, auch wenn der exakte Kontext nie vorkam. Genau das braucht ein Sprachmodell.</p>
+        <p>Die Interpolation mit einem Rückfallmodell löst ein zweites Problem. Ein seltener Kontext liefert wenige Zählungen. Eine Verteilung, die nur auf diesen wenigen Zählungen beruht, ist instabil. Der Rückfall auf eine breitere Statistik stabilisiert sie. Der λ-Parameter steuert, wie viel Vertrauen der Kontext verdient.</p>
+        <p>Das BOS-Token als Pseudo-Zähler macht die Verteilung zusätzlich glatt. Es verhindert Nullen und gibt jedem Token eine kleine Chance. Das ist dasselbe Problem, das klassische N-Gramm-Modelle mit Add-α-Smoothing lösen. Der Transformer lernt eine Lösung, die einem bekannten statistischen Verfahren entspricht.</p>
+      </div>
+      <div class="formula"><span class="lbl">Drei Quellen für dieselbe Vorhersage</span>
+        exakter Kontext &nbsp;+&nbsp; ähnlicher Kontext &nbsp;+&nbsp; globale Statistik
+        <span class="dim">· λ und α gewichten sie; der Kopf lernt diese Gewichte aus den Daten</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein sauberes Modell, kein vollständiges Abbild</h2>
+      <div class="prose">
+        <p>Die analytische Herleitung gilt für einen disentangled Transformer. Echte Modelle haben viele Heads, mehrere Schichten und nichtlineare MLPs. Die Äquivalenz ist ein Modell für einen Teil des Verhaltens, nicht eine vollständige Beschreibung jedes Induction Heads in jedem Modell.</p>
+        <p>Die empirischen Vergleiche sind wichtig, aber sie sind an bestimmten Aufgaben und Modellgrößen durchgeführt. Sie zeigen, dass die N-Gramm-Interpretation nützlich ist. Sie zeigen nicht, dass jedes In-Context-Learning auf N-Gramm-Interpolation reduzierbar ist. Andere Mechanismen können gleichzeitig wirken.</p>
+        <p>Die Arbeit ist trotzdem ein gutes Beispiel für mechanistische Erklärung. Sie verbindet eine konkrete Architektur mit einem bekannten statistischen Schätzer. Dadurch wird ein komplexes Phänomen in vertraute Teile zerlegt, ohne es wegzuerklären.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>Ein bestimmter Transformer-Typ implementiert einen geglätteten N-Gramm-Schätzer.</b> Das ist ein Teil der Geschichte des In-Context-Learnings, nicht die ganze.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Kontext, Rückfall und Pseudo-Zähler</h2>
+      <div class="prose">
+        <p>Oben siehst du den Kontext <b>the cat</b> und eine frühere Stelle mit demselben Muster. Der gelbe Bogen ist die weiche Suche, das rosa Label die kopierte Fortsetzung. Die Balken zeigen die nächste-Token-Verteilung. Der Regler <b>λ</b> verschiebt die Masse zwischen Kontext und Unigramm-Rückfall. <b>α</b> glättet die Kontextverteilung. <b>n</b> ändert die Kontextlänge.</p>
+        <p>Bei λ = 1 zählt fast nur der Kontext. Bei λ = 0 siehst du die globale Verteilung. Dazwischen entsteht die Interpolation, die das Papier beschreibt. Die Demo ist eine schematische Nachbildung mit einem kleinen Spielzeugkorpus, keine Originalmessung.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="ngram" aria-label="N-Gramm-Interpolation mit Kontextbögen und nächste-Token-Verteilung"></canvas>
+          <span class="hint">λ, α und n verändern · Balken beobachten</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="n-order">Kontextlänge n</label><output data-for="order">2</output></div>
+            <input id="n-order" type="range" min="1" max="3" step="1" value="2" data-ctl="order">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="n-lambda">λ (Kontextgewicht)</label><output data-for="lambda">0,60</output></div>
+            <input id="n-lambda" type="range" min="0" max="1" step="0.01" value="0.6" data-ctl="lambda">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="n-alpha">α (BOS-Pseudo-Zähler)</label><output data-for="alpha">0,20</output></div>
+            <input id="n-alpha" type="range" min="0" max="2" step="0.05" value="0.2" data-ctl="alpha">
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Spielzeugkorpus. Die echte Arbeit leitet die Interpolation für einen disentangled Transformer her und vergleicht sie mit zählbasierten Baselines.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>D'Angelo und Kollegen zeigen, dass Induction Heads in einem disentangled Transformer einen weichen N-Gramm-Schätzer mit Jelinek-Mercer-Interpolation implementieren. Das BOS-Token wirkt als Dirichlet-artiger Pseudo-Zähler. Empirisch passt das Modell zu den gelernten Aufmerksamkeitsmustern und zu zählbasierten Baselines.</p>
+        <a class="btn" href="https://arxiv.org/abs/2607.02800" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_10_persistence_floors.html"><span class="dir">Zurück</span><strong>Persistence Floors</strong></a>
+        <a class="right" href="paper_12_ball_box.html"><span class="dir">Weiter</span><strong>The Ball and the Box</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>
