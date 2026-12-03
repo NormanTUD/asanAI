@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Prüfung ohne Prüfung · Computing the Testing Error without a Testing Set</title>
+<meta name="description" content="Corneanu et al. (2020) zeigen, wie persistente Topologie den Testfehler eines Netzes schätzt, ohne Testset. Interaktive deutsche Erklärseite mit Filtration, Barcode und Prognose.">
+<meta name="theme-color" content="#05070f">
+<link rel="stylesheet" href="paper_15_testing_error.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav" aria-label="Seitennavigation">
+    <a href="index_papers.html">Index</a>
+    <a href="#problem">Problem</a>
+    <a href="#idee">Idee</a>
+    <a href="#labor">Labor</a>
+    <a href="#ergebnisse">Ergebnisse</a>
+    <a href="#quelle">Quelle</a>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#kalibrierung"><span></span><em>Kalibrierung</em></a>
+  <a href="#ergebnisse"><span></span><em>Ergebnisse</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+
+<main id="main">
+  <section class="hero" id="top">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Paper 15 · CVPR 2020 · Test ohne Testset</p>
+        <h1>Die Prüfung<br>ohne <em>Prüfung</em></h1>
+        <p class="lede">Ein Netz kann seinen Testfehler schätzen, ohne jemals Testdaten zu sehen. Der Trick ist kein besseres Testset. Es ist die Form, die seine Aktivierungen bilden.</p>
+        <p class="paperline"><b>Computing the Testing Error without a Testing Set</b><br>Ciprian A. Corneanu, Meysam Madadi, Sergio Escalera, Aleix M. Martinez · arXiv:2005.00450</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#labor">Ins Labor <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#idee">Idee in 40 Sekunden</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><b>12</b> Knoten</span>
+          <span class="chip"><b>1</b> Filtration</span>
+          <span class="chip"><b>0</b> Testbeispiele</span>
+        </div>
+      </div>
+      <aside class="hero-side" aria-label="Versiegeltes Testset und Schätzung">
+        <div class="sealed float">
+          <div class="sealed-top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <span>Testset</span>
+            <span class="sealed-state">versiegelt</span>
+          </div>
+          <div class="sealed-grid">
+            <div><span>Genauigkeit</span><strong class="blur" id="sealedAcc">86,0%</strong></div>
+            <div><span>Fehler</span><strong class="blur" id="sealedErr">14,0%</strong></div>
+          </div>
+          <div class="sealed-foot">Kein Beispiel. Kein Label. Nur Form.</div>
+        </div>
+        <div class="estimate-card">
+          <span class="estimate-label">Topologie sagt</span>
+          <strong><span id="heroEstimate">13,7</span>%</strong>
+          <span class="estimate-sub">geschätzter Testfehler</span>
+          <div class="estimate-track"><i id="heroTrack"></i></div>
+        </div>
+      </aside>
+    </div>
+    <a class="scroll-cue" href="#problem"><span></span>Weiter <b aria-hidden="true">↓</b></a>
+  </section>
+
+  <section class="section" id="problem">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">01 · Das Problem</p>
+        <h2>Du siehst nur die Hälfte.</h2>
+        <p class="lede">Der Trainingsfehler misst Erinnerung. Der Testfehler misst Übertragung. Zwischen beiden liegt die Lücke, die du normalerweise nur mit einem Testset siehst.</p>
+      </div>
+
+      <div class="problem-grid reveal">
+        <article class="split-card">
+          <div class="split-head"><span class="tag">Training</span><strong class="big-num">8,0%</strong></div>
+          <div class="bar"><i style="--w:8%"></i></div>
+          <p>Das Netz kennt diese Beispiele. Der Fehler ist klein, aber er sagt wenig über neue Daten.</p>
+          <div class="mini-graph" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </article>
+        <article class="split-card locked">
+          <div class="split-head"><span class="tag">Test</span><strong class="big-num">? ? ?</strong></div>
+          <div class="bar"><i style="--w:0%"></i></div>
+          <p>Ohne Testdaten bleibt die eigentliche Frage offen: Wie gut trägt das Netz auf Unbekanntes?</p>
+          <div class="lockline">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <span>versiegelt</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="three-grid reveal">
+        <article class="mini-card">
+          <span class="tag">sichtbar</span>
+          <h3>Testset ansehen</h3>
+          <p>Du optimierst gegen genau die Beispiele, die du eigentlich nicht kennen solltest. Der Score wird optimistisch.</p>
+        </article>
+        <article class="mini-card">
+          <span class="tag">versteckt</span>
+          <h3>Testset hüten</h3>
+          <p>Ein Dritter verwaltet die Daten. Du bekommst selten Antwort, und das Testset muss ständig erneuert werden.</p>
+        </article>
+        <article class="mini-card accent">
+          <span class="tag">topologisch</span>
+          <h3>Form lesen</h3>
+          <p>Du misst die innere Organisation des Netzes. Daraus wird die Lücke geschätzt, ganz ohne Testbeispiel.</p>
+        </article>
+      </div>
+      <p class="small-note reveal">Das Papier nennt das Ziel "Testing Error". Gerechnet wird mit Genauigkeit. Wir zeigen den Gap und den daraus folgenden Testfehler getrennt, damit die Vorzeichen nicht verwischen.</p>
+    </div>
+  </section>
+
+  <section class="section" id="idee">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">02 · Die Idee</p>
+        <h2>Vier Schritte. Kein Testbeispiel.</h2>
+        <p class="lede">Das Netz wird nicht von außen geprüft. Es wird von innen gelesen: erst als Aktivierungsmatrix, dann als Graph, dann als persistente Form.</p>
+      </div>
+
+      <div class="pipeline reveal">
+        <div class="pipeline-line" aria-hidden="true"><i id="pipeLineFill"></i></div>
+        <button class="pipe-step active" type="button" data-step="0"><span>01</span><b>Aktivierungen</b></button>
+        <button class="pipe-step" type="button" data-step="1"><span>02</span><b>Korrelationen</b></button>
+        <button class="pipe-step" type="button" data-step="2"><span>03</span><b>Filtration</b></button>
+        <button class="pipe-step" type="button" data-step="3"><span>04</span><b>Prognose</b></button>
+      </div>
+
+      <div class="pipe-stage reveal">
+        <div class="pipe-panels">
+          <div class="pipe-panel active" data-panel="0">
+            <div class="activation-grid" id="activationGrid" aria-hidden="true"></div>
+            <div class="scanline" aria-hidden="true"></div>
+            <span class="panel-caption">Samples × Knoten</span>
+          </div>
+          <div class="pipe-panel" data-panel="1">
+            <div class="corr-grid" id="corrGrid" aria-hidden="true"></div>
+            <span class="panel-caption">Korrelationen</span>
+          </div>
+          <div class="pipe-panel" data-panel="2">
+            <canvas id="pipeCanvas" role="img" aria-label="Graph mit einem Loch während der Filtration"></canvas>
+            <span class="panel-caption">ε wächst, Kanten erscheinen</span>
+          </div>
+          <div class="pipe-panel" data-panel="3">
+            <div class="prognosis-visual">
+              <div class="formula-big"><span>ĝ</span> = c<sub>1</sub>λ + c<sub>2</sub>μ + c<sub>3</sub></div>
+              <div class="prognosis-arrow" aria-hidden="true">↓</div>
+              <div class="formula-result"><span id="pipeTestEstimate">13,7%</span><small>geschätzter Testfehler</small></div>
+            </div>
+            <span class="panel-caption">Eine lineare Abbildung</span>
+          </div>
+        </div>
+        <div class="pipe-copy">
+          <span class="pipe-index" id="pipeIndex">01</span>
+          <h3 id="pipeTitle">Aktivierungen sammeln</h3>
+          <p id="pipeText">Schicke die Trainingsdaten durch das Netz. Für jeden Knoten bleibt eine Zahlenreihe: wie stark er auf jedes Beispiel reagiert.</p>
+          <div class="pipe-eq" id="pipeEq">A ∈ ℝ<sup>n×s</sup> · n Knoten, s Samples</div>
+          <div class="pipe-hint">Klick auf einen Schritt, oder lass die Reihe laufen.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lab-section" id="labor">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">03 · Das Labor</p>
+        <h2>Zieh die Schwelle. Sieh das Loch.</h2>
+        <p class="lede">Jede Kante ist eine Korrelation. Bei kleiner Schwelle entsteht ein Ring. Bei größerer Schwelle füllen sich die Lücken. Was lange lebt, wird zu λ. Wo es lebt, wird zu μ.</p>
+      </div>
+
+      <div class="lab-shell reveal">
+        <div class="lab-stage">
+          <canvas id="topoCanvas" role="img" aria-label="Aktivierungsgraph mit Filtration und aktivem Loch"></canvas>
+          <div class="stage-hud">
+            <span class="hud-pill"><i class="live-dot"></i>12 Knoten</span>
+            <span class="hud-pill" id="stageModel">Strukturiert</span>
+            <span class="hud-pill">ε <b id="stageEps">0,62</b></span>
+          </div>
+          <div class="stage-bottom">
+            <span id="stageHint">Ziehe die Schwelle oder starte die Filtration.</span>
+          </div>
+          <div class="stage-badge" id="stageBadge">1 Loch aktiv</div>
+        </div>
+
+        <aside class="lab-panel">
+          <div class="model-tabs" id="modelTabs" role="tablist" aria-label="Modell wählen"></div>
+
+          <div class="lab-control">
+            <div class="control-head"><label for="epsRange">Filtration ε</label><output id="epsOut">0,62</output></div>
+            <input id="epsRange" type="range" min="0" max="1" step="0.001" value="0.62">
+            <button class="btn tiny" id="playBtn" type="button">Filtration abspielen</button>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric"><span>λ Leben</span><b id="metricLam">0,90</b><small>je Loch</small></div>
+            <div class="metric"><span>μ Mitte</span><b id="metricMu">0,53</b><small>Geburt/Tod</small></div>
+            <div class="metric"><span>C Löcher</span><b id="metricC">1</b><small>stabil</small></div>
+          </div>
+
+          <div class="barcode-box">
+            <div class="barcode-head"><span>Persistenz</span><span>Geburt → Tod</span></div>
+            <canvas id="barcodeCanvas" role="img" aria-label="Barcode der persistenten Löcher"></canvas>
+          </div>
+
+          <div class="prediction-box">
+            <div class="prediction-top"><span>Lineare Schätzung</span><span class="mono">ĝ</span></div>
+            <div class="equation">ĝ = c<sub>1</sub>λ + c<sub>2</sub>μ + c<sub>3</sub></div>
+            <div class="prediction-value"><b id="predGap">5,7%</b><span>geschätzter Gap</span></div>
+            <div class="prediction-value tertiary"><b id="trainError">8,0%</b><span>Trainingsfehler</span></div>
+            <div class="prediction-value secondary"><b id="estTest">13,7%</b><span>geschätzter Testfehler</span></div>
+            <div class="prediction-note">E<sub>train</sub> + ĝ, ohne Testbeispiel.</div>
+          </div>
+
+          <button class="btn reveal-btn" id="revealBtn" type="button" aria-expanded="false">Testset öffnen</button>
+          <div class="truth" id="truth" aria-live="polite">
+            <div><span>Tatsächlicher Gap</span><b id="actualGap">? ? ?</b></div>
+            <div><span>Tatsächlicher Testfehler</span><b id="actualTest">? ? ?</b></div>
+            <p id="truthNote">Das Testset bleibt zu. Die Schätzung steht.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="lab-foot reveal">
+        <div>
+          <p><b>Lesart:</b> Ein großes, langlebiges Loch bedeutet hohes λ. Entsteht es erst spät, steigt μ. Das Papier findet: λ hängt negativ, μ positiv mit der Lücke zusammen.</p>
+          <details class="details-box lab-details">
+            <summary>Was zählt als Loch?</summary>
+            <p>Ein Loch ist eine Schleife im Graphen, die nicht sofort mit Dreiecken gefüllt ist. Bei kleiner Schwelle entsteht ein Ring. Kommen diagonale Kanten hinzu, wird der Ring gefüllt und verschwindet. Im Papier ist ein Knoten der mittlere Output eines Filters in einer Faltungsschicht.</p>
+          </details>
+        </div>
+        <p class="small">Schematische Demo. Die Korrelationen und Löcher sind synthetisch, die Rechnung ist echte persistente Homologie der 1. Ordnung. Die echten Papierzahlen stehen unten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="kalibrierung">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">04 · Kalibrierung</p>
+        <h2>Aus sieben Modellen wird eine Gerade.</h2>
+        <p class="lede">Die Topologie liefert λ und μ. Ein lineares Modell lernt daraus den Gap. Klick einen Punkt, um das Modell ins Labor zu holen.</p>
+      </div>
+
+      <div class="calib-grid reveal">
+        <div class="calib-canvas-box">
+          <canvas id="zooCanvas" role="img" aria-label="Streudiagramm: geschätzter Gap gegen tatsächlichen Gap"></canvas>
+          <p class="canvas-hint">x: geschätzter Gap · y: tatsächlicher Gap · Klick auf einen Punkt</p>
+        </div>
+        <div class="calib-copy">
+          <div class="calib-stat-grid">
+            <div><strong>−0,76</strong><span>Korrelation λ ↔ Gap im Papier</span></div>
+            <div><strong>+0,82</strong><span>Korrelation μ ↔ Gap im Papier</span></div>
+          </div>
+          <div class="calib-formula">
+            <span class="mono">ĝ = c<sub>1</sub>λ + c<sub>2</sub>μ + c<sub>3</sub></span>
+            <div class="coef-row"><span>c<sub>1</sub></span><b id="coef1">−0,127</b><span>c<sub>2</sub></span><b id="coef2">0,063</b><span>c<sub>3</sub></span><b id="coef3">0,138</b></div>
+            <div class="fit-pill">R² = <b id="fitR2">0,91</b> auf den synthetischen Modellen</div>
+          </div>
+          <details class="details-box">
+            <summary>Warum diese Zahlen nur eine Demo sind</summary>
+            <p>Die sieben Punkte sind synthetische Profile. Sie sind so gebaut, dass λ und μ in verschiedene Richtungen zeigen. Die Koeffizienten werden im Browser aus genau diesen sieben Punkten gefittet. Die echten Ergebnisse des Papiers stehen im nächsten Abschnitt.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ergebnisse">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">05 · Ergebnisse</p>
+        <h2>Drei Aufgaben, ein Test ohne Testset.</h2>
+        <p class="lede">Das Papier prüft Objekterkennung, Facial Action Units und semantische Segmentierung. Die Zahl ist der mittlere Fehler der Schätzung, nicht der Testfehler selbst.</p>
+      </div>
+
+      <div class="results-grid reveal">
+        <article class="result-card" style="--rc:var(--cyan)">
+          <span class="tag">Objekterkennung</span>
+          <div class="result-number"><strong data-count="8.45">8,45</strong><span>%</span></div>
+          <p>Mittlerer Schätzfehler auf CIFAR10, CIFAR100, SVHN und ImageNet.</p>
+          <div class="result-bar"><i style="--w:84.5%"></i></div>
+        </article>
+        <article class="result-card" style="--rc:var(--amber)">
+          <span class="tag">Action Units</span>
+          <div class="result-number"><strong data-count="5.52">5,52</strong><span>%</span></div>
+          <p>Mittlerer Schätzfehler auf BP4D, DISFA und EmotionNet.</p>
+          <div class="result-bar"><i style="--w:55.2%"></i></div>
+        </article>
+        <article class="result-card" style="--rc:var(--magenta)">
+          <span class="tag">Segmentierung</span>
+          <div class="result-number"><strong data-count="4.60">4,60</strong><span>%</span></div>
+          <p>Mittlerer Schätzfehler auf Pascal-VOC und Cityscapes.</p>
+          <div class="result-bar"><i style="--w:46%"></i></div>
+        </article>
+      </div>
+
+      <div class="real-stats reveal">
+        <div><strong>−0,76</strong><span>λ korreliert negativ mit dem Gap</span></div>
+        <div><strong>+0,82</strong><span>μ korreliert positiv mit dem Gap</span></div>
+        <div><strong>5:15</strong><span>VGG16-Topologie auf einer 2,2-GHz-CPU, ohne Training</span></div>
+      </div>
+
+      <p class="small-note reveal">Die Autoren berichten, die Schätzung sei so genau wie eine Auswertung mit gelabeltem Testset. Das ist ein empirischer Befund auf diesen Aufgaben, kein allgemeiner Beweis für jede Architektur.</p>
+    </div>
+  </section>
+
+  <section class="section" id="quelle">
+    <div class="wrap">
+      <div class="limits-grid reveal">
+        <div>
+          <p class="kicker">06 · Grenzen</p>
+          <h2>Was es nicht ist.</h2>
+          <ul class="limit-list">
+            <li><b>Kein Ersatz für ein echtes Testset.</b> Wenn du eines hast, nutze es. Das Papier sagt das ausdrücklich.</li>
+            <li><b>Keine kausale Erklärung.</b> Die Topologie korreliert mit der Lücke, sie beweist keinen Mechanismus.</li>
+            <li><b>Keine kostenlose Messung.</b> Aktivierungen müssen gesammelt werden. VGG16 braucht 5:15 Minuten für eine Topologie-Iteration auf einer CPU.</li>
+            <li><b>Keine universelle Formel.</b> Die lineare Abbildung ist eine Wahl. Nichtlinear kann genauer sein, overfittet aber leichter.</li>
+            <li><b>Praktische Grenze.</b> Die Autoren nehmen etwa 10.000 Knoten als Obergrenze an, damit die Topologie berechenbar bleibt.</li>
+          </ul>
+        </div>
+        <aside class="source-card">
+          <span class="tag">Quelle</span>
+          <h3>Computing the Testing Error without a Testing Set</h3>
+          <p>Ciprian A. Corneanu, Meysam Madadi, Sergio Escalera, Aleix M. Martinez. CVPR 2020, Seiten 2677 bis 2685.</p>
+          <div class="source-links">
+            <a class="btn primary" href="https://arxiv.org/abs/2005.00450" target="_blank" rel="noopener">arXiv öffnen <span aria-hidden="true">↗</span></a>
+            <a class="btn ghost" href="https://openaccess.thecvf.com/content_CVPR_2020/html/Corneanu_Computing_the_Testing_Error_Without_a_Testing_Set_CVPR_2020_paper.html" target="_blank" rel="noopener">CVPR <span aria-hidden="true">↗</span></a>
+            <a class="btn ghost" href="https://github.com/cipriancorneanu/dnn-topology" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="source-note">Die Demo ist eine didaktische Rekonstruktion, keine Originalmessung. Die echten Zahlen stammen aus den Tabellen 1 bis 5 des Papiers.</p>
+        </aside>
+      </div>
+
+      <div class="pager reveal">
+        <a href="paper_03_gap_tda.html"><span class="dir">Verwandt</span><strong>Die Lücke hat eine Form</strong></a>
+        <a class="right" href="index_papers.html"><span class="dir">Zurück</span><strong>Paper Lab Index</strong></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · Paper 15 · gebaut für neugierige Menschen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#top">Nach oben</a></span>
+  </div>
+</footer>
+
+<noscript><p class="noscript">Das Labor braucht JavaScript. Die Erklärungen und das Papier funktionieren auch ohne.</p></noscript>
+<script src="paper_15_testing_error.js" defer></script>
+</body>
+</html>

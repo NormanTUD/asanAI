@@ -17,7 +17,7 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+html{scroll-behavior:auto;scroll-snap-type:y proximity}
 body{
   margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
   -webkit-font-smoothing:antialiased;overflow-x:hidden;

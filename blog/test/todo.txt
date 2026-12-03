@@ -1,6 +1,6 @@
 diese paper mouthwateringly gorgeous interaktives html js machen:
 
-STATUS: 14/14 Seiten fertig. Fertige Seiten: paper_01_topology.html bis paper_14_geometric_deep_learning.html.
+STATUS: 15/15 Seiten fertig. Fertige Seiten: paper_01_topology.html bis paper_15_testing_error.html.
 Index: index_papers.html. Kombiseite: weltmodelle/index.html.
 
 [done] https://arxiv.org/abs/2004.06093
@@ -98,3 +98,11 @@ Geprüfte Sonderwünsche:
     → paper_14_geometric_deep_learning.html
     Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges
     (Bronstein, Bruna, Cohen, Veličković, 2021)
+
+
+# --- 2026-12-03: Showcase-Neubau ---
+
+[done] https://arxiv.org/abs/2005.00450
+    → paper_15_testing_error.html
+    Computing the Testing Error without a Testing Set
+    (Corneanu, Madadi, Escalera, Martinez, CVPR 2020; Topologie statt Testset)
