@@ -6558,7 +6558,9 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 .ls-rag-doc .ls-rag-pdf-title span{font-size:6px}
 .ls-rag-pdf-body{position:relative;display:flex;gap:12px;flex:1;min-height:0;overflow:hidden;font-size:max(var(--rag-pdf-fs,8.2px),clamp(8.8px,.55vw,14px))}
 .ls-rag-pdf-media{flex:0 0 130px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.ls-rag-pdf-media--right{overflow:hidden;justify-content:flex-start}
+.ls-rag-pdf-media--left,.ls-rag-pdf-media--right{overflow:hidden;justify-content:flex-start}
+.ls-rag-pdf-media--left .ls-rag-fig img{max-height:112px}
+.ls-rag-pdf-media--left .ls-rag-fig--old img{max-height:150px}
 .ls-rag-doc .ls-rag-fig{margin:0;padding:2px;background:transparent}
 .ls-rag-doc .ls-rag-fig img{max-height:140px;width:100%;object-fit:cover}
 .ls-rag-doc .ls-rag-fig--old img{width:auto;max-width:100%;max-height:200px;margin:0 auto;object-fit:contain;background:transparent}
@@ -6658,7 +6660,13 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
   .ls-rag-phone-col{position:static;width:100%;transform:none;right:auto;margin-top:6px}
   .ls-rag[data-step="0"] .ls-rag-phone-col{transform:none}
   .ls-rag-stage{overflow-y:auto}
-  .ls-rag-doc-body{min-height:420px}
+  .ls-rag-doc-body{min-height:420px;flex-direction:column;gap:8px}
+  .ls-rag-pdf-media--left{flex:0 0 auto;flex-direction:row;gap:6px;overflow:visible}
+  .ls-rag-pdf-media--left .ls-rag-fig{flex:1 1 0;margin:0}
+  .ls-rag-pdf-media--left .ls-rag-fig img{max-height:140px;width:100%;object-fit:cover}
+  .ls-rag-pdf-media--left .ls-rag-fig--old img{max-height:150px;width:100%;object-fit:contain}
+  .ls-rag-pdf-media--right{display:none}
+  .ls-rag-pdf-flow{column-count:1;height:auto;overflow:visible;flex:1 1 auto}
   .ls-rag-angle-grid{grid-template-columns:1fr}
 }
 
@@ -9239,13 +9247,13 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-res-gpt2-ticks i{
   position:absolute;
   left:50%;
-  width:12px;
+  width:15px;
   height:1px;
   transform:translate(-50%,50%);
-  background:var(--ls-line-strong);
-  opacity:.38;
+  background:var(--ls-petrol);
+  opacity:.42;
 }
-.ls-res-gpt2-ticks i.is-major{width:20px;opacity:.65;background:var(--ls-petrol)}
+.ls-res-gpt2-ticks i.is-major{width:24px;height:2px;opacity:.9;background:var(--ls-petrol)}
 .ls-res-gpt2-fill{
   position:absolute;
   left:50%;

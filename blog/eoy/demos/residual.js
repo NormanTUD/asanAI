@@ -127,11 +127,13 @@
     }
     function setGpt2Layer(v) {
       if (!gpt2.data) return;
+      qwenStopAudio(true);
       v = clamp(v, 0, GPT2_LAYERS.length - 1);
       gpt2.nextAt = 0;
       if (gpt2.sliding) {
-        gpt2.target = v;
-        gpt2.layer = v;
+        var snapped = Math.round(v);
+        gpt2.target = snapped;
+        gpt2.layer = snapped;
         gpt2.playing = false;
       } else {
         gpt2.target = Math.round(v);
@@ -168,6 +170,7 @@
         setGpt2Layer(gpt2.target + d);
       });
       if (gpt2Stop) gpt2Stop.addEventListener("click", function () {
+        qwenStopAudio(true);
         if (gpt2.userStopped) {
           gpt2.userStopped = false;
           gpt2.playing = true;
@@ -312,9 +315,552 @@
       diffLayerStart: 0,
       compare: -1,
       controlsMode: "",
-      readoutRaf: 0
+      readoutRaf: 0,
+      audioPlay: null,
+      audioPending: false
     };
     var gpt2ResumeTimer = 0;
+
+    var QWEN_AUDIO = {
+      sr: 44100,
+      table: 4096,
+      layerMs: 400,
+      baseMidi: 48,
+      scale: [0, 2, 4, 7, 9],
+      ampDepth: 0.7,
+      brightAmt: 2.5,
+      drive: 1.2,
+      reverbSecs: 2,
+      reverbWet: 0.35,
+      volume: 0.8,
+      fadeInMs: 20,
+      fadeOutMs: 350
+    };
+    var qwenAudioCtx = null;
+    var qwenAudioSource = null;
+    var qwenAudioRequest = 0;
+    var qwenAudioNorm = {};
+
+    function qwenAudioContext() {
+      if (qwenAudioCtx) return qwenAudioCtx;
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      try { qwenAudioCtx = new Ctor(); } catch (e) { qwenAudioCtx = null; }
+      return qwenAudioCtx;
+    }
+    function qwenStopAudio(cancelPending) {
+      if (cancelPending !== false) qwenAudioRequest++;
+      if (qwenAudioSource) {
+        try { qwenAudioSource.onended = null; qwenAudioSource.stop(0); } catch (e) {}
+        try { qwenAudioSource.disconnect(); } catch (e2) {}
+        qwenAudioSource = null;
+      }
+      gpt2.audioPlay = null;
+      gpt2.audioPending = false;
+    }
+    function qwenPauseAuto() {
+      if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+      gpt2.pauseUntil = 0;
+      gpt2.userStopped = true;
+      gpt2.playing = false;
+    }
+    function qwenClamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+    function qwenPercentile(sorted, p) {
+      if (!sorted.length) return 0;
+      var idx = (sorted.length - 1) * p / 100;
+      var lo = Math.floor(idx), hi = Math.ceil(idx);
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+    }
+    function qwenHashSeed(value) {
+      var x = value >>> 0;
+      x ^= x >>> 16; x = Math.imul(x, 0x7feb352d);
+      x ^= x >>> 15; x = Math.imul(x, 0x846ca68b);
+      x ^= x >>> 16;
+      return x >>> 0;
+    }
+    function qwenHashText(text) {
+      var h = 2166136261;
+      text = String(text == null ? "" : text);
+      for (var i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+    function qwenFft(re, im, inverse) {
+      var n = re.length, i, j, k, len, half, ang, wlenr, wleni, wr, wi, ur, ui, vr, vi, nwr;
+      for (i = 1, j = 0; i < n; i++) {
+        var bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          var tr = re[i]; re[i] = re[j]; re[j] = tr;
+          var ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+      }
+      for (len = 2; len <= n; len <<= 1) {
+        half = len >> 1;
+        ang = (inverse ? 2 : -2) * Math.PI / len;
+        wlenr = Math.cos(ang);
+        wleni = Math.sin(ang);
+        for (i = 0; i < n; i += len) {
+          wr = 1; wi = 0;
+          for (k = 0; k < half; k++) {
+            ur = re[i + k]; ui = im[i + k];
+            vr = re[i + k + half] * wr - im[i + k + half] * wi;
+            vi = re[i + k + half] * wi + im[i + k + half] * wr;
+            re[i + k] = ur + vr; im[i + k] = ui + vi;
+            re[i + k + half] = ur - vr; im[i + k + half] = ui - vi;
+            nwr = wr * wlenr - wi * wleni;
+            wi = wr * wleni + wi * wlenr;
+            wr = nwr;
+          }
+        }
+      }
+      if (inverse) {
+        for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+      }
+    }
+    function qwenDftReal(x) {
+      var N = x.length, M = 1;
+      while (M < 2 * N - 1) M <<= 1;
+      var ar = new Float64Array(M), ai = new Float64Array(M);
+      var br = new Float64Array(M), bi = new Float64Array(M);
+      var n, m, nn, mm, angle, c, s;
+      for (n = 0; n < N; n++) {
+        nn = (n * n) % (2 * N);
+        angle = -Math.PI * nn / N;
+        c = Math.cos(angle); s = Math.sin(angle);
+        ar[n] = x[n] * c;
+        ai[n] = x[n] * s;
+      }
+      br[0] = 1; bi[0] = 0;
+      for (m = 1; m < N; m++) {
+        mm = (m * m) % (2 * N);
+        angle = Math.PI * mm / N;
+        c = Math.cos(angle); s = Math.sin(angle);
+        br[m] = c; bi[m] = s;
+        br[M - m] = c; bi[M - m] = s;
+      }
+      qwenFft(ar, ai, false);
+      qwenFft(br, bi, false);
+      for (n = 0; n < M; n++) {
+        var rr = ar[n] * br[n] - ai[n] * bi[n];
+        var ii = ar[n] * bi[n] + ai[n] * br[n];
+        ar[n] = rr; ai[n] = ii;
+      }
+      qwenFft(ar, ai, true);
+      var outR = new Float64Array(N), outI = new Float64Array(N);
+      for (n = 0; n < N; n++) {
+        nn = (n * n) % (2 * N);
+        angle = -Math.PI * nn / N;
+        c = Math.cos(angle); s = Math.sin(angle);
+        outR[n] = c * ar[n] - s * ai[n];
+        outI[n] = c * ai[n] + s * ar[n];
+      }
+      return { re: outR, im: outI };
+    }
+    function qwenInverseReal(specR, specI, size) {
+      var re = new Float64Array(size), im = new Float64Array(size);
+      var half = size >> 1;
+      for (var k = 1; k < half; k++) {
+        re[k] = specR[k]; im[k] = specI[k];
+        re[size - k] = specR[k]; im[size - k] = -specI[k];
+      }
+      re[half] = specR[half] || 0;
+      qwenFft(re, im, true);
+      return re;
+    }
+    function qwenPeak(table) {
+      var peak = 0;
+      for (var i = 0; i < table.length; i++) {
+        var v = Math.abs(table[i]);
+        if (v > peak) peak = v;
+      }
+      if (peak > 1e-9) {
+        for (var j = 0; j < table.length; j++) table[j] /= peak;
+      }
+      return table;
+    }
+    function qwenAudioStats(sampleIndex) {
+      if (qwenAudioNorm[sampleIndex]) return qwenAudioNorm[sampleIndex];
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      if (!s || !s.attn_out || !s.ffn_out) return null;
+      var att = s.attn_out, ffn = s.ffn_out;
+      var L = att.length, T = att[0].length, D = gpt2.hidden;
+      var sum = new Float64Array(D), sq = new Float64Array(D);
+      for (var l = 0; l < L; l++) {
+        for (var t = 0; t < T; t++) {
+          var a = att[l][t], f = ffn[l][t];
+          for (var d = 0; d < D; d++) {
+            var v = (a[d] || 0) + (f[d] || 0);
+            sum[d] += v;
+            sq[d] += v * v;
+          }
+        }
+      }
+      var n = Math.max(1, L * T);
+      var mean = new Float64Array(D), rms = new Float64Array(D);
+      for (var e = 0; e < D; e++) {
+        mean[e] = sum[e] / n;
+        rms[e] = Math.sqrt(sq[e] / n + 1e-12);
+      }
+      qwenAudioNorm[sampleIndex] = { mean: mean, rms: rms };
+      return qwenAudioNorm[sampleIndex];
+    }
+    function qwenLensEntropy(entry, vocab) {
+      var ps = (entry || []).map(function (d) { return Math.max(0, d.prob || 0); });
+      var sum = 0, H = 0, i;
+      for (i = 0; i < ps.length; i++) sum += ps[i];
+      for (i = 0; i < ps.length; i++) {
+        if (ps[i] > 1e-9) H -= ps[i] * Math.log(ps[i]);
+      }
+      var tail = Math.max(0, 1 - sum);
+      if (tail > 1e-9) H += tail * Math.log(Math.max(2, vocab - ps.length));
+      return qwenClamp(H / Math.log(vocab), 0, 1);
+    }
+    function qwenActEntropy(values) {
+      var sum = 0, i;
+      for (i = 0; i < values.length; i++) sum += Math.abs(values[i]);
+      if (sum < 1e-9) return 0;
+      var H = 0;
+      for (i = 0; i < values.length; i++) {
+        var p = Math.abs(values[i]) / sum;
+        if (p > 1e-9) H -= p * Math.log(p);
+      }
+      return qwenClamp(H / Math.log(values.length), 0, 1);
+    }
+    function qwenCycles(rows, fmax, bright) {
+      var L = rows.length, D = rows[0].length;
+      var km = Math.max(1, Math.min(
+        Math.floor(0.45 * QWEN_AUDIO.sr / Math.max(1, fmax)),
+        QWEN_AUDIO.table / 2 - 1,
+        Math.floor(D / 2),
+        1000
+      ));
+      var out = [];
+      for (var l = 0; l < L; l++) {
+        var row = rows[l];
+        var mean = 0, d;
+        for (d = 0; d < D; d++) mean += row[d];
+        mean /= D;
+        var centered = new Float64Array(D);
+        for (d = 0; d < D; d++) centered[d] = row[d] - mean;
+        var f = qwenDftReal(centered);
+        var specR = new Float64Array(QWEN_AUDIO.table / 2 + 1);
+        var specI = new Float64Array(QWEN_AUDIO.table / 2 + 1);
+        var expo = 1 + (bright[l] || 0);
+        for (var k = 1; k <= km; k++) {
+          var scale = Math.pow(k, -expo);
+          specR[k] = f.re[k] * scale;
+          specI[k] = f.im[k] * scale;
+        }
+        out.push(qwenPeak(qwenInverseReal(specR, specI, QWEN_AUDIO.table)));
+      }
+      return out;
+    }
+    function qwenMakeImpulse(ctx, n) {
+      var buf = ctx.createBuffer(2, n, QWEN_AUDIO.sr);
+      var seed = 1;
+      function rnd() {
+        seed |= 0;
+        seed = (seed + 0x6D2B79F5) | 0;
+        var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function gauss() {
+        var u = 0, v = 0;
+        while (u === 0) u = rnd();
+        while (v === 0) v = rnd();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+      for (var c = 0; c < 2; c++) {
+        var data = buf.getChannelData(c);
+        var sm = new Float32Array(n);
+        var sumSq = 0;
+        for (var i = 0; i < n; i++) {
+          var t = i / QWEN_AUDIO.sr;
+          sm[i] = gauss() * Math.exp(-6.9 * t / QWEN_AUDIO.reverbSecs);
+        }
+        for (var j = 0; j < n; j++) {
+          var acc = 0, cnt = 0;
+          for (var q = -2; q <= 3; q++) {
+            var idx = j + q;
+            if (idx >= 0 && idx < n) { acc += sm[idx]; cnt++; }
+          }
+          sm[j] = cnt ? acc / cnt : 0;
+          sumSq += sm[j] * sm[j];
+        }
+        var norm = Math.sqrt(sumSq) + 1e-9;
+        for (var w = 0; w < n; w++) data[w] = sm[w] / norm;
+      }
+      return buf;
+    }
+    function qwenFinalizeAudio(buffer) {
+      var chans = [];
+      var peak = 0, c, i;
+      for (c = 0; c < buffer.numberOfChannels; c++) {
+        var data = buffer.getChannelData(c);
+        chans.push(data);
+        for (i = 0; i < data.length; i++) {
+          var a = Math.abs(data[i]);
+          if (a > peak) peak = a;
+        }
+      }
+      var inv = peak > 1e-9 ? 1 / peak : 1;
+      var dr = QWEN_AUDIO.drive;
+      var denom = Math.tanh(dr) || 1;
+      var gain = 0.9 * QWEN_AUDIO.volume;
+      for (c = 0; c < chans.length; c++) {
+        var ch = chans[c];
+        for (i = 0; i < ch.length; i++) {
+          ch[i] = Math.tanh(ch[i] * inv * dr) / denom * gain;
+        }
+      }
+      return buffer;
+    }
+    function qwenAudioPayload(sampleIndex, tokenIndex) {
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      var stats = qwenAudioStats(sampleIndex);
+      if (!s || !s.attn_out || !s.ffn_out || !stats) return null;
+      var L = s.attn_out.length, D = gpt2.hidden, T = s.tokens.length;
+      var rows = [], rawNorms = new Float64Array(L);
+      var l, d;
+      for (l = 0; l < L; l++) {
+        var att = s.attn_out[l][tokenIndex] || [];
+        var ffn = s.ffn_out[l][tokenIndex] || [];
+        var row = new Float64Array(D);
+        var rawSq = 0;
+        for (d = 0; d < D; d++) {
+          var raw = (att[d] || 0) + (ffn[d] || 0);
+          rawSq += raw * raw;
+          row[d] = Math.tanh((raw - stats.mean[d]) / (stats.rms[d] * 2 + 1e-9));
+        }
+        rows.push(row);
+        rawNorms[l] = Math.log1p(Math.sqrt(rawSq));
+      }
+      var sorted = Array.prototype.slice.call(rawNorms).sort(function (a, b) { return a - b; });
+      var lo = qwenPercentile(sorted, 5), hi = qwenPercentile(sorted, 95);
+      var loud = new Float64Array(L), bright = new Float64Array(L), semi = new Float64Array(L);
+      var lens = s.lens || [];
+      var vocab = 151936;
+      var maxSemi = 0;
+      var isLast = tokenIndex === T - 1;
+      for (l = 0; l < L; l++) {
+        loud[l] = qwenClamp((rawNorms[l] - lo) / (hi - lo + 1e-9), 0, 1);
+        var h, entry;
+        entry = lens[Math.min(lens.length - 1, l + 1)] || [];
+        var lensEnt = qwenLensEntropy(entry, vocab);
+        if (isLast) {
+          bright[l] = lensEnt;
+          h = qwenHashText(entry[0] ? entry[0].token : "");
+        } else {
+          bright[l] = qwenClamp(0.65 * lensEnt + 0.35 * qwenActEntropy(rows[l]) * 0.55, 0, 1);
+          var best = 0, bestV = -1;
+          for (d = 0; d < D; d++) {
+            var av = Math.abs(rows[l][d]);
+            if (av > bestV) { bestV = av; best = d; }
+          }
+          h = (Math.imul(best + 1, 2654435761) ^
+               Math.imul(tokenIndex + 1, 2246822519) ^
+               Math.imul(l + 1, 3266489917)) >>> 0;
+        }
+        semi[l] = QWEN_AUDIO.scale[(h >>> 8) % QWEN_AUDIO.scale.length];
+        if (semi[l] > maxSemi) maxSemi = semi[l];
+      }
+      var f0 = 440 * Math.pow(2, (QWEN_AUDIO.baseMidi - 69) / 12);
+      var fmax = f0 * Math.pow(2, maxSemi / 12);
+      var cycles = qwenCycles(rows, fmax, bright);
+      var step = Math.max(1, Math.round(QWEN_AUDIO.sr * QWEN_AUDIO.layerMs / 1000));
+      var total = step * L;
+      var left = new Float32Array(total), right = new Float32Array(total);
+      var phase = 0, tb = QWEN_AUDIO.table;
+      for (var i = 0; i < total; i++) {
+        var pos = i / step;
+        var l0 = Math.min(L - 1, Math.floor(pos));
+        var l1 = Math.min(L - 1, l0 + 1);
+        var frac = pos - Math.floor(pos);
+        var w = frac * frac * (3 - 2 * frac);
+        var semiMix = semi[l0] * (1 - w) + semi[l1] * w;
+        var amp0 = (1 - QWEN_AUDIO.ampDepth) + QWEN_AUDIO.ampDepth * Math.pow(loud[l0], 0.7);
+        var amp1 = (1 - QWEN_AUDIO.ampDepth) + QWEN_AUDIO.ampDepth * Math.pow(loud[l1], 0.7);
+        var amp = amp0 * (1 - w) + amp1 * w;
+        phase += f0 * Math.pow(2, semiMix / 12) / QWEN_AUDIO.sr;
+        phase -= Math.floor(phase);
+        var ph = phase * tb;
+        var i0 = Math.floor(ph) % tb;
+        var i1 = (i0 + 1) % tb;
+        var fq = ph - Math.floor(ph);
+        var c0 = cycles[l0], c1 = cycles[l1];
+        var s0 = c0[i0] * (1 - fq) + c0[i1] * fq;
+        var s1 = c1[i0] * (1 - fq) + c1[i1] * fq;
+        var y = (s0 * (1 - w) + s1 * w) * amp;
+        left[i] = y * 0.70710678;
+        right[i] = y * 0.70710678;
+      }
+      var fi = Math.min(total, Math.round(QWEN_AUDIO.sr * QWEN_AUDIO.fadeInMs / 1000));
+      var fo = Math.min(total, Math.round(QWEN_AUDIO.sr * QWEN_AUDIO.fadeOutMs / 1000));
+      var j;
+      if (fi > 0) {
+        for (j = 0; j < fi; j++) {
+          var inGain = fi === 1 ? 1 : j / (fi - 1);
+          left[j] *= inGain; right[j] *= inGain;
+        }
+      }
+      if (fo > 0) {
+        for (j = 0; j < fo; j++) {
+          var outGain = fo === 1 ? 0 : (fo - 1 - j) / (fo - 1);
+          left[total - fo + j] *= outGain;
+          right[total - fo + j] *= outGain;
+        }
+      }
+      return {
+        left: left,
+        right: right,
+        melodyDuration: L * QWEN_AUDIO.layerMs / 1000,
+        layers: L
+      };
+    }
+    function qwenDryBuffer(ctx, payload) {
+      var buf = ctx.createBuffer(2, payload.left.length, QWEN_AUDIO.sr);
+      buf.copyToChannel(payload.left, 0);
+      buf.copyToChannel(payload.right, 1);
+      return buf;
+    }
+    function qwenRenderAudio(payload) {
+      var ctx = qwenAudioContext();
+      var OfflineCtor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var revN = Math.round(QWEN_AUDIO.sr * QWEN_AUDIO.reverbSecs);
+      if (!ctx || !OfflineCtor) {
+        var live = ctx || qwenAudioContext();
+        if (!live) return Promise.reject(new Error("Web Audio unavailable"));
+        return Promise.resolve({ buffer: qwenFinalizeAudio(qwenDryBuffer(live, payload)), melodyDuration: payload.melodyDuration });
+      }
+      var offline;
+      try { offline = new OfflineCtor(2, payload.left.length + revN, QWEN_AUDIO.sr); }
+      catch (e) { offline = null; }
+      if (!offline) {
+        return Promise.resolve({ buffer: qwenFinalizeAudio(qwenDryBuffer(ctx, payload)), melodyDuration: payload.melodyDuration });
+      }
+      var dry = offline.createBuffer(2, payload.left.length, QWEN_AUDIO.sr);
+      dry.copyToChannel(payload.left, 0);
+      dry.copyToChannel(payload.right, 1);
+      var src = offline.createBufferSource();
+      src.buffer = dry;
+      var dryGain = offline.createGain();
+      dryGain.gain.value = 1 - QWEN_AUDIO.reverbWet;
+      var conv = offline.createConvolver();
+      conv.normalize = false;
+      conv.buffer = qwenMakeImpulse(offline, revN);
+      var wetGain = offline.createGain();
+      wetGain.gain.value = QWEN_AUDIO.reverbWet * 2;
+      src.connect(dryGain);
+      dryGain.connect(offline.destination);
+      src.connect(conv);
+      conv.connect(wetGain);
+      wetGain.connect(offline.destination);
+      src.start(0);
+      var rendered = offline.startRendering().then(function (buffer) {
+        return { buffer: qwenFinalizeAudio(buffer), melodyDuration: payload.melodyDuration };
+      });
+      return new Promise(function (resolve) {
+        var settled = false;
+        var fallback = qwenDryBuffer(ctx, payload);
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          resolve({ buffer: qwenFinalizeAudio(fallback), melodyDuration: payload.melodyDuration });
+        }, 1400);
+        rendered.then(function (out) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(out);
+        }, function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve({ buffer: qwenFinalizeAudio(fallback), melodyDuration: payload.melodyDuration });
+        });
+      });
+    }
+    function qwenPlayTokenAudio(sampleIndex, tokenIndex) {
+      var s = gpt2.samples && gpt2.samples[sampleIndex];
+      if (!s) return;
+      if (!s.attn_out || !s.ffn_out) { loadQwenMatrix(sampleIndex); return; }
+      var ctx = qwenAudioContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+      qwenStopAudio(true);
+      var request = ++qwenAudioRequest;
+      gpt2.audioPending = true;
+      gpt2.token = tokenIndex;
+      gpt2.fromToken = tokenIndex;
+      gpt2.tokenMix = 1;
+      gpt2.layer = 0;
+      gpt2.target = 0;
+      gpt2.playing = true;
+      gpt2.userStopped = false;
+      gpt2.pauseUntil = 0;
+      gpt2.nextAt = performance.now() + 1e9;
+      if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
+      sync();
+      draw();
+      ensureLoop();
+      var payload;
+      try { payload = qwenAudioPayload(sampleIndex, tokenIndex); }
+      catch (err) { gpt2.audioPending = false; qlog("audio:error", String(err)); sync(); draw(); return; }
+      if (!payload) { gpt2.audioPending = false; sync(); draw(); return; }
+      qwenRenderAudio(payload).then(function (out) {
+        if (request !== qwenAudioRequest) return;
+        gpt2.audioPending = false;
+        var start = ctx.currentTime + 0.04;
+        var source = ctx.createBufferSource();
+        source.buffer = out.buffer;
+        source.connect(ctx.destination);
+        var play = {
+          sample: sampleIndex,
+          token: tokenIndex,
+          ctx: ctx,
+          start: start,
+          wallStart: performance.now() + 40,
+          melodyDuration: out.melodyDuration,
+          source: source,
+          lastReadout: 0
+        };
+        source.onended = function () {
+          if (gpt2.audioPlay !== play) return;
+          gpt2.audioPlay = null;
+          qwenAudioSource = null;
+          gpt2.layer = GPT2_LAYERS.length - 1;
+          gpt2.target = gpt2.layer;
+          gpt2.playing = false;
+          gpt2.userStopped = true;
+          sync();
+          draw();
+        };
+        gpt2.audioPlay = play;
+        qwenAudioSource = source;
+        gpt2.layer = 0;
+        gpt2.target = 0;
+        gpt2.playing = true;
+        gpt2.userStopped = false;
+        gpt2.pauseUntil = 0;
+        gpt2.nextAt = performance.now() + 1e9;
+        source.start(start);
+        qlog("audio:play", { sample: sampleIndex, token: tokenIndex, seconds: Math.round(out.buffer.duration * 10) / 10 });
+        sync();
+        draw();
+        ensureLoop();
+      }).catch(function (err) {
+        if (request !== qwenAudioRequest) return;
+        gpt2.audioPending = false;
+        qlog("audio:error", String(err));
+        sync();
+        draw();
+      });
+    }
     function qwenPredictionsAsset() {
       return api.asset ? api.asset("gpt2test/qwen_predictions.json") : "gpt2test/qwen_predictions.json";
     }
@@ -489,6 +1035,8 @@
       for (var i = 0; i < total; i++) {
         var tick = document.createElement("i");
         tick.style.bottom = (i / Math.max(1, total - 1) * 100).toFixed(3) + "%";
+        tick.setAttribute("data-layer", String(i));
+        tick.setAttribute("title", "Layer " + i);
         if (i % 5 === 0 || i === total - 1) tick.className = "is-major";
         wrap.appendChild(tick);
       }
@@ -506,7 +1054,10 @@
       if (gpt2Range) {
         var max = Math.max(1, GPT2_LAYERS.length - 1);
         var snapped = Math.round(gpt2.target);
-        var posValue = (gpt2.sliding || Math.abs(gpt2.target - gpt2.layer) > 0.002) ? gpt2.layer : snapped;
+        var posValue;
+        if (gpt2.audioPlay) posValue = Math.round(gpt2.layer);
+        else if (gpt2.sliding || Math.abs(gpt2.target - gpt2.layer) > 0.002) posValue = gpt2.layer;
+        else posValue = snapped;
         gpt2Range.style.setProperty("--pos", (clamp(posValue / max, 0, 1) * 100).toFixed(3) + "%");
         gpt2Range.setAttribute("aria-valuemax", String(GPT2_LAYERS.length - 1));
         gpt2Range.setAttribute("aria-valuenow", String(snapped));
@@ -1350,6 +1901,7 @@
     }
     function setQwenSample(index) {
       if (!gpt2.samples || !gpt2.samples[index]) return;
+      qwenStopAudio(true);
       var wasStopped = gpt2.userStopped;
       gpt2.sample = index;
       if (gpt2.compare === index) {
@@ -1384,6 +1936,14 @@
       sync();
       draw();
       ensureLoop();
+    }
+    function qwenAudioHintHTML() {
+      var text = gpt2.audioPending
+        ? (DE ? "♪ Klang wird berechnet …" : "♪ rendering melody …")
+        : gpt2.audioPlay
+          ? (DE ? "♪ spielt · Layer folgt der Melodie" : "♪ playing · layer follows the melody")
+          : (DE ? "♪ Token anklicken = Melodie" : "♪ click a token = melody");
+      return '<span class="ls-res-audio-hint" style="font:600 9px/1.2 \'Open Sans\',sans-serif;color:var(--ls-gold,#b8862b);white-space:nowrap">' + text + '</span>';
     }
     function qwenCompareReadoutHTML() {
       var sA = gpt2.samples[gpt2.sample];
@@ -1491,6 +2051,7 @@
           '<span style="display:flex;flex-wrap:wrap;gap:3px 4px">' + lensCells.join("") + '</span>'
         : "";
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + "compare" + ' · ' + modeLabel + (gpt2.diffOnly && gpt2.mode === "residual" ? ' · Δ' : '') + '</span>' +
+        qwenAudioHintHTML() +
         '<b>' + (DE ? "Letztes Token: A „" : "last token: A “") + esc(sA.text.trim()) + (DE ? "“ vs B „" : "” vs B “") + esc(sB.text.trim()) + (DE ? "“" : "”") + '</b>' +
         '<span>' + (DE ? "gleiche Werte in Layer " : "similar values in layer ") + li + ': ' + similar + ' / ' + gpt2.hidden + ' (' + (DE ? "≤1 % Abweichung" : "≤1% difference") + ')' +
           ' · ' + (DE ? "größtes Δ hier " : "largest Δ here ") + fmtV(maxHere) + '</span>' +
@@ -1613,6 +2174,7 @@
           '<span style="' + numStyle + ';min-width:6ch">' + fmtSigned(range.max) + '</span>'
         : "";
       return '<span class="ls-res-phase-label">Qwen2-0.5B · ' + modeLabel + (isDiff ? ' · Δ' : '') + '</span>' +
+        qwenAudioHintHTML() +
         '<b>' + gpt2LayerText() + '</b>' +
         '<span style="font-variant-numeric:tabular-nums">' + s.tokens.length + (DE ? " Token · " : " tokens · ") + gpt2.hidden + (isDiff ? (DE ? " Dimensionen · max |Δ| (Schicht) " : " dimensions · max |Δ| (layer) ") : (DE ? " Dimensionen · max |x| (Schicht) " : " dimensions · max |x| (layer) ")) + mxTxt + rangeTxt + (s._loading ? (DE ? " · Matrix lädt …" : " · matrix loading …") : "") + '</span>' +
         '<span style="font-weight:600;color:var(--ls-ink,#17243a);margin-top:2px">' + (DE ? "Top 8 am Ende (Layer 24) für „" : "top 8 at the end (layer 24) for “") + esc(s.text.trim()) + (DE ? "“" : "”") + '</span>' +
@@ -1650,6 +2212,7 @@
         b.textContent = m.label;
         b.setAttribute("aria-pressed", gpt2.mode === m.id ? "true" : "false");
         b.addEventListener("click", function () {
+          qwenStopAudio(true);
           gpt2.mode = m.id;
           gpt2.maxAbs = gpt2MaxAbs();
           gpt2.activity = gpt2Activity();
@@ -1710,6 +2273,7 @@
       diffBox.type = "checkbox";
       diffBox.checked = !!gpt2.diffOnly;
       diffBox.addEventListener("change", function () {
+        qwenStopAudio(true);
         gpt2.diffOnly = diffBox.checked;
         animateDiff(gpt2.diffOnly);
         qlog("diff:toggle", { on: gpt2.diffOnly, mode: gpt2.mode });
@@ -1732,18 +2296,27 @@
         var yMid = y0 + rowH * 0.52;
         var half = Math.max(4, rowH * 0.34);
         var hoverRow = gpt2.hoverToken === t && gpt2.hoverSample === sampleIndex;
-        g.fillStyle = hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
+        var audioRow = !!(gpt2.audioPlay && sampleIndex === gpt2.sample && gpt2.audioPlay.token === t);
+        g.fillStyle = audioRow ? V.alpha(C.gold, 0.2) : hoverRow ? V.alpha(C.gold, 0.08) : (t % 2 ? V.alpha(C.paper2, 0.5) : V.alpha(C.paper, 0.18));
         g.fillRect(left, y0, right - left, rowH);
+        if (audioRow) {
+          g.fillStyle = V.alpha(C.gold, 0.9);
+          g.fillRect(left, y0, 3, rowH);
+        }
         g.strokeStyle = V.alpha(C.line, 0.45);
         g.beginPath(); g.moveTo(left, y0 + rowH); g.lineTo(right, y0 + rowH); g.stroke();
 
         var tk = toks[t];
         var label = String((tk && tk.token != null ? tk.token : tk) || "").replace(/^ /, "") || "␣";
         if (label.length > 12) label = label.slice(0, 11) + "…";
-        g.fillStyle = hoverRow ? C.ink : C.petrol;
+        if (audioRow) label = "♪ " + label;
+        g.fillStyle = audioRow ? C.gold : hoverRow ? C.ink : C.petrol;
         g.font = '700 ' + Math.max(9, Math.min(13, rowH * 0.42)) + 'px "Open Sans", sans-serif';
         g.textAlign = "left"; g.textBaseline = "middle";
         g.fillText(label, left + 2, yMid);
+        if (sampleIndex === gpt2.sample) {
+          gpt2.tokenHits.push({ i: t, sample: sampleIndex, x: left, y: y0, w: Math.max(8, plotX - left - 4), h: rowH });
+        }
 
         g.strokeStyle = V.alpha(C.lineStrong, 0.35);
         g.setLineDash([2, 3]);
@@ -1990,6 +2563,7 @@
       }
       var lb = target.closest("[data-qwen-layer]");
       if (lb) {
+        qwenStopAudio(true);
         var li = parseInt(lb.getAttribute("data-qwen-layer"), 10) || 0;
         gpt2.target = li;
         gpt2.userStopped = true;
@@ -2165,10 +2739,10 @@
         if (typeof buildQwenControls === "function" && (!layerRow.querySelector(".ls-res-sentence") || gpt2.controlsMode !== gpt2.mode)) buildQwenControls();
         renderQwenReadout(fadeReadout);
         var gAria = gpt2.samples
-          ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable.")
+          ? (DE ? "Qwen2-0.5B-Residualstrom: " + gpt2.data.length + " Tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " Dimensionen, waagrecht scrollbar. Token anklicken spielt eine Melodie und bewegt den Layer-Regler." : "Qwen2-0.5B residual stream: " + gpt2.data.length + " tokens, " + gpt2LayerText() + ". " + gpt2.hidden + " dimensions, horizontally scrollable. Click a token to play a melody and move the layer slider.")
           : (DE ? "Qwen-Aktivierungen werden geladen." : "Qwen activations are loading.");
         canvas.setAttribute("aria-label", gAria);
-        canvas.setAttribute("data-tip", DE ? "Qwen2-0.5B: alle Tokens durch 24 Blöcke; waagrecht scrollen zeigt alle 896 Dimensionen." : "Qwen2-0.5B: all tokens through 24 blocks; scroll sideways to see all 896 dimensions.");
+        canvas.setAttribute("data-tip", DE ? "Qwen2-0.5B: alle Tokens durch 24 Blöcke; Token anklicken = Melodie; waagrecht scrollen zeigt alle 896 Dimensionen." : "Qwen2-0.5B: all tokens through 24 blocks; click a token = melody; scroll sideways to see all 896 dimensions.");
         return;
       }
       if (streamNote) {
@@ -2256,6 +2830,27 @@
       }
     }
     function stepGpt2(now) {
+      if (gpt2.audioPlay) {
+        var audio = gpt2.audioPlay;
+        var elapsed = Math.max(0, now - audio.wallStart) / 1000;
+        var progress = clamp(elapsed / Math.max(0.001, audio.melodyDuration), 0, 1);
+        gpt2.layer = progress * (GPT2_LAYERS.length - 1);
+        gpt2.target = gpt2.layer;
+        if (!audio.lastReadout || now - audio.lastReadout > 90) {
+          audio.lastReadout = now;
+          scheduleQwenReadout();
+        }
+        if (progress >= 1) {
+          gpt2.audioPlay = null;
+          gpt2.layer = GPT2_LAYERS.length - 1;
+          gpt2.target = gpt2.layer;
+          gpt2.playing = false;
+          gpt2.userStopped = true;
+          sync();
+          draw();
+        }
+        return;
+      }
       if (gpt2.diffStart) {
         var dt = clamp((now - gpt2.diffStart) / 620, 0, 1);
         gpt2.diffMix = gpt2.diffFrom + (gpt2.diffTarget - gpt2.diffFrom) * ease(dt);
@@ -2311,7 +2906,7 @@
     }
     function ensureLoop() {
       if (raf || !running) return;
-      if (reduced) return;
+      if (reduced && !gpt2.audioPlay) return;
       raf = requestAnimationFrame(loop);
     }
     function loop(now) {
@@ -2321,8 +2916,8 @@
       stepGpt2(now);
       if (phase === "gpt2") syncGpt2Slider();
       draw(now);
-      if (running && !reduced && (phase === "stream" || noteStart ||
-        (phase === "gpt2" && (gpt2.playing || gpt2.diffStart || gpt2.diffLayerStart || Math.abs(gpt2.target - gpt2.layer) > 0.002)))) ensureLoop();
+      if (running && (!reduced || gpt2.audioPlay) && (phase === "stream" || noteStart ||
+        (phase === "gpt2" && (gpt2.playing || gpt2.audioPlay || gpt2.diffStart || gpt2.diffLayerStart || Math.abs(gpt2.target - gpt2.layer) > 0.002)))) ensureLoop();
     }
     function resetStream() {
       baseShown = START_BASE.slice(); attnShown = zeros(); ffnShown = zeros();
@@ -2335,6 +2930,7 @@
     }
     function setPhase(next) {
       if (separate || next === phase) return;
+      qwenStopAudio(true);
       phase = next;
       if (phase === "notebook") {
         layer = NOTE_LAYERS.length;
@@ -2360,6 +2956,7 @@
     }
     function next() {
       if (phase === "gpt2") {
+        qwenStopAudio(true);
         if (!gpt2.samples) { loadGpt2Data(); return true; }
         if (gpt2.target < GPT2_LAYERS.length - 1) {
           if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
@@ -2414,6 +3011,7 @@
     }
     function prev() {
       if (phase === "gpt2") {
+        qwenStopAudio(true);
         if (gpt2.target > 0) {
           if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
           gpt2.pauseUntil = 0;
@@ -2518,7 +3116,7 @@
         var gd = gh ? gh.dim : -1;
         var gt = gh ? gh.token : -1;
         var gs = gh && gh.sample != null ? gh.sample : -1;
-        canvas.style.cursor = gh ? "help" : "default";
+        canvas.style.cursor = gh ? "pointer" : "default";
         if (gd !== gpt2.hoverDim || gt !== gpt2.hoverToken || gs !== gpt2.hoverSample) {
           gpt2.hoverDim = gd;
           gpt2.hoverToken = gt;
@@ -2554,7 +3152,7 @@
         for (var ti = 0; ti < gpt2.tokenHits.length; ti++) {
           var th = gpt2.tokenHits[ti];
           if (x >= th.x && x <= th.x + th.w && y >= th.y && y <= th.y + th.h) {
-            return (DE ? "Token " : "token ") + JSON.stringify(gpt2.data[th.i].token) + " · #" + (th.i + 1);
+            return (DE ? "Token " : "token ") + JSON.stringify(gpt2.data[th.i].token) + " · #" + (th.i + 1) + (DE ? " · anklicken = Melodie" : " · click = melody");
           }
         }
         for (var bi = 0; bi < gpt2.hits.length; bi++) {
@@ -2569,11 +3167,11 @@
             var tok = String(tokRaw || "").replace(/^ /, "") || "␣";
             var tag = gpt2.compare >= 0 ? (sampleIndex === gpt2.sample ? "A · " : "B · ") : "";
             if (gpt2.diffOnly && gpt2.mode === "residual") {
-              return tag + tok + " · d" + (bh.dim + 1) + " · Δ " + (delta >= 0 ? "+" : "") + delta.toFixed(3);
+              return tag + tok + " · d" + (bh.dim + 1) + " · Δ " + (delta >= 0 ? "+" : "") + delta.toFixed(3) + (DE ? " · Klick = Melodie" : " · click = melody");
             }
             return tag + tok + " · d" + (bh.dim + 1) + " · " + (DE ? "vorher " : "previous ") + (prev[bh.dim] || 0).toFixed(3) +
               (DE ? " → jetzt " : " → now ") + (vals[bh.dim] || 0).toFixed(3) +
-              (DE ? " · Δ " : " · Δ ") + (delta >= 0 ? "+" : "") + delta.toFixed(3);
+              (DE ? " · Δ " : " · Δ ") + (delta >= 0 ? "+" : "") + delta.toFixed(3) + (DE ? " · Klick = Melodie" : " · click = melody");
           }
         }
         return "";
@@ -2620,23 +3218,13 @@
           return;
         }
         if (gh.sample != null && gh.sample !== gpt2.sample) return;
-        if (gh.kind === "token") {
-          gpt2.token = gh.i;
-          gpt2.layer = 0;
-          gpt2.target = 0;
-          gpt2.playing = true;
-          gpt2.maxAbs = gpt2MaxAbs();
-          gpt2.activity = gpt2Activity();
-          gpt2.nextAt = performance.now() + 1000;
-          sync();
-          draw();
-          ensureLoop();
+        if (gh.kind === "token" || gh.kind === "bar") {
+          qwenPauseAuto();
+          qwenPlayTokenAudio(gpt2.sample, gh.kind === "bar" ? gh.token : gh.i);
         } else if (gh.kind === "layer") {
-          if (gpt2ResumeTimer) { clearTimeout(gpt2ResumeTimer); gpt2ResumeTimer = 0; }
-          gpt2.pauseUntil = 0;
+          qwenPauseAuto();
+          qwenStopAudio(true);
           gpt2.target = gh.i;
-          gpt2.playing = true;
-          gpt2.nextAt = performance.now() + 1400;
           if (gh.i === 0) gpt2.layer = 0;
           sync();
           draw();
@@ -2665,6 +3253,7 @@
     return {
       update: function (s) {
         if (s && s.phase) {
+          qwenStopAudio(true);
           var wasGpt2 = phase === "gpt2";
           separate = true;
           phase = s.phase === "stream" ? "stream" : s.phase === "gpt2" ? "gpt2" : "notebook";
@@ -2707,6 +3296,7 @@
       onKey: function (e) { return api.util.arrowKey(e, next, prev); },
       resize: resize,
       pause: function () {
+        qwenStopAudio(true);
         running = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
@@ -2716,9 +3306,10 @@
         running = true;
         draw();
         if (phase === "stream" || noteStart ||
-          (phase === "gpt2" && (gpt2.playing || gpt2.diffStart || Math.abs(gpt2.target - gpt2.layer) > 0.002))) ensureLoop();
+          (phase === "gpt2" && (gpt2.playing || gpt2.audioPlay || gpt2.diffStart || Math.abs(gpt2.target - gpt2.layer) > 0.002))) ensureLoop();
       },
       destroy: function () {
+        qwenStopAudio(true);
         running = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;

@@ -185,6 +185,10 @@
         '<header class="ls-rag-pdf-head"><span class="ls-rag-pdf-brand">' + esc(ARTICLE.brand) + '</span><span class="ls-rag-pdf-series">' + esc(ARTICLE.series) + '</span><span class="ls-rag-pdf-page">' + esc(ARTICLE.page) + '</span></header>' +
         '<div class="ls-rag-pdf-title"><span>' + esc(ARTICLE.kicker) + '</span><h2>' + esc(ARTICLE.title) + '</h2></div>' +
         '<div class="ls-rag-pdf-body">' +
+          '<div class="ls-rag-pdf-media ls-rag-pdf-media--left">' +
+            figureHTML("octopus") +
+            figureHTML("colossal") +
+          '</div>' +
           '<div class="ls-rag-pdf-flow">' +
             '<section class="ls-rag-pdf-chunk" data-c="4815" data-angle="12" title="' + esc(chunkTitle("4815", ARTICLE.paragraphs[0].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[0].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[0].text) + '</p></section>' +
             '<section class="ls-rag-pdf-chunk" data-c="4816" data-angle="19" title="' + esc(chunkTitle("4816", ARTICLE.paragraphs[1].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[1].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[1].text) + '</p></section>' +
@@ -209,8 +213,6 @@
             fillerFigureHTML() +
             '<section class="ls-rag-pdf-chunk" data-c="4820" data-angle="88" title="' + esc(chunkTitle("4820", ARTICLE.paragraphs[5].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[5].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[5].text) + '</p></section>' +
             '<section class="ls-rag-pdf-chunk" data-c="4821" data-angle="91" title="' + esc(chunkTitle("4821", ARTICLE.paragraphs[6].heading)) + '"><h3>' + esc(ARTICLE.paragraphs[6].heading) + '</h3><p>' + esc(ARTICLE.paragraphs[6].text) + '</p></section>' +
-            figureHTML("colossal") +
-            figureHTML("octopus") +
           '</div>' +
         '</div>' +
         '<footer class="ls-rag-pdf-foot"><span>' + esc(L("Enzyklopädie · Kraken", "Encyclopædia · octopodes")) + '</span><span>' + esc(L("Seite 417", "page 417")) + '</span></footer>' +
