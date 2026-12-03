@@ -2607,8 +2607,9 @@ h1,h2,h3,h4{
 .ls-agents-tag{color:var(--ls-petrol)}
 .ls-agents-ellipsis{color:var(--ls-gold)}
 
-/* Hallucination types: centred layout and visible source excerpts */
-.ls-htl-scene{justify-content:center}
+/* Hallucination types: fill the available stage and keep source excerpts visible */
+.ls-htl-scene{justify-content:flex-start}
+.ls-htl-grid{flex:1 1 auto}
 .ls-htl-source-text{border-left:3px solid var(--ls-gold);background:rgba(159,151,0,.06);padding:5px 7px;margin-bottom:4px}
 .ls-htl-source-text span{display:block;font:600 var(--ls-fs-micro) "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-muted)}
 .ls-htl-source-text p{margin:2px 0 0;font:var(--ls-fs-ui-sm)/1.45 "Open Sans",sans-serif;color:var(--ls-soft)}

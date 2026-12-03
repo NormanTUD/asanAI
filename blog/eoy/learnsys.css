@@ -6704,7 +6704,7 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 
 /* Polished readability passes for the three densest scenes. */
 .ls-hx-scene{--ls-fs-micro:10.5px;--ls-fs-ui-sm:12px;--ls-fs-ui:13.5px;--ls-fs-h3:15px;gap:11px;padding:7px 9px}
-.ls-hx-scene .ls-hx-hero{height:clamp(430px,60vh,560px)}
+.ls-hx-scene .ls-hx-hero{flex:1 1 auto;height:auto;min-height:clamp(430px,60vh,560px)}
 .ls-hx-scene .ls-hx-chips{gap:6px}
 .ls-hx-scene .ls-hx-chip{font-size:11px;padding:6px 10px;min-height:32px}
 .ls-hx-scene .ls-hx-chip-icon{font-size:13px;min-width:18px}

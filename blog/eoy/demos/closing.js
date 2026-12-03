@@ -43,7 +43,7 @@
         '</div>' +
         '<figure class="ls-closing-video">' +
           '<div class="ls-closing-video-frame">' +
-            '<iframe src="' + videoSrc + '" title="' + esc(videoTitle) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+            '<iframe src="' + videoSrc + '" title="' + esc(videoTitle) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
           '</div>' +
           '<figcaption>Video · <a href="' + videoUrl + '" target="_blank" rel="noopener">YouTube</a></figcaption>' +
         '</figure>' +
