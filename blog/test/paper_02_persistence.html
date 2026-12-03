@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Persistence · Paper Lab</title>
+<meta name="description" content="Neural Persistence: Wie die Topologie der Gewichte eines Netzes zu einer Komplexitätsmaßzahl wird, erklärt an Rieck et al. (2019).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_01_topology.html">Vorheriges</a>
+    <a href="paper_03_gap_tda.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 02 · Komplexität</p>
+      <h1>Was die <em>Gewichte</em> zusammenhalten</h1>
+      <p class="lede">Man kann ein Netz nach seiner Trefferquote beurteilen. Man kann es auch als Gebirge aus gewichteten Kanten lesen und fragen, welche Struktur darin steckt.</p>
+      <p class="paperline"><b>Neural Persistence: A Complexity Measure for Deep Neural Networks Using Algebraic Topology</b> · Bastian Rieck et al. · ICLR 2019 · arXiv:1812.09764</p>
+      <div class="chips">
+        <span class="chip"><b>Graph</b> aus Gewichten</span>
+        <span class="chip"><b>Filtration</b> nach Stärke</span>
+        <span class="chip"><b>p-Norm</b> der Lebensdauern</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Ein Netz hat mehr Eigenschaften als seine Fehlerkurve</h2>
+      <div class="prose">
+        <p>Die üblichen Werkzeuge betrachten ein Netz von außen. Man misst den Trainingsverlust, die Validierungsgenauigkeit, oder man schiebt Eingaben hinein und schaut auf die Ausgaben. Diese Sicht sagt viel über das Verhalten auf Daten, aber wenig über die Struktur, die in den Gewichten selbst steckt.</p>
+        <p>Zwei Netze können dieselbe Genauigkeit erreichen und trotzdem völlig unterschiedlich organisiert sein. Das eine hat viele starke, redundante Verbindungen. Das andere hat gelernt, mit wenigen präzisen Kanten auszukommen. Ein Maß, das diesen Unterschied sichtbar macht, müsste aus den Gewichten allein kommen, ohne Trainingsdaten und ohne einen Forward Pass.</p>
+        <p>Genau das schlägt <em>Neural Persistence</em> vor. Das Netz wird als gewichteter, geschichteter Graph gelesen. Seine Kanten werden nach Stärke gefiltert. Aus der Art, wie die Komponenten dabei verschmelzen, entsteht eine Zahl, die beschreibt, wie viel multiskalige Struktur das Netz trägt.</p>
+      </div>
+      <div class="insight">Ein Netz ist nicht nur eine Funktion. Es ist auch ein <b>Graph mit einer Verteilung von Kantengewichten</b>. Diese Verteilung lässt sich topologisch lesen.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Kanten langsam einblenden</h2>
+      <div class="prose">
+        <p>Man stelle sich alle Neuronen als Knoten vor. Jede Verbindung zwischen zwei Neuronen ist eine Kante, und ihr Gewicht bestimmt, wie stark sie ist. Die Schichten bilden eine Stratifizierung: Kanten laufen nur zwischen benachbarten Schichten, und die Lage im Netz ist Teil der Struktur.</p>
+        <p>Nun dreht man an einem Schwellwert. Bei einem sehr kleinen Schwellwert sind nur die stärksten Kanten sichtbar. Viele Knoten stehen allein. Erhöht man den Schwellwert, erscheinen schwächere Kanten, und getrennte Komponenten verschmelzen. Jede Verschmelzung ist ein topologisches Ereignis. Sie hat einen Geburtspunkt und einen Todespunkt im Filtrationsparameter.</p>
+        <p>Die Gesamtheit dieser Ereignisse ist das Persistenzdiagramm. Daraus bildet das Papier eine p-Norm. Für p = 2 ist das die Wurzel aus der Summe der quadrierten Lebensdauern. Kurze Lebensdauern bedeuten, dass eine Verbindung schnell wieder in einer größeren Komponente aufgeht. Lange Lebensdauern bedeuten, dass eine Struktur über viele Skalen hinweg bestehen bleibt.</p>
+      </div>
+      <div class="formula"><span class="lbl">Neural Persistence</span>
+        NP<sub>p</sub>(G) = ( Σ<sub>(b,d) ∈ D(G)</sub> (d − b)<sup>p</sup> )<sup>1/p</sup>
+        <span class="dim">· G ist der gewichtete, geschichtete Graph, D(G) sein Persistenzdiagramm, b und d sind Geburt und Tod einer Komponente</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Die Zahl spiegelt gute Praxis</h2>
+      <div class="prose">
+        <p>Die Autoren zeigen, dass Neural Persistence mit bekannten Best Practices der Deep-Learning-Community zusammenhängt. Dropout und Batch Normalization verändern die Maßzahl in einer Weise, die zu ihrer Funktion passt. Dropout entfernt Verbindungen und senkt die strukturelle Komplexität. Batch Normalization rebalanciert das Netz und verändert die Verteilung der Kantengewichte.</p>
+        <p>Daraus leiten sie ein Abbruchkriterium für das Training ab. Wenn die Neural Persistence über mehrere Epochen stabil bleibt, wird das Training beendet. Auf ihren Datensätzen erreicht dieses Kriterium ähnliche Genauigkeiten wie Early Stopping auf dem Validierungsverlust, braucht aber weniger Epochen. Der interessante Punkt ist, dass das Kriterium ohne Validierungsdaten auskommt. Es liest nur die Gewichte.</p>
+        <p>Das ist kein Zufall. Während des Trainings verändert sich nicht nur die Loss-Landschaft, sondern auch die Organisation der Gewichte. Ein Netz, das noch lernt, baut Kanten um, verstärkt manche Verbindungen und löst andere. Wenn diese Reorganisation zur Ruhe kommt, hat das Netz aufgehört, seine Struktur wesentlich zu verändern. Weitere Epochen können dann vor allem die vorhandene Struktur feinjustieren.</p>
+      </div>
+      <div class="insight lime">Neural Persistence ist ein <b>Daten-unabhängiges Struktursignal</b>: Es beschreibt, wie das Netz gebaut ist, nicht nur, was es auf einem Testset tut.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Persistenz misst Redundanz und Reichweite</h2>
+      <div class="prose">
+        <p>Eine topologische Filtration ist geduldig. Sie zwingt das Netz, seine Kanten in einer festen Reihenfolge preiszugeben. Starke Kanten erscheinen früh und verbinden weit entfernte Teile des Graphen. Schwache Kanten erscheinen spät und verbinden oft nur noch Reste. Die Lebensdauer einer Komponente sagt, über welchen Bereich von Kantenstärken sie eigenständig bleibt.</p>
+        <p>Ein Netz mit vielen starken, gut verteilten Verbindungen hat viele frühe Verschmelzungen und damit eine andere Persistenzstruktur als ein Netz, dessen Verbindungen fast alle gleich schwach sind. Dropout macht aus starken Kanten schwache oder entfernt sie ganz. Batch Normalization verschiebt die Skala. Beide Eingriffe verändern die Filtration und damit die Zahl.</p>
+        <p>Das Maß ist außerdem invariant gegenüber einer Umsortierung der Neuronen innerhalb einer Schicht. Es hängt nicht davon ab, welcher Knoten in der Matrix an welcher Position steht, sondern davon, wie die Gewichte relativ zueinander verteilt sind. Das passt zu der Idee, dass die relevante Struktur eines Netzes nicht an einzelnen Indizes hängt.</p>
+      </div>
+      <div class="formula"><span class="lbl">Was die Filtration sichtbar macht</span>
+        starke Kante &nbsp;→&nbsp; frühe Verschmelzung &nbsp;→&nbsp; kurze Lebensdauer<br>
+        schwache Kante &nbsp;→&nbsp; späte Verschmelzung &nbsp;→&nbsp; lange Lebensdauer
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Maß, kein Beweis</h2>
+      <div class="prose">
+        <p>Neural Persistence ist eine Heuristik. Sie sagt nicht, ob ein Netz generalisiert, und sie liefert keine obere Schranke für den Generalisierungsfehler. Zwei Netze mit derselben Zahl können sich in ihrer Funktion stark unterscheiden. Die Zahl fasst eine bestimmte Art von Struktur zusammen, nicht das ganze Netz.</p>
+        <p>Das Ergebnis hängt auch von der Konstruktion des Graphen ab. Welche Einheiten als Knoten zählen, ob man einzelne Gewichte oder ganze Blöcke betrachtet, wie man die Schichten stratifiziert: All das verändert die Filtration. Das Papier macht diese Wahl explizit, aber es gibt keine universell richtige Granularität.</p>
+        <p>Das Abbruchkriterium ist empirisch. Es wurde auf bestimmten Architekturen und Datensätzen geprüft. Es ersetzt den Validierungsverlust nicht in jeder Situation. Es ist ein zusätzliches Signal, das besonders dann nützlich ist, wenn man keine großen Validierungssplits hat oder wenn man verstehen will, ob sich die innere Organisation noch verändert.</p>
+      </div>
+      <div class="insight warn">Die Stärke des Papiers ist die Bescheidenheit: <b>Es baut ein strukturelles Maß und zeigt, wofür es nützlich ist, ohne daraus eine allgemeine Theorie des Lernens zu machen.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Kanten einblenden, Komponenten verschmelzen</h2>
+      <div class="prose">
+        <p>Links siehst du ein kleines geschichtetes Netz mit 30 Knoten und 180 möglichen Kanten. Der Regler <b>Schwelle</b> legt fest, welche Kanten sichtbar sind. Bei niedriger Schwelle siehst du nur die stärksten Verbindungen. Erhöhe sie, und die farbigen Komponenten wachsen zusammen. Rechts zeigt der Barcode, wann welche Komponente verschmilzt. Die gelbe Linie markiert deine aktuelle Schwelle.</p>
+        <p><b>Dropout</b> entfernt Kanten deterministisch. <b>BatchNorm</b> komprimiert die Gewichte um die Mitte. Der Regler <b>Norm</b> wechselt zwischen der 1-Norm und der 2-Norm für die Lebensdauern. Beobachte, wie sich NP verändert, während die Zahl der Komponenten gleich bleibt. NP ist eine Eigenschaft des ganzen Graphen, nicht nur der aktuellen Schwelle.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="persistence" aria-label="Geschichteter Graph, Filtration und Persistenz-Barcode"></canvas>
+          <span class="hint">Schwelle erhöhen · Dropout und Norm vergleichen</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="p-thr">Schwelle t</label><output data-for="threshold">0,35</output></div>
+            <input id="p-thr" type="range" min="0" max="1" step="0.01" value="0.35" data-ctl="threshold">
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="p-drop">Dropout</label><output data-for="dropout">0,00</output></div>
+            <input id="p-drop" type="range" min="0" max="0.8" step="0.05" value="0" data-ctl="dropout">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>BatchNorm</label></div>
+            <div class="seg">
+              <button type="button" data-seg="bn" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="bn" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Norm</label></div>
+            <div class="seg">
+              <button type="button" data-seg="norm" data-val="p1">p = 1</button>
+              <button type="button" data-seg="norm" data-val="p2" class="on">p = 2</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Neu ziehen</label></div>
+            <div class="seg"><button type="button" data-action="shuffle">Gewichte mischen</button></div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematische 0-dimensionale Filtration. Die Zahl NP ist die p-Norm der Verschmelzungs-Lebensdauern, nicht die exakte Formel des Papiers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Rieck und Kollegen definieren Neural Persistence auf gewichteten, geschichteten Graphen. Sie zeigen den Zusammenhang mit Dropout und Batch Normalization und leiten ein Abbruchkriterium ab, das ohne Validierungsdaten auskommt.</p>
+        <a class="btn" href="https://arxiv.org/abs/1812.09764" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_01_topology.html"><span class="dir">Zurück</span><strong>Topologie tiefer Netze</strong></a>
+        <a class="right" href="paper_03_gap_tda.html"><span class="dir">Weiter</span><strong>Generalisierungslücke</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

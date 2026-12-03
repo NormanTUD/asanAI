@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generalisierungslücke aus Topologie · Paper Lab</title>
+<meta name="description" content="Wie persistente Homologie von Aktivierungsgraphen die Generalisierungslücke vorhersagt, erklärt an Ballester et al. (2024).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_02_persistence.html">Vorheriges</a>
+    <a href="paper_04_induction_heads.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 03 · Generalisierung</p>
+      <h1>Die Lücke hat eine <em>Form</em></h1>
+      <p class="lede">Wie weit ein Netz zwischen Training und Test auseinanderfällt, steckt nicht nur in seiner Größe. Es steckt in der Art, wie seine Neuronen gemeinsam feuern.</p>
+      <p class="paperline"><b>Predicting the generalization gap in neural networks using topological data analysis</b> · Rubén Ballester et al. · Neurocomputing 596, 2024 · arXiv:2203.12330</p>
+      <div class="chips">
+        <span class="chip"><b>Korrelationen</b> zwischen Neuronen</span>
+        <span class="chip"><b>Persistenz</b> als Fingerabdruck</span>
+        <span class="chip"><b>Vorhersage</b> ohne Testset</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Die Lücke braucht normalerweise ein Testset</h2>
+      <div class="prose">
+        <p>Der Trainingsfehler sagt, wie gut ein Netz die Beispiele kennt, die es gesehen hat. Der Testfehler sagt, wie gut es auf neue Beispiele überträgt. Die Differenz ist die Generalisierungslücke. Wer sie messen will, braucht Daten, die das Netz nicht gesehen hat. Genau diese Daten fehlen oft, wenn man viele Modelle vergleichen oder ein Modell ohne sauberen Split beurteilen will.</p>
+        <p>Einfache Ersatzgrößen wie die Parameterzahl oder die Norm der Gewichte sind unzuverlässig. Zwei Netze mit gleicher Größe können sehr unterschiedlich generalisieren. Die Zahl der Parameter beschreibt den Vorrat an Möglichkeiten, nicht die Art, wie das Netz ihn nutzt. Gesucht ist ein Signal, das aus dem trainierten Modell selbst kommt und etwas über seine innere Organisation verrät.</p>
+        <p>Das Papier baut dieses Signal aus der Topologie der Aktivierungen. Nach dem Training werden die Neuronen eines Netzes miteinander in Beziehung gesetzt. Aus diesen Beziehungen entsteht ein gewichteter Graph. Seine persistente Homologie liefert eine Beschreibung der inneren Geometrie, die mit der Generalisierungslücke zusammenhängt.</p>
+      </div>
+      <div class="insight">Die Lücke ist kein reines Zufallsprodukt des Testdatensatzes. Sie hat eine <b>innere Signatur im trainierten Netz</b>. Diese Signatur ist topologisch.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Neuronen, die gemeinsam feuern, bilden einen Graphen</h2>
+      <div class="prose">
+        <p>Für eine Schicht oder für das ganze Netz werden die Aktivierungen auf den Trainingsdaten gesammelt. Dann wird gemessen, wie stark die Aktivierungen verschiedener Neuronen miteinander korrelieren. Hohe Korrelation bedeutet, dass zwei Einheiten gemeinsam an- und ausgehen. Diese Beziehungen werden als gewichteter Graph dargestellt: Knoten sind Neuronen, Kanten sind Korrelationen.</p>
+        <p>Auf diesem Graphen läuft eine persistente Homologie. Sie beschreibt, welche Komponenten sich bilden, welche Schleifen entstehen und wie lange diese Strukturen über verschiedene Schwellen hinweg bestehen. Das Ergebnis ist ein Persistenzdiagramm. Aus ihm werden numerische Zusammenfassungen gebildet, etwa die Verteilung der Lebensdauern oder die p-Norm der Diagramme.</p>
+        <p>Diese Zusammenfassungen sind die Eingabe für einen einfachen Prädiktor. Der Prädiktor lernt aus vielen trainierten Modellen, welche topologische Signatur zu welcher Generalisierungslücke gehört. Er sagt die Lücke voraus, ohne dass man für das einzelne Modell einen Testsplit braucht. Die Topologie ersetzt den Testsplit nicht vollständig, aber sie liefert ein Signal, das aus dem Modell selbst kommt.</p>
+      </div>
+      <div class="formula"><span class="lbl">Der Prädiktor</span>
+        gap(f) = R<sub>test</sub>(f) − R<sub>train</sub>(f) &nbsp;·&nbsp; ĝ = φ( PD(G<sub>1</sub>), …, PD(G<sub>L</sub>) )
+        <span class="dim">· G<sub>l</sub> ist der Aktivierungsgraph einer Schicht, PD sein Persistenzdiagramm, φ ein gelernter Prädiktor</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Die Topologie sagt die Lücke voraus</h2>
+      <div class="prose">
+        <p>Die Autoren testen den Ansatz auf zwei Bildklassifikationsaufgaben, CIFAR10 und SVHN. Sie vergleichen verschiedene numerische Zusammenfassungen der Persistenzdiagramme. Eine Kombination dieser Zusammenfassungen sagt die Generalisierungslücke genau voraus. Das Ergebnis ist kompetitiv gegenüber etablierten Methoden, die auf andere Weise versuchen, die Lücke zu schätzen.</p>
+        <p>Der wichtigste Punkt ist nicht nur die Genauigkeit, sondern die Richtung. Die Topologie liefert eine Erklärung dafür, warum Modelle mit ähnlichem Trainingsfehler unterschiedlich generalisieren. Die innere Geometrie unterscheidet sich. Ein Modell, das seine Aktivierungen in viele kleine, fragile Cluster aufteilt, verhält sich anders als eines, dessen Aktivierungen eine robuste, großskalige Struktur bilden.</p>
+        <p>Die Autoren betonen, dass die Vorhersage ohne einen separaten Testsplit für das einzelne Modell möglich ist. Der Prädiktor wurde auf einer Sammlung von Modellen trainiert. Für ein neues Modell genügt dann die Messung seiner Aktivierungsgraphen. Das macht den Ansatz attraktiv für Situationen, in denen Testdaten knapp oder teuer sind.</p>
+      </div>
+      <div class="insight lime">Die Topologie ist hier kein Selbstzweck. Sie ist eine <b>kompakte Beschreibung der inneren Nutzung von Kapazität</b>, und diese Beschreibung korreliert mit dem, was man eigentlich wissen will.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Gleiche Größe, andere innere Ordnung</h2>
+      <div class="prose">
+        <p>Ein Netz kann seine Kapazität auf sehr verschiedene Weise ausgeben. Es kann redundante, breit verteilte Repräsentationen lernen, oder es kann wenige, scharfe Merkmale isolieren. Beide Strategien können den Trainingsfehler senken. Auf neuen Daten verhalten sie sich aber unterschiedlich. Die Aktivierungskorrelationen machen diesen Unterschied sichtbar, weil sie zeigen, welche Einheiten gemeinsam tragen und welche unabhängig bleiben.</p>
+        <p>Persistente Homologie ist für diese Aufgabe gut geeignet, weil sie mehrere Skalen gleichzeitig betrachtet. Ein einzelner Schwellwert würde nur eine Momentaufnahme liefern. Die Persistenz beschreibt, welche Strukturen über einen ganzen Bereich von Schwellwerten stabil bleiben. Genau diese Stabilität unterscheidet eine robuste Repräsentation von einer, die bei kleinen Änderungen auseinanderfällt.</p>
+        <p>Der Prädiktor muss dabei nicht die ganze Persistenzlandschaft verstehen. Es genügt, dass die numerischen Zusammenfassungen systematisch mit der Lücke variieren. Das Papier zeigt, dass diese Variation stark genug ist, um nützlich zu sein. Die Topologie liefert damit eine Brücke zwischen der inneren Geometrie und einer Größe, die normalerweise nur von außen messbar ist.</p>
+      </div>
+      <div class="formula"><span class="lbl">Zwei Modelle, zwei innere Ordnungen</span>
+        gleicher Trainingsfehler &nbsp;→&nbsp; verschiedene Aktivierungsgraphen &nbsp;→&nbsp; verschiedene Persistenz &nbsp;→&nbsp; verschiedene Lücke
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Vorhersage ist nicht Erklärung</h2>
+      <div class="prose">
+        <p>Der Prädiktor wird auf einer Sammlung von Modellen trainiert. Er lernt den Zusammenhang zwischen topologischen Zusammenfassungen und Lücke für diese Verteilung von Architekturen, Daten und Trainingsverfahren. Ob er auf eine ganz andere Aufgabe oder Architektur überträgt, ist eine offene empirische Frage. Die Studie zeigt den Zusammenhang auf zwei Bilddatensätzen, nicht als universelles Gesetz.</p>
+        <p>Die Wahl der Zusammenfassungen und die Konstruktion des Aktivierungsgraphen beeinflussen das Ergebnis. Korrelationen sind nur eine mögliche Beziehung zwischen Neuronen. Andere Graphen, etwa aus Gewichten oder aus kausalen Interventionen, könnten andere Signale liefern. Das Papier wählt eine praktikable Variante und zeigt, dass sie funktioniert.</p>
+        <p>Die Autoren sprechen von „teilweise erklären“. Die Topologie macht sichtbar, dass die Lücke mit innerer Struktur zusammenhängt. Sie beweist keinen kausalen Mechanismus, der von einer bestimmten topologischen Eigenschaft direkt zur Lücke führt. Sie liefert eine Korrelation, die für Vorhersage nützlich ist und die Aufmerksamkeit auf die richtige Ebene lenkt.</p>
+      </div>
+      <div class="insight warn">Das Ergebnis ist stark, aber es ist ein <b>gelernter Zusammenhang zwischen Form und Fehler</b>, keine allgemeine Theorie der Generalisierung.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Welches Signal folgt der Lücke?</h2>
+      <div class="prose">
+        <p>Jeder Punkt ist ein trainiertes Modell. Die y-Achse zeigt die Generalisierungslücke. Im Modus <b>TDA</b> ist die x-Achse eine topologische Zusammenfassung der Aktivierungsgraphen. Die Punkte folgen einer klaren Steigung. Wechsle auf <b>Parameter</b>, und dieselbe Lücke verteilt sich fast zufällig über die x-Achse. Die Parameterzahl allein erklärt hier wenig.</p>
+        <p>Der Regler <b>Regularisierung</b> bewegt ein neues Modell entlang der x-Achse. Die gelbe Markierung ist die Vorhersage des Prädiktors. Schalte <b>Ist-Wert</b> ein, um die tatsächliche Lücke zu sehen. Der senkrechte Strich zeigt den Fehler. Die Demo ist eine schematische Rekonstruktion der Papieridee mit synthetischen Punkten, keine Originalmessung.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="gap" aria-label="Streudiagramm zur Vorhersage der Generalisierungslücke"></canvas>
+          <span class="hint">Signal wechseln · Regularisierung schieben</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label>Signal</label></div>
+            <div class="seg">
+              <button type="button" data-seg="signal" data-val="tda" class="on">TDA</button>
+              <button type="button" data-seg="signal" data-val="param">Parameter</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="g-reg">Regularisierung</label><output data-for="regularization">0,50</output></div>
+            <input id="g-reg" type="range" min="0" max="1" step="0.01" value="0.5" data-ctl="regularization">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Ist-Wert zeigen</label></div>
+            <div class="seg">
+              <button type="button" data-seg="truth" data-val="off" class="on">aus</button>
+              <button type="button" data-seg="truth" data-val="on">an</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Neu mischen</label></div>
+            <div class="seg"><button type="button" data-action="shuffle">Modelle neu ziehen</button></div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Synthetische Punkte zur Veranschaulichung. Die echte Studie nutzt CIFAR10 und SVHN und vergleicht mehrere TDA-Zusammenfassungen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Ballester und Kollegen bauen gewichtete Graphen aus Neuron-Aktivierungskorrelationen, berechnen ihre persistente Homologie und zeigen, dass eine Kombination numerischer Zusammenfassungen die Generalisierungslücke auf CIFAR10 und SVHN kompetitiv vorhersagt, ohne Testset für das einzelne Modell.</p>
+        <a class="btn" href="https://arxiv.org/abs/2203.12330" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_02_persistence.html"><span class="dir">Zurück</span><strong>Neural Persistence</strong></a>
+        <a class="right" href="paper_04_induction_heads.html"><span class="dir">Weiter</span><strong>Induction Heads</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

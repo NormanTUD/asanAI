@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topologie tiefer Netze · Paper Lab</title>
+<meta name="description" content="Wie ein trainiertes neuronales Netz die Form seiner Daten vereinfacht, erklärt an Naitzat, Zhitnikov und Lim (2020), Topology of deep neural networks.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_02_persistence.html">Nächstes Paper</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 01 · Topologie</p>
+      <h1>Die Form <em>zerfällt</em></h1>
+      <p class="lede">Ein trainierendes Netz zieht keine Linie durch die Daten. Es verformt den Datenraum, bis die richtige Linie von selbst möglich wird.</p>
+      <p class="paperline"><b>Topology of deep neural networks</b> · Gregory Naitzat, Andrey Zhitnikov, Lek-Heng Lim · 2020 · arXiv:2004.06093</p>
+      <div class="chips">
+        <span class="chip"><b>β₁</b> fällt gegen null</span>
+        <span class="chip"><b>ReLU</b> schneidet, tanh biegt</span>
+        <span class="chip"><b>Tiefe</b> verteilt die Arbeit</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Zwei Fragen, die die Approximationstheorie offen lässt</h2>
+      <div class="prose">
+        <p>Ein einschichtiges Netz kann jede stetige Funktion beliebig genau annähern. Trotzdem bauen wir tiefe Netze. Und obwohl eine glatte Aktivierung wie tanh mathematisch bequem ist, gewinnt in der Praxis fast immer die nicht glatte ReLU. Beide Beobachtungen widersprechen der einfachen Geschichte, dass ein Netz nur eine Funktion approximiert.</p>
+        <p>Das Papier stellt eine andere Frage. Nicht: Welche Funktion passt zu den Daten? Sondern: Was macht das Netz mit der <em>Form</em> der Daten, während sie durch die Schichten wandern? Diese Form lässt sich mit persistenter Homologie messen. Die Autoren verfolgen, wie sich die Betti-Zahlen zweier Klassen über die Schichten verändern.</p>
+        <p>Die Betti-Zahl β₀ zählt zusammenhängende Komponenten. β₁ zählt Löcher, also geschlossene Schleifen, die sich nicht auf einen Punkt zusammenziehen lassen. β₂ zählt Hohlräume. Ein Kreis hat β₀ = 1 und β₁ = 1. Zwei getrennte Punkte haben β₀ = 2 und β₁ = 0. Genau diese Zahlen erzählen, ob ein Netz die Daten nur verschiebt oder ihre Gestalt wirklich umbaut.</p>
+      </div>
+      <div class="insight">Eine lineare Trennebene kann nur funktionieren, wenn die Daten vorher topologisch einfach geworden sind. <b>Das Netz muss die Form ändern, nicht nur den Ort.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Stetige Abbildungen können keine Löcher schließen</h2>
+      <div class="prose">
+        <p>Eine Schicht ist eine Abbildung von einem Raum in den nächsten. Bei tanh ist diese Abbildung glatt und invertierbar, also ein Homöomorphismus. Ein Homöomorphismus darf dehnen und stauchen, aber er darf keine Schleife aufreißen und keine zwei Komponenten zusammenkleben. Die Topologie bleibt erhalten.</p>
+        <p>ReLU ist stückweise linear. Sie faltet den Raum an Hyperebenen. Beim Falten können Punkte zusammenfallen, Schleifen verschwinden und neue Komponenten entstehen. Deshalb kann ein ReLU-Netz die Topologie überhaupt verändern, ein tanh-Netz nicht. Das ist der theoretische Grund, warum die Aktivierung nicht egal ist.</p>
+        <p>Die Autoren messen diesen Effekt mit persistenter Homologie auf Punktwolken. Für jede Klasse betrachten sie die Menge der Aktivierungen nach jeder Schicht und berechnen die Betti-Zahlen. Wenn die Klasse nach vielen Schichten linear trennbar ist, sollten ihre Löcher verschwunden sein. Die Frage ist, wie schnell und in welcher Schicht das passiert.</p>
+      </div>
+      <div class="formula"><span class="lbl">Was am Ende übrig bleiben muss</span>
+        β<sub>k</sub>(f(M<sub>i</sub>)) = 0 für k ≥ 1 &nbsp;·&nbsp; β<sub>0</sub>(f(M<sub>i</sub>)) = 1 <span class="dim">für jede der beiden Klassen i</span>
+      </div>
+      <p class="note">M<sub>i</sub> ist die Punktwolke einer Klasse, f die Abbildung durch das trainierte Netz. Die Formel beschreibt den Befund, nicht eine Voraussetzung, die der Trainingslauf erzwingt.</p>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Trainierte Netze löschen Löcher, und ReLU löscht schneller</h2>
+      <div class="prose">
+        <p>Die Autoren untersuchen eine breite Auswahl realer und simulierter Punktwolken. Die Netze werden trainiert, bis sie auf dem Trainingssatz perfekt und im Test nahezu fehlerfrei sind, mit einem Generalisierungsfehler um 0,01 Prozent. Dann wird die Topologie nach jeder Schicht gemessen.</p>
+        <p>Das Ergebnis ist erstaunlich regelmäßig. Egal wie kompliziert die Ausgangsform ist, nach dem Netz sind die Betti-Zahlen beider Klassen fast immer minimal: eine Komponente pro Klasse, keine Löcher, keine Hohlräume. Das Netz hat die Daten nicht nur in eine günstige Lage geschoben. Es hat ihre topologische Komplexität entfernt.</p>
+        <p>ReLU erreicht diesen Zustand deutlich schneller als tanh. Bei tanh bleibt die Topologie länger erhalten, weil jede Schicht ein Homöomorphismus ist. Das erklärt, warum tanh in tiefen Klassifikationsnetzen schwächer abschneidet, obwohl es glatter und numerisch freundlicher ist. Die glatte Abbildung kann die entscheidende Operation nicht ausführen.</p>
+        <p>Ein dritter Befund betrifft die Tiefe. Ein flaches Netz verändert zuerst vor allem die Geometrie und beseitigt die Topologie erst in den letzten Schichten. Ein tiefes Netz verteilt die topologischen Änderungen über alle Schichten. Tiefe ist damit kein größerer Vorrat an Parametern, sondern eine Abfolge vieler kleiner Faltungen.</p>
+      </div>
+      <div class="insight lime">Die Betti-Zahlen sind der messbare Schatten einer sehr einfachen Operation: <b>das Netz faltet den Datenraum, bis die Klassen nur noch zwei getrennte Haufen sind.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Falten, nicht zeichnen</h2>
+      <div class="prose">
+        <p>Man stellt sich einen Klassifikator oft als Wesen vor, das eine Grenze in den Raum malt. Das Papier dreht das Bild um. Das Netz verändert den Raum selbst. Jede ReLU-Schicht ist eine stückweise lineare Verformung. Mehrere Schichten hintereinander erzeugen eine Komposition vieler Faltungen.</p>
+        <p>Eine Faltung kann eine verschlungene Mannigfaltigkeit so zusammenlegen, dass zwei Klassen, die vorher ineinander lagen, getrennt werden. Dabei können Schleifen zerstört werden. Genau das ist nötig, wenn die letzte Schicht nur noch eine Gerade oder eine Hyperebene zur Verfügung hat. Die letzte Schicht ist schwach. Die Arbeit steckt in den Schichten davor.</p>
+        <p>Das erklärt auch, warum Tiefe hilft. Jede Schicht kann nur eine begrenzte Anzahl von Falten legen. Viele Schichten erlauben viele kleine, kontrollierte Faltungen. Ein flaches Netz mit gleicher Parameterzahl müsste die gesamte Verformung in wenigen, sehr großen Schritten erledigen. Das ist schwer zu lernen und topologisch weniger effizient.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die Kette der Abbildungen</span>
+        M &nbsp;→<sup>f₁</sup>&nbsp; M₁ &nbsp;→<sup>f₂</sup>&nbsp; M₂ &nbsp;→&nbsp; … &nbsp;→<sup>f<sub>L</sub></sup>&nbsp; M<sub>L</sub> <span class="dim">· jede ReLU-Schicht darf die Topologie ändern</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Was die Messung nicht zeigt</h2>
+      <div class="prose">
+        <p>Die Studie ist empirisch. Sie zeigt einen starken, wiederkehrenden Zusammenhang an einer Auswahl von Datensätzen und Architekturen. Sie beweist nicht, dass jedes trainierte Netz jede Datenform auf eine Komponente pro Klasse reduziert. Die Betti-Zahlen sind außerdem eine grobe Zusammenfassung. Zwei Punktwolken mit denselben Betti-Zahlen können sehr unterschiedlich aussehen.</p>
+        <p>Die Autoren messen die Topologie der Aktivierungen, nicht die Topologie der Entscheidungsgrenze. Dass die Aktivierungen einfach werden, ist eine notwendige Bedingung für lineare Trennbarkeit, aber nicht die ganze Geschichte. Ein Netz kann auch dann gut klassifizieren, wenn die Aktivierungen noch Struktur enthalten, die die persistente Homologie nicht sieht.</p>
+        <p>Die Ergebnisse gelten für Netze, die auf dem Trainingssatz nahezu perfekt sind. Bei schlecht trainierten oder stark regularisierten Netzen kann das Bild anders aussehen. Und die Aussage über tanh ist eine Aussage über diese Experimente, nicht über jede denkbare Architektur mit glatten Aktivierungen.</p>
+      </div>
+      <div class="insight warn">Die Kernaussage ist robust, aber sie ist eine Tendenz: <b>Erfolgreiches Training vereinfacht die Topologie der Daten, und die Aktivierung entscheidet, wie schnell das geht.</b></div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Sieh zu, wie die Löcher verschwinden</h2>
+      <div class="prose">
+        <p>Der Regler <b>Tiefe</b> bewegt die Punktwolken durch sechs idealisierte Schichten. Links siehst du die Betti-Zahlen der beiden Klassen live, rechts die Genauigkeit einer einfachen linearen Trennlinie. Bei Tiefe 0 liegen zwei Ringe ineinander, jeder mit einem Loch. Ziehe den Regler nach rechts, und die Ringe kollabieren zu zwei Haufen. Beobachte β₁.</p>
+        <p>Die Demo ist eine schematische Rekonstruktion der Papieridee, kein Originaldatensatz. Die Betti-Zahlen werden aus der aktuellen Punktwolke mit einer Rips-Graph-Näherung berechnet. Die Trennlinie ist ein Perzeptron, das auf genau diesen Punkten trainiert wird. Wechsle zwischen Ringen, Haufen und Spiralen, um zu sehen, wie unterschiedlich die Ausgangsformen sind.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="topology" aria-label="Punktwolken mit Betti-Zahlen und Trennlinie"></canvas>
+          <span class="hint">Regler ziehen · Datensatz wechseln</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="t-depth">Tiefe</label><output data-for="depth">0</output></div>
+            <input id="t-depth" type="range" min="0" max="6" step="1" value="0" data-ctl="depth">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Datensatz</label></div>
+            <div class="seg">
+              <button type="button" data-seg="mode" data-val="rings" class="on">Ringe</button>
+              <button type="button" data-seg="mode" data-val="blobs">Haufen</button>
+              <button type="button" data-seg="mode" data-val="spiral">Spiralen</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Neu mischen</label></div>
+            <div class="seg"><button type="button" data-action="shuffle">Punkte neu ziehen</button></div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">β₀ zählt Komponenten, β₁ zählt Löcher. Die Anzeige zeigt Klasse A in Cyan und Klasse B in Magenta.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Naitzat, Zhitnikov und Lim messen die persistente Homologie von Aktivierungen über die Schichten eines trainierten Netzes. Sie finden einen systematischen Abbau der Betti-Zahlen, einen Geschwindigkeitsvorteil von ReLU gegenüber tanh und eine andere Verteilung der topologischen Arbeit bei flachen und tiefen Netzen.</p>
+        <a class="btn" href="https://arxiv.org/abs/2004.06093" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="index_papers.html"><span class="dir">Zurück</span><strong>Alle Paper</strong></a>
+        <a class="right" href="paper_02_persistence.html"><span class="dir">Weiter</span><strong>Neural Persistence</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>
