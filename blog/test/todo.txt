@@ -15,3 +15,59 @@ https://www.neelnanda.io/mechanistic-interpretability/othello#neuron-interpretab
 https://arxiv.org/abs/2312.03729
 
 https://arxiv.org/html/2403.03867v1
+
+# --- 2026-12-02: Neue Recherche, Top 3 + alle gefundenen Paper ---
+
+TOP 3 (am ehesten erklären: interne Modelle, reale Weltmodelle, Modellbegriff):
+1. https://arxiv.org/abs/2609.24352
+   Few-Shot Demonstrations Elicit the Use of In-Context World Representations in LLMs
+   Warum: direkteste Antwort auf interne Weltmodelle; Few-Shot verschiebt Repräsentation fast orthogonal, macht sie kausal nutzbar; ARC-AGI, Web-Agents, Othello.
+2. https://arxiv.org/abs/2612.01242
+   Imagine, Don't Narrate: The Generative Bottleneck in World Models of Interaction Dynamics
+   Warum: neuestes Paper, reale Weltmodelle; Text-Rendering verliert 89-100% Signal bei k=5; Social-JEPA 2.8-3.9x genauer, 1.059-2.314x schneller.
+3. https://arxiv.org/abs/2611.39709
+   Persistence Floors: What Copying the Last Frame Already Scores in World-Model Evaluation
+   Warum: stärkster Modell-/Benchmark-Schock; Copy-last-frame überschreitet in 28/38 Zellen 0.5; Lift statt Rohscore.
+
+Pflicht-Ergänzung Mechanik:
+- https://arxiv.org/abs/2607.02800
+  Induction Heads Interpolate N-Grams (Jelinek-Mercer-/Dirichlet-Smoothing)
+- https://arxiv.org/abs/2610.11744
+  The Ball and the Box: Two Geometries of Computation in Superposition
+
+Alle gefundenen Paper:
+- https://arxiv.org/abs/2609.24352  Few-Shot Demonstrations Elicit the Use of In-Context World Representations in LLMs
+- https://arxiv.org/abs/2612.01242  Imagine, Don't Narrate: The Generative Bottleneck in World Models of Interaction Dynamics
+- https://arxiv.org/abs/2611.39709  Persistence Floors: What Copying the Last Frame Already Scores in World-Model Evaluation
+- https://arxiv.org/abs/2607.02800  Induction Heads Interpolate N-Grams
+- https://arxiv.org/abs/2610.11744  The Ball and the Box: Two Geometries of Computation in Superposition
+- https://arxiv.org/abs/2611.20371  Pretty Linear Liars: Unregularized Probes Favor Intervention-Unfaithful Features
+- https://arxiv.org/abs/2611.39166  What Can Activation Patching Actually Establish? Reachable-State Geometry and the Limits of Mechanistic Evidence
+- https://arxiv.org/abs/2611.12206  A Geometric Invariant of Attention Predicts Head Specialization from Weights Alone
+- https://arxiv.org/abs/2611.38535  Transformer Connectomics: Structural and Functional Connectivity as a Network-Level Lens on Attention Heads
+- https://arxiv.org/abs/2611.41539  LensLapse: In-Browser Logit Lens for Interactive Exploration of Language Model Training Dynamics
+- https://arxiv.org/abs/2611.26584  Represented but misread: Post-training changes how language models read out what they represent
+- https://arxiv.org/abs/2611.35273  Creativity and Hallucinations Share Mechanisms in LLMs
+- https://arxiv.org/abs/2611.29553  Detecting Is Not Choosing: What a World Model Needs to Keep a VLA Policy Safe
+- https://arxiv.org/abs/2611.41627  Ninety-Six Percent Correct: What an Evaluator's Agreement with Reality Guarantees About Decision Regret
+- https://arxiv.org/abs/2612.01530  ContextWorld: Benchmarking In-Context Dynamics Adaptation in Latent World Models
+- https://arxiv.org/abs/2611.38780  LeMémoire: Memory-Conditioned JEPA World Models for Planning in Changing Worlds
+- https://arxiv.org/abs/2610.23542  Execution Before Memory: Diagnosing Memory Failures in Video World Models
+- https://arxiv.org/abs/2611.39271  The Latent Clock: Predicting and Repairing Collision Failure in Video Generation
+- https://arxiv.org/abs/2611.41523  Interpreting Driving World Models with Spatial Block-Sparse Features
+- https://arxiv.org/abs/2610.06171  Controllable and Photorealistic Pedestrian Risky Motion Generation for End-to-End Driving Safety Evaluation
+- https://arxiv.org/abs/2610.24519  Axiomatic World Modeling for Physics Reasoning
+- https://arxiv.org/abs/2611.40120  The central role of scientific goals in modeling complex multiscale systems in nature
+- https://arxiv.org/abs/2606.24842  World Models in Pieces: Structural Certification for General Agents
+- https://arxiv.org/abs/2612.00190  Large Language and Vision-Language Models as World Models: A Survey
+- https://arxiv.org/abs/2611.40293  SteeringFrames: Innocuous Changes that Steer Multimodal Language Models
+- https://arxiv.org/abs/2611.36812  InterRole: Late-Binding Interaction Evidence for Participant-Grounded Two-Person Motion Understanding
+- https://arxiv.org/abs/2611.21609  Double quantum dots as dynamical impurities in one-dimensional transport
+- https://arxiv.org/abs/2611.28524  Modeling Joint Tail Risk and Dependence for Cryptocurrencies via a Copula-Based Semiparametric Framework
+- https://arxiv.org/abs/2611.24272  Stability-compatible kernels: beyond Gaussianity for impulse response estimation
+- https://arxiv.org/abs/2611.35125  Quadrupole-induced alignment and sensing with Meissner-levitated micromagnets
+
+Geprüfte Sonderwünsche:
+- 2611.21609: Quantenpunkte, nicht relevant.
+- 2610.06171: Fußgänger-Simulation, randrelevant für Weltmodell-Safety.
+- 2611.28524: Krypto-Tail-Risk, nicht relevant.
