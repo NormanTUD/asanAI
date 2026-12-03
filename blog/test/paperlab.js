@@ -1823,6 +1823,293 @@ function initGdl(stage,root){
   };
 }
 
+/* ------------------------------------------------------------ gauge intro */
+function initGaugeIntro(stage,root){
+  function draw(){
+    stage.clear();
+    const g=ctlNum(root,"gauge",0);
+    const cx=stage.w*.22,cy=stage.h*.52,r=Math.min(stage.w,stage.h)*.2;
+    stage.text("Physik",cx,cy-r-20,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.g.strokeStyle=R.rgba(PALETTE[0],.2);stage.g.lineWidth=1;
+    stage.g.beginPath();stage.g.arc(cx,cy,r+24,0,6.2832);stage.g.stroke();
+    stage.arrow(cx,cy,cx+Math.cos(.7)*r,cy-Math.sin(.7)*r,PALETTE[0],3.2,.95);
+    stage.text("unverändert",cx,cy+r+34,R.isLight()?"#50607c":"#93a1c0",9,"center",.75);
+    const bx=stage.w*.66,by=stage.h*.5;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const x=bx+i*72,y=by+j*62;
+      const a=g*(.45*i+.22*j);
+      stage.line(x,y,x+Math.cos(a)*17,y-Math.sin(a)*17,PALETTE[1],1.2,.45);
+      stage.line(x,y,x+Math.cos(a+Math.PI/2)*17,y-Math.sin(a+Math.PI/2)*17,PALETTE[1],1.2,.45);
+    }
+    const la=.7-g;
+    stage.arrow(bx,by,bx+Math.cos(la)*r,by-Math.sin(la)*r,PALETTE[3],3.2,.95);
+    stage.text("Koordinaten",bx,by-r-20,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.text("ändern sich",bx,by+r+34,R.isLight()?"#50607c":"#93a1c0",9,"center",.75);
+    stage.text("Die Eichwahl ist die Freiheit, an jedem Punkt eine andere Basis zu wählen.",stage.w*.5,stage.h*.92,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const g=ctlNum(root,"gauge",0);
+      const rows=[
+        ["Eichwahl",fmt(g,2),"amber"],
+        ["Physik","0,70","cyan"],
+        ["Koordinaten",fmt(.7-g,2),"magenta"],
+        ["Freiheit","1 Winkel","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* ------------------------------------------------------------ local phase */
+function initLocalPhase(stage,root){
+  function draw(){
+    stage.clear();
+    const local=ctlSeg(root,"mode","local")==="local";
+    const k=ctlNum(root,"gradient",.5);
+    const A=ctlNum(root,"connection",.5);
+    const x0=stage.w*.08,x1=stage.w*.92,y=stage.h*.4,N=9;
+    for(let i=0;i<N;i++){
+      const x=x0+(x1-x0)*i/(N-1);
+      const phase=local?k*(i/(N-1))*6.2832:0;
+      const hot=i===3||i===6;
+      const col=hot?PALETTE[0]:PALETTE[1];
+      stage.dot(x,y,hot?4:2.4,col,hot?.9:.55);
+      stage.arrow(x,y,x+Math.cos(-phase)*15,y+Math.sin(-phase)*15,col,1.5,hot?.9:.6);
+    }
+    const xA=x0+(x1-x0)*3/(N-1),xB=x0+(x1-x0)*6/(N-1);
+    stage.line(xA,y+28,xB,y+28,PALETTE[3],1.2,.7);
+    stage.text("A",xA,y+42,PALETTE[0],9,"center",.9);
+    stage.text("B",xB,y+42,PALETTE[0],9,"center",.9);
+    const dx=(xB-xA)/(x1-x0);
+    const dphi=local?k*dx*6.2832:0;
+    const cov=dphi-A*dx*6.2832;
+    stage.text("Phase bei A und B vergleichen",stage.w*.5,stage.h*.1,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    const bx=stage.w*.32,bw=stage.w*.36,by=stage.h*.62;
+    const rows=[
+      {k:"Δφ",v:dphi,c:PALETTE[2]},
+      {k:"Dφ = Δφ − A",v:Math.abs(cov),c:PALETTE[0]}
+    ];
+    rows.forEach((r,i)=>{
+      const yy=by+i*stage.h*.1;
+      stage.text(r.k,bx-8,yy,PALETTE[3],9,"right",.9);
+      stage.roundRect(bx,yy-5,bw,10,5,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,yy-5,bw*Math.min(1,r.v/2),10,5,R.rgba(r.c,.8));
+      stage.text(fmt(r.v,2),bx+bw+8,yy,r.c,9,"left",.9);
+    });
+    stage.text(local?"lokal: Die Phase hängt vom Ort ab.":"global: Überall dieselbe Phase.",bx,stage.h*.86,PALETTE[0],9,"left",.85);
+    stage.text("Die Verbindung A sagt, wie man Phasen an verschiedenen Punkten vergleicht.",bx,stage.h*.91,R.isLight()?"#50607c":"#93a1c0",8,"left",.75);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const local=ctlSeg(root,"mode","local")==="local";
+      const k=ctlNum(root,"gradient",.5);
+      const A=ctlNum(root,"connection",.5);
+      const dx=.375;
+      const dphi=local?k*dx*6.2832:0;
+      const cov=dphi-A*dx*6.2832;
+      const rows=[
+        ["Modus",local?"lokal":"global","cyan"],
+        ["Δφ",fmt(dphi,2),"magenta"],
+        ["A",fmt(A,2),"amber"],
+        ["Dφ",fmt(Math.abs(cov),2),"lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* --------------------------------------------------------------- holonomy */
+function initHolonomy(stage,root){
+  function draw(){
+    stage.clear();
+    const flux=ctlNum(root,"curvature",.5);
+    const t=ctlNum(root,"path",0);
+    const cx=stage.w*.36,cy=stage.h*.5,r=Math.min(stage.w,stage.h)*.26;
+    stage.g.fillStyle=R.rgba(PALETTE[1],.04);stage.g.beginPath();stage.g.arc(cx,cy,r,0,6.2832);stage.g.fill();
+    stage.g.strokeStyle=R.rgba(PALETTE[1],.35);stage.g.lineWidth=1.2;stage.g.beginPath();stage.g.arc(cx,cy,r,0,6.2832);stage.g.stroke();
+    const a=-Math.PI/2+t*6.2832;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    const sx=cx,sy=cy-r;
+    stage.g.setLineDash([5,5]);stage.g.strokeStyle=R.rgba(PALETTE[1],.5);stage.g.lineWidth=1.6;
+    stage.g.beginPath();stage.g.moveTo(sx,sy);stage.g.lineTo(sx+Math.cos(-.5)*32,sy+Math.sin(-.5)*32);stage.g.stroke();stage.g.setLineDash([]);
+    const va=-.5+flux*t*6.2832;
+    stage.arrow(x,y,x+Math.cos(va)*34,y+Math.sin(va)*34,PALETTE[0],2.6,.95);
+    stage.dot(x,y,5,PALETTE[3],.9);
+    stage.text("Start",sx,sy-12,PALETTE[1],9,"center",.8);
+    stage.text("Holonomie",stage.w*.72,stage.h*.32,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    const total=flux*6.2832;
+    stage.text("nach vollem Umlauf",stage.w*.72,stage.h*.42,R.isLight()?"#50607c":"#93a1c0",9,"left",.75);
+    stage.text(fmt(total,2)+" rad",stage.w*.72,stage.h*.5,PALETTE[3],16,"left",.95);
+    stage.text("Der Vektor kommt gedreht zurück. Die Drehung ist die eingeschlossene Krümmung.",stage.w*.72,stage.h*.58,R.isLight()?"#50607c":"#93a1c0",9,"left",.75);
+    stage.text("Weg "+pct(t,0)+" · Krümmung "+fmt(flux,2),stage.w*.72,stage.h*.66,R.isLight()?"#50607c":"#93a1c0",9,"left",.75);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const flux=ctlNum(root,"curvature",.5);
+      const t=ctlNum(root,"path",0);
+      const rows=[
+        ["Weg",pct(t,0),"cyan"],
+        ["Krümmung",fmt(flux,2),"magenta"],
+        ["Winkel",fmt(flux*t*6.2832,2),"amber"],
+        ["Umlauf",t>=1?"voll":"offen","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* -------------------------------------------------------------- covariant */
+function initCovariant(stage,root){
+  function draw(){
+    stage.clear();
+    const slope=ctlNum(root,"slope",.6);
+    const A=ctlNum(root,"connection",.6);
+    const x0=stage.w*.1,x1=stage.w*.62,y0=stage.h*.16,y1=stage.h*.8;
+    const X=x=>x0+x*(x1-x0);
+    const Y=v=>y1-v*.55*(y1-y0);
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.1)":"rgba(255,255,255,.07)";
+    stage.g.strokeRect(x0,y0,x1-x0,y1-y0);
+    stage.g.beginPath();stage.g.moveTo(X(0),Y(0));stage.g.lineTo(X(1),Y(slope));stage.g.strokeStyle=PALETTE[1];stage.g.lineWidth=2.2;stage.g.stroke();
+    const tx=.55,ty=slope*tx;
+    stage.dot(X(tx),Y(ty),5,PALETTE[3],.9);
+    stage.line(X(tx)-40,Y(ty)-slope*40*.55*(y1-y0)/(x1-x0)*1,X(tx)+40,Y(ty)+slope*40*.55*(y1-y0)/(x1-x0),PALETTE[3],1.4,.8);
+    stage.text("φ(x)",X(1)-2,Y(slope)-12,PALETTE[1],9,"right",.8);
+    stage.text("x",X(1)+8,y1,R.isLight()?"#50607c":"#93a1c0",9,"left",.8);
+    const bx=stage.w*.7,bw=stage.w*.22,by=stage.h*.3;
+    const rows=[
+      {k:"∂φ",v:slope,c:PALETTE[2]},
+      {k:"Dφ",v:Math.abs(slope-A),c:PALETTE[0]}
+    ];
+    stage.text("Ableitung",bx,by-18,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    rows.forEach((r,i)=>{
+      const yy=by+i*stage.h*.12;
+      stage.text(r.k,bx-8,yy,PALETTE[3],9,"right",.9);
+      stage.roundRect(bx,yy-6,bw,12,6,R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.07)");
+      stage.roundRect(bx,yy-6,bw*Math.min(1,r.v),12,6,R.rgba(r.c,.8));
+      stage.text(fmt(r.v,2),bx+bw+8,yy,r.c,9,"left",.9);
+    });
+    stage.text("A = "+fmt(A,2),bx,stage.h*.58,PALETTE[3],9,"left",.9);
+    stage.text("Dφ = ∂φ − A",bx,stage.h*.64,R.isLight()?"#50607c":"#93a1c0",9,"left",.85);
+    stage.text("Die kovariante Ableitung vergleicht Nachbarpunkte mit der Verbindung.",bx,stage.h*.7,R.isLight()?"#50607c":"#93a1c0",8,"left",.72);
+    stage.text("Die Verbindung ist das Eichfeld.",bx,stage.h*.75,PALETTE[0],9,"left",.85);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const slope=ctlNum(root,"slope",.6);
+      const A=ctlNum(root,"connection",.6);
+      const rows=[
+        ["∂φ",fmt(slope,2),"magenta"],
+        ["A",fmt(A,2),"amber"],
+        ["Dφ",fmt(Math.abs(slope-A),2),"cyan"],
+        ["Invariant",Math.abs(slope-A)<.01?"ja":"nein","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* --------------------------------------------------------------- aharonov */
+function initAharonov(stage,root){
+  function draw(){
+    stage.clear();
+    const flux=ctlNum(root,"flux",.4);
+    const cx=stage.w*.26,cy=stage.h*.5,r=Math.min(stage.w,stage.h)*.2;
+    stage.g.fillStyle=R.rgba(PALETTE[1],.05);stage.g.beginPath();stage.g.arc(cx,cy,r*.55,0,6.2832);stage.g.fill();
+    stage.g.strokeStyle=R.rgba(PALETTE[1],.5);stage.g.lineWidth=1.4;stage.g.beginPath();stage.g.arc(cx,cy,r*.55,0,6.2832);stage.g.stroke();
+    stage.text("Solenoid",cx,cy+r*.55+16,PALETTE[1],9,"center",.8);
+    const path=(rr,up)=>{
+      stage.g.beginPath();
+      for(let i=0;i<=60;i++){
+        const a=Math.PI*(i/60);
+        const x=cx+Math.cos(a)*rr,y=cy+(up?-1:1)*Math.sin(a)*rr*.55;
+        if(i===0)stage.g.moveTo(x,y);else stage.g.lineTo(x,y);
+      }
+      stage.g.strokeStyle=up?PALETTE[0]:PALETTE[2];stage.g.lineWidth=2;stage.g.stroke();
+    };
+    path(r,true);path(r,false);
+    stage.text("zwei Wege",cx,cy-r-14,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+    const sx=stage.w*.55,sw=stage.w*.38,sy=stage.h*.22,sh=stage.h*.56;
+    stage.g.strokeStyle=R.isLight()?"rgba(20,26,44,.12)":"rgba(255,255,255,.1)";
+    stage.g.strokeRect(sx,sy,sw,sh);
+    for(let x=0;x<=sw;x+=3){
+      const v=.5+.5*Math.cos(x*.085+flux*6.2832);
+      stage.line(sx+x,sy,sx+x,sy+sh,R.rgba(PALETTE[0],.08+.45*v),2,1);
+    }
+    stage.text("Interferenzmuster",sx+sw/2,sy-14,R.isLight()?"#50607c":"#93a1c0",9,"center",.85);
+    stage.text("Fluss "+fmt(flux,2)+" · Phase "+fmt(flux*6.2832,2),sx,stage.h*.88,PALETTE[3],9,"left",.9);
+    stage.text("Das Muster verschiebt sich, obwohl das Feld außerhalb des Solenoids null ist.",sx,stage.h*.93,R.isLight()?"#50607c":"#93a1c0",8,"left",.72);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const flux=ctlNum(root,"flux",.4);
+      const rows=[
+        ["Fluss",fmt(flux,2),"amber"],
+        ["Phase",fmt(flux*6.2832,2),"cyan"],
+        ["Muster","verschoben","magenta"],
+        ["Feld außen","0","lime"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
+/* --------------------------------------------------------------- standard */
+function initStandard(stage,root){
+  function draw(t){
+    stage.clear();
+    const g=ctlSeg(root,"group","u1");
+    const cx=stage.w*.36,cy=stage.h*.5;
+    if(g==="u1"){
+      const r=Math.min(stage.w,stage.h)*.22;
+      stage.g.strokeStyle=R.rgba(PALETTE[0],.3);stage.g.lineWidth=1.2;stage.g.beginPath();stage.g.arc(cx,cy,r,0,6.2832);stage.g.stroke();
+      const a=t*.7;
+      stage.dot(cx+Math.cos(a)*r,cy-Math.sin(a)*r,6,PALETTE[0],.95);
+      stage.arrow(cx,cy,cx+Math.cos(a)*r,cy-Math.sin(a)*r,PALETTE[0],1.6,.35);
+      stage.text("U(1)",cx,cy+r+26,PALETTE[0],18,"center",.95);
+      stage.text("Kreis · eine Phase",cx,cy+r+50,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+    }else if(g==="su2"){
+      const r=Math.min(stage.w,stage.h)*.22;
+      stage.g.strokeStyle=R.rgba(PALETTE[1],.3);stage.g.lineWidth=1;stage.g.beginPath();stage.g.arc(cx,cy,r,0,6.2832);stage.g.stroke();
+      for(let i=-2;i<=2;i++){
+        stage.g.beginPath();stage.g.ellipse(cx,cy,r,Math.abs(i)*r*.2,0,0,6.2832);stage.g.strokeStyle=R.rgba(PALETTE[1],.12);stage.g.stroke();
+      }
+      const a=t*.7;
+      stage.arrow(cx,cy,cx+Math.cos(a)*r*.8,cy-Math.sin(a)*r*.8,PALETTE[1],2.2,.9);
+      stage.text("SU(2)",cx,cy+r+26,PALETTE[1],18,"center",.95);
+      stage.text("Sphäre · drei Bosonen",cx,cy+r+50,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+    }else{
+      const r=Math.min(stage.w,stage.h)*.24;
+      const pts=[-Math.PI/2,Math.PI/6,Math.PI*5/6].map(a=>({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}));
+      stage.line(pts[0].x,pts[0].y,pts[1].x,pts[1].y,R.rgba(PALETTE[2],.6),1.6,.9);
+      stage.line(pts[1].x,pts[1].y,pts[2].x,pts[2].y,R.rgba(PALETTE[1],.6),1.6,.9);
+      stage.line(pts[2].x,pts[2].y,pts[0].x,pts[0].y,R.rgba(PALETTE[0],.6),1.6,.9);
+      pts.forEach((p,i)=>stage.dot(p.x,p.y,9,[PALETTE[0],PALETTE[1],PALETTE[2]][i],.9));
+      stage.text("SU(3)",cx,cy+r+26,PALETTE[2],18,"center",.95);
+      stage.text("Farbe · acht Gluonen",cx,cy+r+50,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+    }
+    stage.text("Die Gruppe sagt, welche lokale Symmetrie erlaubt ist.",stage.w*.5,stage.h*.9,R.isLight()?"#50607c":"#93a1c0",9,"center",.8);
+  }
+  return {
+    draw,onControl:()=>{},
+    readout:()=>{
+      const g=ctlSeg(root,"group","u1");
+      const rows=[
+        ["Gruppe",g==="u1"?"U(1)":g==="su2"?"SU(2)":"SU(3)","cyan"],
+        ["Kraft",g==="u1"?"elektromagnetisch":g==="su2"?"schwach":"stark","amber"],
+        ["Bosonen",g==="u1"?"1 (Photon)":g==="su2"?"3 (W, Z)":"8 (Gluonen)","lime"],
+        ["Raum",g==="u1"?"Kreis":g==="su2"?"Sphäre":"Farbe","magenta"]
+      ];
+      return rows.map(s=>'<div class="stat"><span class="k">'+s[0]+'</span><span class="v '+s[2]+'">'+s[1]+'</span></div>').join("");
+    }
+  };
+}
+
 const LABS={
   topology:initTopology,
   persistence:initPersistence,
@@ -1838,7 +2125,10 @@ const LABS={
   ballbox:initBallBox,
   resolution:initResolution,
   gauge:initGauge,
-  gdl:initGdl
+  gdl:initGdl,
+  gaugeintro:initGaugeIntro,
+  localphase:initLocalPhase,
+  holonomy:initHolonomy
 };
 
 function boot(){

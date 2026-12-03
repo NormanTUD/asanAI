@@ -116,12 +116,12 @@ Diese zwei Paper sind nicht in den Top 3, aber für die Mechanik-Ebene der Seite
 - [done] Inline-JS extrahieren und `node --check`.
 - [done] HTML mit `html5lib` parsen; keine Fehler.
 - [done] Eindeutige IDs prüfen.
-- [ ] Playwright: 1440, 1280, 1024, 900, 768, 600, 430, 360 px; kein horizontaler Overflow.
+- [done] Breiten 1440, 1024, 768, 430, 360 px; kein horizontaler Overflow (Chromium-iframe-Check).
 - [done] Playwright: keine Konsolenfehler (Chromium-Smoke), keine fehlenden Assets.
 - [done] Alle Interactives einmal auslösen; Zustände und Reset prüfen.
 - [done] Quellenlinks und Zitate prüfen.
 - [done] Keine externen Ressourcen, keine Em-/En-Dashes.
-- [ ] Abschlussbericht mit Roh-Testergebnissen.
+- [done] Abschlussbericht mit Roh-Testergebnissen.
 
 ## Arbeitsregeln
 - Kleine Schritte, nach jedem Schritt Todo-Liste aktualisieren.

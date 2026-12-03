@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eichtheorie · Die Welt ist eine Wahl der Koordinaten</title>
+<meta name="description" content="Eine smooth, interaktive Einführung in die Eichtheorie: Eichwahl, lokale Symmetrie, Verbindung, Krümmung, Aharonov-Bohm und die Gruppen des Standardmodells.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="eichtheorie.css">
+</head>
+<body>
+<a class="skip" href="#s1">Zum Inhalt</a>
+<header class="hud">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab · Eichtheorie</a>
+  <div class="hud-right">
+    <span>scrollen / pfeiltasten</span>
+    <div id="pbar"><span></span></div>
+  </div>
+</header>
+<nav class="dots" aria-label="Szenen">
+  <button type="button" data-go="0" aria-label="Titel"></button>
+  <button type="button" data-go="1" aria-label="Eichwahl"></button>
+  <button type="button" data-go="2" aria-label="Lokal"></button>
+  <button type="button" data-go="3" aria-label="Krümmung"></button>
+  <button type="button" data-go="4" aria-label="Aharonov-Bohm"></button>
+  <button type="button" data-go="5" aria-label="Gruppen"></button>
+  <button type="button" data-go="6" aria-label="Warum"></button>
+</nav>
+<main class="deck" id="s1">
+  <section class="scene" data-num="0" data-scene="0">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">Eichtheorie · eine Einführung in sechs Bildern</p>
+        <h1>Die Welt ist eine <em>Wahl</em> der Koordinaten.</h1>
+        <p class="line">Sechs Bilder. Wenige Worte. Ein Prinzip, das die Kräfte der Natur erklärt.</p>
+        <a class="next" href="#s2">Losgehen <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="title" aria-label="Ein Feld lokaler Koordinaten"></canvas>
+        <span class="hint">bewegt sich</span>
+        <div class="legend"><span class="cy">Physik</span><span class="mg">Koordinaten</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s2" data-num="01" data-scene="1">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">01 · Eichwahl</p>
+        <h1>Dreh die <em>Koordinaten</em>.</h1>
+        <p class="line">An jedem Punkt. Die Physik bleibt.</p>
+        <p class="line dim">Wie Norden auf einer Karte: eine Konvention, keine Wahrheit.</p>
+        <a class="next" href="#s3">Weiter <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="gauge" aria-label="Lokale Koordinaten drehen sich, der physikalische Pfeil bleibt"></canvas>
+        <span class="hint">Eichwahl schieben</span>
+        <div class="legend"><span class="cy">Physik</span><span class="mg">Koordinaten</span></div>
+        <div class="controls">
+          <label for="gauge">Eichwahl</label>
+          <input id="gauge" type="range" min="0" max="1" step="0.001" value="0.28" data-ctl="gauge">
+          <span class="val" data-val="gauge">0,28</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s3" data-num="02" data-scene="2">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">02 · Lokal</p>
+        <h1>Überall <em>anders</em>.</h1>
+        <p class="line">Die Phase darf von Ort zu Ort variieren.</p>
+        <p class="line dim">Dann brauchst du eine Regel zum Vergleichen. Diese Regel ist das Eichfeld.</p>
+        <a class="next" href="#s4">Weiter <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="local" aria-label="Uhren mit lokaler Phase und einer Verbindung"></canvas>
+        <span class="hint">Lokalität und Verbindung</span>
+        <div class="legend"><span class="cy">Phase</span><span class="am">Verbindung</span></div>
+        <div class="controls">
+          <label for="locality">Lokalität</label>
+          <input id="locality" type="range" min="0" max="1" step="0.001" value="0.55" data-ctl="locality">
+          <span class="val" data-val="locality">0,55</span>
+          <label for="connection">Eichfeld</label>
+          <input id="connection" type="range" min="0" max="1" step="0.001" value="0.1" data-ctl="connection">
+          <span class="val" data-val="connection">0,10</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s4" data-num="03" data-scene="3">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">03 · Krümmung</p>
+        <h1>Einmal im <em>Kreis</em>.</h1>
+        <p class="line">Der Vektor kommt gedreht zurück.</p>
+        <p class="line dim">Diese Drehung ist die Krümmung. In der Physik ist sie die Kraft.</p>
+        <a class="next" href="#s5">Weiter <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="holo" aria-label="Paralleltransport eines Vektors um ein Dreieck auf einer Sphäre"></canvas>
+        <span class="hint">Weg schieben oder laufen lassen</span>
+        <div class="legend"><span class="cy">Vektor</span><span class="am">Holonomie</span></div>
+        <div class="controls">
+          <label for="path">Weg</label>
+          <input id="path" type="range" min="0" max="1" step="0.001" value="0" data-ctl="path">
+          <span class="val" data-val="path">0,00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s5" data-num="04" data-scene="4">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">04 · Der Beweis</p>
+        <h1>Das Feld <em>zählt</em>.</h1>
+        <p class="line">Auch dort, wo es null ist.</p>
+        <p class="line dim">Der Fluss im Solenoid verschiebt das Interferenzmuster. Das ist der Aharonov-Bohm-Effekt.</p>
+        <a class="next" href="#s6">Weiter <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="aharonov" aria-label="Zwei Wege um ein Solenoid und ein verschobenes Interferenzmuster"></canvas>
+        <span class="hint">Fluss schieben</span>
+        <div class="legend"><span class="cy">Weg A</span><span class="mg">Weg B</span></div>
+        <div class="controls">
+          <label for="flux">Fluss</label>
+          <input id="flux" type="range" min="0" max="1" step="0.001" value="0.3" data-ctl="flux">
+          <span class="val" data-val="flux">0,30</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s6" data-num="05" data-scene="5">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">05 · Die Gruppen</p>
+        <h1>Drei <em>Baupläne</em>.</h1>
+        <p class="line">U(1). SU(2). SU(3).</p>
+        <p class="line dim">Drei lokale Symmetrien. Drei Kräfte. Ein Rahmen: das Standardmodell.</p>
+        <a class="next" href="#s7">Weiter <span>↓</span></a>
+      </div>
+      <div class="stage">
+        <canvas data-draw="groups" aria-label="U(1), SU(2) und SU(3) als Symmetrieräume"></canvas>
+        <span class="hint">Gruppe wählen</span>
+        <div class="controls">
+          <div class="seg">
+            <button type="button" data-group="0" class="on">U(1)</button>
+            <button type="button" data-group="1">SU(2)</button>
+            <button type="button" data-group="2">SU(3)</button>
+          </div>
+          <span class="val" data-val="group">U(1)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s7" data-num="06" data-scene="6">
+    <div class="scene-inner">
+      <div class="copy">
+        <p class="eyebrow">06 · Warum?</p>
+        <h1>Die <em>Symmetrie</em> regiert.</h1>
+        <p class="line">Lokale Symmetrie erzeugt die Kräfte.</p>
+        <p class="line dim">Nicht die Teilchen sind der Anfang. Die Symmetrie sagt, welche Kräfte es geben darf.</p>
+        <div class="links">
+          <a href="https://en.wikipedia.org/wiki/Gauge_theory" target="_blank" rel="noopener">Gauge theory ↗</a>
+          <a href="https://plato.stanford.edu/entries/gauge-theory/" target="_blank" rel="noopener">SEP ↗</a>
+          <a href="https://en.wikipedia.org/wiki/Aharonov%E2%80%93Bohm_effect" target="_blank" rel="noopener">Aharonov-Bohm ↗</a>
+          <a href="https://en.wikipedia.org/wiki/Standard_Model" target="_blank" rel="noopener">Standardmodell ↗</a>
+        </div>
+        <p class="fineprint">Vereinfachte Darstellung für Nicht-Physiker. Vorzeichen, Konventionen und die genaue Gruppenstruktur hängen vom Lehrbuch ab.</p>
+      </div>
+      <div class="stage">
+        <canvas data-draw="why" aria-label="Kette von globaler Symmetrie zu lokaler Symmetrie, Verbindung, Krümmung und Kraft"></canvas>
+        <span class="hint">die Logik</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="eichtheorie.js"></script>
+</body>
+</html>
