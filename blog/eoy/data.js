@@ -549,6 +549,13 @@
       inherit: false,
       questionGroups: [
         {
+          id: "g-res-sound",
+          title: DE ? "Optional" : "Optional",
+          questions: [
+            { id: "q-res-sound", title: DE ? "Wie wird der Klang gemacht?" : "How is the sound made?", body: DE ? "Der Klang wird direkt aus Qwens Zahlen berechnet, nicht aus einer Aufnahme.\n\n<b>1. Update nehmen:</b> Für jeden der 24 Blöcke nimmst du das, was Attention und FFN zu dem Token addieren: 896 Zahlen.\n\n<b>2. Vergleichbar machen:</b> Mittelwert abziehen und durch die typische Schwankungsbreite teilen. Sonst wären frühe und späte Layer nicht vergleichbar.\n\n<b>3. Welle formen:</b> Die 896 Zahlen werden als Welle gelesen. Langsame Schwankungen ergeben tiefe Töne, schnelle ergeben hohe. Bei unsicherer Vorhersage werden die hohen Anteile stärker abgesenkt, damit es nicht schrill klingt.\n\n<b>4. Ton wählen:</b> Die Vorhersage des Modells in diesem Layer wählt einen Ton aus einer pentatonischen Tonleiter (fünf Töne pro Oktave). Fehlt eine gespeicherte Vorhersage, nutzt die Demo stattdessen die stärkste Aktivierungsrichtung.\n\n<b>5. Lautstärke:</b> Ein stärkeres Update klingt lauter.\n\nJeder Block klingt 400 ms, alle 24 zusammen 9,6 s. Die Übergänge sind überblendet; danach kommen links/rechts, Raumhall, Sättigung und Gesamtlautstärke dazu. Der Regler links zeigt den Block, der gerade klingt." : "The sound is calculated directly from Qwen's numbers, not from a recording.\n\n<b>1. Take the update:</b> For each of the 24 blocks, take what attention and the FFN add to the token: 896 numbers.\n\n<b>2. Make it comparable:</b> Subtract the mean and divide by the typical spread. Otherwise early and late layers would not be comparable.\n\n<b>3. Shape the wave:</b> The 896 numbers are read as a wave. Slow changes give low tones, fast changes give high tones. When the prediction is uncertain, the high parts are turned down more so it does not sound shrill.\n\n<b>4. Choose the note:</b> The model's prediction in this layer picks a note from a pentatonic scale (five notes per octave). If no stored prediction is available, the demo uses the strongest activation direction instead.\n\n<b>5. Volume:</b> A stronger update plays louder.\n\nEach block sounds for 400 ms, so all 24 together last 9.6 s. The transitions are crossfaded; stereo placement, reverb, saturation, and overall volume are added afterwards. The slider on the left shows the block whose sound is currently playing.", tex: "", kind: "question" }
+          ]
+        },
+        {
           id: "g-lens-layernorm",
           title: DE ? "LayerNorm" : "LayerNorm",
           questions: [
@@ -567,6 +574,13 @@
       demoState: { scene: "residual" },
       inherit: false,
       questionGroups: [
+        {
+          id: "g-res-sound",
+          title: DE ? "Optional" : "Optional",
+          questions: [
+            { id: "q-res-sound", title: DE ? "Wie wird der Klang gemacht?" : "How is the sound made?", body: DE ? "Der Klang wird direkt aus Qwens Zahlen berechnet, nicht aus einer Aufnahme.\n\n<b>1. Update nehmen:</b> Für jeden der 24 Blöcke nimmst du das, was Attention und FFN zu dem Token addieren: 896 Zahlen.\n\n<b>2. Vergleichbar machen:</b> Mittelwert abziehen und durch die typische Schwankungsbreite teilen. Sonst wären frühe und späte Layer nicht vergleichbar.\n\n<b>3. Welle formen:</b> Die 896 Zahlen werden als Welle gelesen. Langsame Schwankungen ergeben tiefe Töne, schnelle ergeben hohe. Bei unsicherer Vorhersage werden die hohen Anteile stärker abgesenkt, damit es nicht schrill klingt.\n\n<b>4. Ton wählen:</b> Die Vorhersage des Modells in diesem Layer wählt einen Ton aus einer pentatonischen Tonleiter (fünf Töne pro Oktave). Fehlt eine gespeicherte Vorhersage, nutzt die Demo stattdessen die stärkste Aktivierungsrichtung.\n\n<b>5. Lautstärke:</b> Ein stärkeres Update klingt lauter.\n\nJeder Block klingt 400 ms, alle 24 zusammen 9,6 s. Die Übergänge sind überblendet; danach kommen links/rechts, Raumhall, Sättigung und Gesamtlautstärke dazu. Der Regler links zeigt den Block, der gerade klingt." : "The sound is calculated directly from Qwen's numbers, not from a recording.\n\n<b>1. Take the update:</b> For each of the 24 blocks, take what attention and the FFN add to the token: 896 numbers.\n\n<b>2. Make it comparable:</b> Subtract the mean and divide by the typical spread. Otherwise early and late layers would not be comparable.\n\n<b>3. Shape the wave:</b> The 896 numbers are read as a wave. Slow changes give low tones, fast changes give high tones. When the prediction is uncertain, the high parts are turned down more so it does not sound shrill.\n\n<b>4. Choose the note:</b> The model's prediction in this layer picks a note from a pentatonic scale (five notes per octave). If no stored prediction is available, the demo uses the strongest activation direction instead.\n\n<b>5. Volume:</b> A stronger update plays louder.\n\nEach block sounds for 400 ms, so all 24 together last 9.6 s. The transitions are crossfaded; stereo placement, reverb, saturation, and overall volume are added afterwards. The slider on the left shows the block whose sound is currently playing.", tex: "", kind: "question" }
+          ]
+        },
         {
           id: "g-lens-layernorm",
           title: DE ? "LayerNorm" : "LayerNorm",
