@@ -83,6 +83,19 @@ Hovering shows the top 5 for both A and B. Clicking sets the shared layer target
 - The HTML readout is crossfaded on diff toggle only: `renderQwenReadout(true)` clones the old readout, paints it opaque, swaps in the new content, and fades the old layer out over 620 ms.
 - Ghost bars / gold connectors use `prevLayer = max(0, ceil(gpt2.layer) - 1)`, which removes the old jump at the first 4% after a layer boundary.
 
+## CI / language consistency fixes
+
+- `learnsys.js`: `next()` and `prev()` no longer throw when called before `LS.mount`.
+  - They queue `pendingNext` / `pendingPrev` and flush after `booted = true`.
+  - This addresses `TypeError: Cannot read properties of null (reading 'eoySingle')` from `LearnSys.next()`.
+- `_page.php`: nested proxy language params such as `?eoy/19?lang=de` are now parsed server-side, matching the client-side regex in `assets/site.js`.
+- `_page.php` exposes `window.__ASANAI_SERVER_LANG__` from the server-rendered language.
+- `assets/site.js`: `readLang()` prefers that server language over stale `localStorage` / cookie language choices, so server-rendered slide text and the client demo cannot diverge.
+- `data.js`: the lesson/demo `DE` flag also prefers `window.__ASANAI_SERVER_LANG__`.
+- `demos/residual.js`: `DE` follows the rendered document language, with `api.lang` only as fallback.
+- Verified in headless Chromium with stored `de` but server `en`: the residual demo showed English labels (`Logit lens ...`, `only differences`, `Stop`) and no console errors.
+- Verified `LearnSys.next()` / `LearnSys.prev()` before mount no longer throw.
+
 ## Recent changes in this session
 
 1. **Fixed the diff-only motion**

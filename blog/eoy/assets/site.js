@@ -32,6 +32,8 @@
 			if (nested) requested = nested[1].toLowerCase();
 		}
 		if (requested === "de" || requested === "en") return { lang: requested, source: "url" };
+		var serverLang = (window.__ASANAI_SERVER_LANG__ || "").toLowerCase();
+		if (serverLang === "de" || serverLang === "en") return { lang: serverLang, source: "server" };
 		var choice = "";
 		try { choice = (localStorage.getItem("tm_lang_choice") || "").toLowerCase(); } catch (e) {}
 		if (choice === "de" || choice === "en") return { lang: choice, source: "stored" };

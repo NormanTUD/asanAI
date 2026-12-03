@@ -3,7 +3,9 @@
   var core = window.LearnSysDemoCore;
   if (!core) return;
   function residualScene(root, api) {
-    var DE = api.lang === "de";
+    var pageLang = "";
+    try { pageLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase(); } catch (err) {}
+    var DE = pageLang ? pageLang === "de" : api.lang === "de";
     var V = api.visual || window.LearnSysVisuals;
     var ease = core.ease;
     var clamp = core.clamp;

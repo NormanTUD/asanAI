@@ -114,6 +114,8 @@
   }
   var root = null;
   var cfg = null;
+  var pendingNext = false;
+  var pendingPrev = false;
   var state = { track: "all", depth: "standard", font: 1, day: 0, step: 0, substep: 0, edit: false };
   var lastNav = "";
   var lastNextAt = 0, motionSpeedTimer = 0;
@@ -3369,6 +3371,7 @@
     writeHash();
   }
   function next() {
+    if (!cfg) { pendingNext = true; return; }
     navHintDismissed = true;
     renderNavHint();
     accelerateMotion();
@@ -3435,6 +3438,7 @@
     return b && b.substeps ? Math.max(0, b.substeps.length - 1) : 0;
   }
   function prev() {
+    if (!cfg) { pendingPrev = true; return; }
     navHintDismissed = true;
     renderNavHint();
     var forcePage = lastNav === "page-next";
@@ -6448,6 +6452,8 @@
     }
     rememberSubstep();
     booted = true;
+    if (pendingNext) { pendingNext = false; next(); }
+    if (pendingPrev) { pendingPrev = false; prev(); }
     if (!hashBound) {
       hashBound = true;
       window.addEventListener("hashchange", function () { if (!cfg.eoyNoHash) applyHash(); });

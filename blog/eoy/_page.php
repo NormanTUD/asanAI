@@ -79,6 +79,12 @@ foreach (['learnsys.js', 'learnsys.css', 'scads-theme.css', 'eoy-loading.js', 'd
 $previewEntry = null;
 $previewLang = 'en';
 $requestedLang = isset($_GET['lang']) ? strtolower((string) $_GET['lang']) : '';
+if ($requestedLang !== 'de' && $requestedLang !== 'en') {
+	$rawQuery = isset($_SERVER['QUERY_STRING']) ? (string) $_SERVER['QUERY_STRING'] : '';
+	if (preg_match('/(?:^|[?&])lang=(de|en)\b/i', $rawQuery, $langMatch)) {
+		$requestedLang = strtolower($langMatch[1]);
+	}
+}
 if ($requestedLang === 'de' || $requestedLang === 'en') {
 	$previewLang = $requestedLang;
 }
@@ -109,6 +115,7 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 		window.EOY_TITLE_TABLE = <?php echo json_encode($titleTable, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 		<?php endif; ?>
 		window.TM_HIDE_EXPAND_ALL = <?php echo $hideExpandAll ? 'true' : 'false'; ?>;
+		window.__ASANAI_SERVER_LANG__ = <?php echo json_encode($previewLang); ?>;
 		window.LS_BUILD = <?php echo (int) $lsBuild; ?>;
 		<?php if ($eoyMaxDay !== null): ?>window.EOY_MAX_DAY = <?php echo $eoyMaxDay; ?>;<?php endif; ?>
 		<?php if ($eoyDay !== null): ?>window.EOY_DAY = <?php echo $eoyDay; ?>;<?php endif; ?>

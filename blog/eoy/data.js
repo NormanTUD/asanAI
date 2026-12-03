@@ -1,7 +1,11 @@
 (function () {
   "use strict";
 
-  var DE = window.TM && typeof TM.lang === "function" && TM.lang() === "de";
+  var DE = (function () {
+    var serverLang = String(window.__ASANAI_SERVER_LANG__ || "").toLowerCase();
+    if (serverLang === "de" || serverLang === "en") return serverLang === "de";
+    return window.TM && typeof TM.lang === "function" && TM.lang() === "de";
+  })();
   function box(id, lens, title, body, tex, control, controlLabel) {
     return { id: id, lens: lens, title: title, body: body, tex: tex || "", control: control || "", controlLabel: controlLabel || "" };
   }
