@@ -1695,9 +1695,6 @@ function initGauge(stage,root){
     const fA=equiv?sigA:g;
     const fdir=t1.map((x,k)=>x*Math.cos(fA)+t2[k]*Math.sin(fA));
     const hx=px(n),hy=py(n);
-    const arrow=(v,col,w)=>{
-      stage.arrow(hx,hy,px([n[0]+v[0]*.5,n[1]+v[1]*.5,n[2]+v[2]*.5]),hy-(py([n[0]+v[0]*.5,n[1]+v[1]*.5,n[2]+v[2]*.5])-hy),col,w,.9);
-    };
     const proj=v=>{const q=[n[0]+v[0]*.55,n[1]+v[1]*.55,n[2]+v[2]*.55];return {x:px(q),y:py(q)};};
     const ps=proj(sdir),pf=proj(fdir);
     stage.arrow(hx,hy,ps.x,ps.y,PALETTE[0],2.4,.95);
@@ -1745,7 +1742,7 @@ function initGdl(stage,root){
     const q=p.map(r=>r.slice());
     if(domain==="grid"){
       const s=Math.round(u*3);
-      return q.map(r=>r.map((_,x)=>p[Math.min(N-1,Math.max(0,x-s))]?.[0]||0));
+      return p.map(r=>r.map((_,x)=>r[Math.min(N-1,Math.max(0,x-s))]||0));
     }
     if(domain==="group"){
       const k=Math.round(u*3)%4;
@@ -1764,7 +1761,14 @@ function initGdl(stage,root){
       for(let y=0;y<N;y++)for(let x=0;x<N;x++)b[perm[y]][perm[x]]=p[y][x];
       return b;
     }
-    return p;
+    const k=Math.round(u*3)%4;
+    let a=p;
+    for(let r=0;r<k;r++){
+      const b=Array.from({length:N},()=>Array(N).fill(0));
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++)b[x][N-1-y]=a[y][x];
+      a=b;
+    }
+    return a;
   }
   function drawGrid(p,cx,cy,cell,alpha=1){
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -1787,12 +1791,18 @@ function initGdl(stage,root){
     stage.text(equiv?"äquivariante Antwort":"feste Antwort",bx,by-12,equiv?PALETTE[0]:PALETTE[2],9,"left",.9);
     drawGrid(p,ax,ay,cell);
     drawGrid(q,bx,by,cell);
+    let sw=0,sx=0,sy=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){sw+=q[y][x];sx+=q[y][x]*x;sy+=q[y][x]*y;}
+    const ccx=Math.min(N-2,Math.max(1,Math.round(sw?sx/sw:3)));
+    const ccy=Math.min(N-2,Math.max(1,Math.round(sw?sy/sw:3)));
+    const wx=equiv?ccx:3,wy=equiv?ccy:3;
     const rw=3*cell;
-    const rx=equiv?bx+2*cell:bx+2*cell;
-    const ry=equiv?by+2*cell:by+2*cell;
+    const rx=bx+(wx-1)*cell;
+    const ry=by+(wy-1)*cell;
     stage.g.strokeStyle=equiv?PALETTE[0]:PALETTE[2];
     stage.g.lineWidth=1.6;stage.g.globalAlpha=.85;
     stage.g.strokeRect(rx,ry,rw,rw);stage.g.globalAlpha=1;
+    stage.text("Fenster",rx+rw/2,ry-6,equiv?PALETTE[0]:PALETTE[2],8,"center",.8);
     const label=domain==="grid"?"Translation":domain==="group"?"Rotation":domain==="graph"?"Permutation":"Gauge";
     stage.text(label+" · u = "+fmt(u,2),(ax+bx+rw)/2,ay+7*cell+22,PALETTE[3],9,"center",.9);
     stage.text("Die Antwort sitzt auf demselben Muster, egal wie es verschoben wird.",stage.w*.5,stage.h*.92,R.isLight()?"#50607c":"#93a1c0",8,"center",.72);
