@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometric Deep Learning · Paper Lab</title>
+<meta name="description" content="Das große geometrische Framework für CNNs, RNNs, GNNs und Transformer, erklärt an Bronstein et al. (2021), Geometric Deep Learning.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_13_gauge_icosahedral.html">Vorheriges</a>
+    <a href="weltmodelle/index.html">Kombiseite</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 14 · Framework</p>
+      <h1>Grids, Groups, <em>Gauges</em></h1>
+      <p class="lede">CNNs, RNNs, GNNs und Transformer sehen verschieden aus. Geometrisch sind sie Varianten derselben Idee: Symmetrie in die Architektur einbauen.</p>
+      <p class="paperline"><b>Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges</b> · Michael M. Bronstein, Joan Bruna, Taco Cohen, Petar Veličković · 2021 · arXiv:2104.13478</p>
+      <div class="chips">
+        <span class="chip"><b>156 Seiten</b></span>
+        <span class="chip"><b>5 G's</b></span>
+        <span class="chip"><b>Erlangen</b> für Netze</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Warum sehen gute Architekturen so aus, wie sie aussehen?</h2>
+      <div class="prose">
+        <p>CNNs nutzen lokale Filter und Gewichtsteilung. GNNs aggregieren über Nachbarn. Transformer berechnen Aufmerksamkeit über eine Menge von Tokens. Diese Architekturen wirken wie separate Erfindungen. Gibt es einen gemeinsamen Grund, warum sie funktionieren?</p>
+        <p>Das Papier sagt: Ja. Die meisten erfolgreichen Architekturen bauen eine Symmetrie in ihre Struktur ein. Ein Bild soll sich nicht ändern, wenn man es verschiebt. Eine Menge von Knoten soll sich nicht ändern, wenn man sie umnummeriert. Ein physikalisches System soll sich nicht ändern, wenn man das Koordinatensystem dreht.</p>
+        <p>Generische Funktionen in hohen Dimensionen zu lernen ist ein Fluch der Dimension. Die meisten interessanten Aufgaben sind aber nicht generisch. Sie haben eine niedrigdimensionale Struktur und eine Symmetrie. Diese Struktur kann man ausnutzen, statt sie aus Daten zu erraten.</p>
+      </div>
+      <div class="insight">Die Leitfrage ist nicht „welche Architektur?“, sondern <b>„welche Symmetrie hat die Aufgabe?“</b></div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Das Erlangen-Programm für neuronale Netze</h2>
+      <div class="prose">
+        <p>Felix Klein ordnete Geometrien nach ihren Symmetriegruppen. Das Papier überträgt diese Idee auf Deep Learning. Es beschreibt Domänen und ihre Symmetrien: Grids mit Translation, Gruppen mit Gruppenoperationen, Graphen mit Permutation, Geodesics auf Mannigfaltigkeiten und Gauges mit lokalen Koordinatentransformationen.</p>
+        <p>Für jede Domäne gibt es eine natürliche Klasse von Architekturen. CNNs sind der Fall für Grids. GNNs sind der Fall für Graphen. Transformer passen zu Mengen und Aufmerksamkeit. Die Architektur wird aus der Symmetrie abgeleitet, nicht aus einem Baukasten zusammengesetzt.</p>
+        <p>Das ist mehr als eine Taxonomie. Es ist eine konstruktive Methode. Wer die Symmetrie einer Aufgabe kennt, kann eine Architektur bauen, die diese Symmetrie respektiert. Das reduziert die Zahl der freien Parameter und macht das Lernen effizienter.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die fünf G's</span>
+        Grids · Groups · Graphs · Geodesics · Gauges
+        <span class="dim">· jede Domäne bringt ihre eigene Symmetrie und ihre eigene Architektur mit</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Ein gemeinsames Vokabular für viele Architekturen</h2>
+      <div class="prose">
+        <p>Das Papier zeigt, dass sich CNNs, RNNs, GNNs und Transformer in einem gemeinsamen geometrischen Rahmen beschreiben lassen. Die Gemeinsamkeit liegt nicht in der konkreten Schicht, sondern in der Symmetrie, die die Schicht respektiert. Dadurch wird sichtbar, warum bestimmte Architekturen für bestimmte Daten besser passen.</p>
+        <p>Es liefert außerdem eine Sprache für neue Architekturen. Wenn man eine neue Domäne oder eine neue Symmetrie hat, kann man fragen, welche Operationen invariant oder äquivariant sein müssen. Daraus ergeben sich Kandidaten für Schichten, ohne dass man jedes Mal bei null anfängt.</p>
+        <p>Das Dokument ist 156 Seiten lang und ausdrücklich als Work in Progress markiert. Es ist kein fertiges Lehrbuch, sondern ein Framework und ein Programm. Die Beispiele und die mathematische Vereinheitlichung sind der Beitrag, nicht ein einzelner Benchmark.</p>
+      </div>
+      <div class="insight lime">Die Vereinheitlichung ist <b>konstruktiv</b>: Sie sagt nicht nur, was diese Architekturen gemeinsam haben, sondern wie man die nächste baut.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Symmetrie ist ein Regularisierer</h2>
+      <div class="prose">
+        <p>Wenn eine Architektur eine Symmetrie respektiert, muss sie diese Symmetrie nicht aus Daten lernen. Ein CNN muss nicht lernen, dass ein Hund nach einer Verschiebung immer noch ein Hund ist. Es ist so gebaut, dass die Antwort mitwandert. Das spart Beispiele und macht das Modell robuster.</p>
+        <p>Dasselbe gilt für Graphen. Ein GNN muss nicht lernen, dass die Nummerierung der Knoten willkürlich ist. Es aggregiert über Nachbarn in einer permutationsinvarianten Weise. Die Symmetrie steckt in der Architektur, nicht in den Gewichten. Das ist der Grund, warum Gewichtsteilung so mächtig ist.</p>
+        <p>Die geometrische Sicht macht auch die Grenzen sichtbar. Wenn man die falsche Symmetrie einbaut, schneidet man Lösungen ab, die die Aufgabe braucht. Ein Modell, das zu invariant gegen Rotationen ist, kann keine gerichteten Strukturen lernen. Die Kunst ist, die richtige Symmetrie zu wählen.</p>
+      </div>
+      <div class="formula"><span class="lbl">Die Logik</span>
+        Symmetrie der Aufgabe &nbsp;→&nbsp; Äquivarianz der Schicht &nbsp;→&nbsp; weniger zu lernen
+        <span class="dim">· die Architektur trägt einen Teil des Wissens, der sonst aus Daten kommen müsste</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Ein Rahmen, kein Rezept für alles</h2>
+      <div class="prose">
+        <p>Nicht jede erfolgreiche Architektur passt sauber in das Framework. Manche Modelle kombinieren mehrere Symmetrien, manche nutzen gelernte Aufmerksamkeit, die sich nicht auf eine einfache Gruppe reduzieren lässt. Das Papier ist eine Linse, die viele Fälle erklärt, aber nicht jeden.</p>
+        <p>Die Wahl der Symmetrie bleibt eine Modellierungsentscheidung. Das Framework sagt nicht automatisch, welche Symmetrie die richtige ist. Es hilft, die Frage zu stellen, aber die Antwort hängt von der Aufgabe und den Daten ab. Eine falsche Symmetrie kann mehr schaden als helfen.</p>
+        <p>Das Dokument ist ein Work in Progress. Es ist eher ein Forschungsprogramm als ein abgeschlossenes Lehrgebäude. Sein Wert liegt in der Sprache und den Verbindungen, die es sichtbar macht. Wer es als Checkliste liest, wird ihm nicht gerecht.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist programmatisch: <b>Geometrie ist ein mächtiges Organisationsprinzip</b>, aber sie ersetzt keine empirische Entscheidung über die richtige Symmetrie.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Die Antwort wandert mit dem Muster</h2>
+      <div class="prose">
+        <p>Wähle eine <b>Domäne</b> und verschiebe die <b>Transformation</b>. Links siehst du das Eingabemuster, rechts die Antwort. Ist die Antwort <b>äquivariant</b>, sitzt das 3×3-Fenster auf dem transformierten Muster. Ist sie fest, bleibt es in der Mitte. Der Unterschied ist der Kern des geometrischen Prinzips.</p>
+        <p>Die vier Domänen stehen für die fünf G's: Grid (Translation), Gruppe (Rotation), Graph (Permutation) und Gauge (lokale Koordinate). Die Demo ist eine schematische Veranschaulichung, keine Nachbildung der 156 Seiten.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="gdl" aria-label="Symmetrie-Spielplatz mit Grid, Gruppe, Graph und Gauge"></canvas>
+          <span class="hint">Domäne wählen · Transformation schieben</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label>Domäne</label></div>
+            <div class="seg">
+              <button type="button" data-seg="domain" data-val="grid" class="on">Grid</button>
+              <button type="button" data-seg="domain" data-val="group">Gruppe</button>
+              <button type="button" data-seg="domain" data-val="graph">Graph</button>
+              <button type="button" data-seg="domain" data-val="gauge">Gauge</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="g-u">Transformation</label><output data-for="transform">0,00</output></div>
+            <input id="g-u" type="range" min="0" max="1" step="0.01" value="0" data-ctl="transform">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Antwort</label></div>
+            <div class="seg">
+              <button type="button" data-seg="equiv" data-val="on" class="on">äquivariant</button>
+              <button type="button" data-seg="equiv" data-val="off">fest</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematisch. Das Papier behandelt Grids, Groups, Graphs, Geodesics und Gauges als gemeinsamen geometrischen Rahmen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Bronstein, Bruna, Cohen und Veličković entwerfen ein geometrisches Framework für Deep Learning. Grids, Groups, Graphs, Geodesics und Gauges liefern ein gemeinsames Vokabular für CNNs, RNNs, GNNs und Transformer und eine konstruktive Methode für neue Architekturen. Das Dokument ist ein Work in Progress.</p>
+        <a class="btn" href="https://arxiv.org/abs/2104.13478" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_13_gauge_icosahedral.html"><span class="dir">Zurück</span><strong>Gauge Equivariant CNNs</strong></a>
+        <a class="right" href="index_papers.html"><span class="dir">Zurück zum</span><strong>Index</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>

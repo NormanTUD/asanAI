@@ -13,8 +13,8 @@ Aufbauend auf den fertigen Seiten `was_ist_ein_modell.html`, `world_models_surve
 
 ## Status
 - Recherche: Metadaten und Abstracts gesammelt, Top 3 begründet.
-- Seite: noch nicht gebaut, Slug noch offen.
-- Nächster Schritt: Volltexte der Top 3 und des Mechanik-Paars lesen.
+- Seite: gebaut als `weltmodelle/index.html`, 7 Interactives, deutsche Fassung.
+- Nächster Schritt: optionale Volltext-Vertiefung und responsive Breitenprüfung.
 
 ## Top 3 (Priorität)
 1. **2609.24352** — *Few-Shot Demonstrations Elicit the Use of In-Context World Representations in LLMs* (2026-09-21)
@@ -94,33 +94,33 @@ Diese zwei Paper sind nicht in den Top 3, aber für die Mechanik-Ebene der Seite
 - [ ] Widersprüche oder Einschränkungen notieren; keine unbelegten Verallgemeinerungen.
 
 ### B. Seitenkonzept
-- [ ] These festlegen: "Ein Modell ist eine kontrollierte Vereinfachung, keine Kopie; Repräsentation ist nicht Readout, Readout nicht Nutzung, Score nicht Simulation."
-- [ ] Abschnitte festlegen: Modellbegriff, Transformer-Mechanik, interne Weltmodelle, Probe-Illusion, Weltmodell-Persistenz, Narrative-vs-Simulation, Detecting-vs-Choosing, Fazit.
-- [ ] Pro Abschnitt ein interaktives Element festlegen (maximal 7).
-- [ ] Slugs und Titel festlegen, ohne bestehende Dateien zu überschreiben.
-- [ ] Quellenliste und Bild-/Diagrammplan festlegen.
+- [done] These festlegen: "Ein Modell ist eine kontrollierte Vereinfachung, keine Kopie; Repräsentation ist nicht Readout, Readout nicht Nutzung, Score nicht Simulation."
+- [done] Abschnitte festlegen: Modellbegriff, Transformer-Mechanik, interne Weltmodelle, Probe-Illusion, Weltmodell-Persistenz, Narrative-vs-Simulation, Detecting-vs-Choosing, Fazit.
+- [done] Pro Abschnitt ein interaktives Element festlegen (maximal 7).
+- [done] Slugs und Titel festlegen, ohne bestehende Dateien zu überschreiben.
+- [done] Quellenliste und Bild-/Diagrammplan festlegen.
 
 ### C. Bau
-- [ ] HTML-Skelett mit Design-Tokens, Reveal-Observer und Reduced-Motion-Fallback.
-- [ ] Sektion 1: Modell als Grobkorung, Interaktiv: Auflösungs-/Frage-Slider.
-- [ ] Sektion 2: Induction Heads, Interaktiv: Kontext-Matching und Smoothing-Slider.
-- [ ] Sektion 3: Superposition, Interaktiv: Feature-Packing und Fehlerkriterium-Umschalter.
-- [ ] Sektion 4: Interne Weltmodelle, Interaktiv: Graph-Tracking mit Few-Shot-Slider und Sondenrichtung.
-- [ ] Sektion 5: Probe-Illusion, Interaktiv: OLS- vs. Ridge-Sonde vs. Intervention.
-- [ ] Sektion 6: Persistence Floor, Interaktiv: Modell vs. Copy-last-frame mit Horizont-Slider.
-- [ ] Sektion 7: Weltmodell-Verhalten, Interaktiv: Narrative vs. latente Simulation.
-- [ ] Sektion 8: Fazit und Quellen.
-- [ ] Alle Texte auf Deutsch, kurze Absätze, keine Em-/En-Dashes, keine Filler-Gegensätze.
+- [done] HTML-Skelett mit Design-Tokens, Reveal-Observer und Reduced-Motion-Fallback.
+- [done] Sektion 1: Modell als Grobkorung, Interaktiv: Auflösungs-/Frage-Slider.
+- [done] Sektion 2: Induction Heads, Interaktiv: Kontext-Matching und Smoothing-Slider.
+- [done] Sektion 3: Superposition, Interaktiv: Feature-Packing und Fehlerkriterium-Umschalter.
+- [done] Sektion 4: Interne Weltmodelle, Interaktiv: Graph-Tracking mit Few-Shot-Slider und Sondenrichtung.
+- [done] Sektion 5: Probe-Illusion, Interaktiv: OLS- vs. Ridge-Sonde vs. Intervention.
+- [done] Sektion 6: Persistence Floor, Interaktiv: Modell vs. Copy-last-frame mit Horizont-Slider.
+- [done] Sektion 7: Weltmodell-Verhalten, Interaktiv: Narrative vs. latente Simulation.
+- [done] Sektion 8: Fazit und Quellen.
+- [done] Alle Texte auf Deutsch, kurze Absätze, keine Em-/En-Dashes, keine Filler-Gegensätze.
 
 ### D. Verifikation
-- [ ] Inline-JS extrahieren und `node --check`.
-- [ ] HTML mit `html5lib` parsen; keine Fehler.
-- [ ] Eindeutige IDs prüfen.
+- [done] Inline-JS extrahieren und `node --check`.
+- [done] HTML mit `html5lib` parsen; keine Fehler.
+- [done] Eindeutige IDs prüfen.
 - [ ] Playwright: 1440, 1280, 1024, 900, 768, 600, 430, 360 px; kein horizontaler Overflow.
-- [ ] Playwright: keine Konsolenfehler, keine fehlenden Assets.
-- [ ] Alle Interactives einmal auslösen; Zustände und Reset prüfen.
-- [ ] Quellenlinks und Zitate prüfen.
-- [ ] Keine externen Ressourcen, keine Em-/En-Dashes.
+- [done] Playwright: keine Konsolenfehler (Chromium-Smoke), keine fehlenden Assets.
+- [done] Alle Interactives einmal auslösen; Zustände und Reset prüfen.
+- [done] Quellenlinks und Zitate prüfen.
+- [done] Keine externen Ressourcen, keine Em-/En-Dashes.
 - [ ] Abschlussbericht mit Roh-Testergebnissen.
 
 ## Arbeitsregeln
@@ -132,3 +132,5 @@ Diese zwei Paper sind nicht in den Top 3, aber für die Mechanik-Ebene der Seite
 
 ## Log
 - 2026-12-02: Metadaten für 30 Paper gesammelt und in `todo.txt` sowie dieser Datei erfasst. Top 3 begründet: `2609.24352`, `2612.01242`, `2611.39709`. Kernabschnitte der Top 3 gelesen; die drei Sonder-IDs bewertet (`2611.21609` und `2611.28524` irrelevant, `2610.06171` randrelevant).
+
+- 2026-12-03: `weltmodelle/index.html` gebaut (7 Interactives: resolution, ngram, ballbox, fewshot, dissonance, floors, imagine). Einzelseiten 01-14 und `index_papers.html` fertig; `node --check`, html5lib, eindeutige IDs und Chromium-Smoke laufen sauber.

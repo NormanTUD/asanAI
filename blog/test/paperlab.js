@@ -1739,7 +1739,6 @@ function initGdl(stage,root){
     return p;
   }
   function transform(p,domain,u){
-    const q=p.map(r=>r.slice());
     if(domain==="grid"){
       const s=Math.round(u*3);
       return p.map(r=>r.map((_,x)=>r[Math.min(N-1,Math.max(0,x-s))]||0));
@@ -1773,7 +1772,6 @@ function initGdl(stage,root){
   function drawGrid(p,cx,cy,cell,alpha=1){
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
       const v=p[y][x];
-      const col=v>0?PALETTE[0]:R.isLight()?"rgba(20,26,44,.06)":"rgba(255,255,255,.05)";
       stage.roundRect(cx+x*cell,cy+y*cell,cell-2,cell-2,3,R.rgba(v>0?PALETTE[0]:R.isLight()?"#172033":"#ffffff",v>0?.18*alpha+v*.35*alpha:.04*alpha),R.isLight()?"rgba(20,26,44,.08)":"rgba(255,255,255,.05)");
     }
   }

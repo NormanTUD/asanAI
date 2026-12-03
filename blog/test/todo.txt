@@ -1,7 +1,6 @@
 diese paper mouthwateringly gorgeous interaktives html js machen:
 
-STATUS: 12/12 Seiten der ersten Liste fertig. Fertige Seiten: paper_01_topology.html bis paper_12_ball_box.html.
-Nächste Seiten: paper_13_gauge_icosahedral.html, paper_14_geometric_deep_learning.html.
+STATUS: 14/14 Seiten fertig. Fertige Seiten: paper_01_topology.html bis paper_14_geometric_deep_learning.html.
 Index: index_papers.html. Kombiseite: weltmodelle/index.html.
 
 [done] https://arxiv.org/abs/2004.06093
@@ -89,13 +88,13 @@ Geprüfte Sonderwünsche:
 
 # --- Nachtrag 2026-12-03: zwei weitere Papers (1902.04615 doppelt verlinkt) ---
 
-[working on] https://arxiv.org/abs/1902.04615
-[working on] https://arxiv.org/html/1902.04615v3
+[done] https://arxiv.org/abs/1902.04615
+[done] https://arxiv.org/html/1902.04615v3
     → paper_13_gauge_icosahedral.html
     Gauge Equivariant Convolutional Networks and the Icosahedral CNN
     (Cohen, Weiler, Kicanaoglu, Welling, ICML 2019; die HTML-v3 ist dieselbe Arbeit)
 
-[ ] https://arxiv.org/abs/2104.13478
+[done] https://arxiv.org/abs/2104.13478
     → paper_14_geometric_deep_learning.html
     Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges
     (Bronstein, Bruna, Cohen, Veličković, 2021)

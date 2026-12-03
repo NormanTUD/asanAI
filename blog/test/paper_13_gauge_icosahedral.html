@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gauge Equivariant CNNs · Paper Lab</title>
+<meta name="description" content="Gauge-äquivariante Faltungen auf dem Ikosaeder und warum sie die Sphäre mit einem einzigen conv2d berechenbar machen, erklärt an Cohen et al. (2019).">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="paperlab.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav">
+    <a href="index_papers.html">Alle Paper</a>
+    <a href="paper_12_ball_box.html">Vorheriges</a>
+    <a href="paper_14_geometric_deep_learning.html">Nächstes</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#problem"><span></span><em>Problem</em></a>
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#mechanik"><span></span><em>Mechanik</em></a>
+  <a href="#grenze"><span></span><em>Grenze</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+<main id="main">
+  <section class="hero">
+    <canvas class="hero-canvas" data-demo="aurora" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper Lab · 13 · Geometrie</p>
+      <h1>Gauge auf dem <em>Ikosaeder</em></h1>
+      <p class="lede">Auf der Sphäre gibt es keine globale Translation. Eine Faltung muss sich an lokale Koordinaten anpassen, ohne die Antwort zu verändern.</p>
+      <p class="paperline"><b>Gauge Equivariant Convolutional Networks and the Icosahedral CNN</b> · Taco S. Cohen, Maurice Weiler, Berkay Kicanaoglu, Max Welling · ICML 2019 · arXiv:1902.04615</p>
+      <div class="chips">
+        <span class="chip"><b>lokale Gauge</b></span>
+        <span class="chip"><b>ein conv2d</b></span>
+        <span class="chip"><b>Sphäre</b> als Ikosaeder</span>
+      </div>
+      <a class="scroll-cue" href="#problem">Weiterlesen ↓</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="problem">
+      <p class="kicker">Das Problem</p>
+      <h2>Keine globale Translation auf einer gekrümmten Fläche</h2>
+      <div class="prose">
+        <p>Eine normale Faltung nutzt aus, dass ein Bild auf einem flachen Gitter liegt. Verschiebt man das Bild, verschiebt sich die Antwort. Diese Symmetrie heißt Translation. Auf einer Sphäre oder einer allgemeinen Mannigfaltigkeit gibt es keine globale Translation. Es gibt nur lokale Koordinaten, und die sind willkürlich.</p>
+        <p>Eine Karte der Erde kann man drehen, ohne die Erde zu ändern. Die lokalen Nord- und Ostrichtungen hängen von der Karte ab. Ein Filter, der in einer Karte nach oben zeigt, zeigt in einer anderen Karte in eine andere Richtung. Wenn das Netz das nicht berücksichtigt, lernt es die Willkür der Koordinaten statt die Geometrie der Fläche.</p>
+        <p>Spherical CNNs lösen das, sind aber rechenintensiv. Das Papier fragt, ob es einen einfacheren Weg gibt, der die Symmetrie respektiert und trotzdem effizient auf Standardhardware läuft.</p>
+      </div>
+      <div class="insight">Das Problem ist nicht die Krümmung allein. Es ist die <b>Willkür der lokalen Koordinaten</b>, die man Gauge nennt.</div>
+    </section>
+
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">Die Idee</p>
+      <h2>Features, die mit der Gauge transformieren</h2>
+      <div class="prose">
+        <p>Eine gauge-äquivariante Faltung definiert Features in jedem Tangentialraum. Wenn man die lokale Koordinate dreht, drehen sich die Features mit. Der Filter wird ebenfalls mitgedreht. Die Antwort bleibt dadurch unabhängig von der willkürlichen Wahl der Koordinaten. Das ist der Kern der Gauge-Äquivarianz.</p>
+        <p>Die Autoren implementieren das auf dem Ikosaeder. Der Ikosaeder ist ein regelmäßiger Polyeder mit 20 Dreiecksflächen und 12 Ecken. Er approximiert die Sphäre gut genug für viele Aufgaben. Weil seine Flächen alle gleich sind, lässt sich die Faltung als einzelner conv2d-Aufruf auf einem regelmäßigen Gitter implementieren.</p>
+        <p>Das ist der praktische Trick: Statt teurer sphärischer Harmonischer nutzt man die Regularität des Ikosaeders. Die Faltung bleibt geometrisch korrekt, aber sie läuft auf demselben Hardwarepfad wie eine normale 2D-Faltung. Dadurch wird sie skalierbar.</p>
+      </div>
+      <div class="formula"><span class="lbl">Gauge-Äquivarianz</span>
+        f(g · x) = g · f(x)
+        <span class="dim">· g ist eine lokale Koordinatentransformation; die Antwort transformiert mit, statt sich zu ändern</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">Der Befund</p>
+      <h2>Besser als frühere Methoden, mit einem conv2d</h2>
+      <div class="prose">
+        <p>Die Autoren testen die Methode auf zwei Aufgaben: Segmentierung von omnidirektionalen Bildern und globale Klimamuster. In beiden Fällen zeigen sich substanzielle Verbesserungen gegenüber früheren Methoden. Der Ikosaeder-CNN ist dabei praktisch und skalierbar, weil die Faltung als einzelner conv2d-Aufruf umgesetzt wird.</p>
+        <p>Das ist bemerkenswert, weil die Alternative oft teure sphärische Faltungen sind. Die Arbeit zeigt, dass man die Geometrie nicht ignorieren muss, um effizient zu bleiben. Man muss nur die richtige Diskretisierung wählen und die Gauge-Konsistenz sauber implementieren.</p>
+        <p>Die Ergebnisse sind keine allgemeine Aussage über alle Mannigfaltigkeiten. Sie zeigen, dass die Kombination aus gauge-äquivarianten Features und einer regelmäßigen Polyeder-Diskretisierung für diese Aufgaben gut funktioniert. Das ist ein konkreter, nachvollziehbarer Fortschritt.</p>
+      </div>
+      <div class="insight lime">Die Regularität des Ikosaeders macht aus einem geometrischen Prinzip einen <b>praktischen conv2d</b>.</div>
+    </section>
+
+    <section class="chapter reveal" id="mechanik">
+      <p class="kicker">Warum es funktioniert</p>
+      <h2>Die Antwort hängt nicht von der Karte ab</h2>
+      <div class="prose">
+        <p>Eine Karte der Sphäre ist eine willkürliche Wahl. Ein Netz, das diese Wahl als Signal behandelt, lernt Rauschen. Ein gauge-äquivariantes Netz trennt die intrinsische Geometrie von der Koordinatenwahl. Es weiß, dass eine Drehung der lokalen Basis keine Änderung der Fläche ist.</p>
+        <p>Der Ikosaeder macht diese Trennung konkret. Jede Fläche hat eine lokale Basis. Benachbarte Flächen werden über Transport verbunden. Die Faltung mittelt über Nachbarn, aber sie tut es in einer Weise, die mit der lokalen Basis transformiert. Dadurch bleibt die Antwort konsistent, wenn man die Gauge dreht.</p>
+        <p>Die Effizienz kommt aus der Regelmäßigkeit. Weil alle Flächen gleich sind, kann man sie wie Pixel eines Bildes behandeln. Die Gauge-Transformation wird als Rotation der Kanäle implementiert. Das ist billig und lässt sich auf GPUs beschleunigen. Geometrie und Hardware müssen sich nicht ausschließen.</p>
+      </div>
+      <div class="formula"><span class="lbl">Der Trick</span>
+        lokale Basis + Transport + regelmäßige Flächen
+        <span class="dim">· daraus wird eine Faltung, die geometrisch korrekt und hardwarefreundlich ist</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenze">
+      <p class="kicker">Die Grenze</p>
+      <h2>Eine Approximation, kein exakter Sphärenbeweis</h2>
+      <div class="prose">
+        <p>Der Ikosaeder ist eine Approximation der Sphäre. Bei feinen Strukturen oder hohen Auflösungen können die Diskretisierungsfehler sichtbar werden. Die Methode ist gauge-äquivariant auf dem Polyeder, nicht exakt auf der kontinuierlichen Sphäre. Für viele Aufgaben reicht das, für andere nicht.</p>
+        <p>Die Gauge-Äquivarianz selbst ist ein starkes Prinzip, aber sie garantiert nicht, dass das Netz die richtigen Features lernt. Sie garantiert nur, dass die Antwort nicht von der willkürlichen Koordinatenwahl abhängt. Die eigentliche Repräsentation muss weiterhin aus Daten gelernt werden.</p>
+        <p>Die Arbeit ist ein wichtiger Schritt für geometrisches Deep Learning, aber sie ist kein universeller Ersatz für jede Mannigfaltigkeitsarchitektur. Sie zeigt, wie man ein Prinzip in eine effiziente Architektur übersetzt. Das ist der bleibende Beitrag.</p>
+      </div>
+      <div class="insight warn">Die Aussage ist präzise: <b>Gauge-Äquivarianz auf einem Ikosaeder</b> ist praktisch und effizient. Sie ist keine exakte Lösung für jede gekrümmte Fläche.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">Interaktiv</p>
+      <h2>Dreh die Gauge, sieh die Antwort</h2>
+      <div class="prose">
+        <p>Der Ikosaeder approximiert die Sphäre. Am hervorgehobenen Punkt siehst du eine lokale Basis, den Signalvektor und den Filtervektor. Der Regler <b>Gauge</b> dreht die lokale Koordinate. Ist der Filter <b>äquivariant</b>, dreht er mit, und die Antwort bleibt gleich. Ist er fest, ändert sich die Antwort mit der Gauge.</p>
+        <p>Die Demo ist eine schematische Rekonstruktion des Prinzips, keine Nachbildung der gelernten Filter aus dem Papier. Sie zeigt, warum die Willkür der lokalen Koordinaten ein Problem ist und wie Äquivarianz es löst.</p>
+      </div>
+      <div class="lab card">
+        <div class="stage">
+          <canvas data-demo="gauge" aria-label="Ikosaeder mit lokaler Gauge, Signal- und Filtervektor"></canvas>
+          <span class="hint">Gauge drehen · äquivarianten Modus wechseln</span>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label for="g-g">Gauge-Drehung</label><output data-for="gauge">0,00</output></div>
+            <input id="g-g" type="range" min="0" max="6.28" step="0.01" value="0" data-ctl="gauge">
+          </div>
+          <div class="ctl">
+            <div class="row"><label>Filter</label></div>
+            <div class="seg">
+              <button type="button" data-seg="equiv" data-val="on" class="on">äquivariant</button>
+              <button type="button" data-seg="equiv" data-val="off">fest</button>
+            </div>
+          </div>
+          <div class="readout" data-readout></div>
+          <p class="note">Schematisch. Die echte Arbeit implementiert gauge-äquivariante Faltungen auf dem Ikosaeder als einzelnen conv2d und testet sie auf omnidirektionalen Bildern und Klimamustern.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">Quelle</p>
+      <h2>Das Papier</h2>
+      <div class="source card">
+        <p>Cohen, Weiler, Kicanaoglu und Welling erweitern Äquivarianz auf lokale Gauge-Transformationen. Ihr Ikosaeder-CNN implementiert die Faltung als einzelnen conv2d und verbessert die Segmentierung omnidirektionaler Bilder und globaler Klimamuster. Die HTML-Version v3 ist dieselbe Arbeit.</p>
+        <a class="btn" href="https://arxiv.org/abs/1902.04615" target="_blank" rel="noopener">arXiv öffnen ↗</a>
+        <a class="btn" href="https://arxiv.org/html/1902.04615v3" target="_blank" rel="noopener" style="margin-left:8px">HTML v3 ↗</a>
+      </div>
+      <div class="pager">
+        <a href="paper_12_ball_box.html"><span class="dir">Zurück</span><strong>The Ball and the Box</strong></a>
+        <a class="right" href="paper_14_geometric_deep_learning.html"><span class="dir">Weiter</span><strong>Geometric Deep Learning</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Paper Lab · interaktive Lektüre zu Mechanistik und Weltmodellen</span>
+    <span><a href="index_papers.html">Index</a> · <a href="#main">Nach oben</a></span>
+  </div>
+</footer>
+<script src="paperlab.js"></script>
+</body>
+</html>
