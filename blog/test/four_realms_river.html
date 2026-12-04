@@ -115,32 +115,75 @@
   .lens-word{grid-row:1; grid-column:3; justify-self:end; font-size:8.5px; letter-spacing:.23em; text-transform:uppercase; color:color-mix(in srgb,var(--c) 56%, #8ea2c6)}
   .lens-en{grid-row:2; grid-column:2 / span 2; font-size:9.5px; letter-spacing:.13em; color:#8394b6; text-transform:uppercase}
 
-  #prose{
-    position:fixed; z-index:9; left:34px; top:126px; width:min(382px, 34vw);
-    padding:22px 24px 21px; border-radius:18px;
-    background:linear-gradient(155deg, rgba(8,13,26,.66), rgba(5,8,16,.4));
-    border:1px solid rgba(140,190,255,.12);
-    box-shadow:0 20px 70px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.055);
+  #steps{
+    --accent:var(--cyan);
+    position:fixed; z-index:9; left:34px; top:122px; width:min(384px, 33.5vw);
+    padding:20px 23px 16px; border-radius:18px;
+    background:linear-gradient(155deg, rgba(8,13,26,.72), rgba(5,8,16,.46));
+    border:1px solid color-mix(in srgb, var(--accent) 24%, rgba(140,190,255,.12));
+    box-shadow:0 20px 70px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.055), 0 0 42px color-mix(in srgb, var(--accent) 8%, transparent);
     backdrop-filter:blur(20px) saturate(1.2);
-    pointer-events:auto; transition:opacity 1.2s ease .6s, transform 1.2s cubic-bezier(.2,.8,.2,1) .6s;
+    pointer-events:auto; transition:border-color .7s, box-shadow .7s;
   }
-  #prose p{
-    margin:0; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
-    font-size:14.2px; line-height:1.72; color:#d3ddf1; letter-spacing:.004em;
-    text-wrap:pretty;
+  #steps::before{
+    content:""; position:absolute; left:0; top:22px; bottom:22px; width:2px; border-radius:99px;
+    background:linear-gradient(180deg, transparent, var(--accent), transparent); opacity:.65;
+    box-shadow:0 0 16px var(--accent);
   }
-  #prose p + p{margin-top:13px; color:#bcc8e0}
-  #prose em{font-style:italic; color:#eef4ff}
-  #prose .rule{height:1px; margin:16px 0 14px; background:linear-gradient(90deg, rgba(111,242,255,.4), rgba(180,140,255,.22), transparent)}
-  #prose .readout{
+  .step-kicker{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px;
+    font-size:8.5px; letter-spacing:.21em; text-transform:uppercase; color:#7083a6;
+  }
+  .step-kicker b{
+    font-family:"Songti SC","Noto Serif SC",serif; font-weight:500; letter-spacing:.08em;
+    color:color-mix(in srgb,var(--accent) 72%, #eaf4ff); font-size:10.5px; text-transform:none;
+  }
+  #step-title{
+    margin:0 0 9px; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-weight:500; font-size:23px; line-height:1.12; letter-spacing:-.012em; color:#eef4ff;
+  }
+  #step-text{
+    margin:0; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:13.6px; line-height:1.66; color:#c9d5eb; text-wrap:pretty;
+  }
+  #step-eg{
+    margin:9px 0 0; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:11.6px; line-height:1.5; font-style:italic; color:color-mix(in srgb,var(--accent) 54%, #9aabcb);
+  }
+  .step-meta{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:13px}
+  #step-formula{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10.5px;
+    letter-spacing:.02em; color:#dfe9ff; padding:6px 9px; border-radius:8px;
+    border:1px solid color-mix(in srgb,var(--accent) 26%, rgba(140,190,255,.12));
+    background:color-mix(in srgb,var(--accent) 7%, rgba(8,13,26,.5));
+    white-space:nowrap;
+  }
+  #step-legend{display:flex; gap:8px; flex-wrap:wrap}
+  .lg{
+    display:inline-flex; align-items:center; gap:5px; font-size:8.5px; letter-spacing:.08em;
+    text-transform:uppercase; color:#8fa1c4; white-space:nowrap;
+  }
+  .lg i{width:6px;height:6px;border-radius:50%; background:var(--lc); box-shadow:0 0 8px var(--lc); flex:none}
+  .lg.line i{width:12px;height:2px;border-radius:2px; box-shadow:0 0 8px var(--lc)}
+  .step-nav{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    font-size:8.5px; letter-spacing:.19em; text-transform:uppercase; color:#6f81a4;
+    margin-top:14px; padding-top:12px; border-top:1px solid rgba(140,190,255,.11);
   }
-  #prose .readout b{color:#a9bce0; font-weight:500}
-  #prose .readout i{font-style:normal; color:var(--cyan)}
+  .step-nav button{
+    width:30px;height:30px;border-radius:50%; border:1px solid rgba(140,190,255,.18);
+    background:rgba(10,16,29,.5); color:#b9c9e7; cursor:pointer; transition:.3s;
+    font-size:14px; line-height:1; display:grid; place-items:center;
+  }
+  .step-nav button:hover{border-color:color-mix(in srgb,var(--accent) 55%, transparent); color:#fff; box-shadow:0 0 18px color-mix(in srgb,var(--accent) 18%, transparent)}
+  .step-nav button:disabled{opacity:.25; cursor:default; box-shadow:none}
+  #step-dots{display:flex; align-items:center; gap:7px}
+  #step-dots b{
+    width:5px;height:5px;border-radius:50%; background:rgba(140,170,220,.24); transition:.4s; display:block;
+  }
+  #step-dots b.on{background:var(--accent); box-shadow:0 0 10px var(--accent); transform:scale(1.35)}
 
   #dock{
-    position:fixed; z-index:11; left:max(34px, calc(34px + min(382px,34vw) + 22px)); right:34px; bottom:24px;
+    position:fixed; z-index:11; left:max(34px, calc(34px + min(384px,33.5vw) + 22px)); right:34px; bottom:24px;
     display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none;
   }
   .dock-card{
@@ -211,7 +254,7 @@
   #hint b{color:#7f92b8; font-weight:500}
 
   @media (max-width:1120px){
-    #prose{width:min(340px, 36vw)}
+    #steps{width:min(340px, 36vw)}
     #dock{left:max(24px, calc(24px + min(340px,36vw) + 18px)); right:24px}
   }
   @media (max-width:840px){
@@ -219,15 +262,19 @@
     .brand-copy h1{font-size:13px;letter-spacing:.14em}
     .brand-copy p{font-size:8.5px;letter-spacing:.22em}
     .seal{width:38px;height:38px;border-radius:11px;font-size:17px}
-    #lenses{top:auto; bottom:158px; right:14px; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100vw - 28px); gap:6px}
+    #lenses{top:auto; bottom:170px; right:14px; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100vw - 28px); gap:6px}
     .lens-all{display:none}
     .lens{grid-template-columns:auto auto; grid-template-rows:auto; padding:8px 10px; border-radius:10px; gap:7px}
     .lens-zh{grid-row:1;grid-column:1}
     .lens-word{display:none}
     .lens-en{display:none}
-    #prose{left:14px; right:14px; top:auto; bottom:64px; width:auto; max-height:38vh; overflow:auto; padding:15px 17px; border-radius:14px}
-    #prose p{font-size:12.6px;line-height:1.6}
-    #prose .readout{display:none}
+    #steps{left:14px; right:14px; top:auto; bottom:64px; width:auto; max-height:42vh; overflow:auto; padding:14px 16px 11px; border-radius:14px}
+    #step-title{font-size:19px}
+    #step-text{font-size:12.4px;line-height:1.55}
+    #step-eg{font-size:10.8px}
+    .step-meta{margin-top:9px}
+    #step-formula{font-size:9.5px;padding:5px 7px}
+    .step-nav{margin-top:10px;padding-top:9px}
     #dock{left:14px;right:14px;bottom:12px}
     .dock-card{padding:9px 11px; gap:7px; border-radius:13px}
     .train-wrap{min-width:0}
@@ -277,11 +324,20 @@
   </button>
 </nav>
 
-<aside id="prose">
-  <p>Picture <em>one river of light</em> running through a folded landscape. The landscape is everything the network knows: at first it is crumpled, and cats, dogs and France are tangled together; training irons it smooth until each concept settles into its own valley. The river is a thought moving through that space &mdash; the prompt is its spring, every ripple is one small residual update, and the distance downstream is the network&rsquo;s depth. So the same object is a map being flattened and an equation being integrated.</p>
-  <div class="rule"></div>
-  <p>Walk along the bank and you meet glowing ring-gates. Each ring holds a bead that marks &ldquo;forward&rdquo; here; carry the bead downstream and it twists, and that twist is what the weights learned &mdash; the connection that lets a feature at one point mean something at the next. Ahead, the river dissolves into a mist of every word that could come next. Your prompt tilts a lens through the mist: one word condenses, the rest become ghosts, and the river flows on. That is one forward pass, one measurement, one step of thought &mdash; and because each person&rsquo;s landscape and lens differ, one shared core can become a different mind for each.</p>
-  <div class="readout"><span><i>&#9679;</i> <b id="readout-lens">whole</b></span><span id="readout-train">raw &rarr; trained</span></div>
+<aside id="steps">
+  <div class="step-kicker"><span id="step-num">four realms &middot; one object</span><b id="step-zh">四境</b></div>
+  <h2 id="step-title">One river, four readings</h2>
+  <p id="step-text">A thought flows through a learned landscape. Each realm lights up a different layer of the same scene.</p>
+  <p id="step-eg">press &rarr; to enter the flow</p>
+  <div class="step-meta">
+    <div id="step-formula">same object &middot; four lenses</div>
+    <div id="step-legend"></div>
+  </div>
+  <div class="step-nav">
+    <button id="stepPrev" type="button" aria-label="Previous">&#8592;</button>
+    <div id="step-dots" aria-hidden="true"></div>
+    <button id="stepNext" type="button" aria-label="Next">&#8594;</button>
+  </div>
 </aside>
 
 <section id="dock">
@@ -935,7 +991,7 @@ const PROMPTS=[
    words:[{t:'他',w:.32,c:'#8bf3ff'},{t:'飞机',w:.21,c:'#ffcf6b'},{t:'的',w:.15,c:'#b9a6ff'},{t:'说',w:.11,c:'#7fe0c3'},{t:'了',w:.08,c:'#ff9bb6'},{t:'然后',w:.05,c:'#c8d6ff'}]}
 ];
 
-let irisGroup,cloudGroup,cloudPoints,clusterPoints,irisDisk,irisRing,candidateLines=[],candidateLabels=[],ambientMat,clusterMat;
+let irisGroup,cloudGroup,cloudPoints,clusterPoints,irisDisk,irisRing,candidateLines=[],candidateLabels=[],candidateBars=[],ambientMat,clusterMat;
 const candidateSlots=[];
 let droplet,dropletTrail,splash,trailPositions;
 
@@ -1029,6 +1085,24 @@ function buildCloud(){
     candidateSlots.push({a,r,x:Math.cos(a)*r,y:Math.sin(a)*r});
   }
 
+  const barGroup=new THREE.Group();
+  barGroup.renderOrder=14; irisGroup.add(barGroup);
+  for(let i=0;i<6;i++){
+    const slot=candidateSlots[i];
+    const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(PROMPTS[0].words[i].c),transparent:true,opacity:.52,blending:THREE.AdditiveBlending,depthWrite:false});
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.055,.12,1,10,1,true),mat);
+    bar.rotation.x=Math.PI/2;
+    bar.position.set(slot.x,slot.y,.01);
+    bar.scale.y=1.2+PROMPTS[0].words[i].w*8.0;
+    bar.position.z=bar.scale.y*.5;
+    bar.userData.slot=i;
+    bar.userData.h=bar.scale.y;
+    bar.userData.hTarget=bar.scale.y;
+    bar.renderOrder=14;
+    barGroup.add(bar);
+    candidateBars.push(bar);
+  }
+
   const linePos=new Float32Array(6*6);
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(linePos,3));
   const lc=new Float32Array(6*6);
@@ -1076,8 +1150,9 @@ function buildCloud(){
   clusterPoints.userData.clusters=clusterN/6;
 
   for(let i=0;i<6;i++){
+    const w=PROMPTS[0].words[i].w;
     const s=makeText(PROMPTS[0].words[i].t,PROMPTS[0].words[i].c,{size:60,scale:.62});
-    s.position.set(candidateSlots[i].x,candidateSlots[i].y,.08);
+    s.position.set(candidateSlots[i].x,candidateSlots[i].y,1.2+w*8+.52);
     s.renderOrder=20;
     irisGroup.add(s);
     candidateLabels.push(s);
@@ -1159,8 +1234,54 @@ buildCloud();
 buildSpring();
 buildClassLabels();
 
-const labelsReadout=document.getElementById('readout-lens');
-const trainReadout=document.getElementById('readout-train');
+const STEPS=[
+  {
+    kicker:'four realms &middot; one object', zh:'四境', accent:'#a9f2ff',
+    title:'One river, four readings',
+    text:'A thought flows through a learned landscape. Each realm lights up a different layer of the same scene.',
+    eg:'press &rarr; to enter the flow',
+    formula:'same object &middot; four lenses',
+    fades:{flow:1,fold:1,twist:1,collapse:1},
+    legend:[['flow','#6ff2ff'],['fold','#ff8ab3'],['twist','#ffcf7a'],['collapse','#b48cff']]
+  },
+  {
+    kicker:'realm 1 / 4 &middot; 金刚境', zh:'金刚境', accent:'#6ff2ff',
+    title:'The river is a solver',
+    text:'Every residual block takes a small step: add one learned update to the last state. Depth is distance downstream; the prompt is the spring.',
+    eg:'like nudging a ball downhill, one push at a time',
+    formula:'h&#8348;&#8330;&#8321; = h&#8348; + f(h&#8348;)',
+    fades:{flow:1,fold:.28,twist:.18,collapse:.06},
+    legend:[['state h','#6ff2ff','dot'],['update f','#b9a6ff','line'],['prompt','#8bf3ff','dot']]
+  },
+  {
+    kicker:'realm 2 / 4 &middot; 指玄境', zh:'指玄境', accent:'#ff8ab3',
+    title:'Training irons the map',
+    text:'Raw concepts are crumpled together. Training bends and flattens the manifold until cat, dog and France can be separated by a straight cut.',
+    eg:'like unfolding a crumpled map until the countries stop overlapping',
+    formula:'tangled &rarr; linearly separable',
+    fades:{flow:.22,fold:1,twist:.08,collapse:.05},
+    legend:[['cat','#ff6b93','dot'],['dog','#3ce8be','dot'],['France','#ffc75e','dot'],['boundary','#a9f2ff','line']]
+  },
+  {
+    kicker:'realm 3 / 4 &middot; 天象境', zh:'天象境', accent:'#ffcf7a',
+    title:'Weights are a compass',
+    text:'At every point a little frame says which way is forward. Carry it downstream and it turns; that turn is the connection the weights learned.',
+    eg:'go around a hill and north comes back rotated &mdash; the leftover angle is curvature',
+    formula:'loop &rarr; &Delta;&theta; &ne; 0',
+    fades:{flow:.30,fold:.18,twist:1,collapse:.05},
+    legend:[['fiber','#ffcf7a','line'],['transport','#ffe6ad','line'],['curvature &Delta;','#9af4ff','line']]
+  },
+  {
+    kicker:'realm 4 / 4 &middot; 陆地神仙境', zh:'陆地神仙境', accent:'#b48cff',
+    title:'The answer is chosen when asked',
+    text:'At the frontier every next word is a mist of possibilities. The prompt tilts the lens; one word condenses and the rest become ghosts.',
+    eg:'&ldquo;The pilot said&hellip;&rdquo; is a checklist in a manual, a lullaby at bedtime',
+    formula:'P(next | prompt, context)',
+    fades:{flow:.18,fold:.10,twist:.05,collapse:1},
+    legend:[['possible','#b9a6ff','dot'],['basis','#ffcf7a','line'],['chosen','#fff1cf','dot']]
+  }
+];
+
 const trainInput=document.getElementById('train');
 const chipsEl=document.getElementById('chips');
 const prefixEl=document.querySelector('.prefix');
@@ -1169,6 +1290,46 @@ const allButton=document.querySelector('.lens-all');
 const autoBtn=document.getElementById('autoBtn');
 const nextBtn=document.getElementById('nextBtn');
 const loopBtn=document.getElementById('loopBtn');
+const stepsEl=document.getElementById('steps');
+const stepNumEl=document.getElementById('step-num');
+const stepZhEl=document.getElementById('step-zh');
+const stepTitleEl=document.getElementById('step-title');
+const stepTextEl=document.getElementById('step-text');
+const stepEgEl=document.getElementById('step-eg');
+const stepFormulaEl=document.getElementById('step-formula');
+const stepLegendEl=document.getElementById('step-legend');
+const stepDotsEl=document.getElementById('step-dots');
+const stepPrev=document.getElementById('stepPrev');
+const stepNext=document.getElementById('stepNext');
+
+STEPS.forEach((s,i)=>{
+  const d=document.createElement('b');
+  d.dataset.step=i;
+  d.addEventListener('click',()=>setFocus(i));
+  stepDotsEl.appendChild(d);
+});
+
+function renderStep(i){
+  const s=STEPS[i];
+  stepsEl.style.setProperty('--accent',s.accent);
+  stepNumEl.innerHTML=s.kicker;
+  stepZhEl.textContent=s.zh;
+  stepTitleEl.textContent=s.title;
+  stepTextEl.innerHTML=s.text;
+  stepEgEl.innerHTML=s.eg;
+  stepFormulaEl.innerHTML=s.formula;
+  stepLegendEl.innerHTML='';
+  s.legend.forEach(([label,color,shape])=>{
+    const el=document.createElement('span');
+    el.className='lg'+(shape==='line'?' line':'');
+    el.style.setProperty('--lc',color);
+    el.innerHTML='<i></i>'+label;
+    stepLegendEl.appendChild(el);
+  });
+  [...stepDotsEl.children].forEach((d,j)=>d.classList.toggle('on',j===i));
+  stepPrev.disabled=i===0;
+  stepNext.disabled=i===STEPS.length-1;
+}
 
 PROMPTS.forEach((p,i)=>{
   const b=document.createElement('button');
@@ -1193,9 +1354,13 @@ function setPrompt(i){
     lbl.material.map=fresh.material.map;
     lbl.material.needsUpdate=true;
     oldTex.dispose();
+    lbl.userData.aspect=fresh.userData.aspect;
+    lbl.userData.base=fresh.userData.base;
     lbl.userData.targetScale=.62+w.w*2.2;
     lbl.userData.weight=w.w;
     lbl.userData.color=w.c;
+    candidateBars[j].material.color.set(w.c);
+    candidateBars[j].userData.hTarget=1.2+w.w*8.0;
   }
   const cg=clusterPoints.geometry;
   const colors=cg.getAttribute('aColor');
