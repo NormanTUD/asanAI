@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welten, die wie Räume aussehen · Higher Topos Theory</title>
+<meta name="description" content="Luries Higher Topos Theory interaktiv erklärt: ∞-Kategorien, Giraud-Axiome, Theorem 6.1.0.6 und die Idee eines Topos als Welt, in der man Homotopietheorie treiben kann.">
+<meta name="theme-color" content="#05070f">
+<link rel="stylesheet" href="paperlab.css">
+<link rel="stylesheet" href="paper_17_higher_topoi.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav" aria-label="Seitennavigation">
+    <a href="index_papers.html">Index</a>
+    <a href="#idee">Idee</a>
+    <a href="#leiter">Leiter</a>
+    <a href="#giraud">Giraud</a>
+    <a href="#theorem">Theorem</a>
+    <a href="#quelle">Quelle</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#idee"><span></span><em>Idee</em></a>
+  <a href="#leiter"><span></span><em>Leiter</em></a>
+  <a href="#giraud"><span></span><em>Giraud</em></a>
+  <a href="#theorem"><span></span><em>Theorem</em></a>
+  <a href="#grenzen"><span></span><em>Grenzen</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <canvas id="heroWorlds" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper 17 · Annals of Mathematics Studies 170 · 2009</p>
+      <h1>Eine Welt,<br><em>die wie Räume aussieht.</em></h1>
+      <p class="lede">Ein gewöhnlicher Topos verhält sich wie die Kategorie der Mengen. Ein ∞-Topos verhält sich wie die ∞-Kategorie der Räume. Lurie baut die Sprache, in der dieser Satz präzise wird.</p>
+      <p class="paperline"><b>Higher Topos Theory</b><br>Jacob Lurie · Princeton University Press · arXiv:math/0608040</p>
+      <div class="chips">
+        <span class="chip"><b>949</b> Seiten</span>
+        <span class="chip"><b>6.1.0.6</b> Hauptsatz</span>
+        <span class="chip"><b>∞</b> statt nur 1</span>
+      </div>
+      <a class="scroll-cue" href="#idee">Weiterlesen ↓</a>
+    </div>
+    <aside class="world-card" aria-label="Mengen und Räume im Vergleich">
+      <div class="world-switch" role="tablist" aria-label="Welt wählen">
+        <button type="button" class="on" data-world="set">Mengen</button>
+        <button type="button" data-world="space">Räume</button>
+      </div>
+      <canvas id="worldMini" aria-hidden="true"></canvas>
+      <div class="world-caption" id="worldCaption"><b>Set:</b> Objekte sind Mengen. Zwischen zwei Mengen gibt es nur eine Menge von Pfeilen, ohne höhere Beziehungen.</div>
+    </aside>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="idee">
+      <p class="kicker">01 · Die Idee</p>
+      <h2>Was ist ein Topos?</h2>
+      <div class="prose">
+        <p>Ein Topos ist eine Kategorie, die sich in vielem wie die Kategorie der Mengen verhält. Man kann darin produzieren, faserprodukte bilden, Gleichungen lösen und über Objekte quantifizieren. Der kanonische Fall sind Garben auf einem topologischen Raum.</p>
+        <p>Lurie ersetzt „Mengen“ durch „Räume“ im Sinne der Homotopietheorie. Ein Raum ist hier kein geometrisches Objekt mit Punkten und Abständen, sondern ein Homotopietyp: Punkte, Wege, Wege zwischen Wegen und so weiter, alles bis auf Homotopie.</p>
+        <p>Ein ∞-Topos ist dann eine ∞-Kategorie, die sich wie die ∞-Kategorie aller Räume verhält. Das ist die kurze Fassung. Der Rest des Buches macht sie brauchbar.</p>
+      </div>
+      <div class="quote-card">
+        <p>„Roughly speaking, an ∞-topos is an ∞-category which ‘looks like’ the ∞-category of all homotopy types.“</p>
+        <span>Lurie, Higher Topos Theory, Preface</span>
+      </div>
+      <div class="three-grid">
+        <article class="mini-card"><span class="tag">Set</span><h3>Mengen</h3><p>Ein Objekt hat Elemente. Ein Pfeil ist eine Funktion. Zwei Elemente sind gleich oder nicht.</p></article>
+        <article class="mini-card"><span class="tag">Topos</span><h3>Garben</h3><p>Lokale Daten, die auf Überlappungen zusammenpassen. Ein Topos ist eine Welt, in der solche Daten leben.</p></article>
+        <article class="mini-card accent"><span class="tag">∞-Topos</span><h3>Räume</h3><p>Statt Mengen von Elementen: Räume von Punkten, Wegen und Homotopien. Gleichheit wird zu einem Raum.</p></article>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="leiter">
+      <p class="kicker">02 · Die Leiter</p>
+      <h2>Von Mengen zu Räumen.</h2>
+      <p class="lede">Lurie definiert nicht nur ∞-Topoi, sondern n-Topoi für jedes n. Der Parameter n sagt, wie viele homotopietheoretische Ebenen man behält.</p>
+      <div class="ladder-lab">
+        <div class="ladder-stage">
+          <canvas id="ladderCanvas" role="img" aria-label="Leiter der n-Topoi von 0 bis unendlich"></canvas>
+          <div class="ladder-hud"><span id="ladderLevel">n = 1</span><span id="ladderName">Grothendieck-Topos</span></div>
+        </div>
+        <div class="ladder-panel">
+          <div class="ctl">
+            <div class="row"><label for="levelRange">n</label><output id="levelOut">1</output></div>
+            <input id="levelRange" type="range" min="0" max="3" value="1" step="1">
+            <div class="range-labels"><span>0 · Räume</span><span>1 · Garben</span><span>2</span><span>∞</span></div>
+          </div>
+          <div class="level-copy" id="levelCopy">
+            <b>n = 1:</b> Der klassische Fall. Ein 1-Topos ist ein Grothendieck-Topos: eine Kategorie von Garben von Mengen. Das ist die Welt der gewöhnlichen Topologie und Kohomologie.
+          </div>
+          <div class="level-facts" id="levelFacts"></div>
+        </div>
+      </div>
+      <div class="insight">Die Leiter ist keine bloße Verallgemeinerung. Sie sagt, <b>wie viel Homotopie</b> eine Welt behält. Bei n = 0 fast nur Räume, bei n = 1 Mengen, bei n = ∞ alles.</div>
+    </section>
+
+    <section class="chapter reveal" id="giraud">
+      <p class="kicker">03 · Die Axiome</p>
+      <h2>Vier Tore. Eine Welt.</h2>
+      <p class="lede">Theorem 6.1.0.6 sagt: Ein ∞-Topos ist dasselbe wie eine ∞-Kategorie, die die vier ∞-kategorischen Giraud-Axiome erfüllt. Schalte die Tore einzeln.</p>
+      <div class="giraud-lab">
+        <div class="gate-stage">
+          <canvas id="gateCanvas" role="img" aria-label="Vier Giraud-Tore und ein Zertifikat"></canvas>
+          <div class="gate-status" id="gateStatus">0 / 4 Tore offen</div>
+        </div>
+        <div class="gate-panel">
+          <div class="gate-list" id="gateList"></div>
+          <div class="gate-result" id="gateResult">
+            <span class="gate-result-label">Status</span>
+            <strong id="gateResultTitle">Noch kein ∞-Topos</strong>
+            <p id="gateResultText">Öffne alle vier Tore. Erst dann erfüllt die Kategorie die Giraud-Axiome.</p>
+          </div>
+          <button class="btn tiny" id="gateReset" type="button">Alle Tore schließen</button>
+        </div>
+      </div>
+      <div class="note">Die Axiome sind keine willkürliche Checkliste. Jedes einzelne ist eine Eigenschaft, die die ∞-Kategorie der Räume besitzt und die man braucht, um darin wie in der Homotopietheorie zu arbeiten.</div>
+    </section>
+
+    <section class="chapter reveal" id="theorem">
+      <p class="kicker">04 · Der Hauptsatz</p>
+      <h2>Drei Sätze, dieselbe Welt.</h2>
+      <p class="lede">Theorem 6.1.0.6 gibt drei äquivalente Charakterisierungen. Klick auf eine Ecke des Dreiecks.</p>
+      <div class="theorem-lab">
+        <div class="theorem-map" id="theoremMap">
+          <button type="button" class="theorem-node on" data-node="extrinsic"><span>1</span><b>Extrinsisch</b><small>Lokalisierung von Prägarben</small></button>
+          <button type="button" class="theorem-node" data-node="rezk"><span>2</span><b>Rezk</b><small>Präsentierbar + Descent</small></button>
+          <button type="button" class="theorem-node" data-node="giraud"><span>3</span><b>Giraud</b><small>Vier Axiome</small></button>
+          <svg viewBox="0 0 520 360" aria-hidden="true"><path d="M260 70 L100 292 M260 70 L420 292 M100 292 L420 292"></path></svg>
+        </div>
+        <div class="theorem-copy" id="theoremCopy">
+          <span class="tag">1 · Extrinsisch</span>
+          <h3>Eine zugängliche links-exakte Lokalisierung.</h3>
+          <p>Es gibt eine kleine ∞-Kategorie C und einen zugänglichen, links-exakten Lokalisierungsfunktor von den Prägarben P(C) auf X. Kurz: X entsteht aus einer Welt von Prägarben, indem man gewisse Objekte zu Äquivalenzen macht.</p>
+        </div>
+      </div>
+      <div class="theorem-note">Die Äquivalenz ist der eigentliche Inhalt. Sie sagt: <b>Extrinsische Konstruktion</b>, <b>Rezk-Descent</b> und <b>Giraud-Axiome</b> beschreiben dieselbe Klasse von Welten.</div>
+    </section>
+
+    <section class="chapter reveal" id="grenzen">
+      <p class="kicker">05 · Grenzen</p>
+      <h2>Was ein ∞-Topos nicht ist.</h2>
+      <div class="limit-grid">
+        <article><b>Kein topologischer Raum</b><p>Ein ∞-Topos ist eine ∞-Kategorie, kein Punktraum. Der Raum taucht als Beispiel auf: Garben von Räumen auf X.</p></article>
+        <article><b>Keine bloße Kategorie</b><p>Die höheren Morphismen sind der Punkt. Man behält Wege zwischen Wegen, nicht nur Objekte und Pfeile.</p></article>
+        <article><b>Kein fertiges Rezept</b><p>Nicht jeder ∞-Topos entsteht aus einer Grothendieck-Topologie. Deshalb braucht Lurie die Lokalisierungs- und Giraud-Charakterisierungen.</p></article>
+      </div>
+      <div class="quote-card small">
+        <p>„An ∞-topos is a world in which one can ‘do’ homotopy theory.“</p>
+        <span>Lurie, Preface, paraphrasiert</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">06 · Quelle</p>
+      <h2>Das Buch.</h2>
+      <div class="source-card">
+        <p><b>Jacob Lurie.</b> Higher Topos Theory. Annals of Mathematics Studies 170. Princeton University Press, 2009. PDF: <span class="mono">people.math.harvard.edu/~lurie/papers/highertopoi.pdf</span>.</p>
+        <p class="note">Diese Seite ist eine interaktive Lesehilfe. Die Diagramme sind schematisch. Zentrale Aussagen: Definition 6.1.0.4, Theorem 6.1.0.6 und die Giraud-Axiome in §6.1.1.</p>
+      </div>
+      <div class="pager">
+        <a href="paper_16_okeefe_spatial_map.html"><span class="dir">Vorheriges Paper</span><strong>8 von 76</strong></a>
+        <a class="right" href="index_papers.html"><span class="dir">Zurück</span><strong>Paper Lab Index</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>Paper Lab · 17 · Higher Topos Theory</span><span><a href="todo_global.md">todo_global.md</a> · <a href="#main">Nach oben</a></span></div>
+</footer>
+
+<script src="paperlab.js"></script>
+<script src="paper_17_higher_topoi.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8 von 76 · O'Keefe &amp; Dostrovsky 1971</title>
+<meta name="description" content="O'Keefe und Dostrovsky fanden 1971 im Hippocampus von Ratten Zellen, die an einem bestimmten Ort feuerten. Interaktive deutsche Erklärseite mit Einheiten-Raster, Reizlabor und Ortskarte.">
+<meta name="theme-color" content="#06080f">
+<link rel="stylesheet" href="paperlab.css">
+<link rel="stylesheet" href="paper_16_okeefe_spatial_map.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav" aria-label="Seitennavigation">
+    <a href="index_papers.html">Index</a>
+    <a href="#befund">Befund</a>
+    <a href="#labor">Labor</a>
+    <a href="#karte">Karte</a>
+    <a href="#grenzen">Grenzen</a>
+    <a href="#quelle">Quelle</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#befund"><span></span><em>Befund</em></a>
+  <a href="#einheiten"><span></span><em>76</em></a>
+  <a href="#labor"><span></span><em>Labor</em></a>
+  <a href="#karte"><span></span><em>Karte</em></a>
+  <a href="#grenzen"><span></span><em>Grenzen</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <canvas id="heroArena" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper 16 · Brain Research 34 · 1971</p>
+      <h1>Acht Zellen<br><em>sehen einen Ort.</em></h1>
+      <p class="lede">Von 76 aufgenommenen Einheiten reagieren acht auf den Ort, an dem die Ratte steht. Aus dieser kleinen Zahl entsteht die Idee einer Karte im Kopf.</p>
+      <p class="paperline"><b>The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat</b><br>J. O'Keefe &amp; J. Dostrovsky · Brain Research 34 (1971), 171–175</p>
+      <div class="chips">
+        <span class="chip"><b>76</b> Einheiten</span>
+        <span class="chip"><b>8</b> räumlich</span>
+        <span class="chip"><b>1</b> Karte</span>
+      </div>
+      <a class="scroll-cue" href="#befund">Weiterlesen ↓</a>
+    </div>
+    <aside class="hero-card" aria-label="Kurzfassung">
+      <div class="hero-card-top"><span>Die erste Aufnahme</span><b>8 / 76</b></div>
+      <div class="mini-units" id="heroUnits" aria-hidden="true"></div>
+      <p>Nur die markierten Einheiten tragen einen Ortsbezug. Die anderen reagieren auf Bewegung, Erregung, Erwartung oder gar nicht.</p>
+      <div class="hero-card-foot"><span class="live-dot"></span> dorsaler Hippocampus · CA1, CA4, Gyrus dentatus</div>
+    </aside>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="befund">
+      <p class="kicker">01 · Der Befund</p>
+      <h2>Der Satz, der hängen bleibt.</h2>
+      <div class="quote-card">
+        <p>„These findings suggest that the hippocampus provides the rest of the brain with a spatial reference map. Deprived of this map ... it could not learn to go from where it happened to be in the environment to a particular place independently of any particular route.“</p>
+        <span>O'Keefe &amp; Dostrovsky 1971, S. 174–175</span>
+      </div>
+      <div class="prose">
+        <p>Das ist keine fertige Theorie. Es ist eine vorsichtige Schlussfolgerung aus einer kurzen vorläufigen Mitteilung. Die Autoren behaupten nicht, die kognitive Karte bewiesen zu haben. Sie sagen: Die Befunde <em>legen nahe</em>, dass der Hippocampus eine räumliche Referenz liefert.</p>
+        <p>Der historische Sprung liegt in der Art der Zelle. Nicht ein Reiz, nicht eine Bewegung, nicht eine Belohnung allein. Ein Ort im Raum wird durch die Aktivität eines einzelnen Neurons repräsentiert.</p>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><span>Elektroden-Durchgänge</span><b>36</b><small>bis zu acht Mikroelektroden pro Antrieb</small></div>
+        <div class="stat-card"><span>Einheiten</span><b>76</b><small>aus dem dorsalen Hippocampus</small></div>
+        <div class="stat-card hot"><span>räumliche Einheiten</span><b>8</b><small>Ort, Richtung und oft ein Reiz</small></div>
+        <div class="stat-card"><span>Anteil</span><b>10,5%</b><small>acht von 76</small></div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="einheiten">
+      <p class="kicker">02 · Die 76 Einheiten</p>
+      <h2>Ein Raster aus Antworten.</h2>
+      <p class="lede">Jedes Kästchen ist eine Einheit. Die acht räumlichen Zellen sind nur der Anfang. Der Rest zeigt, wie gemischt der Hippocampus damals wirkte.</p>
+      <div class="unit-lab">
+        <div class="unit-stage">
+          <div class="unit-grid" id="unitGrid" role="group" aria-label="76 Einheiten, nach Klasse färbbar"></div>
+          <div class="unit-legend">
+            <button type="button" class="unit-filter on" data-filter="all">Alle <b>76</b></button>
+            <button type="button" class="unit-filter" data-filter="spatial">Räumlich <b>8</b></button>
+            <button type="button" class="unit-filter" data-filter="sensory">Reiz nötig <b>5</b></button>
+            <button type="button" class="unit-filter" data-filter="silent">Still <b>5</b></button>
+            <button type="button" class="unit-filter" data-filter="other">Andere <b>63</b></button>
+          </div>
+        </div>
+        <aside class="unit-panel">
+          <div class="unit-panel-head"><span id="unitKicker">Auswahl</span><b id="unitCount">76</b></div>
+          <h3 id="unitTitle">Alle Einheiten</h3>
+          <p id="unitText">Die Einheiten wurden nach ihrem Verhalten klassifiziert. Die räumlichen Zellen sind farbig markiert.</p>
+          <div class="unit-note" id="unitNote">Klick auf eine Klasse, um das Raster zu filtern.</div>
+          <div class="unit-detail" id="unitDetail" hidden>
+            <span class="unit-detail-index" id="unitIndex">E01</span>
+            <h4 id="unitDetailTitle">Räumliche Einheit</h4>
+            <p id="unitDetailText"></p>
+          </div>
+        </aside>
+      </div>
+      <div class="insight lime">Die entscheidende Zahl ist nicht 8. Es ist <b>8 von 76</b>: ein kleiner, aber sauberer räumlicher Anteil in einem ansonsten gemischten Signal.</div>
+    </section>
+
+    <section class="chapter reveal" id="labor">
+      <p class="kicker">03 · Das Reizlabor</p>
+      <h2>Ort. Richtung. Reiz.</h2>
+      <p class="lede">Die klarste Einheit aus Fig. 1 brauchte mehr als einen Ort. Schalte die Bedingungen einzeln dazu und beobachte, wann die Zelle feuert.</p>
+      <div class="lab okeefe-lab">
+        <div class="stage">
+          <canvas id="cellCanvas" role="img" aria-label="Aufnahmefläche mit Ratte, Richtung und Zellaktivität"></canvas>
+          <div class="hint" id="cellHint">Ort allein reicht nicht.</div>
+          <div class="stage-badge" id="cellBadge">0 Spikes</div>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <div class="row"><label>Bedingung</label><output id="condOut">Ort</output></div>
+            <div class="seg" id="condSeg">
+              <button type="button" data-cond="place" class="on">Ort</button>
+              <button type="button" data-cond="direction">Ort + Richtung</button>
+              <button type="button" data-cond="touch">Ort + Richtung + Reiz</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="ratX">Position der Ratte</label><output id="posOut">Mitte</output></div>
+            <input id="ratX" type="range" min="0" max="100" value="62" step="1">
+            <div class="range-labels"><span>links</span><span>rechts</span></div>
+          </div>
+          <div class="ctl">
+            <div class="row"><label for="heading">Blickrichtung</label><output id="headOut">A</output></div>
+            <input id="heading" type="range" min="0" max="100" value="35" step="1">
+            <div class="range-labels"><span>B</span><span>A</span></div>
+          </div>
+          <div class="ctl switch-row">
+            <label for="touchToggle">Taktiler Reiz</label>
+            <button class="switch" id="touchToggle" type="button" role="switch" aria-checked="false"><i></i><span>aus</span></button>
+          </div>
+          <div class="readout" id="cellReadout"></div>
+          <p class="note">Die Zelle feuert nur, wenn Ort, Richtung und, bei diesem Tier, der taktile Reiz zusammenpassen. Bei ausgeschaltetem Licht verschwand die Antwort.</p>
+        </div>
+      </div>
+      <div class="spike-strip">
+        <div class="spike-head"><span>Spike-Muster</span><span id="spikeLabel">keine Aktivität</span></div>
+        <canvas id="spikeCanvas" role="img" aria-label="Spike-Muster der Zelle"></canvas>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="karte">
+      <p class="kicker">04 · Die Karte</p>
+      <h2>Eine Zelle ist kein Ort. Acht Zellen sind ein Code.</h2>
+      <p class="lede">Jede räumliche Zelle hat ihr eigenes Feld. Die Ratte läuft durch die Arena. Welche Zellen zusammen feuern, sagt, wo sie ist.</p>
+      <div class="map-lab">
+        <div class="map-stage">
+          <canvas id="mapCanvas" role="img" aria-label="Arena mit acht Ortsfeldern und beweglicher Ratte"></canvas>
+          <div class="map-hud"><span id="mapPos">Position 0,62</span><span id="mapActive">3 Zellen aktiv</span></div>
+        </div>
+        <aside class="map-panel">
+          <div class="ctl">
+            <div class="row"><label for="mapX">Ratte bewegen</label><output id="mapOut">0,62</output></div>
+            <input id="mapX" type="range" min="0" max="100" value="62" step="1">
+          </div>
+          <div class="cell-list" id="cellList"></div>
+          <div class="map-code">
+            <span>Aktiver Code</span>
+            <div class="code-row" id="codeRow"></div>
+            <p>Die Kombination der aktiven Zellen ist der Ortscode. Keine einzelne Zelle muss den ganzen Raum kennen.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="two-col">
+        <article class="mini-card"><span class="tag">1971</span><h3>Der erste Hinweis</h3><p>Acht Einheiten mit Ortsbezug. Die Autoren nennen es eine räumliche Referenzkarte, nicht ein fertiges GPS.</p></article>
+        <article class="mini-card"><span class="tag">1976</span><h3>Der Begriff wird schärfer</h3><p>O'Keefe beschreibt „Place Units“ ausführlicher. Erst danach wird die reine Ortszelle zum Standardbild.</p></article>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="grenzen">
+      <p class="kicker">05 · Grenzen</p>
+      <h2>Was das Paper nicht sagt.</h2>
+      <div class="limit-grid">
+        <article><b>Keine reine Ortszelle</b><p>Die Einheiten von 1971 hängen oft zusätzlich von Richtung, Erregung und sensorischen Reizen ab. Der moderne „Place Cell“ ist eine spätere, schärfere Lesart.</p></article>
+        <article><b>Keine vollständige Karte</b><p>Acht Einheiten zeigen kein ganzes Raummodell. Sie zeigen, dass ein solches Modell möglich wäre.</p></article>
+        <article><b>Kein Beweis</b><p>Der Titel sagt „Preliminary evidence“. Die Autoren formulieren vorsichtig: Die Befunde legen eine räumliche Referenzkarte nahe.</p></article>
+      </div>
+      <div class="timeline" id="timeline">
+        <button type="button" class="tl-stop on" data-tl="0"><b>1948</b><span>Tolman</span></button>
+        <button type="button" class="tl-stop" data-tl="1"><b>1971</b><span>O'Keefe &amp; Dostrovsky</span></button>
+        <button type="button" class="tl-stop" data-tl="2"><b>1976</b><span>Place Units</span></button>
+        <button type="button" class="tl-stop" data-tl="3"><b>2005</b><span>Grid Cells</span></button>
+        <button type="button" class="tl-stop" data-tl="4"><b>2014</b><span>Nobelpreis</span></button>
+      </div>
+      <div class="tl-text" id="tlText"><b>1948 · Tolman:</b> Tolman schlägt vor, dass Tiere beim Lernen eine kartenartige Repräsentation ihrer Umgebung aufbauen, die Routen und Beziehungen zwischen Orten festhält.</div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">06 · Quelle</p>
+      <h2>Die kurze Mitteilung.</h2>
+      <div class="source-card">
+        <p><b>J. O'Keefe, J. Dostrovsky.</b> The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <i>Brain Research</i> 34(1), 1971, 171–175. DOI: 10.1016/0006-8993(71)90358-1.</p>
+        <p class="note">Die Seite ist eine interaktive Lesehilfe, keine eigene Forschung. Die Schemata sind Nachbildungen, keine Originalfiguren. Die Vereinfachungen sind als solche markiert.</p>
+      </div>
+      <div class="pager">
+        <a href="paper_15_testing_error.html"><span class="dir">Vorheriges Paper</span><strong>Die Prüfung ohne Prüfung</strong></a>
+        <a class="right" href="index_papers.html"><span class="dir">Zurück</span><strong>Paper Lab Index</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>Paper Lab · 16 · O'Keefe &amp; Dostrovsky 1971</span><span><a href="todo_global.md">todo_global.md</a> · <a href="#main">Nach oben</a></span></div>
+</footer>
+
+<script src="paperlab.js"></script>
+<script src="paper_16_okeefe_spatial_map.js"></script>
+</body>
+</html>

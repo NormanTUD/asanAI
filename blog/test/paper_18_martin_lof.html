@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ein Beweis ist ein Programm · Martin-Löf-Typentheorie</title>
+<meta name="description" content="Martin-Löfs intuitionistische Typentheorie interaktiv: Urteile, Propositionen als Typen, abhängige Typen, Identitätstypen und Universen.">
+<meta name="theme-color" content="#070907">
+<link rel="stylesheet" href="paperlab.css">
+<link rel="stylesheet" href="paper_18_martin_lof.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="index_papers.html"><i></i>Paper Lab</a>
+  <nav class="topnav" aria-label="Seitennavigation">
+    <a href="index_papers.html">Index</a>
+    <a href="#urteile">Urteile</a>
+    <a href="#beweis">Beweis</a>
+    <a href="#identitaet">Identität</a>
+    <a href="#universum">Universum</a>
+    <a href="#quelle">Quelle</a>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Design wechseln">☀</button>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Abschnitte">
+  <a href="#urteile"><span></span><em>Urteile</em></a>
+  <a href="#beweis"><span></span><em>Beweis</em></a>
+  <a href="#identitaet"><span></span><em>Identität</em></a>
+  <a href="#universum"><span></span><em>Universum</em></a>
+  <a href="#grenzen"><span></span><em>Grenzen</em></a>
+  <a href="#quelle"><span></span><em>Quelle</em></a>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <canvas id="heroProof" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Paper 18 · Intuitionistische Typentheorie · 1971–1986</p>
+      <h1>Ein Beweis<br><em>ist ein Programm.</em></h1>
+      <p class="lede">Martin-Löf macht aus Logik eine Sprache, in der Sätze Typen sind und Beweise Programme. Wer einen Satz beweist, baut ein Objekt, das man ausführen kann.</p>
+      <p class="paperline"><b>Intuitionistic Type Theory</b><br>Per Martin-Löf · Bibliopolis 1984 · Vorlesungen, Aufsätze und die Idee der Bedeutungserklärung</p>
+      <div class="chips">
+        <span class="chip"><b>4</b> Urteilsformen</span>
+        <span class="chip"><b>Π Σ Id</b></span>
+        <span class="chip"><b>1</b> Beweis = 1 Programm</span>
+      </div>
+      <a class="scroll-cue" href="#urteile">Weiterlesen ↓</a>
+    </div>
+    <aside class="judge-card" aria-label="Urteilsstapel">
+      <div class="judge-top"><span>Urteil</span><span class="judge-status">typgeprüft</span></div>
+      <div class="judge-lines">
+        <div><span class="jd">A</span> <span class="jt">Typ</span></div>
+        <div><span class="jd">a</span> <span class="jc">:</span> <span class="jd">A</span></div>
+        <div><span class="jd">A</span> <span class="jc">=</span> <span class="jd">B</span></div>
+        <div><span class="jd">a</span> <span class="jc">=</span> <span class="jd">b</span> <span class="jc">:</span> <span class="jd">A</span></div>
+      </div>
+      <p>Vier Formen. Keine davon ist nur ein Satz. Jede sagt, was man wissen muss, um sie zu behaupten.</p>
+      <div class="judge-foot"><span class="live-dot"></span> Kontext: x : A, y : B</div>
+    </aside>
+  </section>
+
+  <div class="wrap">
+    <section class="chapter reveal" id="urteile">
+      <p class="kicker">01 · Die Urteile</p>
+      <h2>Nicht Wahrheit. Wissen.</h2>
+      <div class="prose">
+        <p>Die Typentheorie beginnt nicht mit „A ist wahr“, sondern mit vier Formen von Urteilen. Ein Urteil ist keine Proposition, die man glaubt. Es ist ein Akt des Wissens: Man weiß, dass A ein Typ ist, oder dass a zu A gehört.</p>
+        <p>Das klingt technisch, ändert aber alles. „A ist wahr“ wird zu „A hat einen Beweis“. Und ein Beweis ist kein Papierstapel, sondern ein Objekt, das man konstruieren, prüfen und ausführen kann.</p>
+      </div>
+      <div class="judge-lab">
+        <div class="judge-switch" id="judgeSwitch" role="tablist" aria-label="Urteilsform wählen">
+          <button type="button" class="on" data-j="type">A ist Typ</button>
+          <button type="button" data-j="elem">a : A</button>
+          <button type="button" data-j="eqtype">A = B</button>
+          <button type="button" data-j="eqelem">a = b : A</button>
+        </div>
+        <div class="judge-stage">
+          <div class="judge-formal" id="judgeFormal">A <span>Typ</span></div>
+          <div class="judge-arrow" aria-hidden="true">↓</div>
+          <h3 id="judgeTitle">Was heißt es, dass A ein Typ ist?</h3>
+          <p id="judgeText">Du weißt, wie man ein Element von A bildet und wann zwei Elemente gleich sind. Der Typ ist nicht eine Menge von Werten, sondern eine Beschreibung von Konstruktionen.</p>
+        </div>
+        <div class="judge-example" id="judgeExample">
+          <span class="tag">Beispiel</span>
+          <code>Nat : Typ</code>
+          <p>Nat ist ein Typ. Seine Elemente sind 0, s 0, s (s 0), ...</p>
+        </div>
+      </div>
+      <div class="insight lime">Ein Urteil ist <b>hypothetisch</b>, sobald es von Annahmen abhängt: „Unter x : A ist B ein Typ.“ Der Kontext ist kein Beiwerk, er ist Teil des Urteils.</div>
+    </section>
+
+    <section class="chapter reveal" id="beweis">
+      <p class="kicker">02 · Beweis als Programm</p>
+      <h2>Der Beweis rechnet.</h2>
+      <p class="lede">Ein Satz der Form „für jedes n gibt es ein m > n“ ist ein Typ. Ein Beweis ist eine Funktion, die zu jedem n ein passendes m und einen Beweis für m > n liefert.</p>
+      <div class="proof-lab">
+        <div class="proof-stage">
+          <canvas id="proofCanvas" role="img" aria-label="Beweisbaum und Reduktionsschritte"></canvas>
+          <div class="proof-hud"><span id="proofTerm">next 3</span><span id="proofStep">Schritt 0</span></div>
+        </div>
+        <aside class="proof-panel">
+          <div class="ctl">
+            <div class="row"><label for="proofN">Eingabe n</label><output id="proofNOut">3</output></div>
+            <input id="proofN" type="range" min="0" max="20" value="3" step="1">
+          </div>
+          <div class="proof-code">
+            <span class="lbl">Der Typ</span>
+            <code>next : (n : Nat) → Σ m : Nat. m &gt; n</code>
+            <span class="lbl">Das Programm</span>
+            <code>next n = (s n , 0 , refl)</code>
+          </div>
+          <div class="proof-result">
+            <span>Ergebnis</span>
+            <strong id="proofResult">(4, 0, refl)</strong>
+            <p id="proofExplain">n = 3. Das Programm gibt m = 4 zurück. Der dritte Teil ist der Beweis, dass 4 &gt; 3.</p>
+          </div>
+          <button class="btn tiny" id="proofRun" type="button">Reduzieren</button>
+        </aside>
+      </div>
+      <div class="quote-card small">
+        <p>„A proof that a proposition A is true is the same as a method of verifying, solving, fulfilling, or realizing A.“</p>
+        <span>Martin-Löf, On the Meanings of the Logical Constants, 1986</span>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="identitaet">
+      <p class="kicker">03 · Identität</p>
+      <h2>Gleichheit ist ein Typ.</h2>
+      <p class="lede">In der Typentheorie ist „a = b“ kein bloßes Metafakt. Es ist ein Typ. Seine Elemente sind Beweise der Gleichheit. Der einfachste Beweis ist refl.</p>
+      <div class="id-lab">
+        <div class="id-stage">
+          <canvas id="idCanvas" role="img" aria-label="Zwei Punkte mit mehreren Gleichheitsbeweisen"></canvas>
+          <div class="id-hud"><span id="idHud">refl : a = a</span></div>
+        </div>
+        <aside class="id-panel">
+          <div class="id-buttons">
+            <button type="button" class="on" data-id="refl">refl</button>
+            <button type="button" data-id="two">zwei Beweise</button>
+            <button type="button" data-id="k">K-Axiom</button>
+          </div>
+          <h3 id="idTitle">Der kanonische Beweis</h3>
+          <p id="idText">refl ist ein Element von a = a. Für a = b gibt es keinen kanonischen Beweis, solange a und b nicht definitional gleich sind.</p>
+          <div class="id-formula" id="idFormula">refl : a = a</div>
+          <p class="note">Die intensionale Identität ist nicht automatisch extensional. Zwei Funktionen, die auf allen Eingaben gleich sind, sind nicht ohne zusätzliches Axiom definitional gleich.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="universum">
+      <p class="kicker">04 · Das Universum</p>
+      <h2>Der Typ aller Typen gibt es nicht.</h2>
+      <p class="lede">Martin-Löfs erste Version hatte einen Typ aller Typen. Girard zeigte, dass das inkonsistent ist. Die Lösung ist eine Hierarchie: Jeder Typ lebt in einem Universum, und jedes Universum lebt im nächsten.</p>
+      <div class="universe-lab">
+        <div class="universe-stage">
+          <canvas id="universeCanvas" role="img" aria-label="Hierarchie der Universen und das Type-in-Type-Paradox"></canvas>
+          <div class="universe-hud"><span id="universeHud">U₀ : U₁ : U₂ : ...</span></div>
+        </div>
+        <aside class="universe-panel">
+          <button class="btn tiny" id="paradoxBtn" type="button">Type : Type einschalten</button>
+          <div class="universe-copy" id="universeCopy">
+            <b>Hierarchie:</b> Jeder Typ hat ein Universum. U₀ ist ein Typ in U₁, U₁ in U₂, und so weiter. So bleibt die Theorie prädikativ.
+          </div>
+          <div class="universe-status" id="universeStatus">konsistent</div>
+        </aside>
+      </div>
+      <div class="insight warn">Das ist keine technische Fußnote. Ohne die Hierarchie könnte man den Typ aller Typen bilden und daraus einen Widerspruch konstruieren. Die Schichtung ist der Preis für Konsistenz.</div>
+    </section>
+
+    <section class="chapter reveal" id="grenzen">
+      <p class="kicker">05 · Grenzen</p>
+      <h2>Was Typentheorie nicht ist.</h2>
+      <div class="limit-grid">
+        <article><b>Keine Mengenlehre</b><p>Typen sind keine Mengen mit Elementen im naiven Sinn. Ein Typ beschreibt Konstruktionen und Gleichheit.</p></article>
+        <article><b>Keine klassische Logik</b><p>Der Satz vom ausgeschlossenen Dritten gilt nicht allgemein. Ein Beweis von A ∨ ¬A müsste entscheiden, welcher Fall vorliegt.</p></article>
+        <article><b>Keine fertige Programmiersprache</b><p>Die Theorie ist eine Grundlage. Agda, Coq und NuPRL sind unterschiedliche Umsetzungen und Varianten.</p></article>
+      </div>
+      <div class="timeline" id="mlTimeline">
+        <button type="button" class="tl-stop on" data-tl="0"><b>1971</b><span>Typ aller Typen</span></button>
+        <button type="button" class="tl-stop" data-tl="1"><b>1972</b><span>prädikatives Universum</span></button>
+        <button type="button" class="tl-stop" data-tl="2"><b>1975</b><span>Identitätstyp</span></button>
+        <button type="button" class="tl-stop" data-tl="3"><b>1984</b><span>Intuitionistic Type Theory</span></button>
+        <button type="button" class="tl-stop" data-tl="4"><b>1986</b><span>Logischer Rahmen</span></button>
+      </div>
+      <div class="tl-text" id="mlTlText"><b>1971 · Typ aller Typen:</b> Martin-Löfs erste Version enthält einen Typ aller Typen. Girard zeigt, dass sich darin ein Widerspruch ableiten lässt.</div>
+    </section>
+
+    <section class="chapter reveal" id="quelle">
+      <p class="kicker">06 · Quelle</p>
+      <h2>Die Vorlesungen.</h2>
+      <div class="source-card">
+        <p><b>Per Martin-Löf.</b> Intuitionistic Type Theory. Notes by Giovanni Sambin of a series of lectures given in Padua, June 1980. Bibliopolis, Naples 1984.</p>
+        <p><b>Per Martin-Löf.</b> On the Meanings of the Logical Constants and the Justifications of the Logical Laws. Lectures in Siena, 1983; printed in <i>Nordic Journal of Philosophical Logic</i> 1(1), 1996.</p>
+        <p class="note">Diese Seite ist eine interaktive Lesehilfe. Die formalen Regeln sind vereinfacht; die Beispiele dienen der Intuition, nicht der vollständigen Metatheorie.</p>
+      </div>
+      <div class="pager">
+        <a href="paper_17_higher_topoi.html"><span class="dir">Vorheriges Paper</span><strong>Welten, die wie Räume aussehen</strong></a>
+        <a class="right" href="index_papers.html"><span class="dir">Zurück</span><strong>Paper Lab Index</strong></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>Paper Lab · 18 · Martin-Löf-Typentheorie</span><span><a href="todo_global.md">todo_global.md</a> · <a href="#main">Nach oben</a></span></div>
+</footer>
+
+<script src="paperlab.js"></script>
+<script src="paper_18_martin_lof.js"></script>
+</body>
+</html>
