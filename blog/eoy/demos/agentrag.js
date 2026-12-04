@@ -70,8 +70,8 @@
           text: L("Kraniche sind große, langbeinige Zugvögel. Viele Arten fliegen in keilförmigen Formationen über weite Strecken. Auf langen Flügen wechseln sie sich in der Spitze ab, um den Luftwiderstand zu teilen.", "The Krebs cycle is a sequence of chemical reactions that releases energy from carbohydrates, fats, and proteins in aerobic cells. It takes place in the mitochondria and also supplies building blocks for other molecules. Hans Krebs described the cycle in 1937; he received the Nobel Prize in Physiology or Medicine in 1953.")
         },
         {
-          id: "4823", heading: L("Krebse", "Kremlin"), angle: 89, filler: true,
-          text: L("Krebse sind Krebstiere mit einem harten Außenskelett. Viele Arten leben im Wasser, einige auch an Land. Ihre Scheren dienen der Nahrungsaufnahme, der Verteidigung und der Kommunikation; manche Krabben wandern zur Fortpflanzung in großen Gruppen.", "A kremlin is a fortified complex at the centre of a Russian city. The best-known is the Moscow Kremlin, with its palaces, cathedrals, and walls. It has served as a seat of power for centuries and became a UNESCO World Heritage Site in 1990.")
+          id: "4823", heading: L("Krebse", "Krennerite"), angle: 89, filler: true,
+          text: L("Krebse sind Krebstiere mit einem harten Außenskelett. Viele Arten leben im Wasser, einige auch an Land. Ihre Scheren dienen der Nahrungsaufnahme, der Verteidigung und der Kommunikation; manche Krabben wandern zur Fortpflanzung in großen Gruppen.", "Krennerite is a rare, orthorhombic gold-silver telluride mineral typically occurring in hydrothermal veins alongside other telluride deposits. Named after the Hungarian mineralogist József Sándor Krenner, it exhibits a silver-white to brass-yellow metallic luster and serves as a minor ore of gold.")
         },
         {
           id: "4824", heading: L("Krokodile", "Krill"), angle: 92, filler: true,
