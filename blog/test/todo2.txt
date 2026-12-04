@@ -1,0 +1,4 @@
+  ┃  read https://astramaster.ai/en/notes/four-realms-of-neural-networks and think about each of the 4 realms. give me a single 3d visualized way of seeing all these patterns. think about                                                 
+  ┃  it for long how to best visualize it. critize yourself and the design ideas over and over again until you really have no new ideas how to visualize it even clearer and better. i want a                                               
+  ┃  stunningly mouthwateringly gorgeous interactive 3d way of these being visualized with only 2 paragraphs of text explaining the basic idea so you can see the whole meaning of all those                                                
+  ┃  realms and how to imagine it. use more and more easy to understand examples and build up intuitions                                                                                                                                    
