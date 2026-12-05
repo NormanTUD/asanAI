@@ -19169,6 +19169,34 @@ window.bibData = {
 		url: "https://en.wikipedia.org/wiki/Great_Oxidation_Event",
 		alternativetitle: "Great Oxidation Event (Wikipedia)"
 	},
+	"einsof_wiki": {
+		title: "Ein Sof",
+		author: "Wikipedia contributors",
+		year: 2026,
+		url: "https://en.wikipedia.org/wiki/Ein_Sof",
+		alternativetitle: "Ein Sof (Wikipedia)"
+	},
+	"qlippoth_wiki": {
+		title: "Qlippoth",
+		author: "Wikipedia contributors",
+		year: 2026,
+		url: "https://en.wikipedia.org/wiki/Qlippoth",
+		alternativetitle: "Qlippoth (Wikipedia)"
+	},
+	"ibnarabi_wiki": {
+		title: "Ibn Arabi",
+		author: "Wikipedia contributors",
+		year: 2026,
+		url: "https://en.wikipedia.org/wiki/Ibn_Arabi",
+		alternativetitle: "Ibn Arabi (Wikipedia)"
+	},
+	"nasadiya_wiki": {
+		title: "Nasadiya Sukta",
+		author: "Wikipedia contributors",
+		year: 2026,
+		url: "https://en.wikipedia.org/wiki/Nasadiya_Sukta",
+		alternativetitle: "Nasadiya Sukta (Wikipedia)"
+	},
 	"helmont1648ortus": {
 		title: "Ortus Medicinae, vel Opera et Opuscula Omnia",
 		author: "Jan Baptist van Helmont",

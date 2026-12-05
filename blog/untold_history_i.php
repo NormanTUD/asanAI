@@ -40,7 +40,19 @@ A more unconventional argument, associated with the thinker \citeauthor{jocaxian
 
 Instead of asking “Why something?”, the question becomes: **“What could prevent something from existing?”** And the answer is: *nothing*, because nothingness lacks all causal power. Sustaining a void would itself require a kind of rule, which would already be *something*.
 
-These three perspectives share a recognition that existence is not self-evident. Leibniz answers with a necessary ground; Heidegger preserves the wonder; Jocaxian argues that the very emptiness of nothing guarantees its own dissolution.
+### Religious Readings: Ground, Emanation, and Silence
+
+**Kabbalah.** In Jewish mysticism the primary thing is not the world but **Ein Sof** (Hebrew, "without end"), the boundless Godhead before any self-manifestation, whose radiance is **Ohr Ein Sof**, the infinite light (\cite[Ein Sof]{einsof_wiki}). The finite world then has to be given room: in Isaac Luria's sixteenth-century account the light contracts (tzimtzum), pours into vessels, and the vessels shatter. What remains are the **qlippot** ("shells" or "husks"), the concealment or "other side" of reality (\cite[Qlippoth]{qlippoth_wiki}); one reading makes finitude, and even evil, the residue of a creation that could not contain what entered it.
+
+**Christianity and Islam.** Both traditions argue from the contingency of the world to a necessary creator, and Christianity names the result **creatio ex nihilo**, creation out of nothing; Aquinas gives the classic Latin form (\cite[Aquinas]{aquinas1274summa}). Islamic philosophy reaches a similar conclusion by another route, Avicenna's argument from contingency to a necessary existent, while the doctrine later called "unity of being," associated with Ibn Arabi, sees the world as the self-disclosure of the one reality (\cite[Ibn Arabi]{ibnarabi_wiki}).
+
+**Hinduism.** The Rigveda's **Nasadiya Sukta** (Hymn of Creation) is unusually open: it asks what was before being and non-being, notes that the gods came afterward, and ends by wondering whether even the highest witness knows (\cite[Nasadiya Sukta]{nasadiya_wiki}).
+
+**Buddhism.** The Middle Way takes another path. Nagarjuna argues that things arise only dependently, so there is no self-existent first thing to find; the demand for an ultimate ground becomes a question to be dissolved rather than answered (\cite[Nagarjuna]{nagarjuna150mmk}).
+
+**Daoism.** The Daodejing begins by saying that the Dao which can be named is not the constant Dao, and later gives a genealogy: the Dao produces the One, the One the Two, the Two the Three, and the Three the ten thousand things (\cite[Laozi]{laozi400taoteching}). The world is less deduced from a ground than allowed to unfold.
+
+These perspectives share a recognition that existence is not self-evident, though they answer very differently. Leibniz asks for a sufficient ground; Heidegger preserves the wonder; Jocaxian argues that nothingness cannot hold itself in place. The religious traditions add another axis: some posit an infinite or necessary ground, some picture the world as a self-disclosure or a spontaneous unfolding, and some, like the Buddhist Middle Way, treat the demand for a first cause as a question to be dissolved rather than answered.
 </div>
 
 <div class="md" data-depth="100">
