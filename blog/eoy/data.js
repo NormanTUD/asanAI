@@ -2866,6 +2866,36 @@
     sources: [{ label: "Gurnee & Tegmark (2023), Language Models Represent Space and Time", url: "https://arxiv.org/abs/2310.02207", why: { de: "Lineare Karten von Raum und Zeit in Llama-2; space/time neurons.", en: "Linear maps of space and time in Llama-2; space/time neurons." } }]
   };
 
+  var spacetimeSpace3D = Object.assign({}, spacetimeSpace, {
+    kicker: DE ? "Im Raum" : "In space",
+    title: DE ? "Die Karte liegt schief im Raum" : "The map lies askew in space",
+    teaser: DE
+      ? "Die Punkte der Karte sind keine flache Zeichnung. Sie sind Aktivierungen von Orten, aus denen eine lineare Probe Breite und Länge liest. Im 3D-Koordinatensystem liegt die ganze Karte als schief gestellte Fläche im Raum: x und y tragen die gelesenen Koordinaten, z eine gelernte Residualrichtung.\n\nDie Nachbarschaften bleiben erkennbar, obwohl die Fläche gegenüber den Achsen verdreht ist. Genau das ist die Aussage: Das Modell speichert eine relative Geometrie, keine an die Bildschirmachsen gebundene Landkarte."
+      : "The points on the map are not a flat drawing. They are activations of places from which a linear probe reads latitude and longitude. In the 3D coordinate system the whole map lies as a tilted sheet in space: x and y carry the read coordinates, z a learned residual direction.\n\nThe neighbourhoods stay recognisable even though the sheet is rotated relative to the axes. That is the point: the model stores a relative geometry, not a map tied to the screen axes.",
+    watch: DE ? "Die Karte klappt aus der Bildebene in ein 3D-Koordinatensystem. Ziehen dreht die Ansicht; die Punkte bleiben an ihrem Ort, die Perspektive zeigt die Tiefe. Die Legende unten links aus Abb. 10 ist entfernt, damit nur echte Orts-Punkte im Raum liegen." : "The map folds out of the image plane into a 3D coordinate system. Drag to rotate the view; the points stay in place while the perspective reveals depth. The lower-left legend from Fig. 10 is removed so that only real place points lie in space.",
+    demoState: { scene: "spacetime", mode: "space3d" },
+    boxes: [
+      box("st-3d-xyz", DE ? "Koordinaten" : "Coordinates", DE ? "Drei Achsen statt zwei" : "Three axes instead of two", DE ? "Jeder Punkt bekommt drei Koordinaten: $x$ aus der gelesenen Länge, $y$ aus der Breite und $z$ aus einer gelernten Residualrichtung. Die Karte ist eine Fläche in diesem Raum, nicht der ganze Raum selbst." : "Each point gets three coordinates: $x$ from the read longitude, $y$ from latitude and $z$ from a learned residual direction. The map is a sheet in this space, not the whole space itself.", DE ? "\\underbrace{\\mathbf{p}=(x,y,z)}_{\\text{ein Ort im 3D-Raum}},\\qquad z=\\underbrace{\\mathbf{w}_z^{\\top}\\mathbf{h}}_{\\text{gelernte Richtung}}" : "\\underbrace{\\mathbf{p}=(x,y,z)}_{\\text{a place in 3D space}},\\qquad z=\\underbrace{\\mathbf{w}_z^{\\top}\\mathbf{h}}_{\\text{learned direction}}"),
+      box("st-3d-skew", DE ? "Geometrie" : "Geometry", DE ? "Warum schief?" : "Why askew?", DE ? "Die Fläche liegt nicht parallel zu den Achsen. Erst die Projektion in eine Bildebene macht daraus die flache Karte. Im Raum siehst du die Nachbarschaften, aber auch, dass die Karte gegenüber den Achsen verdreht und leicht gebogen ist." : "The sheet is not parallel to the axes. Only the projection into an image plane turns it into the flat map. In space you see the neighbourhoods, but also that the map is rotated and slightly bent relative to the axes.")
+    ],
+    sources: spacetimeSpace.sources
+  });
+
+  var spacetimeSpaceWarp = Object.assign({}, spacetimeSpace, {
+    kicker: DE ? "Variation" : "Variation",
+    title: DE ? "Andere Reduktion, gleiche Richtung" : "Another reduction, same direction",
+    teaser: DE
+      ? "Welche zwei Richtungen man aus den vielen Dimensionen auswählt, ist eine Entscheidung der Probe. Eine andere lineare Reduktion kann die Achsen leicht anders legen; dann wandern die Punkte ein Stück, die Fläche schert und wölbt sich, und einzelne Orte können sichtbar streuen.\n\nDie grobe Richtung bleibt trotzdem: Nachbarschaften und relative Lagen überleben die kleine Verzerrung. Deshalb ist die Karte lesbar, aber kein exaktes GIS."
+      : "Which two directions one selects from the many dimensions is a choice made by the probe. Another linear reduction can place the axes slightly differently; the points then move a little, the sheet shears and bends, and individual places can visibly scatter.\n\nThe coarse direction remains: neighbourhoods and relative positions survive the small distortion. That is why the map is readable, but not an exact GIS.",
+    watch: DE ? "Die Punkte wandern leicht und die Fläche verzerrt sich. Dünne Linien deuten an, wie weit einzelne Punkte unter einer anderen Dimensionsreduktion wandern könnten. Die Kontinente bleiben als grobe Form erkennbar." : "The points move slightly and the sheet distorts. Thin lines hint at how far individual points could move under another dimensionality reduction. The continents remain recognisable as a coarse shape.",
+    demoState: { scene: "spacetime", mode: "space3dWarp" },
+    boxes: [
+      box("st-var-probe", DE ? "Reduktion" : "Reduction", DE ? "Die Achsen sind eine Wahl" : "The axes are a choice", DE ? "Eine lineare Probe wählt Richtungen im Aktivierungsraum. Eine andere Probe oder ein anderes Modell kann diese Richtungen leicht anders legen. Die Punkte sind deshalb keine exakten Koordinaten, sondern eine lesbare Näherung." : "A linear probe selects directions in activation space. Another probe or another model can place these directions slightly differently. The points are therefore not exact coordinates but a readable approximation."),
+      box("st-var-limit", DE ? "Grenze" : "Limit", DE ? "Lesbar, nicht exakt" : "Readable, not exact", DE ? "Die Darstellung zeigt die gelernte relative Geometrie mit Unsicherheit; absolute Positionen und einzelne Ausreißer können deutlich abweichen. Die grobe Nachbarschaft ist der belastbare Teil." : "The visualisation shows the learned relative geometry with uncertainty; absolute positions and individual outliers can differ noticeably. The coarse neighbourhood is the robust part.")
+    ],
+    sources: spacetimeSpace.sources
+  });
+
   var spacetimeTime = Object.assign({}, spacetimeSpace, {
     kicker: DE ? "Zeit" : "Time",
     title: DE ? "Wann starb Turing?" : "When did Turing die?",
@@ -2885,7 +2915,7 @@
   var spacetimeStep = {
     kicker: DE ? "Weltkarte" : "World map",
     title: DE ? "Raum und Zeit im Modell" : "Space and time in the model",
-    substeps: [spacetimeSpace, spacetimeTime]
+    substeps: [spacetimeSpace, spacetimeSpace3D, spacetimeSpaceWarp, spacetimeTime]
   };
 
   var steps = [introSteps[0], bausteineStep, gaussDataStep, tokenizeExamplesStep, tokenizeBpeStep, embeddingMergeStep, manifoldSteps[0], positionStep, attentionMergeStep, qkvStep, codeAttentionStep, inductionStep, neuralActivationStep, neuralNeuronStep, neuralLossStep, neuralLargeStep, neuralMlpStep, ffnStep, residualSteps[0], unembedStep, crossEntropyStep, introSteps[1], meadowSteps[0], worldModelStep, spacetimeStep, agentsCombinedStep, hallucinationStep, historySteps[0], philosophySteps[0], aiSocietyStep, consciousnessStep];

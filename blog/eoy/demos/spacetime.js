@@ -12,6 +12,15 @@
     document.head.appendChild(style);
   }
 
+  if (!document.getElementById("ls-st-3d-style")) {
+    var style3d = document.createElement("style");
+    style3d.id = "ls-st-3d-style";
+    style3d.textContent = ".ls-st-fx{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;touch-action:none;cursor:grab;background:transparent}.ls-st-fx[hidden]{display:none}.ls-st-fx.is-dragging{cursor:grabbing}" +
+      ".ls-st-scene .ls-st-hero-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;flex:0 1 auto;object-fit:contain}" +
+      ".ls-st-hero-img,.ls-st-hero-img img,.ls-st-hero-img canvas{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;cursor:default}";
+    document.head.appendChild(style3d);
+  }
+
   var FIGURES = [
     { name: "Ada Lovelace", year: 1852, pred: 1850, label: [-7, 9, "right"] },
     { name: "Charles Babbage", year: 1871, pred: 1874 },
@@ -49,14 +58,19 @@
     canvas.setAttribute("data-tip", DE ? "Interaktive Grafik: klicke Personen oder Zeilen, um Details zu sehen." : "Interactive plot: click people or rows to see details.");
     canvas.setAttribute("role", "img");
     host.appendChild(canvas);
+    var fx = document.createElement("canvas");
+    fx.className = "ls-st-fx";
+    fx.hidden = true;
+    fx.setAttribute("role", "img");
+    host.appendChild(fx);
     var hero = document.createElement("figure");
     hero.className = "ls-st-hero";
     hero.setAttribute("data-tip", DE ? "Abbildung 10: eine Karte, die aus gelernten Koordinatenrichtungen entsteht." : "Figure 10: a map built from learned coordinate directions.");
     var paperSrc = "../image.php?f=gurnee-tegmark-world.png&w=1800&fmt=png";
-    var paperBig = "../image.php?f=gurnee-tegmark-world.png&w=2200&fmt=png";
+    var paperAlt = DE ? "Weltkarte der aus Llama-2-70B-Aktivierungen gelesenen Koordinaten, Gurnee und Tegmark 2023, Abbildung 10" : "World map of coordinates read from Llama-2-70B activations, Gurnee and Tegmark 2023, Figure 10";
     hero.innerHTML =
       '<div class="ls-st-hero-img" data-tip="' + (DE ? "Aus Llama-2-70B-Aktivierungen gelesene Breiten- und Längengrade." : "Latitude and longitude read from Llama-2-70B activations.") + '">' +
-        '<a href="' + paperBig + '" target="_blank" rel="noopener" data-tip="' + (DE ? "Das Bild in höherer Auflösung öffnen." : "Open the image at higher resolution.") + '"><img src="' + paperSrc + '" alt="' + (DE ? "Weltkarte der aus Llama-2-70B-Aktivierungen gelesenen Koordinaten, Gurnee und Tegmark 2023, Abbildung 10" : "World map of coordinates read from Llama-2-70B activations, Gurnee and Tegmark 2023, Figure 10") + '"></a>' +
+        '<canvas class="ls-st-hero-canvas ls-canvas" role="img" aria-label="' + paperAlt + '"></canvas>' +
         '<div class="ls-st-img-wait" role="status"><span class="ls-st-img-spinner" aria-hidden="true"></span><span>' + (DE ? "Karte wird geladen …" : "Loading map …") + '</span></div>' +
       '</div>' +
       '<figcaption data-tip="' + (DE ? "Bildunterschrift mit Lizenz und Quelle der Abbildung." : "Caption with the figure license and source.") + '">' + (DE
@@ -64,14 +78,32 @@
         : 'Gurnee &amp; Tegmark (2023), Fig. 10: world map from learned latitude/longitude directions. License: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" data-tip="Open the Creative Commons attribution license page.">CC BY 4.0</a>. Source: <a href="https://arxiv.org/abs/2310.02207" target="_blank" rel="noopener" data-tip="Open the original paper on arXiv.">arXiv:2310.02207</a>.') + '</figcaption>';
     host.appendChild(hero);
     root.appendChild(host);
-    var paperImg = hero.querySelector(".ls-st-hero-img img");
+    var heroCanvas = hero.querySelector(".ls-st-hero-canvas");
+    var heroCtx = heroCanvas ? heroCanvas.getContext("2d") : null;
     var paperWait = hero.querySelector(".ls-st-img-wait");
+    var paperLoaded = false;
+    var imageBox = null;
+    var mapInfo = null;
+    var worldData = null;
     function clearPaperWait() { if (paperWait) paperWait.hidden = true; }
-    if (paperImg) {
-      paperImg.addEventListener("load", clearPaperWait);
-      paperImg.addEventListener("error", clearPaperWait);
-      if (paperImg.complete && paperImg.naturalWidth) clearPaperWait();
-    }
+    var paperImg = new Image();
+    paperImg.decoding = "async";
+    paperImg.onload = function () {
+      paperLoaded = true;
+      var box = analyzePaperImage();
+      if (box) applyImageBox(box);
+      else if (worldData && worldData.content) applyImageBox(dataBoxNorm(worldData));
+      else applyImageBox({ x0: 0, y0: 0, x1: 1, y1: 1 });
+      maybeBuildWorld();
+    };
+    paperImg.onerror = function () {
+      clearPaperWait();
+      if (worldData && worldData.content) {
+        applyImageBox(dataBoxNorm(worldData));
+        maybeBuildWorld();
+      }
+    };
+    paperImg.src = paperSrc;
     var ctx = canvas.getContext("2d");
     var W = 1, H = 1;
     var mode = "space";
@@ -87,7 +119,13 @@
         : "Scatter plot of true death years against predictions from x with a diagonal",
       neurons: DE
         ? "Schematische Heatmap von Raum- und Zeit-Neuronen und ihre Ausrichtung zur Probe-Richtung"
-        : "Schematic heatmap of space and time neurons and their alignment with the probe direction"
+        : "Schematic heatmap of space and time neurons and their alignment with the probe direction",
+      space3d: DE
+        ? "Dreidimensionales Koordinatensystem mit der Weltkarte als schief liegender Punktewolke; ziehen dreht die Ansicht."
+        : "Three-dimensional coordinate system with the world map as a skewed point cloud; drag to rotate.",
+      space3dWarp: DE
+        ? "Dreidimensionales Koordinatensystem mit leicht verzerrter Punktewolke und angedeuteten Alternativpositionen."
+        : "Three-dimensional coordinate system with a slightly warped point cloud and hinted alternative positions."
     };
 
     function txt(c, s, x, y, o) {
@@ -526,8 +564,797 @@
       footer(c);
     }
 
+    // ---------------------------------------------------------------------
+    // 3D embedding view: the figure's coloured place points become a point
+    // cloud inside a coordinate system.  The map texture is projected onto a
+    // sheet first, then dissolves into the points.  A second state shears and
+    // bends the sheet to show that another dimensionality reduction moves the
+    // points slightly while the coarse geometry survives.
+    // ---------------------------------------------------------------------
+    var fxctx = fx.getContext("2d");
+    var FW = 1, FH = 1;
+    var world = null;
+    var worldLoading = false;
+    var worldTried = false;
+    var glowSprites = {};
+    var ASPECT = 2850 / 1215;
+    var reduced = !!api.reducedMotion;
+    var POINT_URL = "demos/spacetime-points.json";
+
+    var V3 = {
+      active: false,
+      view: 0,
+      viewFrom: 0,
+      viewTarget: 0,
+      viewStart: 0,
+      viewDur: 1500,
+      warp: 0,
+      warpFrom: 0,
+      warpTarget: 0,
+      warpStart: 0,
+      warpDur: 1000,
+      calib: null,
+      raf: 0,
+      returnToMap: false,
+      drag: null,
+      yawOff: 0,
+      pitchOff: 0
+    };
+
+    function hash01(n) {
+      var x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    function smooth01(a, b, x) {
+      var t = V.clamp((x - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function rgba(hex, a) {
+      var c = V.rgb(hex);
+      return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+    }
+
+    function makeGlow(hex) {
+      var c = document.createElement("canvas");
+      c.width = c.height = 64;
+      var g = c.getContext("2d");
+      var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, rgba(hex, 0.92));
+      grad.addColorStop(0.18, rgba(hex, 0.55));
+      grad.addColorStop(0.48, rgba(hex, 0.18));
+      grad.addColorStop(1, rgba(hex, 0));
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return c;
+    }
+
+    function dataBoxNorm(data) {
+      var c = data && data.content;
+      if (c && c.x1 > c.x0 && c.y1 > c.y0) {
+        return { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 };
+      }
+      return { x0: 0, y0: 0, x1: 1, y1: 1 };
+    }
+
+    function analyzePaperImage() {
+      if (!paperImg || !paperImg.naturalWidth || !paperImg.naturalHeight) return null;
+      try {
+        var nw = paperImg.naturalWidth;
+        var nh = paperImg.naturalHeight;
+        var scale = Math.min(1, 1000 / nw);
+        var aw = Math.max(1, Math.round(nw * scale));
+        var ah = Math.max(1, Math.round(nh * scale));
+        var probe = document.createElement("canvas");
+        probe.width = aw;
+        probe.height = ah;
+        var g = probe.getContext("2d", { willReadFrequently: true });
+        g.drawImage(paperImg, 0, 0, aw, ah);
+        var px = g.getImageData(0, 0, aw, ah).data;
+        var minX = aw, maxX = -1, minY = ah, maxY = -1;
+        for (var y = 0; y < ah; y++) {
+          for (var x = 0; x < aw; x++) {
+            var i = (y * aw + x) * 4;
+            var r = px[i], gg = px[i + 1], b = px[i + 2], a = px[i + 3];
+            if (a < 24) continue;
+            var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+            if (mx > 70 && mx - mn > 34) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < 0 || maxY < 0) return null;
+        return {
+          x0: minX / aw,
+          y0: minY / ah,
+          x1: Math.min(1, (maxX + 1) / aw),
+          y1: Math.min(1, (maxY + 1) / ah)
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildMapTexture(box) {
+      if (!paperLoaded || !paperImg.naturalWidth || !paperImg.naturalHeight) return null;
+      var nw = paperImg.naturalWidth, nh = paperImg.naturalHeight;
+      var sx = V.clamp(box.x0, 0, 1) * nw;
+      var sy = V.clamp(box.y0, 0, 1) * nh;
+      var sw = Math.max(1, (V.clamp(box.x1, 0, 1) - V.clamp(box.x0, 0, 1)) * nw);
+      var sh = Math.max(1, (V.clamp(box.y1, 0, 1) - V.clamp(box.y0, 0, 1)) * nh);
+      var tw = Math.min(1800, Math.max(1, Math.round(sw)));
+      var th = Math.max(1, Math.round(sh * tw / sw));
+      var tex = document.createElement("canvas");
+      tex.width = tw;
+      tex.height = th;
+      var tg = tex.getContext("2d");
+      tg.imageSmoothingEnabled = true;
+      if (tg.imageSmoothingQuality) tg.imageSmoothingQuality = "high";
+      tg.drawImage(paperImg, sx, sy, sw, sh, 0, 0, tw, th);
+      return { tex: tex, w: tw, h: th, aspect: tw / th, box: box };
+    }
+
+    function renderHeroMap() {
+      if (!heroCanvas || !heroCtx) return;
+      if (!mapInfo || !mapInfo.tex) return;
+      heroCanvas.width = mapInfo.tex.width;
+      heroCanvas.height = mapInfo.tex.height;
+      heroCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+      heroCtx.drawImage(mapInfo.tex, 0, 0);
+      clearPaperWait();
+    }
+
+    function applyImageBox(box) {
+      var x0 = V.clamp(box.x0, 0, 0.99);
+      var y0 = V.clamp(box.y0, 0, 0.99);
+      var x1 = V.clamp(box.x1, x0 + 0.001, 1);
+      var y1 = V.clamp(box.y1, y0 + 0.001, 1);
+      var natW = paperLoaded && paperImg.naturalWidth ? paperImg.naturalWidth : (worldData && worldData.width ? worldData.width : 2850);
+      var natH = paperLoaded && paperImg.naturalHeight ? paperImg.naturalHeight : (worldData && worldData.height ? worldData.height : 1215);
+      imageBox = {
+        x0: x0,
+        y0: y0,
+        x1: x1,
+        y1: y1,
+        aspect: ((x1 - x0) * natW) / Math.max(1, (y1 - y0) * natH)
+      };
+      ASPECT = imageBox.aspect;
+      mapInfo = buildMapTexture(imageBox);
+      renderHeroMap();
+    }
+
+    function maybeBuildWorld() {
+      if (!worldData || !imageBox) return;
+      world = prepareWorld(worldData);
+      if (world && V3.active && !V3.raf) startLoop();
+    }
+
+    function prepareWorld(data) {
+      if (!data || !data.x || !data.x.length) return null;
+      var n = data.x.length;
+      var box = imageBox || dataBoxNorm(data);
+      var bw = Math.max(0.0001, box.x1 - box.x0);
+      var bh = Math.max(0.0001, box.y1 - box.y0);
+      var natW = data.width || 2850;
+      var natH = data.height || 1215;
+      ASPECT = box.aspect || (bw * natW) / Math.max(1, bh * natH);
+      var contentPx = Math.max(1, bw * natW);
+      var pts = {
+        n: n,
+        width: natW,
+        height: natH,
+        contentPx: contentPx,
+        u: new Float32Array(n),
+        v: new Float32Array(n),
+        c: new Uint8Array(n),
+        r: new Float32Array(n),
+        k: new Uint8Array(n),
+        jx: new Float32Array(n),
+        jy: new Float32Array(n),
+        jz: new Float32Array(n),
+        delay: new Float32Array(n),
+        sx: new Float32Array(n),
+        sy: new Float32Array(n),
+        sz: new Float32Array(n),
+        palette: data.palette && data.palette.length ? data.palette.slice() : ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#e377c2"],
+        order: new Array(n),
+        samples: []
+      };
+      for (var i = 0; i < n; i++) {
+        var xn = data.x[i] / 10000;
+        var yn = data.y[i] / 10000;
+        var un = V.clamp((xn - box.x0) / bw, 0, 1);
+        var vn = V.clamp((yn - box.y0) / bh, 0, 1);
+        pts.u[i] = un - 0.5;
+        pts.v[i] = vn - 0.5;
+        pts.c[i] = data.c[i] || 0;
+        pts.r[i] = data.r[i] || 4;
+        pts.k[i] = data.k[i] ? 1 : 0;
+        var ang = hash01(i * 1.732 + 11.3) * Math.PI * 2;
+        var mag = 0.006 + 0.012 * hash01(i * 4.117 + 9.7);
+        pts.jx[i] = Math.cos(ang) * mag;
+        pts.jy[i] = Math.sin(ang) * mag;
+        pts.jz[i] = (hash01(i * 2.917 + 3.1) * 2 - 1) * mag * 1.4;
+        pts.delay[i] = 0.012 + 0.15 * un + 0.035 * hash01(i * 5.31 + 2.7);
+        pts.order[i] = i;
+        if (hash01(i * 7.77 + 4.2) < 0.11) pts.samples.push(i);
+      }
+      return pts;
+    }
+
+    function loadWorld() {
+      if (worldData || worldLoading || worldTried) return;
+      worldTried = true;
+      if (window.SPACETIME_WORLD) {
+        worldData = window.SPACETIME_WORLD;
+        if (!imageBox && worldData.content) applyImageBox(dataBoxNorm(worldData));
+        maybeBuildWorld();
+        return;
+      }
+      worldLoading = true;
+      var url = api.asset ? api.asset(POINT_URL) : POINT_URL;
+      if (!window.fetch) { worldLoading = false; return; }
+      fetch(url, { credentials: "omit" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          worldLoading = false;
+          if (!data) return;
+          worldData = data;
+          if (!imageBox && data.content) applyImageBox(dataBoxNorm(data));
+          maybeBuildWorld();
+        })
+        .catch(function () { worldLoading = false; });
+    }
+
+    function defaultCalibNorm() {
+      var padX = Math.max(16, Math.min(28, FW * 0.035));
+      var maxW = Math.max(40, FW - padX * 2);
+      var maxH = Math.max(40, FH - 58);
+      var w = Math.min(maxW, maxH * ASPECT);
+      return { cx: 0.5, cy: 0.5, w: w / Math.max(1, FW) };
+    }
+
+    function captureCalib() {
+      var fr = fx.getBoundingClientRect();
+      if (heroCanvas && !hero.hidden) {
+        var r = heroCanvas.getBoundingClientRect();
+        if (r.width > 8 && r.height > 8) {
+          return {
+            cx: (r.left - fr.left + r.width / 2) / Math.max(1, FW),
+            cy: (r.top - fr.top + r.height / 2) / Math.max(1, FH),
+            w: r.width / Math.max(1, FW)
+          };
+        }
+      }
+      return defaultCalibNorm();
+    }
+
+    function fitFx() {
+      var r = api.fit(fx, host);
+      FW = r.w;
+      FH = r.h;
+      fxctx = r.ctx;
+    }
+
+    function planePoint(u, v, view, warp) {
+      var ax = u * ASPECT;
+      // Image y grows downwards; the projected math axis grows upwards.
+      var ay = -v;
+      var tiltX = (0.23 + 0.15 * warp) * view;
+      var tiltZ = (-0.20 - 0.15 * warp) * view;
+      var cx = Math.cos(tiltX), sx = Math.sin(tiltX);
+      var cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
+      var y1 = ay * cx;
+      var z1 = ay * sx;
+      var x2 = ax * cz - y1 * sz;
+      var y2 = ax * sz + y1 * cz;
+      var z2 = z1;
+      var wv = warp * view;
+      if (wv > 0.0001) {
+        x2 += wv * 0.022 * Math.sin(v * 7.0 * Math.PI + u * 3.1);
+        y2 += wv * 0.016 * Math.cos(u * 5.2 * Math.PI - v * 2.7);
+        z2 += wv * (0.074 * Math.sin((u * 4.1 + 0.7) * Math.PI) * Math.cos((v * 4.7 - 0.3) * Math.PI) +
+                    0.030 * Math.sin((u * 9.0 - v * 7.0) * Math.PI + 1.3));
+      }
+      return [x2, y2, z2];
+    }
+
+    function fitPose(yaw, pitch) {
+      var bx = ASPECT * 0.55 + 0.10;
+      var by = 0.62;
+      var bz = 0.44;
+      var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      var xs = [-bx, bx], ys = [-by, by], zs = [-bz, bz];
+      for (var i = 0; i < 2; i++) {
+        for (var j = 0; j < 2; j++) {
+          for (var k = 0; k < 2; k++) {
+            var p = V.project([xs[i], ys[j], zs[k]], yaw, pitch, 1, 0, 0);
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+        }
+      }
+      var extX = Math.max(0.001, maxX - minX);
+      var extY = Math.max(0.001, maxY - minY);
+      var scale = Math.min(FW * 0.80 / extX, FH * 0.76 / extY);
+      return {
+        scale: scale,
+        cx: FW * 0.50 - (minX + maxX) * 0.5 * scale,
+        cy: FH * 0.505 - (minY + maxY) * 0.5 * scale
+      };
+    }
+
+    function poseFor(now, spaceMix) {
+      var e = spaceMix;
+      var warp = V3.warp;
+      var yawTarget = -0.70 + 0.16 * warp + V3.yawOff;
+      var pitchTarget = 0.89 + 0.055 * warp + V3.pitchOff;
+      if (!reduced) yawTarget += Math.sin(now * 0.00016) * 0.075;
+      var yaw = yawTarget * e;
+      var pitch = pitchTarget * e;
+      var fit = fitPose(yaw, pitch);
+      var cal = V3.calib || defaultCalibNorm();
+      return {
+        yaw: yaw,
+        pitch: pitch,
+        scale: ((cal.w * FW) / Math.max(0.001, ASPECT)) * (1 - e) + fit.scale * e,
+        cx: (cal.cx * FW) * (1 - e) + fit.cx * e,
+        cy: (cal.cy * FH) * (1 - e) + fit.cy * e
+      };
+    }
+
+    function startView(target, delay) {
+      var now = performance.now();
+      if (V3.viewTarget === target && now < V3.viewStart + V3.viewDur + 60) return;
+      V3.viewFrom = V3.view;
+      V3.viewTarget = target;
+      V3.viewStart = now + (delay || 0);
+      V3.viewDur = reduced ? 1 : (target > 0.5 ? 1500 : 1100);
+    }
+
+    function startWarp(target, delay) {
+      var now = performance.now();
+      if (V3.warpTarget === target && now < V3.warpStart + V3.warpDur + 60) return;
+      V3.warpFrom = V3.warp;
+      V3.warpTarget = target;
+      V3.warpStart = now + (delay || 0);
+      V3.warpDur = reduced ? 1 : 1050;
+    }
+
+    function stepAnims(now) {
+      var pv = V3.viewDur > 0 ? V.clamp((now - V3.viewStart) / V3.viewDur, 0, 1) : 1;
+      V3.view = V3.viewFrom + (V3.viewTarget - V3.viewFrom) * V.ease(pv);
+      var pw = V3.warpDur > 0 ? V.clamp((now - V3.warpStart) / V3.warpDur, 0, 1) : 1;
+      V3.warp = V3.warpFrom + (V3.warpTarget - V3.warpFrom) * V.ease(pw);
+    }
+
+    function stopLoop() {
+      if (V3.raf) cancelAnimationFrame(V3.raf);
+      V3.raf = 0;
+    }
+
+    function stop3d() {
+      stopLoop();
+      V3.active = false;
+      V3.returnToMap = false;
+      V3.drag = null;
+      fx.hidden = true;
+      fx.style.opacity = "";
+      fx.style.transition = "";
+      fx.classList.remove("is-dragging");
+    }
+
+    function startLoop() {
+      if (!V3.active || V3.raf) return;
+      V3.raf = requestAnimationFrame(loop3d);
+    }
+
+    function loop3d(now) {
+      V3.raf = 0;
+      if (!alive || !V3.active) return;
+      stepAnims(now);
+      if (V3.returnToMap && V3.view <= 0.003) {
+        V3.view = 0;
+        V3.warp = 0;
+        render3d(now);
+        finishToMap();
+        return;
+      }
+      render3d(now);
+      V3.raf = requestAnimationFrame(loop3d);
+    }
+
+    function finishToMap() {
+      stop3d();
+      hero.hidden = false;
+      hero.style.opacity = "";
+      hero.style.transition = "";
+      canvas.style.display = "none";
+    }
+
+    function leave3dToMap() {
+      V3.returnToMap = true;
+      V3.warpTarget = 0;
+      V3.warpFrom = V3.warp;
+      V3.warpStart = performance.now();
+      V3.warpDur = reduced ? 1 : 700;
+      startView(0, 0);
+      if (reduced) {
+        V3.view = 0;
+        V3.warp = 0;
+        render3d(performance.now());
+        finishToMap();
+        return;
+      }
+      startLoop();
+    }
+
+    function fadeOut3d() {
+      fx.style.transition = "opacity 190ms ease";
+      fx.style.opacity = "0";
+      setTimeout(function () {
+        if (mode !== "space3d" && mode !== "space3dWarp") {
+          stop3d();
+        }
+      }, 220);
+    }
+
+    function enter3d(m, prev) {
+      loadWorld();
+      var was3d = prev === "space3d" || prev === "space3dWarp";
+      if (V3.active) {
+        if (m === "space3dWarp") startWarp(1, 40);
+        else startWarp(0, 0);
+        if (V3.view < 0.995) startView(1, 0);
+        return;
+      }
+      V3.active = true;
+      V3.returnToMap = false;
+      canvas.style.display = "none";
+      fx.hidden = false;
+      fx.style.transition = "";
+      fx.style.opacity = "1";
+      fx.classList.remove("is-dragging");
+      fitFx();
+
+      var canUseHero = prev === "space" && !hero.hidden && !!mapInfo;
+      V3.calib = canUseHero ? captureCalib() : defaultCalibNorm();
+      V3.view = was3d ? 1 : 0;
+      V3.viewFrom = V3.view;
+      V3.viewTarget = 1;
+      V3.viewStart = performance.now() + (was3d ? 0 : 170);
+      V3.viewDur = reduced ? 1 : 1500;
+      V3.warp = was3d ? V3.warp : 0;
+      V3.warpFrom = V3.warp;
+      V3.warpTarget = m === "space3dWarp" ? 1 : 0;
+      V3.warpStart = performance.now() + (m === "space3dWarp" ? (was3d ? 30 : 620) : 0);
+      V3.warpDur = reduced ? 1 : 1050;
+
+      if (!was3d) {
+        hero.style.transition = "opacity 160ms ease";
+        hero.style.opacity = "0";
+        setTimeout(function () {
+          if (V3.active) {
+            hero.hidden = true;
+            hero.style.opacity = "";
+            hero.style.transition = "";
+          }
+        }, 180);
+      } else {
+        hero.hidden = true;
+      }
+      if (reduced) {
+        V3.view = 1;
+        V3.warp = V3.warpTarget;
+      }
+      startLoop();
+    }
+
+    function drawBackdrop(e) {
+      fxctx.fillStyle = C.paper;
+      fxctx.fillRect(0, 0, FW, FH);
+      if (e <= 0.01) return;
+      function glow(x, y, r, color, alpha) {
+        var g = fxctx.createRadialGradient(x * FW, y * FH, 0, x * FW, y * FH, Math.max(FW, FH) * r);
+        g.addColorStop(0, rgba(color, alpha));
+        g.addColorStop(0.52, rgba(color, alpha * 0.38));
+        g.addColorStop(1, rgba(color, 0));
+        fxctx.fillStyle = g;
+        fxctx.fillRect(0, 0, FW, FH);
+      }
+      glow(0.16, 0.12, 0.72, C.petrol, 0.10 * e);
+      glow(0.84, 0.14, 0.54, C.sky, 0.065 * e);
+      glow(0.80, 0.88, 0.64, C.green, 0.055 * e);
+      glow(0.08, 0.90, 0.48, C.gold, 0.040 * e);
+      V.grid(fxctx, FW, FH, C, 32, 0.07 * e);
+      var vg = fxctx.createRadialGradient(FW * 0.5, FH * 0.5, Math.min(FW, FH) * 0.28, FW * 0.5, FH * 0.5, Math.max(FW, FH) * 0.78);
+      vg.addColorStop(0, rgba(C.petrol, 0));
+      vg.addColorStop(1, rgba(C.petrol, 0.055 * e));
+      fxctx.fillStyle = vg;
+      fxctx.fillRect(0, 0, FW, FH);
+    }
+
+    function drawSpaceFrame(pose, e) {
+      if (e <= 0.01) return;
+      var bx = ASPECT * 0.55 + 0.08;
+      var by = 0.60;
+      var bz = 0.42;
+      function pr(p) { return V.project(p, pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy); }
+      fxctx.save();
+      fxctx.lineWidth = 0.65;
+      fxctx.strokeStyle = V.alpha(C.lineStrong || C.line, 0.20 * e);
+      fxctx.beginPath();
+      var i, p1, p2;
+      for (i = 0; i <= 8; i++) {
+        var x = -bx + 2 * bx * i / 8;
+        p1 = pr([x, -by, -bz]);
+        p2 = pr([x, by, -bz]);
+        fxctx.moveTo(p1.x, p1.y);
+        fxctx.lineTo(p2.x, p2.y);
+      }
+      for (i = 0; i <= 6; i++) {
+        var y = -by + 2 * by * i / 6;
+        p1 = pr([-bx, y, -bz]);
+        p2 = pr([bx, y, -bz]);
+        fxctx.moveTo(p1.x, p1.y);
+        fxctx.lineTo(p2.x, p2.y);
+      }
+      fxctx.stroke();
+
+      fxctx.strokeStyle = V.alpha(C.lineStrong || C.line, 0.12 * e);
+      fxctx.beginPath();
+      var corners = [[-bx, -by], [bx, -by], [bx, by], [-bx, by]];
+      for (i = 0; i < corners.length; i++) {
+        p1 = pr([corners[i][0], corners[i][1], -bz]);
+        p2 = pr([corners[i][0], corners[i][1], bz]);
+        fxctx.moveTo(p1.x, p1.y);
+        fxctx.lineTo(p2.x, p2.y);
+      }
+      fxctx.stroke();
+
+      var o = [-bx, -by, -bz];
+      var op = pr(o);
+      function axis(end, color, label) {
+        var ep = pr(end);
+        V.arrow(fxctx, op.x, op.y, ep.x, ep.y, V.alpha(color, 0.62 * e), 1.25, 6);
+        txt(fxctx, label, ep.x + 5, ep.y - 6, {
+          size: 10,
+          font: '700 10px "Barlow", "Open Sans", sans-serif',
+          color: color,
+          align: "left",
+          bg: true,
+          bgAlpha: 0.72 * e,
+          alpha: e
+        });
+      }
+      axis([bx, -by, -bz], C.petrol, "x");
+      axis([-bx, by, -bz], C.green, "y");
+      axis([-bx, -by, bz], C.gold, "z");
+      fxctx.beginPath();
+      fxctx.fillStyle = V.alpha(C.ink, 0.62 * e);
+      fxctx.arc(op.x, op.y, 2.1, 0, Math.PI * 2);
+      fxctx.fill();
+      fxctx.restore();
+    }
+
+    function drawTexturedTriangle(sx0, sy0, sx1, sy1, sx2, sy2, tx0, ty0, tx1, ty1, tx2, ty2) {
+      var dx1 = sx1 - sx0, dy1 = sy1 - sy0;
+      var dx2 = sx2 - sx0, dy2 = sy2 - sy0;
+      var det = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(det) < 1e-7) return;
+      var a = (dy2 * (tx1 - tx0) - dy1 * (tx2 - tx0)) / det;
+      var b = (dy2 * (ty1 - ty0) - dy1 * (ty2 - ty0)) / det;
+      var c = (dx1 * (tx2 - tx0) - dx2 * (tx1 - tx0)) / det;
+      var d = (dx1 * (ty2 - ty0) - dx2 * (ty1 - ty0)) / det;
+      var e = tx0 - a * sx0 - c * sy0;
+      var f = ty0 - b * sx0 - d * sy0;
+      fxctx.save();
+      fxctx.beginPath();
+      fxctx.moveTo(sx0, sy0);
+      fxctx.lineTo(sx1, sy1);
+      fxctx.lineTo(sx2, sy2);
+      fxctx.closePath();
+      fxctx.clip();
+      fxctx.transform(a, b, c, d, e, f);
+      fxctx.drawImage(mapInfo.tex, 0, 0);
+      fxctx.restore();
+    }
+
+    function drawMapTexture(pose, spaceMix, warp, alpha) {
+      if (!mapInfo || !mapInfo.tex || alpha <= 0.012) return;
+      var cal = V3.calib || defaultCalibNorm();
+      if (spaceMix <= 0.003) {
+        var sw = cal.w * FW;
+        var sh = sw / Math.max(0.001, ASPECT);
+        fxctx.save();
+        fxctx.globalAlpha = alpha;
+        fxctx.drawImage(mapInfo.tex,
+          cal.cx * FW - sw / 2,
+          cal.cy * FH - sh / 2,
+          sw, sh);
+        fxctx.restore();
+        return;
+      }
+      var imgW = mapInfo.tex.width;
+      var imgH = mapInfo.tex.height;
+      var cols = FW < 560 ? 16 : 22;
+      var rows = Math.max(5, Math.round(cols / ASPECT));
+      function pr(u, v) {
+        return V.project(planePoint(u, v, spaceMix, warp), pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+      }
+      fxctx.save();
+      fxctx.globalAlpha = alpha;
+      fxctx.imageSmoothingEnabled = true;
+      if (fxctx.imageSmoothingQuality) fxctx.imageSmoothingQuality = "high";
+      for (var iy = 0; iy < rows; iy++) {
+        for (var ix = 0; ix < cols; ix++) {
+          var u0 = ix / cols - 0.5, u1 = (ix + 1) / cols - 0.5;
+          var v0 = iy / rows - 0.5, v1 = (iy + 1) / rows - 0.5;
+          var p00 = pr(u0, v0);
+          var p10 = pr(u1, v0);
+          var p11 = pr(u1, v1);
+          var p01 = pr(u0, v1);
+          var tx0 = ix / cols * imgW, tx1 = (ix + 1) / cols * imgW;
+          var ty0 = iy / rows * imgH, ty1 = (iy + 1) / rows * imgH;
+          drawTexturedTriangle(p00.x, p00.y, p10.x, p10.y, p11.x, p11.y, tx0, ty0, tx1, ty0, tx1, ty1);
+          drawTexturedTriangle(p00.x, p00.y, p11.x, p11.y, p01.x, p01.y, tx0, ty0, tx1, ty1, tx0, ty1);
+        }
+      }
+      fxctx.restore();
+    }
+
+    function drawPointCloud(pose, e, spaceMix, warp) {
+      if (!world) return;
+      if (e <= 0.008) return;
+      var wv = warp * spaceMix;
+      var pxPerImg = (pose.scale * ASPECT) / Math.max(1, world.contentPx);
+      var cols = world.palette;
+      var i, p, pr;
+      for (i = 0; i < world.n; i++) {
+        var uu = world.u[i] + world.jx[i] * wv;
+        var vv = world.v[i] + world.jy[i] * wv;
+        p = planePoint(uu, vv, spaceMix, warp);
+        p[2] += world.jz[i] * wv;
+        pr = V.project(p, pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+        world.sx[i] = pr.x;
+        world.sy[i] = pr.y;
+        world.sz[i] = pr.z;
+      }
+      world.order.sort(function (a, b) { return world.sz[b] - world.sz[a]; });
+
+      if (warp > 0.025) {
+        fxctx.save();
+        fxctx.lineWidth = 0.65;
+        for (var li = 0; li < world.samples.length; li++) {
+          i = world.samples[li];
+          var b = V.project(planePoint(world.u[i], world.v[i], spaceMix, 0), pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+          var shadeLine = V.clamp(0.12 * wv, 0, 0.22);
+          fxctx.strokeStyle = rgba(cols[world.c[i] % cols.length], shadeLine);
+          fxctx.beginPath();
+          fxctx.moveTo(b.x, b.y);
+          fxctx.lineTo(world.sx[i], world.sy[i]);
+          fxctx.stroke();
+        }
+        fxctx.restore();
+      }
+
+      for (var oi = 0; oi < world.n; oi++) {
+        i = world.order[oi];
+        var ci = world.c[i] % cols.length;
+        var rr = world.r[i] * pxPerImg * 1.55;
+        if (world.k[i]) rr = Math.max(rr, 1.35);
+        rr = V.clamp(rr, 1.0, 3.1);
+        var pa = smooth01(world.delay[i], world.delay[i] + 0.14, e);
+        if (pa <= 0.008) continue;
+        var shade = V.clamp(0.94 - world.sz[i] * 0.20, 0.58, 1.08);
+        var a = pa * shade;
+        if (world.k[i]) {
+          fxctx.globalAlpha = Math.min(1, a * 0.90);
+          fxctx.fillStyle = cols[ci];
+          fxctx.fillRect(world.sx[i] - rr, world.sy[i] - rr, rr * 2, rr * 2);
+        } else {
+          var sp = glowSprites[cols[ci]];
+          if (!sp) sp = glowSprites[cols[ci]] = makeGlow(cols[ci]);
+          var gr = Math.max(5, rr * 6.2);
+          fxctx.globalAlpha = Math.min(1, a * 0.26);
+          fxctx.drawImage(sp, world.sx[i] - gr / 2, world.sy[i] - gr / 2, gr, gr);
+          fxctx.globalAlpha = Math.min(1, a);
+          fxctx.fillStyle = cols[ci];
+          fxctx.beginPath();
+          fxctx.arc(world.sx[i], world.sy[i], rr, 0, Math.PI * 2);
+          fxctx.fill();
+          if (rr > 1.25) {
+            fxctx.globalAlpha = Math.min(1, a * 0.62);
+            fxctx.fillStyle = "#fff";
+            fxctx.beginPath();
+            fxctx.arc(world.sx[i] - rr * 0.24, world.sy[i] - rr * 0.24, rr * 0.32, 0, Math.PI * 2);
+            fxctx.fill();
+          }
+        }
+      }
+      fxctx.globalAlpha = 1;
+    }
+
+    function drawHud(pose, e, warp, roomAlpha) {
+      if (roomAlpha <= 0.05) return;
+      var pad = Math.max(14, Math.min(26, FW * 0.03));
+      fxctx.save();
+      fxctx.globalAlpha = roomAlpha;
+      txt(fxctx, DE ? "3D-Einbettung · Punkte aus Abb. 10" : "3D embedding · points from Fig. 10", pad, FH - 12, {
+        size: 8,
+        color: C.muted,
+        align: "left"
+      });
+      txt(fxctx, DE ? "Punkte: wahre Kontinente · Legende entfernt" : "points: true continents · legend removed", FW - pad, FH - 12, {
+        size: 8,
+        color: C.muted,
+        align: "right"
+      });
+      fxctx.restore();
+      if (warp > 0.02) {
+        fxctx.save();
+        fxctx.globalAlpha = smooth01(0.02, 0.7, warp) * smooth01(0.4, 0.9, e);
+        txt(fxctx, DE ? "andere Dimensionsreduktion" : "another dimensionality reduction", FW - pad, pad + 6, {
+          size: 10,
+          font: '700 10px "Barlow", "Open Sans", sans-serif',
+          color: C.petrol,
+          align: "right",
+          bg: true,
+          bgAlpha: 0.78
+        });
+        fxctx.restore();
+      }
+    }
+
+    function render3d(now) {
+      if (!FW || !FH) return;
+      var e = V3.view;
+      // The order is deliberate: the points light up first, then the map
+      // disappears, and only afterwards does the coordinate space appear.
+      var spaceMix = smooth01(0.36, 0.90, e);
+      var texAlpha = 1 - smooth01(0.34, 0.68, e);
+      var roomAlpha = smooth01(0.70, 0.99, e);
+      var pose = poseFor(now, spaceMix);
+      fxctx.clearRect(0, 0, FW, FH);
+      drawBackdrop(roomAlpha);
+      drawSpaceFrame(pose, roomAlpha);
+      drawMapTexture(pose, spaceMix, V3.warp, texAlpha);
+      drawPointCloud(pose, e, spaceMix, V3.warp);
+      drawHud(pose, e, V3.warp, roomAlpha);
+    }
+
+    fx.addEventListener("pointerdown", function (ev) {
+      if (!V3.active) return;
+      V3.drag = {
+        x: ev.clientX,
+        y: ev.clientY,
+        yaw: V3.yawOff,
+        pitch: V3.pitchOff
+      };
+      fx.classList.add("is-dragging");
+      if (fx.setPointerCapture) { try { fx.setPointerCapture(ev.pointerId); } catch (e) {} }
+    });
+    fx.addEventListener("pointermove", function (ev) {
+      if (!V3.drag || !V3.active) return;
+      V3.yawOff = V.clamp(V3.drag.yaw + (ev.clientX - V3.drag.x) * 0.006, -1.1, 1.1);
+      V3.pitchOff = V.clamp(V3.drag.pitch + (ev.clientY - V3.drag.y) * 0.004, -0.32, 0.34);
+    });
+    function endDrag() {
+      V3.drag = null;
+      fx.classList.remove("is-dragging");
+    }
+    fx.addEventListener("pointerup", endDrag);
+    fx.addEventListener("pointercancel", endDrag);
+    fx.addEventListener("pointerleave", function () { if (V3.drag) endDrag(); });
+
     function draw() {
-      if (!W || !H || !alive || mode === "space") return;
+      if (!W || !H || !alive || (mode !== "time" && mode !== "neurons")) return;
       hits = [];
       C = api.colors();
       LINE_STRONG = C.lineStrong || C.line;
@@ -543,21 +1370,52 @@
       W = r.w;
       H = r.h;
       ctx = r.ctx;
+      if (V3.active) {
+        fitFx();
+        if (!V3.raf) startLoop();
+      }
       draw();
     }
 
-    function setMode(next) {
-      var m = next === "time" || next === "neurons" || next === "space" ? next : "space";
+    function setMode(next, meta) {
+      var m = next === "time" || next === "neurons" || next === "space" || next === "space3d" || next === "space3dWarp"
+        ? next : "space";
       if (m === mode && canvas.getAttribute("aria-label")) return;
+      var prev = mode;
       mode = m;
-      hero.hidden = mode !== "space";
-      canvas.style.display = mode === "space" ? "none" : "block";
       canvas.setAttribute("aria-label", ARIA[mode] || ARIA.space);
-      if (mode === "space") return;
-      fit();
+      fx.setAttribute("aria-label", ARIA[mode] || ARIA.space);
+      if (m === "space3d" || m === "space3dWarp") {
+        enter3d(m, prev);
+        return;
+      }
+      if (m === "space") {
+        if (prev === "space3d" || prev === "space3dWarp") {
+          leave3dToMap();
+          return;
+        }
+        stop3d();
+        hero.hidden = false;
+        canvas.style.display = "none";
+        return;
+      }
+      var was3d = prev === "space3d" || prev === "space3dWarp";
+      hero.hidden = true;
+      canvas.style.display = "block";
+      if (was3d) {
+        fit();
+        fadeOut3d();
+      } else {
+        fx.hidden = true;
+        fit();
+      }
     }
 
-    function onTheme() { draw(); }
+    function onTheme() {
+      C = api.colors();
+      draw();
+      if (V3.active && !V3.raf) startLoop();
+    }
 
     var ro = null;
     if (window.ResizeObserver) {
@@ -616,15 +1474,34 @@
     canvas.style.display = "none";
     hero.hidden = false;
     canvas.setAttribute("aria-label", ARIA.space);
+    fx.setAttribute("aria-label", ARIA.space3d);
     fit();
+    loadWorld();
 
     return {
-      update: function (state) {
-        setMode(state && state.mode ? state.mode : "space");
+      update: function (state, meta) {
+        setMode(state && state.mode ? state.mode : "space", meta);
       },
       resize: fit,
+      busy: function () {
+        return !!(V3.active && (V3.returnToMap || V3.view < 0.995 || Math.abs(V3.warp - V3.warpTarget) > 0.01));
+      },
+      speedUp: function () {
+        if (!V3.active) return;
+        V3.view = V3.viewTarget;
+        V3.warp = V3.warpTarget;
+        if (V3.returnToMap) {
+          V3.view = 0;
+          V3.warp = 0;
+          render3d(performance.now());
+          finishToMap();
+        }
+      },
+      pause: function () { if (V3.active) stopLoop(); },
+      resume: function () { if (V3.active) startLoop(); },
       destroy: function () {
         alive = false;
+        stop3d();
         window.removeEventListener("resize", fit);
         window.removeEventListener("tm:theme", onTheme);
         if (window.ResizeObserver && ro) ro.disconnect();

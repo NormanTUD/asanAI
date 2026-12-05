@@ -32,7 +32,7 @@ RewriteRule ^(.*)$ %{REQUEST_URI}.php [L]
 
 # Prevent stale lesson HTML/JS/CSS in the WordPress proxy and browsers.
 <IfModule mod_headers.c>
-	<FilesMatch "\.(php|js|css)$">
+	<FilesMatch "\.(php|js|css|json)$">
 		Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
 		Header set Pragma "no-cache"
 		Header set Expires "0"

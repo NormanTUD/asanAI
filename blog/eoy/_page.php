@@ -130,6 +130,9 @@ if ($eoyDay !== null && is_file(__DIR__ . '/text_preview.json')) {
 	<link rel="stylesheet" href="eoy-nav.css?v=<?php echo filemtime(__DIR__.'/eoy-nav.css'); ?>">
 	<link rel="stylesheet" href="nav-fix.css?v=<?php echo filemtime(__DIR__.'/nav-fix.css'); ?>">
 	<link rel="stylesheet" href="scads-theme.css?v=<?php echo filemtime(__DIR__.'/scads-theme.css'); ?>">
+	<?php if (($eoyDay === 25 || $eoyDay === null) && is_file(__DIR__.'/demos/spacetime-points.json')): ?>
+	<link rel="preload" href="demos/spacetime-points.json" as="fetch" crossorigin="anonymous">
+	<?php endif; ?>
 	<link rel="stylesheet" href="../Temml-Local.min.css">
 	<style>
 		#tm-lang-switch,
