@@ -588,18 +588,22 @@
       viewFrom: 0,
       viewTarget: 0,
       viewStart: 0,
-      viewDur: 1500,
+      viewDur: 3000,
       warp: 0,
       warpFrom: 0,
       warpTarget: 0,
       warpStart: 0,
-      warpDur: 1000,
+      warpDur: 2200,
       calib: null,
       raf: 0,
       returnToMap: false,
       drag: null,
       yawOff: 0,
-      pitchOff: 0
+      pitchOff: 0,
+      autoStarted: 0,
+      userTookOver: false,
+      lastAutoYaw: 0,
+      lastAutoPitch: 0
     };
 
     function hash01(n) {
@@ -896,12 +900,42 @@
       };
     }
 
+    function wrapAngle(a) {
+      var t = Math.PI * 2;
+      return ((a + Math.PI) % t + t) % t - Math.PI;
+    }
+
+    function clampPitchOff(v) {
+      var base = 1.38 + 0.02 * V3.warp;
+      return V.clamp(v, -base, Math.PI - base);
+    }
+
+    function autoOffsets(now) {
+      var settled = V3.view >= 0.995;
+      if (reduced || V3.userTookOver || V3.returnToMap || !settled) {
+        V3.autoStarted = 0;
+        V3.lastAutoYaw = 0;
+        V3.lastAutoPitch = 0;
+        return { yaw: 0, pitch: 0 };
+      }
+      if (!V3.autoStarted) V3.autoStarted = now;
+      var age = Math.max(0, now - V3.autoStarted);
+      var ramp = smooth01(0, 1500, age);
+      var off = {
+        yaw: Math.sin(age * 0.00026) * 0.18 * ramp,
+        pitch: Math.sin(age * 0.00019 + 1.35) * 0.040 * ramp
+      };
+      V3.lastAutoYaw = off.yaw;
+      V3.lastAutoPitch = off.pitch;
+      return off;
+    }
+
     function poseFor(now, spaceMix) {
       var e = spaceMix;
       var warp = V3.warp;
-      var yawTarget = -0.70 + 0.16 * warp + V3.yawOff;
-      var pitchTarget = 0.89 + 0.055 * warp + V3.pitchOff;
-      if (!reduced) yawTarget += Math.sin(now * 0.00016) * 0.075;
+      var auto = autoOffsets(now);
+      var yawTarget = -1.50 - 0.03 * warp + V3.yawOff + auto.yaw;
+      var pitchTarget = 1.38 + 0.02 * warp + V3.pitchOff + auto.pitch;
       var yaw = yawTarget * e;
       var pitch = pitchTarget * e;
       var fit = fitPose(yaw, pitch);
@@ -921,7 +955,7 @@
       V3.viewFrom = V3.view;
       V3.viewTarget = target;
       V3.viewStart = now + (delay || 0);
-      V3.viewDur = reduced ? 1 : (target > 0.5 ? 1500 : 1100);
+      V3.viewDur = reduced ? 1 : (target > 0.5 ? 3000 : 1100);
     }
 
     function startWarp(target, delay) {
@@ -930,7 +964,7 @@
       V3.warpFrom = V3.warp;
       V3.warpTarget = target;
       V3.warpStart = now + (delay || 0);
-      V3.warpDur = reduced ? 1 : 1050;
+      V3.warpDur = reduced ? 1 : 2200;
     }
 
     function stepAnims(now) {
@@ -949,6 +983,10 @@
       stopLoop();
       V3.active = false;
       V3.returnToMap = false;
+      V3.autoStarted = 0;
+      V3.userTookOver = false;
+      V3.lastAutoYaw = 0;
+      V3.lastAutoPitch = 0;
       V3.drag = null;
       fx.hidden = true;
       fx.style.opacity = "";
@@ -1022,6 +1060,8 @@
       }
       V3.active = true;
       V3.returnToMap = false;
+      V3.userTookOver = false;
+      V3.autoStarted = 0;
       canvas.style.display = "none";
       fx.hidden = false;
       fx.style.transition = "";
@@ -1035,12 +1075,12 @@
       V3.viewFrom = V3.view;
       V3.viewTarget = 1;
       V3.viewStart = performance.now() + (was3d ? 0 : 170);
-      V3.viewDur = reduced ? 1 : 1500;
+      V3.viewDur = reduced ? 1 : 3000;
       V3.warp = was3d ? V3.warp : 0;
       V3.warpFrom = V3.warp;
       V3.warpTarget = m === "space3dWarp" ? 1 : 0;
-      V3.warpStart = performance.now() + (m === "space3dWarp" ? (was3d ? 30 : 620) : 0);
-      V3.warpDur = reduced ? 1 : 1050;
+      V3.warpStart = performance.now() + (m === "space3dWarp" ? (was3d ? 30 : 900) : 0);
+      V3.warpDur = reduced ? 1 : 2200;
 
       if (!was3d) {
         hero.style.transition = "opacity 160ms ease";
@@ -1173,6 +1213,47 @@
       fxctx.restore();
     }
 
+    function drawWarpPulse(pose, spaceMix) {
+      var target = V3.warpTarget;
+      var p = V3.warp;
+      var animating = target > 0.5 ? p < 0.995 : p > 0.005;
+      if (!animating) return;
+      var q = target > 0.5 ? p : 1 - p;
+      if (q <= 0.002 || q >= 0.998) return;
+      var a = Math.sin(Math.PI * q);
+      if (a <= 0.01) return;
+      var rad = 0.10 + 1.16 * V.ease(q);
+      var segments = 96;
+      fxctx.save();
+      fxctx.lineCap = "round";
+      for (var pass = 0; pass < 2; pass++) {
+        fxctx.beginPath();
+        for (var i = 0; i <= segments; i++) {
+          var ang = i / segments * Math.PI * 2;
+          var pt = V.project(planePoint(Math.cos(ang) * rad, Math.sin(ang) * rad, spaceMix, 0),
+            pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+          if (i === 0) fxctx.moveTo(pt.x, pt.y);
+          else fxctx.lineTo(pt.x, pt.y);
+        }
+        fxctx.closePath();
+        if (pass === 0) {
+          fxctx.strokeStyle = rgba(C.petrol, 0.09 * a);
+          fxctx.lineWidth = 10;
+        } else {
+          fxctx.strokeStyle = rgba(C.gold, 0.60 * a);
+          fxctx.lineWidth = 1.8;
+        }
+        fxctx.stroke();
+      }
+      for (var k = 0; k < 12; k++) {
+        var ang2 = k / 12 * Math.PI * 2 + q * 1.8;
+        var pt2 = V.project(planePoint(Math.cos(ang2) * rad, Math.sin(ang2) * rad, spaceMix, 0),
+          pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+        drawSparkle(pt2.x, pt2.y, 2.0 + 3.2 * a, k % 3 === 0 ? C.gold : C.sky, a * 0.72);
+      }
+      fxctx.restore();
+    }
+
     function drawMagicRing(pose, spaceMix, e) {
       var p = V.clamp((e - 0.335) / (0.70 - 0.335), 0, 1);
       if (p <= 0 || p >= 1) return;
@@ -1222,9 +1303,12 @@
       var imgH = mapInfo.tex.height;
       var cols = FW < 560 ? 16 : 22;
       var rows = Math.max(5, Math.round(cols / ASPECT));
-      var dissolve = smooth01(0.34, 0.70, e);
+      var dissolve = smooth01(0.36, 0.80, e);
+      var recede = smooth01(0.42, 0.84, e);
       function pr(u, v) {
-        return V.project(planePoint(u, v, spaceMix, warp), pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+        var pp = planePoint(u, v, spaceMix, warp);
+        pp[0] -= 0.10 * recede;
+        return V.project(pp, pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
       }
       fxctx.save();
       fxctx.imageSmoothingEnabled = true;
@@ -1236,7 +1320,7 @@
           var v0 = iy / rows - 0.5, v1 = (iy + 1) / rows - 0.5;
           var tx = (ix + 0.5) / cols;
           var ty = (iy + 0.5) / rows;
-          var d = 0.05 + 0.55 * (0.35 * tx + 0.65 * (1 - ty)) + 0.18 * hash01(ix * 13.1 + iy * 7.7 + 1.3);
+          var d = 0.04 + 0.44 * (0.35 * tx + 0.65 * (1 - ty)) + 0.14 * hash01(ix * 13.1 + iy * 7.7 + 1.3);
           var local = smooth01(d, d + 0.18, dissolve);
           var cellAlpha = alpha * (1 - local);
           var p00 = pr(u0, v0);
@@ -1377,21 +1461,30 @@
       var e = V3.view;
       // The order is deliberate: the points light up first, then the map
       // disappears, and only afterwards does the coordinate space appear.
-      var spaceMix = smooth01(0.34, 0.90, e);
-      var texAlpha = 1 - smooth01(0.62, 0.72, e);
-      var roomAlpha = smooth01(0.72, 0.995, e);
+      var spaceMix = smooth01(0.56, 0.98, e);
+      var texAlpha = 1 - smooth01(0.74, 0.86, e);
+      var roomAlpha = smooth01(0.80, 0.998, e);
       var pose = poseFor(now, spaceMix);
       fxctx.clearRect(0, 0, FW, FH);
       drawBackdrop();
       drawSpaceFrame(pose, roomAlpha);
       drawMapTexture(pose, e, spaceMix, V3.warp, texAlpha);
       drawMagicRing(pose, spaceMix, e);
+      drawWarpPulse(pose, spaceMix);
       drawPointCloud(pose, e, spaceMix, V3.warp);
       drawHud(pose, e, V3.warp, roomAlpha);
     }
 
     fx.addEventListener("pointerdown", function (ev) {
       if (!V3.active) return;
+      if (V3.autoStarted) {
+        V3.yawOff = wrapAngle(V3.yawOff + V3.lastAutoYaw);
+        V3.pitchOff = clampPitchOff(V3.pitchOff + V3.lastAutoPitch);
+      }
+      V3.userTookOver = true;
+      V3.autoStarted = 0;
+      V3.lastAutoYaw = 0;
+      V3.lastAutoPitch = 0;
       V3.drag = {
         x: ev.clientX,
         y: ev.clientY,
@@ -1403,8 +1496,8 @@
     });
     fx.addEventListener("pointermove", function (ev) {
       if (!V3.drag || !V3.active) return;
-      V3.yawOff = V.clamp(V3.drag.yaw + (ev.clientX - V3.drag.x) * 0.006, -1.1, 1.1);
-      V3.pitchOff = V.clamp(V3.drag.pitch + (ev.clientY - V3.drag.y) * 0.004, -0.32, 0.34);
+      V3.yawOff = wrapAngle(V3.drag.yaw + (ev.clientX - V3.drag.x) * 0.0065);
+      V3.pitchOff = clampPitchOff(V3.drag.pitch + (ev.clientY - V3.drag.y) * 0.0055);
     });
     function endDrag() {
       V3.drag = null;
