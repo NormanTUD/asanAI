@@ -196,7 +196,13 @@
     backdrop-filter:blur(20px) saturate(1.2);
   }
   .dock-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .train-wrap{display:flex; align-items:center; gap:11px; flex:1; min-width:240px}
+  .train-wrap{display:flex; align-items:center; gap:11px; flex:1; min-width:240px; transition:opacity .55s}
+  .chips,.prefix{transition:opacity .55s}
+  #dock[data-focus="1"] .train-wrap{opacity:.42}
+  #dock[data-focus="2"] .chips,#dock[data-focus="2"] .prefix{opacity:.28}
+  #dock[data-focus="3"] .train-wrap{opacity:.28}
+  #dock[data-focus="3"] .chips,#dock[data-focus="3"] .prefix{opacity:.22}
+  #dock[data-focus="4"] .train-wrap{opacity:.36}
   .micro{font-size:8.5px; letter-spacing:.2em; text-transform:uppercase; color:#7486a9; white-space:nowrap}
   .micro b{color:#b6c7e8; font-weight:500}
   input[type=range]{
@@ -345,7 +351,7 @@
     <div class="dock-row">
       <div class="train-wrap">
         <span class="micro">raw</span>
-        <input id="train" type="range" min="0" max="100" value="8" aria-label="Training">
+        <input id="train" type="range" min="0" max="100" value="92" aria-label="Training">
         <span class="micro">trained</span>
       </div>
       <div class="divider"></div>
@@ -359,7 +365,7 @@
   </div>
 </section>
 
-<div id="hint"><b>drag</b> orbit &nbsp; <b>scroll</b> zoom<br><b>1&ndash;4</b> realms &nbsp; <b>0</b> whole</div>
+<div id="hint"><b>drag</b> orbit &nbsp; <b>scroll</b> zoom<br><b>&larr; &rarr;</b> steps &nbsp; <b>1&ndash;4</b> realms &nbsp; <b>space</b> measure</div>
 
 <script src="token-ego/vendor/three.min.js"></script>
 <script src="token-ego/vendor/CopyShader.js"></script>
@@ -440,14 +446,14 @@ float vnoise(vec2 p){
   float a=hash21(i), b=hash21(i+vec2(1.0,0.0)), c=hash21(i+vec2(0.0,1.0)), d=hash21(i+vec2(1.0,1.0));
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
 }
-float fbm2(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){ v+=a*vnoise(p); p=p*2.03+vec2(11.7,7.3); a*=0.5; } return v; }
+float fbm2(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<3;i++){ v+=a*vnoise(p); p=p*2.03+vec2(11.7,7.3); a*=0.5; } return v; }
 `;
 
 const canvas=document.getElementById('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.setClearColor(0x03040a,1);
-let DPR=Math.min(window.devicePixelRatio||1,2);
+let DPR=Math.min(window.devicePixelRatio||1,1.8);
 renderer.setPixelRatio(DPR);
 renderer.setSize(window.innerWidth,window.innerHeight);
 
@@ -500,7 +506,7 @@ scene.add(world);
 const mats={};
 const groups={};
 const state={
-  train:0.08, trainTarget:0.08, userTrain:false, intro:true, introStart:performance.now(),
+  train:0.92, trainTarget:0.92, userTrain:false, intro:false, introStart:performance.now(),
   focus:0, prompt:0, auto:true, time:0, lastInteract:-1e9,
   meas:{active:false,t:0,selected:-1,curve:null,droplet:false,splash:false},
   loop:{t:-1},
@@ -509,14 +515,14 @@ const state={
 const fade={flow:1,fold:1,twist:1,collapse:1};
 const fadeTarget={flow:1,fold:1,twist:1,collapse:1};
 
-const cam={theta:1.02,phi:0.66,radius:118,target:new THREE.Vector3(0,8,0)};
+const cam={theta:0.82,phi:0.78,radius:96,target:new THREE.Vector3(0,6,0)};
 const camGoal={theta:0.55,phi:0.98,radius:66,target:new THREE.Vector3(0,3,-2)};
 const views=[
-  {theta:0.55,phi:0.98,radius:66,target:new THREE.Vector3(0,3,-2)},
-  {theta:0.12,phi:1.10,radius:42,target:new THREE.Vector3(0,3,3)},
-  {theta:0.64,phi:0.43,radius:60,target:new THREE.Vector3(0,1,-2)},
-  {theta:-0.88,phi:1.00,radius:34,target:new THREE.Vector3(0,6,-3)},
-  {theta:0.16,phi:1.16,radius:38,target:new THREE.Vector3(0,11,-27)}
+  {theta:0.55,phi:0.98,radius:88,target:new THREE.Vector3(0,3,-2)},
+  {theta:0.10,phi:1.12,radius:44,target:new THREE.Vector3(0,3,6)},
+  {theta:0.55,phi:0.43,radius:86,target:new THREE.Vector3(0,1,-1)},
+  {theta:-0.75,phi:1.05,radius:27,target:new THREE.Vector3(-1,10,4.5)},
+  {theta:0.10,phi:1.16,radius:32,target:new THREE.Vector3(0,12,-30)}
 ];
 
 const glowTex=(function(){
@@ -580,7 +586,7 @@ function makeText(text,color,opt){
       float noise(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
         return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
                    mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
-      float fbm(vec3 p){ float v=0.0,a=.55; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+vec3(7.1,3.7,1.3); a*=.5; } return v; }
+      float fbm(vec3 p){ float v=0.0,a=.55; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.03+vec3(7.1,3.7,1.3); a*=.5; } return v; }
       void main(){
         vec3 d=normalize(vDir); float t=uTime*0.012;
         float n1=fbm(d*2.4+vec3(t,-t*.6,t*.35));
@@ -727,15 +733,15 @@ function buildTerrain(){
         vec3 base=vec3(.010,.018,.040);
         float dl=clamp(dot(n,normalize(vec3(-.38,.86,.34))),0.0,1.0);
         float amb=.30+.70*dl;
-        vec3 col=base+region*(.10+.22*tw)*amb;
-        col+=region*(1.0-clamp(n.y,0.0,1.0))*.05;
+        vec3 col=base+region*(.14+.30*tw)*amb;
+        col+=region*(1.0-clamp(n.y,0.0,1.0))*.06;
         vec3 V=normalize(cameraPosition-vWorld);
         float fres=pow(1.0-clamp(dot(n,V),0.0,1.0),3.0);
         col+=mix(vec3(.10,.28,.55),region,.6)*fres*.55;
         float cl=abs(fract(vH*.9)-.5);
         float contour=1.0-smoothstep(.43,.5,cl);
         col+=vec3(.10,.26,.48)*contour*(.10+.16*tw);
-        col+=region*edge*(.45+.55*tw)*.55;
+        col+=mix(region,vec3(.62,.92,1.0),.35)*edge*(.30+.95*tw)*1.05;
         col*=mix(.16,1.0,uFade);
         float b=max(abs(vXZ.x)/38.0,abs(vXZ.y)/36.0);
         float a=(1.0-smoothstep(.74,.99,b))*mix(.35,1.0,uFade);
@@ -769,6 +775,14 @@ function buildData(){
     col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b;
     size[i]=1.5+Math.pow(rng(),2)*4.4;
     phase[i]=rng();
+  }
+  groups.dataRaw=[];
+  groups.dataTrained=[];
+  groups.dataColors=[];
+  for(let i=0;i<N;i++){
+    groups.dataRaw.push(new THREE.Vector2(a0[i*3],a0[i*3+2]));
+    groups.dataTrained.push(new THREE.Vector2(a1[i*3],a1[i*3+2]));
+    groups.dataColors.push(new THREE.Color(col[i*3],col[i*3+1],col[i*3+2]));
   }
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(a1,3));
@@ -805,6 +819,80 @@ function buildData(){
   world.add(pts);
   mats.data=mat;
   groups.data=pts;
+}
+
+function buildTerrainGuides(){
+  const pts=[];
+  const nx=19,nz=17,seg=52;
+  for(let ix=0;ix<nx;ix++){
+    const x=-36+ix*(72/(nx-1));
+    for(let s=0;s<seg;s++){
+      const z0=-34+s*(68/seg), z1=-34+(s+1)*(68/seg);
+      pts.push(x,0,z0,x,0,z1);
+    }
+  }
+  for(let iz=0;iz<nz;iz++){
+    const z=-34+iz*(68/(nz-1));
+    for(let s=0;s<seg;s++){
+      const x0=-36+s*(72/seg), x1=-36+(s+1)*(72/seg);
+      pts.push(x0,0,z,x1,0,z);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  const mat=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uTrain:{value:state.train},uFade:{value:1}},
+    vertexShader:`
+      varying vec2 vXZ;
+      ${HEIGHT_GLSL}
+      void main(){
+        vec3 p=position; p.y=baseH(p.x,p.z)+.075; vXZ=p.xz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+      }
+    `,
+    fragmentShader:`
+      precision highp float; uniform float uFade; varying vec2 vXZ;
+      void main(){
+        float b=max(abs(vXZ.x)/38.0,abs(vXZ.y)/36.0);
+        float a=1.0-smoothstep(.74,.99,b);
+        gl_FragColor=vec4(vec3(.26,.58,.95),a*(.018+.15*uFade));
+      }
+    `
+  });
+  const m=new THREE.LineSegments(g,mat); m.renderOrder=-50; world.add(m); mats.wire=mat;
+}
+
+function buildMigrations(){
+  const pts=[],cols=[];
+  for(let i=0;i<groups.dataRaw.length;i+=3){
+    const r=groups.dataRaw[i], t=groups.dataTrained[i], c=groups.dataColors[i];
+    pts.push(r.x,0,r.y,t.x,0,t.y);
+    cols.push(c.r*.28,c.g*.28,c.b*.28,c.r,c.g,c.b);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  g.setAttribute('aColor',new THREE.Float32BufferAttribute(cols,3));
+  const mat=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uTrain:{value:state.train},uFade:{value:1}},
+    vertexShader:`
+      attribute vec3 aColor;
+      varying vec3 vColor; varying float vA;
+      ${HEIGHT_GLSL}
+      void main(){
+        vec3 p=position; p.y=baseH(p.x,p.z)+.13;
+        vColor=aColor; vA=1.0;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+      }
+    `,
+    fragmentShader:`
+      precision highp float; uniform float uFade;
+      varying vec3 vColor; varying float vA;
+      void main(){ gl_FragColor=vec4(vColor,(.035+.24*uFade)*vA); }
+    `
+  });
+  const m=new THREE.LineSegments(g,mat); m.renderOrder=-45; world.add(m); mats.migrations=mat;
 }
 
 function morphGeo(g0,g1){
@@ -857,7 +945,8 @@ function buildRiver(){
         col*=1.0+uPulse*1.4;
         float rim=pow(1.0-abs(dot(normalize(vN),normalize(cameraPosition-vW))),1.4);
         col+=uA*rim*.5;
-        gl_FragColor=vec4(col,mix(.28,1.0,uFade));
+        col*=mix(.22,1.0,uFade);
+        gl_FragColor=vec4(col,mix(.24,1.0,uFade));
       }
     `
   });
@@ -910,15 +999,79 @@ function buildRiver(){
   groups.traveler=trav; groups.flag=flag; groups.flagTip=flagTip; groups.travelerOrb=orb; groups.travelerHalo=halo2;
 }
 
+function buildFlowGuides(){
+  const M=13;
+  const zs=[];
+  for(let i=0;i<M;i++) zs.push(lerp(Z0-1.5,Z1+1.5,i/(M-1)));
+  groups.flowZs=zs;
+  groups.flowBeads=[];
+  const beadGeo=new THREE.SphereGeometry(.135,10,10);
+  const beadMat=new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending});
+  mats.flowBead=beadMat;
+  for(let i=0;i<M;i++){
+    const b=new THREE.Mesh(beadGeo,beadMat);
+    b.renderOrder=4; world.add(b); groups.flowBeads.push(b);
+  }
+  groups.flowArrows=[];
+  for(let i=0;i<M-1;i++){
+    const a=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(),1,0xd6fbff,.34,.18);
+    a.line.material.transparent=true;
+    a.line.material.opacity=.8;
+    a.line.material.blending=THREE.AdditiveBlending;
+    a.line.material.depthWrite=false;
+    a.cone.material.transparent=true;
+    a.cone.material.opacity=.8;
+    a.cone.material.blending=THREE.AdditiveBlending;
+    a.cone.material.depthWrite=false;
+    a.line.renderOrder=4; a.cone.renderOrder=4;
+    world.add(a); groups.flowArrows.push(a);
+  }
+  groups.flowLabelIdx=[0,1,2,M-1];
+  groups.flowLabels=groups.flowLabelIdx.map((idx,k)=>{
+    const txt=['h0','h1','h2','hn'][k];
+    const s=makeText(txt,'#a9f7ff',{size:48,scale:.92});
+    world.add(s); return s;
+  });
+}
+
+function buildTrail(){
+  const N=54;
+  const pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const b=.06+.94*Math.pow(i/(N-1),1.7);
+    col[i*3]=.50*b; col[i*3+1]=.92*b; col[i*3+2]=1.0*b;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false});
+  const line=new THREE.Line(g,mat); line.renderOrder=4; world.add(line);
+  groups.trail=line; groups.trailHist=[]; groups.trailInit=false;
+  for(let i=0;i<N;i++) groups.trailHist.push(new THREE.Vector3(0,0,0));
+  mats.trail=mat;
+}
+
 function buildGates(){
   const zs=[21,15.5,10,4.5,-1,-6.5,-12,-17];
   const R=2.05;
   const gateGroup=new THREE.Group(); world.add(gateGroup);
   const ringMat=new THREE.MeshBasicMaterial({color:0xffcf7a,transparent:true,opacity:.78,blending:THREE.AdditiveBlending});
   const beadMat=new THREE.MeshBasicMaterial({color:0xffe2a6,transparent:true,opacity:.95});
-  mats.gateRing=ringMat; mats.gateBead=beadMat;
+  const armMat=new THREE.LineBasicMaterial({color:0xffdd96,transparent:true,opacity:.8,blending:THREE.AdditiveBlending});
+  const coneMat=new THREE.MeshBasicMaterial({color:0xffdd96,transparent:true,opacity:.85,blending:THREE.AdditiveBlending});
+  const tickMat=new THREE.LineBasicMaterial({color:0xffcf7a,transparent:true,opacity:.22,blending:THREE.AdditiveBlending});
+  mats.gateRing=ringMat; mats.gateBead=beadMat; mats.gateArm=armMat; mats.gateCone=coneMat; mats.gateTick=tickMat;
   const ringGeo=new THREE.TorusGeometry(R,.045,8,72);
   const beadGeo=new THREE.SphereGeometry(.16,12,12);
+  const coneGeo=new THREE.ConeGeometry(.10,.32,8);
+  const tickPos=[];
+  for(let i=0;i<32;i++){
+    const a=i/32*TAU;
+    const r0=i%4===0?1.82:1.90, r1=1.99;
+    tickPos.push(Math.cos(a)*r0,Math.sin(a)*r0,0,Math.cos(a)*r1,Math.sin(a)*r1,0);
+  }
+  const tickGeo=new THREE.BufferGeometry();
+  tickGeo.setAttribute('position',new THREE.Float32BufferAttribute(tickPos,3));
   const gates=[];
   for(let i=0;i<zs.length;i++){
     const z=zs[i];
@@ -926,19 +1079,26 @@ function buildGates(){
     const x=riverX(z,t);
     const y=baseH(x,z,t)+2.0;
     const c=new THREE.Vector3(x,y,z);
-    const a=riverPoint(z+.4,t,lift0()), b=riverPoint(z-.4,t,lift0());
+    const a=riverPoint(z+.4,t,2.0), b=riverPoint(z-.4,t,2.0);
     const tangent=b.clone().sub(a).normalize();
     const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),tangent);
-    const ring=new THREE.Mesh(ringGeo,ringMat.clone());
+    const ring=new THREE.Mesh(ringGeo,ringMat);
     ring.position.copy(c); ring.quaternion.copy(q);
     ring.renderOrder=5; gateGroup.add(ring);
+    const ticks=new THREE.LineSegments(tickGeo,tickMat);
+    ticks.renderOrder=5; ring.add(ticks);
     const u=new THREE.Vector3(1,0,0).applyQuaternion(q);
     const v=new THREE.Vector3(0,1,0).applyQuaternion(q);
-    const bead=new THREE.Mesh(beadGeo,beadMat.clone());
+    const bead=new THREE.Mesh(beadGeo,beadMat);
     bead.renderOrder=6; gateGroup.add(bead);
-    gates.push({z,ring,bead,u,v,c,tangent,mat:ring.material,bmat:bead.material});
+    const armGeo=new THREE.BufferGeometry();
+    armGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+    const arm=new THREE.Line(armGeo,armMat);
+    arm.renderOrder=6; gateGroup.add(arm);
+    const cone=new THREE.Mesh(coneGeo,coneMat);
+    cone.renderOrder=6; gateGroup.add(cone);
+    gates.push({z,ring,bead,u,v,c,tangent,arm,cone});
   }
-  function lift0(){return 2.0;}
   groups.gates=gates;
   groups.gateGroup=gateGroup;
 
@@ -946,38 +1106,47 @@ function buildGates(){
   const hp=new Float32Array(N*3);
   const hg=new THREE.BufferGeometry();
   hg.setAttribute('position',new THREE.BufferAttribute(hp,3));
-  const hm=new THREE.LineBasicMaterial({color:0xffc76e,transparent:true,opacity:.55,blending:THREE.AdditiveBlending});
+  const hm=new THREE.LineBasicMaterial({color:0xffc76e,transparent:true,opacity:.62,blending:THREE.AdditiveBlending});
   const helix=new THREE.Line(hg,hm); helix.renderOrder=5; world.add(helix);
-  mats.helix=hm; groups.helix=helix;
+  const hpm=new THREE.PointsMaterial({map:glowTex,color:0xffd994,size:.46,transparent:true,opacity:.72,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+  const hpts=new THREE.Points(hg,hpm); hpts.renderOrder=5; world.add(hpts);
+  mats.helix=hm; mats.helixPoints=hpm; groups.helix=helix; groups.helixPoints=hpts;
 }
 
 function buildLoop(){
   const g=new THREE.Group();
-  const center=new THREE.Vector3(-2,11.5,5.5);
+  const center=new THREE.Vector3(-1,12.3,4.5);
   const normal=new THREE.Vector3(.38,.55,.74).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
   g.position.copy(center); g.quaternion.copy(q);
-  const R=3.2, dR=.02;
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(R,dR,8,120),new THREE.MeshBasicMaterial({color:0xffcf7a,transparent:true,opacity:.28,blending:THREE.AdditiveBlending}));
+  const R=4.1, delta=1.35, startA=-Math.PI/2;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(R,.03,8,140),new THREE.MeshBasicMaterial({color:0xffcf7a,transparent:true,opacity:.28,blending:THREE.AdditiveBlending}));
   ring.renderOrder=7; g.add(ring);
-  const beadGeo=new THREE.SphereGeometry(.15,12,12);
+  const beadGeo=new THREE.SphereGeometry(.16,12,12);
   const bead=new THREE.Mesh(beadGeo,new THREE.MeshBasicMaterial({color:0xffe4a9,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
   const ghost=new THREE.Mesh(beadGeo,new THREE.MeshBasicMaterial({color:0xa9f2ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
   bead.renderOrder=8; ghost.renderOrder=8; g.add(bead); g.add(ghost);
+  const wedgeMat=new THREE.MeshBasicMaterial({color:0xffcf7a,transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const wedge=new THREE.Mesh(new THREE.RingGeometry(R*.78,R*.94,64,1,startA,delta),wedgeMat);
+  wedge.renderOrder=7; g.add(wedge);
   const flagGeo=new THREE.BufferGeometry();
   flagGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
   const flag=new THREE.Line(flagGeo,new THREE.LineBasicMaterial({color:0xffdd96,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
+  const ghostArmGeo=new THREE.BufferGeometry();
+  ghostArmGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const ghostArm=new THREE.Line(ghostArmGeo,new THREE.LineBasicMaterial({color:0x9af4ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
   const arcGeo=new THREE.BufferGeometry();
-  arcGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*48),3));
+  arcGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*64),3));
   const arc=new THREE.Line(arcGeo,new THREE.LineBasicMaterial({color:0x9af4ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
-  const delta=makeText('Δ','#ffcf7a',{size:72,scale:.62});
-  delta.position.set(Math.cos(.4)*3.9,Math.sin(.4)*3.9,.05);
-  delta.material.opacity=0;
-  g.add(flag); g.add(arc); g.add(delta);
+  const deltaLabel=makeText('Δθ 77°','#ffcf7a',{size:60,scale:.62});
+  const midA=startA+delta*.5;
+  deltaLabel.position.set(Math.cos(midA)*(R+.85),Math.sin(midA)*(R+.85),.05);
+  deltaLabel.material.opacity=0;
+  g.add(wedge); g.add(flag); g.add(ghostArm); g.add(arc); g.add(deltaLabel);
   world.add(g);
-  groups.loop=g; groups.loopRing=ring; groups.loopBead=bead; groups.loopGhost=ghost; groups.loopFlag=flag; groups.loopArc=arc; groups.loopDelta=delta;
-  mats.loopRing=ring.material; mats.loopBead=bead.material; mats.loopGhost=ghost.material; mats.loopFlag=flag.material; mats.loopArc=arc.material;
-  groups.loopCenter=center; groups.loopR=R;
+  groups.loop=g; groups.loopRing=ring; groups.loopBead=bead; groups.loopGhost=ghost; groups.loopFlag=flag; groups.loopGhostArm=ghostArm; groups.loopArc=arc; groups.loopDelta=deltaLabel; groups.loopWedge=wedge;
+  mats.loopRing=ring.material; mats.loopBead=bead.material; mats.loopGhost=ghost.material; mats.loopFlag=flag.material; mats.loopArc=arc.material; mats.loopGhostArm=ghostArm.material; mats.loopWedge=wedgeMat;
+  groups.loopCenter=center; groups.loopR=R; groups.loopDeltaAngle=delta; groups.loopStartA=startA;
 }
 
 const PROMPTS=[
@@ -1199,7 +1368,7 @@ function buildClassLabels(){
     {name:'France',color:'#ffc75e',center:new THREE.Vector2(0,-12),raw:new THREE.Vector2(0,-1.1)}
   ];
   groups.classLabels=defs.map(d=>{
-    const s=makeText(d.name,d.color,{size:62,scale:.7,solid:d.color});
+    const s=makeText(d.name,d.color,{size:62,scale:1.5,solid:d.color});
     s.userData.def=d;
     s.material.opacity=.55;
     world.add(s);
@@ -1226,8 +1395,12 @@ let irisTargetQ=basisQuat(PROMPTS[0].basis);
 irisTargetQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.2));
 
 buildTerrain();
+buildTerrainGuides();
 buildData();
+buildMigrations();
 buildRiver();
+buildFlowGuides();
+buildTrail();
 buildGates();
 buildLoop();
 buildCloud();
@@ -1238,8 +1411,8 @@ const STEPS=[
   {
     kicker:'four realms &middot; one object', zh:'四境', accent:'#a9f2ff',
     title:'One river, four readings',
-    text:'A thought flows through a learned landscape. Each realm lights up a different layer of the same scene.',
-    eg:'press &rarr; to enter the flow',
+    text:'A thought flows through a learned landscape. Four realms light up four layers of the same scene.',
+    eg:'press &rarr; &nbsp;or click a realm to begin',
     formula:'same object &middot; four lenses',
     fades:{flow:1,fold:1,twist:1,collapse:1},
     legend:[['flow','#6ff2ff'],['fold','#ff8ab3'],['twist','#ffcf7a'],['collapse','#b48cff']]
@@ -1247,37 +1420,37 @@ const STEPS=[
   {
     kicker:'realm 1 / 4 &middot; 金刚境', zh:'金刚境', accent:'#6ff2ff',
     title:'The river is a solver',
-    text:'Every residual block takes a small step: add one learned update to the last state. Depth is distance downstream; the prompt is the spring.',
+    text:'Each block adds a small learned update. Depth is distance downstream; the prompt is the spring.',
     eg:'like nudging a ball downhill, one push at a time',
     formula:'h&#8348;&#8330;&#8321; = h&#8348; + f(h&#8348;)',
-    fades:{flow:1,fold:.28,twist:.18,collapse:.06},
+    fades:{flow:1,fold:.24,twist:.14,collapse:.04},
     legend:[['state h','#6ff2ff','dot'],['update f','#b9a6ff','line'],['prompt','#8bf3ff','dot']]
   },
   {
     kicker:'realm 2 / 4 &middot; 指玄境', zh:'指玄境', accent:'#ff8ab3',
     title:'Training irons the map',
-    text:'Raw concepts are crumpled together. Training bends and flattens the manifold until cat, dog and France can be separated by a straight cut.',
-    eg:'like unfolding a crumpled map until the countries stop overlapping',
+    text:'Raw concepts are crumpled together. Training flattens the manifold until cat, dog and France sit apart.',
+    eg:'like ironing a crumpled map until the countries stop overlapping',
     formula:'tangled &rarr; linearly separable',
-    fades:{flow:.22,fold:1,twist:.08,collapse:.05},
+    fades:{flow:.16,fold:1,twist:.06,collapse:.04},
     legend:[['cat','#ff6b93','dot'],['dog','#3ce8be','dot'],['France','#ffc75e','dot'],['boundary','#a9f2ff','line']]
   },
   {
     kicker:'realm 3 / 4 &middot; 天象境', zh:'天象境', accent:'#ffcf7a',
     title:'Weights are a compass',
-    text:'At every point a little frame says which way is forward. Carry it downstream and it turns; that turn is the connection the weights learned.',
-    eg:'go around a hill and north comes back rotated &mdash; the leftover angle is curvature',
+    text:'A little frame says which way is forward. Carry it around a loop and it comes back rotated.',
+    eg:'that leftover angle is curvature &mdash; go around a hill, and north has shifted',
     formula:'loop &rarr; &Delta;&theta; &ne; 0',
-    fades:{flow:.30,fold:.18,twist:1,collapse:.05},
+    fades:{flow:.22,fold:.14,twist:1,collapse:.04},
     legend:[['fiber','#ffcf7a','line'],['transport','#ffe6ad','line'],['curvature &Delta;','#9af4ff','line']]
   },
   {
     kicker:'realm 4 / 4 &middot; 陆地神仙境', zh:'陆地神仙境', accent:'#b48cff',
     title:'The answer is chosen when asked',
-    text:'At the frontier every next word is a mist of possibilities. The prompt tilts the lens; one word condenses and the rest become ghosts.',
-    eg:'&ldquo;The pilot said&hellip;&rdquo; is a checklist in a manual, a lullaby at bedtime',
+    text:'Every next word is a mist of possibilities. The prompt tilts the lens; one word condenses out.',
+    eg:'&ldquo;The pilot said&hellip;&rdquo; is a manual, a lullaby, a text',
     formula:'P(next | prompt, context)',
-    fades:{flow:.18,fold:.10,twist:.05,collapse:1},
+    fades:{flow:.14,fold:.07,twist:.04,collapse:1},
     legend:[['possible','#b9a6ff','dot'],['basis','#ffcf7a','line'],['chosen','#fff1cf','dot']]
   }
 ];
@@ -1350,7 +1523,7 @@ function setPrompt(i){
     const w=p.words[j];
     const lbl=candidateLabels[j];
     const oldTex=lbl.material.map;
-    const fresh=makeText(w.t,w.c,{size:60,scale:.62});
+    const fresh=makeText(w.t+'  '+Math.round(w.w*100)+'%',w.c,{size:54,scale:.62});
     lbl.material.map=fresh.material.map;
     lbl.material.needsUpdate=true;
     oldTex.dispose();
@@ -1382,36 +1555,36 @@ function setPrompt(i){
   mats.spring.color.set(p.words[0].c);
   mats.springOrb.color.set(p.words[0].c);
   resetMeasure();
-  updatePromptLabels();
-}
-
-function updatePromptLabels(){
-  const p=PROMPTS[state.prompt];
-  for(let i=0;i<6;i++){
-    const lbl=candidateLabels[i];
-    const w=p.words[i].w;
-    const base=lbl.userData.base||1;
-    const scale=.62+w*2.3;
-    lbl.scale.set((lbl.userData.aspect||2)*.62*scale, .62*scale, 1);
-    lbl.material.opacity=.28+w*.72;
-  }
 }
 
 function setFocus(f){
+  f=clamp(f,0,STEPS.length-1);
   state.focus=f;
   lensButtons.forEach(b=>b.classList.toggle('active',+b.dataset.focus===f));
   allButton.classList.toggle('active',f===0);
-  labelsReadout.textContent=f===0?'whole':['','flow','fold','twist','collapse'][f];
-  for(const k of ['flow','fold','twist','collapse']) fadeTarget[k]=(f===0||['','flow','fold','twist','collapse'][f]===k)?1:.18;
-  if(f>=1) fadeTarget[['','flow','fold','twist','collapse'][f]]=1;
+  renderStep(f);
+  document.getElementById('dock').dataset.focus=f;
+  const s=STEPS[f];
+  for(const k of ['flow','fold','twist','collapse']) fadeTarget[k]=s.fades[k];
   const v=views[f];
   camGoal.theta=v.theta; camGoal.phi=v.phi; camGoal.radius=v.radius; camGoal.target.copy(v.target);
   state.lastInteract=performance.now();
-  if(f===3) startLoop();
-  if(f===4 && state.auto) setTimeout(()=>{ if(!state.meas.active) startMeasure(); },380);
+  if(f===1){ state.traveler=Math.max(state.traveler,.10); }
+  if(f===2){ runFoldDemo(); }
+  if(f===3){ startLoop(); }
+  if(f===4){ setTimeout(()=>{ if(!state.meas.active) startMeasure(); },620); }
+}
+function runFoldDemo(){
+  if(state.userTrain) return;
+  state.intro=false;
+  state.trainTarget=.05;
+  clearTimeout(state.foldTimer);
+  state.foldTimer=setTimeout(()=>{ if(!state.userTrain) state.trainTarget=.92; },1950);
 }
 lensButtons.forEach(b=>b.addEventListener('click',()=>setFocus(+b.dataset.focus)));
 allButton.addEventListener('click',()=>setFocus(0));
+stepPrev.addEventListener('click',()=>setFocus(state.focus-1));
+stepNext.addEventListener('click',()=>setFocus(state.focus+1));
 
 trainInput.addEventListener('pointerdown',()=>{state.userTrain=true;state.intro=false;});
 trainInput.addEventListener('input',()=>{state.userTrain=true;state.intro=false;state.trainTarget=+trainInput.value/100;});
@@ -1426,7 +1599,10 @@ nextBtn.addEventListener('click',()=>startMeasure());
 loopBtn.addEventListener('click',()=>startLoop());
 
 window.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT') return;
   if(e.code==='Space'){e.preventDefault();startMeasure();}
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();setFocus(state.focus+1);}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();setFocus(state.focus-1);}
   else if(e.key>='0'&&e.key<='4'){setFocus(+e.key);}
   else if(e.key==='l'||e.key==='L'){startLoop();}
   else if(e.key==='a'||e.key==='A'){autoBtn.click();}
@@ -1535,30 +1711,36 @@ function updateMeasurement(dt){
 function updateLoop(dt){
   const L=state.loop;
   const visible=state.focus===3||L.t>=0;
-  const target=visible?1:0;
   const s=L.t>=0?clamp(L.t,0,1):0;
-  mats.loopRing.opacity=lerp(mats.loopRing.opacity,.26*(visible?1:.2),.08);
-  const op=visible?(L.t>=0?.9:.22):0;
-  mats.loopBead.opacity=lerp(mats.loopBead.opacity,op,.15);
-  mats.loopGhost.opacity=lerp(mats.loopGhost.opacity,visible?(L.t>=0?.65:.18):0,.15);
-  mats.loopFlag.opacity=lerp(mats.loopFlag.opacity,visible?(L.t>=0?.8:.16):0,.15);
-  mats.loopArc.opacity=lerp(mats.loopArc.opacity,visible&&L.t>=0?clamp((s-.72)/.28,0,1)*.9:0,.15);
-  if(groups.loopDelta) groups.loopDelta.material.opacity=lerp(groups.loopDelta.material.opacity,visible&&L.t>=0?clamp((s-.8)/.2,0,1)*.9:0,.12);
+  const active=L.t>=0;
+  mats.loopRing.opacity=lerp(mats.loopRing.opacity,visible?(active?.42:.24):0,.10);
+  mats.loopBead.opacity=lerp(mats.loopBead.opacity,visible?(active?.95:.26):0,.15);
+  mats.loopGhost.opacity=lerp(mats.loopGhost.opacity,visible?(active?.72:.22):0,.15);
+  mats.loopFlag.opacity=lerp(mats.loopFlag.opacity,visible?(active?.90:.20):0,.15);
+  mats.loopGhostArm.opacity=lerp(mats.loopGhostArm.opacity,visible?(active?.55:.18):0,.15);
+  mats.loopArc.opacity=lerp(mats.loopArc.opacity,visible&&active?clamp((s-.55)/.45,0,1)*.95:0,.15);
+  mats.loopWedge.opacity=lerp(mats.loopWedge.opacity,visible&&active?clamp((s-.72)/.28,0,1)*.16:0,.12);
+  if(groups.loopDelta) groups.loopDelta.material.opacity=lerp(groups.loopDelta.material.opacity,visible&&active?clamp((s-.78)/.22,0,1)*.95:0,.12);
   if(L.t>=0){
-    L.t+=dt/3.6;
+    L.t+=dt/3.8;
     if(L.t>1.35){ L.t=-1; }
   }
   const t=smooth01(clamp(L.t<0?0:L.t,0,1));
-  const R=groups.loopR||3.2;
-  const startA=-Math.PI/2;
-  const delta=1.35;
+  const R=groups.loopR||4.1;
+  const startA=groups.loopStartA!==undefined?groups.loopStartA:-Math.PI/2;
+  const delta=groups.loopDeltaAngle||1.35;
   const beadA=startA+t*TAU;
   groups.loopBead.position.set(Math.cos(beadA)*R,Math.sin(beadA)*R,.02);
   groups.loopGhost.position.set(Math.cos(startA)*R,Math.sin(startA)*R,.02);
+  const ga=startA;
+  const ghostArm=groups.loopGhostArm.geometry.attributes.position;
+  ghostArm.setXYZ(0,0,0,.02);
+  ghostArm.setXYZ(1,Math.cos(ga)*R*.88,Math.sin(ga)*R*.88,.02);
+  ghostArm.needsUpdate=true;
   const fa=startA+t*(TAU+delta);
   const fp=groups.loopFlag.geometry.attributes.position;
-  fp.setXYZ(0,Math.cos(beadA)*R,Math.sin(beadA)*R,.03);
-  fp.setXYZ(1,Math.cos(beadA)*R+Math.cos(fa)*.95,Math.sin(beadA)*R+Math.sin(fa)*.95,.03);
+  fp.setXYZ(0,0,0,.03);
+  fp.setXYZ(1,Math.cos(fa)*R*.88,Math.sin(fa)*R*.88,.03);
   fp.needsUpdate=true;
   const arc=groups.loopArc.geometry.attributes.position;
   const n=arc.count;
@@ -1578,7 +1760,6 @@ function updateTrain(dt){
   state.train=lerp(state.train,state.trainTarget,1-Math.pow(.001,dt*.9));
   const v=Math.round(state.train*100);
   if(!state.userTrain||document.activeElement!==trainInput) trainInput.value=v;
-  trainReadout.innerHTML=state.train<.45?'raw &rarr; <b>trained</b>':'raw &rarr; <b>trained</b> '+v+'%';
   mats.terrain.uniforms.uTrain.value=state.train;
   mats.terrain.uniforms.uTime.value=state.time;
   mats.data.uniforms.uTrain.value=state.train;
@@ -1596,52 +1777,66 @@ function updateFades(dt){
   }
   mats.terrain.uniforms.uFade.value=fade.fold;
   mats.data.uniforms.uFade.value=fade.fold;
+  mats.wire.uniforms.uFade.value=fade.fold;
+  mats.wire.uniforms.uTrain.value=state.train;
+  mats.migrations.uniforms.uFade.value=fade.fold;
+  mats.migrations.uniforms.uTrain.value=state.train;
   mats.river.uniforms.uFade.value=.22+.78*fade.flow;
   mats.riverHalo.uniforms.uFade.value=.22+.78*fade.flow;
   mats.beads.opacity=.18+.82*fade.flow;
+  mats.trail.opacity=.12+.58*fade.flow;
+  mats.flowBead.opacity=.06+.82*fade.flow;
+  groups.flowArrows.forEach(a=>{
+    a.line.material.opacity=.06+.68*fade.flow;
+    a.cone.material.opacity=.06+.68*fade.flow;
+  });
+  if(groups.flowLabels) groups.flowLabels.forEach(s=>{s.material.opacity=.04+.66*fade.flow;});
   mats.gateRing.opacity=.12+.76*fade.twist;
   mats.gateBead.opacity=.18+.77*fade.twist;
-  mats.helix.opacity=.10+.5*fade.twist;
+  mats.gateArm.opacity=.08+.78*fade.twist;
+  mats.gateCone.opacity=.08+.78*fade.twist;
+  mats.gateTick.opacity=.04+.30*fade.twist;
+  mats.helix.opacity=.10+.55*fade.twist;
+  mats.helixPoints.opacity=.08+.58*fade.twist;
   mats.spring.opacity=.2+.65*fade.flow;
   mats.springOrb.opacity=.2+.75*fade.flow;
   mats.springLabel.opacity=.15+.7*fade.flow;
-  ambientMat.uniforms.uFade.value=.13+.87*fade.collapse;
-  mats.irisDisk.uniforms.uFade.value=.15+.85*fade.collapse;
-  mats.irisRing.opacity=lerp(mats.irisRing.opacity,.12+.6*fade.collapse,.15);
-  mats.irisInner.opacity=.05+.2*fade.collapse;
-  mats.irisTicks.opacity=.08+.28*fade.collapse;
-  mats.loopRing.opacity=lerp(mats.loopRing.opacity,.26*(state.focus===3?1:.16),.08);
-  candidateLines.material.opacity=.1+.4*fade.collapse;
+  ambientMat.uniforms.uFade.value=.08+.92*fade.collapse;
+  mats.irisDisk.uniforms.uFade.value=.10+.90*fade.collapse;
+  mats.irisRing.opacity=lerp(mats.irisRing.opacity,.08+.62*fade.collapse,.15);
+  mats.irisInner.opacity=.04+.20*fade.collapse;
+  mats.irisTicks.opacity=.05+.28*fade.collapse;
+  candidateLines.material.opacity=.02+.10*fade.collapse;
   const f=collapseFadeLabel();
   for(let i=0;i<candidateLabels.length;i++){
     const p=PROMPTS[state.prompt]; const w=p.words[i].w;
     let op=(.25+w*.72)*f;
-    let sc=.62+w*2.3;
+    let grow=1;
     if(state.meas.active){
       const m=state.meas; const dur=3.35; const q=m.t/dur;
       if(m.selected===i){
-        if(q<.34){ const u=smooth01(q/.34); op=(.4+w*.6)*(1+u*.6)*f; sc*=(1+u*.35); }
-        else if(q<.72){ const u=smooth01((q-.34)/.38); op=(1-u)*.95*f; sc*=1.2*(1-u*.3); }
+        if(q<.34){ const u=smooth01(q/.34); op=(.4+w*.6)*(1+u*.6)*f; grow=1+u*.35; }
+        else if(q<.72){ const u=smooth01((q-.34)/.38); op=(1-u)*.95*f; grow=1.2*(1-u*.3); }
         else { op=0; }
       }else{
         const fadeOut=q<.34?smooth01(q/.34):1;
         op*=(1-fadeOut*.92);
       }
     }
+    const hgt=(.78+w*2.1)*grow;
     candidateLabels[i].material.opacity=op;
-    candidateLabels[i].scale.set((candidateLabels[i].userData.aspect||2)*.62*sc,.62*sc,1);
+    candidateLabels[i].scale.set((candidateLabels[i].userData.aspect||2)*hgt,hgt,1);
   }
   const cf=fade.fold;
-  mats.terrain.uniforms.uFade.value=fade.fold;
   groups.classLabels.forEach(s=>{
-    s.material.opacity=(.25+.55*cf);
+    s.material.opacity=(.06+.72*cf);
   });
-  const tw=Math.max(fade.flow,fade.twist);
-  groups.flag.material.opacity=.2+.5*tw;
-  groups.flagTip.material.opacity=.2+.7*tw;
-  groups.travelerHalo.material.opacity=.25+.5*tw;
+  const tw=fade.twist;
+  groups.flag.material.opacity=.06+.78*tw;
+  groups.flagTip.material.opacity=.06+.86*tw;
+  groups.travelerHalo.material.opacity=.22+.5*Math.max(fade.flow,fade.twist);
 }
-function collapseFadeLabel(){return .2+.8*fade.collapse;}
+function collapseFadeLabel(){return .10+.90*fade.collapse;}
 
 function updateClassLabels(){
   const t=state.train;
@@ -1668,7 +1863,8 @@ function updateCloud(){
     const px=s.x,py=s.y;
     linePos.setXYZ(i*2,0,0,0);
     linePos.setXYZ(i*2+1,px,py,0);
-    candidateLabels[i].position.set(px,py,.08);
+    candidateLabels[i].position.x=px;
+    candidateLabels[i].position.y=py;
   }
   linePos.needsUpdate=true;
   const g=clusterPoints.geometry;
@@ -1714,6 +1910,28 @@ function updateCloud(){
   mats.irisDisk.uniforms.uTime.value=state.time;
 }
 
+function updateBars(dt){
+  const sel=state.meas.active?state.meas.selected:-1;
+  const cf=fade.collapse;
+  const k=1-Math.pow(.001,dt*2.2);
+  for(let i=0;i<6;i++){
+    const bar=candidateBars[i];
+    bar.userData.h+=(bar.userData.hTarget-bar.userData.h)*k;
+    const h=bar.userData.h;
+    bar.scale.y=h;
+    bar.position.z=h*.5+.01;
+    let op=.10+.48*cf;
+    if(sel>=0){
+      if(i===sel) op=(.28+.55*cf)*(1+.28*Math.sin(state.time*7.5));
+      else op*=.22;
+    }
+    bar.material.opacity=op;
+    const lbl=candidateLabels[i];
+    const targetZ=h+.52;
+    lbl.position.z+=(targetZ-lbl.position.z)*(1-Math.pow(.001,dt*3));
+  }
+}
+
 function updateSpring(){
   const t=state.train;
   const x=riverX(Z0,t), y=baseH(x,Z0,t)+2.0;
@@ -1740,6 +1958,17 @@ function updateGates(){
     const a=twistAngle(z,t);
     const bp=c.clone().add(u.clone().multiplyScalar(Math.cos(a)*2.05)).add(v.clone().multiplyScalar(Math.sin(a)*2.05));
     g.bead.position.copy(bp);
+    const ap=g.arm.geometry.attributes.position;
+    ap.setXYZ(0,c.x,c.y,c.z);
+    ap.setXYZ(1,bp.x,bp.y,bp.z);
+    ap.needsUpdate=true;
+    const dir=bp.clone().sub(c);
+    const len=dir.length();
+    if(len>1e-4){
+      const nd=dir.clone().normalize();
+      g.cone.position.copy(bp).addScaledVector(nd,-.17);
+      g.cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nd);
+    }
   }
   const hp=groups.helix.geometry.attributes.position;
   const N=hp.count;
@@ -1759,9 +1988,10 @@ function updateGates(){
 }
 
 function updateTraveler(dt){
+  let wrapped=false;
   state.traveler+=dt/19;
   if(state.traveler>1){
-    state.traveler=0;
+    state.traveler=0; wrapped=true;
     if(state.auto&&!state.meas.active) startMeasure();
   }
   const z=lerp(Z0,Z1,state.traveler);
@@ -1769,6 +1999,19 @@ function updateTraveler(dt){
   const x=riverX(z,t), y=baseH(x,z,t)+2.0;
   const c=new THREE.Vector3(x,y,z);
   groups.traveler.position.copy(c);
+  const hist=groups.trailHist;
+  if(hist&&hist.length){
+    if(wrapped||!groups.trailInit){
+      for(let i=0;i<hist.length;i++) hist[i].copy(c);
+      groups.trailInit=true;
+    }else{
+      for(let i=0;i<hist.length-1;i++) hist[i].copy(hist[i+1]);
+      hist[hist.length-1].copy(c);
+    }
+    const tp=groups.trail.geometry.attributes.position;
+    for(let i=0;i<hist.length;i++) tp.setXYZ(i,hist[i].x,hist[i].y,hist[i].z);
+    tp.needsUpdate=true;
+  }
   const pa=riverPoint(z+.35,t,2.0), pb=riverPoint(z-.35,t,2.0);
   const tangent=pb.clone().sub(pa).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),tangent);
@@ -1793,6 +2036,33 @@ function updateBeads(){
     pos.setXYZ(i,x,y,z);
   }
   pos.needsUpdate=true;
+}
+
+function updateFlowGuides(){
+  const t=state.train;
+  const zs=groups.flowZs;
+  if(!zs) return;
+  for(let i=0;i<zs.length;i++){
+    const p=riverPoint(zs[i],t,1.02);
+    groups.flowBeads[i].position.copy(p);
+  }
+  if(groups.flowLabels){
+    for(let k=0;k<groups.flowLabels.length;k++){
+      const idx=groups.flowLabelIdx[k];
+      groups.flowLabels[k].position.copy(groups.flowBeads[idx].position).add(new THREE.Vector3(0,1.02,0));
+    }
+  }
+  for(let i=0;i<groups.flowArrows.length;i++){
+    const a=groups.flowBeads[i].position.clone().add(new THREE.Vector3(0,.12,0));
+    const b=groups.flowBeads[i+1].position;
+    const d=b.clone().sub(a);
+    const len=d.length();
+    if(len>1e-4){
+      groups.flowArrows[i].position.copy(a);
+      groups.flowArrows[i].setDirection(d.normalize());
+      groups.flowArrows[i].setLength(Math.max(.15,len-.22),.30,.16);
+    }
+  }
 }
 
 function updateCamera(dt){
@@ -1827,7 +2097,7 @@ function updateBackground(){
 
 function resize(){
   const w=window.innerWidth,h=window.innerHeight;
-  DPR=Math.min(window.devicePixelRatio||1, w<900?1.5:2);
+  DPR=Math.min(window.devicePixelRatio||1, w<900?1.4:1.8);
   renderer.setPixelRatio(DPR);
   renderer.setSize(w,h);
   camera.aspect=w/h; camera.updateProjectionMatrix();
@@ -1839,8 +2109,7 @@ function resize(){
 window.addEventListener('resize',resize);
 
 setPrompt(0);
-setFocus(0);
-updatePromptLabels();
+setFocus(1);
 
 const clock=new THREE.Clock();
 let firstFrame=true;
@@ -1850,10 +2119,12 @@ function tick(){
   updateTrain(dt);
   updateFades(dt);
   updateCloud();
+  updateBars(dt);
   updateSpring();
   updateGates();
   updateTraveler(dt);
   updateBeads();
+  updateFlowGuides();
   updateClassLabels();
   updateMeasurement(dt);
   updateLoop(dt);
