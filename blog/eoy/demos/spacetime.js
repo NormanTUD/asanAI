@@ -17,7 +17,8 @@
     style3d.id = "ls-st-3d-style";
     style3d.textContent = ".ls-st-fx{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;touch-action:none;cursor:grab;background:transparent}.ls-st-fx[hidden]{display:none}.ls-st-fx.is-dragging{cursor:grabbing}" +
       ".ls-st-scene .ls-st-hero-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;flex:0 1 auto;object-fit:contain}" +
-      ".ls-st-hero-img,.ls-st-hero-img img,.ls-st-hero-img canvas{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;cursor:default}";
+      ".ls-st-hero-img,.ls-st-hero-img img,.ls-st-hero-img canvas{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;cursor:default}" +
+      ".ls-st-scene{background:#fff!important}.ls-st-hero{background:#fff!important}.ls-st-hero-img{background:#fff!important;box-shadow:none!important}";
     document.head.appendChild(style3d);
   }
 
@@ -775,10 +776,10 @@
         pts.r[i] = data.r[i] || 4;
         pts.k[i] = data.k[i] ? 1 : 0;
         var ang = hash01(i * 1.732 + 11.3) * Math.PI * 2;
-        var mag = 0.006 + 0.012 * hash01(i * 4.117 + 9.7);
+        var mag = 0.008 + 0.016 * hash01(i * 4.117 + 9.7);
         pts.jx[i] = Math.cos(ang) * mag;
         pts.jy[i] = Math.sin(ang) * mag;
-        pts.jz[i] = (hash01(i * 2.917 + 3.1) * 2 - 1) * mag * 1.4;
+        pts.jz[i] = (hash01(i * 2.917 + 3.1) * 2 - 1) * mag * 2.2;
         pts.delay[i] = 0.012 + 0.15 * un + 0.035 * hash01(i * 5.31 + 2.7);
         pts.order[i] = i;
         if (hash01(i * 7.77 + 4.2) < 0.11) pts.samples.push(i);
@@ -855,9 +856,14 @@
       var z2 = z1;
       var wv = warp * view;
       if (wv > 0.0001) {
-        x2 += wv * 0.022 * Math.sin(v * 7.0 * Math.PI + u * 3.1);
-        y2 += wv * 0.016 * Math.cos(u * 5.2 * Math.PI - v * 2.7);
-        z2 += wv * (0.074 * Math.sin((u * 4.1 + 0.7) * Math.PI) * Math.cos((v * 4.7 - 0.3) * Math.PI) +
+        var ru = u * 2, rv = v * 2;
+        var radius = Math.sqrt(ru * ru + rv * rv);
+        var rim = Math.max(0, Math.min(1.25, radius) - 0.38) / 0.82;
+        var curl = rim * rim;
+        x2 += wv * (0.026 * Math.sin(rv * 6.8 * Math.PI + u * 2.4) + 0.036 * ru * curl);
+        y2 += wv * (0.020 * Math.cos(ru * 5.6 * Math.PI - v * 2.1) + 0.032 * rv * curl);
+        z2 += wv * (0.16 * curl +
+                    0.072 * Math.sin((u * 4.1 + 0.7) * Math.PI) * Math.cos((v * 4.7 - 0.3) * Math.PI) +
                     0.030 * Math.sin((u * 9.0 - v * 7.0) * Math.PI + 1.3));
       }
       return [x2, y2, z2];
@@ -1056,27 +1062,8 @@
       startLoop();
     }
 
-    function drawBackdrop(e) {
-      fxctx.fillStyle = C.paper;
-      fxctx.fillRect(0, 0, FW, FH);
-      if (e <= 0.01) return;
-      function glow(x, y, r, color, alpha) {
-        var g = fxctx.createRadialGradient(x * FW, y * FH, 0, x * FW, y * FH, Math.max(FW, FH) * r);
-        g.addColorStop(0, rgba(color, alpha));
-        g.addColorStop(0.52, rgba(color, alpha * 0.38));
-        g.addColorStop(1, rgba(color, 0));
-        fxctx.fillStyle = g;
-        fxctx.fillRect(0, 0, FW, FH);
-      }
-      glow(0.16, 0.12, 0.72, C.petrol, 0.10 * e);
-      glow(0.84, 0.14, 0.54, C.sky, 0.065 * e);
-      glow(0.80, 0.88, 0.64, C.green, 0.055 * e);
-      glow(0.08, 0.90, 0.48, C.gold, 0.040 * e);
-      V.grid(fxctx, FW, FH, C, 32, 0.07 * e);
-      var vg = fxctx.createRadialGradient(FW * 0.5, FH * 0.5, Math.min(FW, FH) * 0.28, FW * 0.5, FH * 0.5, Math.max(FW, FH) * 0.78);
-      vg.addColorStop(0, rgba(C.petrol, 0));
-      vg.addColorStop(1, rgba(C.petrol, 0.055 * e));
-      fxctx.fillStyle = vg;
+    function drawBackdrop() {
+      fxctx.fillStyle = "#fff";
       fxctx.fillRect(0, 0, FW, FH);
     }
 
@@ -1166,7 +1153,57 @@
       fxctx.restore();
     }
 
-    function drawMapTexture(pose, spaceMix, warp, alpha) {
+    function drawSparkle(x, y, size, color, alpha) {
+      if (alpha <= 0.01) return;
+      fxctx.save();
+      fxctx.globalAlpha = Math.min(1, alpha);
+      fxctx.strokeStyle = color;
+      fxctx.lineWidth = 1.15;
+      fxctx.lineCap = "round";
+      fxctx.beginPath();
+      fxctx.moveTo(x - size, y);
+      fxctx.lineTo(x + size, y);
+      fxctx.moveTo(x, y - size);
+      fxctx.lineTo(x, y + size);
+      fxctx.stroke();
+      fxctx.fillStyle = "#fff";
+      fxctx.beginPath();
+      fxctx.arc(x, y, Math.max(0.8, size * 0.20), 0, Math.PI * 2);
+      fxctx.fill();
+      fxctx.restore();
+    }
+
+    function drawMagicRing(pose, spaceMix, e) {
+      var p = V.clamp((e - 0.335) / (0.70 - 0.335), 0, 1);
+      if (p <= 0 || p >= 1) return;
+      var a = Math.sin(Math.PI * p);
+      if (a <= 0.01) return;
+      var rad = 0.035 + 0.74 * V.ease(p);
+      var segments = 84;
+      fxctx.save();
+      for (var pass = 0; pass < 2; pass++) {
+        fxctx.beginPath();
+        for (var i = 0; i <= segments; i++) {
+          var ang = i / segments * Math.PI * 2;
+          var pt = V.project(planePoint(Math.cos(ang) * rad, Math.sin(ang) * rad, spaceMix, 0),
+            pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
+          if (i === 0) fxctx.moveTo(pt.x, pt.y);
+          else fxctx.lineTo(pt.x, pt.y);
+        }
+        fxctx.closePath();
+        if (pass === 0) {
+          fxctx.strokeStyle = rgba(C.gold, 0.10 * a);
+          fxctx.lineWidth = 9;
+        } else {
+          fxctx.strokeStyle = rgba(C.sky, 0.38 * a);
+          fxctx.lineWidth = 1.7;
+        }
+        fxctx.stroke();
+      }
+      fxctx.restore();
+    }
+
+    function drawMapTexture(pose, e, spaceMix, warp, alpha) {
       if (!mapInfo || !mapInfo.tex || alpha <= 0.012) return;
       var cal = V3.calib || defaultCalibNorm();
       if (spaceMix <= 0.003) {
@@ -1185,26 +1222,49 @@
       var imgH = mapInfo.tex.height;
       var cols = FW < 560 ? 16 : 22;
       var rows = Math.max(5, Math.round(cols / ASPECT));
+      var dissolve = smooth01(0.34, 0.70, e);
       function pr(u, v) {
         return V.project(planePoint(u, v, spaceMix, warp), pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
       }
       fxctx.save();
-      fxctx.globalAlpha = alpha;
       fxctx.imageSmoothingEnabled = true;
       if (fxctx.imageSmoothingQuality) fxctx.imageSmoothingQuality = "high";
+      var sparkles = [];
       for (var iy = 0; iy < rows; iy++) {
         for (var ix = 0; ix < cols; ix++) {
           var u0 = ix / cols - 0.5, u1 = (ix + 1) / cols - 0.5;
           var v0 = iy / rows - 0.5, v1 = (iy + 1) / rows - 0.5;
+          var tx = (ix + 0.5) / cols;
+          var ty = (iy + 0.5) / rows;
+          var d = 0.05 + 0.55 * (0.35 * tx + 0.65 * (1 - ty)) + 0.18 * hash01(ix * 13.1 + iy * 7.7 + 1.3);
+          var local = smooth01(d, d + 0.18, dissolve);
+          var cellAlpha = alpha * (1 - local);
           var p00 = pr(u0, v0);
           var p10 = pr(u1, v0);
           var p11 = pr(u1, v1);
           var p01 = pr(u0, v1);
           var tx0 = ix / cols * imgW, tx1 = (ix + 1) / cols * imgW;
           var ty0 = iy / rows * imgH, ty1 = (iy + 1) / rows * imgH;
-          drawTexturedTriangle(p00.x, p00.y, p10.x, p10.y, p11.x, p11.y, tx0, ty0, tx1, ty0, tx1, ty1);
-          drawTexturedTriangle(p00.x, p00.y, p11.x, p11.y, p01.x, p01.y, tx0, ty0, tx1, ty1, tx0, ty1);
+          if (cellAlpha > 0.008) {
+            fxctx.globalAlpha = Math.min(1, cellAlpha);
+            drawTexturedTriangle(p00.x, p00.y, p10.x, p10.y, p11.x, p11.y, tx0, ty0, tx1, ty0, tx1, ty1);
+            drawTexturedTriangle(p00.x, p00.y, p11.x, p11.y, p01.x, p01.y, tx0, ty0, tx1, ty1, tx0, ty1);
+          }
+          var twinkle = local > 0.01 && local < 0.99 ? Math.sin(local * Math.PI) : 0;
+          if (twinkle > 0.02) {
+            sparkles.push({
+              x: (p00.x + p10.x + p11.x + p01.x) / 4,
+              y: (p00.y + p10.y + p11.y + p01.y) / 4,
+              s: 2.0 + 4.2 * twinkle,
+              color: (ix * 3 + iy * 5) % 4 === 0 ? C.gold : C.sky,
+              a: twinkle * alpha * 0.82
+            });
+          }
         }
+      }
+      for (var si = 0; si < sparkles.length; si++) {
+        var sp = sparkles[si];
+        drawSparkle(sp.x, sp.y, sp.s, sp.color, sp.a);
       }
       fxctx.restore();
     }
@@ -1249,7 +1309,7 @@
         var ci = world.c[i] % cols.length;
         var rr = world.r[i] * pxPerImg * 1.55;
         if (world.k[i]) rr = Math.max(rr, 1.35);
-        rr = V.clamp(rr, 1.0, 3.1);
+        rr = V.clamp(rr * (1 + 0.14 * wv), 1.0, 3.35);
         var pa = smooth01(world.delay[i], world.delay[i] + 0.14, e);
         if (pa <= 0.008) continue;
         var shade = V.clamp(0.94 - world.sz[i] * 0.20, 0.58, 1.08);
@@ -1317,14 +1377,15 @@
       var e = V3.view;
       // The order is deliberate: the points light up first, then the map
       // disappears, and only afterwards does the coordinate space appear.
-      var spaceMix = smooth01(0.36, 0.90, e);
-      var texAlpha = 1 - smooth01(0.34, 0.68, e);
-      var roomAlpha = smooth01(0.70, 0.99, e);
+      var spaceMix = smooth01(0.34, 0.90, e);
+      var texAlpha = 1 - smooth01(0.62, 0.72, e);
+      var roomAlpha = smooth01(0.72, 0.995, e);
       var pose = poseFor(now, spaceMix);
       fxctx.clearRect(0, 0, FW, FH);
-      drawBackdrop(roomAlpha);
+      drawBackdrop();
       drawSpaceFrame(pose, roomAlpha);
-      drawMapTexture(pose, spaceMix, V3.warp, texAlpha);
+      drawMapTexture(pose, e, spaceMix, V3.warp, texAlpha);
+      drawMagicRing(pose, spaceMix, e);
       drawPointCloud(pose, e, spaceMix, V3.warp);
       drawHud(pose, e, V3.warp, roomAlpha);
     }
