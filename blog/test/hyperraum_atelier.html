@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HYPERRAUM · ATELIER — 4D/5D Observatorium für 3D-Brillen</title>
+<meta name="description" content="Ein interaktives Observatorium für 4D- und 5D-Strukturen: stereoskopische Perspektiven für Rot-Cyan-, Rot-Grün-, ColorCode- und VR-Brillen, linkes und rechtes Auge getrennt sichtbar.">
+<meta name="theme-color" content="#03050b">
+<style>
+:root{
+  --bg:#03050b;
+  --text:#eef4ff;
+  --muted:#8d9fc6;
+  --faint:#53627f;
+  --line:rgba(158,198,255,.13);
+  --panel:rgba(8,13,25,.62);
+  --accent:#61f7e8;
+  --accent-2:#a78bfa;
+  --accent-3:#ff79c6;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;touch-action:auto}
+body{
+  background:
+    radial-gradient(65% 55% at 16% 14%,rgba(52,43,150,.22),transparent 62%),
+    radial-gradient(55% 50% at 82% 22%,rgba(0,164,180,.14),transparent 60%),
+    radial-gradient(58% 58% at 52% 108%,rgba(196,42,124,.11),transparent 64%),
+    radial-gradient(42% 38% at 72% 78%,rgba(83,244,218,.055),transparent 65%),
+    #03050b;
+}
+body::before{
+  content:"";position:fixed;inset:-18%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 22% 26%,rgba(86,255,235,.11),transparent 66%),
+    radial-gradient(34% 32% at 77% 20%,rgba(167,139,250,.11),transparent 68%),
+    radial-gradient(38% 36% at 68% 82%,rgba(255,121,198,.07),transparent 70%),
+    radial-gradient(32% 30% at 28% 80%,rgba(255,196,107,.055),transparent 72%);
+  filter:blur(64px);animation:aurora 26s ease-in-out infinite alternate;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.042;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:screen;
+}
+@keyframes aurora{
+  0%{transform:translate3d(-2%,-1%,0) scale(1)}
+  100%{transform:translate3d(2%,1.5%,0) scale(1.07)}
+}
+::selection{background:rgba(97,247,232,.25)}
+button,input,select{font:inherit}
+button{color:inherit}
+.hidden{display:none!important}
+
+#stage{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:auto;touch-action:none;cursor:crosshair}
+#vignette{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.42) 78%,rgba(0,0,0,.68) 100%)}
+#cursor-glow{
+  position:fixed;left:50%;top:50%;width:520px;height:520px;border-radius:50%;
+  transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:.9;
+  background:radial-gradient(circle,rgba(97,247,232,.085) 0%,rgba(167,139,250,.035) 34%,transparent 68%);
+  filter:blur(8px);transition:opacity .4s ease;
+}
+#scan{
+  position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.075;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.13) 1px,transparent 1px,transparent 4px);
+  mix-blend-mode:overlay;
+}
+
+.panel{
+  background:linear-gradient(160deg,rgba(14,21,40,.72),rgba(5,9,19,.54));
+  border:1px solid var(--line);
+  border-radius:22px;
+  backdrop-filter:blur(26px) saturate(145%);
+  -webkit-backdrop-filter:blur(26px) saturate(145%);
+  box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -1px 0 rgba(0,0,0,.18);
+}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.micro{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.val{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--accent)}
+
+.hud-top{
+  position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+  padding:22px 26px;pointer-events:none;
+}
+.brand{display:flex;align-items:flex-start;gap:13px;pointer-events:none}
+.brand-dot{
+  width:8px;height:8px;border-radius:50%;margin-top:5px;flex:0 0 auto;
+  background:var(--accent);box-shadow:0 0 20px var(--accent),0 0 50px rgba(97,247,232,.55);
+  animation:pulse 3.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.7;transform:scale(.9)}50%{opacity:1;transform:scale(1.18)}}
+.brand-mark{font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#dfeaff;text-shadow:0 0 26px rgba(97,247,232,.25)}
+.brand-line{margin-top:7px;font-family:var(--serif);font-style:italic;font-size:13px;letter-spacing:.01em;color:var(--faint)}
+.hud-right{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.live{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.17em;color:var(--faint);text-transform:uppercase;margin-right:4px}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.badge{
+  min-width:44px;text-align:center;padding:6px 9px;border-radius:999px;border:1px solid rgba(97,247,232,.27);
+  background:rgba(97,247,232,.075);color:var(--accent);font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+}
+.icon-btn{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:rgba(8,14,27,.55);color:var(--muted);
+  transition:.22s ease;backdrop-filter:blur(10px);
+}
+.icon-btn:hover{color:var(--accent);border-color:rgba(97,247,232,.38);background:rgba(97,247,232,.08);transform:translateY(-1px)}
+
+.eye-lab{position:fixed;left:22px;top:110px;z-index:12;width:254px;padding:15px 15px 13px;transition:opacity .35s ease,transform .35s ease}
+.eye-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.eye-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.eye-cell{
+  position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(158,198,255,.16);
+  background:radial-gradient(80% 85% at 50% 42%,rgba(24,37,67,.4),rgba(2,5,13,.86));
+  box-shadow:inset 0 0 24px rgba(0,0,0,.46);
+}
+.eye-cell::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 35%,rgba(0,0,0,.2))}
+.eye-cell canvas{display:block;width:100%;height:84px}
+.eye-tag{
+  position:absolute;left:7px;top:6px;z-index:2;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--accent);
+  text-shadow:0 0 12px rgba(97,247,232,.8);
+}
+.eye-cell:nth-child(2) .eye-tag{color:var(--accent-3);text-shadow:0 0 12px rgba(255,121,198,.8)}
+.eye-caption{margin:11px 1px 10px;font-family:var(--serif);font-style:italic;font-size:12px;line-height:1.45;color:var(--faint)}
+.eye-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(158,198,255,.09);padding-top:10px}
+.mini-btn{
+  cursor:pointer;border:1px solid rgba(158,198,255,.16);border-radius:8px;background:rgba(255,255,255,.025);
+  padding:6px 9px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:.2s;
+}
+.mini-btn:hover{color:var(--accent);border-color:rgba(97,247,232,.34);background:rgba(97,247,232,.07)}
+.mini-btn.on{border-color:rgba(255,121,198,.45);color:var(--accent-3);background:rgba(255,121,198,.08)}
+
+.deck{
+  position:fixed;right:22px;top:96px;z-index:12;width:340px;max-height:calc(100vh - 122px);
+  padding:16px 16px 14px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(97,247,232,.28) transparent;
+  transition:opacity .35s ease,transform .35s ease;
+}
+.deck::-webkit-scrollbar{width:4px}
+.deck::-webkit-scrollbar-thumb{background:rgba(97,247,232,.26);border-radius:4px}
+.deck-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid rgba(158,198,255,.1)}
+.group{margin:14px 0 0}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.group-head>span:first-child{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.object-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.obj-btn{
+  --objcol:#61f7e8;position:relative;overflow:hidden;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:3px;padding:9px 10px 10px;border-radius:11px;
+  border:1px solid rgba(158,198,255,.11);background:rgba(255,255,255,.022);transition:.22s ease;
+}
+.obj-btn:last-child:nth-child(odd){grid-column:span 2}
+.obj-btn::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--objcol),transparent);opacity:.5;transition:.22s}
+.obj-btn:hover{border-color:rgba(158,198,255,.26);background:rgba(255,255,255,.04);transform:translateY(-1px)}
+.obj-btn.active{
+  border-color:rgba(97,247,232,.44);
+  background:linear-gradient(135deg,rgba(97,247,232,.13),rgba(167,139,250,.09));
+  box-shadow:0 0 28px rgba(97,247,232,.07),inset 0 0 22px rgba(97,247,232,.035);
+}
+.obj-btn.active::after{opacity:1;left:0;right:0}
+.obj-dim{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.obj-name{font-size:11.5px;font-weight:650;letter-spacing:.01em;color:#dce8fb}
+.obj-btn.active .obj-name{color:#fff}
+.obj-line{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj-btn.active .obj-dim{color:var(--accent)}
+
+.select-wrap{position:relative}
+.select-wrap::after{content:"⌄";position:absolute;right:12px;top:50%;transform:translateY(-56%);pointer-events:none;color:var(--faint);font-size:13px}
+select{
+  appearance:none;-webkit-appearance:none;width:100%;cursor:pointer;
+  border:1px solid rgba(158,198,255,.14);border-radius:10px;background:rgba(3,8,18,.58);
+  color:#dbe8ff;padding:10px 34px 10px 11px;font-size:11px;letter-spacing:.02em;outline:none;transition:.2s;
+}
+select:hover,select:focus{border-color:rgba(97,247,232,.34);background:rgba(5,12,23,.78)}
+select option{background:#070d1b;color:#dbe8ff}
+input[type=range]{
+  appearance:none;-webkit-appearance:none;width:100%;height:3px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2) 55%,rgba(158,198,255,.18) 55%,rgba(158,198,255,.18));
+}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:#f7fffd;border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 0 0 4px rgba(97,247,232,.14),0 0 18px rgba(97,247,232,.6),0 2px 8px rgba(0,0,0,.6);
+  cursor:grab;transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f7fffd;border:1px solid #fff;box-shadow:0 0 0 4px rgba(97,247,232,.14),0 0 18px rgba(97,247,232,.6)}
+.ticks{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:15px}
+.toggle{
+  cursor:pointer;border:1px solid rgba(158,198,255,.12);border-radius:9px;background:rgba(255,255,255,.02);
+  padding:8px 6px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);transition:.2s;
+}
+.toggle:hover{border-color:rgba(158,198,255,.26);color:var(--muted)}
+.toggle.on{border-color:rgba(97,247,232,.4);background:rgba(97,247,232,.085);color:var(--accent);box-shadow:inset 0 0 18px rgba(97,247,232,.04)}
+.deck-actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:7px;margin-top:14px;padding-top:13px;border-top:1px solid rgba(158,198,255,.09)}
+.deck-actions button{
+  cursor:pointer;border:1px solid rgba(158,198,255,.13);border-radius:9px;background:rgba(255,255,255,.023);
+  padding:8px 5px;font-family:var(--mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);transition:.2s;
+}
+.deck-actions button:hover{color:var(--accent);border-color:rgba(97,247,232,.36);background:rgba(97,247,232,.07)}
+.deck-actions button.on{color:var(--accent-3);border-color:rgba(255,121,198,.4);background:rgba(255,121,198,.075)}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:13px;padding-top:10px;border-top:1px solid rgba(158,198,255,.08);font-family:var(--mono);font-size:7.5px;letter-spacing:.09em;color:var(--faint);text-transform:uppercase}
+.readout span{white-space:nowrap}
+
+.bottom{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:11;
+  width:min(700px,calc(100vw - 760px));min-width:460px;
+  display:flex;align-items:center;justify-content:space-between;gap:22px;padding:11px 15px 11px 18px;border-radius:16px;
+  transition:opacity .35s ease,transform .35s ease;
+}
+.now{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.now strong{font-family:var(--serif);font-size:19px;font-weight:400;letter-spacing:.01em;color:#f2f7ff;line-height:1.08}
+.now .micro{font-size:7.5px;margin-top:1px;color:var(--faint)}
+.hint{font-family:var(--mono);font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:center;line-height:1.8}
+.hint b{color:var(--muted);font-weight:500}
+.palette-btn{
+  cursor:pointer;display:flex;align-items:center;gap:8px;border:1px solid rgba(158,198,255,.13);border-radius:999px;
+  padding:7px 11px;background:rgba(255,255,255,.022);font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:.2s;
+}
+.palette-btn:hover{border-color:rgba(97,247,232,.34);color:var(--accent)}
+.palette-btn i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+
+.calib-badge{
+  position:fixed;left:50%;top:88px;transform:translateX(-50%);z-index:31;
+  padding:8px 14px;border-radius:999px;border:1px solid rgba(255,121,198,.3);background:rgba(25,7,19,.75);
+  color:#ffc5e7;font-family:var(--mono);font-size:8px;letter-spacing:.13em;text-transform:uppercase;backdrop-filter:blur(12px);
+  box-shadow:0 0 34px rgba(255,121,198,.12);
+}
+.modal{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
+  background:rgba(1,3,9,.6);backdrop-filter:blur(13px);transition:opacity .25s ease;
+}
+.modal.hidden{opacity:0;pointer-events:none;visibility:hidden;display:grid!important}
+.modal-card{width:min(590px,100%);max-height:86vh;overflow:auto;touch-action:pan-y;padding:28px 30px 26px;border-radius:24px;position:relative}
+.modal-card h2{margin:7px 0 12px;font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:-.02em;line-height:1}
+.modal-card p{margin:0 0 12px;font-size:13px;line-height:1.65;color:var(--muted)}
+.modal-card b{color:#e7f1ff;font-weight:600}
+.modal-card ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.modal-card li{display:flex;gap:12px;align-items:flex-start;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.modal-card li span:first-child{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(97,247,232,.3);background:rgba(97,247,232,.08);color:var(--accent);font-family:var(--mono);font-size:9px;
+}
+.modal-card .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin-top:18px;padding-top:15px;border-top:1px solid rgba(158,198,255,.09);font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--faint)}
+.modal-card .shortcuts b{color:var(--accent);font-weight:500}
+.close-x{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:16px;transition:.2s}
+.close-x:hover{color:var(--accent);border-color:rgba(97,247,232,.35)}
+body.dragging{cursor:grabbing}
+body.ui-hidden .eye-lab,body.ui-hidden .deck,body.ui-hidden .bottom,body.ui-hidden .calib-badge{opacity:0;pointer-events:none;transform:translateY(10px)}
+body.ui-hidden .eye-lab{transform:translateX(-10px)}
+body.ui-hidden .deck{transform:translateX(10px)}
+body.ui-hidden .bottom{transform:translateX(-50%) translateY(10px)}
+body.ui-hidden #stage{filter:saturate(1.12)}
+
+@media (max-width:1180px){
+  .deck{width:312px}
+  .bottom{display:none}
+}
+@media (max-width:900px){
+  .hud-top{padding:14px 14px}
+  .brand-line{display:none}
+  .brand-mark{font-size:9px;letter-spacing:.18em}
+  .eye-lab{left:12px;top:82px;width:150px;padding:10px;border-radius:16px}
+  .eye-lab .eye-caption{display:none}
+  .eye-cell canvas{height:58px}
+  .eye-actions{padding-top:7px;margin-top:8px}
+  .eye-top{margin-bottom:7px}
+  .deck{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:42vh;border-radius:18px;padding:13px}
+  .bottom{display:none}
+  .calib-badge{top:auto;bottom:46vh;font-size:7px;white-space:nowrap}
+  .hud-right .live{display:none}
+}
+@media (max-width:620px){
+  .eye-lab{width:132px;top:76px}
+  .eye-cell canvas{height:50px}
+  .obj-btn{padding:8px}
+  .deck-actions{grid-template-columns:1fr 1fr}
+  .deck-actions button:first-child{grid-column:span 2}
+}
+@media (hover:none){
+  #cursor-glow{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="cursor-glow"></div>
+<div id="vignette"></div>
+<div id="scan"></div>
+
+<header class="hud-top">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <div>
+      <div class="brand-mark">HYPERRAUM · ATELIER</div>
+      <div class="brand-line">Ein Observatorium für Räume, die sich im Unterschied zeigen.</div>
+    </div>
+  </div>
+  <div class="hud-right">
+    <span class="live"><i></i><span id="fpsLabel">LIVE</span></span>
+    <span class="badge" id="dimBadge">4D</span>
+    <button class="icon-btn" id="infoBtn" title="Anleitung">?</button>
+    <button class="icon-btn" id="uiBtn" title="Interface ein-/ausblenden (H)">◌</button>
+  </div>
+</header>
+
+<aside class="eye-lab panel" id="eyeLab">
+  <div class="eye-top">
+    <span class="kicker">AUGENPAAR</span>
+    <span class="micro" id="eyeStatus">L − R</span>
+  </div>
+  <div class="eye-grid">
+    <div class="eye-cell"><span class="eye-tag">L</span><canvas id="eyeL"></canvas></div>
+    <div class="eye-cell"><span class="eye-tag">R</span><canvas id="eyeR"></canvas></div>
+  </div>
+  <p class="eye-caption">Zwei Kameras. Ein Hyperraum. Der Rest passiert in dir.</p>
+  <div class="eye-actions">
+    <button class="mini-btn" id="swapBtn" title="Tauscht die Augen/Kanäle, falls deine Brille andersherum sitzt">L / R tauschen</button>
+    <span class="micro" id="sepMicro">Δ 0.34</span>
+  </div>
+</aside>
+
+<aside class="deck panel" id="deck">
+  <div class="deck-head">
+    <span class="kicker">STEUERUNG</span>
+    <span class="micro" id="objectDim">4D</span>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><span>OBJEKT</span><span class="micro" id="objMeta">4D · 16 Ecken</span></div>
+    <div class="object-grid" id="objectGrid"></div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><span>BRILLE</span><span class="micro">AUSRICHTUNG</span></div>
+    <div class="select-wrap">
+      <select id="glasses" aria-label="Brillenmodus">
+        <option value="rc">Rot / Cyan — klassisch</option>
+        <option value="rg">Rot / Grün — Retro</option>
+        <option value="cb">Amber / Blau — ColorCode</option>
+        <option value="sbs">Nebeneinander — Cardboard / VR</option>
+        <option value="cross">Kreuzblick — ohne Brille</option>
+        <option value="ghost">L/R-Geist — Unterschied sehen</option>
+        <option value="left">Nur linkes Auge</option>
+        <option value="right">Nur rechtes Auge</option>
+        <option value="mono">Mono — ohne Brille</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><span>TIEFE</span><span class="val" id="depthVal">0.34</span></div>
+    <input id="depth" type="range" min="0" max="80" step="1" value="34" aria-label="Augenabstand">
+    <div class="ticks"><span>flach</span><span>raumgreifend</span></div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><span>HYPERROTATION</span><span class="val" id="speedVal">1.00×</span></div>
+    <input id="speed" type="range" min="0" max="200" step="1" value="100" aria-label="Hyperrotationsgeschwindigkeit">
+  </div>
+
+  <div class="group">
+    <div class="group-head"><span>ZOOM</span><span class="val" id="zoomVal">1.00×</span></div>
+    <input id="zoom" type="range" min="60" max="180" step="1" value="100" aria-label="Zoom">
+  </div>
+
+  <div class="toggles">
+    <button class="toggle on" data-toggle="auto">Autopilot</button>
+    <button class="toggle on" data-toggle="cells">Membran</button>
+    <button class="toggle on" data-toggle="nodes">Knoten</button>
+    <button class="toggle on" data-toggle="breath">Atem</button>
+  </div>
+
+  <div class="deck-actions">
+    <button id="calibBtn">Kalibrieren</button>
+    <button id="resetBtn">Reset</button>
+    <button id="fullBtn">Vollbild</button>
+  </div>
+
+  <div class="readout">
+    <span id="readoutA">W–X 000°</span>
+    <span id="readoutB">V 000°</span>
+    <span id="readoutPalette">TIEFSEE</span>
+  </div>
+</aside>
+
+<div class="bottom panel" id="bottomBar">
+  <div class="now">
+    <span class="kicker">JETZT IM RAUM</span>
+    <strong id="nowName">Tesseract</strong>
+    <span class="micro" id="nowMeta">4D · 16 Ecken · 32 Kanten</span>
+  </div>
+  <div class="hint"><b>ZIEHEN</b> drehen &nbsp;·&nbsp; <b>SCROLLEN</b> zoomen &nbsp;·&nbsp; <b>SPACE</b> anhalten &nbsp;·&nbsp; <b>H</b> fokus</div>
+  <button class="palette-btn" id="paletteBtn"><i id="paletteDot"></i><span id="paletteName">Tiefsee</span></button>
+</div>
+
+<div class="calib-badge hidden" id="calibBadge">KALIBRIERUNG · Tiefe justieren, bis die Ringe verschmelzen</div>
+
+<div class="modal hidden" id="infoModal">
+  <div class="modal-card panel">
+    <button class="close-x" id="infoClose" aria-label="Schließen">×</button>
+    <span class="kicker">BEDIENUNGSANLEITUNG</span>
+    <h2>Sieh den Unterschied.</h2>
+    <p>Dieses Observatorium zeigt keinen flachen Schatten. Es zeigt <b>zwei leicht verschiedene Perspektiven</b> deines Hyperraums — eine für jedes Auge. Dein Gehirn macht daraus Tiefe. Bei 4D und 5D kommt eine zweite Projektion hinzu: Die verborgenen Achsen werden sichtbar, weil sich die Struktur bewegt.</p>
+    <ul>
+      <li><span>01</span><span><b>Brille aufsetzen.</b> Wähle Rot/Cyan, Rot/Grün, Amber/Blau oder eine VR-Ansicht. Standard: Rot sitzt links, Cyan rechts. Mit <b>L / R tauschen</b> drehst du es um. Der Tiefe-Regler justiert den Augenabstand.</span></li>
+      <li><span>02</span><span><b>Maus bewegen oder ziehen.</b> Das Objekt neigt sich zu deinem Blick. Scrollen verändert den Abstand. Jede Bewegung verändert auch die 4D/5D-Rotation.</span></li>
+      <li><span>03</span><span><b>Objekt wechseln.</b> Tesseract, Penteract, 24-Zell, Clifford-Torus und Hopf-Blüte sind verschiedene Antworten auf dieselbe Frage: Wie fühlt sich ein Raum an, der eine Dimension zu viel hat?</span></li>
+    </ul>
+    <div class="shortcuts">
+      <span><b>1–5</b> Objekt</span><span><b>G</b> Brille</span>
+      <span><b>A</b> Autopilot</span><span><b>C</b> Kalibrierung</span>
+      <span><b>SPACE</b> anhalten</span><span><b>R</b> Reset</span>
+      <span><b>H</b> Interface</span><span><b>F</b> Vollbild</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const $ = s => document.querySelector(s);
+
+  const canvas = $('#stage');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const eyeL = $('#eyeL');
+  const eyeR = $('#eyeR');
+  const eyeLCtx = eyeL.getContext('2d', { alpha: true });
+  const eyeRCtx = eyeR.getContext('2d', { alpha: true });
+
+  const state = {
+    object: 'tesseract',
+    prevKey: null,
+    mix: 1,
+    glasses: 'rc',
+    depth: 0.34,
+    speed: 1,
+    zoom: 1,
+    zoomTarget: 1,
+    auto: true,
+    cells: true,
+    nodes: true,
+    breath: true,
+    paused: false,
+    swap: false,
+    calibration: false,
+    palette: 0,
+    phase: 0,
+    time: 0,
+    px: 0,
+    py: 0,
+    targetPx: 0,
+    targetPy: 0,
+    spinX: 0,
+    spinY: 0,
+    drag: false,
+    lastX: 0,
+    lastY: 0,
+    flash: 0,
+    fps: 60,
+    fpsAccum: 0,
+    fpsFrames: 0,
+    frame: 0
+  };
+
+  const PALETTES = [
+    { name: 'Tiefsee', accent: '#61f7e8', accent2: '#a78bfa', accent3: '#ff79c6', accentRgb: '97,247,232', accent2Rgb: '167,139,250', h1: 166, h2: 276, h3: 320, starRgb: '188,235,255' },
+    { name: 'Aurora', accent: '#a8ffcf', accent2: '#ff79c6', accent3: '#7dd3fc', accentRgb: '168,255,207', accent2Rgb: '255,121,198', h1: 126, h2: 188, h3: 322, starRgb: '210,255,230' },
+    { name: 'Solar', accent: '#ffd27a', accent2: '#ff6f91', accent3: '#fff1a8', accentRgb: '255,210,122', accent2Rgb: '255,111,145', h1: 28, h2: 338, h3: 52, starRgb: '255,232,190' },
+    { name: 'Röntgen', accent: '#b9dcff', accent2: '#eaf6ff', accent3: '#79b7ff', accentRgb: '185,220,255', accent2Rgb: '234,246,255', h1: 202, h2: 220, h3: 190, starRgb: '230,246,255' }
+  ];
+
+  const OBJECTS = [
+    { key: 'tesseract', name: 'Tesseract', dimLabel: '4D', meta: '16 Ecken · 32 Kanten · 24 Flächen', short: '16 · 32 · 24', scale: 1.45, build: () => buildHypercube(4) },
+    { key: 'penteract', name: 'Penteract', dimLabel: '5D', meta: '32 Ecken · 80 Kanten · 80 Flächen', short: '32 · 80 · 80', scale: 1.15, build: () => buildHypercube(5) },
+    { key: 'cell24', name: '24-Zell', dimLabel: '4D', meta: '24 Ecken · 96 Kanten · 96 Dreiecke', short: '24 · 96 · 96', scale: 1.45, build: () => build24Cell() },
+    { key: 'clifford', name: 'Clifford-Torus', dimLabel: '4D', meta: '432 Ecken · 864 Kanten · 384 Flächen', short: '432 · 864 · 384', scale: 1.38, build: () => buildClifford() },
+    { key: 'hopf', name: 'Hopf-Blüte', dimLabel: 'S³', meta: '10 Fasern · 720 Segmente', short: 'S³ · 10 · 720', scale: 1.45, build: () => buildHopf() }
+  ];
+
+  const OBJ_MAP = new Map(OBJECTS.map(o => [o.key, o]));
+  const BUILT = new Map();
+
+  function getObject(key) {
+    if (BUILT.has(key)) return BUILT.get(key);
+    const def = OBJ_MAP.get(key);
+    const obj = def.build();
+    obj.key = key;
+    obj.name = def.name;
+    obj.dimLabel = def.dimLabel;
+    obj.meta = def.meta;
+    obj.scale = def.scale;
+    BUILT.set(key, obj);
+    return obj;
+  }
+
+  function buildHypercube(dim) {
+    const vertices = [];
+    const count = 1 << dim;
+    const amp = 1 / Math.sqrt(dim);
+    for (let mask = 0; mask < count; mask++) {
+      const v = [];
+      for (let d = 0; d < dim; d++) v.push((mask >> d) & 1 ? amp : -amp);
+      vertices.push(v);
+    }
+    const edges = [];
+    for (let i = 0; i < count; i++) {
+      for (let d = 0; d < dim; d++) {
+        const j = i ^ (1 << d);
+        if (j > i) {
+          let t = 0.12 + d * 0.13;
+          if (d === 3) t = 0.78;
+          if (d === 4) t = 1;
+          edges.push({ a: i, b: j, axis: d, t });
+        }
+      }
+    }
+    const faces = [];
+    for (let a = 0; a < dim; a++) {
+      for (let b = a + 1; b < dim; b++) {
+        const others = [];
+        for (let d = 0; d < dim; d++) if (d !== a && d !== b) others.push(d);
+        const combos = 1 << others.length;
+        const t = (a === 3 || b === 3) ? 0.78 : (a === 4 || b === 4) ? 1 : 0.22;
+        for (let c = 0; c < combos; c++) {
+          let base = 0;
+          for (let k = 0; k < others.length; k++) if ((c >> k) & 1) base |= 1 << others[k];
+          const i00 = base;
+          const i10 = base | (1 << a);
+          const i11 = base | (1 << a) | (1 << b);
+          const i01 = base | (1 << b);
+          faces.push({ v: [i00, i10, i11, i01], t });
+        }
+      }
+    }
+    return { vertices, edges, faces, dim };
+  }
+
+  function build24Cell() {
+    const vertices = [];
+    for (let i = 0; i < 4; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        for (const si of [-1, 1]) {
+          for (const sj of [-1, 1]) {
+            const v = [0, 0, 0, 0];
+            v[i] = si;
+            v[j] = sj;
+            vertices.push(v);
+          }
+        }
+      }
+    }
+    const edgeSet = new Set();
+    const edges = [];
+    for (let i = 0; i < vertices.length; i++) {
+      for (let j = i + 1; j < vertices.length; j++) {
+        let d2 = 0;
+        for (let k = 0; k < 4; k++) {
+          const d = vertices[i][k] - vertices[j][k];
+          d2 += d * d;
+        }
+        if (Math.abs(d2 - 2) < 1e-8) {
+          edgeSet.add(i + ':' + j);
+          edges.push({ a: i, b: j, t: ((i * 7 + j * 11) % 97) / 97 });
+        }
+      }
+    }
+    const faces = [];
+    for (let i = 0; i < vertices.length; i++) {
+      for (let j = i + 1; j < vertices.length; j++) {
+        if (!edgeSet.has(i + ':' + j)) continue;
+        for (let k = j + 1; k < vertices.length; k++) {
+          if (edgeSet.has(i + ':' + k) && edgeSet.has(j + ':' + k)) {
+            faces.push({ v: [i, j, k], t: ((i + j + k) % 29) / 29 });
+          }
+        }
+      }
+    }
+    const invRoot2 = 1 / Math.SQRT2;
+    for (const v of vertices) {
+      for (let k = 0; k < 4; k++) v[k] *= invRoot2;
+    }
+    return { vertices, edges, faces, dim: 4 };
+  }
+
+  function buildClifford() {
+    const NU = 24;
+    const NV = 18;
+    const R = 1 / Math.SQRT2;
+    const vertices = [];
+    const idx = (u, v) => (u % NU) * NV + (v % NV);
+    for (let iu = 0; iu < NU; iu++) {
+      const u = TAU * iu / NU;
+      const cu = Math.cos(u) * R;
+      const su = Math.sin(u) * R;
+      for (let iv = 0; iv < NV; iv++) {
+        const v = TAU * iv / NV;
+        vertices.push([cu, su, Math.cos(v) * R, Math.sin(v) * R]);
+      }
+    }
+    const edges = [];
+    const faces = [];
+    for (let iu = 0; iu < NU; iu++) {
+      for (let iv = 0; iv < NV; iv++) {
+        const a = idx(iu, iv);
+        const b = idx(iu + 1, iv);
+        const c = idx(iu + 1, iv + 1);
+        const d = idx(iu, iv + 1);
+        edges.push({ a, b, t: 0.16 });
+        edges.push({ a, b: d, t: 0.86 });
+        faces.push({ v: [a, b, c, d], t: 0.52 });
+      }
+    }
+    return { vertices, edges, faces, dim: 4 };
+  }
+
+  function buildHopf() {
+    const fibers = 10;
+    const segments = 72;
+    const vertices = [];
+    const edges = [];
+    const golden = 2.399963229728653;
+    for (let f = 0; f < fibers; f++) {
+      const theta = Math.acos(1 - 2 * (f + 0.5) / fibers);
+      const phi = f * golden;
+      const st = Math.sin(theta / 2);
+      const ct = Math.cos(theta / 2);
+      const base = vertices.length;
+      for (let s = 0; s < segments; s++) {
+        const xi = TAU * s / segments;
+        const a1 = xi + phi / 2;
+        const a2 = xi - phi / 2;
+        vertices.push([
+          ct * Math.cos(a1),
+          ct * Math.sin(a1),
+          st * Math.cos(a2),
+          st * Math.sin(a2)
+        ]);
+      }
+      for (let s = 0; s < segments; s++) {
+        edges.push({
+          a: base + s,
+          b: base + (s + 1) % segments,
+          t: f / (fibers - 1)
+        });
+      }
+    }
+    return { vertices, edges, faces: [], dim: 4 };
+  }
+
+  const STARS = [];
+  for (let i = 0; i < 190; i++) {
+    STARS.push({
+      x: Math.random(),
+      y: Math.random(),
+      depth: 0.2 + Math.random() * 0.8,
+      size: 0.35 + Math.random() * 1.35,
+      phase: Math.random() * TAU,
+      tw: 0.35 + Math.random() * 1.7
+    });
+  }
+
+  let W = 0;
+  let H = 0;
+  let DPR = 1;
+  let mainView = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, camZ: 6.2, focal: 1000 };
+  const previewViews = [
+    { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, camZ: 6.2, focal: 200 },
+    { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, camZ: 6.2, focal: 200 }
+  ];
+  function sizeCanvas(c, cctx) {
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    c.width = Math.round(w * DPR);
+    c.height = Math.round(h * DPR);
+    cctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { w, h };
+  }
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    const l = sizeCanvas(eyeL, eyeLCtx);
+    const r = sizeCanvas(eyeR, eyeRCtx);
+    previewViews[0] = { x: 0, y: 0, w: l.w, h: l.h, cx: l.w / 2, cy: l.h / 2 + 1, camZ: 6.2, focal: Math.min(l.w, l.h) * 1.75 * state.zoom };
+    previewViews[1] = { x: 0, y: 0, w: r.w, h: r.h, cx: r.w / 2, cy: r.h / 2 + 1, camZ: 6.2, focal: Math.min(r.w, r.h) * 1.75 * state.zoom };
+
+    let padL = 300;
+    let padR = 382;
+    if (W <= 1180) { padL = 270; padR = 350; }
+    if (W <= 900) { padL = 20; padR = 20; }
+    const avail = Math.max(220, W - padL - padR + 140);
+    const cx = W <= 900 ? W / 2 : (padL + (W - padR)) / 2;
+    const baseFocal = Math.min(H * 0.98, avail * 1.15) * 1.65;
+    mainView = { x: 0, y: 0, w: W, h: H, cx, cy: H / 2 - 6, camZ: 6.2, baseFocal, focal: baseFocal * state.zoom };
+  }
+
+  function rotateND(p, i, j, a) {
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const pi = p[i];
+    const pj = p[j];
+    p[i] = pi * c - pj * s;
+    p[j] = pi * s + pj * c;
+  }
+
+  function makeLift() {
+    const a = state.phase;
+    const mx = state.px;
+    const my = state.py;
+    return {
+      n5: [
+        0.62 + a * 0.21 + mx * 0.42,
+        0.34 + a * 0.13 - my * 0.32,
+        0.18 + a * 0.08,
+        0.22 + a * 0.11
+      ],
+      n4: [
+        0.74 + a * 0.19 + mx * 0.9,
+        0.42 + a * 0.12 + my * 0.6,
+        0.13 + a * 0.05
+      ],
+      yaw: -0.18 + Math.sin(a * 0.25) * 0.5 + mx * 0.55 + state.spinY,
+      pitch: -0.1 + Math.sin(a * 0.19) * 0.25 + my * 0.36 + state.spinX,
+      roll: Math.sin(a * 0.11) * 0.08,
+      scale: state.breath ? 1 + Math.sin(state.time * 1.1) * 0.03 : 1
+    };
+  }
+
+  function liftVertex(v, lift, obj) {
+    const p = v.slice();
+    if (p.length >= 5) {
+      rotateND(p, 0, 4, lift.n5[0]);
+      rotateND(p, 1, 4, lift.n5[1]);
+      rotateND(p, 2, 4, lift.n5[2]);
+      rotateND(p, 3, 4, lift.n5[3]);
+      const cam5 = 4.2;
+      const s5 = cam5 / (cam5 - p[4]);
+      for (let i = 0; i < 4; i++) p[i] *= s5;
+      p.length = 4;
+    }
+    if (p.length >= 4) {
+      rotateND(p, 0, 3, lift.n4[0]);
+      rotateND(p, 1, 3, lift.n4[1]);
+      rotateND(p, 2, 3, lift.n4[2]);
+      const cam4 = 3.4;
+      const s4 = cam4 / (cam4 - p[3]);
+      for (let i = 0; i < 3; i++) p[i] *= s4;
+      p.length = 3;
+    }
+    const scale = obj.scale * lift.scale;
+    p[0] *= scale;
+    p[1] *= scale;
+    p[2] *= scale;
+    return p;
+  }
+
+  function prepare(obj, lift) {
+    const out = new Array(obj.vertices.length);
+    for (let i = 0; i < obj.vertices.length; i++) out[i] = liftVertex(obj.vertices[i], lift, obj);
+    return out;
+  }
+
+  function project3D(p, view, eye, lift) {
+    let x = p[0];
+    let y = p[1];
+    let z = p[2];
+
+    const cr = Math.cos(lift.roll);
+    const sr = Math.sin(lift.roll);
+    const xr = x * cr - y * sr;
+    const yr = x * sr + y * cr;
+    x = xr;
+    y = yr;
+
+    const cp = Math.cos(lift.pitch);
+    const sp = Math.sin(lift.pitch);
+    const yp = y * cp - z * sp;
+    const zp = y * sp + z * cp;
+    y = yp;
+    z = zp;
+
+    const cy = Math.cos(lift.yaw);
+    const sy = Math.sin(lift.yaw);
+    const xy = x * cy + z * sy;
+    const zy = -x * sy + z * cy;
+    x = xy;
+    z = zy;
+
+    const eyeAmount = state.depth * 0.24;
+    const eyeOffset = eyeAmount * (eye === 0 ? -1 : 1) * (state.swap ? -1 : 1);
+    const zc = z + view.camZ;
+    const safeZ = Math.max(1.12, zc);
+    const inv = view.focal / safeZ;
+    return {
+      x: view.cx + (x - eyeOffset) * inv,
+      y: view.cy - y * inv,
+      z: zc,
+      inv
+    };
+  }
+
+  function hueFor(t, pal) {
+    t = clamp(t == null ? 0.5 : t, 0, 1);
+    if (t <= 0.5) return lerp(pal.h1, pal.h2, t * 2);
+    return lerp(pal.h2, pal.h3, (t - 0.5) * 2);
+  }
+
+  function edgeHue(obj, edge, pal) {
+    let t = edge.t;
+    if (t == null) {
+      if (obj.key === 'tesseract' || obj.key === 'penteract') {
+        t = edge.axis === 3 ? 0.78 : edge.axis === 4 ? 1 : 0.06 + edge.axis * 0.14;
+      } else {
+        t = ((edge.a * 3 + edge.b * 7) % 41) / 41;
+      }
+    }
+    return hueFor(t, pal) + Math.sin(edge.a * 0.37 + edge.b * 0.71) * 5;
+  }
+
+  function faceHue(face, pal) {
+    return hueFor(face.t == null ? 0.48 : face.t, pal);
+  }
+
+  function tintFor(eye) {
+    const mode = state.glasses;
+    let pair;
+    if (mode === 'rg') pair = [[255, 62, 74], [64, 255, 132]];
+    else if (mode === 'cb') pair = [[255, 180, 66], [74, 136, 255]];
+    else if (mode === 'ghost') pair = [[255, 78, 208], [60, 226, 255]];
+    else pair = [[255, 54, 92], [0, 238, 255]];
+    return pair[eye];
+  }
+
+  function tintString(rgb, a) {
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  }
+
+  function edgeColor(obj, edge, near, a, tint, pal) {
+    if (tint) return tintString(tint, a);
+    const h = edgeHue(obj, edge, pal);
+    return 'hsla(' + h + ',96%,' + (52 + near * 31) + '%,' + a + ')';
+  }
+
+  function faceColor(obj, face, near, a, tint, pal) {
+    if (tint) return tintString(tint, a);
+    const h = faceHue(face, pal);
+    return 'hsla(' + h + ',88%,' + (48 + near * 18) + '%,' + a + ')';
+  }
+
+  function nodeColor(obj, i, near, a, tint, pal) {
+    if (tint) return tintString(tint, a);
+    const h = hueFor(((i * 13) % obj.vertices.length) / obj.vertices.length, pal);
+    return 'hsla(' + h + ',95%,' + (58 + near * 24) + '%,' + a + ')';
+  }
+
+  function drawStars(t) {
+    const pal = PALETTES[state.palette];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const s of STARS) {
+      let x = s.x * W + state.px * 18 * s.depth + Math.sin(t * 0.03 + s.phase) * 6 * s.depth;
+      let y = s.y * H + state.py * 12 * s.depth + Math.cos(t * 0.025 + s.phase) * 4 * s.depth;
+      x = ((x % W) + W) % W;
+      y = ((y % H) + H) % H;
+      const a = (0.055 + 0.43 * s.depth) * (0.7 + 0.3 * Math.sin(t * s.tw + s.phase));
+      const size = s.size * (0.8 + s.depth * 0.8);
+      ctx.fillStyle = 'rgba(' + pal.starRgb + ',' + a + ')';
+      ctx.fillRect(x, y, size, size);
+      if (size > 1.3 && s.depth > 0.74) {
+        ctx.fillStyle = 'rgba(' + pal.starRgb + ',' + a * 0.5 + ')';
+        ctx.fillRect(x - size * 2, y, size * 5, 0.55);
+        ctx.fillRect(x, y - size * 2, 0.55, size * 5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawRing(t) {
+    const pal = PALETTES[state.palette];
+    const cx = mainView.cx;
+    const cy = mainView.cy;
+    const R = Math.min(W, H) * 0.335 * state.zoom;
+    const rot = t * 0.012 + state.px * 0.13;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalCompositeOperation = 'lighter';
+
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, TAU);
+    ctx.strokeStyle = 'rgba(' + pal.accentRgb + ',.055)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < 120; i++) {
+      const major = i % 10 === 0;
+      const a = rot + i / 120 * TAU;
+      const r1 = R * (major ? 0.955 : 0.982);
+      const r2 = R * 1.016;
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+    }
+    ctx.strokeStyle = 'rgba(' + pal.accentRgb + ',.14)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.82, -rot * 0.6, -rot * 0.6 + 1.1);
+    ctx.strokeStyle = 'rgba(' + pal.accent2Rgb + ',.12)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.08, rot * 0.8 + 2.2, rot * 0.8 + 3.1);
+    ctx.strokeStyle = 'rgba(' + pal.accentRgb + ',.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.58, 0, TAU);
+    ctx.strokeStyle = 'rgba(' + pal.accentRgb + ',.045)';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCore(t) {
+    const pal = PALETTES[state.palette];
+    const cx = mainView.cx;
+    const cy = mainView.cy;
+    const R = Math.min(W, H) * 0.36;
+    const pulse = 0.68 + 0.32 * Math.sin(t * 0.9);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    g.addColorStop(0, 'rgba(' + pal.accentRgb + ',' + (0.045 * pulse) + ')');
+    g.addColorStop(0.4, 'rgba(' + pal.accent2Rgb + ',' + (0.02 * pulse) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+  }
+
+  function drawBackground(t) {
+    drawStars(t);
+    drawCore(t);
+    drawRing(t);
+  }
+  function drawScenePass(target, view, obj, p3, eye, tint, alphaMul, lift) {
+    if (!alphaMul || alphaMul <= 0.001) return;
+    const pal = PALETTES[state.palette];
+    const n = p3.length;
+    const P = new Array(n);
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const q = project3D(p3[i], view, eye, lift);
+      P[i] = q;
+      if (q.z < minZ) minZ = q.z;
+      if (q.z > maxZ) maxZ = q.z;
+    }
+    const span = Math.max(0.001, maxZ - minZ);
+
+    target.save();
+    target.globalCompositeOperation = 'lighter';
+    target.lineCap = 'round';
+    target.lineJoin = 'round';
+
+    if (state.cells && obj.faces.length) {
+      const list = new Array(obj.faces.length);
+      for (let i = 0; i < obj.faces.length; i++) {
+        const f = obj.faces[i];
+        let z = 0;
+        for (let k = 0; k < f.v.length; k++) z += P[f.v[k]].z;
+        z /= f.v.length;
+        list[i] = { f, z };
+      }
+      list.sort((a, b) => b.z - a.z);
+      for (const item of list) {
+        const f = item.f;
+        const near = 1 - clamp((item.z - minZ) / span, 0, 1);
+        const density = obj.faces.length > 100 ? 0.7 : 1.3;
+        const a = (0.006 + 0.03 * near) * alphaMul * density;
+        target.beginPath();
+        const first = P[f.v[0]];
+        target.moveTo(first.x, first.y);
+        for (let k = 1; k < f.v.length; k++) {
+          const q = P[f.v[k]];
+          target.lineTo(q.x, q.y);
+        }
+        target.closePath();
+        target.fillStyle = faceColor(obj, f, near, a, tint, pal);
+        target.fill();
+      }
+    }
+
+    const sparse = obj.edges.length < 100;
+    const widthBoost = sparse ? 1.28 : 1;
+    const alphaBoost = sparse ? 1.16 : 1;
+    for (let i = 0; i < obj.edges.length; i++) {
+      const e = obj.edges[i];
+      const A = P[e.a];
+      const B = P[e.b];
+      if (!A || !B) continue;
+      const near = 1 - clamp(((A.z + B.z) * 0.5 - minZ) / span, 0, 1);
+      const a = (0.13 + 0.74 * near * near) * alphaMul * alphaBoost;
+      const w = (0.42 + 1.3 * near) * widthBoost;
+      target.beginPath();
+      target.moveTo(A.x, A.y);
+      target.lineTo(B.x, B.y);
+      target.strokeStyle = edgeColor(obj, e, near, a * 0.16, tint, pal);
+      target.lineWidth = w * 5.2;
+      target.stroke();
+      target.strokeStyle = edgeColor(obj, e, near, a, tint, pal);
+      target.lineWidth = w;
+      target.stroke();
+    }
+
+    const sparkStride = obj.edges.length > 260 ? 7 : obj.edges.length > 120 ? 3 : 1;
+    const sparkCount = obj.edges.length < 120 ? 2 : 1;
+    for (let i = 0; i < obj.edges.length; i += sparkStride) {
+      const e = obj.edges[i];
+      const A = P[e.a];
+      const B = P[e.b];
+      if (!A || !B) continue;
+      const near = 1 - clamp(((A.z + B.z) * 0.5 - minZ) / span, 0, 1);
+      for (let s = 0; s < sparkCount; s++) {
+        const u = ((state.time * 0.34 + i * 0.127 + s * 0.5) % 1 + 1) % 1;
+        const x = A.x + (B.x - A.x) * u;
+        const y = A.y + (B.y - A.y) * u;
+        const r = 0.65 + near * 1.7;
+        target.beginPath();
+        target.arc(x, y, r * 3.6, 0, TAU);
+        target.fillStyle = edgeColor(obj, e, near, (0.03 + near * 0.035) * alphaMul, tint, pal);
+        target.fill();
+        target.beginPath();
+        target.arc(x, y, r, 0, TAU);
+        target.fillStyle = edgeColor(obj, e, near, (0.3 + near * 0.48) * alphaMul, tint, pal);
+        target.fill();
+      }
+    }
+
+    if (state.nodes) {
+      const stride = n > 350 ? 3 : n > 140 ? 2 : 1;
+      for (let i = 0; i < n; i += stride) {
+        const q = P[i];
+        const near = 1 - clamp((q.z - minZ) / span, 0, 1);
+        const r = 0.65 + near * 1.9;
+        if (near > 0.52) {
+          target.beginPath();
+          target.arc(q.x, q.y, r * 3.8, 0, TAU);
+          target.fillStyle = nodeColor(obj, i, near, (0.025 + near * 0.04) * alphaMul, tint, pal);
+          target.fill();
+        }
+        target.beginPath();
+        target.arc(q.x, q.y, r, 0, TAU);
+        target.fillStyle = nodeColor(obj, i, near, (0.3 + near * 0.62) * alphaMul, tint, pal);
+        target.fill();
+      }
+    }
+
+    target.restore();
+  }
+
+  function drawCalibrationPass(target, view, eye, tint, alphaMul) {
+    const pal = PALETTES[state.palette];
+    const calibLift = { yaw: 0, pitch: 0, roll: 0 };
+    const project = (x, y, z) => project3D([x, y, z], view, eye, calibLift);
+    const tintCol = tint ? tintString(tint, 1) : null;
+    const line = (a, b, alpha, width) => {
+      target.beginPath();
+      target.moveTo(a.x, a.y);
+      target.lineTo(b.x, b.y);
+      target.strokeStyle = tintCol ? tintString(tint, alpha) : 'rgba(' + pal.accentRgb + ',' + alpha + ')';
+      target.lineWidth = width;
+      target.stroke();
+    };
+    target.save();
+    target.globalCompositeOperation = 'lighter';
+    target.lineCap = 'round';
+    line(project(-1.35, 0, 0), project(1.35, 0, 0), 0.45, 1);
+    line(project(0, -1.35, 0), project(0, 1.35, 0), 0.45, 1);
+    line(project(-0.12, -0.12, 0), project(0.12, 0.12, 0), 0.85, 1.2);
+    line(project(-0.12, 0.12, 0), project(0.12, -0.12, 0), 0.85, 1.2);
+
+    const depths = [-1.1, 0, 1.1];
+    for (const z of depths) {
+      const radius = 0.94;
+      const points = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = i / 64 * TAU;
+        points.push(project(Math.cos(a) * radius, Math.sin(a) * radius, z));
+      }
+      target.beginPath();
+      target.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) target.lineTo(points[i].x, points[i].y);
+      target.strokeStyle = tintCol ? tintString(tint, 0.2 * alphaMul) : 'rgba(' + pal.accentRgb + ',' + (0.16 * alphaMul) + ')';
+      target.lineWidth = 4.5;
+      target.stroke();
+      target.strokeStyle = tintCol ? tintString(tint, 0.78 * alphaMul) : 'rgba(' + pal.accentRgb + ',' + (0.56 * alphaMul) + ')';
+      target.lineWidth = 1;
+      target.stroke();
+    }
+    target.restore();
+  }
+
+  function sbsView(side) {
+    return {
+      x: side * W / 2,
+      y: 0,
+      w: W / 2,
+      h: H,
+      cx: side * W / 2 + W / 4,
+      cy: H / 2 - 6,
+      camZ: 6.2,
+      focal: Math.min(H * 0.98, (W / 2) * 1.12) * 1.45 * state.zoom
+    };
+  }
+
+  function drawMain(items) {
+    const mode = state.glasses;
+    const tinted = mode !== 'sbs' && mode !== 'cross' && mode !== 'mono' && mode !== 'left' && mode !== 'right';
+    if (tinted) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(1,3,8,.34)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    if (state.calibration) {
+      if (mode === 'sbs' || mode === 'cross') {
+        for (let side = 0; side < 2; side++) {
+          const eye = mode === 'cross' ? 1 - side : side;
+          const view = sbsView(side);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(view.x, 0, view.w, H);
+          ctx.clip();
+          drawCalibrationPass(ctx, view, eye, null, 1);
+          ctx.restore();
+        }
+        ctx.strokeStyle = 'rgba(158,198,255,.13)';
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 0);
+        ctx.lineTo(W / 2, H);
+        ctx.stroke();
+      } else if (mode === 'mono' || mode === 'left' || mode === 'right') {
+        drawCalibrationPass(ctx, mainView, mode === 'right' ? 1 : 0, null, 1);
+      } else {
+        drawCalibrationPass(ctx, mainView, 0, tintFor(0), mode === 'ghost' ? 1.12 : 1.2);
+        drawCalibrationPass(ctx, mainView, 1, tintFor(1), 1);
+      }
+      return;
+    }
+
+    if (mode === 'sbs' || mode === 'cross') {
+      for (let side = 0; side < 2; side++) {
+        const eye = mode === 'cross' ? 1 - side : side;
+        const view = sbsView(side);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(view.x, 0, view.w, H);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(2,5,12,.16)';
+        ctx.fillRect(view.x, 0, view.w, H);
+        for (const item of items) {
+          drawScenePass(ctx, view, item.obj, item.p3, eye, null, item.alpha, item.lift);
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const grad = ctx.createLinearGradient(W / 2 - 30, 0, W / 2 + 30, 0);
+      grad.addColorStop(0, 'rgba(97,247,232,0)');
+      grad.addColorStop(0.5, 'rgba(158,198,255,.16)');
+      grad.addColorStop(1, 'rgba(97,247,232,0)');
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 80);
+      ctx.lineTo(W / 2, H - 80);
+      ctx.stroke();
+      ctx.restore();
+    } else if (mode === 'mono' || mode === 'left' || mode === 'right') {
+      const eye = mode === 'right' ? 1 : 0;
+      for (const item of items) {
+        drawScenePass(ctx, mainView, item.obj, item.p3, eye, null, item.alpha, item.lift);
+      }
+    } else {
+      const leftBoost = mode === 'ghost' ? 1.12 : mode === 'rg' ? 1.08 : 1.2;
+      for (const item of items) {
+        drawScenePass(ctx, mainView, item.obj, item.p3, 0, tintFor(0), item.alpha * leftBoost, item.lift);
+        drawScenePass(ctx, mainView, item.obj, item.p3, 1, tintFor(1), item.alpha, item.lift);
+      }
+    }
+  }
+
+  function drawPreviews(obj, p3, lift) {
+    const contexts = [eyeLCtx, eyeRCtx];
+    for (let eye = 0; eye < 2; eye++) {
+      const v = previewViews[eye];
+      const target = contexts[eye];
+      target.clearRect(0, 0, v.w, v.h);
+      target.save();
+      target.beginPath();
+      target.rect(0, 0, v.w, v.h);
+      target.clip();
+      drawScenePass(target, v, obj, p3, state.swap ? 1 - eye : eye, null, 1, lift);
+      target.restore();
+    }
+  }
+  const objectGrid = $('#objectGrid');
+  const glassesSelect = $('#glasses');
+  const depthInput = $('#depth');
+  const depthVal = $('#depthVal');
+  const speedInput = $('#speed');
+  const speedVal = $('#speedVal');
+  const zoomInput = $('#zoom');
+  const zoomVal = $('#zoomVal');
+  const sepMicro = $('#sepMicro');
+  const eyeStatus = $('#eyeStatus');
+  const swapBtn = $('#swapBtn');
+  const dimBadge = $('#dimBadge');
+  const objectDim = $('#objectDim');
+  const objMeta = $('#objMeta');
+  const nowName = $('#nowName');
+  const nowMeta = $('#nowMeta');
+  const fpsLabel = $('#fpsLabel');
+  const readoutA = $('#readoutA');
+  const readoutB = $('#readoutB');
+  const readoutPalette = $('#readoutPalette');
+  const paletteName = $('#paletteName');
+  const paletteDot = $('#paletteDot');
+  const calibBtn = $('#calibBtn');
+  const calibBadge = $('#calibBadge');
+  const infoModal = $('#infoModal');
+  const deck = $('#deck');
+  const cursorGlow = $('#cursor-glow');
+  const root = document.documentElement;
+
+  function applyPalette(index) {
+    state.palette = (index + PALETTES.length) % PALETTES.length;
+    const p = PALETTES[state.palette];
+    root.style.setProperty('--accent', p.accent);
+    root.style.setProperty('--accent-2', p.accent2);
+    root.style.setProperty('--accent-3', p.accent3);
+    paletteName.textContent = p.name;
+    readoutPalette.textContent = p.name;
+    paletteDot.style.background = p.accent;
+    paletteDot.style.boxShadow = '0 0 14px ' + p.accent;
+    document.querySelectorAll('.obj-btn').forEach((btn, i) => {
+      const h = hueFor(OBJECTS[i].dimLabel === '5D' ? 1 : i / OBJECTS.length, p);
+      btn.style.setProperty('--objcol', 'hsl(' + h + ',95%,66%)');
+    });
+  }
+
+  OBJECTS.forEach((def, i) => {
+    const b = document.createElement('button');
+    b.className = 'obj-btn' + (i === 0 ? ' active' : '');
+    b.dataset.key = def.key;
+    b.innerHTML = '<span class="obj-dim">' + def.dimLabel + '</span><span class="obj-name">' + def.name + '</span><span class="obj-line">' + def.short + '</span>';
+    b.addEventListener('click', () => setObject(def.key));
+    objectGrid.appendChild(b);
+  });
+
+  function setObject(key) {
+    if (!OBJ_MAP.has(key) || key === state.object) return;
+    getObject(key);
+    state.prevKey = state.object;
+    state.mix = 0;
+    state.object = key;
+    state.flash = 1;
+    const def = OBJ_MAP.get(key);
+    document.querySelectorAll('.obj-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+    dimBadge.textContent = def.dimLabel;
+    objectDim.textContent = def.dimLabel;
+    objMeta.textContent = def.meta.split(' · ').slice(0, 2).join(' · ');
+    nowName.textContent = def.name;
+    nowMeta.textContent = def.meta;
+  }
+
+  function updateCalibrationUI() {
+    calibBtn.classList.toggle('on', state.calibration);
+    calibBadge.classList.toggle('hidden', !state.calibration);
+    if (state.calibration) calibBadge.textContent = 'KALIBRIERUNG · Tiefe justieren, bis die Ringe verschmelzen';
+  }
+
+  function syncUI() {
+    glassesSelect.value = state.glasses;
+    depthInput.value = Math.round(state.depth * 100);
+    depthVal.textContent = state.depth.toFixed(2);
+    sepMicro.textContent = 'Δ ' + state.depth.toFixed(2);
+    speedInput.value = Math.round(state.speed * 100);
+    speedVal.textContent = state.speed.toFixed(2) + '×';
+    zoomInput.value = Math.round(state.zoomTarget * 100);
+    zoomVal.textContent = state.zoomTarget.toFixed(2) + '×';
+    swapBtn.classList.toggle('on', state.swap);
+    eyeStatus.textContent = state.swap ? 'R − L' : 'L − R';
+    document.querySelectorAll('.toggle').forEach(b => {
+      const key = b.dataset.toggle;
+      b.classList.toggle('on', !!state[key]);
+    });
+    updateCalibrationUI();
+  }
+
+  glassesSelect.addEventListener('change', e => {
+    state.glasses = e.target.value;
+    state.flash = Math.max(state.flash, 0.4);
+  });
+
+  depthInput.addEventListener('input', e => {
+    state.depth = +e.target.value / 100;
+    depthVal.textContent = state.depth.toFixed(2);
+    sepMicro.textContent = 'Δ ' + state.depth.toFixed(2);
+  });
+
+  speedInput.addEventListener('input', e => {
+    state.speed = +e.target.value / 100;
+    speedVal.textContent = state.speed.toFixed(2) + '×';
+  });
+
+  zoomInput.addEventListener('input', e => {
+    state.zoomTarget = +e.target.value / 100;
+    zoomVal.textContent = state.zoomTarget.toFixed(2) + '×';
+  });
+
+  document.querySelectorAll('.toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.toggle;
+      state[key] = !state[key];
+      btn.classList.toggle('on', state[key]);
+      if (key === 'auto') state.flash = Math.max(state.flash, 0.2);
+    });
+  });
+
+  swapBtn.addEventListener('click', () => {
+    state.swap = !state.swap;
+    swapBtn.classList.toggle('on', state.swap);
+    eyeStatus.textContent = state.swap ? 'R − L' : 'L − R';
+    state.flash = 0.45;
+  });
+
+  calibBtn.addEventListener('click', () => {
+    state.calibration = !state.calibration;
+    updateCalibrationUI();
+    state.flash = 0.4;
+  });
+
+  $('#paletteBtn').addEventListener('click', () => {
+    applyPalette(state.palette + 1);
+    state.flash = 0.55;
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    state.depth = 0.34;
+    state.speed = 1;
+    state.zoom = 1;
+    state.zoomTarget = 1;
+    state.swap = false;
+    state.auto = true;
+    state.cells = true;
+    state.nodes = true;
+    state.breath = true;
+    state.paused = false;
+    state.calibration = false;
+    state.spinX = 0;
+    state.spinY = 0;
+    state.targetPx = 0;
+    state.targetPy = 0;
+    state.px = 0;
+    state.py = 0;
+    state.flash = 1;
+    syncUI();
+  });
+
+  $('#fullBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  $('#infoBtn').addEventListener('click', () => infoModal.classList.remove('hidden'));
+  $('#infoClose').addEventListener('click', () => infoModal.classList.add('hidden'));
+  infoModal.addEventListener('click', e => {
+    if (e.target === infoModal) infoModal.classList.add('hidden');
+  });
+
+  $('#uiBtn').addEventListener('click', () => {
+    document.body.classList.toggle('ui-hidden');
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }
+
+  window.addEventListener('pointermove', e => {
+    state.targetPx = clamp((e.clientX / Math.max(1, W)) * 2 - 1, -1, 1);
+    state.targetPy = clamp((e.clientY / Math.max(1, H)) * 2 - 1, -1, 1);
+    cursorGlow.style.left = e.clientX + 'px';
+    cursorGlow.style.top = e.clientY + 'px';
+    if (state.drag) {
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.spinY += dx * 0.006;
+      state.spinX += dy * 0.004;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    }
+  });
+
+  window.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && el.closest('button,input,select,.panel,.modal')) return;
+    state.drag = true;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    document.body.classList.add('dragging');
+  });
+
+  window.addEventListener('pointerup', () => {
+    state.drag = false;
+    document.body.classList.remove('dragging');
+  });
+
+  window.addEventListener('pointercancel', () => {
+    state.drag = false;
+    document.body.classList.remove('dragging');
+  });
+
+  window.addEventListener('pointerleave', () => {
+    state.targetPx = 0;
+    state.targetPy = 0;
+    state.drag = false;
+    document.body.classList.remove('dragging');
+  });
+
+  window.addEventListener('wheel', e => {
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && el.closest('.deck,.modal')) return;
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0012);
+    state.zoomTarget = clamp(state.zoomTarget * factor, 0.6, 1.8);
+    zoomInput.value = Math.round(state.zoomTarget * 100);
+    zoomVal.textContent = state.zoomTarget.toFixed(2) + '×';
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    const k = e.key.toLowerCase();
+    if (k === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      state.paused = !state.paused;
+      return;
+    }
+    if (k === 'h') { document.body.classList.toggle('ui-hidden'); return; }
+    if (k === 'g') {
+      const modes = ['rc', 'rg', 'cb', 'sbs', 'cross', 'ghost', 'left', 'right', 'mono'];
+      const idx = modes.indexOf(state.glasses);
+      state.glasses = modes[(idx + 1) % modes.length];
+      glassesSelect.value = state.glasses;
+      state.flash = 0.4;
+      return;
+    }
+    if (k === 'a') {
+      state.auto = !state.auto;
+      document.querySelector('.toggle[data-toggle="auto"]').classList.toggle('on', state.auto);
+      return;
+    }
+    if (k === 'c') {
+      state.calibration = !state.calibration;
+      updateCalibrationUI();
+      state.flash = 0.4;
+      return;
+    }
+    if (k === 'r') { $('#resetBtn').click(); return; }
+    if (k === 'f') { toggleFullscreen(); return; }
+    if (k === 'p') { applyPalette(state.palette + 1); return; }
+    if (k === 'escape') { infoModal.classList.add('hidden'); return; }
+    if (/^[1-5]$/.test(k)) {
+      const def = OBJECTS[+k - 1];
+      if (def) setObject(def.key);
+    }
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+  let lastFrame = performance.now();
+
+  function render(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+    state.frame++;
+
+    if (!state.paused) {
+      state.time += dt;
+      if (state.auto) state.phase += dt * state.speed;
+    }
+
+    state.px += (state.targetPx - state.px) * Math.min(1, dt * 4.5);
+    state.py += (state.targetPy - state.py) * Math.min(1, dt * 4.5);
+
+    if (!state.drag) {
+      const decay = Math.pow(0.928, dt * 60);
+      state.spinX *= decay;
+      state.spinY *= decay;
+    }
+
+    state.zoom += (state.zoomTarget - state.zoom) * Math.min(1, dt * 5.5);
+    mainView.focal = (mainView.baseFocal || mainView.focal) * state.zoom;
+    previewViews[0].focal = Math.min(previewViews[0].w, previewViews[0].h) * 1.75 * state.zoom;
+    previewViews[1].focal = Math.min(previewViews[1].w, previewViews[1].h) * 1.75 * state.zoom;
+
+    if (state.prevKey) {
+      state.mix = Math.min(1, state.mix + dt * 2.5);
+      if (state.mix >= 1) state.prevKey = null;
+    }
+
+    const lift = makeLift();
+    const cur = getObject(state.object);
+    const curP3 = prepare(cur, lift);
+    const items = [];
+    if (state.prevKey) {
+      const prev = getObject(state.prevKey);
+      items.push({ obj: prev, p3: prepare(prev, lift), alpha: 1 - state.mix, lift });
+    }
+    items.push({ obj: cur, p3: curP3, alpha: state.prevKey ? state.mix : 1, lift });
+
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(state.time);
+    drawMain(items);
+
+    if (state.flash > 0) {
+      const f = state.flash;
+      const r = (1 - f) * Math.min(W, H) * 0.62;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(' + PALETTES[state.palette].accentRgb + ',' + (f * 0.28) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(mainView.cx, mainView.cy, r, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + PALETTES[state.palette].accent2Rgb + ',' + (f * 0.16) + ')';
+      ctx.beginPath();
+      ctx.arc(mainView.cx, mainView.cy, r * 0.78, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      state.flash = Math.max(0, state.flash - dt * 1.75);
+    }
+
+    if (cur.vertices.length < 300 || state.frame % 2 === 0) drawPreviews(cur, curP3, lift);
+
+    state.fpsAccum += dt;
+    state.fpsFrames++;
+    if (state.fpsAccum > 0.55) {
+      state.fps = state.fpsFrames / state.fpsAccum;
+      state.fpsAccum = 0;
+      state.fpsFrames = 0;
+      fpsLabel.textContent = Math.round(state.fps) + ' FPS';
+    }
+
+    if (state.frame % 8 === 0) {
+      const a = ((lift.n4[0] + 1.4) * 180 / Math.PI) % 360;
+      const b = (state.phase * 0.21 * 180 / Math.PI) % 360;
+      readoutA.textContent = 'W–X ' + String(Math.round((a + 360) % 360)).padStart(3, '0') + '°';
+      readoutB.textContent = (cur.dim === 5 ? 'V–W ' : cur.dimLabel + ' ') + String(Math.round((b + 360) % 360)).padStart(3, '0') + '°';
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  function boot() {
+    resize();
+    applyPalette(0);
+    syncUI();
+    const first = OBJECTS[0];
+    dimBadge.textContent = first.dimLabel;
+    objectDim.textContent = first.dimLabel;
+    objMeta.textContent = first.meta.split(' · ').slice(0, 2).join(' · ');
+    nowName.textContent = first.name;
+    nowMeta.textContent = first.meta;
+    requestAnimationFrame(render);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
