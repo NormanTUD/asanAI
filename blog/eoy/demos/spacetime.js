@@ -1213,47 +1213,6 @@
       fxctx.restore();
     }
 
-    function drawWarpPulse(pose, spaceMix) {
-      var target = V3.warpTarget;
-      var p = V3.warp;
-      var animating = target > 0.5 ? p < 0.995 : p > 0.005;
-      if (!animating) return;
-      var q = target > 0.5 ? p : 1 - p;
-      if (q <= 0.002 || q >= 0.998) return;
-      var a = Math.sin(Math.PI * q);
-      if (a <= 0.01) return;
-      var rad = 0.10 + 1.16 * V.ease(q);
-      var segments = 96;
-      fxctx.save();
-      fxctx.lineCap = "round";
-      for (var pass = 0; pass < 2; pass++) {
-        fxctx.beginPath();
-        for (var i = 0; i <= segments; i++) {
-          var ang = i / segments * Math.PI * 2;
-          var pt = V.project(planePoint(Math.cos(ang) * rad, Math.sin(ang) * rad, spaceMix, 0),
-            pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
-          if (i === 0) fxctx.moveTo(pt.x, pt.y);
-          else fxctx.lineTo(pt.x, pt.y);
-        }
-        fxctx.closePath();
-        if (pass === 0) {
-          fxctx.strokeStyle = rgba(C.petrol, 0.09 * a);
-          fxctx.lineWidth = 10;
-        } else {
-          fxctx.strokeStyle = rgba(C.gold, 0.60 * a);
-          fxctx.lineWidth = 1.8;
-        }
-        fxctx.stroke();
-      }
-      for (var k = 0; k < 12; k++) {
-        var ang2 = k / 12 * Math.PI * 2 + q * 1.8;
-        var pt2 = V.project(planePoint(Math.cos(ang2) * rad, Math.sin(ang2) * rad, spaceMix, 0),
-          pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
-        drawSparkle(pt2.x, pt2.y, 2.0 + 3.2 * a, k % 3 === 0 ? C.gold : C.sky, a * 0.72);
-      }
-      fxctx.restore();
-    }
-
     function drawMagicRing(pose, spaceMix, e) {
       var p = V.clamp((e - 0.335) / (0.70 - 0.335), 0, 1);
       if (p <= 0 || p >= 1) return;
@@ -1470,7 +1429,6 @@
       drawSpaceFrame(pose, roomAlpha);
       drawMapTexture(pose, e, spaceMix, V3.warp, texAlpha);
       drawMagicRing(pose, spaceMix, e);
-      drawWarpPulse(pose, spaceMix);
       drawPointCloud(pose, e, spaceMix, V3.warp);
       drawHud(pose, e, V3.warp, roomAlpha);
     }
