@@ -848,10 +848,17 @@
     }
 
     function fitFx() {
-      var r = api.fit(fx, host);
-      FW = r.w;
-      FH = r.h;
-      fxctx = r.ctx;
+      var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      var r = host.getBoundingClientRect();
+      var w = Math.max(1, Math.round(r.width));
+      var h = Math.max(1, Math.round(r.height));
+      fx.width = Math.round(w * dpr);
+      fx.height = Math.round(h * dpr);
+      var c = fx.getContext("2d");
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      FW = w;
+      FH = h;
+      fxctx = c;
     }
 
     function planePoint(u, v, view, warp) {
@@ -1020,7 +1027,10 @@
         return;
       }
       render3d(now);
-      V3.raf = requestAnimationFrame(loop3d);
+      var autoOn = !reduced && !V3.userTookOver;
+      var moving = !!V3.drag || V3.view < 0.995 || Math.abs(V3.warp - V3.warpTarget) > 0.001;
+      if (V3.returnToMap || moving || autoOn) V3.raf = requestAnimationFrame(loop3d);
+      else V3.raf = 0;
     }
 
     function finishToMap() {
@@ -1308,8 +1318,6 @@
         world.sy[i] = pr.y;
         world.sz[i] = pr.z;
       }
-      world.order.sort(function (a, b) { return world.sz[b] - world.sz[a]; });
-
       if (warp > 0.025) {
         fxctx.save();
         fxctx.lineWidth = 0.65;
@@ -1337,6 +1345,7 @@
         fxctx.restore();
       }
 
+      var dotBatches = [];
       for (var oi = 0; oi < world.n; oi++) {
         i = world.order[oi];
         var ci = world.c[i] % cols.length;
@@ -1348,9 +1357,12 @@
         var shade = V.clamp(0.94 - world.sz[i] * 0.20, 0.58, 1.08);
         var a = pa * shade;
         if (world.k[i]) {
-          fxctx.globalAlpha = Math.min(1, a * 0.90);
-          fxctx.fillStyle = cols[ci];
-          fxctx.fillRect(world.sx[i] - rr, world.sy[i] - rr, rr * 2, rr * 2);
+          var ai = Math.min(7, Math.floor(a * 0.90 * 8));
+          var ri = Math.round(V.clamp(rr, 1, 3.5) * 2) - 2;
+          var bi = ci * 48 + ai * 6 + ri;
+          var dot = dotBatches[bi];
+          if (!dot) dot = dotBatches[bi] = { c: ci, a: ai, r: (ri + 2) / 2, pts: [] };
+          dot.pts.push(world.sx[i], world.sy[i]);
         } else {
           var sp = glowSprites[cols[ci]];
           if (!sp) sp = glowSprites[cols[ci]] = makePointSprite(cols[ci]);
@@ -1358,6 +1370,17 @@
           fxctx.globalAlpha = Math.min(1, a);
           fxctx.drawImage(sp, world.sx[i] - gr / 2, world.sy[i] - gr / 2, gr, gr);
         }
+      }
+      for (var dbi = 0; dbi < dotBatches.length; dbi++) {
+        var db = dotBatches[dbi];
+        if (!db || !db.pts.length) continue;
+        fxctx.globalAlpha = (db.a + 0.5) / 8;
+        fxctx.fillStyle = cols[db.c];
+        fxctx.beginPath();
+        for (var pi = 0; pi < db.pts.length; pi += 2) {
+          fxctx.rect(db.pts[pi] - db.r, db.pts[pi + 1] - db.r, db.r * 2, db.r * 2);
+        }
+        fxctx.fill();
       }
       fxctx.globalAlpha = 1;
     }
@@ -1428,11 +1451,13 @@
       };
       fx.classList.add("is-dragging");
       if (fx.setPointerCapture) { try { fx.setPointerCapture(ev.pointerId); } catch (e) {} }
+      startLoop();
     });
     fx.addEventListener("pointermove", function (ev) {
       if (!V3.drag || !V3.active) return;
       V3.yawOff = wrapAngle(V3.drag.yaw + (ev.clientX - V3.drag.x) * 0.0065);
       V3.pitchOff = clampPitchOff(V3.drag.pitch + (ev.clientY - V3.drag.y) * 0.0055);
+      startLoop();
     });
     function endDrag() {
       V3.drag = null;
