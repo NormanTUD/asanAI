@@ -621,7 +621,7 @@
       return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
     }
 
-    function makeGlow(hex) {
+    function makePointSprite(hex) {
       var c = document.createElement("canvas");
       c.width = c.height = 64;
       var g = c.getContext("2d");
@@ -632,6 +632,15 @@
       grad.addColorStop(1, rgba(hex, 0));
       g.fillStyle = grad;
       g.fillRect(0, 0, 64, 64);
+      g.fillStyle = hex;
+      g.beginPath();
+      g.arc(32, 32, 10.2, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 0.62;
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(29.6, 29.6, 3.2, 0, Math.PI * 2);
+      g.fill();
       return c;
     }
 
@@ -1213,36 +1222,6 @@
       fxctx.restore();
     }
 
-    function drawMagicRing(pose, spaceMix, e) {
-      var p = V.clamp((e - 0.335) / (0.70 - 0.335), 0, 1);
-      if (p <= 0 || p >= 1) return;
-      var a = Math.sin(Math.PI * p);
-      if (a <= 0.01) return;
-      var rad = 0.035 + 0.74 * V.ease(p);
-      var segments = 84;
-      fxctx.save();
-      for (var pass = 0; pass < 2; pass++) {
-        fxctx.beginPath();
-        for (var i = 0; i <= segments; i++) {
-          var ang = i / segments * Math.PI * 2;
-          var pt = V.project(planePoint(Math.cos(ang) * rad, Math.sin(ang) * rad, spaceMix, 0),
-            pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
-          if (i === 0) fxctx.moveTo(pt.x, pt.y);
-          else fxctx.lineTo(pt.x, pt.y);
-        }
-        fxctx.closePath();
-        if (pass === 0) {
-          fxctx.strokeStyle = rgba(C.gold, 0.10 * a);
-          fxctx.lineWidth = 9;
-        } else {
-          fxctx.strokeStyle = rgba(C.sky, 0.38 * a);
-          fxctx.lineWidth = 1.7;
-        }
-        fxctx.stroke();
-      }
-      fxctx.restore();
-    }
-
     function drawMapTexture(pose, e, spaceMix, warp, alpha) {
       if (!mapInfo || !mapInfo.tex || alpha <= 0.012) return;
       var cal = V3.calib || defaultCalibNorm();
@@ -1334,14 +1313,25 @@
       if (warp > 0.025) {
         fxctx.save();
         fxctx.lineWidth = 0.65;
+        var shadeLine = V.clamp(0.12 * wv, 0, 0.22);
+        var batches = new Array(cols.length);
         for (var li = 0; li < world.samples.length; li++) {
           i = world.samples[li];
+          var ciLine = world.c[i] % cols.length;
           var b = V.project(planePoint(world.u[i], world.v[i], spaceMix, 0), pose.yaw, pose.pitch, pose.scale, pose.cx, pose.cy);
-          var shadeLine = V.clamp(0.12 * wv, 0, 0.22);
-          fxctx.strokeStyle = rgba(cols[world.c[i] % cols.length], shadeLine);
+          var batch = batches[ciLine];
+          if (!batch) batch = batches[ciLine] = [];
+          batch.push(b.x, b.y, world.sx[i], world.sy[i]);
+        }
+        for (var bi = 0; bi < batches.length; bi++) {
+          var lines = batches[bi];
+          if (!lines || !lines.length) continue;
+          fxctx.strokeStyle = rgba(cols[bi], shadeLine);
           fxctx.beginPath();
-          fxctx.moveTo(b.x, b.y);
-          fxctx.lineTo(world.sx[i], world.sy[i]);
+          for (var k = 0; k < lines.length; k += 4) {
+            fxctx.moveTo(lines[k], lines[k + 1]);
+            fxctx.lineTo(lines[k + 2], lines[k + 3]);
+          }
           fxctx.stroke();
         }
         fxctx.restore();
@@ -1363,22 +1353,10 @@
           fxctx.fillRect(world.sx[i] - rr, world.sy[i] - rr, rr * 2, rr * 2);
         } else {
           var sp = glowSprites[cols[ci]];
-          if (!sp) sp = glowSprites[cols[ci]] = makeGlow(cols[ci]);
+          if (!sp) sp = glowSprites[cols[ci]] = makePointSprite(cols[ci]);
           var gr = Math.max(5, rr * 6.2);
-          fxctx.globalAlpha = Math.min(1, a * 0.26);
-          fxctx.drawImage(sp, world.sx[i] - gr / 2, world.sy[i] - gr / 2, gr, gr);
           fxctx.globalAlpha = Math.min(1, a);
-          fxctx.fillStyle = cols[ci];
-          fxctx.beginPath();
-          fxctx.arc(world.sx[i], world.sy[i], rr, 0, Math.PI * 2);
-          fxctx.fill();
-          if (rr > 1.25) {
-            fxctx.globalAlpha = Math.min(1, a * 0.62);
-            fxctx.fillStyle = "#fff";
-            fxctx.beginPath();
-            fxctx.arc(world.sx[i] - rr * 0.24, world.sy[i] - rr * 0.24, rr * 0.32, 0, Math.PI * 2);
-            fxctx.fill();
-          }
+          fxctx.drawImage(sp, world.sx[i] - gr / 2, world.sy[i] - gr / 2, gr, gr);
         }
       }
       fxctx.globalAlpha = 1;
@@ -1428,7 +1406,6 @@
       drawBackdrop();
       drawSpaceFrame(pose, roomAlpha);
       drawMapTexture(pose, e, spaceMix, V3.warp, texAlpha);
-      drawMagicRing(pose, spaceMix, e);
       drawPointCloud(pose, e, spaceMix, V3.warp);
       drawHud(pose, e, V3.warp, roomAlpha);
     }
