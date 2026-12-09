@@ -106,3 +106,6 @@ Geprüfte Sonderwünsche:
     → paper_15_testing_error.html
     Computing the Testing Error without a Testing Set
     (Corneanu, Madadi, Escalera, Martinez, CVPR 2020; Topologie statt Testset)
+
+
+    https://philpapers.org/rec/CORETS-2
