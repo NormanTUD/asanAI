@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Kopf ist eine Karte · Mentale Modelle &amp; Homomorphismen</title>
+<meta name="description" content="Interaktive Reise: Was ist ein mentales Modell? Warum sind gute Modelle Homomorphismen? Und was tragen GPTs als Weltmodell in sich — von Othello bis Raum, Zeit und echter Welt?">
+<meta name="theme-color" content="#06080f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080f;--ink:#f3efe6;--muted:#a4adc2;--faint:#6c7590;
+  --gold:#f0c47a;--gold-2:#ffe6b8;--teal:#5fe3cf;--violet:#b6a4ff;
+  --rose:#f58fae;--green:#6fe0a8;--red:#ff7f8c;
+  --line:rgba(243,239,230,.10);--line-2:rgba(243,239,230,.055);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(60% 46% at 82% 4%,rgba(182,164,255,.13),transparent 62%),radial-gradient(52% 42% at 8% 18%,rgba(95,227,207,.10),transparent 64%),radial-gradient(48% 44% at 52% 98%,rgba(240,196,122,.09),transparent 66%),radial-gradient(40% 36% at 30% 62%,rgba(245,143,174,.05),transparent 70%);filter:blur(18px)}
+body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:screen}
+::selection{background:rgba(240,196,122,.3);color:#fff}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}
+img,svg,canvas{display:block}h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.03;margin:0}p{margin:0}
+.wrap{width:min(var(--maxw),calc(100% - 44px));margin:0 auto}
+section{position:relative;padding:clamp(76px,9vw,140px) 0}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}.d4{transition-delay:.28s}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;background:rgba(243,239,230,.05)}
+.progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--rose))}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;pointer-events:auto}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold),0 0 40px rgba(240,196,122,.5);animation:pulse 4s ease-in-out infinite}
+.brand .txt{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#e9e1d2}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+.top-link{pointer-events:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(8,11,20,.45);backdrop-filter:blur(10px);transition:.25s}
+.top-link:hover{color:var(--gold-2);border-color:rgba(240,196,122,.4);transform:translateY(-1px)}
+.dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:65;display:grid;gap:12px}
+.dots a{position:relative;display:grid;place-items:center;width:16px;height:16px;border-radius:50%}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(243,239,230,.22);transition:.3s}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.4)}
+.dots a span{position:absolute;right:24px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold-2)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.7}
+h2.title{font-size:clamp(40px,5.6vw,76px);margin:18px 0 0}
+h2.title em{font-style:italic;color:var(--gold-2)}
+.lede{margin-top:22px;max-width:62ch;color:var(--muted);font-size:clamp(15px,1.3vw,18px);line-height:1.72}
+.lede b{color:var(--ink);font-weight:500}
+.small{font-size:13.5px;color:var(--faint)}
+.glass{position:relative;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(22,28,46,.62),rgba(9,12,21,.55));box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(16px)}
+.card-pad{padding:clamp(22px,3vw,38px)}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-size:13px;font-weight:500;letter-spacing:.02em;border:1px solid rgba(240,196,122,.4);background:linear-gradient(180deg,rgba(240,196,122,.18),rgba(240,196,122,.06));color:var(--gold-2);transition:.28s;box-shadow:0 8px 30px -14px rgba(240,196,122,.6)}
+.btn:hover{transform:translateY(-2px);border-color:rgba(240,196,122,.7);box-shadow:0 14px 40px -16px rgba(240,196,122,.8)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--muted);box-shadow:none}
+.btn.ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.24)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);font-size:12.5px;transition:.22s}
+.chip:hover{border-color:rgba(240,196,122,.4);color:var(--gold-2);transform:translateY(-1px)}
+.chip.active{border-color:rgba(240,196,122,.6);background:rgba(240,196,122,.13);color:var(--gold-2)}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.hero{min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;position:relative;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 60% at 50% 46%,rgba(6,8,15,.1),rgba(6,8,15,.78) 78%)}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.hero h1{font-size:clamp(52px,10.5vw,148px);line-height:.92;letter-spacing:-.02em}
+.hero h1 .line2{display:block;font-style:italic;color:transparent;background:linear-gradient(100deg,var(--gold-2),var(--gold) 35%,var(--rose) 70%,var(--violet));-webkit-background-clip:text;background-clip:text}
+.hero .sub{margin:30px auto 0;max-width:58ch;color:var(--muted);font-size:clamp(15px,1.5vw,18.5px);line-height:1.7}
+.hero .sub b{color:var(--ink);font-weight:500}
+.hero-actions{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-pills{margin:52px auto 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:780px}
+.hero-pills span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;background:rgba(8,11,20,.4)}
+.scroll-cue{position:absolute;left:50%;bottom:26px;z-index:3;transform:translateX(-50%);display:grid;place-items:center;gap:8px;color:var(--faint);font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-cue i{width:1px;height:34px;background:linear-gradient(180deg,var(--gold),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+.abs-stage{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(10px,2vw,26px);align-items:center}
+.abs-panel{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:rgba(10,14,24,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.abs-panel svg{width:100%;height:auto}
+.panel-tag{position:absolute;top:12px;left:14px;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,239,230,.55);background:rgba(5,7,12,.5);padding:4px 8px;border-radius:999px;border:1px solid var(--line-2)}
+.abs-arrow{font-family:var(--serif);font-size:30px;color:var(--gold);opacity:.7}
+.abs-controls{margin-top:24px;display:grid;gap:14px}
+.abs-controls .row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.abs-controls label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.abs-readout{display:flex;gap:26px;flex-wrap:wrap}
+.abs-readout div{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em}
+.abs-readout b{color:var(--ink);font-weight:500;font-size:15px;margin-left:5px}
+.abs-readout b.good{color:var(--teal)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--rose));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(240,196,122,.7);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(240,196,122,.7)}
+.abs-detail{transition:opacity .18s linear}.abs-rel{transition:opacity .25s ease}
+.abs-caption{margin-top:18px;display:flex;gap:14px;align-items:flex-start;color:var(--muted);font-size:14px}
+.abs-caption .mark{color:var(--gold);font-family:var(--serif);font-size:22px;line-height:1}
+.homo{display:grid;gap:22px}
+.homo-stage{position:relative;border-radius:26px;border:1px solid var(--line);background:radial-gradient(120% 120% at 30% 0%,rgba(95,227,207,.06),transparent 55%),radial-gradient(120% 120% at 80% 100%,rgba(182,164,255,.07),transparent 55%),rgba(9,13,23,.72);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.homo-stage svg{width:100%;height:auto}
+.homo-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.homo-status{display:grid;grid-template-columns:1fr 1.5fr;gap:20px;align-items:stretch}
+.badge-box{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;border-radius:20px;border:1px solid var(--line);background:rgba(10,14,24,.6);transition:.35s}
+.badge-box .label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.badge{font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);line-height:1;transition:.3s}
+.badge.good{color:var(--green)}.badge.iso{color:var(--gold-2)}.badge.bad{color:var(--red)}
+.badge-box.good{border-color:rgba(111,224,168,.4);box-shadow:0 0 50px -24px rgba(111,224,168,.6)}
+.badge-box.iso{border-color:rgba(240,196,122,.45);box-shadow:0 0 50px -24px rgba(240,196,122,.6)}
+.badge-box.bad{border-color:rgba(255,127,140,.4);box-shadow:0 0 50px -24px rgba(255,127,140,.6)}
+.status-note{padding:22px;border-radius:20px;border:1px solid var(--line);background:rgba(10,14,24,.45);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.status-note p{color:var(--muted);font-size:14.5px}
+.kernel{display:flex;gap:8px;flex-wrap:wrap}
+.kernel span{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.02)}
+.kernel b{color:var(--gold-2);font-weight:500}
+.formula{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.02em;margin-top:2px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.trio .t{padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42);transition:.3s}
+.trio .t:hover{transform:translateY(-4px);border-color:rgba(240,196,122,.3)}
+.trio .t h4{font-size:20px;margin-bottom:7px}
+.trio .t p{font-size:13px;color:var(--muted);line-height:1.55}
+.trio .t .mini{height:52px;margin-bottom:12px;display:flex;align-items:center}
+.trio .t .mini svg{height:52px;width:auto}
+.parity{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-top:26px}
+.parity-lab{padding:26px;border-radius:22px;border:1px solid var(--line);background:rgba(10,14,24,.5);display:grid;gap:18px}
+.eq{font-family:var(--mono);font-size:clamp(15px,1.7vw,21px);line-height:1.9;color:var(--ink)}
+.eq .n{color:var(--gold-2)}.eq .op{color:var(--faint)}
+.eq .res{color:var(--teal);font-weight:500;text-shadow:0 0 20px rgba(95,227,207,.5)}
+.eq .res2{color:var(--rose);font-weight:500;text-shadow:0 0 20px rgba(245,143,174,.45)}
+.slider-row{display:grid;gap:6px}
+.slider-row label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.slider-row label b{color:var(--ink);font-weight:500}
+.parity-vis{padding:26px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,rgba(95,227,207,.08),transparent 60%),rgba(10,14,24,.5);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.funnel{display:grid;gap:14px}
+.funnel-row{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:#06120f;font-weight:600;transition:.35s}
+.ball.even{background:linear-gradient(145deg,#9ff7e7,#5fe3cf);box-shadow:0 0 22px rgba(95,227,207,.5)}
+.ball.odd{background:linear-gradient(145deg,#ffc2d4,#f58fae);box-shadow:0 0 22px rgba(245,143,174,.5);color:#1a0710}
+.funnel .arrow{color:var(--faint)}
+.gate{border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--faint);font-size:11px;background:rgba(255,255,255,.02)}
+.gate.xor{color:var(--violet);border-color:rgba(182,164,255,.35)}
+.gate.mod{color:var(--gold);border-color:rgba(240,196,122,.35)}
+.flip{animation:flip .5s ease}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.causal{display:grid;gap:18px;margin-top:26px}
+.causal-stage{border-radius:24px;border:1px solid var(--line);background:rgba(9,13,23,.66);padding:clamp(16px,2.4vw,28px);overflow:hidden}
+.causal-stage svg{width:100%;height:auto}
+.causal-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.causal-verdict{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.verdict{padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:space-between;gap:12px;transition:.3s}
+.verdict .v-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.verdict .v-val{font-family:var(--serif);font-size:22px;line-height:1;color:var(--muted)}
+.verdict.hit{border-color:rgba(111,224,168,.4)}.verdict.hit .v-val{color:var(--green)}
+.verdict.miss{border-color:rgba(255,127,140,.4)}.verdict.miss .v-val{color:var(--red)}
+.cn{transition:.35s}
+.cn.lit circle{fill:rgba(95,227,207,.13);stroke:var(--teal);filter:drop-shadow(0 0 14px rgba(95,227,207,.55))}
+.cn.lit text{fill:#f3efe6}
+.cn[data-row="bad"].lit circle{fill:rgba(255,127,140,.11);stroke:var(--red);filter:drop-shadow(0 0 14px rgba(255,127,140,.5))}
+.ce{transition:.45s}
+.ce.lit{opacity:1!important;stroke-width:3.4}
+.oth-layout{display:grid;grid-template-columns:330px 1fr 260px;gap:24px;align-items:start;margin-top:30px}
+.oth-board-wrap{padding:16px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(18,43,38,.7),rgba(8,16,16,.8));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.oth-board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;aspect-ratio:1;border-radius:12px;overflow:hidden}
+.oth-cell{position:relative;aspect-ratio:1;border:none;border-radius:7px;background:linear-gradient(160deg,#123d34,#0d302a);box-shadow:inset 0 0 0 1px rgba(95,227,207,.07);transition:.18s;padding:0}
+.oth-cell:hover{background:linear-gradient(160deg,#1a5145,#123d34)}
+.oth-cell.legal::after{content:"";position:absolute;inset:38%;border-radius:50%;background:rgba(240,196,122,.75);box-shadow:0 0 12px rgba(240,196,122,.8);animation:legalpulse 2s ease-in-out infinite}
+@keyframes legalpulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.disc{position:absolute;inset:13%;border-radius:50%;transition:.2s}
+.disc.black{background:radial-gradient(circle at 34% 30%,#5a6a86,#16202f 62%,#05070c);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.18)}
+.disc.white{background:radial-gradient(circle at 34% 30%,#ffffff,#c9d3e6 58%,#7d8aa3);box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.4)}
+.oth-cell.flash{animation:cellflash .6s ease}
+@keyframes cellflash{0%,100%{box-shadow:inset 0 0 0 1px rgba(95,227,207,.07)}50%{box-shadow:inset 0 0 0 2px var(--teal),0 0 24px rgba(95,227,207,.5)}}
+.oth-cell.changed{box-shadow:inset 0 0 0 2px var(--gold),0 0 20px rgba(240,196,122,.5)}
+.oth-side{display:grid;gap:14px}
+.oth-panel{padding:18px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.5)}
+.oth-panel h4{font-size:18px;margin-bottom:10px}
+.oth-stats{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.stat i{width:13px;height:13px;border-radius:50%;display:inline-block}
+.stat i.b{background:radial-gradient(circle at 34% 30%,#5a6a86,#16202f)}
+.stat i.w{background:radial-gradient(circle at 34% 30%,#fff,#aab6cc)}
+.oth-status{font-size:13px;color:var(--muted);min-height:20px}
+.oth-status b{color:var(--gold-2);font-weight:500}
+.probe-wrap{padding:16px;border-radius:18px;border:1px solid rgba(95,227,207,.22);background:rgba(8,20,20,.5)}
+.probe-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;aspect-ratio:1}
+.probe-cell{border-radius:4px;background:rgba(255,255,255,.03);transition:.3s}
+.probe-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.probe-head span{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.probe-acc{font-family:var(--mono);font-size:10px;color:var(--faint)}
+.oth-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.oth-btns .btn{flex:1;justify-content:center;min-width:100px}
+.probe-legend{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.oth-caption{margin-top:16px;display:grid;gap:8px}
+.oth-caption p{font-size:14px;color:var(--muted)}.oth-caption b{color:var(--ink);font-weight:500}
+.atlas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.specimen{border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(20,26,44,.55),rgba(9,12,21,.6));padding:20px;display:flex;flex-direction:column;gap:14px;transition:.35s;overflow:hidden}
+.specimen:hover{transform:translateY(-4px);border-color:rgba(240,196,122,.28);box-shadow:0 30px 70px -40px rgba(0,0,0,.9)}
+.spec-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.spec-level{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(240,196,122,.28);border-radius:999px;padding:4px 9px;background:rgba(240,196,122,.06);white-space:nowrap}
+.specimen h3{font-size:clamp(21px,2.1vw,27px);line-height:1.05}
+.specimen .spec-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.spec-vis{position:relative;border-radius:14px;border:1px solid var(--line-2);background:rgba(5,8,14,.45);padding:12px;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.spec-vis svg{width:100%;height:auto;max-height:180px}
+.spec-cap{font-size:12.5px;color:var(--muted);line-height:1.55}.spec-cap b{color:var(--ink);font-weight:500}
+.spec-tools{display:flex;gap:7px;flex-wrap:wrap}
+.spec-tools .chip{padding:6px 10px;font-size:11px}
+.mini-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:126px;aspect-ratio:1}
+.mini-cell{border-radius:3px;background:#123d34;position:relative}
+.mini-cell::after{content:"";position:absolute;inset:20%;border-radius:50%;opacity:0;transition:.3s}
+.mini-cell.b::after{background:radial-gradient(circle at 34% 30%,#5a6a86,#0b1220);opacity:1}
+.mini-cell.w::after{background:radial-gradient(circle at 34% 30%,#fff,#aab6cc);opacity:1}
+.mini-cell.probe{box-shadow:inset 0 0 0 1px rgba(95,227,207,.4)}
+.mini-cell.probe.b{background:rgba(95,227,207,.24)}
+.mini-cell.probe.w{background:rgba(245,143,174,.22)}
+.chessgrid{display:grid;grid-template-columns:repeat(8,1fr);width:176px;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.chesscell{display:grid;place-items:center;font-size:15px;line-height:1;user-select:none}
+.chesscell.light{background:#c8c2b3;color:#1a1a1a}
+.chesscell.dark{background:#5c6b7a;color:#101418}
+.specimen[data-mode="turn"] .chesscell.wpiece{box-shadow:inset 0 0 0 2px var(--teal)}
+.specimen[data-mode="castle"] .chesscell.castle{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 22px rgba(240,196,122,.3)}
+.specimen[data-mode="turn"] .spec-badge,.specimen[data-mode="castle"] .spec-badge{opacity:1;transform:none}
+.spec-badge{position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);background:rgba(5,8,14,.75);border:1px solid rgba(240,196,122,.35);border-radius:999px;padding:4px 9px;opacity:0;transform:translateY(-4px);transition:.25s}
+.warp-wrap{width:100%}.warp-wrap svg{width:100%;height:auto}
+.real-btn{position:absolute;bottom:10px;right:10px}
+.hallu{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1px solid rgba(255,127,140,.4);background:rgba(30,8,14,.8);border-radius:999px;padding:4px 9px;opacity:0;transform:scale(.9);transition:.3s}
+.hallu.show{opacity:1;transform:none}
+.synth{display:grid;gap:26px;margin-top:30px}
+.pipeline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:center;padding:clamp(20px,3vw,34px);border-radius:24px;border:1px solid var(--line);background:rgba(9,13,23,.55)}
+.pipe-node{padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:center}
+.pipe-node .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.pipe-node h4{font-size:clamp(18px,1.8vw,24px);margin-top:6px}
+.pipe-node p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.pipe-arrow{position:relative;height:2px;width:clamp(20px,4vw,60px);background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:9px}
+.pipe-arrow::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:7px solid var(--gold);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pipe-arrow i{position:absolute;top:50%;left:0;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--gold);animation:flow 2.6s linear infinite}
+@keyframes flow{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+.merksatz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.merk{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.45)}
+.merk .num{font-family:var(--serif);font-size:34px;color:rgba(240,196,122,.4);line-height:1}
+.merk h4{font-size:19px;margin:8px 0}.merk p{font-size:13px;color:var(--muted)}
+.caveat{padding:22px 24px;border-radius:18px;border:1px solid rgba(245,143,174,.22);background:rgba(30,12,20,.28);display:flex;gap:16px;align-items:flex-start}
+.caveat .sign{font-family:var(--serif);font-size:30px;color:var(--rose);line-height:.9}
+.caveat p{font-size:14px;color:var(--muted)}.caveat b{color:var(--ink);font-weight:500}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px;margin-top:26px}
+.sources a{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line-2);transition:.2s}
+.sources a:hover{color:var(--gold-2)}
+.sources .idx{font-family:var(--mono);font-size:9px;color:var(--faint)}
+footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
+.foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.foot-inner .fnote{font-size:12px;color:var(--faint);max-width:52ch}
+#fx{position:fixed;inset:0;z-index:90;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:28px;z-index:95;transform:translate(-50%,20px);opacity:0;transition:.35s;background:rgba(10,14,24,.92);border:1px solid rgba(240,196,122,.4);color:var(--ink);padding:12px 18px;border-radius:999px;font-size:12.5px;box-shadow:0 20px 50px -20px rgba(0,0,0,.9);backdrop-filter:blur(12px);max-width:min(90vw,520px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast b{color:var(--gold-2);font-weight:500}
+@media(max-width:960px){
+  .dots{display:none}.homo-status{grid-template-columns:1fr}.parity{grid-template-columns:1fr}
+  .oth-layout{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
+  .oth-side{grid-template-columns:1fr 1fr}.atlas{grid-template-columns:1fr}.trio{grid-template-columns:1fr}
+  .merksatz{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr;gap:10px}
+  .pipe-arrow{width:2px;height:30px;justify-self:center;background:linear-gradient(180deg,var(--teal),var(--gold))}
+  .pipe-arrow::after{right:50%;top:auto;bottom:-1px;transform:translateX(50%) rotate(90deg)}
+  .pipe-arrow i{left:50%;margin-left:-3px;animation:flowv 2.6s linear infinite}
+  @keyframes flowv{0%{top:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:100%;opacity:0}}
+  .sources{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .abs-stage{grid-template-columns:1fr}.abs-arrow{transform:rotate(90deg);justify-self:center}
+  .oth-side{grid-template-columns:1fr}.causal-verdict{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(46px,14vw,90px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span><div class="txt">Mentale Modelle</div></div>
+  <a class="top-link" href="#quellen">Quellen</a>
+</div>
+<nav class="dots" id="dots" aria-label="Abschnitte">
+  <a href="#hero"><span>Start</span></a><a href="#modell"><span>Modell</span></a><a href="#homomorphismus"><span>Homomorphismus</span></a><a href="#struktur"><span>Struktur</span></a><a href="#othello"><span>OthelloGPT</span></a><a href="#weltmodelle"><span>GPT-Welten</span></a><a href="#fazit"><span>Fazit</span></a>
+</nav>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<header class="hero" id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="wrap">
+    <div class="eyebrow reveal in">Mentale Modelle · Homomorphismen · GPT-Welten</div>
+    <h1 class="reveal in d1">Dein Kopf<br>ist eine Karte.<span class="line2">nicht das Gebiet.</span></h1>
+    <p class="sub reveal in d2">Ein <b>mentales Modell</b> ist die kleine Karte, die dein Gehirn von der Welt zeichnet. Gute Karten sind <b>Homomorphismen</b>: Sie lassen Details weg, aber die <b>Struktur</b> bleibt. Genau das passiert auch in GPTs.</p>
+    <div class="hero-actions reveal in d3"><a class="btn" href="#modell">Los geht’s <span aria-hidden="true">↓</span></a><a class="btn ghost" href="#homomorphismus">Direkt zum Homomorphismus</a></div>
+    <div class="hero-pills reveal in d4"><span>Craik 1943</span><span>Johnson-Laird 1983</span><span>Stachowiak 1973</span><span>OthelloGPT</span><span>Llama: Raum &amp; Zeit</span></div>
+  </div>
+  <div class="scroll-cue"><span>scrollen</span><i></i></div>
+</header>
+<main>
+<section id="modell">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">01 · Was ist ein Modell?</div>
+      <h2 class="title">Eine Karte, die <em>antizipiert</em>.</h2>
+      <p class="lede">Schon 1943 sagte Kenneth Craik: Der Geist baut „small-scale models“ der Wirklichkeit, um Ereignisse <b>vorherzusehen</b>. Ein Modell ist kein kleineres Original. Es ist eine <b>Auswahl</b> — und eine gute Auswahl behält die Beziehungen.</p>
+    </div>
+    <div class="glass card-pad reveal d1" style="margin-top:34px">
+      <div class="abs-stage">
+        <div class="abs-panel">
+          <span class="panel-tag">Wirklichkeit</span>
+          <svg viewBox="0 0 400 300" aria-label="Reiche Wirklichkeit mit Fluss, Straße, Häusern und vielen Details">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2740"/><stop offset="1" stop-color="#2c3550"/></linearGradient>
+              <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#274d3e"/><stop offset="1" stop-color="#17352c"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7f92"/><stop offset="1" stop-color="#174a5e"/></linearGradient>
+              <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a5a"/><stop offset="1" stop-color="#8f5233"/></linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#sky)"/>
+            <circle cx="330" cy="58" r="22" fill="#f0c47a" opacity=".85"/><circle cx="330" cy="58" r="38" fill="#f0c47a" opacity=".14"/>
+            <path d="M0 150 Q90 120 180 148 T400 138 V300 H0Z" fill="url(#grass)"/>
+            <path d="M-10 236 C70 210 120 260 200 236 S330 200 420 226" stroke="url(#water)" stroke-width="26" fill="none" stroke-linecap="round"/>
+            <path d="M-10 236 C70 210 120 260 200 236 S330 200 420 226" stroke="#64c9d8" stroke-width="2" fill="none" opacity=".55"/>
+            <path d="M60 300 C80 250 150 220 210 170 S330 120 380 96" stroke="#b9a58a" stroke-width="13" fill="none" stroke-linecap="round"/>
+            <path d="M60 300 C80 250 150 220 210 170 S330 120 380 96" stroke="#d8c7ad" stroke-width="1.5" stroke-dasharray="4 8" fill="none" opacity=".6"/>
+            <g>
+              <rect x="112" y="168" width="40" height="30" rx="3" fill="#d9c4a4"/><path d="M107 170 L132 148 L157 170Z" fill="url(#roof)"/><rect x="126" y="182" width="10" height="16" fill="#3a2a22"/><rect x="118" y="176" width="6" height="6" fill="#f6dfa9"/>
+              <rect x="262" y="150" width="46" height="34" rx="3" fill="#d9c4a4"/><path d="M256 152 L285 126 L314 152Z" fill="url(#roof)"/><rect x="278" y="166" width="12" height="18" fill="#3a2a22"/><rect x="268" y="158" width="7" height="7" fill="#f6dfa9"/>
+              <rect x="196" y="214" width="38" height="28" rx="3" fill="#d9c4a4"/><path d="M191 216 L215 194 L239 216Z" fill="url(#roof)"/><rect x="209" y="228" width="10" height="14" fill="#3a2a22"/>
+              <rect x="318" y="196" width="34" height="26" rx="3" fill="#d9c4a4"/><path d="M313 198 L335 178 L357 198Z" fill="url(#roof)"/>
+            </g>
+            <g fill="#2f6b4f"><circle cx="52" cy="140" r="13"/><circle cx="72" cy="152" r="10"/><circle cx="356" cy="128" r="12"/><circle cx="378" cy="140" r="9"/><circle cx="238" cy="110" r="11"/><circle cx="150" cy="120" r="10"/></g>
+            <g stroke="#5a3e2b" stroke-width="2"><path d="M52 152 v12"/><path d="M356 140 v10"/><path d="M238 121 v9"/></g>
+            <g fill="#8fd8c9" opacity=".7"><circle cx="168" cy="240" r="1.6"/><circle cx="176" cy="246" r="1.4"/><circle cx="184" cy="238" r="1.7"/><circle cx="290" cy="228" r="1.5"/><circle cx="298" cy="234" r="1.3"/></g>
+            <g stroke="#e9dcc4" stroke-width="1.4" fill="none" opacity=".7"><path d="M34 74 q6 -6 12 0 q6 -6 12 0"/><path d="M70 58 q5 -5 10 0 q5 -5 10 0"/></g>
+            <g><circle cx="200" cy="200" r="4" fill="#f0c47a"/><path d="M200 204 v10 M200 208 l-6 5 M200 208 l6 5 M200 214 l-5 8 M200 214 l5 8" stroke="#f0c47a" stroke-width="1.6" fill="none"/></g>
+            <g opacity=".5" fill="#9fb0c9"><circle cx="95" cy="82" r="1.2"/><circle cx="120" cy="66" r="1"/><circle cx="255" cy="70" r="1.3"/><circle cx="300" cy="92" r="1"/></g>
+          </svg>
+        </div>
+        <div class="abs-arrow">→</div>
+        <div class="abs-panel">
+          <span class="panel-tag">Modell</span>
+          <svg viewBox="0 0 400 300" aria-label="Vereinfachtes Modell: Fluss, Straße und vier Häuser bleiben, Details verschwinden">
+            <defs><linearGradient id="mgrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12212c"/><stop offset="1" stop-color="#0c1820"/></linearGradient></defs>
+            <rect width="400" height="300" fill="url(#mgrass)"/>
+            <g class="abs-detail" id="absDetailLayer">
+              <path d="M0 150 Q90 120 180 148 T400 138 V300 H0Z" fill="#18352d" opacity=".8"/>
+              <g fill="#2f6b4f" opacity=".8"><circle cx="52" cy="140" r="13"/><circle cx="72" cy="152" r="10"/><circle cx="356" cy="128" r="12"/><circle cx="378" cy="140" r="9"/><circle cx="238" cy="110" r="11"/><circle cx="150" cy="120" r="10"/><circle cx="300" cy="250" r="10"/><circle cx="90" cy="230" r="9"/></g>
+              <g fill="#8fd8c9" opacity=".5"><circle cx="168" cy="240" r="1.6"/><circle cx="176" cy="246" r="1.4"/><circle cx="184" cy="238" r="1.7"/><circle cx="290" cy="228" r="1.5"/></g>
+              <g><circle cx="200" cy="200" r="4" fill="#f0c47a" opacity=".8"/><path d="M200 204 v10 M200 208 l-6 5 M200 208 l6 5 M200 214 l-5 8 M200 214 l5 8" stroke="#f0c47a" stroke-width="1.6" fill="none" opacity=".7"/></g>
+              <g opacity=".6" fill="#9fb0c9"><circle cx="95" cy="82" r="1.2"/><circle cx="120" cy="66" r="1"/><circle cx="255" cy="70" r="1.3"/></g>
+            </g>
+            <path d="M-10 236 C70 210 120 260 200 236 S330 200 420 226" stroke="#2b7f92" stroke-width="20" fill="none" stroke-linecap="round" opacity=".95"/>
+            <path d="M60 300 C80 250 150 220 210 170 S330 120 380 96" stroke="#b9a58a" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/>
+            <g>
+              <rect x="112" y="168" width="40" height="30" rx="3" fill="#d9c4a4"/><path d="M107 170 L132 148 L157 170Z" fill="#a9653f"/>
+              <rect x="262" y="150" width="46" height="34" rx="3" fill="#d9c4a4"/><path d="M256 152 L285 126 L314 152Z" fill="#a9653f"/>
+              <rect x="196" y="214" width="38" height="28" rx="3" fill="#d9c4a4"/><path d="M191 216 L215 194 L239 216Z" fill="#a9653f"/>
+              <rect x="318" y="196" width="34" height="26" rx="3" fill="#d9c4a4"/><path d="M313 198 L335 178 L357 198Z" fill="#a9653f"/>
+            </g>
+            <g class="abs-rel" id="absRelLayer">
+              <g stroke="#f0c47a" stroke-width="1.2" stroke-dasharray="3 5" opacity=".7"><path d="M132 168 C120 140 150 118 180 126"/><path d="M152 182 C190 200 205 212 214 232"/><path d="M285 150 C300 165 320 180 334 196"/><path d="M158 240 C190 230 250 230 300 214"/></g>
+              <g fill="#f0c47a" font-family="JetBrains Mono, monospace" font-size="8" opacity=".85"><text x="126" y="120">Haus</text><text x="214" y="250">Fluss</text><text x="330" y="176">Straße</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="abs-controls">
+        <div class="row"><label for="absSlider">Vereinfachung</label><div class="abs-readout"><div>Details <b id="absDetail">100%</b></div><div>Struktur <b class="good">100%</b></div></div></div>
+        <input type="range" id="absSlider" min="0" max="100" value="18" aria-label="Vereinfachungsgrad">
+      </div>
+      <div class="abs-caption"><span class="mark">“</span><p>Die Karte lässt Farben, Bäume, Menschen weg. Aber Fluss, Straße und Häuser bleiben an ihrem Ort — <b>ihre Beziehungen überleben</b>. Das ist der Kern eines guten Modells.</p></div>
+    </div>
+  </div>
+</section>
+<section id="homomorphismus">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">02 · Der Homomorphismus</div>
+      <h2 class="title">Struktur bleibt, <em>Detail darf sterben</em>.</h2>
+      <p class="lede">Ein <b>Homomorphismus</b> ist eine Abbildung, die <b>Beziehungen erhält</b>: Was in der Welt verbunden ist, bleibt im Modell verbunden. Man darf zusammenlegen und vergessen — aber nicht die Struktur zerreißen. Probier es aus.</p>
+    </div>
+    <div class="homo reveal d1" style="margin-top:32px">
+      <div class="homo-stage"><svg id="homoSvg" viewBox="0 0 760 400" role="img" aria-label="Interaktive Abbildung eines Weltgraphen auf ein Modell"></svg></div>
+      <div class="homo-controls">
+        <button class="chip active" data-preset="homo">Homomorphismus</button>
+        <button class="chip" data-preset="broken">Kein Homomorphismus</button>
+        <button class="chip" data-preset="iso">Isomorphismus</button>
+        <span class="kicker" style="margin-left:auto">Klick = Abbildung wechseln</span>
+      </div>
+      <div class="homo-status">
+        <div class="badge-box" id="homoBadgeBox"><span class="label">Urteil</span><span class="badge" id="homoBadge">Homomorphismus</span><span class="formula" id="homoFormula"></span></div>
+        <div class="status-note"><p id="homoNote"></p><div class="kernel" id="homoKernel"></div></div>
+      </div>
+      <div class="trio">
+        <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#6fe0a8" stroke-width="1.4" fill="none"><path d="M20 26 L60 10 M60 10 L100 26 M100 26 L60 42 M60 42 L20 26"/></g><g fill="#6fe0a8"><circle cx="20" cy="26" r="4"/><circle cx="60" cy="10" r="4"/><circle cx="100" cy="26" r="4"/><circle cx="60" cy="42" r="4"/></g></svg></div><h4>Isomorphismus</h4><p>1:1, verlustfrei. Gleiche Struktur, nur andere Namen. Der Grenzfall ohne Vergessen.</p></div>
+        <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#f0c47a" stroke-width="1.4" fill="none"><path d="M16 26 L52 10 M52 10 L88 26 M88 26 L52 42 M52 42 L16 26"/><path d="M70 26 L108 26" stroke-dasharray="3 3"/></g><g fill="#f0c47a"><circle cx="16" cy="26" r="4"/><circle cx="52" cy="10" r="4"/><circle cx="88" cy="26" r="4"/><circle cx="52" cy="42" r="4"/><circle cx="108" cy="26" r="4" opacity=".5"/></g></svg></div><h4>Homomorphismus</h4><p>Vereinfachen erlaubt: Mehrere Dinge werden eins. Die Beziehungen müssen aber stimmen.</p></div>
+        <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#ff7f8c" stroke-width="1.4" fill="none"><path d="M16 26 L52 10"/><path d="M52 10 L88 26" stroke-dasharray="3 3"/><path d="M88 26 L52 42"/><path d="M52 42 L16 26" stroke-dasharray="3 3"/></g><g fill="#ff7f8c"><circle cx="16" cy="26" r="4"/><circle cx="52" cy="10" r="4"/><circle cx="88" cy="26" r="4"/><circle cx="52" cy="42" r="4"/></g><path d="M60 8 l10 10" stroke="#ff7f8c" stroke-width="2"/></svg></div><h4>Kein Homomorphismus</h4><p>Die Pfeile passen nicht mehr. Das Modell sieht ähnlich aus — aber die Struktur ist kaputt.</p></div>
+      </div>
+    </div>
+    <div class="parity reveal d2">
+      <div class="parity-lab">
+        <div class="kicker">Formel-Labor · Parität</div>
+        <div class="eq" id="parityEq"></div>
+        <div class="slider-row"><label for="aRange">a <b id="aVal">3</b></label><input type="range" id="aRange" min="0" max="15" value="3"></div>
+        <div class="slider-row"><label for="bRange">b <b id="bVal">5</b></label><input type="range" id="bRange" min="0" max="15" value="5"></div>
+        <p class="small">Ob du zuerst addierst und dann „gerade/ungerade“ bestimmst — oder erst die Paritäten nimmst und sie kombinierst: Es kommt dasselbe heraus.</p>
+      </div>
+      <div class="parity-vis">
+        <div class="funnel">
+          <div class="funnel-row"><span style="width:52px;color:var(--faint)">Welt</span><span class="ball even" id="ballA">3</span><span class="arrow">+</span><span class="ball odd" id="ballB">5</span><span class="arrow">→</span><span class="gate mod">mod 2</span><span class="ball even" id="ballSum">0</span></div>
+          <div class="funnel-row" style="color:var(--faint)">↓ &nbsp; oder erst vereinfachen</div>
+          <div class="funnel-row"><span style="width:52px;color:var(--faint)">Modell</span><span class="ball even" id="ballPa">1</span><span class="arrow">⊕</span><span class="ball odd" id="ballPb">1</span><span class="arrow">→</span><span class="gate xor">XOR</span><span class="ball even" id="ballOut">0</span></div>
+        </div>
+        <p class="small" style="text-align:center">Zwei Wege, ein Ergebnis. <span style="color:var(--teal)">Das ist Strukturerhaltung.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="struktur">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">03 · Gut oder schlecht?</div>
+      <h2 class="title">Nicht die Knoten zählen. <em>Die Pfeile.</em></h2>
+      <p class="lede">Zwei Modelle können dieselben Dinge enthalten — und trotzdem ist nur eines gut. Entscheidend ist, ob die <b>kausale Struktur</b> erhalten bleibt. Klicke einen Auslöser und vergleiche die Vorhersage.</p>
+    </div>
+    <div class="causal reveal d1">
+      <div class="causal-stage"><svg id="causalSvg" viewBox="0 0 760 360" role="img" aria-label="Vergleich eines guten und eines schlechten Kausalmodells"></svg></div>
+      <div class="causal-controls">
+        <span class="kicker">Eingriff:</span>
+        <button class="chip active" data-cause="R">Regen</button><button class="chip" data-cause="N">Nasse Straße</button><button class="chip" data-cause="G">Rutschig</button><button class="chip" data-cause="U">Unfall</button>
+        <span class="kicker" style="margin-left:auto">Beide Modelle sehen, was folgt</span>
+      </div>
+      <div class="causal-verdict">
+        <div class="verdict" id="verdictGood"><div><div class="v-label">Gutes Modell</div><div class="v-val">Unfall?</div></div><span class="badge" id="goodVal">–</span></div>
+        <div class="verdict" id="verdictBad"><div><div class="v-label">Schlechtes Modell</div><div class="v-val">Unfall?</div></div><span class="badge" id="badVal">–</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="othello">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">04 · Ein Spiel, ein Weltmodell</div>
+      <h2 class="title">Das Brett <em>im Kopf</em> der Maschine.</h2>
+      <p class="lede">OthelloGPT wurde nur darauf trainiert, den nächsten Zug vorherzusagen — nie auf das Brett. Trotzdem entsteht innen eine <b>lineare Karte des Bretts</b>. Spiel ein paar Züge und sieh zu, wie die „Neuronen“ mitziehen.</p>
+    </div>
+    <div class="oth-layout reveal d1">
+      <div class="oth-board-wrap"><div class="oth-board" id="othBoard" aria-label="Othello-Spielbrett 6 mal 6"></div>
+        <div class="oth-btns"><button class="btn ghost" id="othAuto">Zufallszug</button><button class="btn ghost" id="othReset">Neu</button></div>
+      </div>
+      <div class="oth-side">
+        <div class="oth-panel">
+          <h4>Spielzustand</h4>
+          <div class="oth-stats"><span class="stat"><i class="b"></i><span id="scoreB">2</span></span><span class="stat"><i class="w"></i><span id="scoreW">2</span></span></div>
+          <p class="oth-status" id="othStatus" style="margin-top:10px"></p>
+          <div class="oth-caption">
+            <p><b>Was passiert:</b> Jeder Zug verändert das interne Brett. Die Probe liest es fast perfekt aus.</p>
+            <p><b>Warum das zählt:</b> Eine Karte, die Züge und Belegung erhält, ist ein Homomorphismus des Spiels.</p>
+          </div>
+        </div>
+        <div class="probe-wrap">
+          <div class="probe-head"><span>Interne Aktivierung</span><span class="probe-acc">Probe: 99,1 %</span></div>
+          <div class="probe-grid" id="probeGrid" aria-label="Interne Aktivierungen"></div>
+          <div class="probe-legend"><span>Weiß −</span><span>leer 0</span><span>Schwarz +</span></div>
+          <div class="oth-btns"><button class="btn tiny" id="othIntervene">Intervention testen</button></div>
+        </div>
+      </div>
+      <div class="oth-side">
+        <div class="oth-panel">
+          <h4>Die Beweise</h4>
+          <p class="small" style="line-height:1.7"><b style="color:var(--teal)">1 · Probe:</b> Ein linearer Klassifikator liest die Brettbelegung aus den Aktivierungen.<br><br><b style="color:var(--gold-2)">2 · Intervention:</b> Ändert man die Aktivierung einer Zelle, ändert sich die Zugvorhersage.<br><br><b style="color:var(--rose)">3 · Grenze:</b> Das Modell hat nur das Brett — nicht die Absicht, die Geschichte, die Welt drumherum.</p>
+        </div>
+        <div class="oth-panel">
+          <h4>Die Kette</h4>
+          <p class="small" style="line-height:1.8">Züge → Aktivierungen → Brettzustand → nächster Zug</p>
+          <p class="small" style="margin-top:8px;color:var(--faint)">Quelle: Li et al. 2023 · Nanda 2023 · Yuan &amp; Søgaard 2025</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="weltmodelle">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">05 · Jenseits von Othello</div>
+      <h2 class="title">Wie weit trägt die <em>Karte</em>?</h2>
+      <p class="lede">Othello ist winzig und regelhaft. Reale GPT-Welten sind größer: Schach, Geografie, Geschichte — und irgendwann die unordentliche Welt. Der Grad an Strukturerhaltung entscheidet, wie viel ein Modell wirklich versteht.</p>
+    </div>
+    <div class="atlas reveal d1">
+      <article class="specimen">
+        <div class="spec-head"><div><div class="spec-level">Stufe 1 · Spiel</div><h3>Othello</h3><div class="spec-sub">64 Zellen, perfekte Regeln</div></div></div>
+        <div class="spec-vis"><div class="mini-grid" id="miniOth" aria-label="Mini-Othello-Brett"></div></div>
+        <div class="spec-tools"><button class="chip" id="miniProbe">Probe anzeigen</button><span class="source">Li et al. 2023</span></div>
+        <p class="spec-cap"><b>Fast isomorph:</b> Die interne Karte entspricht dem Brett. Was fehlt, ist der Rest der Welt.</p>
+      </article>
+      <article class="specimen" id="chessCard" data-mode="board">
+        <div class="spec-head"><div><div class="spec-level">Stufe 2 · Spiel</div><h3>Schach</h3><div class="spec-sub">Brett + unsichtbare Zustände</div></div></div>
+        <div class="spec-vis"><div class="chessgrid" id="chessGrid" aria-label="Schachbrett"></div><span class="spec-badge" id="chessBadge">Weiß am Zug</span></div>
+        <div class="spec-tools"><button class="chip active" data-chess="board">Brett</button><button class="chip" data-chess="turn">Am Zug</button><button class="chip" data-chess="castle">Rochade</button><span class="source">Karvonen 2024</span></div>
+        <p class="spec-cap"><b>Mehr als Figuren:</b> Das Modell rekonstruiert auch latente Variablen wie „wer am Zug ist“ und Rochaderechte.</p>
+      </article>
+      <article class="specimen">
+        <div class="spec-head"><div><div class="spec-level">Stufe 3 · Weltwissen</div><h3>Raum &amp; Zeit</h3><div class="spec-sub">Llama-2, lineare Koordinaten</div></div></div>
+        <div class="spec-vis">
+          <div class="warp-wrap"><svg id="spaceSvg" viewBox="0 0 360 200" aria-label="Stilisierte Karte; Modell verzerrt Distanzen, erhält Nachbarschaft"></svg></div>
+          <span class="spec-badge" style="opacity:1;transform:none" id="spaceBadge">Modellkarte</span>
+        </div>
+        <div class="spec-tools"><span class="kicker" style="align-self:center">Verzerrung</span><input type="range" id="warpRange" min="0" max="100" value="55" style="flex:1;min-width:90px"><span class="source">Gurnee &amp; Tegmark 2024</span></div>
+        <p class="spec-cap"><b>Struktur statt Maßstab:</b> Entfernungen werden verzerrt, aber Nachbarschaften und Reihenfolgen bleiben — ein Homomorphismus des Raums.</p>
+      </article>
+      <article class="specimen">
+        <div class="spec-head"><div><div class="spec-level">Stufe 4 · Realität</div><h3>Die echte Welt</h3><div class="spec-sub">Lücken, Kontext, Fehler</div></div></div>
+        <div class="spec-vis">
+          <svg id="realSvg" viewBox="0 0 360 200" aria-label="Unvollständiges Weltmodell mit Lücken und falschen Kanten"></svg>
+          <span class="hallu" id="halluTag">falsch, aber selbstsicher</span>
+          <button class="btn tiny real-btn" id="realBtn">Vorhersage testen</button>
+        </div>
+        <div class="spec-tools"><span class="source">Yuan &amp; Søgaard 2026 · MetaOthello 2026</span></div>
+        <p class="spec-cap"><b>Teilweise Karte:</b> Manche Relationen fehlen oder sind falsch. Ein Weltmodell ist kein Beweis für Verstehen.</p>
+      </article>
+    </div>
+    <div class="caveat reveal d2" style="margin-top:22px"><span class="sign">!</span><p><b>Wichtig:</b> „Weltmodell“ heißt nicht „Welt“. Probes können korreliert statt kausal sein, und Folgearbeiten zeigen: Modelle sind oft <b>nicht sound</b> — sie erzeugen gültig wirkende, aber falsche Züge. Die Karte bleibt ein Ausschnitt.</p></div>
+  </div>
+</section>
+<section id="fazit">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">06 · Der Bogen</div>
+      <h2 class="title">Klein, aber <em>strukturtreu</em>.</h2>
+      <p class="lede">Mensch und Maschine tun dasselbe: Sie komprimieren die Welt zu einer Karte, die Vorhersagen erlaubt. Der Unterschied liegt nicht im Prinzip — sondern darin, <b>welche Struktur</b> erhalten bleibt.</p>
+    </div>
+    <div class="synth reveal d1">
+      <div class="pipeline">
+        <div class="pipe-node"><div class="k">Original</div><h4>Wirklichkeit</h4><p>zu groß, zu detailliert</p></div>
+        <div class="pipe-arrow"><i></i></div>
+        <div class="pipe-node"><div class="k">Abbildung</div><h4>Homomorphismus</h4><p>Beziehungen bleiben</p></div>
+        <div class="pipe-arrow"><i></i></div>
+        <div class="pipe-node"><div class="k">Nutzen</div><h4>Vorhersage</h4><p>klein, schnell, nützlich</p></div>
+      </div>
+      <div class="merksatz">
+        <div class="merk"><div class="num">01</div><h4>Die Karte ist nicht das Gebiet.</h4><p>Kein Modell enthält alles. Gute Modelle wissen, was sie weglassen dürfen.</p></div>
+        <div class="merk"><div class="num">02</div><h4>Gut heißt strukturtreu.</h4><p>Nicht die Anzahl der Details zählt, sondern ob die relevanten Relationen überleben.</p></div>
+        <div class="merk"><div class="num">03</div><h4>Auch GPTs tragen Karten.</h4><p>Von Othello bis Raum und Zeit: Intern entstehen strukturierte Repräsentationen — aber immer nur Ausschnitte.</p></div>
+      </div>
+      <div class="caveat"><span class="sign">≈</span><p><b>Die ehrliche Pointe:</b> „Mentale Modelle sind Homomorphismen“ ist eine <b>Idealvorstellung</b>, keine Garantie. Reale Modelle sind partiell, fuzzy, kontextabhängig und manchmal inkonsistent. Der Homomorphismus ist die Brille, mit der man sieht, <i>was</i> ein Modell bewahrt — und was es opfert.</p></div>
+    </div>
+    <div id="quellen" style="margin-top:44px" class="reveal d2">
+      <div class="eyebrow">Quellen &amp; Primärliteratur</div>
+      <div class="sources">
+        <a href="https://en.wikipedia.org/wiki/Mental_model" target="_blank" rel="noopener"><span class="idx">01</span><span>Wikipedia (EN): Mental model</span></a>
+        <a href="https://de.wikipedia.org/wiki/Mentales_Modell" target="_blank" rel="noopener"><span class="idx">02</span><span>Wikipedia (DE): Mentales Modell</span></a>
+        <a href="https://en.wikipedia.org/wiki/Homomorphism" target="_blank" rel="noopener"><span class="idx">03</span><span>Wikipedia: Homomorphismus</span></a>
+        <a href="https://archive.org/details/natureofexplanat0000crai" target="_blank" rel="noopener"><span class="idx">04</span><span>Craik 1943: The Nature of Explanation</span></a>
+        <a href="https://www.hup.harvard.edu/books/9780674568822" target="_blank" rel="noopener"><span class="idx">05</span><span>Johnson-Laird 1983: Mental Models</span></a>
+        <a href="https://link.springer.com/book/10.1007/978-3-7091-8260-4" target="_blank" rel="noopener"><span class="idx">06</span><span>Stachowiak 1973: Allgemeine Modelltheorie</span></a>
+        <a href="https://arxiv.org/abs/2210.13382" target="_blank" rel="noopener"><span class="idx">07</span><span>Li et al. 2023: Emergent World Representations (OthelloGPT)</span></a>
+        <a href="https://arxiv.org/abs/2403.15498" target="_blank" rel="noopener"><span class="idx">08</span><span>Karvonen 2024: World Models in Chess-Playing LMs</span></a>
+        <a href="https://arxiv.org/abs/2310.02207" target="_blank" rel="noopener"><span class="idx">09</span><span>Gurnee &amp; Tegmark 2024: Language Models Represent Space and Time</span></a>
+        <a href="https://arxiv.org/abs/2503.04421" target="_blank" rel="noopener"><span class="idx">10</span><span>Yuan &amp; Søgaard 2025: Revisiting the Othello World Model</span></a>
+        <a href="https://arxiv.org/abs/2602.05903" target="_blank" rel="noopener"><span class="idx">11</span><span>2026: Verification of the Implicit World Model (Soundness)</span></a>
+        <a href="https://arxiv.org/abs/2602.23164" target="_blank" rel="noopener"><span class="idx">12</span><span>2026: MetaOthello — many world models in one transformer</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot-inner">
+    <div><div class="brand" style="pointer-events:auto"><span class="dot"></span><div class="txt">Dein Kopf ist eine Karte</div></div><p class="fnote" style="margin-top:12px">Eine interaktive Synthese aus Kognitionspsychologie und Mechanistic Interpretability. Alle Visualisierungen sind didaktische Modelle — keine Messdaten.</p></div>
+    <a class="btn ghost" href="#hero">↑ zurück nach oben</a>
+  </div>
+</footer>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let toastTimer=null;
+function toast(html){
+  const t=$('#toast'); if(!t) return;
+  t.innerHTML=html; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const fx=$('#fx'); const fxc=fx?fx.getContext('2d'):null; let particles=[];
+function sizeFx(){ if(!fx) return; fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; fx.style.width=innerWidth+'px'; fx.style.height=innerHeight+'px'; fxc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+if(fx){ sizeFx(); addEventListener('resize',sizeFx); }
+function burst(x,y,n=28){
+  if(!fx) return;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=1.5+Math.random()*4.5; particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,life:1,col:Math.random()<.5?'#f0c47a':(Math.random()<.5?'#5fe3cf':'#f5a3bf'),r:1.5+Math.random()*2.5}); }
+  if(!fx.dataset.loop){ fx.dataset.loop='1'; requestAnimationFrame(stepFx); }
+}
+function stepFx(){
+  if(!fxc) return;
+  fxc.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.08; p.vx*=.99; p.life-=.018;
+    fxc.globalAlpha=Math.max(p.life,0); fxc.fillStyle=p.col; fxc.beginPath(); fxc.arc(p.x,p.y,p.r,0,7); fxc.fill(); });
+  fxc.globalAlpha=1;
+  if(particles.length){ requestAnimationFrame(stepFx); } else { fx.dataset.loop=''; }
+}
+const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+const bar=$('#progressBar');
+function onScroll(){
+  const h=document.documentElement.scrollHeight-innerHeight;
+  if(bar) bar.style.transform='scaleX('+(h>0?clamp(scrollY/h,0,1):0)+')';
+  const links=$$('#dots a');
+  let best=null,bestD=1e9;
+  links.forEach(a=>{ const id=a.getAttribute('href').slice(1); const el=document.getElementById(id); if(!el) return; const r=el.getBoundingClientRect(); const d=Math.abs(r.top+r.height*.35-innerHeight*.45); if(d<bestD){bestD=d;best=a;} });
+  links.forEach(a=>a.classList.toggle('active',a===best));
+}
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+function initHero(){
+  const c=$('#heroCanvas'); if(!c) return;
+  const ctx=c.getContext('2d'); let w=0,h=0,dpr=1;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N=10; let mx=0,my=0;
+  function resize(){ dpr=Math.min(devicePixelRatio||1,2); w=c.clientWidth; h=c.clientHeight; c.width=w*dpr; c.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); addEventListener('resize',resize);
+  addEventListener('pointermove',e=>{ const r=c.getBoundingClientRect(); mx=(e.clientX-r.left)/Math.max(r.width,1)-.5; my=(e.clientY-r.top)/Math.max(r.height,1)-.5; },{passive:true});
+  let t=0;
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    const cx=w/2, cy=h*.5, R=Math.min(w,h)*.36;
+    const pts=[];
+    for(let i=0;i<N;i++){
+      if(i===0){ pts.push({x:cx+mx*24,y:cy+my*24,r:5.5}); continue; }
+      const a=(i/N)*Math.PI*2+t*.06;
+      const rr=R*(1+.05*Math.sin(t*1.1+i*1.7));
+      pts.push({x:cx+Math.cos(a)*rr+mx*44, y:cy+Math.sin(a)*rr*.72+my*44, r:2.4+2*Math.abs(Math.sin(t+i))});
+    }
+    ctx.lineWidth=1;
+    for(let i=1;i<N;i++){
+      const j=i<N-1?i+1:1;
+      ctx.strokeStyle='rgba(95,227,207,'+(.05+.035*Math.sin(t+i))+')';
+      ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke();
+      ctx.strokeStyle='rgba(240,196,122,'+(.05+.04*Math.sin(t*1.3+i))+')';
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); ctx.lineTo(pts[i].x,pts[i].y); ctx.stroke();
+    }
+    pts.forEach((p,i)=>{
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*7);
+      const col=i===0?'240,196,122':'182,164,255';
+      g.addColorStop(0,'rgba('+col+',.34)'); g.addColorStop(1,'rgba('+col+',0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*7,0,7); ctx.fill();
+      ctx.fillStyle=i===0?'#ffe6b8':'#cbbdff'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+    });
+    if(!reduced) t+=.006; else t=.4;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+initHero();
+function initAbstraction(){
+  const s=$('#absSlider'); if(!s) return;
+  const detail=$('#absDetailLayer'), rel=$('#absRelLayer'), out=$('#absDetail');
+  function upd(){ const v=+s.value/100; if(detail) detail.style.opacity=String(1-v*.9); if(rel) rel.style.opacity=String(.18+v*.82); if(out) out.textContent=Math.round(100-v*88)+'%'; }
+  s.addEventListener('input',upd); upd();
+}
+initAbstraction();
+const WN={A:{x:120,y:110,label:'A'},B:{x:300,y:110,label:'B'},C:{x:300,y:300,label:'C'},D:{x:120,y:300,label:'D'}};
+const WE=[['A','B'],['B','C'],['C','D'],['D','A']];
+const HOMO_PRESETS={
+  homo:{model:{X:{x:600,y:150,label:'X'},Y:{x:600,y:270,label:'Y'}},mEdges:[['X','Y']],map:{A:'X',B:'Y',C:'X',D:'Y'},name:'Homomorphismus',kind:'good',
+    note:'A und C werden zu X, B und D zu Y. Jede der vier Bekanntschaften landet auf der Beziehung X–Y. Die Unterscheidung A/C und B/D fällt weg — die Struktur bleibt.'},
+  broken:{model:{X:{x:600,y:150,label:'X'},Y:{x:600,y:270,label:'Y'}},mEdges:[['X','Y']],map:{A:'X',B:'X',C:'Y',D:'Y'},name:'Kein Homomorphismus',kind:'bad',
+    note:'A und B werden zu X, C und D zu Y. Die Bekanntschaften A–B und C–D müssten zu Selbstbeziehungen X–X und Y–Y werden. Die gibt es im Modell nicht — die Struktur bricht.'},
+  iso:{model:{W:{x:520,y:110,label:'W'},X:{x:680,y:110,label:'X'},Y:{x:680,y:300,label:'Y'},Z:{x:520,y:300,label:'Z'}},mEdges:[['W','X'],['X','Y'],['Y','Z'],['Z','W']],map:{A:'W',B:'X',C:'Y',D:'Z'},name:'Isomorphismus',kind:'iso',
+    note:'Vier Welt-Knoten, vier Modell-Knoten, eins zu eins. Aus A–B wird W–X, aus B–C wird X–Y und so weiter. Nichts wird vergessen: die verlustfreie Spezialform.'}
+};
+let homoPreset='homo';
+function hasEdge(edges,a,b){ return edges.some(([u,v])=>(u===a&&v===b)||(u===b&&v===a)); }
+function renderHomo(animate){
+  const svg=$('#homoSvg'); if(!svg) return;
+  const p=HOMO_PRESETS[homoPreset]; const mn=p.model;
+  const modelX=Object.values(mn).reduce((s,n)=>s+n.x,0)/Object.keys(mn).length;
+  const modelY=Object.values(mn).reduce((s,n)=>s+n.y,0)/Object.keys(mn).length;
+  const evals=WE.map(([u,v])=>({u,v,a:p.map[u],b:p.map[v],ok:hasEdge(p.mEdges,p.map[u],p.map[v])}));
+  const preserved=evals.filter(e=>e.ok).length;
+  const valid=preserved===WE.length;
+  const images=new Set(Object.values(p.map));
+  const bijective=images.size===Object.keys(WN).length && images.size===Object.keys(mn).length;
+  const kind=!valid?'bad':(bijective?'iso':'good');
+  const groups={};
+  Object.keys(WN).forEach(k=>{ const m=p.map[k]; (groups[m]=groups[m]||[]).push(k); });
+  let s='';
+  s+='<defs>';
+  s+='<marker id="ahGood" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#5fe3cf"/></marker>';
+  s+='<marker id="ahBad" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#ff7f8c"/></marker>';
+  s+='</defs>';
+  s+='<rect x="18" y="56" width="384" height="312" rx="20" fill="rgba(95,227,207,.035)" stroke="rgba(95,227,207,.14)"/>';
+  s+='<rect x="486" y="56" width="256" height="312" rx="20" fill="rgba(182,164,255,.045)" stroke="rgba(182,164,255,.16)"/>';
+  s+='<text x="210" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">WELT</text>';
+  s+='<text x="614" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">MODELL</text>';
+  Object.keys(WN).forEach(k=>{ const w=WN[k], m=mn[p.map[k]]; const mx=(w.x+m.x)/2, my=(w.y+m.y)/2; s+='<path class="map-line" d="M'+w.x+' '+w.y+' Q'+mx+' '+my+' '+m.x+' '+m.y+'" fill="none" stroke="rgba(240,196,122,.20)" stroke-width="1.2" stroke-dasharray="2 5"/>'; });
+  evals.forEach(e=>{ const a=WN[e.u], b=WN[e.v]; const cls=e.ok?'good':'bad'; const col=e.ok?'#5fe3cf':'#ff7f8c'; const dash=e.ok?'':' stroke-dasharray="5 4"'; s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+col+'" stroke-width="2.2" opacity="'+(e.ok?.8:.9)+'"'+dash+' marker-end="url(#'+(e.ok?'ahGood':'ahBad')+')"/>'; });
+  Object.keys(WN).forEach(k=>{ const n=WN[k]; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="31" fill="rgba(240,196,122,.08)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#141a2b" stroke="rgba(240,196,122,.6)" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#ffe6b8">'+n.label+'</text></g>'; });
+  Object.keys(mn).forEach(k=>{ const n=mn[k]; const merged=(groups[k]||[]).length>1; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="'+ (merged?34:28) +'" fill="rgba(182,164,255,.10)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#161428" stroke="rgba(182,164,255,'+(merged?.85:.55)+')" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#d9d0ff">'+n.label+'</text>'+(merged?'<text x="'+n.x+'" y="'+(n.y+42)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#6c7590">'+groups[k].join('+')+'</text>':'')+'</g>'; });
+  svg.innerHTML=s;
+  const badge=$('#homoBadge'), box=$('#homoBadgeBox'), note=$('#homoNote'), kernel=$('#homoKernel'), formula=$('#homoFormula');
+  badge.textContent=p.name; badge.className='badge '+kind; box.className='badge-box '+kind;
+  note.textContent=p.note;
+  formula.textContent='f: {'+Object.keys(WN).join(',')+'} → {'+Object.keys(mn).join(',')+'} · '+preserved+' / '+WE.length+' Beziehungen erhalten';
+  kernel.innerHTML=Object.keys(groups).map(k=>'<span><b>'+k+'</b> ← '+groups[k].join(', ')+'</span>').join('')+'<span>Kern = weggelassene Unterscheidung</span>';
+  if(animate && valid){
+    const r=svg.getBoundingClientRect();
+    const sx=r.left+(modelX/760)*r.width, sy=r.top+(modelY/400)*r.height;
+    burst(sx,sy, kind==='iso'?40:26);
+    toast(kind==='iso'?'<b>Isomorphismus:</b> verlustfrei — gleiche Struktur, neue Namen.':'<b>Homomorphismus:</b> Struktur erhalten, Details bewusst weggelassen.');
+  }
+  $$('.homo-controls .chip').forEach(c=>c.classList.toggle('active',c.dataset.preset===homoPreset));
+}
+function initHomo(){
+  if(!$('#homoSvg')) return;
+  $$('.homo-controls .chip').forEach(c=>c.addEventListener('click',()=>{ homoPreset=c.dataset.preset; renderHomo(true); }));
+  renderHomo(false);
+}
+initHomo();
+function initParity(){
+  const aR=$('#aRange'), bR=$('#bRange'); if(!aR||!bR) return;
+  const aV=$('#aVal'), bV=$('#bVal'), eq=$('#parityEq');
+  const balls={A:$('#ballA'),B:$('#ballB'),Sum:$('#ballSum'),Pa:$('#ballPa'),Pb:$('#ballPb'),Out:$('#ballOut')};
+  function setBall(el,txt,val){ if(!el) return; el.textContent=String(txt); el.classList.remove('even','odd','flip'); void el.offsetWidth; el.classList.add(val?'odd':'even','flip'); }
+  function upd(){
+    const a=+aR.value, b=+bR.value; const s=a+b; const pa=a&1, pb=b&1, out=pa^pb, sp=s&1;
+    aV.textContent=a; bV.textContent=b;
+    if(eq) eq.innerHTML='<div>(<span class="n">'+a+'</span> + <span class="n">'+b+'</span>) mod 2 = <span class="res">'+sp+'</span></div><div>(<span class="n">'+a+'</span> mod 2) ⊕ (<span class="n">'+b+'</span> mod 2) = <span class="res2">'+out+'</span></div>';
+    setBall(balls.A,a,pa); setBall(balls.B,b,pb); setBall(balls.Sum,sp,sp); setBall(balls.Pa,pa,pa); setBall(balls.Pb,pb,pb); setBall(balls.Out,out,out);
+  }
+  aR.addEventListener('input',upd); bR.addEventListener('input',upd); upd();
+}
+initParity();
+const CAUSAL_NODES={R:{label:'Regen',sub:'Auslöser'},N:{label:'Nasse Str.',sub:''},G:{label:'Rutschig',sub:''},U:{label:'Unfall',sub:'Folge'}};
+const CAUSAL_GOOD=[['R','N'],['N','G'],['G','U']];
+const CAUSAL_BAD=[['R','N'],['N','G'],['G','R'],['U','G']];
+const CAUSAL_X={R:100,N:288,G:476,U:640};
+let causeTimers=[];
+function cReach(start,edges){ const adj={}; edges.forEach(([u,v])=>{(adj[u]=adj[u]||[]).push(v)}); const seen=new Set([start]); const q=[start]; while(q.length){ const u=q.shift(); (adj[u]||[]).forEach(v=>{ if(!seen.has(v)){ seen.add(v); q.push(v); } }); } return seen; }
+function renderCausal(){
+  const svg=$('#causalSvg'); if(!svg) return;
+  const rows=[{k:'good',y:118,edges:CAUSAL_GOOD,label:'GUTES MODELL',col:'#5fe3cf'},{k:'bad',y:282,edges:CAUSAL_BAD,label:'SCHLECHTES MODELL',col:'#ff7f8c'}];
+  let s='<defs><marker id="cg" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0 0 L7 3.2 L0 6.4Z" fill="#5fe3cf"/></marker><marker id="cb" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0 0 L7 3.2 L0 6.4Z" fill="#ff7f8c"/></marker></defs>';
+  rows.forEach(r=>{
+    s+='<text x="16" y="'+(r.y-58)+'" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="3" fill="'+(r.k==='good'?'#5fe3cf':'#ff7f8c')+'" opacity=".7">'+r.label+'</text>';
+    r.edges.forEach(([u,v])=>{ const a=CAUSAL_X[u], b=CAUSAL_X[v]; s+='<line class="ce" data-row="'+r.k+'" data-u="'+u+'" data-v="'+v+'" x1="'+a+'" y1="'+r.y+'" x2="'+b+'" y2="'+r.y+'" stroke="'+r.col+'" stroke-width="2.2" opacity=".28" marker-end="url(#'+(r.k==='good'?'cg':'cb')+')"/>'; });
+    Object.keys(CAUSAL_NODES).forEach(k=>{ const x=CAUSAL_X[k]; s+='<g class="cn" id="cn-'+r.k+'-'+k+'" data-row="'+r.k+'" data-id="'+k+'"><circle cx="'+x+'" cy="'+r.y+'" r="34" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.14)" stroke-width="1.3"/><text x="'+x+'" y="'+(r.y-1)+'" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#a4adc2">'+CAUSAL_NODES[k].label+'</text><text x="'+x+'" y="'+(r.y+12)+'" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" fill="#6c7590">'+CAUSAL_NODES[k].sub+'</text></g>'; });
+  });
+  svg.innerHTML=s;
+}
+function runCausal(cause){
+  causeTimers.forEach(t=>clearTimeout(t)); causeTimers=[];
+  const good=cReach(cause,CAUSAL_GOOD), bad=cReach(cause,CAUSAL_BAD);
+  const levels={good:{},bad:{}};
+  [['good',CAUSAL_GOOD,good],['bad',CAUSAL_BAD,bad]].forEach(([k,edges,reach])=>{
+    const adj={}; edges.forEach(([u,v])=>{(adj[u]=adj[u]||[]).push(v)});
+    const seen={[cause]:0}; const q=[cause];
+    while(q.length){ const u=q.shift(); (adj[u]||[]).forEach(v=>{ if(seen[v]===undefined){ seen[v]=seen[u]+1; q.push(v); } }); }
+    levels[k]=seen;
+  });
+  [['good',good],['bad',bad]].forEach(([k,reach])=>{
+    Object.keys(CAUSAL_NODES).forEach(id=>{
+      const el=document.getElementById('cn-'+k+'-'+id); if(!el) return;
+      el.classList.remove('lit');
+      const lv=levels[k][id];
+      if(lv!==undefined){ causeTimers.push(setTimeout(()=>{ el.classList.add('lit'); if(lv===0) burst(el.getBoundingClientRect().left+34,el.getBoundingClientRect().top+34,14); },lv*190)); }
+    });
+    $$('#causalSvg .ce[data-row="'+k+'"]').forEach(e=>{
+      e.classList.remove('lit');
+      const u=e.dataset.u, v=e.dataset.v;
+      if(reach.has(u)&&reach.has(v)){ const lv=Math.max(levels[k][u]||0,levels[k][v]||0); causeTimers.push(setTimeout(()=>e.classList.add('lit'),lv*190+90)); }
+    });
+  });
+  const gEl=$('#goodVal'), bEl=$('#badVal'), gBox=$('#verdictGood'), bBox=$('#verdictBad');
+  causeTimers.push(setTimeout(()=>{
+    const gHit=good.has('U'), bHit=bad.has('U');
+    gEl.textContent=gHit?'Ja':'Nein'; gEl.className='badge '+(gHit?'good':'bad');
+    bEl.textContent=bHit?'Ja':'Nein'; bEl.className='badge '+(bHit?'good':'bad');
+    gBox.classList.toggle('hit',gHit); gBox.classList.toggle('miss',!gHit);
+    bBox.classList.toggle('hit',bHit); bBox.classList.toggle('miss',!bHit);
+    if(gHit&&!bHit) toast('<b>Gleiche Knoten, andere Pfeile:</b> Nur das strukturtreue Modell erreicht den Unfall.');
+  },360));
+  $$('.causal-controls .chip').forEach(c=>c.classList.toggle('active',c.dataset.cause===cause));
+}
+function initCausal(){
+  if(!$('#causalSvg')) return;
+  renderCausal();
+  $$('.causal-controls .chip').forEach(c=>c.addEventListener('click',()=>runCausal(c.dataset.cause)));
+  runCausal('R');
+}
+initCausal();
+/*SCRIPT_4*/
+</script>
+</body>
+</html>
