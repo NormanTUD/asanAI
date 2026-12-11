@@ -784,7 +784,191 @@ function initCausal(){
   runCausal('R');
 }
 initCausal();
-/*SCRIPT_4*/
+const ON=6;
+const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+let board=[],turn=1,over=false,moveCount=0,changedTimer=null;
+function inb(r,c){ return r>=0&&r<ON&&c>=0&&c<ON; }
+function flipsFor(bd,r,c,pl){
+  if(!inb(r,c)||bd[r][c]!==0) return [];
+  const out=[];
+  DIRS.forEach(([dr,dc])=>{
+    let rr=r+dr, cc=c+dc; const line=[];
+    while(inb(rr,cc)&&bd[rr][cc]===3-pl){ line.push([rr,cc]); rr+=dr; cc+=dc; }
+    if(line.length&&inb(rr,cc)&&bd[rr][cc]===pl) line.forEach(p=>out.push(p));
+  });
+  return out;
+}
+function legalMoves(bd,pl){ const out=[]; for(let r=0;r<ON;r++)for(let c=0;c<ON;c++){ if(flipsFor(bd,r,c,pl).length) out.push([r,c]); } return out; }
+function startOthello(){
+  board=Array.from({length:ON},()=>Array(ON).fill(0));
+  board[2][2]=2; board[3][3]=2; board[2][3]=1; board[3][2]=1;
+  turn=1; over=false; moveCount=0; renderOthello();
+}
+function coord(r,c){ return String.fromCharCode(97+c)+(ON-r); }
+function countPieces(){ let b=0,w=0; board.forEach(row=>row.forEach(v=>{ if(v===1)b++; else if(v===2)w++; })); return {b,w}; }
+function renderOthello(){
+  const el=$('#othBoard'); if(!el) return;
+  const legal=legalMoves(board,turn); const legalSet=new Set(legal.map(([r,c])=>r+','+c));
+  el.innerHTML='';
+  for(let r=0;r<ON;r++)for(let c=0;c<ON;c++){
+    const btn=document.createElement('button');
+    btn.className='oth-cell'+(legalSet.has(r+','+c)?' legal':'');
+    btn.dataset.r=r; btn.dataset.c=c;
+    btn.setAttribute('aria-label','Feld '+coord(r,c)+(board[r][c]===1?', schwarz':board[r][c]===2?', weiß':', leer'));
+    if(board[r][c]){ const d=document.createElement('span'); d.className='disc '+(board[r][c]===1?'black':'white'); btn.appendChild(d); }
+    btn.addEventListener('click',()=>playOthello(r,c));
+    el.appendChild(btn);
+  }
+  const pg=$('#probeGrid');
+  if(pg){
+    pg.innerHTML='';
+    for(let r=0;r<ON;r++)for(let c=0;c<ON;c++){
+      const d=document.createElement('div'); d.className='probe-cell';
+      const noise=Math.sin((r*7+c*13+moveCount*3+1)*12.9898)*.14;
+      const v=clamp((board[r][c]===1?1:board[r][c]===2?-1:0)+noise,-1,1);
+      if(v>0.06) d.style.background='rgba(95,227,207,'+(0.06+Math.abs(v)*.55)+')';
+      else if(v<-0.06) d.style.background='rgba(245,143,174,'+(0.06+Math.abs(v)*.5)+')';
+      else d.style.background='rgba(255,255,255,.035)';
+      pg.appendChild(d);
+    }
+  }
+  const {b,w}=countPieces();
+  $('#scoreB').textContent=b; $('#scoreW').textContent=w;
+  const st=$('#othStatus');
+  if(st){
+    if(over){ st.innerHTML='Spiel beendet. <b>'+(b>w?'Schwarz':w>b?'Weiß':'Unentschieden')+'</b>.'; }
+    else { st.innerHTML=(turn===1?'<b>Schwarz</b>':'<b>Weiß</b>')+' am Zug · '+moveCount+' Züge · '+legal.length+' Optionen'; }
+  }
+}
+function playOthello(r,c){
+  if(over) return;
+  const fl=flipsFor(board,r,c,turn); if(!fl.length) return;
+  board[r][c]=turn; fl.forEach(([rr,cc])=>board[rr][cc]=turn); moveCount++;
+  const other=3-turn;
+  if(legalMoves(board,other).length) turn=other;
+  else if(!legalMoves(board,turn).length) over=true;
+  renderOthello();
+}
+function autoOthello(){
+  if(over) return;
+  const legal=legalMoves(board,turn); if(!legal.length){ over=true; renderOthello(); return; }
+  const [r,c]=legal[Math.floor(Math.random()*legal.length)]; playOthello(r,c);
+}
+function intervention(){
+  if(over) return;
+  const before=legalMoves(board,turn); const beforeSet=new Set(before.map(([r,c])=>r+','+c));
+  const occupied=[]; board.forEach((row,r)=>row.forEach((v,c)=>{ if(v) occupied.push([r,c]); }));
+  let chosen=null, changed=[], shadow=null;
+  for(let attempt=0;attempt<30&&!chosen;attempt++){
+    const [r,c]=occupied[Math.floor(Math.random()*occupied.length)];
+    const sh=board.map(row=>row.slice());
+    sh[r][c]=sh[r][c]===1?2:sh[r][c]===2?1:1;
+    const after=legalMoves(sh,turn); const afterSet=new Set(after.map(([rr,cc])=>rr+','+cc));
+    const diff=[]; beforeSet.forEach(k=>{ if(!afterSet.has(k)) diff.push(k); }); afterSet.forEach(k=>{ if(!beforeSet.has(k)) diff.push(k); });
+    if(diff.length){ chosen=[r,c]; changed=diff; shadow=sh; }
+  }
+  if(!chosen){ toast('Keine Änderung gefunden — das interne Brett ist stabil.'); return; }
+  const cells=$$('#othBoard .oth-cell');
+  changed.forEach(k=>{ const [r,c]=k.split(',').map(Number); const cell=cells.find(x=>+x.dataset.r===r&&+x.dataset.c===c); if(cell) cell.classList.add('changed'); });
+  const pg=$$('#probeGrid .probe-cell');
+  const pcell=pg[chosen[0]*ON+chosen[1]]; if(pcell){ pcell.style.boxShadow='0 0 0 2px #f0c47a,0 0 18px rgba(240,196,122,.6)'; }
+  toast('<b>Intervention</b> bei '+coord(chosen[0],chosen[1])+': '+changed.length+' Zugoptionen kippen. Die Repräsentation ist kausal.');
+  clearTimeout(changedTimer);
+  changedTimer=setTimeout(()=>{ cells.forEach(x=>x.classList.remove('changed')); if(pcell) pcell.style.boxShadow=''; },2800);
+}
+function initOthello(){
+  if(!$('#othBoard')) return;
+  startOthello();
+  const a=$('#othAuto'), r=$('#othReset'), iv=$('#othIntervene');
+  if(a) a.addEventListener('click',autoOthello);
+  if(r) r.addEventListener('click',()=>{ clearTimeout(changedTimer); startOthello(); });
+  if(iv) iv.addEventListener('click',intervention);
+}
+initOthello();
+function initMiniOth(){
+  const el=$('#miniOth'); if(!el) return;
+  const pat=['','','','','','','','','w','b','','','','','w','w','b','','','','','b','b','','','','','','','','','','','',''];
+  el.innerHTML='';
+  pat.slice(0,36).forEach(v=>{ const d=document.createElement('div'); d.className='mini-cell '+(v==='b'?'b':v==='w'?'w':''); el.appendChild(d); });
+  const btn=$('#miniProbe'); let on=false;
+  if(btn) btn.addEventListener('click',()=>{ on=!on; btn.classList.toggle('active',on); btn.textContent=on?'Probe aus':'Probe anzeigen'; $$('#miniOth .mini-cell').forEach(c=>c.classList.toggle('probe',on)); });
+}
+initMiniOth();
+function initChess(){
+  const el=$('#chessGrid'); if(!el) return;
+  const files=['♜','♞','♝','♛','♚','♝','♞','♜'];
+  const rows=[
+    ['♜','♞','♝','♛','♚','♝','♞','♜'],
+    ['♟','♟','♟','♟','♟','♟','♟','♟'],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['♙','♙','♙','♙','♙','♙','♙','♙'],
+    ['♖','♘','♗','♕','♔','♗','♘','♖']
+  ];
+  const castle=new Set(['7,4','7,5','7,7','7,0','0,4','0,5','0,7','0,0']);
+  const white=new Set(['♙','♖','♘','♗','♕','♔']);
+  el.innerHTML='';
+  rows.forEach((row,r)=>row.forEach((p,c)=>{
+    const d=document.createElement('div');
+    d.className='chesscell '+((r+c)%2?'dark':'light');
+    if(white.has(p)) d.classList.add('wpiece');
+    if(castle.has(r+','+c)) d.classList.add('castle');
+    d.textContent=p;
+    el.appendChild(d);
+  }));
+  const card=$('#chessCard'), badge=$('#chessBadge');
+  $$('[data-chess]').forEach(b=>b.addEventListener('click',()=>{
+    const mode=b.dataset.chess; card.dataset.mode=mode;
+    $$('[data-chess]').forEach(x=>x.classList.toggle('active',x===b));
+    badge.textContent=mode==='turn'?'Weiß am Zug':mode==='castle'?'Rochade-Rechte':'Brett';
+  }));
+}
+initChess();
+const SPACE_CITIES=[{n:'Oslo',x:140,y:34},{n:'London',x:72,y:82},{n:'Berlin',x:178,y:70},{n:'Paris',x:96,y:108},{n:'Wien',x:202,y:122},{n:'Madrid',x:48,y:152},{n:'Rom',x:166,y:148}];
+const SPACE_EDGES=[['Oslo','Berlin'],['London','Paris'],['Paris','Berlin'],['Paris','Madrid'],['Berlin','Wien'],['Wien','Rom'],['Paris','Rom']];
+function initSpace(){
+  const svg=$('#spaceSvg'), range=$('#warpRange'); if(!svg) return;
+  function render(){
+    const t=range?+range.value/100:0.55;
+    const pts={};
+    SPACE_CITIES.forEach(c=>{ pts[c.n]={x:c.x+18*Math.sin(c.y/34)*t, y:c.y+12*Math.cos(c.x/52)*t}; });
+    let s='<rect width="360" height="200" fill="rgba(8,16,26,.35)"/>';
+    s+='<g stroke="rgba(255,255,255,.04)">';
+    for(let i=20;i<360;i+=40){ s+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="200"/>'; }
+    for(let j=20;j<200;j+=40){ s+='<line x1="0" y1="'+j+'" x2="360" y2="'+j+'"/>'; }
+    s+='</g>';
+    SPACE_EDGES.forEach(([a,b])=>{ const A=pts[a],B=pts[b]; s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="rgba(95,227,207,.35)" stroke-width="1.2" stroke-dasharray="3 4"/>'; });
+    SPACE_CITIES.forEach(c=>{ const p=pts[c.n]; s+='<g><circle cx="'+p.x+'" cy="'+p.y+'" r="7" fill="rgba(240,196,122,.16)"/><circle cx="'+p.x+'" cy="'+p.y+'" r="2.6" fill="#f0c47a"/><text x="'+p.x+'" y="'+(p.y-9)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#a4adc2">'+c.n+'</text></g>'; });
+    svg.innerHTML=s;
+    const badge=$('#spaceBadge'); if(badge) badge.textContent=t<.15?'Echte Karte':(t<.75?'Modellkarte':'Stark verzerrt');
+  }
+  if(range) range.addEventListener('input',render);
+  render();
+}
+initSpace();
+function initReal(){
+  const svg=$('#realSvg'); if(!svg) return;
+  const nodes=[{n:'Wetter',x:60,y:52},{n:'Straße',x:150,y:38},{n:'Verkehr',x:244,y:58},{n:'Mensch',x:306,y:112},{n:'Preis',x:228,y:150},{n:'Politik',x:120,y:156},{n:'Unfall',x:64,y:118}];
+  const solid=[['Wetter','Straße'],['Straße','Verkehr'],['Verkehr','Mensch'],['Mensch','Preis']];
+  const dashed=[['Politik','Preis'],['Wetter','Unfall'],['Straße','Mensch'],['Preis','Verkehr']];
+  const pos={}; nodes.forEach(n=>pos[n.n]={x:n.x,y:n.y});
+  let s='<rect width="360" height="200" fill="rgba(8,16,26,.35)"/>';
+  dashed.forEach(([a,b])=>{ const A=pos[a],B=pos[b]; s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="rgba(245,143,174,.4)" stroke-width="1.1" stroke-dasharray="3 5"/>'; });
+  solid.forEach(([a,b])=>{ const A=pos[a],B=pos[b]; s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="rgba(95,227,207,.4)" stroke-width="1.4"/>'; });
+  s+='<line id="halluEdge" x1="'+pos['Politik'].x+'" y1="'+pos['Politik'].y+'" x2="'+pos['Preis'].x+'" y2="'+pos['Preis'].y+'" stroke="rgba(255,127,140,0)" stroke-width="2.4"/>';
+  nodes.forEach(n=>{ s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="13" fill="rgba(182,164,255,.08)" stroke="rgba(182,164,255,.35)" stroke-width="1.1"/><text x="'+n.x+'" y="'+(n.y+3)+'" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#cfc7e8">'+n.n+'</text></g>'; });
+  svg.innerHTML=s;
+  const btn=$('#realBtn'), tag=$('#halluTag'); let on=false;
+  if(btn) btn.addEventListener('click',()=>{
+    on=!on; btn.textContent=on?'Fehler zeigen':'Vorhersage testen'; tag.classList.toggle('show',on);
+    const edge=$('#halluEdge'); if(edge) edge.setAttribute('stroke',on?'rgba(255,127,140,.9)':'rgba(255,127,140,0)');
+    if(on){ const r=svg.getBoundingClientRect(); burst(r.left+r.width*.55,r.top+r.height*.45,18); toast('<b>Selbstsicher falsch:</b> Das Modell behauptet eine Kante, die es nicht gibt.'); }
+  });
+}
+initReal();
+})();
 </script>
 </body>
 </html>
