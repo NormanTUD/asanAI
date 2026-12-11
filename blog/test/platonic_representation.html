@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die platonische Repräsentationshypothese — eine visuelle Reise</title>
+<meta name="description" content="Die Platonic Representation Hypothesis (Huh, Cheung, Wang, Isola, 2024) visuell erklärt: Konvergenz, Alignment-Tests, PMI, Farbe, Mechanismen, Grenzen und Philosophie.">
+<meta name="theme-color" content="#070609">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070609; --ink:#f4efe5; --muted:#a89f91; --faint:#6d665d;
+  --gold:#e8b872; --gold-2:#f7dfb0; --teal:#7fe7d4; --rose:#ef9bb3; --violet:#b9a3ff;
+  --line:rgba(232,184,114,.16); --line-2:rgba(244,239,229,.08);
+  --panel:rgba(19,17,23,.58); --panel-2:rgba(11,10,14,.72);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(55% 42% at 78% 8%,rgba(232,184,114,.10),transparent 62%),
+    radial-gradient(45% 38% at 12% 22%,rgba(185,163,255,.09),transparent 64%),
+    radial-gradient(46% 40% at 58% 96%,rgba(127,231,212,.055),transparent 66%),
+    radial-gradient(38% 32% at 30% 72%,rgba(239,155,179,.05),transparent 68%);
+  filter:blur(20px);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:screen;
+}
+::selection{background:rgba(232,184,114,.28);color:#fff}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+img,svg,canvas{display:block}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.02;margin:0}
+p{margin:0}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+section{position:relative;padding:clamp(70px,9vw,132px) 0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+#loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#070609;transition:opacity .9s ease,visibility .9s}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-inner{display:grid;place-items:center;gap:18px}
+.loader-ring{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,184,114,.18);border-top-color:var(--gold);border-right-color:rgba(127,231,212,.6);animation:spin 1.2s linear infinite}
+.loader-word{font-family:var(--mono);font-size:10px;letter-spacing:.44em;text-indent:.44em;text-transform:uppercase;color:var(--faint)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:60;pointer-events:none}
+.progress{height:2px;background:rgba(244,239,229,.06)}
+.progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--rose))}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 28px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;pointer-events:none}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold),0 0 44px rgba(232,184,114,.5);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.brand-mark{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#e6dccb}
+.brand-line{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--faint);margin-top:2px}
+.top-link{pointer-events:auto;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(10,9,13,.4);backdrop-filter:blur(10px);transition:.25s}
+.top-link:hover{color:var(--gold-2);border-color:rgba(232,184,114,.4);transform:translateY(-1px)}
+
+.dots{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:55;display:grid;gap:13px;opacity:.85}
+.dots a{position:relative;display:grid;place-items:center;width:14px;height:14px;border-radius:50%}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(244,239,229,.24);transition:.3s}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.35)}
+.dots a span{position:absolute;right:22px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold-2)}
+
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:130px 0 90px;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 40% 50%,transparent 30%,rgba(7,6,9,.35) 72%,rgba(7,6,9,.82) 100%)}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.04fr .96fr;gap:30px;align-items:center}
+.hero-copy{max-width:640px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
+.eyebrow i{width:26px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);display:block}
+.hero h1{font-size:clamp(2.7rem,6.2vw,6.1rem);line-height:.92;letter-spacing:-.035em}
+.hero h1 em{font-style:italic;font-weight:300;background:linear-gradient(100deg,var(--gold-2),var(--gold) 45%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:clamp(1.02rem,1.5vw,1.22rem);color:#d8cfc0;max-width:46ch;margin-top:28px;line-height:1.66}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid transparent;transition:.28s;cursor:pointer}
+.btn.primary{background:linear-gradient(120deg,var(--gold-2),var(--gold));color:#191309;box-shadow:0 12px 40px rgba(232,184,114,.22)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 54px rgba(232,184,114,.32)}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:rgba(14,12,17,.42);backdrop-filter:blur(10px)}
+.btn.ghost:hover{border-color:rgba(232,184,114,.46);color:var(--gold-2);transform:translateY(-2px)}
+.hero-meta{margin-top:30px;font-size:12px;color:var(--faint);letter-spacing:.03em}
+.hero-meta b{color:var(--muted);font-weight:400}
+.hero-z{position:absolute;left:72%;top:47%;transform:translate(-50%,-50%);z-index:2;text-align:center;pointer-events:none;opacity:.9}
+.hero-z span{display:block;font-family:var(--serif);font-size:clamp(2rem,4vw,3.4rem);line-height:1;color:rgba(247,223,176,.82);text-shadow:0 0 34px rgba(232,184,114,.55)}
+.hero-z small{display:block;margin-top:8px;font-family:var(--mono);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:rgba(244,239,229,.4)}
+.scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;display:grid;justify-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.scrollcue i{width:1px;height:38px;background:linear-gradient(180deg,var(--gold),transparent);animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%,100%{opacity:.25;transform:scaleY(.5);transform-origin:top}50%{opacity:1;transform:scaleY(1);transform-origin:top}}
+
+.seclabel{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.seclabel::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.6}
+.seclabel b{font-weight:400;color:var(--faint);letter-spacing:.16em}
+.h2{font-size:clamp(2.1rem,4.7vw,4rem);line-height:1.01;max-width:18ch}
+.h2 em{font-style:italic;font-weight:300;color:var(--gold-2)}
+.lead{font-size:clamp(1.02rem,1.45vw,1.2rem);line-height:1.7;color:#cfc6b7;max-width:68ch;margin-top:24px}
+.lead b{color:var(--ink);font-weight:400}
+.small{font-size:.9rem;color:var(--muted);line-height:1.66}
+.tiny{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);line-height:1.6}
+.panel{background:linear-gradient(165deg,rgba(24,21,28,.72),rgba(10,9,13,.58));border:1px solid var(--line-2);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:blur(18px) saturate(130%)}
+.pad{padding:clamp(20px,3vw,34px)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,70px);align-items:center}
+.split.wide{grid-template-columns:1.05fr .95fr}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.readout{text-align:right}
+.readout .num{font-family:var(--mono);font-size:clamp(1.5rem,3vw,2.2rem);color:var(--gold-2);letter-spacing:-.03em;line-height:1}
+.readout small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-top:5px}
+
+.quote-panel{padding:clamp(30px,5vw,64px);position:relative;overflow:hidden}
+.quote-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 15%,rgba(232,184,114,.12),transparent 60%);pointer-events:none}
+.quote-panel blockquote{margin:0;font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.7rem);line-height:1.22;font-weight:300;letter-spacing:-.01em;max-width:24ch}
+.quote-panel blockquote em{color:var(--gold-2)}
+.quote-panel cite{display:block;margin-top:22px;font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+
+.concept{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,54px);align-items:center;margin-top:40px}
+.concept svg{width:100%;height:auto;overflow:visible}
+.cnode{cursor:pointer;transition:.3s}
+.cnode circle,.cnode rect{transition:.3s}
+.cnode:hover circle,.cnode:focus circle,.cnode.active circle{stroke:var(--gold-2);filter:drop-shadow(0 0 16px rgba(232,184,114,.5))}
+.cnode text{font-family:var(--mono);font-size:11px;letter-spacing:.08em;fill:#d9d0c1;text-anchor:middle}
+.cnode .big{font-family:var(--serif);font-size:38px;fill:var(--gold-2);letter-spacing:0}
+.flow{fill:none;stroke-width:1.2;stroke-dasharray:4 7;animation:dash 9s linear infinite}
+.flow.xz{stroke:rgba(127,231,212,.55)}
+.flow.yz{stroke:rgba(239,155,179,.55)}
+@keyframes dash{to{stroke-dashoffset:-220}}
+.concept-desc{min-height:150px}
+.concept-desc h3{font-size:clamp(1.4rem,2.2vw,1.9rem);margin-bottom:12px;color:var(--gold-2)}
+.concept-desc p{color:var(--muted);font-size:.98rem;line-height:1.7}
+
+.lab-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.lab-head h3{font-size:clamp(1.25rem,2vw,1.7rem);line-height:1.1}
+.lab-head .kicker{margin-bottom:8px}
+.canvas-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(80% 80% at 50% 45%,rgba(24,23,30,.6),rgba(7,7,10,.82));border:1px solid rgba(244,239,229,.07);box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+.canvas-box canvas{width:100%;height:100%}
+.canvas-box.square{aspect-ratio:1/1}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dual .canvas-box{aspect-ratio:1/1}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
+.control{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
+.control label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),rgba(244,239,229,.12));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold-2);border:2px solid #15120d;box-shadow:0 0 0 4px rgba(232,184,114,.16),0 0 20px rgba(232,184,114,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold-2);border:2px solid #15120d;box-shadow:0 0 0 4px rgba(232,184,114,.16)}
+.read-mini{font-family:var(--mono);font-size:11px;color:var(--gold-2);min-width:46px;text-align:right}
+.lab-note{font-size:.86rem;color:var(--muted);line-height:1.6;margin-top:16px}
+.score-bar{height:4px;border-radius:4px;background:rgba(244,239,229,.08);overflow:hidden;margin-top:10px}
+.score-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s ease}
+.statline{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:rgba(244,239,229,.03);font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:.25s;user-select:none}
+.pill:hover{border-color:rgba(232,184,114,.35);color:var(--gold-2)}
+.pill.on{background:rgba(232,184,114,.12);border-color:rgba(232,184,114,.5);color:var(--gold-2);box-shadow:0 0 24px rgba(232,184,114,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);color:var(--gold-2);font-size:12px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{padding:clamp(20px,2.6vw,30px);border-radius:20px;background:linear-gradient(160deg,rgba(22,20,26,.6),rgba(9,8,12,.5));border:1px solid var(--line-2);transition:.3s;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(232,184,114,.28);transform:translateY(-3px)}
+.card h4{font-size:1.3rem;line-height:1.15;margin-bottom:10px;color:var(--gold-2)}
+.card p{font-size:.92rem;color:var(--muted);line-height:1.66}
+.card .cnum{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--faint);margin-bottom:16px;display:block}
+.card .rule{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:14px 0}
+
+.mech{padding:22px;border-radius:22px;background:linear-gradient(170deg,rgba(22,20,27,.72),rgba(9,8,12,.6));border:1px solid var(--line-2);display:flex;flex-direction:column;gap:14px}
+.mech h4{font-size:1.38rem;line-height:1.12}
+.mech p{font-size:.9rem;color:var(--muted);line-height:1.62}
+.mech .canvas-box{aspect-ratio:1/.86}
+.mech .controls{margin-top:2px}
+
+.chart-wrap{position:relative}
+.chart-box{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(90% 90% at 50% 50%,rgba(20,19,26,.5),rgba(7,7,10,.8));border:1px solid rgba(244,239,229,.07)}
+.chart-box svg{width:100%;height:100%}
+.chart-tip{position:absolute;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-120%);transition:opacity .18s;background:rgba(12,11,16,.94);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.chart-tip b{color:var(--gold-2);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.legend i{width:8px;height:8px;border-radius:50%;display:block}
+
+.heat{display:grid;grid-template-columns:64px repeat(6,1fr);gap:3px;font-family:var(--mono)}
+.heat .hl{display:flex;align-items:center;font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.heat .cell{position:relative;aspect-ratio:1/1;border-radius:5px;background:rgba(244,239,229,.035);display:grid;place-items:center;font-size:9px;color:rgba(244,239,229,.72);cursor:default;transition:.2s;border:1px solid transparent}
+.heat .cell.dim{opacity:.28}
+.heat .cell.hot{border-color:rgba(247,223,176,.5)}
+.graph-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(80% 80% at 50% 50%,rgba(20,19,26,.52),rgba(7,7,10,.82));border:1px solid rgba(244,239,229,.07)}
+.graph-box svg{width:100%;height:100%}
+.seq{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.seq span{width:13px;height:16px;border-radius:3px;opacity:.55;transition:.18s;cursor:crosshair}
+.seq span.win{opacity:1;box-shadow:0 0 0 1px var(--gold-2),0 0 14px rgba(232,184,114,.45);transform:translateY(-2px)}
+.pmi-info{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);min-height:34px;line-height:1.7}
+.pmi-info b{color:var(--gold-2);font-weight:400}
+
+.colorfield{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:radial-gradient(70% 70% at 50% 50%,rgba(22,21,28,.62),rgba(7,7,10,.86));border:1px solid rgba(244,239,229,.07)}
+.colorfield::before{content:"";position:absolute;inset:9%;border-radius:50%;border:1px dashed rgba(244,239,229,.06)}
+.colorfield::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(7,7,10,.35) 78%);pointer-events:none}
+#colorLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.swatch{position:absolute;z-index:2;transform:translate(-50%,-50%);width:clamp(30px,4.6vw,52px);height:clamp(30px,4.6vw,52px);border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 -6px 14px rgba(0,0,0,.28),inset 0 6px 12px rgba(255,255,255,.22);transition:left 1s cubic-bezier(.2,.75,.2,1),top 1s cubic-bezier(.2,.75,.2,1),transform .3s;cursor:pointer}
+.swatch:hover,.swatch:focus{transform:translate(-50%,-50%) scale(1.18);z-index:5;outline:none}
+.swatch span{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#e8e0d3;background:rgba(9,8,12,.9);border:1px solid var(--line-2);border-radius:5px;padding:3px 6px;opacity:0;transition:.2s;pointer-events:none}
+.swatch:hover span,.swatch:focus span{opacity:1}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+
+.cave{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);background:#08070a;min-height:clamp(340px,46vw,520px)}
+.cave-wall{position:absolute;inset:0;background:radial-gradient(60% 80% at 8% 50%,rgba(255,140,60,.20),transparent 58%),linear-gradient(100deg,#0b0908,#16110d 45%,#0a0809)}
+.cave-wall::before{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,210,150,.06) 1px,transparent 1px);background-size:26px 26px}
+.fire{position:absolute;left:-4%;top:32%;width:30%;height:42%;border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.9),rgba(255,120,40,.34) 40%,transparent 70%);filter:blur(18px);animation:flicker 3.4s ease-in-out infinite alternate}
+@keyframes flicker{0%{opacity:.7;transform:scale(.96) translateY(2px)}45%{opacity:1;transform:scale(1.05) translateY(-2px)}100%{opacity:.82;transform:scale(1.01)}}
+.shadow{position:absolute;right:8%;border-radius:50% 50% 42% 42%;background:rgba(0,0,0,.82);filter:blur(3px);transition:.8s}
+.shadow.a{width:19%;height:44%;top:20%;border-radius:48% 52% 44% 44%;transform:rotate(-8deg)}
+.shadow.b{width:13%;height:33%;top:34%;right:29%;border-radius:42% 58% 40% 40%;transform:rotate(9deg)}
+.shadow.c{width:24%;height:22%;top:56%;right:5%;border-radius:60% 40% 44% 56%;transform:rotate(-3deg)}
+.cave.recon .shadow{opacity:.35}
+.recon-layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:.9s;z-index:3}
+.cave.recon .recon-layer{opacity:1}
+.recon-layer svg{width:min(52%,320px);height:auto;filter:drop-shadow(0 0 18px rgba(232,184,114,.5))}
+.cave-caption{position:absolute;left:22px;bottom:18px;z-index:4;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,229,.6)}
+.cave-toggle{position:absolute;right:18px;bottom:16px;z-index:5}
+.cave-quote{position:absolute;left:22px;top:20px;z-index:4;max-width:260px;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.4;color:rgba(244,239,229,.78)}
+
+.philo-intro{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,70px);align-items:start}
+.philo-intro .big{font-family:var(--serif);font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.25;color:#e8dfd1}
+.philo-intro .big em{color:var(--gold-2)}
+.philo-intro p{color:var(--muted);font-size:1rem;line-height:1.72;margin-bottom:16px}
+.callout{margin-top:34px;padding:clamp(22px,3vw,34px);border-radius:18px;border:1px solid rgba(232,184,114,.24);background:linear-gradient(120deg,rgba(232,184,114,.09),rgba(239,155,179,.04));position:relative}
+.callout::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;background:linear-gradient(180deg,var(--gold),var(--rose))}
+.callout p{font-family:var(--serif);font-size:clamp(1.1rem,1.8vw,1.4rem);line-height:1.4;color:#e9e0d2;padding-left:18px}
+.callout p em{color:var(--gold-2)}
+
+.pipeline{display:flex;align-items:stretch;gap:10px;margin-top:30px;flex-wrap:wrap}
+.node{flex:1 1 150px;padding:16px 14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);min-width:140px}
+.node .num{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--faint);margin-bottom:8px}
+.node h5{font-family:var(--serif);font-size:1.1rem;font-weight:400;color:var(--gold-2);margin:0 0 6px}
+.node p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.arrow{display:grid;place-items:center;color:var(--faint);font-family:var(--mono);font-size:16px;flex:0 0 auto}
+.anatomy-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+
+.formula{padding:18px 22px;border-radius:14px;border:1px solid var(--line);background:rgba(232,184,114,.05);font-family:var(--mono);font-size:clamp(10px,1.2vw,13px);line-height:1.9;color:#e7ddcc;overflow-x:auto;margin:22px 0}
+.formula .g{color:var(--gold-2)}
+.formula .t{color:var(--teal)}
+.formula .r{color:var(--rose)}
+.formula .c{color:var(--faint)}
+
+.finale{text-align:center;padding-bottom:clamp(60px,8vw,110px)}
+.finale .big{font-family:var(--serif);font-size:clamp(1.8rem,4vw,3.4rem);line-height:1.18;max-width:24ch;margin:0 auto;letter-spacing:-.01em}
+.finale .big em{color:var(--gold-2)}
+.finale .lead{margin-left:auto;margin-right:auto}
+.qlist{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}
+.qlist div{padding:18px 20px;border-radius:14px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);font-size:.9rem;color:var(--muted);line-height:1.6}
+.qlist b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:7px}
+.next{margin-top:44px;padding:clamp(22px,3vw,34px);border-radius:20px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(185,163,255,.08),rgba(127,231,212,.04));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;text-align:left}
+.next h4{font-size:1.4rem;color:var(--ink)}
+.next p{font-size:.86rem;color:var(--muted);margin-top:6px}
+.next a{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(127,231,212,.34);border-radius:999px;padding:10px 16px;white-space:nowrap;transition:.25s}
+.next a:hover{background:rgba(127,231,212,.1);transform:translateY(-2px)}
+footer{border-top:1px solid var(--line-2);padding:34px 0 44px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--faint);line-height:1.7}
+.foot a{color:var(--muted);border-bottom:1px solid rgba(232,184,114,.22);transition:.2s}
+.foot a:hover{color:var(--gold-2)}
+.foot .links{display:flex;gap:16px;flex-wrap:wrap}
+
+@media(max-width:980px){
+  .dots{display:none}
+  .hero-z{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:0}
+  .hero-copy{max-width:100%}
+  .hero{padding-top:120px}
+  .concept,.split,.split.wide,.philo-intro{grid-template-columns:1fr}
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .anatomy-notes{grid-template-columns:1fr}
+  .qlist{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 30px)}
+  .topbar-inner{padding:14px 16px}
+  .brand-line{display:none}
+  .hero h1{font-size:clamp(2.4rem,11.5vw,3.6rem)}
+  .hero-actions{gap:8px}
+  .btn{padding:11px 16px;font-size:9px}
+  .grid3,.grid4{grid-template-columns:1fr}
+  .dual{gap:8px}
+  .heat{grid-template-columns:44px repeat(6,1fr);gap:2px}
+  .heat .cell{font-size:7px;border-radius:4px}
+  .cave-quote{max-width:180px;font-size:12px}
+  .pipeline{gap:6px}
+  .arrow{transform:rotate(90deg)}
+  .node{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-word">Repräsentation</div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-mark">PRH · 2405.07987</div>
+        <div class="brand-line">The Platonic Representation Hypothesis</div>
+      </div>
+    </div>
+    <a class="top-link" href="#fazit">Fazit</a>
+  </div>
+</div>
+
+<nav class="dots" aria-label="Kapitel">
+  <a href="#hypothese" data-dot="hypothese" class="active"><span>01 Hypothese</span></a>
+  <a href="#repraesentation" data-dot="repraesentation"><span>02 Repräsentation</span></a>
+  <a href="#alignment" data-dot="alignment"><span>03 Alignment-Test</span></a>
+  <a href="#evidenz" data-dot="evidenz"><span>04 Evidenz</span></a>
+  <a href="#mechanismen" data-dot="mechanismen"><span>05 Mechanismen</span></a>
+  <a href="#pz" data-dot="pz"><span>06 P(Z)</span></a>
+  <a href="#farbe" data-dot="farbe"><span>07 Farbe</span></a>
+  <a href="#implikationen" data-dot="implikationen"><span>08 Folgen</span></a>
+  <a href="#grenzen" data-dot="grenzen"><span>09 Grenzen</span></a>
+  <a href="#philosophie" data-dot="philosophie"><span>10 Philosophie</span></a>
+  <a href="#anatomie" data-dot="anatomie"><span>11 Anatomie</span></a>
+  <a href="#fazit" data-dot="fazit"><span>12 Fazit</span></a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><i></i> arXiv 2405.07987 · MIT · 2024</div>
+      <h1>Die <em>platonische</em><br>Repräsentations&shy;hypothese</h1>
+      <p class="hero-sub">Bilder, Texte, Töne – und überall dieselbe innere Landkarte? Neuronale Netze werden völlig verschieden trainiert und nähern sich doch derselben Struktur. Diese Seite zeigt, was das heißt, wie man es testet – und was daran Philosophie ist.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#hypothese">Die Idee verstehen</a>
+        <a class="btn ghost" href="#alignment">Zum Alignment-Test</a>
+      </div>
+      <div class="hero-meta">Minyoung Huh · Brian Cheung · Tongzhou Wang · Phillip Isola</div>
+    </div>
+    <div></div>
+  </div>
+  <div class="hero-z" aria-hidden="true"><span>Z</span><small>gemeinsame Realität</small></div>
+  <div class="scrollcue"><span>Scrollen</span><i></i></div>
+</header>
+
+<main>
+
+<section id="hypothese">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">01 <b>Die Behauptung</b></div>
+      <h2 class="h2">Viele Modelle. Eine <em>Realität</em>.</h2>
+      <p class="lead">Die Hypothese ist erstaunlich schlicht: Neuronale Netze, trainiert mit unterschiedlichen Zielen, auf unterschiedlichen Daten und in unterschiedlichen Modalitäten, <b>konvergieren in ihren Repräsentationsräumen gegen ein gemeinsames statistisches Modell der Welt</b>. Dieses hypothetische Ziel nennen die Autoren die <em>platonische Repräsentation</em>.</p>
+    </div>
+
+    <div class="concept reveal d1">
+      <svg viewBox="0 0 860 430" role="img" aria-label="X und Y sind Projektionen der gemeinsamen Realität Z">
+        <defs>
+          <radialGradient id="zg" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stop-color="#f7dfb0" stop-opacity=".95"/>
+            <stop offset="45%" stop-color="#e8b872" stop-opacity=".32"/>
+            <stop offset="100%" stop-color="#e8b872" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="xg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7fe7d4" stop-opacity=".85"/><stop offset="100%" stop-color="#7fe7d4" stop-opacity=".12"/>
+          </linearGradient>
+          <linearGradient id="yg" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef9bb3" stop-opacity=".85"/><stop offset="100%" stop-color="#ef9bb3" stop-opacity=".12"/>
+          </linearGradient>
+        </defs>
+        <circle cx="430" cy="210" r="132" fill="url(#zg)"/>
+        <circle cx="430" cy="210" r="74" fill="none" stroke="rgba(232,184,114,.35)" stroke-width="1"/>
+        <circle cx="430" cy="210" r="96" fill="none" stroke="rgba(232,184,114,.2)" stroke-width="1" stroke-dasharray="2 8"/>
+        <circle cx="430" cy="210" r="118" fill="none" stroke="rgba(232,184,114,.12)" stroke-width="1"/>
+        <path class="flow xz" d="M186 210 C 270 210, 300 210, 356 210"/>
+        <path class="flow yz" d="M674 210 C 590 210, 560 210, 504 210"/>
+        <g class="cnode active" data-key="z" tabindex="0" role="button" aria-label="Z: die gemeinsame Realität">
+          <circle cx="430" cy="210" r="52" fill="rgba(232,184,114,.09)" stroke="rgba(232,184,114,.65)" stroke-width="1.2"/>
+          <text x="430" y="200" class="big">Z</text>
+          <text x="430" y="232" style="font-size:9px;letter-spacing:.18em;fill:#c8bda9">REALITÄT</text>
+        </g>
+        <g class="cnode" data-key="x" tabindex="0" role="button" aria-label="X: Bilder und Messungen">
+          <rect x="90" y="150" width="96" height="120" rx="12" fill="rgba(127,231,212,.06)" stroke="rgba(127,231,212,.5)" stroke-width="1.2"/>
+          <rect x="104" y="164" width="68" height="42" rx="5" fill="url(#xg)"/>
+          <circle cx="138" cy="185" r="12" fill="rgba(7,6,9,.55)" stroke="rgba(247,223,176,.5)"/>
+          <rect x="104" y="216" width="68" height="4" rx="2" fill="rgba(127,231,212,.4)"/>
+          <rect x="104" y="226" width="48" height="4" rx="2" fill="rgba(127,231,212,.25)"/>
+          <text x="138" y="300" class="big">X</text>
+          <text x="138" y="320" style="font-size:9px;letter-spacing:.16em;fill:#9fb9b2">BILDER · MESSUNGEN</text>
+        </g>
+        <g class="cnode" data-key="y" tabindex="0" role="button" aria-label="Y: Sprache und Beschreibungen">
+          <rect x="674" y="150" width="96" height="120" rx="12" fill="rgba(239,155,179,.06)" stroke="rgba(239,155,179,.5)" stroke-width="1.2"/>
+          <rect x="690" y="172" width="64" height="5" rx="2.5" fill="url(#yg)"/>
+          <rect x="690" y="187" width="50" height="5" rx="2.5" fill="rgba(239,155,179,.55)"/>
+          <rect x="690" y="202" width="64" height="5" rx="2.5" fill="rgba(239,155,179,.35)"/>
+          <rect x="690" y="217" width="38" height="5" rx="2.5" fill="rgba(239,155,179,.3)"/>
+          <rect x="690" y="232" width="56" height="5" rx="2.5" fill="rgba(239,155,179,.25)"/>
+          <text x="722" y="300" class="big">Y</text>
+          <text x="722" y="320" style="font-size:9px;letter-spacing:.16em;fill:#c4a3ab">SPRACHE · CAPTIONS</text>
+        </g>
+        <text x="430" y="392" text-anchor="middle" style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;fill:#6d665d">BEIDE SIND PROJEKTIONEN VON Z — UND NÄHERN SICH DERSELBEN STRUKTUR</text>
+      </svg>
+      <div class="concept-desc panel pad" id="conceptDesc">
+        <h3>Z · die gemeinsame Ursache</h3>
+        <p>Es gibt eine Welt da draußen, die unsere Beobachtungen erzeugt. Bilder und Texte sind verschiedene, unvollständige Messungen derselben Realität. Wenn Modelle genug Daten und Aufgaben sehen, müssen sie immer mehr von dieser gemeinsamen Struktur rekonstruieren – so die Hypothese.</p>
+      </div>
+    </div>
+
+    <div class="grid3 reveal d2" style="margin-top:34px">
+      <div class="card"><span class="cnum">BEOBACHTUNG</span><h4>Modelle werden ähnlicher</h4><p>Über Architekturen, Trainingsziele und Daten hinweg wächst die Ähnlichkeit der gelernten Ähnlichkeitsstrukturen – nicht der rohen Gewichte.</p></div>
+      <div class="card"><span class="cnum">VERMUTUNG</span><h4>Es gibt ein Ziel</h4><p>Die Konvergenz hat einen Attraktor: ein gemeinsames statistisches Modell der Welt, das die Autoren „platonisch“ nennen.</p></div>
+      <div class="card"><span class="cnum">KONSEQUENZ</span><h4>Skalierung treibt sie an</h4><p>Mehr Parameter, mehr Daten, mehr Aufgaben erzeugen Druck in Richtung dieses Ziels. Ob das effizient ist, ist eine andere Frage.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="repraesentation">
+  <div class="wrap">
+    <div class="split wide">
+      <div class="reveal">
+        <div class="seclabel">02 <b>Was ist eine Repräsentation?</b></div>
+        <h2 class="h2">Nicht der Inhalt zählt. Die <em>Relation</em> zählt.</h2>
+        <p class="lead">Ein Modell gibt jedem Input einen Vektor <b>f(x) ∈ ℝⁿ</b>. Wichtiger als die Koordinaten ist, was der Vektor über Ähnlichkeit sagt: der <b>Kernel</b> K(xᵢ,xⱼ) = ⟨f(xᵢ), f(xⱼ)⟩. Alignment misst nicht, ob zwei Modelle dieselben Zahlen gelernt haben, sondern ob sie dieselbe <em>Ähnlichkeitsgeometrie</em> gelernt haben.</p>
+        <p class="lead">Deshalb ist Alignment invariant gegen Rotation, Translation und Skalierung. Zwei Modelle können völlig verschiedene Koordinaten benutzen – und trotzdem dieselbe Welt abbilden. Genau das macht die Hypothese stark – und philosophisch interessant.</p>
+      </div>
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 01</div><h3>Dreh das Modell. Der Kernel bleibt.</h3></div>
+          <div class="readout"><span class="num" id="rotScore">100%</span><small>Nachbarschaft</small></div>
+        </div>
+        <div class="dual">
+          <div><div class="canvas-box square"><canvas id="rotA"></canvas></div><div class="cap"><span>Modell A</span><span>fest</span></div></div>
+          <div><div class="canvas-box square"><canvas id="rotB"></canvas></div><div class="cap"><span>Modell B</span><span id="rotDeg">0°</span></div></div>
+        </div>
+        <div class="controls">
+          <div class="control"><label for="rotAngle">Drehung</label><input id="rotAngle" type="range" min="0" max="360" value="0"></div>
+        </div>
+        <p class="lab-note">Die Punktwolke in B rotiert – die paarweisen Abstände und damit die nächsten Nachbarn bleiben identisch. Repräsentationen sind nur <em>bis auf eine Isometrie</em> bestimmt. Das ist der mathematische Kern von „Konvergenz“.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alignment">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">03 <b>Der Test</b></div>
+      <h2 class="h2">Wie misst man, ob zwei Modelle <em>dasselbe</em> meinen?</h2>
+      <p class="lead">Die Autoren benutzen einen <b>mutual k-nearest-neighbor</b>-Score. Für jeden Datenpunkt sucht man in beiden Modellen die k nächsten Nachbarn. Je größer die Schnittmenge, desto ähnlicher die Kernel. Der Score ist der Mittelwert von |S<sub>A</sub> ∩ S<sub>B</sub>| / k.</p>
+    </div>
+    <div class="lab panel pad reveal d1" style="margin-top:30px">
+      <div class="lab-head">
+        <div><div class="kicker">Mini-Labor 02 · Interaktiv</div><h3>Zwei Modelle, zwölf Dinge</h3></div>
+        <div class="readout"><span class="num" id="knnScore">—</span><small>Alignment</small></div>
+      </div>
+      <div class="dual">
+        <div><div class="canvas-box"><canvas id="knnA"></canvas></div><div class="cap"><span>Modell A</span><span>Embedding</span></div></div>
+        <div><div class="canvas-box"><canvas id="knnB"></canvas></div><div class="cap"><span>Modell B</span><span id="knnBState">ähnlich</span></div></div>
+      </div>
+      <div class="controls">
+        <div class="control"><label for="knnK">k = <span id="knnKVal">3</span></label><input id="knnK" type="range" min="1" max="6" value="3"></div>
+        <div class="control"><label for="knnDist">Verzerrung B</label><input id="knnDist" type="range" min="0" max="100" value="30"></div>
+      </div>
+      <div class="score-bar"><span id="knnBar"></span></div>
+      <div class="statline"><span id="knnNote">Goldene Linien = gegenseitige Nachbarn</span><span id="knnChance">Zufall ≈ 9%</span></div>
+      <p class="lab-note">Erhöhe die Verzerrung: Die semantischen Gruppen bleiben sichtbar, aber die Nachbarschaften driften auseinander. Der Score fällt. Genau so misst das Papier Alignment zwischen echten Modellen – nur mit Tausenden Datenpunkten und hochdimensionalen Embeddings.</p>
+    </div>
+    <div class="grid3 reveal d2" style="margin-top:22px">
+      <div class="card"><span class="cnum">WARUM NICHT CKA?</span><h4>Zu streng</h4><p>CKA vergleicht alle paarweisen Ähnlichkeiten global. Schon kleine Unterschiede bei irrelevanten Paaren („Orange und Bill Gates“) drücken den Score. Mutual k-NN fragt nur: Wer ist wem nah?</p></div>
+      <div class="card"><span class="cnum">WAS HEISST DAS?</span><h4>Lokale Geometrie</h4><p>Der Score ist ordinal: Er interessiert sich für die Reihenfolge der Nachbarn, nicht für exakte Abstände. Das passt zu Repräsentationen, deren Skalen beliebig sind.</p></div>
+      <div class="card"><span class="cnum">DER HAKEN</span><h4>0,16 von 1</h4><p>In der Sprach-Bild-Studie erreicht das beste Alignment nur etwa 0,16 (Maximum 1). Ist das viel? Die Autoren lassen die Frage offen – ein ehrlicher Riss im schönen Bild.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="evidenz">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">04 <b>Die Evidenz</b></div>
+      <h2 class="h2">Je kompetenter, desto <em>gleicher</em>.</h2>
+      <p class="lead">Das Papier versammelt Befunde aus vielen Arbeiten: Modell-Stitching funktioniert über Architekturen und Datensätze hinweg, „Rosetta-Neuronen“ reagieren in verschiedenen Vision-Modellen auf dieselben Muster, und Alignment wächst mit Skala und Leistung. Zwei der eigenen Analysen sind hier nachgebaut.</p>
+    </div>
+
+    <div class="split wide" style="margin-top:34px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Abbildung 2 · schematisch</div><h3>Der Raum der Modelle</h3></div>
+          <div class="readout"><span class="num" id="cloudCount">0</span><small>Modelle</small></div>
+        </div>
+        <div class="canvas-box"><canvas id="cloudCanvas"></canvas></div>
+        <div class="controls"><div class="control"><label for="cloudSlider">Kompetenz ≥</label><input id="cloudSlider" type="range" min="0" max="90" value="0"><span class="read-mini" id="cloudPct">0%</span></div></div>
+        <div class="statline"><span>UMAP-artige Projektion</span><span id="cloudSpread">Streuung —</span></div>
+        <p class="lab-note">Ziehe die Schwelle nach oben: Übrig bleiben die kompetenten Modelle – und die sitzen enger beieinander. Im Papier: 78 Vision-Modelle, bewertet auf 19 VTAB-Aufgaben, Alignment auf Places-365.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Abbildung 3 · schematisch</div>
+        <h3 style="font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:10px">Sprache findet Bilder – mit Skala</h3>
+        <p class="small">Sprachmodelle werden mit Bild-Encodern verglichen: je besser das Sprachmodell (1 − bits-per-byte), desto stärker das Alignment. CLIP, das explizit Bild-Text- Supervision sieht, liegt höher; nach ImageNet-Finetuning fällt es wieder.</p>
+        <div class="chart-wrap" style="margin-top:16px">
+          <div class="chart-box" id="crossChart"><div class="chart-tip" id="chartTip"></div></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+        <p class="tiny" style="margin-top:10px">Datenpunkte und Trend sind eine didaktische Nachbildung der berichteten Trends, keine exakten Messwerte.</p>
+        <p class="small" style="margin-top:12px">Und Alignment sagt Leistung voraus: Je näher ein LLM an DINOv2 liegt, desto besser seine Werte auf Hellaswag (linear) und GSM8K (emergenzartig). Auch biologische Sehrinde zeigt ähnliche Repräsentationsstrukturen – als wäre dieselbe Aufgabe dieselbe Lösung.</p>
+      </div>
+    </div>
+
+    <div class="quote-panel panel reveal d2" style="margin-top:24px">
+      <blockquote>„Alle starken Modelle gleichen einander; jedes schwache Modell ist auf seine eigene Weise schwach.“ <em>— frei nach Tolstoi, via Bansal et al.</em></blockquote>
+      <cite>Anna-Karenina-Prinzip der Repräsentationen</cite>
+    </div>
+  </div>
+</section>
+
+<section id="mechanismen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">05 <b>Warum passiert das?</b></div>
+      <h2 class="h2">Drei <em>Selektionsdrücke</em>.</h2>
+      <p class="lead">Das Papier nennt drei Mechanismen, die erklären, warum unterschiedliche Modelle auf dasselbe Ziel zulaufen: Aufgabenvielfalt, Kapazität und Einfachheitsneigung. Jeder lässt sich als kleines Experiment nachspielen.</p>
+    </div>
+    <div class="grid3" style="margin-top:32px">
+      <div class="mech reveal d1">
+        <div class="kicker">Mechanismus 01</div>
+        <h4>Aufgabenvielfalt</h4>
+        <p>Jede Aufgabe ist eine Einschränkung. Je mehr Aufgaben ein Modell gleichzeitig lösen muss, desto weniger Repräsentationen erfüllen alle Bedingungen. Der Lösungsraum schrumpft.</p>
+        <div class="canvas-box"><canvas id="taskCanvas"></canvas></div>
+        <div class="chips" id="taskChips">
+          <button class="pill on" data-task="sehen">Sehen</button>
+          <button class="pill" data-task="sprache">Sprache</button>
+          <button class="pill" data-task="handeln">Handeln</button>
+          <button class="pill" data-task="mathe">Mathematik</button>
+          <button class="pill" data-task="audio">Audio</button>
+        </div>
+        <div class="statline"><span id="taskNote">mögliche Repräsentationen</span><span class="stat" id="taskCount">—</span></div>
+      </div>
+      <div class="mech reveal d2">
+        <div class="kicker">Mechanismus 02</div>
+        <h4>Kapazität</h4>
+        <p>Große Hypothesenräume überdecken mit höherer Wahrscheinlichkeit das Optimum. Kleine Modelle landen irgendwo; große Modelle finden denselben Gipfel.</p>
+        <div class="canvas-box"><canvas id="capCanvas"></canvas></div>
+        <div class="controls"><div class="control"><label for="capSlider">Kapazität</label><input id="capSlider" type="range" min="0" max="100" value="18"><span class="read-mini" id="capPct">18%</span></div></div>
+        <div class="statline"><span>Modelle am Optimum</span><span class="stat" id="capCount">—</span></div>
+      </div>
+      <div class="mech reveal d3">
+        <div class="kicker">Mechanismus 03</div>
+        <h4>Einfachheitsneigung</h4>
+        <p>Selbst ohne Regularisierung bevorzugen tiefe Netze einfache Lösungen. Größere Modelle könnten überfittern – tun es aber oft nicht, weil der implizite Bias sie zum Einfachsten zieht.</p>
+        <div class="canvas-box"><canvas id="simpCanvas"></canvas></div>
+        <div class="controls">
+          <div class="control"><label for="simpSlider">Kapazität</label><input id="simpSlider" type="range" min="0" max="100" value="70"></div>
+          <button class="pill on" id="simpBias">Bias an</button>
+        </div>
+        <div class="statline"><span>Gewählte Erklärung</span><span class="stat" id="simpChoice">einfach</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pz">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">06 <b>Wohin konvergieren sie?</b></div>
+      <h2 class="h2">Ein Kandidat: <em>P(Z)</em> und die PMI.</h2>
+      <p class="lead">Die Autoren geben einen konkreten mathematischen Kandidaten für das Ziel. Die Welt sei eine Sequenz von Ereignissen <b>Z = [z₁ … z_T]</b>, gezogen aus einer unbekannten Verteilung <b>P(Z)</b>. Beobachtungen sind (im Idealfall bijektive) Funktionen dieser Ereignisse. Wer die gemeinsame Verteilung kennt, hat ein Weltmodell.</p>
+      <p class="lead">Kontrastive Lerner, die positive Paare (zeitlich nah) von negativen (unabhängig) unterscheiden, lernen einen Kernel, der die <b>punktweise Mutual Information (PMI)</b> approximiert. Und weil bijektive Beobachtungen Wahrscheinlichkeiten erhalten, ist dieser Kernel in jeder Modalität derselbe. Die Formel ist der Herzschlag des Arguments:</p>
+      <div class="formula">
+        <span class="g">⟨f_X(x_a), f_X(x_b)⟩</span> ≈ log[ <span class="t">P_coor(x_a | x_b)</span> / <span class="t">P_coor(x_a)</span> ] + c
+        &nbsp;=&nbsp; <span class="g">K_PMI(x_a, x_b)</span> + c
+        <br><span class="c">// bei bijektiven Beobachtungen: K_PMI(x_a,x_b) = K_PMI(z_a,z_b) = K_PMI(y_a,y_b)</span>
+      </div>
+    </div>
+
+    <div class="lab panel pad reveal d1" style="margin-top:8px">
+      <div class="lab-head">
+        <div><div class="kicker">Mini-Labor 03 · Interaktiv</div><h3>Ähnlichkeit = gemeinsames Auftreten</h3></div>
+        <div class="readout"><span class="num" id="pmiWinVal">2</span><small>Fenster T</small></div>
+      </div>
+      <div class="split" style="gap:24px;align-items:start">
+        <div>
+          <div class="graph-box"><svg id="pmiGraph" viewBox="0 0 460 345" aria-label="PMI-Graph der Begriffe"></svg></div>
+          <div class="pmi-info" id="pmiInfo" style="margin-top:10px">Klicke einen Knoten.</div>
+        </div>
+        <div>
+          <div class="heat" id="pmiHeat"></div>
+          <div class="statline"><span>PMI-Matrix</span><span>gold = positiv · rosé = negativ</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control"><label for="pmiWin">Fenster T = <span id="pmiWinLabel">2</span></label><input id="pmiWin" type="range" min="1" max="6" value="2"></div>
+      </div>
+      <div class="kicker" style="margin-top:16px;margin-bottom:6px">Ausschnitt der Sequenz · hovern für das Fenster</div>
+      <div class="seq" id="pmiSeq"></div>
+      <p class="lab-note">Die Sequenz springt meist innerhalb einer Gruppe (Hund/Katze/Wolf, Auto/Zug/Rad). Je größer das Fenster, desto mehr „falsche“ Paare entstehen und desto stärker verwischt die PMI-Struktur. Modelle, die solche Statistiken lernen, rekonstruieren die Gruppen – aus purem Ko-Auftreten.</p>
+    </div>
+  </div>
+</section>
+
+<section id="farbe">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">07 <b>Die Farbe</b></div>
+      <h2 class="h2">Dieselbe Farbe aus <em>Pixel</em> und <em>Wort</em>.</h2>
+      <p class="lead">Die schönste konkrete Probe: Farbe. CIELAB ist ein wahrnehmungsgleicher Farbraum. Doch auch aus reinen Pixel-Nachbarschaften in CIFAR-10 und aus Wort-Ko-Auftreten in Text lässt sich eine Farbanordnung rekonstruieren, die der menschlichen Wahrnehmung ähnelt. Drei Wege, eine Geometrie.</p>
+    </div>
+    <div class="lab panel pad reveal d1" style="margin-top:28px">
+      <div class="lab-head">
+        <div><div class="kicker">Mini-Labor 04 · Interaktiv</div><h3>Farbkonstellationen</h3></div>
+        <div class="readout"><span class="num" id="colorScore">100%</span><small>Nachbarschaft</small></div>
+      </div>
+      <div class="modes" id="colorModes">
+        <button class="pill on" data-mode="lab">CIELAB · Wahrnehmung</button>
+        <button class="pill" data-mode="vision">Vision · Pixel-Ko-Auftreten</button>
+        <button class="pill" data-mode="language">Sprache · Text-Ko-Auftreten</button>
+      </div>
+      <div class="colorfield" id="colorField" style="margin-top:14px"><svg id="colorLinks"></svg></div>
+      <div class="statline" style="margin-top:10px"><span>MDS-Projektion der Farbabstände</span><span id="colorModeLabel">Referenz: CIELAB</span></div>
+      <p class="lab-note">Die Positionen sind eine schematische 2D-Projektion. Im Papier werden 20 Farben aus dem Munsell-Chart via MDS eingebettet – aus CIELAB, aus 300 000 Pixelpaaren (Radius ≤ 4 px) und aus SimCSE-/RoBERTa-Embeddings von Farbsätzen. Die Nachbarschafts-Übereinstimmung bleibt hoch.</p>
+    </div>
+  </div>
+</section>
+
+<section id="implikationen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">08 <b>Was folgt daraus?</b></div>
+      <h2 class="h2">Vier <em>Konsequenzen</em> – und ihre Grenzen.</h2>
+    </div>
+    <div class="grid2" style="margin-top:32px">
+      <div class="card reveal d1"><span class="cnum">01 · EFFIZIENZ</span><h4>Skalierung genügt – aber ist teuer</h4><p>Wenn alle Wege zu Z führen, ist „scale is all you need“ fast wahr. Doch verschiedene Methoden skalieren unterschiedlich effizient. Entscheidend sind Konsistenz und das Modellieren paarweiser Statistiken von P(Z) – nicht nur rohe Größe.</p><div class="rule"></div><p class="tiny">Beispiel aus dem JEPA-Folgepapier: „gute Views“ brauchen deutlich weniger Daten als Next-Token-Prediction.</p></div>
+      <div class="card reveal d2"><span class="cnum">02 · DATEN</span><h4>Daten werden modalitätsübergreifend teilbar</h4><p>Wenn es eine modalitätsunabhängige Repräsentation gibt, helfen Bilder auch beim Sprachmodell und Texte beim Vision-Modell. Theoretisch existiert ein Wechselkurs: ein Pixel ist soundsoviele Wörter wert. Praktisch ist er unbekannt.</p><div class="rule"></div><p class="tiny">GPT-4V &amp; Co. trainieren bereits beide Richtungen.</p></div>
+      <div class="card reveal d1"><span class="cnum">03 · ÜBERSETZUNG</span><h4>Übergänge werden billig</h4><p>Wenn zwei Repräsentationen aligniert sind, genügt oft eine lineare Schicht oder eine Rotation, um zwischen ihnen zu vermitteln. Das erklärt, warum ein 2-Layer-MLP Bildmerkmale in einen LLM „kleben“ kann – und warum ungepaarte Übersetzung funktioniert.</p><div class="rule"></div><p class="tiny">Aber: Ein Sprachmodell verarbeitet dann Repräsentationen von Bildern, nicht rohe Pixel.</p></div>
+      <div class="card reveal d2"><span class="cnum">04 · WAHRHEIT</span><h4>Weniger Halluzination, weniger Bias?</h4><p>Wenn Modelle sich der realen Verteilung annähern, sollten Halluzinationen mit Skala abnehmen – vorausgesetzt, die Trainingsdaten sind verlustarm und divers. Bias würde dann nicht verschwinden, sondern die Daten ehrlicher spiegeln, statt sie zu verstärken.</p><div class="rule"></div><p class="tiny">Das ist eine Hoffnung, keine Garantie: Konvergenz kann auch auf eine gemeinsame Verzerrung zulaufen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="grenzen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">09 <b>Risse im Bild</b></div>
+      <h2 class="h2">Wo die Hypothese <em>scheitert</em>.</h2>
+      <p class="lead">Die Autoren sind selbstkritisch. Sechs Einwände gehören zum ehrlichen Bild – und machen die These erst interessant.</p>
+    </div>
+    <div class="grid2" style="margin-top:30px">
+      <div class="card reveal d1"><span class="cnum">01</span><h4>Modalitäten sind nicht bijektiv</h4><p>Sprache kann eine totale Sonnenfinsternis nicht einfangen; ein Bild kann „Ich glaube an Meinungsfreiheit“ nicht zeigen. Bei verlustbehafteten oder stochastischen Beobachtungen kann Konvergenz nur bis zur gemeinsamen Information gehen – gedeckelt durch Mutual Information und Modellkapazität. Ein Test dazu: Je dichter eine Bildbeschreibung (DCI-Datensatz), desto besser das Alignment.</p></div>
+      <div class="card reveal d2"><span class="cnum">02</span><h4>Noch nicht alle Domänen</h4><p>Vision und Sprache zeigen den Trend. Robotik hat keine standardisierte Repräsentation von Weltzuständen; teure Hardware bremst Datenmenge und Diversität.</p></div>
+      <div class="card reveal d1"><span class="cnum">03</span><h4>Soziologie der Modelle</h4><p>Forscher Bias und kollektive Vorlieben formen die Entwicklung. Das Ziel „menschenähnlich“ ist eine Wahl. Die „Hardware Lottery“ belohnt, was zu vorhandenen Chips passt – nicht unbedingt, was wahr ist.</p></div>
+      <div class="card reveal d2"><span class="cnum">04</span><h4>Spezialisten konvergieren nicht</h4><p>Ein Protein-Faltungsmodell und ein Fahrspur-Assistent müssen nicht viel teilen. Die Argumentation gilt für Systeme, die auf viele Aufgaben optimiert sind. Nischen finden Abkürzungen – effizient, aber weltfern.</p></div>
+      <div class="card reveal d1"><span class="cnum">05</span><h4>Wie misst man Alignment?</h4><p>Mutual k-NN ist eine Wahl unter vielen; CKA, SVCCA, CKNNA, Cycle-, Edit- und LCS-k-NN liefern andere Akzente. Über die Güte dieser Metriken wird debattiert.</p></div>
+      <div class="card reveal d2"><span class="cnum">06</span><h4>Vieles bleibt offen</h4><p>Das Sprach-Bild-Alignment erreicht nur 0,16 von 1. Ist der Rest Rauschen – oder ein fundamentaler Unterschied? Die Autoren beantworten das nicht. Die Hypothese ist ein Forschungsprogramm, kein abgeschlossener Beweis.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="philosophie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">10 <b>Philosophie</b></div>
+      <h2 class="h2">Die Höhle, die Karte und das <em>Ding an sich</em>.</h2>
+    </div>
+
+    <div class="split" style="margin-top:30px;align-items:stretch">
+      <div class="cave reveal d1" id="cave">
+        <div class="cave-wall"></div>
+        <div class="fire"></div>
+        <div class="shadow a"></div><div class="shadow b"></div><div class="shadow c"></div>
+        <div class="cave-quote">„Sie sehen nur die Schatten an der Wand.“<br><span style="font-family:'JetBrains Mono',monospace;font-style:normal;font-size:8px;letter-spacing:.18em;color:#8d8477">PLATON · HÖHLENGLEICHNIS</span></div>
+        <div class="recon-layer">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <g fill="none" stroke="#e8b872" stroke-width="1" opacity=".9">
+              <path d="M120 38 L196 82 L196 168 L120 212 L44 168 L44 82 Z"/>
+              <path d="M120 38 L120 126 L196 168 M120 126 L44 168 M120 126 L120 212"/>
+              <path d="M44 82 L120 126 L196 82"/>
+            </g>
+            <g fill="#f7dfb0">
+              <circle cx="120" cy="38" r="2.6"/><circle cx="196" cy="82" r="2.6"/><circle cx="196" cy="168" r="2.6"/>
+              <circle cx="120" cy="212" r="2.6"/><circle cx="44" cy="168" r="2.6"/><circle cx="44" cy="82" r="2.6"/><circle cx="120" cy="126" r="3.2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="cave-caption">Schatten → Rekonstruktion</div>
+        <button class="pill cave-toggle" id="caveToggle">Rekonstruktion zeigen</button>
+      </div>
+      <div class="reveal d2">
+        <div class="philo-intro" style="grid-template-columns:1fr">
+          <div class="big">Was heißt es, dass Modelle „dieselbe Realität“ finden – wenn sie nur <em>Schatten</em> sehen?</div>
+          <p>Platon dient hier als Metapher, nicht als Beweis. Die Trainingsdaten sind Schatten: projective, verrauschte, ausschnitthafte Messungen. Die Hypothese behauptet, dass Modelle aus diesen Schatten die Struktur des Feuers rekonstruieren. Aber Vorsicht: Aus „viele Modelle sind sich einig“ folgt nicht „sie haben recht“. Einigkeit kann auch eine gemeinsame Höhle sein.</p>
+          <p>Der mathematische Kandidat ist nüchterner als Platons Ideenreich: <b>P(Z)</b> ist eine Wahrscheinlichkeitsverteilung, kein Reich ewiger Formen. Man sollte die These daher eher als <em>statistischen Platonismus</em> lesen – oder, präziser, als <em>Strukturenrealismus</em>: Was konvergiert, ist die relationale Struktur, nicht das intrinsische Wesen der Dinge.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:24px">
+      <div class="card reveal d1"><span class="cnum">DENKFIGUR 01</span><h4>Strukturenrealismus</h4><p>Nach Worrall erkennt Wissenschaft nicht das „Ding an sich“, sondern verlässliche Relationen. Genau das misst Alignment: den Kernel, nicht die Koordinaten. Die Isometrie-Freiheit ist kein Bug, sondern die philosophische Pointe. Was übrig bleibt, ist Struktur.</p></div>
+      <div class="card reveal d2"><span class="cnum">DENKFIGUR 02</span><h4>Konvergenz ≠ Wahrheit</h4><p>Die Unterdetermination der Theorie durch Daten ( Putnam, Quine) gilt auch hier: Mehrere Repräsentationen können dieselben Daten perfekt erklären. Konvergenz zeigt Nützlichkeit und gemeinsame Daten – nicht automatisch Referenz auf eine mind-unabhängige Welt.</p></div>
+      <div class="card reveal d3"><span class="cnum">DENKFIGUR 03</span><h4>Karte ≠ Territorium</h4><p>Korzybski und Borges’ Ein-Punkt-Karte: Jede Repräsentation ist selektiv. Eine gute Karte ist nicht die Landschaft. Die platonische Repräsentation wäre die beste gemeinsame Karte – aber eine Karte bleibt ein Werkzeug, kein Territorium.</p></div>
+      <div class="card reveal d1"><span class="cnum">DENKFIGUR 04</span><h4>Bedeutung als Differenz</h4><p>Saussure: Bedeutung entsteht durch Unterschiede, nicht durch positive Inhalte. Embeddings funktionieren genau so. „Hund“ ist, was nicht „Katze“ ist. Das macht Repräsentationen relational – und erklärt, warum Rotationen bedeutungslos sind.</p></div>
+      <div class="card reveal d2"><span class="cnum">DENKFIGUR 05</span><h4>Molyneux &amp; Grounding</h4><p>Kann ein nur mit Sprache trainiertes Modell wissen, wie sich Rot anfühlt? Die Hypothese sagt: Die gemeinsame Struktur genügt, um zu handeln – nicht, um Qualia zu teilen. Grounding ist mehr als Alignment. Das Molyneux-Problem bleibt.</p></div>
+      <div class="card reveal d3"><span class="cnum">DENKFIGUR 06</span><h4>Ideologie &amp; Monokultur</h4><p>Wer „Realität“ definiert, definiert das Ziel. Eine einzige konvergente Repräsentation kann epistemische Vielfalt zerstören. Bias verschwindet nicht, wenn alle Modelle ihn teilen – er wird unsichtbar. Die soziologische Kritik ist kein Nebenschauplatz.</p></div>
+    </div>
+
+    <div class="callout reveal d1">
+      <p>Die stärkste philosophische Lesart: Die PRH ist keine These über das Wesen der Welt, sondern über die <em>Grenzen der Repräsentation</em>. Was konvergiert, ist die Struktur, die übrig bleibt, wenn man alle willkürlichen Koordinaten entfernt. Ob diese Struktur „die Welt“ ist oder nur das, was alle Sensoren gemeinsam haben, bleibt offen – und genau dort beginnt die Philosophie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="anatomie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">11 <b>Anatomie</b></div>
+      <h2 class="h2">Wie ist so eine Repräsentation <em>gebaut</em>?</h2>
+      <p class="lead">Eine Repräsentation ist kein Symbol im Kopf, sondern ein Vektor, der aus Schichten entsteht. Wichtig ist die Kette: Input → Aktivierungen → Embedding → Kernel → Ähnlichkeitsmatrix. Alignment setzt ganz am Ende an.</p>
+    </div>
+    <div class="pipeline reveal d1">
+      <div class="node"><div class="num">01</div><h5>Input x</h5><p>Pixel, Token, Audio-Frames. Roh, hochdimensional, verrauscht.</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="num">02</div><h5>Schichten</h5><p>f₁ … fₙ. Früh: universelle Filter (Gabor, Kanten). Spät: aufgabenspezifisch.</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="num">03</div><h5>Embedding</h5><p>f(x) ∈ ℝⁿ. Beim Vision-Transformer oft das CLS-Token, bei Sprache gemittelte Token.</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="num">04</div><h5>Kernel</h5><p>K(xᵢ,xⱼ) = ⟨f(xᵢ),f(xⱼ)⟩. Die eigentliche „Bedeutung“.</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="num">05</div><h5>Alignment</h5><p>Mutual k-NN über zwei Kernel. Misst lokale Nachbarschaft, nicht Koordinaten.</p></div>
+    </div>
+    <div class="anatomy-notes">
+      <div class="card reveal d1"><h4>Lineares Stitching</h4><p>Eine gelernte affine Schicht h verbindet die Zwischenrepräsentation von Modell f mit der von g. Dass das oft funktioniert, ist starke Evidenz für kompatible Strukturen – über Architekturen und Datensätze hinweg.</p></div>
+      <div class="card reveal d2"><h4>Rosetta-Neuronen</h4><p>Einzelne Neuronen reagieren in verschiedenen Vision-Modellen auf dieselben Muster. Modelle entdecken unabhängig ein gemeinsames Wörterbuch – wie Rosetta-Steine für Repräsentationen.</p></div>
+      <div class="card reveal d3"><h4>Rotation &amp; Permutation</h4><p>Gleiche Architektur, verschiedene Initialisierung: Oft landen Modelle im selben „Basin“, bis auf Permutationen der Neuronen. Bei verschiedenen Architekturen bleibt die Struktur, nicht die Koordinaten.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fazit">
+  <div class="wrap finale">
+    <div class="reveal">
+      <div class="seclabel" style="justify-content:center">12 <b>Fazit</b></div>
+      <div class="big">Modelle werden nicht identisch. Sie werden <em>übersetzbar</em>.</div>
+      <p class="lead" style="margin-top:24px">Die platonische Repräsentationshypothese ist kein bewiesener Satz, sondern eine überraschend gut gestützte Vermutung: dass die Vielfalt der Architekturen und Ziele nicht zu beliebig vielen Welten führt, sondern zu einer gemeinsamen <em>Struktur</em> – bis auf Rotation, Translation und Skalierung. Ob diese Struktur „die Welt“ oder nur „das gemeinsam Messbare“ ist, entscheidet die Philosophie, nicht das Experiment.</p>
+    </div>
+    <div class="qlist reveal d2">
+      <div><b>Offene Frage 01</b>Ist 0,16 von 1 viel oder wenig? Wo endet Alignment, wo beginnt Rauschen?</div>
+      <div><b>Offene Frage 02</b>Konvergiert die Struktur gegen Wahrheit – oder gegen eine gemeinsame Nützlichkeit?</div>
+      <div><b>Offene Frage 03</b>Was passiert mit Modalitäten, die Information exklusiv besitzen (Schmerz, Geruch, Macht)?</div>
+      <div><b>Offene Frage 04</b>Ist eine einzige platonische Repräsentation wünschenswert – oder brauchen wir Vielfalt?</div>
+    </div>
+    <div class="next reveal d3">
+      <div><h4>Nächstes Kapitel: JEPAs</h4><p>arXiv 2610.39302 · Balestriero &amp; LeCun — verwandelt die Hypothese in ein Theorem und zeigt, warum „gute Views“ der eigentliche Hebel sind. Die visuelle Fortsetzung folgt.</p></div>
+      <a href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">Paper ansehen ↗</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div style="font-family:var(--serif);font-size:1.1rem;color:var(--muted);margin-bottom:6px">The Platonic Representation Hypothesis</div>
+      Minyoung Huh, Brian Cheung, Tongzhou Wang, Phillip Isola · MIT · arXiv:2405.07987v5 (2024)
+    </div>
+    <div class="links">
+      <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://phillipi.github.io/prh/" target="_blank" rel="noopener">Projektseite</a>
+      <a href="https://github.com/minyoungg/platonic-rep" target="_blank" rel="noopener">Code</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function line(ctx, x1, y1, x2, y2, color, width) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.stroke();
+}
+function dot(ctx, x, y, r, fill, stroke, sw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw || 1; ctx.stroke(); }
+}
+
+window.addEventListener("load", () => {
+  setTimeout(() => { const l = $("#loader"); if (l) l.classList.add("hide"); }, reduced ? 60 : 520);
+});
+setTimeout(() => { const l = $("#loader"); if (l) l.classList.add("hide"); }, 2600);
+
+const progress = $("#progressBar");
+if (progress) {
+  const upd = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.transform = "scaleX(" + (max > 0 ? clamp(h.scrollTop / max, 0, 1) : 0) + ")";
+  };
+  window.addEventListener("scroll", upd, { passive: true });
+  window.addEventListener("resize", upd);
+  upd();
+}
+
+const revealEls = $$(".reveal");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+  revealEls.forEach((el) => io.observe(el));
+} else revealEls.forEach((el) => el.classList.add("in"));
+
+const sections = $$("main section[id]");
+const dots = $$(".dots a");
+if ("IntersectionObserver" in window && sections.length) {
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        dots.forEach((d) => d.classList.toggle("active", d.dataset.dot === id));
+      }
+    });
+  }, { rootMargin: "-42% 0px -50% 0px", threshold: 0 });
+  sections.forEach((s) => spy.observe(s));
+}
+
+const hero = $("#heroCanvas");
+if (hero) {
+  const ctx = hero.getContext("2d");
+  let W = 0, H = 0;
+  const R = rng(20240513);
+  const palette = [
+    [232, 184, 114], [127, 231, 212], [239, 155, 179], [185, 163, 255]
+  ];
+  const parts = Array.from({ length: 92 }, () => ({
+    ang: R() * Math.PI * 2, off: R(), spd: 0.0014 + R() * 0.0042,
+    sz: 0.5 + R() * 2.2, col: palette[Math.floor(R() * palette.length)],
+    wob: R() * 6.283, tr: 0.03 + R() * 0.07
+  }));
+  const stars = Array.from({ length: 150 }, () => ({ x: R(), y: R(), r: R() * 1.2 + 0.2, a: R() * 0.55 + 0.08, tw: R() * 6.283 }));
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = hero.getBoundingClientRect();
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    hero.width = Math.round(W * dpr); hero.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    const wide = W > 900;
+    const cx = wide ? W * 0.72 : W * 0.5;
+    const cy = wide ? H * 0.47 : H * 0.7;
+    const maxR = Math.min(W, H) * (wide ? 0.5 : 0.42);
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of stars) {
+      const tw = 0.55 + 0.45 * Math.sin(t * 0.0011 + s.tw);
+      ctx.fillStyle = "rgba(244,239,229," + (s.a * tw) + ")";
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill();
+    }
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.62);
+    glow.addColorStop(0, "rgba(247,223,176,.55)");
+    glow.addColorStop(0.18, "rgba(232,184,114,.20)");
+    glow.addColorStop(0.55, "rgba(239,155,179,.07)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.62, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.35 + i * 0.24 + t * 0.00005 * (i + 1));
+      ctx.beginPath(); ctx.ellipse(0, 0, maxR * (0.36 + i * 0.13), maxR * (0.22 + i * 0.08), 0, 0, 6.283);
+      ctx.strokeStyle = "rgba(232,184,114," + (0.10 - i * 0.022) + ")";
+      ctx.lineWidth = 0.9; ctx.setLineDash([2, 9]); ctx.stroke(); ctx.restore();
+    }
+    ctx.setLineDash([]);
+    for (const p of parts) {
+      const phase = ((p.off + t * p.spd) % 1);
+      const rr = maxR * Math.pow(1 - phase, 1.3);
+      const ang = p.ang + phase * 1.1 + Math.sin(t * 0.0018 + p.wob) * 0.07;
+      const x = cx + Math.cos(ang) * rr;
+      const y = cy + Math.sin(ang) * rr * 0.68;
+      const x2 = cx + Math.cos(ang) * Math.min(maxR, rr + maxR * p.tr);
+      const y2 = cy + Math.sin(ang) * Math.min(maxR, rr + maxR * p.tr) * 0.68;
+      const fade = Math.sin(phase * Math.PI);
+      const c = p.col;
+      ctx.strokeStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (0.18 * fade) + ")";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (0.75 * fade + 0.08) + ")";
+      ctx.beginPath(); ctx.arc(x, y, p.sz, 0, 6.283); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, 6.283);
+    ctx.fillStyle = "rgba(247,223,176,.95)"; ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  size();
+  if (reduced) frame(0); else requestAnimationFrame(frame);
+  window.addEventListener("resize", () => { size(); if (reduced) frame(0); });
+}
+
+const descData = {
+  x: { t: "X · die Messungen", p: "Bilder sind Projektionen: Ein Foto ist eine 2D-Abtastung von Licht, das von einer 3D-Welt reflektiert wurde. Viel Information fehlt – Perspektive, Material, Geruch, Bedeutung. Trotzdem steckt in den Pixeln eine Menge gemeinsame Struktur." },
+  z: { t: "Z · die gemeinsame Ursache", p: "Es gibt eine Welt da draußen, die unsere Beobachtungen erzeugt. Bilder und Texte sind verschiedene, unvollständige Messungen derselben Realität. Wenn Modelle genug Daten und Aufgaben sehen, müssen sie immer mehr von dieser gemeinsamen Struktur rekonstruieren – so die Hypothese." },
+  y: { t: "Y · die Projektionen", p: "Sprache ist ebenfalls eine Messung – aber eine, die über Menschen, Absichten und Konventionen vermittelt ist. Captions beschreiben oft nur, was jemand für erwähnenswert hielt. Gerade deshalb ist die Sprach-Bild-Konvergenz so bemerkenswert." }
+};
+const conceptDesc = $("#conceptDesc");
+function selectConcept(key) {
+  const d = descData[key]; if (!d || !conceptDesc) return;
+  conceptDesc.innerHTML = "<h3>" + d.t + "</h3><p>" + d.p + "</p>";
+  $$(".cnode").forEach((n) => n.classList.toggle("active", n.dataset.key === key));
+}
+$$(".cnode").forEach((n) => {
+  n.addEventListener("click", () => selectConcept(n.dataset.key));
+  n.addEventListener("mouseenter", () => selectConcept(n.dataset.key));
+  n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectConcept(n.dataset.key); } });
+});
+
+function setupRotation() {
+  const a = $("#rotA"), b = $("#rotB"), slider = $("#rotAngle"), scoreEl = $("#rotScore"), degEl = $("#rotDeg");
+  if (!a || !b || !slider) return;
+  const R = rng(31415);
+  const pts = Array.from({ length: 11 }, (_, i) => {
+    const g = Math.floor(i / 4);
+    const ang = (i % 4) * 1.7 + g * 2.1;
+    return { x: 0.5 + Math.cos(ang) * (0.18 + (i % 3) * 0.055), y: 0.5 + Math.sin(ang) * (0.18 + (i % 2) * 0.06) };
+  });
+  const A = pts.map((p) => ({ x: p.x, y: p.y }));
+  function nn(pos, k) {
+    return pos.map((p, i) => pos.map((q, j) => ({ j, d: (p.x - q.x) ** 2 + (p.y - q.y) ** 2 }))
+      .filter((o) => o.j !== i).sort((u, v) => u.d - v.d).slice(0, k).map((o) => o.j));
+  }
+  function draw(cv, pos, k, color) {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = "rgba(244,239,229,.018)";
+    for (let i = 1; i < 5; i++) {
+      line(ctx, (w / 5) * i, 0, (w / 5) * i, h, "rgba(244,239,229,.045)", 0.6);
+      line(ctx, 0, (h / 5) * i, w, (h / 5) * i, "rgba(244,239,229,.045)", 0.6);
+    }
+    const pad = 18;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    const sets = nn(pos, k);
+    for (let i = 0; i < pos.length; i++) {
+      for (const j of sets[i]) {
+        line(ctx, X(pos[i].x), Y(pos[i].y), X(pos[j].x), Y(pos[j].y), "rgba(232,184,114,.17)", 0.8);
+      }
+    }
+    for (let i = 0; i < pos.length; i++) {
+      dot(ctx, X(pos[i].x), Y(pos[i].y), 3.4, color, "rgba(7,6,9,.7)", 1.5);
+    }
+  }
+  function update() {
+    const deg = +slider.value;
+    const rad = deg * Math.PI / 180;
+    const B = A.map((p) => {
+      const dx = p.x - 0.5, dy = p.y - 0.5;
+      return { x: 0.5 + dx * Math.cos(rad) - dy * Math.sin(rad), y: 0.5 + dx * Math.sin(rad) + dy * Math.cos(rad) };
+    });
+    draw(a, A, 2, "rgba(232,184,114,.95)");
+    draw(b, B, 2, "rgba(127,231,212,.95)");
+    if (degEl) degEl.textContent = deg + "°";
+    if (scoreEl) scoreEl.textContent = "100%";
+  }
+  slider.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupKnn() {
+  const cvA = $("#knnA"), cvB = $("#knnB"), kEl = $("#knnK"), kVal = $("#knnKVal"), distEl = $("#knnDist"),
+    scoreEl = $("#knnScore"), bar = $("#knnBar"), note = $("#knnNote"), chance = $("#knnChance"), state = $("#knnBState");
+  if (!cvA || !cvB) return;
+  const items = [
+    { n: "Wolf", x: .20, y: .26 }, { n: "Hund", x: .31, y: .37 }, { n: "Katze", x: .19, y: .46 }, { n: "Pferd", x: .36, y: .22 },
+    { n: "Auto", x: .75, y: .68 }, { n: "Fahrrad", x: .63, y: .79 }, { n: "Zug", x: .84, y: .74 },
+    { n: "Baum", x: .70, y: .23 }, { n: "Rose", x: .82, y: .34 },
+    { n: "Tasse", x: .30, y: .76 }, { n: "Stuhl", x: .45, y: .64 }, { n: "Lampe", x: .20, y: .64 }
+  ];
+  const R = rng(8888);
+  const A = items.map((p) => ({ x: p.x, y: p.y }));
+  const B0 = items.map((p) => ({ x: p.x + (R() - .5) * .045, y: p.y + (R() - .5) * .045 }));
+  const B1 = items.map(() => ({ x: .14 + R() * .72, y: .14 + R() * .72 }));
+  const cols = ["#e8b872", "#7fe7d4", "#ef9bb3", "#b9a3ff"];
+  function nn(pos, k) {
+    return pos.map((p, i) => pos.map((q, j) => ({ j, d: (p.x - q.x) ** 2 + (p.y - q.y) ** 2 }))
+      .filter((o) => o.j !== i).sort((u, v) => u.d - v.d).slice(0, k).map((o) => o.j));
+  }
+  function draw(cv, pos, sets, mutual, accent) {
+    const { ctx, w, h } = prep(cv);
+    const pad = 28;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    for (let i = 1; i < 5; i++) {
+      line(ctx, X(i / 5), Y(0), X(i / 5), Y(1), "rgba(244,239,229,.035)", .6);
+      line(ctx, X(0), Y(i / 5), X(1), Y(i / 5), "rgba(244,239,229,.035)", .6);
+    }
+    for (let i = 0; i < pos.length; i++) {
+      for (const j of sets[i]) {
+        const mut = mutual[i].includes(j);
+        line(ctx, X(pos[i].x), Y(pos[i].y), X(pos[j].x), Y(pos[j].y),
+          mut ? "rgba(232,184,114,.62)" : "rgba(244,239,229,.09)", mut ? 1.3 : .8);
+      }
+    }
+    for (let i = 0; i < pos.length; i++) {
+      const isMut = mutual[i].length > 0;
+      dot(ctx, X(pos[i].x), Y(pos[i].y), isMut ? 4.3 : 3.6, cols[i % cols.length],
+        isMut ? "rgba(247,223,176,.9)" : "rgba(7,6,9,.8)", isMut ? 1.6 : 1.2);
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.fillStyle = "rgba(232,224,211,.78)";
+      ctx.textAlign = "center";
+      ctx.fillText(items[i].n, X(pos[i].x), Y(pos[i].y) - 9);
+    }
+    ctx.textAlign = "left";
+  }
+  function update() {
+    const k = +kEl.value;
+    const d = +distEl.value / 100;
+    const B = B0.map((p, i) => ({ x: lerp(p.x, B1[i].x, d), y: lerp(p.y, B1[i].y, d) }));
+    const sA = nn(A, k), sB = nn(B, k);
+    const mutual = sA.map((s, i) => s.filter((j) => sB[i].includes(j)));
+    let sum = 0;
+    for (const m of mutual) sum += m.length;
+    const score = sum / (k * A.length) * 100;
+    draw(cvA, A, sA, mutual, "A");
+    draw(cvB, B, sB, mutual, "B");
+    if (kVal) kVal.textContent = k;
+    if (scoreEl) scoreEl.textContent = Math.round(score) + "%";
+    if (bar) bar.style.width = score + "%";
+    if (chance) chance.textContent = "Zufall ≈ " + Math.round(k / (A.length - 1) * 100) + "%";
+    if (state) state.textContent = d < .35 ? "ähnlich" : d < .7 ? "driftend" : "fremd";
+    if (note) note.textContent = "Goldene Linien = gegenseitige Nachbarn · k = " + k;
+  }
+  kEl.addEventListener("input", update);
+  distEl.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupCloud() {
+  const cv = $("#cloudCanvas"), slider = $("#cloudSlider"), count = $("#cloudCount"),
+    pct = $("#cloudPct"), spread = $("#cloudSpread");
+  if (!cv || !slider) return;
+  const R = rng(4242);
+  const N = 78;
+  const models = Array.from({ length: N }, () => {
+    const c = Math.pow(R(), .75);
+    const ang = R() * Math.PI * 2;
+    const rad = 0.16 + R() * 0.34;
+    return {
+      c, rx: 0.5 + Math.cos(ang) * rad, ry: 0.5 + Math.sin(ang) * rad,
+      jx: (R() - .5) * .05, jy: (R() - .5) * .05
+    };
+  });
+  function update() {
+    const th = +slider.value / 100;
+    const { ctx, w, h } = prep(cv);
+    const pad = 22;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(X(.5), Y(.5), (w - 2 * pad) * (0.1 + i * 0.09), 0, 6.283);
+      ctx.strokeStyle = "rgba(244,239,229,.035)"; ctx.lineWidth = .7; ctx.stroke();
+    }
+    const sel = [];
+    for (const m of models) {
+      const t = clamp((m.c - th) / Math.max(.001, 1 - th), 0, 1);
+      const px = lerp(m.rx, 0.5 + m.jx, m.c * .92);
+      const py = lerp(m.ry, 0.5 + m.jy, m.c * .92);
+      const active = m.c >= th;
+      if (active) sel.push({ px, py, c: m.c });
+      const g = m.c;
+      const col = active
+        ? "rgba(" + Math.round(lerp(127, 232, g)) + "," + Math.round(lerp(231, 184, g)) + "," + Math.round(lerp(212, 114, g)) + "," + (0.34 + .6 * g) + ")"
+        : "rgba(244,239,229,.07)";
+      dot(ctx, X(px), Y(py), active ? 2.6 + g * 2.2 : 1.7, col, active ? "rgba(247,223,176,.35)" : null, .8);
+    }
+    if (sel.length > 1) {
+      let cx = 0, cy = 0;
+      for (const s of sel) { cx += s.px; cy += s.py; }
+      cx /= sel.length; cy /= sel.length;
+      let sp = 0;
+      for (const s of sel) sp += Math.hypot(s.px - cx, s.py - cy);
+      sp /= sel.length;
+      ctx.beginPath(); ctx.arc(X(cx), Y(cy), (w - 2 * pad) * (sp * 1.5 + .03), 0, 6.283);
+      ctx.strokeStyle = "rgba(232,184,114,.26)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+      if (spread) spread.textContent = "Streuung " + (sp * 100).toFixed(1);
+    } else if (spread) spread.textContent = "Streuung —";
+    if (count) count.textContent = sel.length + " / " + N;
+    if (pct) pct.textContent = Math.round(th * 100) + "%";
+  }
+  slider.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupChart() {
+  const box = $("#crossChart"); if (!box) return;
+  const tip = $("#chartTip"), legend = $("#chartLegend");
+  const data = [
+    { n: "BLOOM-560M", x: .30, y: .052, f: "BLOOM" },
+    { n: "BLOOM-7B", x: .41, y: .078, f: "BLOOM" },
+    { n: "OpenLLaMA-3B", x: .39, y: .073, f: "OpenLLaMA" },
+    { n: "OpenLLaMA-7B", x: .46, y: .093, f: "OpenLLaMA" },
+    { n: "LLaMA-7B", x: .49, y: .104, f: "LLaMA" },
+    { n: "LLaMA-13B", x: .53, y: .118, f: "LLaMA" },
+    { n: "LLaMA-30B", x: .57, y: .133, f: "LLaMA" },
+    { n: "LLaMA-65B", x: .605, y: .147, f: "LLaMA" },
+    { n: "Gemma-7B", x: .555, y: .127, f: "Gemma" },
+    { n: "Mistral-7B", x: .565, y: .131, f: "Mistral" },
+    { n: "OLMo-7B", x: .475, y: .099, f: "OLMo" },
+    { n: "CLIP (Bild↔Text)", x: .545, y: .163, f: "CLIP" },
+    { n: "CLIP, ImageNet-fein", x: .60, y: .088, f: "CLIP-ft" }
+  ];
+  const colors = { BLOOM: "#b9a3ff", OpenLLaMA: "#7fe7d4", LLaMA: "#e8b872", Gemma: "#ef9bb3", Mistral: "#f7dfb0", OLMo: "#9fb4ff", CLIP: "#f7dfb0", "CLIP-ft": "#ef9bb3" };
+  const W = 760, H = 450, ML = 64, MR = 26, MT = 28, MB = 58;
+  const x0 = .22, x1 = .66, y0 = 0, y1 = .185;
+  const X = (v) => ML + (v - x0) / (x1 - x0) * (W - ML - MR);
+  const Y = (v) => H - MB - (v - y0) / (y1 - y0) * (H - MT - MB);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e); return e;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const v = i * .04;
+    el("line", { x1: ML, y1: Y(v), x2: W - MR, y2: Y(v), stroke: "rgba(244,239,229,.07)", "stroke-width": 1 });
+    const t = el("text", { x: ML - 10, y: Y(v) + 3.5, fill: "#7c746a", "font-size": 10, "text-anchor": "end", "font-family": "JetBrains Mono, monospace" });
+    t.textContent = v.toFixed(2);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const v = x0 + i * ((x1 - x0) / 4);
+    el("line", { x1: X(v), y1: MT, x2: X(v), y2: H - MB, stroke: "rgba(244,239,229,.04)", "stroke-width": 1 });
+    const t = el("text", { x: X(v), y: H - MB + 20, fill: "#7c746a", "font-size": 10, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" });
+    t.textContent = v.toFixed(2);
+  }
+  const yl = el("text", { x: 16, y: H / 2, fill: "#8d8477", "font-size": 9.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace", transform: "rotate(-90 16 " + (H / 2) + ")" });
+  yl.textContent = "ALIGNMENT ZU DINOv2";
+  const xl = el("text", { x: (ML + W - MR) / 2, y: H - 14, fill: "#8d8477", "font-size": 9.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" });
+  xl.textContent = "SPRACHMODELL-QUALITÄT  (1 − BITS-PER-BYTE)";
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, n = data.length;
+  for (const d of data) { sx += d.x; sy += d.y; sxx += d.x * d.x; sxy += d.x * d.y; }
+  const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  const inter = (sy - slope * sx) / n;
+  const lx1 = x0 + .02, lx2 = x1 - .02;
+  el("line", { x1: X(lx1), y1: Y(inter + slope * lx1), x2: X(lx2), y2: Y(inter + slope * lx2), stroke: "rgba(232,184,114,.5)", "stroke-width": 1.4, "stroke-dasharray": "5 6" });
+  for (const d of data) {
+    const c = colors[d.f] || "#e8b872";
+    const g = el("g", { style: "cursor:pointer" });
+    el("circle", { cx: X(d.x), cy: Y(d.y), r: d.f === "CLIP" ? 10 : 7, fill: c, opacity: .12 }, g);
+    const circ = el("circle", { cx: X(d.x), cy: Y(d.y), r: d.f === "CLIP" ? 5.2 : 3.9, fill: c, stroke: "rgba(7,6,9,.65)", "stroke-width": 1.2 }, g);
+    circ.addEventListener("pointerenter", (e) => {
+      const r = box.getBoundingClientRect();
+      tip.innerHTML = "<b>" + d.n + "</b> · Alignment " + d.y.toFixed(3);
+      tip.style.left = (e.clientX - r.left) + "px";
+      tip.style.top = (e.clientY - r.top) + "px";
+      tip.style.opacity = 1;
+    });
+    circ.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      tip.style.left = (e.clientX - r.left) + "px";
+      tip.style.top = (e.clientY - r.top) + "px";
+    });
+    circ.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+  }
+  box.insertBefore(svg, tip);
+  if (legend) {
+    const seen = [];
+    for (const d of data) if (!seen.includes(d.f)) seen.push(d.f);
+    legend.innerHTML = seen.map((f) => '<span><i style="background:' + (colors[f] || "#e8b872") + '"></i>' + f + "</span>").join("");
+  }
+}
+
+function setupTasks() {
+  const cv = $("#taskCanvas"); if (!cv) return;
+  const chips = $$("#taskChips .pill");
+  const R = rng(1919);
+  const pts = Array.from({ length: 260 }, () => ({ x: .06 + R() * .88, y: .06 + R() * .88 }));
+  const tasks = {
+    sehen: { t: "Sehen", f: (p) => p.x > .30 },
+    sprache: { t: "Sprache", f: (p) => p.y < .72 },
+    handeln: { t: "Handeln", f: (p) => ((p.x - .50) ** 2 + (p.y - .48) ** 2) < .105 },
+    mathe: { t: "Mathematik", f: (p) => ((p.x - .74) ** 2 + (p.y - .27) ** 2) < .062 },
+    audio: { t: "Audio", f: (p) => p.y > .23 }
+  };
+  const active = new Set(["sehen"]);
+  function update() {
+    const { ctx, w, h } = prep(cv);
+    const pad = 16;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    if (active.has("sehen")) { line(ctx, X(.30), 0, X(.30), h, "rgba(127,231,212,.16)", 1); }
+    if (active.has("sprache")) { line(ctx, 0, Y(.72), w, Y(.72), "rgba(239,155,179,.16)", 1); }
+    if (active.has("audio")) { line(ctx, 0, Y(.23), w, Y(.23), "rgba(185,163,255,.16)", 1); }
+    if (active.has("handeln")) { ctx.beginPath(); ctx.arc(X(.50), Y(.48), (w - 2 * pad) * Math.sqrt(.105), 0, 6.283); ctx.strokeStyle = "rgba(232,184,114,.18)"; ctx.lineWidth = 1; ctx.stroke(); }
+    if (active.has("mathe")) { ctx.beginPath(); ctx.arc(X(.74), Y(.27), (w - 2 * pad) * Math.sqrt(.062), 0, 6.283); ctx.strokeStyle = "rgba(247,223,176,.18)"; ctx.lineWidth = 1; ctx.stroke(); }
+    let alive = 0;
+    for (const p of pts) {
+      let ok = true;
+      for (const key of active) if (!tasks[key].f(p)) { ok = false; break; }
+      if (ok) alive++;
+      dot(ctx, X(p.x), Y(p.y), ok ? 2.5 : 1.9, ok ? "rgba(232,184,114,.9)" : "rgba(244,239,229,.09)", ok ? "rgba(247,223,176,.35)" : null, .7);
+    }
+    const note = $("#taskNote"), count = $("#taskCount");
+    if (note) note.textContent = active.size + " Aufgabe" + (active.size === 1 ? "" : "n") + " aktiv";
+    if (count) count.textContent = alive + " / " + pts.length;
+  }
+  chips.forEach((c) => c.addEventListener("click", () => {
+    const k = c.dataset.task;
+    if (active.has(k)) { active.delete(k); c.classList.remove("on"); }
+    else { active.add(k); c.classList.add("on"); }
+    update();
+  }));
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupCapacity() {
+  const cv = $("#capCanvas"), slider = $("#capSlider"), pct = $("#capPct"), count = $("#capCount");
+  if (!cv || !slider) return;
+  const R = rng(6060);
+  const opt = { x: .63, y: .37 };
+  const models = Array.from({ length: 6 }, () => ({ x: .12 + R() * .76, y: .12 + R() * .76, jx: (R() - .5) * .02, jy: (R() - .5) * .02 }));
+  function update() {
+    const t = +slider.value / 100;
+    const rad = .045 + t * .62;
+    const { ctx, w, h } = prep(cv);
+    const pad = 18;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    ctx.beginPath(); ctx.arc(X(opt.x), Y(opt.y), (w - 2 * pad) * rad, 0, 6.283);
+    ctx.fillStyle = "rgba(232,184,114,.055)"; ctx.fill();
+    ctx.strokeStyle = "rgba(232,184,114,.24)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+    const star = (x, y, r) => {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const rr = i % 2 === 0 ? r : r * .42;
+        const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    };
+    ctx.fillStyle = "rgba(247,223,176,.95)"; star(X(opt.x), Y(opt.y), 8);
+    let at = 0;
+    for (const m of models) {
+      const d = Math.hypot(m.x - opt.x, m.y - opt.y);
+      const reach = d < rad;
+      if (reach) at++;
+      const px = reach ? opt.x + m.jx : m.x;
+      const py = reach ? opt.y + m.jy : m.y;
+      if (reach) line(ctx, X(m.x), Y(m.y), X(px), Y(py), "rgba(232,184,114,.2)", .8);
+      dot(ctx, X(px), Y(py), 4.2, reach ? "rgba(127,231,212,.95)" : "rgba(239,155,179,.8)", "rgba(7,6,9,.7)", 1.2);
+    }
+    if (at === models.length) {
+      ctx.beginPath(); ctx.arc(X(opt.x), Y(opt.y), (w - 2 * pad) * .06, 0, 6.283);
+      ctx.strokeStyle = "rgba(127,231,212,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    }
+    if (pct) pct.textContent = Math.round(t * 100) + "%";
+    if (count) count.textContent = at + " / " + models.length;
+  }
+  slider.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupSimplicity() {
+  const cv = $("#simpCanvas"), slider = $("#simpSlider"), biasBtn = $("#simpBias"), choice = $("#simpChoice");
+  if (!cv || !slider) return;
+  const R = rng(7070);
+  const data = Array.from({ length: 9 }, (_, i) => {
+    const x = .08 + i * .105;
+    return { x, y: .5 - .16 * x + (R() - .5) * .045 };
+  });
+  let bias = true;
+  function curve(kind, x) {
+    if (kind === 0) return .51 - .16 * x;
+    if (kind === 1) return .51 - .16 * x + .032 * Math.sin(x * Math.PI * 1.35);
+    return .51 - .16 * x + .07 * Math.sin(x * Math.PI * 4.2 + .4) * (0.35 + x);
+  }
+  function update() {
+    const t = +slider.value / 100;
+    const { ctx, w, h } = prep(cv);
+    const pad = 22;
+    const X = (v) => pad + v * (w - 2 * pad);
+    const Y = (v) => pad + v * (h - 2 * pad);
+    line(ctx, X(0), Y(0), X(1), Y(0), "rgba(244,239,229,.16)", 1);
+    line(ctx, X(0), Y(0), X(0), Y(1), "rgba(244,239,229,.16)", 1);
+    ctx.font = '9px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#6d665d"; ctx.textAlign = "left";
+    ctx.fillText("KOMPLEXITÄT →", X(.6), Y(-.06));
+    ctx.save(); ctx.translate(X(-.05), Y(.5)); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText("FEHLER →", 0, 0); ctx.restore();
+    let chosen = 0;
+    if (!bias && t > .72) chosen = 2;
+    else if (t > .42) chosen = 1;
+    const cols = ["rgba(244,239,229,.16)", "rgba(244,239,229,.13)", "rgba(244,239,229,.1)"];
+    for (let kind = 0; kind < 3; kind++) {
+      const capacityOk = (kind === 0) || (kind === 1 && t > .25) || (kind === 2 && t > .55);
+      const isChosen = kind === chosen;
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const x = i / 48;
+        const y = curve(kind, x);
+        if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y));
+      }
+      ctx.strokeStyle = isChosen ? "rgba(247,223,176,.95)" : cols[kind];
+      ctx.lineWidth = isChosen ? 2.4 : 1.1;
+      if (isChosen) { ctx.shadowColor = "rgba(232,184,114,.5)"; ctx.shadowBlur = 10; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    for (const d of data) dot(ctx, X(d.x), Y(d.y), 2.6, "rgba(244,239,229,.78)", "rgba(7,6,9,.7)", 1);
+    if (choice) choice.textContent = chosen === 0 ? "einfach" : chosen === 1 ? "mittel" : "komplex";
+  }
+  slider.addEventListener("input", update);
+  if (biasBtn) biasBtn.addEventListener("click", () => {
+    bias = !bias; biasBtn.classList.toggle("on", bias);
+    biasBtn.textContent = bias ? "Bias an" : "Bias aus";
+    update();
+  });
+  window.addEventListener("resize", update);
+  update();
+}
+
+function setupPMI() {
+  const heatEl = $("#pmiHeat"), graph = $("#pmiGraph"), winEl = $("#pmiWin"),
+    winLabel = $("#pmiWinLabel"), winVal = $("#pmiWinVal"), info = $("#pmiInfo"), seqEl = $("#pmiSeq");
+  if (!heatEl || !graph || !winEl) return;
+  const syms = [
+    { n: "Hund", c: "#e8b872" }, { n: "Katze", c: "#ef9bb3" }, { n: "Wolf", c: "#c98b5e" },
+    { n: "Auto", c: "#7fe7d4" }, { n: "Zug", c: "#5aa7dd" }, { n: "Rad", c: "#b9a3ff" }
+  ];
+  const R = rng(2405);
+  const seq = [];
+  let grp = 0;
+  for (let i = 0; i < 420; i++) {
+    if (i === 0 || R() > 0.88) grp = R() > 0.5 ? 0 : 1;
+    const local = grp === 0 ? [0, 1, 2] : [3, 4, 5];
+    seq.push(local[Math.floor(R() * 3)]);
+  }
+  const nodePos = [
+    { x: 110, y: 92 }, { x: 76, y: 196 }, { x: 188, y: 158 },
+    { x: 336, y: 92 }, { x: 388, y: 196 }, { x: 276, y: 158 }
+  ];
+  const N = syms.length;
+  let selected = 0;
+  let lastIdx = 22;
+  let winW = 2;
+  let M = [];
+  function compute(w) {
+    const c = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let i = 0; i < seq.length; i++) {
+      for (let j = i + 1; j <= Math.min(seq.length - 1, i + w); j++) {
+        const a = seq[i], b = seq[j];
+        if (a !== b) { c[a][b]++; c[b][a]++; }
+      }
+    }
+    const freq = new Array(N).fill(0);
+    for (const s of seq) freq[s]++;
+    let total = 0;
+    for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) total += c[a][b];
+    const pmi = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let a = 0; a < N; a++) {
+      for (let b = 0; b < N; b++) {
+        if (a === b) continue;
+        const pab = (c[a][b] + 0.5) / (total + 0.5 * N * (N - 1));
+        const pa = (freq[a] + 0.5) / (seq.length + 0.5 * N);
+        const pb = (freq[b] + 0.5) / (seq.length + 0.5 * N);
+        pmi[a][b] = Math.log2(pab / (pa * pb));
+      }
+    }
+    return pmi;
+  }
+  function renderHeat() {
+    heatEl.innerHTML = "";
+    const corner = document.createElement("div");
+    corner.className = "hl"; heatEl.appendChild(corner);
+    for (const s of syms) {
+      const h = document.createElement("div");
+      h.className = "hl"; h.style.justifyContent = "center";
+      h.textContent = s.n.slice(0, 2); heatEl.appendChild(h);
+    }
+    for (let a = 0; a < N; a++) {
+      const lab = document.createElement("div");
+      lab.className = "hl"; lab.textContent = syms[a].n; heatEl.appendChild(lab);
+      for (let b = 0; b < N; b++) {
+        const v = M[a][b];
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        const mag = clamp(Math.abs(v) / 2.2, 0, 0.9);
+        cell.style.background = v >= 0
+          ? "rgba(232,184,114," + (0.06 + mag * 0.85) + ")"
+          : "rgba(239,155,179," + (0.06 + mag * 0.75) + ")";
+        if (Math.abs(v) > 0.18) cell.textContent = v.toFixed(1);
+        if (a !== selected && b !== selected && a !== b) cell.classList.add("dim");
+        if (a === selected || b === selected) cell.classList.add("hot");
+        cell.title = syms[a].n + " ↔ " + syms[b].n + ": " + v.toFixed(2);
+        heatEl.appendChild(cell);
+      }
+    }
+  }
+  function renderGraph() {
+    const ns = "http://www.w3.org/2000/svg";
+    graph.innerHTML = "";
+    for (let a = 0; a < N; a++) {
+      for (let b = a + 1; b < N; b++) {
+        const v = M[a][b];
+        if (Math.abs(v) < 0.12) continue;
+        const l = document.createElementNS(ns, "line");
+        l.setAttribute("x1", nodePos[a].x); l.setAttribute("y1", nodePos[a].y);
+        l.setAttribute("x2", nodePos[b].x); l.setAttribute("y2", nodePos[b].y);
+        const al = 0.16 + Math.min(0.62, Math.abs(v) * 0.3);
+        l.setAttribute("stroke", v >= 0 ? "rgba(232,184,114," + al + ")" : "rgba(239,155,179," + al + ")");
+        l.setAttribute("stroke-width", (0.6 + Math.min(4.4, Math.abs(v) * 1.7)).toFixed(2));
+        if (a !== selected && b !== selected) l.setAttribute("opacity", "0.18");
+        graph.appendChild(l);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const g = document.createElementNS(ns, "g");
+      g.style.cursor = "pointer";
+      const halo = document.createElementNS(ns, "circle");
+      halo.setAttribute("cx", nodePos[i].x); halo.setAttribute("cy", nodePos[i].y);
+      halo.setAttribute("r", i === selected ? 30 : 26);
+      halo.setAttribute("fill", "rgba(244,239,229,.03)");
+      halo.setAttribute("stroke", i === selected ? "rgba(247,223,176,.58)" : "rgba(244,239,229,.1)");
+      halo.setAttribute("stroke-width", "1");
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", nodePos[i].x); c.setAttribute("cy", nodePos[i].y);
+      c.setAttribute("r", i === selected ? 13 : 10);
+      c.setAttribute("fill", syms[i].c);
+      c.setAttribute("stroke", "rgba(7,6,9,.7)"); c.setAttribute("stroke-width", "1.5");
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", nodePos[i].x); t.setAttribute("y", nodePos[i].y + 36);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "9");
+      t.setAttribute("letter-spacing", ".08em");
+      t.setAttribute("fill", i === selected ? "#f7dfb0" : "#a89f91");
+      t.textContent = syms[i].n;
+      g.appendChild(halo); g.appendChild(c); g.appendChild(t);
+      g.addEventListener("click", () => {
+        selected = i; renderHeat(); renderGraph(); updateInfo();
+      });
+      graph.appendChild(g);
+    }
+  }
+  function updateInfo() {
+    const ranked = syms.map((s, j) => ({ j, v: M[selected][j] }))
+      .filter((o) => o.j !== selected).sort((a, b) => b.v - a.v);
+    const top = ranked.slice(0, 3).map((o) => "<b>" + syms[o.j].n + "</b> " + o.v.toFixed(2)).join(" · ");
+    if (info) info.innerHTML = "Nachbarn von <b>" + syms[selected].n + "</b>: " + top;
+  }
+  const spans = [];
+  for (let i = 0; i < 54; i++) {
+    const sp = document.createElement("span");
+    sp.style.background = syms[seq[i]].c;
+    sp.title = syms[seq[i]].n;
+    sp.addEventListener("mouseenter", () => markWindow(i));
+    seqEl.appendChild(sp); spans.push(sp);
+  }
+  function markWindow(idx) {
+    lastIdx = idx;
+    spans.forEach((sp, i) => sp.classList.toggle("win", Math.abs(i - idx) <= winW));
+    const names = [];
+    for (let i = Math.max(0, idx - winW); i <= Math.min(seq.length - 1, idx + winW); i++) {
+      if (i !== idx) names.push(syms[seq[i]].n);
+    }
+    if (info) info.innerHTML = "Fenster um <b>" + syms[seq[idx]].n + "</b>: " + Array.from(new Set(names)).join(", ");
+  }
+  function update() {
+    winW = +winEl.value;
+    M = compute(winW);
+    if (winLabel) winLabel.textContent = winW;
+    if (winVal) winVal.textContent = winW;
+    renderHeat(); renderGraph(); markWindow(lastIdx); updateInfo();
+  }
+  winEl.addEventListener("input", update);
+  update();
+}
+
+function setupColor() {
+  const field = $("#colorField"), svg = $("#colorLinks"), modes = $$("#colorModes .pill"),
+    scoreEl = $("#colorScore"), label = $("#colorModeLabel");
+  if (!field || !svg) return;
+  const defs = [
+    { n: "Rot", c: "#e8503a", a: .03, r: .34 }, { n: "Koralle", c: "#f07a5a", a: .10, r: .30 },
+    { n: "Orange", c: "#ef9d3c", a: .18, r: .34 }, { n: "Amber", c: "#e8b84b", a: .26, r: .30 },
+    { n: "Gelb", c: "#e5d24e", a: .34, r: .36 }, { n: "Limette", c: "#b7c94a", a: .42, r: .31 },
+    { n: "Grün", c: "#5fae62", a: .50, r: .35 }, { n: "Smaragd", c: "#3fa985", a: .58, r: .30 },
+    { n: "Türkis", c: "#38b3a6", a: .66, r: .34 }, { n: "Cyan", c: "#43b6c9", a: .74, r: .30 },
+    { n: "Himmel", c: "#5aa7dd", a: .82, r: .35 }, { n: "Blau", c: "#5577d6", a: .90, r: .32 },
+    { n: "Indigo", c: "#6a63c9", a: .98, r: .30 }, { n: "Violett", c: "#8f62c9", a: 1.06, r: .34 },
+    { n: "Purpur", c: "#b45fae", a: 1.14, r: .30 }, { n: "Magenta", c: "#cb5a91", a: 1.22, r: .34 },
+    { n: "Pink", c: "#dd6f86", a: 1.30, r: .31 }, { n: "Rosé", c: "#e18b8b", a: 1.38, r: .30 }
+  ];
+  const Rv = rng(1111), Rl = rng(2222);
+  function make(a, r, rot, scale, noise) {
+    const ang = a * Math.PI * 2 + rot;
+    return {
+      x: clamp(50 + Math.cos(ang) * r * 118 * scale + noise() * 6, 7, 93),
+      y: clamp(50 + Math.sin(ang) * r * 118 * scale + noise() * 6, 8, 92)
+    };
+  }
+  const sets = {
+    lab: defs.map((d) => make(d.a, d.r, 0, 1, () => 0)),
+    vision: defs.map((d) => make(d.a, d.r, 0.035, 0.97, () => Rv() - 0.5)),
+    language: defs.map((d) => make(d.a, d.r, -0.05, 1.03, () => Rl() - 0.5))
+  };
+  function nn(pos, k) {
+    return pos.map((p, i) => pos.map((q, j) => ({ j, d: (p.x - q.x) ** 2 + (p.y - q.y) ** 2 }))
+      .filter((o) => o.j !== i).sort((a, b) => a.d - b.d).slice(0, k).map((o) => o.j));
+  }
+  const baseSets = nn(sets.lab, 3);
+  function score(mode) {
+    const s = nn(sets[mode], 3);
+    let sum = 0;
+    for (let i = 0; i < defs.length; i++) sum += s[i].filter((j) => baseSets[i].includes(j)).length;
+    return Math.round(sum / (3 * defs.length) * 100);
+  }
+  defs.forEach((d, i) => {
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "swatch";
+    el.style.background = d.c; el.title = d.n;
+    el.setAttribute("aria-label", d.n);
+    const sp = document.createElement("span");
+    sp.textContent = d.n; el.appendChild(sp);
+    el.addEventListener("click", () => {
+      const pos = sets[currentMode];
+      const s = nn(pos, 2)[i];
+      s.forEach((j) => {
+        const target = $$(".swatch", field)[j];
+        if (target) { target.style.transform = "translate(-50%,-50%) scale(1.28)"; setTimeout(() => { target.style.transform = ""; }, 380); }
+      });
+    });
+    field.appendChild(el);
+  });
+  let currentMode = "lab";
+  function render(mode) {
+    currentMode = mode;
+    const pos = sets[mode];
+    const sw = $$(".swatch", field);
+    sw.forEach((el, i) => { el.style.left = pos[i].x + "%"; el.style.top = pos[i].y + "%"; });
+    const ns = "http://www.w3.org/2000/svg";
+    svg.innerHTML = "";
+    const s = nn(pos, 2);
+    const seen = new Set();
+    for (let i = 0; i < pos.length; i++) {
+      for (const j of s[i]) {
+        const key = Math.min(i, j) + "-" + Math.max(i, j);
+        if (seen.has(key)) continue; seen.add(key);
+        const l = document.createElementNS(ns, "line");
+        l.setAttribute("x1", pos[i].x + "%"); l.setAttribute("y1", pos[i].y + "%");
+        l.setAttribute("x2", pos[j].x + "%"); l.setAttribute("y2", pos[j].y + "%");
+        l.setAttribute("stroke", "rgba(232,184,114,.16)");
+        l.setAttribute("stroke-width", "1");
+        svg.appendChild(l);
+      }
+    }
+    if (scoreEl) scoreEl.textContent = score(mode) + "%";
+    if (label) label.textContent = mode === "lab" ? "Referenz: CIELAB" : mode === "vision" ? "Vision · Pixel-Ko-Auftreten" : "Sprache · Text-Ko-Auftreten";
+  }
+  modes.forEach((b) => b.addEventListener("click", () => {
+    modes.forEach((x) => x.classList.toggle("on", x === b));
+    render(b.dataset.mode);
+  }));
+  render("lab");
+}
+
+const cave = $("#cave"), caveToggle = $("#caveToggle");
+if (cave && caveToggle) {
+  caveToggle.addEventListener("click", () => {
+    const on = cave.classList.toggle("recon");
+    caveToggle.textContent = on ? "Schatten zeigen" : "Rekonstruktion zeigen";
+  });
+}
+
+setupRotation();
+setupKnn();
+setupCloud();
+setupChart();
+setupTasks();
+setupCapacity();
+setupSimplicity();
+setupPMI();
+setupColor();
+})();
+</script>
+</body>
+</html>
