@@ -122,6 +122,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .trio .t p{font-size:13px;color:var(--muted);line-height:1.55}
 .trio .t .mini{height:52px;margin-bottom:12px;display:flex;align-items:center}
 .trio .t .mini svg{height:52px;width:auto}
+.srctrio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.srctrio .s{padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.015)}
+.srctrio .s .source{display:block;margin-bottom:6px;color:var(--gold)}
+.srctrio .s p{font-size:12.5px;color:var(--muted);line-height:1.5}
+
 .parity{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-top:26px}
 .parity-lab{padding:26px;border-radius:22px;border:1px solid var(--line);background:rgba(10,14,24,.5);display:grid;gap:18px}
 .eq{font-family:var(--mono);font-size:clamp(15px,1.7vw,21px);line-height:1.9;color:var(--ink)}
@@ -183,7 +188,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .oth-status{font-size:13px;color:var(--muted);min-height:20px}
 .oth-status b{color:var(--gold-2);font-weight:500}
 .probe-wrap{padding:16px;border-radius:18px;border:1px solid rgba(95,227,207,.22);background:rgba(8,20,20,.5)}
-.probe-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;aspect-ratio:1}
+.probe-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;aspect-ratio:1;max-width:300px;margin:0 auto}
 .probe-cell{border-radius:4px;background:rgba(255,255,255,.03);transition:.3s}
 .probe-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .probe-head span{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
@@ -256,7 +261,7 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
 @media(max-width:960px){
   .dots{display:none}.homo-status{grid-template-columns:1fr}.parity{grid-template-columns:1fr}
   .oth-layout{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
-  .oth-side{grid-template-columns:1fr 1fr}.atlas{grid-template-columns:1fr}.trio{grid-template-columns:1fr}
+  .oth-side{grid-template-columns:1fr 1fr}.atlas{grid-template-columns:1fr}.trio{grid-template-columns:1fr}.srctrio{grid-template-columns:1fr}
   .merksatz{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr;gap:10px}
   .pipe-arrow{width:2px;height:30px;justify-self:center;background:linear-gradient(180deg,var(--teal),var(--gold))}
   .pipe-arrow::after{right:50%;top:auto;bottom:-1px;transform:translateX(50%) rotate(90deg)}
@@ -265,9 +270,13 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
   .sources{grid-template-columns:1fr}
 }
 @media(max-width:720px){
+  #homoSvg .hn-label{font-size:23px}#homoSvg .hn-core{r:30}#homoSvg .hn-halo{r:42}#homoSvg .hn-sub{display:none}#homoSvg .hn-head{font-size:14px}
   .abs-stage{grid-template-columns:1fr}.abs-arrow{transform:rotate(90deg);justify-self:center}
   .oth-side{grid-template-columns:1fr}.causal-verdict{grid-template-columns:1fr}
   .hero h1{font-size:clamp(46px,14vw,90px)}
+}
+@supports not (background-clip:text){
+  .hero h1 .line2{color:var(--gold)!important}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -379,6 +388,7 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
     <div class="reveal"><div class="eyebrow">02 · Der Homomorphismus</div>
       <h2 class="title">Struktur bleibt, <em>Detail darf sterben</em>.</h2>
       <p class="lede">Ein <b>Homomorphismus</b> ist eine Abbildung, die <b>Beziehungen erhält</b>: Was in der Welt verbunden ist, bleibt im Modell verbunden. Man darf zusammenlegen und vergessen — aber nicht die Struktur zerreißen. Probier es aus.</p>
+      <p class="source" style="margin-top:14px">Modelltheorie: Stachowiak 1973 · Kognition: Johnson-Laird 1983 · Formal: strukturerhaltende Abbildung</p>
     </div>
     <div class="homo reveal d1" style="margin-top:32px">
       <div class="homo-stage"><svg id="homoSvg" viewBox="0 0 760 400" role="img" aria-label="Interaktive Abbildung eines Weltgraphen auf ein Modell"></svg></div>
@@ -396,6 +406,11 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
         <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#6fe0a8" stroke-width="1.4" fill="none"><path d="M20 26 L60 10 M60 10 L100 26 M100 26 L60 42 M60 42 L20 26"/></g><g fill="#6fe0a8"><circle cx="20" cy="26" r="4"/><circle cx="60" cy="10" r="4"/><circle cx="100" cy="26" r="4"/><circle cx="60" cy="42" r="4"/></g></svg></div><h4>Isomorphismus</h4><p>1:1, verlustfrei. Gleiche Struktur, nur andere Namen. Der Grenzfall ohne Vergessen.</p></div>
         <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#f0c47a" stroke-width="1.4" fill="none"><path d="M16 26 L52 10 M52 10 L88 26 M88 26 L52 42 M52 42 L16 26"/><path d="M70 26 L108 26" stroke-dasharray="3 3"/></g><g fill="#f0c47a"><circle cx="16" cy="26" r="4"/><circle cx="52" cy="10" r="4"/><circle cx="88" cy="26" r="4"/><circle cx="52" cy="42" r="4"/><circle cx="108" cy="26" r="4" opacity=".5"/></g></svg></div><h4>Homomorphismus</h4><p>Vereinfachen erlaubt: Mehrere Dinge werden eins. Die Beziehungen müssen aber stimmen.</p></div>
         <div class="t"><div class="mini"><svg viewBox="0 0 120 52"><g stroke="#ff7f8c" stroke-width="1.4" fill="none"><path d="M16 26 L52 10"/><path d="M52 10 L88 26" stroke-dasharray="3 3"/><path d="M88 26 L52 42"/><path d="M52 42 L16 26" stroke-dasharray="3 3"/></g><g fill="#ff7f8c"><circle cx="16" cy="26" r="4"/><circle cx="52" cy="10" r="4"/><circle cx="88" cy="26" r="4"/><circle cx="52" cy="42" r="4"/></g><path d="M60 8 l10 10" stroke="#ff7f8c" stroke-width="2"/></svg></div><h4>Kein Homomorphismus</h4><p>Die Pfeile passen nicht mehr. Das Modell sieht ähnlich aus — aber die Struktur ist kaputt.</p></div>
+      </div>
+      <div class="srctrio">
+        <div class="s"><span class="source">Craik 1943</span><p>Der Geist baut „small-scale models“ der Wirklichkeit — um Ereignisse zu antizipieren.</p></div>
+        <div class="s"><span class="source">Johnson-Laird 1983</span><p>Mentale Modelle sind „ikonisch“: Teile des Modells entsprechen Teilen des Dargestellten.</p></div>
+        <div class="s"><span class="source">Stachowiak 1973</span><p>Modelle sind Abbildungen mit Verkürzung. Strukturerhaltend werden sie genau dann, wenn sie homomorph sind.</p></div>
       </div>
     </div>
     <div class="parity reveal d2">
@@ -458,7 +473,7 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
           </div>
         </div>
         <div class="probe-wrap">
-          <div class="probe-head"><span>Interne Aktivierung</span><span class="probe-acc">Probe: 99,1 %</span></div>
+          <div class="probe-head"><span>Interne Aktivierung</span><span class="probe-acc">Probe: ~99 %</span></div>
           <div class="probe-grid" id="probeGrid" aria-label="Interne Aktivierungen"></div>
           <div class="probe-legend"><span>Weiß −</span><span>leer 0</span><span>Schwarz +</span></div>
           <div class="oth-btns"><button class="btn tiny" id="othIntervene">Intervention testen</button></div>
@@ -695,12 +710,12 @@ function renderHomo(animate){
   s+='</defs>';
   s+='<rect x="18" y="56" width="384" height="312" rx="20" fill="rgba(95,227,207,.035)" stroke="rgba(95,227,207,.14)"/>';
   s+='<rect x="486" y="56" width="256" height="312" rx="20" fill="rgba(182,164,255,.045)" stroke="rgba(182,164,255,.16)"/>';
-  s+='<text x="210" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">WELT</text>';
-  s+='<text x="614" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">MODELL</text>';
+  s+='<text class="hn-head" x="210" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">WELT</text>';
+  s+='<text class="hn-head" x="614" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6c7590">MODELL</text>';
   Object.keys(WN).forEach(k=>{ const w=WN[k], m=mn[p.map[k]]; const mx=(w.x+m.x)/2, my=(w.y+m.y)/2; s+='<path class="map-line" d="M'+w.x+' '+w.y+' Q'+mx+' '+my+' '+m.x+' '+m.y+'" fill="none" stroke="rgba(240,196,122,.20)" stroke-width="1.2" stroke-dasharray="2 5"/>'; });
   evals.forEach(e=>{ const a=WN[e.u], b=WN[e.v]; const cls=e.ok?'good':'bad'; const col=e.ok?'#5fe3cf':'#ff7f8c'; const dash=e.ok?'':' stroke-dasharray="5 4"'; s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+col+'" stroke-width="2.2" opacity="'+(e.ok?.8:.9)+'"'+dash+' marker-end="url(#'+(e.ok?'ahGood':'ahBad')+')"/>'; });
-  Object.keys(WN).forEach(k=>{ const n=WN[k]; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="31" fill="rgba(240,196,122,.08)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#141a2b" stroke="rgba(240,196,122,.6)" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#ffe6b8">'+n.label+'</text></g>'; });
-  Object.keys(mn).forEach(k=>{ const n=mn[k]; const merged=(groups[k]||[]).length>1; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="'+ (merged?34:28) +'" fill="rgba(182,164,255,.10)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#161428" stroke="rgba(182,164,255,'+(merged?.85:.55)+')" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#d9d0ff">'+n.label+'</text>'+(merged?'<text x="'+n.x+'" y="'+(n.y+42)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#6c7590">'+groups[k].join('+')+'</text>':'')+'</g>'; });
+  Object.keys(WN).forEach(k=>{ const n=WN[k]; s+='<g><circle class="hn-halo" cx="'+n.x+'" cy="'+n.y+'" r="31" fill="rgba(240,196,122,.08)"/><circle class="hn-core" cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#141a2b" stroke="rgba(240,196,122,.6)" stroke-width="1.4"/><text class="hn-label" x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#ffe6b8">'+n.label+'</text></g>'; });
+  Object.keys(mn).forEach(k=>{ const n=mn[k]; const merged=(groups[k]||[]).length>1; s+='<g><circle class="hn-halo" cx="'+n.x+'" cy="'+n.y+'" r="'+ (merged?34:28) +'" fill="rgba(182,164,255,.10)"/><circle class="hn-core" cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#161428" stroke="rgba(182,164,255,'+(merged?.85:.55)+')" stroke-width="1.4"/><text class="hn-label" x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#d9d0ff">'+n.label+'</text>'+(merged?'<text class="hn-sub" x="'+n.x+'" y="'+(n.y+42)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#6c7590">'+groups[k].join('+')+'</text>':'')+'</g>'; });
   svg.innerHTML=s;
   const badge=$('#homoBadge'), box=$('#homoBadgeBox'), note=$('#homoNote'), kernel=$('#homoKernel'), formula=$('#homoFormula');
   badge.textContent=p.name; badge.className='badge '+kind; box.className='badge-box '+kind;
@@ -846,7 +861,7 @@ function renderOthello(){
   const st=$('#othStatus');
   if(st){
     if(over){ st.innerHTML='Spiel beendet. <b>'+(b>w?'Schwarz':w>b?'Weiß':'Unentschieden')+'</b>.'; }
-    else { st.innerHTML=(turn===1?'<b>Schwarz</b>':'<b>Weiß</b>')+' am Zug · '+moveCount+' Züge · '+legal.length+' Optionen'; }
+    else { st.innerHTML=(turn===1?'<b>Schwarz</b>':'<b>Weiß</b>')+' am Zug · '+(moveCount===1?'1 Zug':moveCount+' Züge')+' · '+legal.length+' Optionen'; }
   }
 }
 function playOthello(r,c){
@@ -881,7 +896,7 @@ function intervention(){
   changed.forEach(k=>{ const [r,c]=k.split(',').map(Number); const cell=cells.find(x=>+x.dataset.r===r&&+x.dataset.c===c); if(cell) cell.classList.add('changed'); });
   const pg=$$('#probeGrid .probe-cell');
   const pcell=pg[chosen[0]*ON+chosen[1]]; if(pcell){ pcell.style.boxShadow='0 0 0 2px #f0c47a,0 0 18px rgba(240,196,122,.6)'; }
-  toast('<b>Intervention</b> bei '+coord(chosen[0],chosen[1])+': '+changed.length+' Zugoptionen kippen. Die Repräsentation ist kausal.');
+  toast('<b>Intervention</b> bei '+coord(chosen[0],chosen[1])+': '+changed.length+' Zugoptionen kippen. Die Repräsentation wird benutzt.');
   clearTimeout(changedTimer);
   changedTimer=setTimeout(()=>{ cells.forEach(x=>x.classList.remove('changed')); if(pcell) pcell.style.boxShadow=''; },2800);
 }

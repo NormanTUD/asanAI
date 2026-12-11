@@ -348,14 +348,6 @@
       c.save();
       c.translate(x, y);
       c.scale(s, 1);
-      c.shadowColor = black ? "rgba(0,0,0,.46)" : "rgba(20,38,58,.30)";
-      c.shadowBlur = Math.max(2, r * .5);
-      c.shadowOffsetY = Math.max(1, r * .18);
-      c.beginPath();
-      c.arc(0, 0, r, 0, Math.PI * 2);
-      c.fillStyle = black ? "#05070c" : "#7d8aa3";
-      c.fill();
-      c.shadowColor = "transparent";
       var ox = -r * .32, oy = -r * .40;
       var g = c.createRadialGradient(ox, oy, r * .05, ox, oy, r * 1.62);
       if (black) {
@@ -369,10 +361,14 @@
         g.addColorStop(.72, "#c9d3e6");
         g.addColorStop(1, "#7d8aa3");
       }
+      c.shadowColor = black ? "rgba(0,0,0,.46)" : "rgba(20,38,58,.30)";
+      c.shadowBlur = Math.max(2, r * .5);
+      c.shadowOffsetY = Math.max(1, r * .18);
       c.beginPath();
       c.arc(0, 0, r, 0, Math.PI * 2);
       c.fillStyle = g;
       c.fill();
+      c.shadowColor = "transparent";
       c.lineWidth = Math.max(.8, r * .08);
       c.strokeStyle = black ? "rgba(0,0,0,.55)" : "rgba(64,84,112,.42)";
       c.beginPath();
