@@ -275,6 +275,7 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);margin-top:30px}
   .reveal{opacity:1;transform:none}
 }
 </style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 <div class="progress"><i id="progressBar"></i></div>
@@ -597,6 +598,13 @@ function stepFx(){
 }
 const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
 $$('.reveal').forEach(el=>io.observe(el));
+function checkReveals(){
+  const vh=innerHeight||800;
+  $$('.reveal:not(.in)').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top<vh*.94&&r.bottom>0) el.classList.add('in'); });
+}
+addEventListener('scroll',checkReveals,{passive:true});
+addEventListener('resize',checkReveals);
+checkReveals();
 const bar=$('#progressBar');
 function onScroll(){
   const h=document.documentElement.scrollHeight-innerHeight;
