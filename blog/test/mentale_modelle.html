@@ -600,10 +600,11 @@ const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) e.t
 $$('.reveal').forEach(el=>io.observe(el));
 function checkReveals(){
   const vh=innerHeight||800;
-  $$('.reveal:not(.in)').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top<vh*.94&&r.bottom>0) el.classList.add('in'); });
+  $$('.reveal:not(.in)').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top<vh*.94) el.classList.add('in'); });
 }
 addEventListener('scroll',checkReveals,{passive:true});
 addEventListener('resize',checkReveals);
+setInterval(checkReveals,500);
 checkReveals();
 const bar=$('#progressBar');
 function onScroll(){

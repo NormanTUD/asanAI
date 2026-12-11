@@ -344,19 +344,44 @@
     function drawDisc(c, x, y, r, v, scale) {
       if (r < .5) return;
       var s = typeof scale === "number" ? scale : 1;
+      var black = v === 1;
       c.save();
       c.translate(x, y);
       c.scale(s, 1);
-      c.shadowColor = V.alpha(C.ink, .16);
-      c.shadowBlur = Math.max(1, r * .45);
-      c.shadowOffsetY = Math.max(.5, r * .12);
+      c.shadowColor = black ? "rgba(0,0,0,.46)" : "rgba(20,38,58,.30)";
+      c.shadowBlur = Math.max(2, r * .5);
+      c.shadowOffsetY = Math.max(1, r * .18);
       c.beginPath();
       c.arc(0, 0, r, 0, Math.PI * 2);
-      c.fillStyle = v === 1 ? C.ink : C.paper;
+      c.fillStyle = black ? "#05070c" : "#7d8aa3";
       c.fill();
       c.shadowColor = "transparent";
-      c.strokeStyle = v === 1 ? C.ink : V.alpha(C.lineStrong, .95);
-      c.lineWidth = Math.max(1, r * .10);
+      var ox = -r * .32, oy = -r * .40;
+      var g = c.createRadialGradient(ox, oy, r * .05, ox, oy, r * 1.62);
+      if (black) {
+        g.addColorStop(0, "#7c8ba7");
+        g.addColorStop(.34, "#3b4862");
+        g.addColorStop(.66, "#16202f");
+        g.addColorStop(1, "#05070c");
+      } else {
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(.44, "#f2f5fa");
+        g.addColorStop(.72, "#c9d3e6");
+        g.addColorStop(1, "#7d8aa3");
+      }
+      c.beginPath();
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.fillStyle = g;
+      c.fill();
+      c.lineWidth = Math.max(.8, r * .08);
+      c.strokeStyle = black ? "rgba(0,0,0,.55)" : "rgba(64,84,112,.42)";
+      c.beginPath();
+      c.arc(0, 0, r - c.lineWidth * .5, 0, Math.PI * 2);
+      c.stroke();
+      c.lineWidth = Math.max(.6, r * .07);
+      c.strokeStyle = black ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.7)";
+      c.beginPath();
+      c.arc(0, 0, r - c.lineWidth * .5, Math.PI * 1.08, Math.PI * 1.92);
       c.stroke();
       c.restore();
     }
