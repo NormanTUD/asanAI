@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vom Befund zum Beweis — Die platonische Repräsentation mit JEPAs</title>
+<meta name="description" content="arXiv 2610.39302 visuell erklärt: das Platonic Representation Theorem für JEPAs, gute vs. böse Views, Nuisance, Next-Token-Prediction, die 42x-Ökonomie, das Skalierungsgesetz, Captioner und paar-freies Alignment.">
+<meta name="theme-color" content="#070609">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#070609; --ink:#f4efe5; --muted:#a89f91; --faint:#6d665d;
+  --gold:#e8b872; --gold-2:#f7dfb0; --teal:#7fe7d4; --rose:#ef9bb3; --violet:#b9a3ff;
+  --line:rgba(232,184,114,.16); --line-2:rgba(244,239,229,.08);
+  --panel:rgba(19,17,23,.58); --panel-2:rgba(11,10,14,.72);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(55% 42% at 78% 8%,rgba(232,184,114,.10),transparent 62%),
+    radial-gradient(45% 38% at 12% 22%,rgba(185,163,255,.09),transparent 64%),
+    radial-gradient(46% 40% at 58% 96%,rgba(127,231,212,.055),transparent 66%),
+    radial-gradient(38% 32% at 30% 72%,rgba(239,155,179,.05),transparent 68%);
+  filter:blur(20px);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:screen;
+}
+::selection{background:rgba(232,184,114,.28);color:#fff}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+img,svg,canvas{display:block}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.02;margin:0}
+p{margin:0}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+section{position:relative;padding:clamp(70px,9vw,132px) 0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+#loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#070609;transition:opacity .9s ease,visibility .9s}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-inner{display:grid;place-items:center;gap:18px}
+.loader-ring{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,184,114,.18);border-top-color:var(--gold);border-right-color:rgba(127,231,212,.6);animation:spin 1.2s linear infinite}
+.loader-word{font-family:var(--mono);font-size:10px;letter-spacing:.44em;text-indent:.44em;text-transform:uppercase;color:var(--faint)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:60;pointer-events:none}
+.progress{height:2px;background:rgba(244,239,229,.06)}
+.progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--rose))}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 28px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;pointer-events:none}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold),0 0 44px rgba(232,184,114,.5);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.brand-mark{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#e6dccb}
+.brand-line{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--faint);margin-top:2px}
+.top-link{pointer-events:auto;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(10,9,13,.4);backdrop-filter:blur(10px);transition:.25s}
+.top-link:hover{color:var(--gold-2);border-color:rgba(232,184,114,.4);transform:translateY(-1px)}
+
+.dots{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:55;display:grid;gap:13px;opacity:.85}
+.dots a{position:relative;display:grid;place-items:center;width:14px;height:14px;border-radius:50%}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(244,239,229,.24);transition:.3s}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.35)}
+.dots a span{position:absolute;right:22px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold-2)}
+
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:130px 0 90px;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 40% 50%,transparent 30%,rgba(7,6,9,.35) 72%,rgba(7,6,9,.82) 100%)}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.04fr .96fr;gap:30px;align-items:center}
+.hero-copy{max-width:640px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
+.eyebrow i{width:26px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);display:block}
+.hero h1{font-size:clamp(2.7rem,6.2vw,6.1rem);line-height:.92;letter-spacing:-.035em}
+.hero h1 em{font-style:italic;font-weight:300;background:linear-gradient(100deg,var(--gold-2),var(--gold) 45%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:clamp(1.02rem,1.5vw,1.22rem);color:#d8cfc0;max-width:46ch;margin-top:28px;line-height:1.66}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid transparent;transition:.28s;cursor:pointer}
+.btn.primary{background:linear-gradient(120deg,var(--gold-2),var(--gold));color:#191309;box-shadow:0 12px 40px rgba(232,184,114,.22)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 54px rgba(232,184,114,.32)}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:rgba(14,12,17,.42);backdrop-filter:blur(10px)}
+.btn.ghost:hover{border-color:rgba(232,184,114,.46);color:var(--gold-2);transform:translateY(-2px)}
+.hero-meta{margin-top:30px;font-size:12px;color:var(--faint);letter-spacing:.03em}
+.hero-meta b{color:var(--muted);font-weight:400}
+.hero-z{position:absolute;left:72%;top:47%;transform:translate(-50%,-50%);z-index:2;text-align:center;pointer-events:none;opacity:.9}
+.hero-z span{display:block;font-family:var(--serif);font-size:clamp(2rem,4vw,3.4rem);line-height:1;color:rgba(247,223,176,.82);text-shadow:0 0 34px rgba(232,184,114,.55)}
+.hero-z small{display:block;margin-top:8px;font-family:var(--mono);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:rgba(244,239,229,.4)}
+.scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;display:grid;justify-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.scrollcue i{width:1px;height:38px;background:linear-gradient(180deg,var(--gold),transparent);animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%,100%{opacity:.25;transform:scaleY(.5);transform-origin:top}50%{opacity:1;transform:scaleY(1);transform-origin:top}}
+
+.seclabel{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.seclabel::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.6}
+.seclabel b{font-weight:400;color:var(--faint);letter-spacing:.16em}
+.h2{font-size:clamp(2.1rem,4.7vw,4rem);line-height:1.01;max-width:18ch}
+.h2 em{font-style:italic;font-weight:300;color:var(--gold-2)}
+.lead{font-size:clamp(1.02rem,1.45vw,1.2rem);line-height:1.7;color:#cfc6b7;max-width:68ch;margin-top:24px}
+.lead b{color:var(--ink);font-weight:400}
+.small{font-size:.9rem;color:var(--muted);line-height:1.66}
+.tiny{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);line-height:1.6}
+.panel{background:linear-gradient(165deg,rgba(24,21,28,.72),rgba(10,9,13,.58));border:1px solid var(--line-2);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:blur(18px) saturate(130%)}
+.pad{padding:clamp(20px,3vw,34px)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,70px);align-items:center}
+.split.wide{grid-template-columns:1.05fr .95fr}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.readout{text-align:right}
+.readout .num{font-family:var(--mono);font-size:clamp(1.5rem,3vw,2.2rem);color:var(--gold-2);letter-spacing:-.03em;line-height:1}
+.readout small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-top:5px}
+
+.quote-panel{padding:clamp(30px,5vw,64px);position:relative;overflow:hidden}
+.quote-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 15%,rgba(232,184,114,.12),transparent 60%);pointer-events:none}
+.quote-panel blockquote{margin:0;font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.7rem);line-height:1.22;font-weight:300;letter-spacing:-.01em;max-width:24ch}
+.quote-panel blockquote em{color:var(--gold-2)}
+.quote-panel cite{display:block;margin-top:22px;font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+
+.concept{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,54px);align-items:center;margin-top:40px}
+.concept svg{width:100%;height:auto;overflow:visible}
+.cnode{cursor:pointer;transition:.3s}
+.cnode circle,.cnode rect{transition:.3s}
+.cnode:hover circle,.cnode:focus circle,.cnode.active circle{stroke:var(--gold-2);filter:drop-shadow(0 0 16px rgba(232,184,114,.5))}
+.cnode text{font-family:var(--mono);font-size:11px;letter-spacing:.08em;fill:#d9d0c1;text-anchor:middle}
+.cnode .big{font-family:var(--serif);font-size:38px;fill:var(--gold-2);letter-spacing:0}
+.flow{fill:none;stroke-width:1.2;stroke-dasharray:4 7;animation:dash 9s linear infinite}
+.flow.xz{stroke:rgba(127,231,212,.55)}
+.flow.yz{stroke:rgba(239,155,179,.55)}
+@keyframes dash{to{stroke-dashoffset:-220}}
+.concept-desc{min-height:150px}
+.concept-desc h3{font-size:clamp(1.4rem,2.2vw,1.9rem);margin-bottom:12px;color:var(--gold-2)}
+.concept-desc p{color:var(--muted);font-size:.98rem;line-height:1.7}
+
+.lab-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.lab-head h3{font-size:clamp(1.25rem,2vw,1.7rem);line-height:1.1}
+.lab-head .kicker{margin-bottom:8px}
+.canvas-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(80% 80% at 50% 45%,rgba(24,23,30,.6),rgba(7,7,10,.82));border:1px solid rgba(244,239,229,.07);box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+.canvas-box canvas{width:100%;height:100%}
+.canvas-box.square{aspect-ratio:1/1}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dual .canvas-box{aspect-ratio:1/1}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
+.control{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
+.control label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),rgba(244,239,229,.12));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold-2);border:2px solid #15120d;box-shadow:0 0 0 4px rgba(232,184,114,.16),0 0 20px rgba(232,184,114,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold-2);border:2px solid #15120d;box-shadow:0 0 0 4px rgba(232,184,114,.16)}
+.read-mini{font-family:var(--mono);font-size:11px;color:var(--gold-2);min-width:46px;text-align:right}
+.lab-note{font-size:.86rem;color:var(--muted);line-height:1.6;margin-top:16px}
+.score-bar{height:4px;border-radius:4px;background:rgba(244,239,229,.08);overflow:hidden;margin-top:10px}
+.score-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s ease}
+.statline{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:rgba(244,239,229,.03);font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:.25s;user-select:none}
+.pill:hover{border-color:rgba(232,184,114,.35);color:var(--gold-2)}
+.pill.on{background:rgba(232,184,114,.12);border-color:rgba(232,184,114,.5);color:var(--gold-2);box-shadow:0 0 24px rgba(232,184,114,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);color:var(--gold-2);font-size:12px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{padding:clamp(20px,2.6vw,30px);border-radius:20px;background:linear-gradient(160deg,rgba(22,20,26,.6),rgba(9,8,12,.5));border:1px solid var(--line-2);transition:.3s;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(232,184,114,.28);transform:translateY(-3px)}
+.card h4{font-size:1.3rem;line-height:1.15;margin-bottom:10px;color:var(--gold-2)}
+.card p{font-size:.92rem;color:var(--muted);line-height:1.66}
+.card .cnum{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--faint);margin-bottom:16px;display:block}
+.card .rule{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:14px 0}
+
+.mech{padding:22px;border-radius:22px;background:linear-gradient(170deg,rgba(22,20,27,.72),rgba(9,8,12,.6));border:1px solid var(--line-2);display:flex;flex-direction:column;gap:14px}
+.mech h4{font-size:1.38rem;line-height:1.12}
+.mech p{font-size:.9rem;color:var(--muted);line-height:1.62}
+.mech .canvas-box{aspect-ratio:1/.86}
+.mech .controls{margin-top:2px}
+
+.chart-wrap{position:relative}
+.chart-box{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(90% 90% at 50% 50%,rgba(20,19,26,.5),rgba(7,7,10,.8));border:1px solid rgba(244,239,229,.07)}
+.chart-box svg{width:100%;height:100%}
+.chart-tip{position:absolute;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-120%);transition:opacity .18s;background:rgba(12,11,16,.94);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.chart-tip b{color:var(--gold-2);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.legend i{width:8px;height:8px;border-radius:50%;display:block}
+
+.heat{display:grid;grid-template-columns:64px repeat(6,1fr);gap:3px;font-family:var(--mono)}
+.heat .hl{display:flex;align-items:center;font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.heat .cell{position:relative;aspect-ratio:1/1;border-radius:5px;background:rgba(244,239,229,.035);display:grid;place-items:center;font-size:9px;color:rgba(244,239,229,.72);cursor:default;transition:.2s;border:1px solid transparent}
+.heat .cell.dim{opacity:.28}
+.heat .cell.hot{border-color:rgba(247,223,176,.5)}
+.graph-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(80% 80% at 50% 50%,rgba(20,19,26,.52),rgba(7,7,10,.82));border:1px solid rgba(244,239,229,.07)}
+.graph-box svg{width:100%;height:100%}
+.seq{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.seq span{width:13px;height:16px;border-radius:3px;opacity:.55;transition:.18s;cursor:crosshair}
+.seq span.win{opacity:1;box-shadow:0 0 0 1px var(--gold-2),0 0 14px rgba(232,184,114,.45);transform:translateY(-2px)}
+.pmi-info{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);min-height:34px;line-height:1.7}
+.pmi-info b{color:var(--gold-2);font-weight:400}
+
+.colorfield{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:radial-gradient(70% 70% at 50% 50%,rgba(22,21,28,.62),rgba(7,7,10,.86));border:1px solid rgba(244,239,229,.07)}
+.colorfield::before{content:"";position:absolute;inset:9%;border-radius:50%;border:1px dashed rgba(244,239,229,.06)}
+.colorfield::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(7,7,10,.35) 78%);pointer-events:none}
+#colorLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.swatch{position:absolute;z-index:2;transform:translate(-50%,-50%);width:clamp(30px,4.6vw,52px);height:clamp(30px,4.6vw,52px);border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 -6px 14px rgba(0,0,0,.28),inset 0 6px 12px rgba(255,255,255,.22);transition:left 1s cubic-bezier(.2,.75,.2,1),top 1s cubic-bezier(.2,.75,.2,1),transform .3s;cursor:pointer}
+.swatch:hover,.swatch:focus{transform:translate(-50%,-50%) scale(1.18);z-index:5;outline:none}
+.swatch span{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#e8e0d3;background:rgba(9,8,12,.9);border:1px solid var(--line-2);border-radius:5px;padding:3px 6px;opacity:0;transition:.2s;pointer-events:none}
+.swatch:hover span,.swatch:focus span{opacity:1}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+
+.cave{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);background:#08070a;min-height:clamp(340px,46vw,520px)}
+.cave-wall{position:absolute;inset:0;background:radial-gradient(60% 80% at 8% 50%,rgba(255,140,60,.20),transparent 58%),linear-gradient(100deg,#0b0908,#16110d 45%,#0a0809)}
+.cave-wall::before{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,210,150,.06) 1px,transparent 1px);background-size:26px 26px}
+.fire{position:absolute;left:-4%;top:32%;width:30%;height:42%;border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.9),rgba(255,120,40,.34) 40%,transparent 70%);filter:blur(18px);animation:flicker 3.4s ease-in-out infinite alternate}
+@keyframes flicker{0%{opacity:.7;transform:scale(.96) translateY(2px)}45%{opacity:1;transform:scale(1.05) translateY(-2px)}100%{opacity:.82;transform:scale(1.01)}}
+.shadow{position:absolute;right:8%;border-radius:50% 50% 42% 42%;background:rgba(0,0,0,.82);filter:blur(3px);transition:.8s}
+.shadow.a{width:19%;height:44%;top:20%;border-radius:48% 52% 44% 44%;transform:rotate(-8deg)}
+.shadow.b{width:13%;height:33%;top:34%;right:29%;border-radius:42% 58% 40% 40%;transform:rotate(9deg)}
+.shadow.c{width:24%;height:22%;top:56%;right:5%;border-radius:60% 40% 44% 56%;transform:rotate(-3deg)}
+.cave.recon .shadow{opacity:.35}
+.recon-layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:.9s;z-index:3}
+.cave.recon .recon-layer{opacity:1}
+.recon-layer svg{width:min(52%,320px);height:auto;filter:drop-shadow(0 0 18px rgba(232,184,114,.5))}
+.cave-caption{position:absolute;left:22px;bottom:18px;z-index:4;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,229,.6)}
+.cave-toggle{position:absolute;right:18px;bottom:16px;z-index:5}
+.cave-quote{position:absolute;left:22px;top:20px;z-index:4;max-width:260px;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.4;color:rgba(244,239,229,.78)}
+
+.philo-intro{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,70px);align-items:start}
+.philo-intro .big{font-family:var(--serif);font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.25;color:#e8dfd1}
+.philo-intro .big em{color:var(--gold-2)}
+.philo-intro p{color:var(--muted);font-size:1rem;line-height:1.72;margin-bottom:16px}
+.callout{margin-top:34px;padding:clamp(22px,3vw,34px);border-radius:18px;border:1px solid rgba(232,184,114,.24);background:linear-gradient(120deg,rgba(232,184,114,.09),rgba(239,155,179,.04));position:relative}
+.callout::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;background:linear-gradient(180deg,var(--gold),var(--rose))}
+.callout p{font-family:var(--serif);font-size:clamp(1.1rem,1.8vw,1.4rem);line-height:1.4;color:#e9e0d2;padding-left:18px}
+.callout p em{color:var(--gold-2)}
+
+.pipeline{display:flex;align-items:stretch;gap:10px;margin-top:30px;flex-wrap:wrap}
+.node{flex:1 1 150px;padding:16px 14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);min-width:140px}
+.node .num{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--faint);margin-bottom:8px}
+.node h5{font-family:var(--serif);font-size:1.1rem;font-weight:400;color:var(--gold-2);margin:0 0 6px}
+.node p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.arrow{display:grid;place-items:center;color:var(--faint);font-family:var(--mono);font-size:16px;flex:0 0 auto}
+.anatomy-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+
+.formula{padding:18px 22px;border-radius:14px;border:1px solid var(--line);background:rgba(232,184,114,.05);font-family:var(--mono);font-size:clamp(10px,1.2vw,13px);line-height:1.9;color:#e7ddcc;overflow-x:auto;margin:22px 0}
+.formula .g{color:var(--gold-2)}
+.formula .t{color:var(--teal)}
+.formula .r{color:var(--rose)}
+.formula .c{color:var(--faint)}
+
+.finale{text-align:center;padding-bottom:clamp(60px,8vw,110px)}
+.finale .big{font-family:var(--serif);font-size:clamp(1.8rem,4vw,3.4rem);line-height:1.18;max-width:24ch;margin:0 auto;letter-spacing:-.01em}
+.finale .big em{color:var(--gold-2)}
+.finale .lead{margin-left:auto;margin-right:auto}
+.qlist{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}
+.qlist div{padding:18px 20px;border-radius:14px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);font-size:.9rem;color:var(--muted);line-height:1.6}
+.qlist b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:7px}
+.next{margin-top:44px;padding:clamp(22px,3vw,34px);border-radius:20px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(185,163,255,.08),rgba(127,231,212,.04));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;text-align:left}
+.next h4{font-size:1.4rem;color:var(--ink)}
+.next p{font-size:.86rem;color:var(--muted);margin-top:6px}
+.next a{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(127,231,212,.34);border-radius:999px;padding:10px 16px;white-space:nowrap;transition:.25s}
+.next a:hover{background:rgba(127,231,212,.1);transform:translateY(-2px)}
+footer{border-top:1px solid var(--line-2);padding:34px 0 44px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--faint);line-height:1.7}
+.foot a{color:var(--muted);border-bottom:1px solid rgba(232,184,114,.22);transition:.2s}
+.foot a:hover{color:var(--gold-2)}
+.foot .links{display:flex;gap:16px;flex-wrap:wrap}
+
+@media(max-width:980px){
+  .dots{display:none}
+  .hero-z{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:0}
+  .hero-copy{max-width:100%}
+  .hero{padding-top:120px}
+  .concept,.split,.split.wide,.philo-intro{grid-template-columns:1fr}
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .anatomy-notes{grid-template-columns:1fr}
+  .qlist{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 30px)}
+  .topbar-inner{padding:14px 16px}
+  .brand-line{display:none}
+  .hero h1{font-size:clamp(2.4rem,11.5vw,3.6rem)}
+  .hero-actions{gap:8px}
+  .btn{padding:11px 16px;font-size:9px}
+  .grid3,.grid4{grid-template-columns:1fr}
+  .dual{gap:8px}
+  .heat{grid-template-columns:44px repeat(6,1fr);gap:2px}
+  .heat .cell{font-size:7px;border-radius:4px}
+  .cave-quote{max-width:180px;font-size:12px}
+  .pipeline{gap:6px}
+  .arrow{transform:rotate(90deg)}
+  .node{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+
+:root{--gold:#f0c987;--gold-2:#ffe6b4;--teal:#6fe0d0;--rose:#f0a0b8;--violet:#a7b6ff;--ink:#f3f1ea;--muted:#a9a396;--faint:#6f6a61}
+.hero h1 em{background:linear-gradient(100deg,#ffe6b4,#f0c987 40%,#6fe0d0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-z{display:none}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(240,201,135,.07);font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2)}
+.tag.t{color:var(--teal);border-color:rgba(111,224,208,.32);background:rgba(111,224,208,.06)}
+.tag.r{color:var(--rose);border-color:rgba(240,160,184,.32);background:rgba(240,160,184,.06)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:22px;overflow:hidden;border:1px solid var(--line-2);margin-top:30px}
+.compare .col{padding:clamp(22px,3vw,36px);background:linear-gradient(165deg,rgba(24,21,28,.72),rgba(10,9,13,.58))}
+.compare .col:first-child{border-right:1px solid var(--line-2)}
+.compare h4{font-size:1.45rem;color:var(--gold-2);margin-bottom:6px}
+.compare .sub{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+.compare ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.compare li{position:relative;padding-left:16px;font-size:.9rem;color:var(--muted);line-height:1.6}
+.compare li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.7}
+.compare .col:last-child li::before{background:var(--teal)}
+.abstract{columns:2;column-gap:36px;margin-top:26px;color:var(--muted);font-size:.96rem;line-height:1.75}
+.abstract p{margin:0 0 1em;break-inside:avoid}
+.abstract p:first-child::first-letter{font-family:var(--serif);font-size:3.2em;float:left;line-height:.8;padding:6px 9px 0 0;color:var(--gold-2)}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.statcard{padding:18px 16px;border-radius:16px;border:1px solid var(--line-2);background:rgba(244,239,229,.025)}
+.statcard .n{font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.6rem);line-height:1;color:var(--gold-2)}
+.statcard .l{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:8px;line-height:1.5}
+.thm{padding:clamp(24px,3.4vw,40px);border-radius:20px;border:1px solid rgba(240,201,135,.3);background:linear-gradient(120deg,rgba(240,201,135,.09),rgba(111,224,208,.045));position:relative;margin-top:24px}
+.thm .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.thm p{font-family:var(--serif);font-size:clamp(1.2rem,2.1vw,1.7rem);line-height:1.35;color:#eee5d5;max-width:70ch}
+.thm .eqline{display:block;margin-top:18px;font-family:var(--mono);font-size:clamp(11px,1.3vw,14px);color:var(--teal);line-height:1.8}
+.thm small{display:block;margin-top:16px;font-size:.82rem;color:var(--faint);line-height:1.6}
+.graphwrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(80% 80% at 50% 45%,rgba(22,24,30,.6),rgba(7,7,10,.82));border:1px solid rgba(244,239,229,.07)}
+.graphwrap svg{width:100%;height:100%}
+.legendline{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.legendline i{display:inline-block;width:16px;height:2px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.modegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.modegrid .pill{justify-content:center;text-align:center;padding:10px 8px;line-height:1.3}
+.dimbudget{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:18px 0}
+.slot{aspect-ratio:1/1;border-radius:4px;background:rgba(244,239,229,.06);border:1px solid rgba(244,239,229,.08);transition:.35s}
+.slot.scene{background:linear-gradient(160deg,rgba(111,224,208,.8),rgba(111,224,208,.35));border-color:rgba(111,224,208,.55);box-shadow:0 0 12px rgba(111,224,208,.2)}
+.slot.nuis{background:linear-gradient(160deg,rgba(240,160,184,.85),rgba(240,160,184,.35));border-color:rgba(240,160,184,.55);box-shadow:0 0 12px rgba(240,160,184,.2)}
+.bars{display:grid;gap:12px;margin-top:18px}
+.barrow{display:grid;grid-template-columns:150px 1fr 62px;gap:12px;align-items:center}
+.barrow .lab{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);line-height:1.35}
+.barrow .track{height:10px;border-radius:6px;background:rgba(244,239,229,.06);overflow:hidden}
+.barrow .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,rgba(111,224,208,.75),rgba(240,201,135,.9));transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.barrow .val{font-family:var(--mono);font-size:10px;color:var(--gold-2);text-align:right}
+.barrow.hi .fill{background:linear-gradient(90deg,var(--gold),var(--gold-2));box-shadow:0 0 18px rgba(240,201,135,.35)}
+.barrow.dim .fill{background:rgba(244,239,229,.22)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.kpirow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.kpi{padding:18px;border-radius:16px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);text-align:center}
+.kpi b{display:block;font-family:var(--serif);font-size:clamp(1.5rem,2.8vw,2.4rem);font-weight:400;color:var(--gold-2);line-height:1}
+.kpi span{display:block;margin-top:7px;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.caption-pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px}
+.caption-pipe .step{padding:14px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(244,239,229,.025);position:relative;transition:.3s;cursor:pointer}
+.caption-pipe .step.on{border-color:rgba(240,201,135,.55);background:rgba(240,201,135,.09);transform:translateY(-2px)}
+.caption-pipe .step .n{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--faint);margin-bottom:7px}
+.caption-pipe .step h5{font-family:var(--serif);font-size:1rem;font-weight:400;color:var(--gold-2);margin:0 0 5px}
+.caption-pipe .step p{font-size:.74rem;color:var(--muted);line-height:1.45}
+.limit{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.limit .card h4{font-size:1.12rem}
+.rtable{width:100%;border-collapse:collapse;margin-top:20px;font-size:.86rem}
+.rtable th,.rtable td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+.rtable th{font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:400}
+.rtable td{color:var(--muted)}
+.rtable td:first-child{color:#ded6c7;font-family:var(--serif);font-size:1.05rem}
+.rtable td.hl{color:var(--gold-2)}
+.rtable tr:last-child td{border-bottom:none}
+.note{margin-top:18px;padding:14px 16px;border-left:2px solid rgba(111,224,208,.5);background:rgba(111,224,208,.04);font-size:.82rem;color:var(--muted);line-height:1.65}
+.note b{color:var(--teal);font-weight:400}
+.quote2{margin-top:26px;padding:clamp(22px,3vw,34px);border-radius:18px;border:1px solid rgba(240,201,135,.24);background:linear-gradient(120deg,rgba(240,201,135,.08),rgba(167,182,255,.04))}
+.quote2 p{font-family:var(--serif);font-size:clamp(1.15rem,1.9vw,1.55rem);line-height:1.4;color:#ece3d4}
+.quote2 p em{color:var(--gold-2)}
+.quote2 cite{display:block;margin-top:12px;font-family:var(--mono);font-style:normal;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+@media(max-width:980px){.compare{grid-template-columns:1fr}.compare .col:first-child{border-right:none;border-bottom:1px solid var(--line-2)}.statgrid{grid-template-columns:1fr 1fr}.abstract{columns:1}.modegrid{grid-template-columns:1fr 1fr}.caption-pipe{grid-template-columns:1fr 1fr}.limit{grid-template-columns:1fr}.kpirow{grid-template-columns:1fr}}
+@media(max-width:680px){.statgrid{grid-template-columns:1fr 1fr}.dimbudget{grid-template-columns:repeat(8,1fr)}.barrow{grid-template-columns:100px 1fr 54px}.rtable{font-size:.76rem}.rtable th,.rtable td{padding:9px 8px}}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-word">Theorem</div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-mark">JEPA · 2610.39302</div>
+        <div class="brand-line">Proving the Platonic Representation Hypothesis</div>
+      </div>
+    </div>
+    <a class="top-link" href="platonic_representation.html">Teil I · PRH 2024</a>
+  </div>
+</div>
+
+<nav class="dots" aria-label="Kapitel">
+  <a href="#these" data-dot="these" class="active"><span>01 Was neu ist</span></a>
+  <a href="#theorem" data-dot="theorem"><span>02 Der Satz</span></a>
+  <a href="#spektrum" data-dot="spektrum"><span>03 Spektrum</span></a>
+  <a href="#views" data-dot="views"><span>04 Gute Views</span></a>
+  <a href="#nuisance" data-dot="nuisance"><span>05 Nuisance</span></a>
+  <a href="#ntp" data-dot="ntp"><span>06 Next-Token</span></a>
+  <a href="#oekonomie" data-dot="oekonomie"><span>07 42×</span></a>
+  <a href="#gesetz" data-dot="gesetz"><span>08 Skalierungsgesetz</span></a>
+  <a href="#captioner" data-dot="captioner"><span>09 Captioner</span></a>
+  <a href="#paarfrei" data-dot="paarfrei"><span>10 Paarfrei</span></a>
+  <a href="#grenzen" data-dot="grenzen"><span>11 Grenzen</span></a>
+  <a href="#philosophie" data-dot="philosophie"><span>12 Philosophie</span></a>
+  <a href="#fazit" data-dot="fazit"><span>13 Fazit</span></a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><i></i> arXiv 2610.39302 · Brown · NYU · AMI Labs · 2026</div>
+      <h1>Vom <em>Befund</em><br>zum <em>Beweis</em>.</h1>
+      <p class="hero-sub">Die platonische Repräsentationshypothese war eine Beobachtung. Mit JEPAs wird sie ein Theorem – und ein Rezept: Nicht Skala allein, sondern <b>gute Views</b> zwingen Modelle auf dieselbe Weltkarte.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#theorem">Das Theorem</a>
+        <a class="btn ghost" href="#views">Gute vs. böse Views</a>
+      </div>
+      <div class="hero-meta">Randall Balestriero · Yann LeCun</div>
+    </div>
+    <div></div>
+  </div>
+  <div class="scrollcue"><span>Scrollen</span><i></i></div>
+</header>
+
+<main>
+
+<section id="these">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">01 <b>Was neu ist</b></div>
+      <h2 class="h2">Die Hypothese ist jetzt ein <em>Satz</em> – und ein Rezept.</h2>
+      <p class="lead">Teil I hat gezeigt: Modelle werden ähnlicher, je größer und kompetenter sie werden. Offen blieb, <b>warum</b>, <b>wann genau</b> und <b>wie man es herbeiführt</b>. Dieses Paper beantwortet alle drei Fragen – für eine bestimmte Klasse von Modellen: <b>Joint-Embedding Predictive Architectures</b>, kurz JEPAs.</p>
+    </div>
+
+    <div class="compare reveal d1">
+      <div class="col">
+        <div class="sub">Teil I · 2024</div>
+        <h4>Die Beobachtung</h4>
+        <ul>
+          <li>Repräsentationen konvergieren mit Skala und Kompetenz.</li>
+          <li>Ein idealisierter kontrastiver Lerner nähert sich der PMI.</li>
+          <li>Alignment erreicht im Sprach-Bild-Test nur <b>0,16 von 1</b>.</li>
+          <li>Der Mechanismus bleibt eine plausible Erzählung.</li>
+          <li>Die Philosophie fragt: Was heißt „dieselbe Realität“?</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="sub">Teil II · 2026</div>
+        <h4>Der Satz und das Werkzeug</h4>
+        <ul>
+          <li>Für JEPAs wird die PRH ein <b>Theorem</b> – bis auf eine Rotation.</li>
+          <li>Der Hebel sind die <b>positiven Paare</b>: gute Views statt Skala.</li>
+          <li>Next-Token-Prediction ist ein JEPA mit <b>bad views</b>.</li>
+          <li>Gute Views brauchen <b>42× weniger Samples</b>.</li>
+          <li>Ein <b>109M</b>-Text-JEPA schlägt Sprachmodelle bis <b>72B</b>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="statgrid reveal d2">
+      <div class="statcard"><div class="n">42×</div><div class="l">weniger Trainingssamples als Next-Token bei gleichem Alignment</div></div>
+      <div class="statcard"><div class="n">.184</div><div class="l">WIT-Alignment des 109M-Text-JEPA · Qwen2.5-72B: .154</div></div>
+      <div class="statcard"><div class="n">.838</div><div class="l">CIDEr auf COCO – nur eine Rotation auf Paaren gefittet</div></div>
+      <div class="statcard"><div class="n">64,4%</div><div class="l">Zero-Shot ImageNet-100 top-5 ohne ein einziges Paar</div></div>
+    </div>
+
+    <div class="abstract reveal d2">
+      <p>Das Papier stellt die Frage neu: <b>Wann lernen Modelle, die getrennt auf verschiedenen Modalitäten trainiert werden, beweisbar dieselbe Repräsentation?</b> Die kurze Antwort: Wenn ihre positiven Paare dieselben Weltzustände verbinden. Ein JEPA lernt die Spektralzerlegung des Graphen, den seine positiven Paare aufspannen. Rendern zwei Modalitäten dieselbe Welt, sind ihre Lernprobleme dasselbe Problem in anderen Koordinaten – also stimmen ihre Lösungen bis auf eine Rotation überein.</p>
+      <p>Der entscheidende Unterschied liegt in der Art der Paare. <b>Gute Views</b> sind zwei Beobachtungen derselben Szene – zwei Fotos, zwei Beschreibungen. <b>Böse Views</b> sind zwei Verzerrungen einer Beobachtung – zwei Crops, zwei Maskierungen. Sie teilen nicht die Welt, sondern die Eigenheiten der Modalität: die <em>Nuisance</em>. Wer Nuisance lernt, verliert Dimensionen, die keine Rotation reparieren kann.</p>
+      <p>Next-Token-Prediction ist genau so ein Fall: Seine positiven Paare sind Präfix und Fortsetzung <em>eines Dokuments</em>. Das erklärt, warum Sprachmodelle mit Vision nur über Skala und nur teilweise alignieren. Gute Views sind der effizientere Weg – und liefern nebenbei Werkzeuge: einen Captioner, dessen einzige auf Paaren gelernte Parameter eine Rotation sind, und Alignment ohne jedes Paar.</p>
+    </div>
+  </div>
+</section>
+
+<section id="theorem">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">02 <b>Der Satz</b></div>
+      <h2 class="h2">Eine Welt. Viele Renderings. <em>Eine</em> Einbettung.</h2>
+      <p class="lead">Die Welt sei eine endliche Menge von Zuständen <b>z ∈ Z</b> mit Wahrscheinlichkeiten <b>p(z)</b>. Jede Modalität <b>m</b> beobachtet sie durch ein injektives Rendering <b>x = g<sub>m</sub>(z)</b> – Pixel, Tokens, Audio. Ein JEPA trainiert auf positiven Paaren <b>(g<sub>m</sub>(z), g<sub>m</sub>(z′))</b>, deren Weltzustände aus einer symmetrischen Verteilung <b>π<sub>m</sub></b> stammen.</p>
+    </div>
+
+    <div class="thm reveal d1">
+      <div class="lbl">Theorem 1 · Platonic Representation Theorem</div>
+      <p>Teilen <b>M ≥ 2</b> Modalitäten dieselbe Verteilung positiver Paare, <b>π<sub>1</sub> = … = π<sub>M</sub> = π</b>, und sind die Minimierer bis auf Rotation eindeutig, dann existiert <b>eine</b> Welteinbettung <b>h<sup>★</sup>: Z → ℝ<sup>k</sup></b>, sodass für jede Modalität gilt:</p>
+      <span class="eqline">f<sub>m</sub><sup>★</sup> ∘ g<sub>m</sub> = Q<sub>m</sub> h<sup>★</sup> &nbsp;&nbsp;mit&nbsp;&nbsp; Q<sub>m</sub> ∈ O(k)</span>
+      <small>Zwei Modalitäten stimmen also bis auf die einzige Rotation Q<sub>m</sub>Q<sub>m′</sub><sup>⊤</sup> überein. Die Koordinaten sind beliebig; die Struktur ist es nicht.</small>
+    </div>
+
+    <div class="split wide" style="margin-top:28px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 01</div><h3>Drei Modalitäten, eine Welt</h3></div>
+          <div class="readout"><span class="num" id="rotResid">0.00</span><small>Residuum</small></div>
+        </div>
+        <div class="canvas-box"><canvas id="rotCanvas"></canvas></div>
+        <div class="controls">
+          <div class="control"><label for="rotMismatch">Kernel-Mismatch</label><input id="rotMismatch" type="range" min="0" max="100" value="0"></div>
+          <button class="pill on" id="rotAlign">Rotationen finden</button>
+        </div>
+        <div class="statline"><span id="rotState">drei verschiedene Koordinatensysteme</span><span id="rotAngles">Q₁ 0° · Q₂ 0° · Q₃ 0°</span></div>
+        <p class="lab-note">Bei Mismatch 0 liegen alle drei Punktwolken nach der besten Rotation exakt übereinander – das Residuum geht gegen null. Erhöhe den Mismatch: Die positiven Paare beschreiben nicht mehr ganz dieselbe Welt. Theorem 2 sagt dann: Der Fehler ist durch den Kernel-Unterschied und den spektralen Abstand beschränkt.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Was der Satz wirklich sagt</div>
+        <h3 style="font-size:clamp(1.5rem,2.4vw,2.1rem);margin-bottom:12px">Nicht „gleiche Zahlen“. Sondern „gleiche Struktur bis auf Rotation“.</h3>
+        <p class="small">Die Aussage ist stark, aber konditional. Sie gilt für Population­optima, injektive Renderings, übereinstimmende Marginalien und Minimierer, die bis auf Rotation eindeutig sind. Für JEPAs mit Whitening und spektralem Gap ist diese Eindeutigkeit bewiesen. Für die volle LeJEPA-Verteilung (SIGReg) bleibt sie Annahme.</p>
+        <p class="small" style="margin-top:12px">Der praktische Kern: Wenn die Positives dieselben Weltzustände verbinden, ist das Lernproblem in jeder Modalität dasselbe – nur in anderen Koordinaten. Deshalb ist die Lösung bis auf eine Isometrie dieselbe. Kein Modell muss die andere Modalität je sehen.</p>
+        <div class="note"><b>Gauge-Freiheit:</b> Die Rotation ist keine Information über die Welt, sondern eine Wahl der Koordinaten. Genau deshalb ist Alignment rotationsinvariant – und genau deshalb ist „übereinstimmende Koordinaten“ die falsche Frage.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="spektrum">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">03 <b>Der Mechanismus</b></div>
+      <h2 class="h2">Positives spannen einen <em>Graphen</em>. Das JEPA lernt sein Spektrum.</h2>
+      <p class="lead">Der Beweis ist kurz, weil das Objekt, das ein JEPA lernt, bereits durch seine positiven Paare festgelegt ist. Bei Whitening und quadratischem Prädiktionsverlust minimiert ein JEPA die spektrale Einbettung des Positiv-Graphen. Die Weltzustände sind die Knoten; eine positive Kante bedeutet „diese beiden Beobachtungen gehören zusammen“.</p>
+    </div>
+
+    <div class="split wide" style="margin-top:28px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 02</div><h3>Der Graph bestimmt die Einbettung</h3></div>
+          <div class="readout"><span class="num" id="specScore">100%</span><small>Struktur-Erhalt</small></div>
+        </div>
+        <div class="canvas-box" style="aspect-ratio:16/9"><canvas id="specCanvas"></canvas></div>
+        <div class="controls"><div class="control"><label for="specNoise">Kantenrauschen</label><input id="specNoise" type="range" min="0" max="100" value="0"></div></div>
+        <div class="statline"><span>links: Positiv-Graph</span><span>rechts: 2D-Spektraleinbettung</span></div>
+        <p class="lab-note">Zwei Cluster, verbunden durch wenige Brücken. Mit zunehmendem Rauschen mischen sich die Cluster im Graphen – und die Einbettung verliert ihre Struktur. Genau das ist der Kanal, über den positive Paare die Repräsentation bestimmen: nicht die Rohdaten, sondern die Kanten.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Die Mathematik in drei Zeilen</div>
+        <p class="small">Sei <b>Π<sub>zz′</sub> = π(z,z′)</b> die Matrix der positiven Paare und <b>D = diag(p)</b>. Die normalisierte Adjazenz des Graphen ist</p>
+        <div class="formula">K<sub>π</sub> = D<sup>−1/2</sup> Π D<sup>−1/2</sup><br><span class="c">// Eigenwerte 1 = μ₀ ≥ μ₁ ≥ μ₂ ≥ …</span></div>
+        <p class="small">Die spektrale Einbettung nutzt die ersten <b>k</b> nicht-konstanten Eigenvektoren:</p>
+        <div class="formula">Φ<sub>π</sub>(z) = (v₁(z), …, v<sub>k</sub>(z)) / √p(z)</div>
+        <p class="small">Wenn <b>μ<sub>k</sub> &gt; μ<sub>k+1</sub></b> (spektraler Gap), sind die Minimierer exakt <b>Q Φ<sub>π</sub></b> mit <b>Q ∈ O(k)</b>. Der Gap macht die Lösung bis auf Rotation eindeutig. Ohne Gap können sich Richtungen mischen – dann ist die „eine“ Repräsentation nicht mehr identifizierbar.</p>
+        <div class="note"><b>Koordinatenfrei:</b> Der Graph enthält keine Pixel und keine Wörter, nur Beziehungen. Deshalb kann dieselbe Spektralstruktur aus verschiedenen Modalitäten entstehen – wenn ihre Positives dieselben Beziehungen induzieren.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="views">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">04 <b>Der Hebel</b></div>
+      <h2 class="h2">Gute Views. Böse Views. Und der Unterschied ist <em>die Welt</em>.</h2>
+      <p class="lead">Jetzt kommt der entscheidende Schritt. Eine Beobachtung trägt neben dem Weltzustand eine <b>Nuisance</b>: die Worte, die eine Caption zufällig wählt, den Blickwinkel eines Fotos. Gute Views sind zwei Beobachtungen <b>desselben Zustands</b> mit unabhängigen Nuisances. Böse Views sind zwei Verzerrungen <b>einer</b> Beobachtung – sie teilen ihre Nuisance.</p>
+    </div>
+
+    <div class="split wide" style="margin-top:28px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 03 · Interaktiv</div><h3>Welche Paare verbinden welche Szenen?</h3></div>
+          <div class="readout"><span class="num" id="viewScore">100%</span><small>Weltanteil</small></div>
+        </div>
+        <div class="modegrid" id="viewModes">
+          <button class="pill on" data-mode="good">Gute Views</button>
+          <button class="pill" data-mode="weak">Bad · schwach</button>
+          <button class="pill" data-mode="strong">Bad · stark</button>
+          <button class="pill" data-mode="ntp">Next-Token</button>
+        </div>
+        <div class="graphwrap" style="margin-top:12px"><svg id="viewGraph" viewBox="0 0 540 360" aria-label="Positiv-Graph über acht Captions zweier Szenen"></svg></div>
+        <div class="controls"><div class="control"><label for="viewDensity">Datenmenge / Überlappung</label><input id="viewDensity" type="range" min="0" max="100" value="35"></div></div>
+        <div class="legendline"><span><i style="background:var(--teal)"></i>gleiche Szene</span><span><i style="background:var(--rose)"></i>fremde Szene</span></div>
+        <p class="lab-note" id="viewNote">Gute Views verbinden per Konstruktion nur Beschreibungen derselben Szene.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Abbildung 3, als Experiment</div>
+        <p class="small"><b>Gute Views</b> verbinden jede Beschreibung einer Szene mit jeder anderen – und nie mit einer fremden. Der induzierte Welt-Kernel ist per Design der wahre. <b>Schwache böse Views</b> (zwei Maskierungen einer Caption) verbinden fast nur die Caption mit sich selbst; andere Captions erreichen sie erst bei sehr dichter Datenmenge. <b>Starke böse Views</b> können auch über Szenen hinweg zusammenfallen und mischen die Welt unabhängig von der Datenmenge.</p>
+        <p class="small" style="margin-top:12px"><b>Next-Token-Prediction</b> verbindet Präfix und Fortsetzung innerhalb eines Dokuments – eine Kette, die die Nuisance des Dokuments (Stil, Wortwahl) teilt. Kontakte zwischen Szenen entstehen nur über häufige Tokens. Deshalb braucht NTP so viel Daten und aligniert so schlecht.</p>
+        <div class="bars" style="margin-top:18px">
+          <div class="barrow"><div class="lab">Good-View JEPA</div><div class="track"><div class="fill" style="width:80.4%"></div></div><div class="val">ρ .804</div></div>
+          <div class="barrow"><div class="lab">Bad-View JEPA</div><div class="track"><div class="fill" style="width:65.5%"></div></div><div class="val">ρ .655</div></div>
+          <div class="barrow"><div class="lab">Next-Token</div><div class="track"><div class="fill" style="width:60.8%"></div></div><div class="val">ρ .608</div></div>
+        </div>
+        <p class="tiny" style="margin-top:10px">Echte „scene-explained fraction“ ρ(f) auf Flickr, k = 32. Höher ist besser. Die Laborwerte oben sind eine schematische Rekonstruktion der Kantenstruktur, nicht dieselbe Messung.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="nuisance">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">05 <b>Der Preis der Nuisance</b></div>
+      <h2 class="h2">Jede Nuisance-Dimension ist für die <em>Welt</em> verloren.</h2>
+      <p class="lead">Theorem 3 macht das quantitativ. Für einen zentrierten, gewhiteten Encoder misst <b>ρ(f) = tr(C<sub>f</sub><sup>1/2</sup>)/k ∈ [0,1]</b> den Anteil der Einbettung, den der Weltzustand erklärt. Der Rest ist Nuisance. Der beste Rotationsfehler gegen eine andere Modalität ist dann nach unten beschränkt:</p>
+      <div class="formula">min<sub>Q ∈ O(k)</sub> 𝔼‖Q f₁(x₁) − f₂(x₂)‖² ≥ <span class="g">2k (1 − min<sub>m</sub> ρ(f<sub>m</sub>))</span> = <span class="r">2r</span></div>
+    </div>
+
+    <div class="split" style="margin-top:24px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 04 · Interaktiv</div><h3>Das Dimensionsbudget</h3></div>
+          <div class="readout"><span class="num" id="nuisErr">0</span><small>Fehler ≥ 2r</small></div>
+        </div>
+        <div class="dimbudget" id="dimBudget" aria-label="16 Einbettungsdimensionen"></div>
+        <div class="controls"><div class="control"><label for="nuisR">Nuisance-Dimensionen r = <span id="nuisRVal">0</span></label><input id="nuisR" type="range" min="0" max="8" value="0"></div></div>
+        <div class="statline"><span id="nuisRho">ρ = 1.00 · alles Welt</span><span>k = 16</span></div>
+        <p class="lab-note">Ziehe r nach oben: Die roséfarbenen Dimensionen tragen nur die Eigenheiten der Modalität. Keine Rotation kann sie mit der anderen Modalität zur Deckung bringen. Gute Views halten r bei 0, weil sie die Nuisance unabhängig neu ziehen; böse Views konservieren sie.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Gemessen an echten Encodern</div>
+        <p class="small">Auf Flickr, k = 32, gegen DINOv2 ViT-B. Die Schranke ist nicht eng – aber sie ordnet die Modelle exakt so wie ihr tatsächliches Alignment.</p>
+        <table class="rtable">
+          <thead><tr><th>Encoder</th><th>ρ</th><th>Schranke 2k(1−ρ)</th><th>Fehler</th></tr></thead>
+          <tbody>
+            <tr><td>Good-View JEPA</td><td class="hl">.804</td><td>12.6</td><td>33.5</td></tr>
+            <tr><td>Bad-View JEPA</td><td>.655</td><td>22.1</td><td>39.4</td></tr>
+            <tr><td>Next-Token</td><td>.608</td><td>25.1</td><td>40.3</td></tr>
+          </tbody>
+        </table>
+        <p class="tiny" style="margin-top:10px">Mittel über Seeds; k = 32. Bei k = 128 bleibt die Reihenfolge gleich (.654 / .507 / .440).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ntp">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">06 <b>Der berühmte Sonderfall</b></div>
+      <h2 class="h2">Next-Token-Prediction ist ein <em>Bad-View-JEPA</em>.</h2>
+      <p class="lead">Das ist der konzeptionelle Höhepunkt: Die Loss eines Sprachmodells lässt sich exakt als JEPA schreiben – mit zwei Encodern (Kontext und Token), einem Prädiktionsterm und einem Anti-Collapse-Term, der Softmax-Log-Partition. Die positiven Paare sind Präfix und Fortsetzung <b>eines Dokuments</b>.</p>
+    </div>
+
+    <div class="split wide" style="margin-top:26px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 05</div><h3>Gleiche Texte, andere Positives</h3></div>
+          <div class="readout"><span class="num" id="ntpTop">.184</span><small id="ntpMetricLabel">WIT-Alignment</small></div>
+        </div>
+        <div class="tabs" id="ntpTabs">
+          <button class="pill on" data-metric="wit">WIT-Alignment</button>
+          <button class="pill" data-metric="flickr">Flickr R@1</button>
+        </div>
+        <div class="bars" id="ntpBars"></div>
+        <p class="lab-note">Alle JEPAs: 109M BERT, dieselben Texte, dieselben Samples. Der einzige Unterschied ist, was als positives Paar zählt. Beim WIT-Alignment schlägt der Good-View-JEPA sogar Qwen2.5-72B.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Die Zerlegung</div>
+        <div class="formula">−log [ e<sup>⟨h(c), w<sub>y</sub>⟩</sup> / Σ<sub>v</sub> e<sup>⟨h(c), w<sub>v</sub>⟩</sup> ]<br>= <span class="t">−⟨h(c), w<sub>y</sub>⟩</span> + <span class="r">log Σ<sub>v</sub> e<sup>⟨h(c), w<sub>v</sub>⟩</sup></span><br><span class="c">// Prädiktion&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Anti-Collapse</span></div>
+        <p class="small">Der Anti-Collapse-Term hängt nur vom Kontext ab. Im Optimum gilt <b>⟨h(c), w<sub>v</sub>⟩ = log p(v | c) + b(c)</b> – identifiziert nur bis auf eine <b>invertierbare lineare Abbildung GL(k)</b>, nicht bis auf eine Rotation O(k). Genau deshalb kann NTP keine modalitätsübergreifende Isometrie garantieren.</p>
+        <p class="small" style="margin-top:12px">Präfix und Fortsetzung teilen die Nuisance des Dokuments: Stil, Wortwahl, Thema. Kontexte werden nur über gemeinsame Fortsetzungen zu impliziten Positives – eine sehr schwache Kante. Szenen zu verbinden braucht lange Ketten gemeinsamer Tokens, also <b>sehr dichte Daten</b>; häufige Tokens verbinden sogar Kontexte über Szenen hinweg.</p>
+        <div class="note"><b>Deshalb Skala:</b> NTP aligniert nicht, weil es die Welt sieht, sondern weil extrem viel Text gelegentlich dieselben Szenen indirekt zusammenführt. Gute Views tun das absichtlich – mit einem Bruchteil der Daten.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="oekonomie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">07 <b>Die Ökonomie</b></div>
+      <h2 class="h2">Gute Views sind <em>42-mal</em> billiger.</h2>
+      <p class="lead">Wenn positive Paare den Unterschied machen, dann ist Skalierung nicht der einzige Weg – und oft nicht der effizienteste. Auf demselben Korpus erreicht ein Good-View-JEPA mit <b>21,6 Millionen Samples</b> das Alignment, für das Next-Token-Prediction <b>900 Millionen</b> braucht. Das sind 42-mal weniger Samples, 14-mal weniger Text-Tokens und 435-mal weniger eindeutige Bilder.</p>
+    </div>
+
+    <div class="kpirow reveal d1">
+      <div class="kpi"><b>21,6M</b><span>Good-View-Samples für Alignment .109</span></div>
+      <div class="kpi"><b>900M</b><span>Next-Token-Samples für Alignment .111</span></div>
+      <div class="kpi"><b>116B</b><span>Text-Tokens des 109M-JEPA · 72B-LLMs: 15–18T</span></div>
+    </div>
+
+    <div class="lab panel pad reveal d1" style="margin-top:24px">
+      <div class="lab-head">
+        <div><div class="kicker">Mini-Labor 06</div><h3>Alignment pro Sample</h3></div>
+        <div class="readout"><span class="num">.109 → .111</span><small>42× weniger Samples</small></div>
+      </div>
+      <div class="chart-box" id="scaleChart"><div class="chart-tip" id="scaleTip"></div></div>
+      <div class="controls"><button class="pill on" id="scaleRefs">LLM-Referenzen zeigen</button></div>
+      <p class="lab-note">Log-Skala. Die Good-View-Kurve steigt schnell; Next-Token kriecht. Die gestrichelten Linien sind Referenzen: Qwen2.5-72B (.154) und CLIPs Text-Encoder (.124). Der 109M-Text-JEPA liest 116B Tokens und schlägt Modelle, die 660-mal größer sind und über 100-mal mehr Tokens gesehen haben.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gesetz">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">08 <b>Das Gesetz</b></div>
+      <h2 class="h2">Alignment folgt einer <em>Skalierungs­kurve</em> – in guten Views und Samples.</h2>
+      <p class="lead">Die Autoren mischen Good-View- und Bad-View-Paare mit Wahrscheinlichkeit <b>q</b> und variieren Datenmenge <b>M</b>. Daraus fitten sie ein Gesetz, das 85 ungesehene Läufe vorhersagt – so genau, wie ein zweiter Seed denselben Lauf reproduziert.</p>
+      <div class="formula">R@1 = a + d log M + b log( 1 + <span class="g">q<sup>α</sup> M<sup>β</sup> N<sup>γ</sup> / c</span> )<br><span class="c">// Fit: 45 Zellen, RMSE .007 · Vorhersage: 85 Runs, RMSE .0093 · Seed-Rauschen: .0096</span></div>
+    </div>
+
+    <div class="split wide" style="margin-top:24px">
+      <div class="lab panel pad reveal d1">
+        <div class="lab-head">
+          <div><div class="kicker">Mini-Labor 07 · Interaktiv</div><h3>Der Handel: Views gegen Samples</h3></div>
+          <div class="readout"><span class="num" id="lawRead">.20</span><small>R@1 (Modell)</small></div>
+        </div>
+        <div class="canvas-box" style="aspect-ratio:4/3"><canvas id="lawCanvas"></canvas></div>
+        <div class="controls">
+          <div class="control"><label for="lawQ">Gute-View-Anteil q = <span id="lawQv">0.50</span></label><input id="lawQ" type="range" min="0" max="100" value="50"></div>
+          <div class="control"><label for="lawM">Samples M = <span id="lawMv">20M</span></label><input id="lawM" type="range" min="0" max="100" value="40"></div>
+        </div>
+        <p class="lab-note">Die Farbfläche ist eine didaktische Rekonstruktion der Form (Gl. 7), keine exakte Reproduktion der Fit-Parameter. Die entscheidende qualitative Aussage ist robust: Mehr gute Views heben das Alignment stark; mehr Samples heben vor allem den Bad-View-Sockel. Entlang einer Iso-Linie gilt q ∝ M<sup>−0.30</sup>.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Was das Gesetz zeigt</div>
+        <p class="small"><b>Ohne gute Views</b> bleibt WIT zwischen .054 und .057 – von 0,41M bis 50,9M Bildern. <b>Mit guten Views</b> steigt es von .090 auf .115. Die Zahl der eindeutigen Bilder hilft nur schwach (γ = .19); die Qualität der Paare ist der dominante Term.</p>
+        <p class="small" style="margin-top:12px">Die Substitution ist sublinear: <b>q ∝ M<sup>−0.30</sup></b>. Doppelt so viele Samples ersetzen also nur etwa 19% weniger gute Views. Der Hebel bleibt die Paarung.</p>
+        <p class="small" style="margin-top:12px">Und das Gesetz hat eine ehrliche Grenze: Bei 320M Samples – viermal jenseits des Fit-Bereichs und 31 Durchläufen über dieselben 10,2M Bilder – überschätzt es die Good-View-Läufe, weil es <b>keinen Term für wiederholte Daten</b> hat. Es ist eine empirische Zusammenfassung eines Rezepts, keine Folge des Theorems.</p>
+        <div class="note"><b>Wichtig:</b> Das Gesetz beschreibt Alignment als Funktion von q und M – nicht als Funktion von „Wahrheit“. Es sagt, wie effizient ein Rezept ist, nicht, ob die erreichte Repräsentation die Welt „trifft“.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="captioner">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">09 <b>Werkzeug I</b></div>
+      <h2 class="h2">Ein Captioner, dessen einzige Paar-Parameter eine <em>Rotation</em> sind.</h2>
+      <p class="lead">Wenn zwei Repräsentationen bis auf eine Rotation übereinstimmen, genügt eine einzige orthogonale Abbildung, um zwischen ihnen zu vermitteln. Das Paper macht daraus ein Werkzeug: eingefrorene Bild-Encoder, ein nur auf Text trainierter Decoder – und dazwischen eine lineare Abbildung, die als einziges auf Bild-Caption-Paaren gefittet wird.</p>
+    </div>
+
+    <div class="panel pad reveal d1" style="margin-top:26px">
+      <div class="caption-pipe" id="capPipe">
+        <div class="step on" data-step="0"><div class="n">01</div><h5>Bild</h5><p>DINOv2 / DINOv3, eingefroren. Nie auf Captions trainiert.</p></div>
+        <div class="step" data-step="1"><div class="n">02</div><h5>Rotation R</h5><p>Orthogonale Zeilen. Der einzige auf Paaren gefittete Teil.</p></div>
+        <div class="step" data-step="2"><div class="n">03</div><h5>Text-JEPA</h5><p>109M-Encoder, nur auf Text trainiert. Der gemeinsame Raum.</p></div>
+        <div class="step" data-step="3"><div class="n">04</div><h5>Decoder</h5><p>Qwen2.5-1.5B, nur auf Text trainiert. Sieht nie ein Bild.</p></div>
+        <div class="step" data-step="4"><div class="n">05</div><h5>Caption</h5><p>32 Samples, Consensus. CIDEr .838 auf COCO.</p></div>
+      </div>
+      <div class="note" id="capDesc" style="margin-top:16px"><b>01 · Bild:</b> Zwei starke, eingefrorene Vision-Encoder liefern die Bildmerkmale. Sie werden nicht auf die Caption-Aufgabe angepasst.</div>
+    </div>
+
+    <div class="split" style="margin-top:20px">
+      <div class="panel pad reveal d1">
+        <svg viewBox="0 0 700 280" style="width:100%;height:auto" aria-label="Zwei Punktwolken, verbunden durch eine Rotation">
+          <defs>
+            <linearGradient id="ca" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6fe0d0" stop-opacity=".85"/><stop offset="100%" stop-color="#6fe0d0" stop-opacity=".15"/></linearGradient>
+            <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0c987" stop-opacity=".85"/><stop offset="100%" stop-color="#f0c987" stop-opacity=".15"/></linearGradient>
+          </defs>
+          <text x="120" y="30" text-anchor="middle" fill="#8f887c" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing=".16em">BILD-EMBEDDINGS</text>
+          <text x="580" y="30" text-anchor="middle" fill="#8f887c" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing=".16em">TEXT-EMBEDDINGS</text>
+          <g fill="url(#ca)" stroke="rgba(111,224,208,.7)" stroke-width=".8">
+            <circle cx="96" cy="92" r="5"/><circle cx="134" cy="74" r="5"/><circle cx="160" cy="116" r="5"/><circle cx="112" cy="146" r="5"/><circle cx="150" cy="176" r="5"/><circle cx="84" cy="188" r="5"/><circle cx="178" cy="150" r="5"/><circle cx="108" cy="118" r="5"/>
+          </g>
+          <g fill="url(#cb)" stroke="rgba(240,201,135,.7)" stroke-width=".8">
+            <circle cx="556" cy="92" r="5"/><circle cx="594" cy="74" r="5"/><circle cx="620" cy="116" r="5"/><circle cx="572" cy="146" r="5"/><circle cx="610" cy="176" r="5"/><circle cx="544" cy="188" r="5"/><circle cx="638" cy="150" r="5"/><circle cx="568" cy="118" r="5"/>
+          </g>
+          <path d="M230 140 C 310 60, 390 60, 470 140" fill="none" stroke="rgba(240,201,135,.75)" stroke-width="1.4" stroke-dasharray="5 6"/>
+          <path d="M470 140 l -12 -5 l 4 11 z" fill="rgba(240,201,135,.9)"/>
+          <text x="350" y="78" text-anchor="middle" fill="#ffe6b4" font-family="Cormorant Garamond, serif" font-size="24" font-style="italic">R ∈ O(k)</text>
+          <text x="350" y="240" text-anchor="middle" fill="#6f6a61" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing=".14em">EINE ABBILDUNG · 0.22M PARAMETER (ViT-B 768→384)</text>
+        </svg>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Die Zahlen</div>
+        <div class="statgrid" style="grid-template-columns:1fr 1fr;margin-top:0">
+          <div class="statcard"><div class="n">.838</div><div class="l">CIDEr auf COCO · 32-Sample-Consensus</div></div>
+          <div class="statcard"><div class="n">.519</div><div class="l">CIDEr auf Flickr · 30k Paare für R</div></div>
+          <div class="statcard"><div class="n">30k</div><div class="l">Paare reichen für die Rotation</div></div>
+          <div class="statcard"><div class="n">0.22M</div><div class="l">freie Parameter für 768→384 · bestes Modell: 1.9M</div></div>
+        </div>
+        <p class="small" style="margin-top:14px">Der Decoder wird auf Text trainiert: Er rekonstruiert eine Caption aus dem <em>Text-JEPA-Embedding</em> derselben Caption, mit Gaußschem Rauschen. Beim Captioning wird nur das Bild-Embedding rotiert und dekodiert. Kein Netzwerk sieht je ein Bild-Caption-Paar; die Rotation ist der gesamte Brückenschlag.</p>
+        <p class="small" style="margin-top:10px">Die Rotation ist auch robuster als eine freie lineare Abbildung: Eine unconstrained Map gewinnt auf Flickr leicht, verliert auf COCO aber ein Fünftel. Die Orthogonalität erzwingt die Struktur, die das Theorem vorhersagt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="paarfrei">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">10 <b>Werkzeug II</b></div>
+      <h2 class="h2">Alignment ohne ein <em>einziges</em> Paar.</h2>
+      <p class="lead">Die ersten zwei Momente unpaariger Daten können die Rotation nicht identifizieren: Jede Rotation eines gewhiteten Embeddings ist wieder gewhitet. Aber die <b>höherstufige Geometrie</b> einer endlichen Welt kann es. Das Paper nutzt eine Methode, die Cluster der beiden Punktwolken matcht und eine orthogonale Abbildung per Optimal Transport verfeinert – ohne Paare.</p>
+    </div>
+
+    <div class="lab panel pad reveal d1" style="margin-top:26px">
+      <div class="lab-head">
+        <div><div class="kicker">Mini-Labor 08</div><h3>Zero-Shot, ohne Paare</h3></div>
+        <div class="readout"><span class="num" id="pfTop">64.4%</span><small id="pfMetricLabel">ImageNet-100 top-5</small></div>
+      </div>
+      <div class="tabs" id="pfTabs">
+        <button class="pill on" data-metric="in100">ImageNet-100 top-5</button>
+        <button class="pill" data-metric="c100">CIFAR-100 top-5</button>
+        <button class="pill" data-metric="c10">CIFAR-10 top-1</button>
+      </div>
+      <div class="bars" id="pfBars"></div>
+      <div class="statline"><span>unpaired halves of COCO train2014</span><span id="pfGap">+16.8 Punkte gegen Qwen3-8B</span></div>
+      <p class="lab-note">Der 109M-Text-JEPA ist 70-mal kleiner als Qwen3-8B und wurde nie auf Paaren trainiert. Er schlägt jede in der Schnaus-et-al.-Arbeit berichtete Zero-Shot-Genauigkeit über 21 Vision-Sprache-Paare und fünf Einstellungen (Maximum: 82 / 62 / 56).</p>
+    </div>
+
+    <div class="grid3 reveal d2" style="margin-top:20px">
+      <div class="card"><span class="cnum">ERGEBNIS</span><h4>64,4% statt höchstens 56%</h4><p>ImageNet-100 top-5. Gegen das stärkste rerun-Modell Qwen3-8B sind es 64,4% gegen 47,6% – plus 16,8 Punkte. Auf CIFAR-100: 67,2% gegen 61,7%.</p></div>
+      <div class="card"><span class="cnum">METHODE</span><h4>Geometrie statt Paare</h4><p>Cluster-Matching plus Wasserstein-Procrustes: Die beiden unpaarigen Punktwolken werden über ihre innere Geometrie zur Deckung gebracht. 15 Läufe, fünf Methoden-Seeds.</p></div>
+      <div class="card"><span class="cnum">GRENZE</span><h4>Nicht überall vorn</h4><p>CLIPs Text-Encoder bleibt auf ImageNet-100 besser (68,7%) und auf FOSCTTM (.006 vs .018). Die Methode ist initialisierungsempfindlich; in einigen Läufen scheitert sie.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="grenzen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">11 <b>Die Ränder des Beweises</b></div>
+      <h2 class="h2">Was der Satz <em>nicht</em> sagt.</h2>
+      <p class="lead">Ein Theorem ist nur so stark wie seine Annahmen. Die Autoren sind ungewöhnlich offen – und genau diese Offenheit macht das Ergebnis interessant.</p>
+    </div>
+    <div class="limit">
+      <div class="card reveal d1"><span class="cnum">01 · POPULATION</span><h4>Kein endliches Training</h4><p>Die Theoreme gelten für Population­optima über einer endlichen Welt mit injektiven Renderings und übereinstimmenden Marginalien. Im echten Training entscheidet der induktive Bias des Netzes, wie gut die Probe die Population trifft.</p></div>
+      <div class="card reveal d2"><span class="cnum">02 · LOSSY</span><h4>Reale Modalitäten sind verlustbehaftet</h4><p>Eine Caption sieht nur einen Teil eines Fotos. Der Satz modelliert das über Nuisance und Kernel-Mismatch, nicht über echte Informationsverluste. Das bleibt eine offene Baustelle.</p></div>
+      <div class="card reveal d1"><span class="cnum">03 · EINDEUTIGKEIT</span><h4>Nur für Second-Order-Anti-Collapse</h4><p>Die Eindeutigkeit bis auf Rotation ist für Whitening/quadratischen Verlust bewiesen – nicht für LeJEPAs volle SIGReg-Verteilung. Diese bleibt Annahme, weil eine endliche Welt sie nicht exakt erfüllen kann.</p></div>
+      <div class="card reveal d2"><span class="cnum">04 · SPEKTRUM</span><h4>Theorem 2 gilt für spektrale Lösungen</h4><p>Die Fehlerschranke bei unterschiedlichen Positives ist für spektrale Lösungen bewiesen. Andere Lösungen können außerhalb des formalen Rahmens liegen.</p></div>
+      <div class="card reveal d1"><span class="cnum">05 · BILDSEITE</span><h4>Auch DINOv2 ist ein Bad-View-JEPA</h4><p>Die Positives der Bild-Encoder sind Crops eines Fotos. Gute Bild-Views bräuchten mehrere echte Beobachtungen einer Szene – etwa Videoframes. MSR-VTT zeigt den Effekt, aber 7k Clips sind weit schwächer als DINOv2. Skalierung guter Bild-Views bleibt Zukunftsmusik.</p></div>
+      <div class="card reveal d2"><span class="cnum">06 · HERKUNFT</span><h4>Woher die guten Views kommen</h4><p>Der Haupt-Vorbehalt: Bei Recap-DataComp sind zwei von drei Texten pro Bild <b>LLaVA-Recaptions</b> (LLaMA-3-8B, CLIP-ViT-L/14). Ein Teil der Bild-Text-Information ist also schon in die Texte destilliert. Ohne Recaptions fällt WIT von .107 auf .060. Die Vergleiche zwischen den Views auf identischen Texten bleiben davon unberührt – die Skalenvergleiche mit LLMs nicht.</p></div>
+      <div class="card reveal d1"><span class="cnum">07 · SEEDS &amp; GESETZ</span><h4>Ein Seed, ein gebrochenes Gesetz</h4><p>Der 940M-Lauf ist ein Seed (der erste lief auf doppelt so vielen GPUs). Das Skalierungsgesetz hat keinen Term für wiederholte Daten und überschätzt bei 320M Samples die Good-View-Läufe. Es ist eine empirische Zusammenfassung, keine Naturkonstante.</p></div>
+      <div class="card reveal d2"><span class="cnum">08 · PREDICTOR</span><h4>Kein Weltmodell-Predictor</h4><p>Die Theorie deckt den Identitäts-Predictor ab. JEPAs als Weltmodelle sagen eine Einbettung aus einer anderen voraus, oft aktionskonditioniert – dieser Fall ist nicht bewiesen. Die Brücke zu handelnden Agenten ist noch nicht geschlagen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="philosophie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="seclabel">12 <b>Philosophie</b></div>
+      <h2 class="h2">Der Beweis verschiebt die <em>Frage</em>.</h2>
+      <p class="lead">Teil I fragte: Konvergieren Modelle auf dieselbe Realität? Teil II antwortet: Wenn ihre positiven Paare dieselben Weltzustände verbinden, dann ja – bis auf Rotation. Damit wird das Problem nicht gelöst, sondern an eine andere Stelle verschoben: von der Skala zur <b>Semantik der Positives</b>.</p>
+    </div>
+
+    <div class="split" style="margin-top:26px">
+      <div class="reveal d1">
+        <div class="philo-intro" style="grid-template-columns:1fr">
+          <div class="big">Was heißt „dieselbe Szene“ – und <em>wer</em> entscheidet das?</div>
+          <p>Das Theorem ist konditional. Es sagt nicht, dass Modelle von selbst die wahre Gliederung der Welt finden. Es sagt: <b>Wenn</b> du Beobachtungen als Ansichten desselben Zustands deklarierst, <b>dann</b> ist die Repräsentation bis auf eine Eichfreiheit gezwungen. Die entscheidende Zutat ist damit eine ontologische Setzung – welche Bilder „dasselbe“ zeigen, welche Captions „dieselbe“ Szene beschreiben.</p>
+          <p>Diese Setzung ist nicht naturgegeben. Sie kommt aus Datensätzen, Annotationen, Benchmarks und menschlichen Konventionen. Auf Flickr ist sie relativ klar (fünf Captions pro Bild); im Web ist sie schon schwieriger, und bei Recap-DataComp wird sie teilweise von einem Bild-Captioner erzeugt. Der Beweis zeigt: <b>Die Eichung der Positives ist der Hebel.</b> Er sagt nicht, dass diese Eichung richtig ist.</p>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <div class="kicker" style="margin-bottom:8px">Vier philosophische Konsequenzen</div>
+        <div class="card" style="margin-bottom:10px"><h4>1 · Die Eichklasse, nicht das Ding</h4><p>Was identifiziert wird, ist eine Äquivalenzklasse unter O(k): die Repräsentation bis auf Rotation. Das ist eher Strukturenrealismus als Platonismus. Die „platonische“ Repräsentation ist keine ewige Form, sondern eine <b>Gauge-Klasse</b> – eine Struktur, deren Koordinaten bedeutungslos sind.</p></div>
+        <div class="card" style="margin-bottom:10px"><h4>2 · NTP lernt eine andere Eichung</h4><p>Next-Token-Prediction ist nur bis auf GL(k) identifiziert, nicht O(k). Formal heißt das: Die Positives des Sprachmodells erhalten eine andere Art von Information – Dokumentstil, Wortwahl, lokale Fortsetzung – und keine Isometrie kann das auf die Welt Eichung abbilden. Die Nuisance ist hier kein Rauschen, sondern ein anderer Raum.</p></div>
+        <div class="card" style="margin-bottom:10px"><h4>3 · Zirkularität der Recaptions</h4><p>Wenn „gute Views“ von einem Modell erzeugt werden, das selbst auf Bild-Text-Paaren trainiert wurde, dann steckt ein Teil der Cross-Modalität bereits in den Daten. Der Satz bleibt gültig – aber die Erzählung „zwei unabhängige Modelle entdecken dieselbe Welt“ wird relativiert. Ein Teil der Konvergenz ist importiert.</p></div>
+        <div class="card"><h4>4 · Effizienz ist nicht Wahrheit</h4><p>42× weniger Samples heißt: effizienter relativ zu einem Rezept. Es heißt nicht, dass die erreichte Repräsentation die Welt „trifft“. Gute Views können auch eine gemeinsame nützliche Fiktion erzwingen – wenn alle Beobachter dieselben falschen Annahmen als Positives akzeptieren.</p></div>
+      </div>
+    </div>
+
+    <div class="quote2 reveal d1">
+      <p>„Nicht die Größe des Modells entscheidet, ob es die Welt teilt, sondern die Frage, welche Beobachtungen es als <em>dieselbe Welt</em> zählt.“</p>
+      <cite>Die philosophische Kurzfassung des Platonic Representation Theorem</cite>
+    </div>
+
+    <div class="grid3 reveal d2" style="margin-top:22px">
+      <div class="card"><span class="cnum">VOM BEFUND</span><h4>Regulative Idee → Satz</h4><p>Teil I war eine Hoffnung: Vielleicht konvergieren alle guten Modelle. Teil II macht daraus eine konditionale Aussage mit expliziten Annahmen. Das ist ein Fortschritt – aber ein bedingter.</p></div>
+      <div class="card"><span class="cnum">VOM SATZ</span><h4>Struktur → Werkzeug</h4><p>Aus dem Satz folgen Captioner, paar-freies Alignment und ein Rezept für effiziente Repräsentationen. Philosophisch ist das der Übergang von „Was ist“ zu „Was können wir damit bauen“.</p></div>
+      <div class="card"><span class="cnum">VOM WERKZEUG</span><h4>Die offene Frage bleibt</h4><p>Welche Positives sind die richtigen? Das ist keine Frage der Skalierung, sondern der Beobachtung, der Annotation und der Werte. Genau dort beginnt die nächste Forschung – und die nächste Philosophie.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fazit">
+  <div class="wrap finale">
+    <div class="reveal">
+      <div class="seclabel" style="justify-content:center">13 <b>Fazit</b></div>
+      <div class="big">Nicht Skala. <em>Views.</em></div>
+      <p class="lead" style="margin-top:24px">Das zweite Papier verwandelt die platonische Repräsentationshypothese von einer Beobachtung in einen bedingten Satz und ein Werkzeug. Die Botschaft ist doppelt: Repräsentationen können erstaunlich universell sein – aber diese Universalität wird nicht primär durch Größe erzeugt, sondern durch die Struktur der Beobachtungen, die man als „dieselbe Welt“ definiert.</p>
+    </div>
+
+    <div class="panel pad reveal d1" style="margin-top:34px;text-align:left">
+      <div class="kicker" style="margin-bottom:14px">Die beiden Papiere im Vergleich</div>
+      <table class="rtable" style="margin-top:0">
+        <thead><tr><th></th><th>PRH · 2024</th><th>JEPAs · 2026</th></tr></thead>
+        <tbody>
+          <tr><td>Status</td><td>Beobachtung / Hypothese</td><td class="hl">Theorem + Rezept</td></tr>
+          <tr><td>Mechanismus</td><td>Skala, Aufgaben, Kapazität, Einfachheit</td><td class="hl">positive Paare / spektrales JEPA</td></tr>
+          <tr><td>Kernaussage</td><td>Repräsentationen werden ähnlicher</td><td class="hl">gleiche Positives → gleiche Einbettung bis auf O(k)</td></tr>
+          <tr><td>Sprach-Bild</td><td>Alignment ≈ 0,16 von 1</td><td class="hl">.184 WIT · 42× sample-effizienter</td></tr>
+          <tr><td>Next-Token</td><td>skaliert, aber teuer</td><td class="hl">bad-view JEPA · nur GL(k)</td></tr>
+          <tr><td>Werkzeuge</td><td>keine</td><td class="hl">Captioner .838 COCO · paar-freies Alignment</td></tr>
+          <tr><td>Offen</td><td>Metrik, „Realität“, Bias</td><td class="hl">Semantik der Positives, Annahmen, Recaptions</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="qlist reveal d2" style="margin-top:26px">
+      <div><b>Offene Frage 01</b>Welche Beobachtungen sind wirklich Ansichten desselben Weltzustands – und wer darf das entscheiden?</div>
+      <div><b>Offene Frage 02</b>Wie skaliert man gute Views auf Bilder, Video, Audio und Handlungen – ohne sie aus einem anderen Modell zu importieren?</div>
+      <div><b>Offene Frage 03</b>Bleibt die O(k)-Eichung erhalten, wenn man gelernte Predictor-JEPAs und Weltmodelle trainiert?</div>
+      <div><b>Offene Frage 04</b>Ist eine gemeinsame Repräsentation ein Zeichen von Wahrheit – oder nur von erfolgreicher Koordination?</div>
+    </div>
+
+    <div class="next reveal d3">
+      <div><h4>Weiterlesen &amp; ausprobieren</h4><p>Paper, Code und Live-Demo. Und Teil I dieser Reise zeigt, wie die Hypothese überhaupt entstanden ist.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">Paper ↗</a>
+        <a href="https://github.com/galilai-group/prh-proof" target="_blank" rel="noopener">Code ↗</a>
+        <a href="https://huggingface.co/spaces/galilai-group/prh_demo" target="_blank" rel="noopener">Demo ↗</a>
+        <a href="platonic_representation.html">Teil I ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div style="font-family:var(--serif);font-size:1.1rem;color:var(--muted);margin-bottom:6px">Proving and Improving the Platonic Representation Hypothesis with JEPAs</div>
+      Randall Balestriero, Yann LeCun · Brown University · NYU · AMI Labs · arXiv:2610.39302v1 (2026)
+    </div>
+    <div class="links">
+      <a href="platonic_representation.html">Teil I · PRH</a>
+      <a href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://github.com/galilai-group/prh-proof" target="_blank" rel="noopener">Code</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function line(ctx, x1, y1, x2, y2, color, width) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.stroke();
+}
+function dot(ctx, x, y, r, fill, stroke, sw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw || 1; ctx.stroke(); }
+}
+function rot(p, a) {
+  const c = Math.cos(a), s = Math.sin(a);
+  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
+}
+function shortest(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+
+window.addEventListener("load", () => {
+  setTimeout(() => { const l = $("#loader"); if (l) l.classList.add("hide"); }, reduced ? 60 : 520);
+});
+setTimeout(() => { const l = $("#loader"); if (l) l.classList.add("hide"); }, 2600);
+
+const progress = $("#progressBar");
+if (progress) {
+  const upd = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.transform = "scaleX(" + (max > 0 ? clamp(h.scrollTop / max, 0, 1) : 0) + ")";
+  };
+  window.addEventListener("scroll", upd, { passive: true });
+  window.addEventListener("resize", upd);
+  upd();
+}
+
+const revealEls = $$(".reveal");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.07, rootMargin: "0px 0px -6% 0px" });
+  revealEls.forEach((el) => io.observe(el));
+} else revealEls.forEach((el) => el.classList.add("in"));
+
+const sections = $$("main section[id]");
+const dots = $$(".dots a");
+if ("IntersectionObserver" in window && sections.length) {
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        dots.forEach((d) => d.classList.toggle("active", d.dataset.dot === id));
+      }
+    });
+  }, { rootMargin: "-40% 0px -52% 0px", threshold: 0 });
+  sections.forEach((s) => spy.observe(s));
+}
+
+const hero = $("#heroCanvas");
+if (hero) {
+  const ctx = hero.getContext("2d");
+  let W = 0, H = 0;
+  const R = rng(261039302);
+  const cols = [[240, 201, 135], [111, 224, 208], [167, 182, 255]];
+  const base = Array.from({ length: 26 }, () => ({
+    a: R() * Math.PI * 2, r: .18 + R() * .34, sz: .8 + R() * 1.8, w: R() * 6.283
+  }));
+  const offsets = [0.7, 2.6, 4.6];
+  const stars = Array.from({ length: 150 }, () => ({ x: R(), y: R(), r: R() * 1.2 + .2, a: R() * .5 + .08, tw: R() * 6.283 }));
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = hero.getBoundingClientRect();
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    hero.width = Math.round(W * dpr); hero.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    const wide = W > 900;
+    const cx = wide ? W * .72 : W * .5;
+    const cy = wide ? H * .47 : H * .69;
+    const maxR = Math.min(W, H) * (wide ? .5 : .42);
+    const align = .5 + .5 * Math.sin(t * 0.00052 - 1.2);
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of stars) {
+      const tw = .55 + .45 * Math.sin(t * .0011 + s.tw);
+      ctx.fillStyle = "rgba(244,239,229," + (s.a * tw) + ")";
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill();
+    }
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * .6);
+    glow.addColorStop(0, "rgba(255,230,180,.50)");
+    glow.addColorStop(.2, "rgba(240,201,135,.18)");
+    glow.addColorStop(.58, "rgba(111,224,208,.06)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, maxR * .6, 0, 6.283); ctx.fill();
+    for (let ring = 0; ring < 3; ring++) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, maxR * (.22 + ring * .15), maxR * (.14 + ring * .09), -.3 + ring * .22, 0, 6.283);
+      ctx.strokeStyle = "rgba(240,201,135," + (.12 - ring * .025) + ")";
+      ctx.lineWidth = .9; ctx.setLineDash([2, 8]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (let m = 0; m < 3; m++) {
+      const off = offsets[m] * (1 - align) + t * 0.000035 * (m + 1);
+      const c = cols[m];
+      for (const p of base) {
+        const ang = p.a + off + Math.sin(t * .0016 + p.w + m) * .025;
+        const rr = maxR * (.16 + p.r * .62);
+        const x = cx + Math.cos(ang) * rr;
+        const y = cy + Math.sin(ang) * rr * .7;
+        ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (.30 + .58 * align) + ")";
+        ctx.beginPath(); ctx.arc(x, y, p.sz, 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.textAlign = "center";
+    ctx.font = '300 42px "Cormorant Garamond", Georgia, serif';
+    ctx.fillStyle = "rgba(255,230,180,.78)";
+    ctx.fillText("Z", cx, cy + 15);
+    ctx.font = '8px "JetBrains Mono", monospace';
+    ctx.fillStyle = "rgba(244,239,229,.38)";
+    ctx.fillText("GEMEINSAME WELT", cx, cy + 35);
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  size();
+  if (reduced) frame(0); else requestAnimationFrame(frame);
+  window.addEventListener("resize", () => { size(); if (reduced) frame(0); });
+}
+
+const rotCanvas = $("#rotCanvas");
+if (rotCanvas) {
+  const ctx = rotCanvas.getContext("2d");
+  const slider = $("#rotMismatch"), btn = $("#rotAlign");
+  const residEl = $("#rotResid"), stateEl = $("#rotState"), angEl = $("#rotAngles");
+  const R = rng(777);
+  const base = Array.from({ length: 14 }, (_, i) => {
+    const a = i * 2.39996 + R() * .18;
+    const r = .1 + R() * .19;
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+  });
+  const offsets = [R() * 6.283, R() * 6.283, R() * 6.283];
+  const noise = offsets.map(() => base.map(() => ({ x: (R() - .5) * .02, y: (R() - .5) * .02 })));
+  const alt = offsets.map(() => base.map(() => {
+    const a = R() * 6.283, r = .06 + R() * .22;
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+  }));
+  let mismatch = 0;
+  let cur = [0, 0, 0];
+  let pts = [[], [], []];
+  function build() {
+    for (let m = 0; m < 3; m++) {
+      pts[m] = base.map((p, i) => {
+        const w = rot({ x: p.x + noise[m][i].x, y: p.y + noise[m][i].y }, offsets[m]);
+        const a = alt[m][i];
+        return { x: lerp(w.x, a.x, mismatch), y: lerp(w.y, a.y, mismatch) };
+      });
+    }
+  }
+  function center(a) {
+    let cx = 0, cy = 0;
+    for (const p of a) { cx += p.x; cy += p.y; }
+    cx /= a.length; cy /= a.length;
+    return a.map((p) => ({ x: p.x - cx, y: p.y - cy }));
+  }
+  function bestAngle(P, Q) {
+    const p = center(P), q = center(Q);
+    let dotv = 0, crossv = 0;
+    for (let i = 0; i < p.length; i++) {
+      dotv += q[i].x * p[i].x + q[i].y * p[i].y;
+      crossv += q[i].x * p[i].y - q[i].y * p[i].x;
+    }
+    return Math.atan2(crossv, dotv);
+  }
+  function targets() {
+    return [0, bestAngle(pts[1], pts[0]), bestAngle(pts[2], pts[0])];
+  }
+  function residual(angles) {
+    const p0 = center(pts[0]);
+    let sum = 0, spread = 0;
+    for (let i = 0; i < p0.length; i++) spread += p0[i].x * p0[i].x + p0[i].y * p0[i].y;
+    spread = Math.sqrt(spread / p0.length) || 1;
+    for (let m = 1; m < 3; m++) {
+      const pm = center(pts[m]);
+      for (let i = 0; i < pm.length; i++) {
+        const q = rot(pm[i], angles[m]);
+        sum += (q.x - p0[i].x) ** 2 + (q.y - p0[i].y) ** 2;
+      }
+    }
+    return Math.sqrt(sum / (2 * p0.length)) / spread;
+  }
+  function draw() {
+    const { ctx: c, w, h } = prep(rotCanvas);
+    const cx = w / 2, cy = h / 2;
+    const S = Math.min(w, h) * .92;
+    for (let i = 1; i < 5; i++) {
+      c.beginPath(); c.arc(cx, cy, (Math.min(w, h) * .5) * (i / 5), 0, 6.283);
+      c.strokeStyle = "rgba(244,239,229,.04)"; c.lineWidth = .7; c.stroke();
+    }
+    const cs = ["rgba(240,201,135,.95)", "rgba(111,224,208,.95)", "rgba(167,182,255,.95)"];
+    const trans = pts.map((arr, m) => arr.map((p) => rot(p, cur[m])));
+    for (let m = 1; m < 3; m++) {
+      for (let i = 0; i < N0(); i++) {
+        line(c, cx + trans[m][i].x * S, cy + trans[m][i].y * S, cx + trans[0][i].x * S, cy + trans[0][i].y * S, "rgba(244,239,229,.09)", .7);
+      }
+    }
+    for (let m = 0; m < 3; m++) {
+      for (let i = 0; i < trans[m].length; i++) {
+        dot(c, cx + trans[m][i].x * S, cy + trans[m][i].y * S, 2.9, cs[m], "rgba(7,6,9,.6)", 1);
+      }
+    }
+    c.textAlign = "left";
+    c.font = '9px "JetBrains Mono", monospace';
+    const labels = ["M₁", "M₂", "M₃"];
+    for (let m = 0; m < 3; m++) {
+      c.fillStyle = cs[m];
+      c.fillText(labels[m], 14, 20 + m * 15);
+    }
+  }
+  function N0() { return pts[0].length; }
+  function readout() {
+    const r = residual(cur);
+    if (residEl) residEl.textContent = r.toFixed(2);
+    if (angEl) {
+      angEl.textContent = cur.map((a, i) => "Q" + "₁₂₃"[i] + " " + (a * 180 / Math.PI).toFixed(0) + "°").join(" · ");
+    }
+    if (stateEl) {
+      stateEl.textContent = r < .03
+        ? "ausgerichtet: fₘ ∘ gₘ = Qₘ h★"
+        : mismatch > .04
+          ? "Kernel-Mismatch: keine exakte Isometrie"
+          : "vor der Rotation: drei Koordinatensysteme";
+    }
+  }
+  function applyMismatch() {
+    mismatch = +slider.value / 100;
+    cur = [0, 0, 0];
+    build(); draw(); readout();
+  }
+  function align() {
+    const tg = targets();
+    const start = cur.slice();
+    const t0 = performance.now();
+    function step(now) {
+      const k = clamp((now - t0) / (reduced ? 1 : 850), 0, 1);
+      const e = 1 - Math.pow(1 - k, 3);
+      for (let m = 0; m < 3; m++) cur[m] = start[m] + shortest(tg[m] - start[m]) * e;
+      draw(); readout();
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  slider.addEventListener("input", applyMismatch);
+  btn.addEventListener("click", align);
+  window.addEventListener("resize", draw);
+  applyMismatch();
+}
+
+const specCanvas = $("#specCanvas");
+if (specCanvas) {
+  const ctx = specCanvas.getContext("2d");
+  const slider = $("#specNoise"), scoreEl = $("#specScore");
+  const N = 11;
+  const cluster = [0,0,0,0,0,0,1,1,1,1,1];
+  const baseEdges = [[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[0,2,.7],[1,3,.6],[3,5,.6],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[6,8,.7],[7,9,.6],[8,10,.6],[0,10,.28],[5,6,.28]];
+  const candidates = [[0,6,.12],[1,7,.22],[2,8,.34],[3,9,.48],[4,10,.62],[0,9,.74],[1,6,.84],[5,10,.94]];
+  const R = rng(8080);
+  const startQ = Array.from({ length: N }, () => Array.from({ length: 3 }, () => R() - .5));
+  let prev = null, baseEmb = null;
+
+  function build(noise) {
+    const A = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (const [i, j, w] of baseEdges) { A[i][j] = w; A[j][i] = w; }
+    for (const [i, j, th] of candidates) {
+      if (noise >= th) { A[i][j] = .85; A[j][i] = .85; }
+    }
+    return A;
+  }
+  function normalized(A) {
+    const d = A.map((row) => row.reduce((s, v) => s + v, 0));
+    return A.map((row, i) => row.map((v, j) => v / Math.sqrt((d[i] || 1) * (d[j] || 1))));
+  }
+  function orth(Q) {
+    const n = Q.length, m = Q[0].length;
+    for (let j = 0; j < m; j++) {
+      for (let k = 0; k < j; k++) {
+        let d = 0;
+        for (let i = 0; i < n; i++) d += Q[i][j] * Q[i][k];
+        for (let i = 0; i < n; i++) Q[i][j] -= d * Q[i][k];
+      }
+      let nrm = 0;
+      for (let i = 0; i < n; i++) nrm += Q[i][j] * Q[i][j];
+      nrm = Math.sqrt(nrm) || 1;
+      for (let i = 0; i < n; i++) Q[i][j] /= nrm;
+    }
+    return Q;
+  }
+  function spectrum(A) {
+    const K = normalized(A);
+    let Q = startQ.map((r) => r.slice());
+    Q = orth(Q);
+    for (let it = 0; it < 90; it++) {
+      const Z = Array.from({ length: N }, (_, i) => {
+        const out = [0, 0, 0];
+        for (let k = 0; k < N; k++) {
+          const v = K[i][k];
+          out[0] += v * Q[k][0]; out[1] += v * Q[k][1]; out[2] += v * Q[k][2];
+        }
+        return out;
+      });
+      Q = orth(Z);
+    }
+    let v1 = Q.map((r) => r[1]);
+    let v2 = Q.map((r) => r[2]);
+    if (prev) {
+      let d1 = 0, d2 = 0;
+      for (let i = 0; i < N; i++) { d1 += v1[i] * prev[0][i]; d2 += v2[i] * prev[1][i]; }
+      if (d1 < 0) v1 = v1.map((v) => -v);
+      if (d2 < 0) v2 = v2.map((v) => -v);
+    }
+    prev = [v1, v2];
+    return [v1, v2];
+  }
+  function corr(a, b) {
+    const n = a.length;
+    let ma = 0, mb = 0;
+    for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+    ma /= n; mb /= n;
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; num += x * y; da += x * x; db += y * y; }
+    return num / Math.sqrt((da || 1) * (db || 1));
+  }
+  function distances(emb) {
+    const out = [];
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      out.push(Math.hypot(emb[0][i] - emb[0][j], emb[1][i] - emb[1][j]));
+    }
+    return out;
+  }
+  function draw() {
+    const noise = +slider.value / 100;
+    const A = build(noise);
+    prev = null;
+    const emb = spectrum(A);
+    if (!baseEmb) { baseEmb = emb; }
+    const baseDist = distances(baseEmb), curDist = distances(emb);
+    const sc = Math.max(0, corr(baseDist, curDist));
+    if (scoreEl) scoreEl.textContent = Math.round(sc * 100) + "%";
+
+    const { ctx: c, w, h } = prep(specCanvas);
+    const split = w * .5;
+    c.font = '8px "JetBrains Mono", monospace';
+    c.fillStyle = "rgba(143,136,124,.75)";
+    c.textAlign = "left";
+    c.fillText("POSITIV-GRAPH", 14, 18);
+    c.fillText("SPEKTRUM", split + 14, 18);
+    line(c, split, 28, split, h - 14, "rgba(244,239,229,.08)", 1);
+
+    const posA = [], posB = [];
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i / 6 * Math.PI * 2;
+      posA.push({ x: split * .27 + Math.cos(a) * split * .17, y: h * .52 + Math.sin(a) * h * .26 });
+    }
+    for (let i = 6; i < N; i++) {
+      const a = -Math.PI / 2 + (i - 6) / 5 * Math.PI * 2;
+      posB.push({ x: split * .74 + Math.cos(a) * split * .17, y: h * .52 + Math.sin(a) * h * .26 });
+    }
+    const gp = posA.concat(posB);
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        if (!A[i][j]) continue;
+        const cross = cluster[i] !== cluster[j];
+        line(c, gp[i].x, gp[i].y, gp[j].x, gp[j].y,
+          cross ? "rgba(240,160,184,.22)" : "rgba(111,224,208,.22)",
+          cross ? .9 : .8);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      dot(c, gp[i].x, gp[i].y, 4.2, cluster[i] ? "rgba(111,224,208,.9)" : "rgba(240,201,135,.9)", "rgba(7,6,9,.7)", 1.2);
+    }
+
+    let mx = 0, my = 0;
+    for (let i = 0; i < N; i++) { mx += emb[0][i]; my += emb[1][i]; }
+    mx /= N; my /= N;
+    let maxd = 0;
+    for (let i = 0; i < N; i++) maxd = Math.max(maxd, Math.abs(emb[0][i] - mx), Math.abs(emb[1][i] - my));
+    const scale = (Math.min(w, h) * .30) / (maxd || 1);
+    const cx = split + (w - split) / 2, cy = h * .54;
+    for (let i = 0; i < N; i++) {
+      const x = cx + (emb[0][i] - mx) * scale;
+      const y = cy + (emb[1][i] - my) * scale;
+      dot(c, x, y, 4.4, cluster[i] ? "rgba(111,224,208,.95)" : "rgba(240,201,135,.95)", "rgba(7,6,9,.7)", 1.2);
+      c.fillStyle = "rgba(244,239,229,.55)";
+      c.font = '8px "JetBrains Mono", monospace';
+      c.fillText(i, x + 7, y + 3);
+    }
+  }
+  slider.addEventListener("input", draw);
+  window.addEventListener("resize", () => { prev = null; baseEmb = null; draw(); });
+  draw();
+}
+
+const viewGraph = $("#viewGraph");
+if (viewGraph) {
+  const scoreEl = $("#viewScore"), noteEl = $("#viewNote"), density = $("#viewDensity");
+  const modes = $$("#viewModes .pill");
+  const NS = "http://www.w3.org/2000/svg";
+  const sceneNodes = [
+    [[112,108],[168,70],[198,150],[140,206]],
+    [[348,108],[404,70],[434,150],[376,206]]
+  ];
+  const nodes = sceneNodes[0].concat(sceneNodes[1]);
+  let mode = "good";
+  function frac(i, j, salt) {
+    const s = Math.sin(i * 12.9898 + j * 78.233 + salt * 37.719) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function probs(d) {
+    if (mode === "good") return [1, 0, 1];
+    if (mode === "weak") return [.12 + .55 * d, .01 + .10 * d, .875];
+    if (mode === "strong") return [.45 + .35 * d, .28 + .45 * d, .45];
+    return [.08 + .25 * d, .03 + .15 * d, .28];
+  }
+  function render() {
+    const d = +density.value / 100;
+    const [pW, pC, salt] = probs(d);
+    viewGraph.innerHTML = "";
+    const defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = '<radialGradient id="vg" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#f0c987" stop-opacity=".08"/><stop offset="100%" stop-color="#f0c987" stop-opacity="0"/></radialGradient>';
+    viewGraph.appendChild(defs);
+    for (let s = 0; s < 2; s++) {
+      const r = document.createElementNS(NS, "rect");
+      const xs = sceneNodes[s].map((p) => p[0]);
+      const x = Math.min.apply(null, xs) - 34;
+      const w = Math.max.apply(null, xs) - Math.min.apply(null, xs) + 68;
+      r.setAttribute("x", x); r.setAttribute("y", 36); r.setAttribute("width", w); r.setAttribute("height", 212);
+      r.setAttribute("rx", 18); r.setAttribute("fill", "rgba(244,239,229,.02)");
+      r.setAttribute("stroke", "rgba(244,239,229,.07)"); r.setAttribute("stroke-width", "1");
+      viewGraph.appendChild(r);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x + w / 2); t.setAttribute("y", 28);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#8f887c");
+      t.setAttribute("font-family", "JetBrains Mono, monospace"); t.setAttribute("font-size", "8.5");
+      t.setAttribute("letter-spacing", ".16em");
+      t.textContent = s === 0 ? "SZENE A" : "SZENE B";
+      viewGraph.appendChild(t);
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = i + 1; j < 8; j++) {
+        const same = (i < 4) === (j < 4);
+        const p = same ? pW : pC;
+        if (frac(i, j, salt) >= p) continue;
+        const l = document.createElementNS(NS, "line");
+        l.setAttribute("x1", nodes[i][0]); l.setAttribute("y1", nodes[i][1]);
+        l.setAttribute("x2", nodes[j][0]); l.setAttribute("y2", nodes[j][1]);
+        l.setAttribute("stroke", same ? "rgba(111,224,208,.42)" : "rgba(240,160,184,.5)");
+        l.setAttribute("stroke-width", same ? "1.5" : "1.3");
+        viewGraph.appendChild(l);
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const g = document.createElementNS(NS, "g");
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", nodes[i][0]); c.setAttribute("cy", nodes[i][1]);
+      c.setAttribute("r", 8.5);
+      c.setAttribute("fill", i < 4 ? "rgba(240,201,135,.9)" : "rgba(111,224,208,.9)");
+      c.setAttribute("stroke", "rgba(7,6,9,.7)"); c.setAttribute("stroke-width", "1.4");
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", nodes[i][0]); t.setAttribute("y", nodes[i][1] + 22);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#a9a396");
+      t.setAttribute("font-family", "JetBrains Mono, monospace"); t.setAttribute("font-size", "8");
+      t.textContent = (i < 4 ? "a" : "b") + ((i % 4) + 1);
+      g.appendChild(c); g.appendChild(t); viewGraph.appendChild(g);
+    }
+    const expectedW = 12 * pW, expectedC = 16 * pC;
+    const purity = expectedW / Math.max(.0001, expectedW + expectedC);
+    if (scoreEl) scoreEl.textContent = Math.round(purity * 100) + "%";
+    const notes = {
+      good: "Gute Views verbinden per Konstruktion nur Beschreibungen derselben Szene – der Welt-Kernel ist per Design der wahre. Die Datenmenge ändert daran nichts.",
+      weak: "Zwei Maskierungen einer Caption verbinden fast nur die Caption mit sich selbst. Andere Captions erreichen sie erst über zufällig überlappende Corruptions – das braucht sehr dichte Daten.",
+      strong: "Starke Corruptions können auch über Szenen hinweg zusammenfallen. Der induzierte Kernel mischt die Welt – unabhängig von der Datenmenge.",
+      ntp: "Präfix und Fortsetzung eines Dokuments teilen dessen Nuisance. Kontakte zwischen Szenen entstehen nur über häufige Tokens oder lange Ketten – deshalb braucht NTP so viel Daten."
+    };
+    if (noteEl) noteEl.textContent = notes[mode];
+  }
+  modes.forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    modes.forEach((x) => x.classList.toggle("on", x === b));
+    render();
+  }));
+  density.addEventListener("input", render);
+  render();
+}
+
+const dimBudget = $("#dimBudget");
+if (dimBudget) {
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement("div");
+    d.className = "slot";
+    dimBudget.appendChild(d);
+  }
+  const slider = $("#nuisR"), rv = $("#nuisRVal"), err = $("#nuisErr"), rho = $("#nuisRho");
+  function update() {
+    const r = +slider.value;
+    const slots = $$(".slot", dimBudget);
+    slots.forEach((s, i) => {
+      s.className = "slot " + (i < 16 - r ? "scene" : "nuis");
+    });
+    if (rv) rv.textContent = r;
+    if (err) err.textContent = 2 * r;
+    if (rho) rho.textContent = "ρ = " + ((16 - r) / 16).toFixed(2) + (r === 0 ? " · alles Welt" : " · " + r + " Nuisance");
+  }
+  slider.addEventListener("input", update);
+  update();
+}
+
+const ntpBars = $("#ntpBars");
+if (ntpBars) {
+  const data = {
+    wit: {
+      label: "WIT-Alignment · DINOv2-B", max: .2, top: .184, rows: [
+        { n: "Good-View JEPA", v: .184, hi: true },
+        { n: "Qwen2.5-72B", v: .154 },
+        { n: "Llama-3-70B", v: .151 },
+        { n: "CLIP Text", v: .124 },
+        { n: "Next-Token", v: .111 },
+        { n: "Bad-View JEPA", v: .088 }
+      ]
+    },
+    flickr: {
+      label: "Flickr R@1 · eine Rotation", max: .5, top: .478, rows: [
+        { n: "Good-View JEPA", v: .478, hi: true },
+        { n: "CLIP Text", v: .489 },
+        { n: "all-mpnet", v: .481 },
+        { n: "Next-Token", v: .335 },
+        { n: "Bad-View JEPA", v: .318 }
+      ]
+    }
+  };
+  const tabs = $$("#ntpTabs .pill");
+  let metric = "wit";
+  function render() {
+    const d = data[metric];
+    ntpBars.innerHTML = d.rows.map((r) => {
+      const cls = "barrow" + (r.hi ? " hi" : "") + (!r.hi && /Next|Bad/.test(r.n) ? " dim" : "");
+      return '<div class="' + cls + '"><div class="lab">' + r.n + '</div><div class="track"><div class="fill" style="width:' +
+        (r.v / d.max * 100).toFixed(1) + '%"></div></div><div class="val">' + r.v.toFixed(3) + '</div></div>';
+    }).join("");
+    const top = $("#ntpTop"), lab = $("#ntpMetricLabel");
+    if (top) top.textContent = d.top.toFixed(3);
+    if (lab) lab.textContent = d.label;
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    metric = t.dataset.metric;
+    tabs.forEach((x) => x.classList.toggle("on", x === t));
+    render();
+  }));
+  render();
+}
+
+const scaleBox = $("#scaleChart");
+if (scaleBox) {
+  const tip = $("#scaleTip"), refBtn = $("#scaleRefs");
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 760 470");
+  const W = 760, H = 470, ML = 64, MR = 30, MT = 26, MB = 62;
+  const x0 = 1e7, x1 = 2e12, y0 = 0, y1 = .2;
+  const lg = (v) => Math.log10(v);
+  const X = (v) => ML + (lg(v) - lg(x0)) / (lg(x1) - lg(x0)) * (W - ML - MR);
+  const Y = (v) => H - MB - (v - y0) / (y1 - y0) * (H - MT - MB);
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e); return e;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const v = i * .05;
+    el("line", { x1: ML, y1: Y(v), x2: W - MR, y2: Y(v), stroke: "rgba(244,239,229,.07)", "stroke-width": 1 });
+    const t = el("text", { x: ML - 10, y: Y(v) + 3.5, fill: "#7c746a", "font-size": 10, "text-anchor": "end", "font-family": "JetBrains Mono, monospace" });
+    t.textContent = v.toFixed(2);
+  }
+  const ticks = [1e7, 1e8, 1e9, 1e10, 1e11, 1e12];
+  const tickLabels = ["10M", "100M", "1B", "10B", "100B", "1T"];
+  ticks.forEach((v, i) => {
+    el("line", { x1: X(v), y1: MT, x2: X(v), y2: H - MB, stroke: "rgba(244,239,229,.04)", "stroke-width": 1 });
+    const t = el("text", { x: X(v), y: H - MB + 20, fill: "#7c746a", "font-size": 9.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" });
+    t.textContent = tickLabels[i];
+  });
+  const yl = el("text", { x: 16, y: H / 2, fill: "#8d8477", "font-size": 9.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace", transform: "rotate(-90 16 " + (H / 2) + ")" });
+  yl.textContent = "WIT-ALIGNMENT · DINOv2-B";
+  const xl = el("text", { x: (ML + W - MR) / 2, y: H - 16, fill: "#8d8477", "font-size": 9.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" });
+  xl.textContent = "TRAININGSSAMPLES (LOG-SKALA)";
+
+  const goodPath = el("path", {
+    d: "M " + X(2.16e7) + " " + Y(.109) + " C " + X(1.2e8) + " " + Y(.132) + ", " + X(4.2e8) + " " + Y(.171) + ", " + X(9e8) + " " + Y(.184),
+    fill: "none", stroke: "rgba(240,201,135,.85)", "stroke-width": 2.2
+  });
+  const ntpPath = el("path", {
+    d: "M " + X(2e7) + " " + Y(.071) + " C " + X(1.6e8) + " " + Y(.076) + ", " + X(5.2e8) + " " + Y(.081) + ", " + X(9e8) + " " + Y(.111),
+    fill: "none", stroke: "rgba(240,160,184,.7)", "stroke-width": 1.6, "stroke-dasharray": "5 6"
+  });
+  const goodPts = [
+    { x: 2.16e7, y: .109, n: "Good-View · 109M", s: "21.6M Samples" },
+    { x: 9e8, y: .184, n: "Good-View · 109M", s: "900M Samples" }
+  ];
+  const smallPts = [
+    { x: 2e7, y: .108, n: "Good-View · 33M", s: "20M Samples" },
+    { x: 1e8, y: .111, n: "Good-View · 33M", s: "100M Samples" },
+    { x: 5e8, y: .125, n: "Good-View · 33M", s: "500M Samples" },
+    { x: 1e9, y: .125, n: "Good-View · 33M", s: "1B Samples" }
+  ];
+  const ntpPts = [
+    { x: 2e7, y: .071, n: "Next-Token · 33M", s: "20M Samples" },
+    { x: 5e8, y: .079, n: "Next-Token · 33M", s: "500M Samples" },
+    { x: 9e8, y: .111, n: "Next-Token · 109M", s: "900M Samples" }
+  ];
+  for (const p of smallPts) {
+    const c = el("circle", { cx: X(p.x), cy: Y(p.y), r: 3.2, fill: "rgba(111,224,208,.8)" });
+    c.addEventListener("pointerenter", (e) => hover(e, p));
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerleave", leave);
+  }
+  for (const p of goodPts) {
+    el("circle", { cx: X(p.x), cy: Y(p.y), r: 9, fill: "rgba(240,201,135,.18)" });
+    const c = el("circle", { cx: X(p.x), cy: Y(p.y), r: 4.6, fill: "#f0c987", stroke: "rgba(7,6,9,.7)", "stroke-width": 1.2 });
+    c.addEventListener("pointerenter", (e) => hover(e, p));
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerleave", leave);
+  }
+  for (const p of ntpPts) {
+    const c = el("circle", { cx: X(p.x), cy: Y(p.y), r: 3.8, fill: "#f0a0b8", stroke: "rgba(7,6,9,.7)", "stroke-width": 1.1 });
+    c.addEventListener("pointerenter", (e) => hover(e, p));
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerleave", leave);
+  }
+  const bx1 = X(2.16e7), bx2 = X(9e8), by = Y(.101);
+  el("line", { x1: bx1, y1: by, x2: bx2, y2: by, stroke: "rgba(244,239,229,.4)", "stroke-width": 1 });
+  el("line", { x1: bx1, y1: by - 7, x2: bx1, y2: by + 7, stroke: "rgba(244,239,229,.4)", "stroke-width": 1 });
+  el("line", { x1: bx2, y1: by - 7, x2: bx2, y2: by + 7, stroke: "rgba(244,239,229,.4)", "stroke-width": 1 });
+  const bt = el("text", { x: (bx1 + bx2) / 2, y: by - 13, fill: "#ffe6b4", "font-size": 10, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace", "letter-spacing": ".08em" });
+  bt.textContent = "42× WENIGER SAMPLES";
+  const refs = el("g", {});
+  const refData = [[.154, "Qwen2.5-72B", "#a7b6ff"], [.151, "Llama-3-70B", "#a7b6ff"], [.124, "CLIP Text", "#6fe0d0"]];
+  for (const [v, n, c] of refData) {
+    el("line", { x1: ML, y1: Y(v), x2: W - MR, y2: Y(v), stroke: c, "stroke-width": 1, "stroke-dasharray": "3 7", opacity: .55 }, refs);
+    const t = el("text", { x: W - MR - 4, y: Y(v) - 5, fill: c, "font-size": 8.5, "text-anchor": "end", "font-family": "JetBrains Mono, monospace", opacity: .8 }, refs);
+    t.textContent = n;
+  }
+  const leg = el("g", {});
+  const legItems = [["#f0c987", "Good Views · 109M"], ["#6fe0d0", "Good Views · 33M"], ["#f0a0b8", "Next-Token"]];
+  legItems.forEach((it, i) => {
+    el("circle", { cx: ML + 12 + i * 170, cy: MT + 10, r: 3.4, fill: it[0] }, leg);
+    const t = el("text", { x: ML + 20 + i * 170, y: MT + 13, fill: "#9a9387", "font-size": 8.5, "font-family": "JetBrains Mono, monospace" }, leg);
+    t.textContent = it[1];
+  });
+  function hover(e, p) {
+    if (!tip) return;
+    const r = scaleBox.getBoundingClientRect();
+    tip.innerHTML = "<b>" + p.n + "</b> · " + p.s + " · " + p.y.toFixed(3);
+    tip.style.left = (e.clientX - r.left) + "px";
+    tip.style.top = (e.clientY - r.top) + "px";
+    tip.style.opacity = 1;
+  }
+  function move(e) {
+    if (!tip) return;
+    const r = scaleBox.getBoundingClientRect();
+    tip.style.left = (e.clientX - r.left) + "px";
+    tip.style.top = (e.clientY - r.top) + "px";
+  }
+  function leave() { if (tip) tip.style.opacity = 0; }
+  scaleBox.insertBefore(svg, tip);
+  let showRefs = true;
+  if (refBtn) refBtn.addEventListener("click", () => {
+    showRefs = !showRefs;
+    refs.style.display = showRefs ? "" : "none";
+    refBtn.classList.toggle("on", showRefs);
+    refBtn.textContent = showRefs ? "LLM-Referenzen zeigen" : "LLM-Referenzen ausblenden";
+  });
+}
+
+const lawCanvas = $("#lawCanvas");
+if (lawCanvas) {
+  const qEl = $("#lawQ"), mEl = $("#lawM"), qv = $("#lawQv"), mv = $("#lawMv"), read = $("#lawRead");
+  const A = .02, D = .035, B = .10, AL = 1.38, BE = .79, GA = .26, NN = 10.2;
+  function Mfrom(t) { return Math.pow(10, .477 + t * (2.124 - .477)); }
+  function pred(q, M) {
+    return A + D * Math.log10(M) + B * Math.log10(1 + Math.pow(q, AL) * Math.pow(M, BE) * Math.pow(NN, GA));
+  }
+  function mix(v) {
+    const t = clamp((v - .03) / .27, 0, 1);
+    const r = Math.round(lerp(24, 240, t));
+    const g = Math.round(lerp(52, 201, t));
+    const b = Math.round(lerp(58, 135, t));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function draw() {
+    const q = +qEl.value / 100;
+    const M = Mfrom(+mEl.value / 100);
+    const { ctx: c, w, h } = prep(lawCanvas);
+    const L = 52, R = 16, T = 18, Bm = 40;
+    const pw = w - L - R, ph = h - T - Bm;
+    const nx = 64, ny = 44;
+    for (let ix = 0; ix < nx; ix++) {
+      for (let iy = 0; iy < ny; iy++) {
+        const tx = (ix + .5) / nx, ty = (iy + .5) / ny;
+        const mm = Mfrom(tx), qq = 1 - ty;
+        const v = pred(qq, mm);
+        c.fillStyle = mix(v);
+        c.fillRect(L + tx * pw, T + ty * ph, pw / nx + .6, ph / ny + .6);
+      }
+    }
+    c.strokeStyle = "rgba(244,239,229,.13)";
+    c.lineWidth = 1;
+    c.strokeRect(L, T, pw, ph);
+    c.font = '9px "JetBrains Mono", monospace';
+    c.fillStyle = "#8d8477";
+    c.textAlign = "center";
+    [3, 10, 30, 100].forEach((mm) => {
+      const tx = (Math.log10(mm) - .477) / (2.124 - .477);
+      c.fillText(mm + "M", L + tx * pw, h - Bm + 16);
+    });
+    c.textAlign = "right";
+    [0, .5, 1].forEach((qq) => {
+      const ty = 1 - qq;
+      c.fillText(qq.toFixed(1), L - 8, T + ty * ph + 3);
+    });
+    c.textAlign = "center";
+    c.fillStyle = "#9a9387";
+    c.fillText("SAMPLES M (MILLIONEN, LOG)", L + pw / 2, h - 10);
+    c.save();
+    c.translate(14, T + ph / 2);
+    c.rotate(-Math.PI / 2);
+    c.fillText("GUTE-VIEW-ANTEIL q", 0, 0);
+    c.restore();
+    c.beginPath();
+    let started = false;
+    for (let i = 0; i <= 50; i++) {
+      const tx = i / 50;
+      const mm = Mfrom(tx);
+      const qq = .65 * Math.pow(mm / 3, -.30);
+      if (qq > 1 || qq < 0) continue;
+      const x = L + tx * pw, y = T + (1 - qq) * ph;
+      if (!started) { c.moveTo(x, y); started = true; } else c.lineTo(x, y);
+    }
+    c.strokeStyle = "rgba(244,239,229,.6)";
+    c.lineWidth = 1.1;
+    c.setLineDash([4, 5]);
+    c.stroke();
+    c.setLineDash([]);
+    const tx = (Math.log10(M) - .477) / (2.124 - .477);
+    const x = L + tx * pw, y = T + (1 - q) * ph;
+    c.beginPath(); c.arc(x, y, 5.2, 0, 6.283);
+    c.fillStyle = "#ffe6b4"; c.fill();
+    c.strokeStyle = "rgba(7,6,9,.8)"; c.lineWidth = 1.5; c.stroke();
+    c.beginPath(); c.arc(x, y, 10, 0, 6.283);
+    c.strokeStyle = "rgba(255,230,180,.45)"; c.lineWidth = 1; c.stroke();
+    c.textAlign = "left";
+    c.fillStyle = "rgba(244,239,229,.55)";
+    c.font = '8px "JetBrains Mono", monospace';
+    c.fillText("ISO-ALIGNMENT: q ∝ M^-0.30", L + 10, T + 16);
+    if (qv) qv.textContent = q.toFixed(2);
+    if (mv) mv.textContent = M >= 10 ? M.toFixed(0) + "M" : M.toFixed(1) + "M";
+    if (read) read.textContent = pred(q, M).toFixed(3);
+  }
+  qEl.addEventListener("input", draw);
+  mEl.addEventListener("input", draw);
+  window.addEventListener("resize", draw);
+  draw();
+}
+
+const pfBars = $("#pfBars");
+if (pfBars) {
+  const data = {
+    in100: {
+      label: "ImageNet-100 top-5", top: "64.4%", gap: "+16.8 Punkte gegen Qwen3-8B", rows: [
+        { n: "Good-View JEPA · 109M", v: 64.4, hi: true },
+        { n: "Best reported (Schnaus et al.)", v: 56 },
+        { n: "Qwen3-8B (rerun)", v: 47.6 },
+        { n: "CLIP Text", v: 68.7 }
+      ]
+    },
+    c100: {
+      label: "CIFAR-100 top-5", top: "67.2%", gap: "+5.5 Punkte gegen Qwen3-8B", rows: [
+        { n: "Good-View JEPA · 109M", v: 67.2, hi: true },
+        { n: "Best reported (Schnaus et al.)", v: 62 },
+        { n: "Qwen3-8B (rerun)", v: 61.7 },
+        { n: "CLIP Text", v: 67.0 }
+      ]
+    },
+    c10: {
+      label: "CIFAR-10 top-1", top: "86.0%", gap: "+2.6 Punkte gegen Qwen3-8B", rows: [
+        { n: "Good-View JEPA · 109M", v: 86.0, hi: true },
+        { n: "Best reported (Schnaus et al.)", v: 82 },
+        { n: "Qwen3-8B (rerun)", v: 83.4 },
+        { n: "CLIP Text", v: 84.0 }
+      ]
+    }
+  };
+  const tabs = $$("#pfTabs .pill");
+  let metric = "in100";
+  function render() {
+    const d = data[metric];
+    pfBars.innerHTML = d.rows.map((r) => {
+      const cls = "barrow" + (r.hi ? " hi" : "");
+      return '<div class="' + cls + '"><div class="lab">' + r.n + '</div><div class="track"><div class="fill" style="width:' +
+        r.v.toFixed(1) + '%"></div></div><div class="val">' + r.v.toFixed(1) + '%</div></div>';
+    }).join("");
+    const top = $("#pfTop"), lab = $("#pfMetricLabel"), gap = $("#pfGap");
+    if (top) top.textContent = d.top;
+    if (lab) lab.textContent = d.label;
+    if (gap) gap.textContent = d.gap;
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    metric = t.dataset.metric;
+    tabs.forEach((x) => x.classList.toggle("on", x === t));
+    render();
+  }));
+  render();
+}
+
+const capPipe = $("#capPipe");
+if (capPipe) {
+  const steps = $$(".step", capPipe), desc = $("#capDesc");
+  const texts = [
+    "<b>01 · Bild:</b> Zwei starke, eingefrorene Vision-Encoder (DINOv2 ViT-g, DINOv3 ViT-L) liefern die Bildmerkmale. Sie werden nicht auf die Caption-Aufgabe angepasst und sehen nie eine Caption.",
+    "<b>02 · Rotation R:</b> Eine lineare Abbildung mit orthonormalen Zeilen übersetzt Bild- in Textkoordinaten. Sie ist der einzige Teil der Pipeline, der auf Bild-Caption-Paaren gefittet wird: 30k Flickr-Paare, 0.22M freie Parameter für 768→384.",
+    "<b>03 · Text-JEPA:</b> Der gemeinsame Raum kommt von einem 109M-Text-Encoder, der ausschließlich auf Text trainiert wurde – mit guten Views. Er hat nie ein Bild gesehen.",
+    "<b>04 · Decoder:</b> Qwen2.5-1.5B wird nur auf Text trainiert: Es rekonstruiert eine Caption aus dem Text-JEPA-Embedding derselben Caption, mit Gaußschem Rauschen. Beim Captioning wird nur das rotierte Bild-Embedding dekodiert.",
+    "<b>05 · Caption:</b> 32 gesampelte Captions, Consensus über CIDEr-N-Gramm-Ähnlichkeit. Ergebnis: CIDEr .838 auf COCO und .519 auf Flickr. Kein Referenzbild, keine Referenz-Caption."
+  ];
+  steps.forEach((st, i) => st.addEventListener("click", () => {
+    steps.forEach((x) => x.classList.toggle("on", x === st));
+    if (desc) desc.innerHTML = texts[i];
+  }));
+}
+
+})();
+</script>
+</body>
+</html>
