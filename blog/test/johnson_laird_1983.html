@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du denkst nicht in Sätzen · Johnson-Laird 1983</title>
+<meta name="description" content="Philip N. Johnson-Lairds Mental Models interaktiv: Modelle als Möglichkeiten, der Modellbaukasten, das Prinzip der Wahrheit, Gegenbeispiele und die Grenzen des Arbeitsspeichers.">
+<meta name="theme-color" content="#07080f">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--ink:#f4efe4;--muted:#a8b0c0;--faint:#6d768c;
+  --gold:#e8b86a;--gold-2:#ffe3ac;--teal:#64d8c4;--copper:#d98d5f;
+  --violet:#9d8cff;--rose:#e98aa8;--green:#78e0a7;--red:#ff8095;
+  --line:rgba(244,239,228,.10);--line-2:rgba(244,239,228,.055);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(58% 46% at 84% 2%,rgba(232,184,106,.14),transparent 62%),radial-gradient(52% 42% at 8% 16%,rgba(100,216,196,.10),transparent 64%),radial-gradient(48% 44% at 50% 98%,rgba(157,140,255,.09),transparent 66%),radial-gradient(40% 36% at 28% 64%,rgba(217,141,95,.06),transparent 70%);filter:blur(18px)}
+body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:screen}
+::selection{background:rgba(232,184,106,.32);color:#fff}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}
+img,svg,canvas{display:block}h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.03;margin:0}p{margin:0}
+.wrap{width:min(var(--maxw),calc(100% - 44px));margin:0 auto}
+section{position:relative;padding:clamp(76px,9vw,138px) 0}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}.d4{transition-delay:.28s}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;background:rgba(244,239,228,.05)}
+.progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--copper),var(--rose))}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;pointer-events:auto}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold),0 0 40px rgba(232,184,106,.5);animation:pulse 4s ease-in-out infinite}
+.brand .txt{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#e9e1d2}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+.top-link{pointer-events:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(7,9,15,.45);backdrop-filter:blur(10px);transition:.25s}
+.top-link:hover{color:var(--gold-2);border-color:rgba(232,184,106,.4);transform:translateY(-1px)}
+.dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:65;display:grid;gap:12px}
+.dots a{position:relative;display:grid;place-items:center;width:16px;height:16px;border-radius:50%}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(244,239,228,.22);transition:.3s}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.4)}
+.dots a span{position:absolute;right:24px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold-2)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.7}
+h2.title{font-size:clamp(40px,5.6vw,76px);margin:18px 0 0}
+h2.title em{font-style:italic;color:var(--gold-2)}
+.lede{margin-top:22px;max-width:64ch;color:var(--muted);font-size:clamp(15px,1.3vw,18px);line-height:1.72}
+.lede b{color:var(--ink);font-weight:500}
+.small{font-size:13.5px;color:var(--faint)}
+.glass{position:relative;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(23,27,40,.66),rgba(9,11,18,.58));box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(16px)}
+.card-pad{padding:clamp(22px,3vw,38px)}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-size:13px;font-weight:500;letter-spacing:.02em;border:1px solid rgba(232,184,106,.4);background:linear-gradient(180deg,rgba(232,184,106,.18),rgba(232,184,106,.06));color:var(--gold-2);transition:.28s;box-shadow:0 8px 30px -14px rgba(232,184,106,.6)}
+.btn:hover{transform:translateY(-2px);border-color:rgba(232,184,106,.7);box-shadow:0 14px 40px -16px rgba(232,184,106,.8)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--muted);box-shadow:none}
+.btn.ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.24)}
+.btn.mini{padding:8px 13px;font-size:11.5px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);font-size:12.5px;transition:.22s}
+.chip:hover{border-color:rgba(232,184,106,.4);color:var(--gold-2);transform:translateY(-1px)}
+.chip.active{border-color:rgba(232,184,106,.6);background:rgba(232,184,106,.13);color:var(--gold-2)}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.hero{min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;position:relative;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.92;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(58% 60% at 50% 46%,rgba(7,9,15,.08),rgba(7,9,15,.8) 78%)}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.hero h1{font-size:clamp(52px,10.2vw,146px);line-height:.92;letter-spacing:-.02em}
+.hero h1 .line2{display:block;font-style:italic;color:transparent;background:linear-gradient(100deg,var(--gold-2),var(--gold) 38%,var(--copper) 68%,var(--violet));-webkit-background-clip:text;background-clip:text}
+.hero .sub{margin:30px auto 0;max-width:62ch;color:var(--muted);font-size:clamp(15px,1.5vw,18.5px);line-height:1.7}
+.hero .sub b{color:var(--ink);font-weight:500}
+.hero-actions{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-pills{margin:52px auto 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:820px}
+.hero-pills span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;background:rgba(7,9,15,.4)}
+.scroll-cue{position:absolute;left:50%;bottom:26px;z-index:3;transform:translateX(-50%);display:grid;place-items:center;gap:8px;color:var(--faint);font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-cue i{width:1px;height:34px;background:linear-gradient(180deg,var(--gold),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+.grid-bg{background-image:linear-gradient(rgba(100,216,196,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(100,216,196,.045) 1px,transparent 1px);background-size:42px 42px}
+.sheet{position:relative;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(18,23,36,.72),rgba(8,10,17,.62));box-shadow:0 30px 80px -46px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.045);overflow:hidden}
+.sheet::before,.sheet::after{content:"";position:absolute;width:14px;height:14px;border-color:rgba(232,184,106,.4);pointer-events:none}
+.sheet::before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
+.sheet::after{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid}
+.werkstatt{display:grid;grid-template-columns:1fr 64px 1fr;gap:18px;align-items:stretch;margin-top:30px}
+.stage-card{padding:18px;display:flex;flex-direction:column;min-height:100%}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.stage-head .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.stage-head .purpose{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);border:1px solid rgba(232,184,106,.3);border-radius:999px;padding:4px 9px;background:rgba(232,184,106,.08)}
+.spec{width:100%;height:auto;border-radius:14px;background:radial-gradient(120% 100% at 50% 0%,rgba(100,216,196,.045),transparent 60%),rgba(5,7,12,.5);border:1px solid var(--line-2)}
+.spec .attr-g{transition:opacity .38s ease,filter .38s ease}
+.spec .attr-g.off{opacity:.1;filter:grayscale(1)}
+.model-svg [data-attr]{opacity:0;transition:opacity .38s ease}
+.model-svg [data-attr].on{opacity:1}
+.werk-arrow{display:grid;place-items:center;gap:8px;color:var(--gold);position:relative}
+.werk-arrow .line{width:1px;height:52px;background:linear-gradient(180deg,transparent,rgba(232,184,106,.65),transparent)}
+.werk-arrow .glyph{font-family:var(--serif);font-size:30px;line-height:1;opacity:.85}
+.werk-arrow .cap{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:center;max-width:64px}
+.attr-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.attr{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.04em;transition:.24s;text-align:left}
+.attr .tick{width:6px;height:6px;border-radius:50%;background:rgba(244,239,228,.16);transition:.24s}
+.attr:hover{color:var(--ink);border-color:rgba(244,239,228,.22)}
+.attr.on{color:var(--gold-2);border-color:rgba(232,184,106,.45);background:rgba(232,184,106,.10)}
+.attr.on .tick{background:var(--gold);box-shadow:0 0 8px rgba(232,184,106,.7)}
+.attr.matched{color:var(--teal);border-color:rgba(100,216,196,.3);background:rgba(100,216,196,.06);cursor:default}
+.attr.matched .tick{background:var(--teal);box-shadow:0 0 8px rgba(100,216,196,.6)}
+.control-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.control-bar .left,.control-bar .right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.mini-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.02);transition:.25s}
+.mini-badge .led{width:5px;height:5px;border-radius:50%;background:rgba(244,239,228,.18);transition:.25s}
+.mini-badge.on{color:var(--gold-2);border-color:rgba(232,184,106,.42);background:rgba(232,184,106,.09)}
+.mini-badge.on .led{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.mini-badge.good.on{color:var(--teal);border-color:rgba(100,216,196,.4);background:rgba(100,216,196,.08)}
+.mini-badge.good.on .led{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.mini-badge.iso.on{color:var(--gold-2);border-color:rgba(232,184,106,.55);background:rgba(232,184,106,.12)}
+.werk-note{margin-top:14px;color:var(--muted);font-size:13.5px;line-height:1.55;min-height:42px}
+.werk-note b{color:var(--ink);font-weight:500}
+.merkmale{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.merk{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42);transition:.3s;position:relative;overflow:hidden}
+.merk:hover{border-color:rgba(232,184,106,.28);transform:translateY(-3px)}
+.merk .num{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--gold);opacity:.8}
+.merk h3{font-size:clamp(22px,2.2vw,29px);margin:10px 0 8px}
+.merk p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.merk .src{display:inline-block;margin-top:13px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border-top:1px solid var(--line);padding-top:10px}
+.quote{border-left:1px solid rgba(232,184,106,.45);padding:4px 0 4px 18px;color:#d9d4c7;font-family:var(--serif);font-size:clamp(19px,2vw,25px);line-height:1.4;font-style:italic}
+.quote .who{display:block;margin-top:10px;font-family:var(--mono);font-style:normal;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.quote-card{padding:24px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.homo-stage{position:relative;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 120% at 28% 0%,rgba(100,216,196,.06),transparent 55%),radial-gradient(120% 120% at 82% 100%,rgba(157,140,255,.07),transparent 55%),rgba(8,11,19,.74);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.homo-stage svg{width:100%;height:auto}
+.homo-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.homo-status{display:grid;grid-template-columns:1fr 1.45fr;gap:18px;align-items:stretch;margin-top:16px}
+.badge-box{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.58);transition:.35s}
+.badge-box .label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.badge{font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);line-height:1;transition:.3s}
+.badge.good{color:var(--green)}.badge.iso{color:var(--gold-2)}.badge.bad{color:var(--red)}.badge.atom{color:var(--violet)}
+.badge-box.good{border-color:rgba(120,224,167,.4);box-shadow:0 0 50px -24px rgba(120,224,167,.6)}
+.badge-box.iso{border-color:rgba(232,184,106,.45);box-shadow:0 0 50px -24px rgba(232,184,106,.6)}
+.badge-box.bad{border-color:rgba(255,128,149,.4);box-shadow:0 0 50px -24px rgba(255,128,149,.6)}
+.badge-box.atom{border-color:rgba(157,140,255,.45);box-shadow:0 0 50px -24px rgba(157,140,255,.6)}
+.status-note{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.45);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.status-note p{color:var(--muted);font-size:14px;line-height:1.6}
+.kernel{display:flex;gap:7px;flex-wrap:wrap}
+.kernel span{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:rgba(255,255,255,.02)}
+.kernel b{color:var(--gold-2);font-weight:500}
+.formula{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.02em;margin-top:2px;line-height:1.6}
+.slider-block{margin-top:18px;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.slider-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.slider-top .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.slider-top .val{font-family:var(--mono);font-size:11px;color:var(--gold-2);letter-spacing:.06em}
+.slider-scale{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--copper),var(--violet));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(232,184,106,.7);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(232,184,106,.7)}
+.pipe-grid{display:grid;grid-template-columns:1.45fr .9fr;gap:18px;margin-top:26px;align-items:start}
+.pipe-grid>*{min-width:0}.pipe-track{max-width:100%}
+.homo-status>*,.measure>*,.nuance>*,.fazit-grid>*,.werkstatt>*{min-width:0}
+.pipe-track{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;scrollbar-color:rgba(232,184,106,.3) transparent}
+.pipe-track::-webkit-scrollbar{height:5px}.pipe-track::-webkit-scrollbar-thumb{background:rgba(232,184,106,.3);border-radius:99px}
+.step{flex:0 0 148px;min-height:126px;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(10,14,24,.48);text-align:left;transition:.26s;position:relative}
+.step:hover{border-color:rgba(232,184,106,.3);transform:translateY(-2px)}
+.step .n{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--faint)}
+.step .t{display:block;margin-top:8px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.step .f{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 6px}
+.step.active{border-color:rgba(232,184,106,.6);background:rgba(232,184,106,.09);box-shadow:0 0 34px -18px rgba(232,184,106,.7)}
+.step.active .n,.step.active .t{color:var(--gold-2)}
+.step.active .f{border-color:rgba(232,184,106,.4);color:var(--gold)}
+.pipe-detail{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.58);position:sticky;top:86px;min-height:290px;display:flex;flex-direction:column;gap:12px}
+.pipe-detail .big{font-family:var(--serif);font-size:48px;line-height:.9;color:rgba(232,184,106,.85)}
+.pipe-detail h3{font-size:clamp(24px,2.4vw,32px);line-height:1.05;margin-top:2px}
+.pipe-detail p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.pipe-detail .feat-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+.nuance{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.nuance .n-card{padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.nuance .n-card h4{font-family:var(--serif);font-size:23px;margin-bottom:7px}
+.nuance .n-card p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.nuance .n-card .src{display:block;margin-top:10px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+.chain-card{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,24,.45);transition:.35s;position:relative;overflow:hidden}
+.chain-card.off{opacity:.22;filter:grayscale(.7)}
+.chain-card .lvl{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.chain-card h4{font-size:22px;margin:7px 0 8px}
+.chain-card p{color:var(--muted);font-size:12.5px;line-height:1.45;min-height:36px}
+.chain-mini{display:flex;gap:4px;align-items:flex-end;height:44px;margin-top:10px}
+.chain-mini i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,rgba(232,184,106,.8),rgba(232,184,106,.15));transition:.4s}
+.chain-card .loss{font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:8px}
+.measure{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:26px}
+.measure-card{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.46)}
+.measure-card h3{font-size:25px;margin-bottom:6px}
+.measure-card .hint{color:var(--faint);font-size:12.5px;line-height:1.5;margin-bottom:12px}
+.measure-list{display:flex;flex-wrap:wrap;gap:7px}
+.bars{display:grid;gap:16px;margin-top:8px}
+.bar-row .bar-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.bar-row .bar-top b{color:var(--ink);font-weight:500}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.bar.teal i{background:linear-gradient(90deg,var(--teal),rgba(100,216,196,.4))}
+.bar.rose i{background:linear-gradient(90deg,var(--rose),rgba(233,138,168,.35))}
+.bar.violet i{background:linear-gradient(90deg,var(--violet),rgba(157,140,255,.35))}
+.measure-note{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.015);color:var(--muted);font-size:12.5px;line-height:1.55}
+.fazit-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:26px;align-items:start}
+.fazit-list{display:grid;gap:12px}
+.fazit-item{display:flex;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.fazit-item .idx{font-family:var(--mono);font-size:10px;color:var(--gold);padding-top:3px}
+.fazit-item h4{font-family:var(--serif);font-size:22px;margin-bottom:4px}
+.fazit-item p{color:var(--muted);font-size:13.5px;line-height:1.55}
+.sources{margin-top:22px;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.sources h3{font-size:26px;margin-bottom:12px}
+.sources .src-item{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line-2);color:var(--muted);font-size:12.5px;line-height:1.55}
+.sources .src-item:first-of-type{border-top:0}
+.sources .yr{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.06em}
+.sources .src-item b{color:var(--ink);font-weight:500}
+.sources .note{margin-top:12px;color:var(--faint);font-size:11.5px;line-height:1.55}
+footer{padding:26px 0 40px;border-top:1px solid var(--line-2);color:var(--faint);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#fx{position:fixed;inset:0;z-index:90;pointer-events:none;width:100%;height:100%}
+#toast{position:fixed;left:50%;bottom:26px;z-index:95;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:rgba(8,11,19,.9);border:1px solid rgba(232,184,106,.35);border-radius:12px;padding:11px 16px;color:var(--gold-2);font-size:12.5px;backdrop-filter:blur(12px);box-shadow:0 16px 50px -20px rgba(0,0,0,.9);transition:.35s;max-width:min(92vw,520px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast b{color:#fff;font-weight:500}
+@supports not (background-clip:text){.hero h1 .line2{color:var(--gold-2);background:none;-webkit-text-fill-color:var(--gold-2)}}
+@media(max-width:960px){
+  .werkstatt{grid-template-columns:1fr}
+  .werk-arrow{grid-auto-flow:column;justify-content:center;gap:14px;padding:4px 0}
+  .werk-arrow .line{width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,184,106,.65),transparent)}
+  .werk-arrow .glyph{transform:rotate(90deg)}
+  .merkmale{grid-template-columns:1fr}
+  .homo-status{grid-template-columns:1fr}
+  .pipe-grid{grid-template-columns:1fr}
+  .pipe-detail{position:relative;top:0}
+  .nuance{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr 1fr}
+  .measure{grid-template-columns:1fr}
+  .fazit-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .dots{display:none}
+  .wrap{width:calc(100% - 28px)}
+  .topbar{padding:12px 14px}
+  .hero{padding:96px 0 60px}
+  .hero h1{font-size:clamp(50px,15vw,92px)}
+  .hero .sub{font-size:15px}
+  .hero-pills{margin-top:34px}
+  .pipe-detail{min-height:0}
+  .chain{grid-template-columns:1fr}
+  .sources .src-item{grid-template-columns:1fr;gap:4px}
+  #homoSvg text[font-size="13"]{font-size:21px}
+  #homoSvg text[font-size="8"]{font-size:13px}
+  #homoSvg text[font-size="10"]{font-size:13px}
+  .spec text{font-size:8.5px}
+}
+
+:root{--bg:#07080f;--ink:#f3eefb;--muted:#aca7c9;--faint:#746f91;--gold:#f0c47a;--gold-2:#ffe9c2;--teal:#63e0e0;--copper:#f391b4;--violet:#a99bff;--violet-2:#ded8ff;--cyan:#63e0e0;--rose:#f391b4;--green:#78e0a7;--red:#ff8095;--line:rgba(243,238,251,.10);--line-2:rgba(243,238,251,.055)}
+body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(58% 46% at 84% 2%,rgba(169,155,255,.16),transparent 62%),radial-gradient(52% 42% at 8% 16%,rgba(99,224,224,.10),transparent 64%),radial-gradient(48% 44% at 50% 98%,rgba(243,145,180,.09),transparent 66%),radial-gradient(40% 36% at 28% 64%,rgba(240,196,122,.05),transparent 70%);filter:blur(18px)}
+.brand .dot{background:var(--violet);box-shadow:0 0 14px var(--violet),0 0 40px rgba(169,155,255,.5)}
+.grid-bg{background-image:radial-gradient(rgba(169,155,255,.13) 1px,transparent 1px);background-size:30px 30px}
+.hero h1 .line2{background:linear-gradient(100deg,var(--violet-2),var(--violet) 38%,var(--cyan) 68%,var(--gold))}
+.sheet{background:linear-gradient(160deg,rgba(22,22,40,.72),rgba(8,8,17,.62))}
+.spec{background:radial-gradient(120% 100% at 50% 0%,rgba(169,155,255,.05),transparent 60%),rgba(5,7,12,.5)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.tab{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;transition:.22s}
+.tab:hover{color:var(--ink);border-color:rgba(169,155,255,.4)}
+.tab.active{color:var(--violet-2);border-color:rgba(169,155,255,.6);background:rgba(169,155,255,.13);box-shadow:0 0 30px -16px rgba(169,155,255,.7)}
+.stage-head .purpose{border-color:rgba(169,155,255,.3);background:rgba(169,155,255,.1);color:var(--violet-2)}
+.scene-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line-2);background:rgba(5,7,12,.45)}
+.scene-svg{width:100%;height:auto;transition:opacity .45s ease,filter .45s ease}
+.scene-svg .scene-g{transition:opacity .45s ease}
+.scene-svg.hide-scene .scene-g{opacity:.06}
+.scene-svg .graph-g{opacity:0;transition:opacity .4s ease;pointer-events:none}
+.scene-svg.graph .graph-g{opacity:1}
+.scene-svg .ghost{opacity:0;transition:opacity .4s ease}
+.scene-svg.ghost .ghost{opacity:1}
+.prop-panel{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,rgba(7,8,15,.9),rgba(7,8,15,.78));opacity:0;pointer-events:none;transition:opacity .35s ease}
+.scene-svg.dim + .prop-panel,.prop-panel.on{opacity:1;pointer-events:auto}
+.prop-panel pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:2;color:var(--violet-2);white-space:pre-wrap}
+.prop-panel .cap{display:block;margin-top:14px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.model-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.def-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,10,24,.46);margin-top:18px}
+.def-card .q{font-family:var(--serif);font-size:42px;line-height:.8;color:var(--violet)}
+.def-card p{color:var(--muted);font-size:13.5px;line-height:1.65}
+.def-card .who{display:block;margin-top:7px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.premise-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.premise{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(10,10,24,.46);font-size:13.5px;color:var(--muted)}
+.premise b{color:var(--ink);font-weight:500}
+.premise .n{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.qline{margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(169,155,255,.28);background:rgba(169,155,255,.08);color:var(--violet-2);font-family:var(--serif);font-size:22px;line-height:1.2}
+.set-stage{position:relative;border-radius:18px;border:1px solid var(--line);background:radial-gradient(120% 120% at 50% 0%,rgba(169,155,255,.06),transparent 60%),rgba(8,8,18,.62);overflow:hidden;margin-top:16px;max-width:760px;margin-left:auto;margin-right:auto}
+.set-stage svg{width:100%;height:auto}
+.verdict-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:14px}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:8px 13px;border:1px solid var(--line);color:var(--faint);background:rgba(255,255,255,.02);transition:.3s}
+.verdict.good{color:var(--green);border-color:rgba(120,224,167,.4);background:rgba(120,224,167,.08)}
+.verdict.bad{color:var(--red);border-color:rgba(255,128,149,.4);background:rgba(255,128,149,.08)}
+.verdict .led{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.model-btns{display:flex;gap:7px;flex-wrap:wrap}
+.set-caption{color:var(--muted);font-size:13px;line-height:1.55;margin-top:10px;min-height:38px}
+.valid-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,10,24,.42);margin-top:18px}
+.valid-card svg{width:120px;height:auto}
+.valid-card h4{font-size:22px;margin-bottom:5px}
+.valid-card p{color:var(--muted);font-size:12.5px;line-height:1.5}
+details.original-note{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,24,.36);overflow:hidden}
+details.original-note summary{cursor:pointer;padding:12px 15px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.original-note summary::-webkit-details-marker{display:none}
+details.original-note[open] summary{color:var(--violet-2);border-bottom:1px solid var(--line-2)}
+details.original-note .inner{padding:14px 15px;color:var(--muted);font-size:12.5px;line-height:1.6}
+details.original-note pre{margin:0 0 10px;font-family:var(--mono);font-size:12px;line-height:1.8;color:var(--violet-2)}
+.truth-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:18px;align-items:start}
+.truth-card{padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,10,24,.5)}
+.truth-card h3{font-size:26px;margin-bottom:5px}
+.truth-card .hint{color:var(--faint);font-size:12px;line-height:1.5;margin-bottom:13px}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.018);margin-top:7px;transition:.35s}
+.mrow .toks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tok{font-family:var(--mono);font-size:10px;letter-spacing:.04em;border:1px solid var(--line);border-radius:6px;padding:4px 7px;color:var(--muted);background:rgba(255,255,255,.02)}
+.tok.k{color:var(--gold-2);border-color:rgba(240,196,122,.35);background:rgba(240,196,122,.08)}
+.tok.a{color:var(--cyan);border-color:rgba(99,224,224,.35);background:rgba(99,224,224,.08)}
+.tok.neg{color:var(--rose);border-color:rgba(243,145,180,.35);background:rgba(243,145,180,.08);text-decoration:line-through}
+.tok.dots{color:var(--faint);border-style:dashed;letter-spacing:.2em}
+.mrow .tv{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.mrow.explicit{border-color:rgba(169,155,255,.35);background:rgba(169,155,255,.07)}
+.mrow.false .tv{color:var(--red)}
+.mrow.true .tv{color:var(--green)}
+.mrow.gone{opacity:.18;filter:grayscale(1)}
+.mrow.hidden{display:none}
+.mrow.expanded{border-color:rgba(99,224,224,.3);background:rgba(99,224,224,.06)}
+.meter-box{margin-top:14px;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.018)}
+.meter-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.meter{height:7px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--violet));transition:width .45s ease}
+.meter.warn i{background:linear-gradient(90deg,var(--gold),var(--rose))}
+.concl{margin-top:12px;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.018);color:var(--muted);font-size:13px;line-height:1.5;min-height:46px}
+.concl b{color:var(--ink);font-weight:500}
+.concl.good{border-color:rgba(120,224,167,.35);background:rgba(120,224,167,.06)}
+.concl.bad{border-color:rgba(255,128,149,.35);background:rgba(255,128,149,.05)}
+.method{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+.method .m{padding:13px;border-radius:12px;border:1px solid var(--line);background:rgba(10,10,24,.4)}
+.method .m .n{font-family:var(--mono);font-size:9px;color:var(--violet);letter-spacing:.14em}
+.method .m p{margin-top:5px;font-size:12px;line-height:1.45;color:var(--muted)}
+.quiz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.quiz-card{padding:17px;border-radius:16px;border:1px solid var(--line);background:rgba(10,10,24,.46);transition:.3s}
+.quiz-card .q{font-size:12.5px;line-height:1.55;color:var(--muted);min-height:76px}
+.quiz-card .q b{color:var(--ink);font-weight:500}
+.quiz-card .ans{display:flex;gap:7px;margin-top:12px}
+.quiz-card .ans button{flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:.2s}
+.quiz-card .ans button:hover{color:var(--ink);border-color:rgba(169,155,255,.4)}
+.quiz-card .exp{display:none;margin-top:11px;padding-top:10px;border-top:1px solid var(--line-2);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.quiz-card.revealed .exp{display:block}
+.quiz-card.correct{border-color:rgba(120,224,167,.4);background:rgba(120,224,167,.05)}
+.quiz-card.wrong{border-color:rgba(255,128,149,.4);background:rgba(255,128,149,.05)}
+.quiz-card.correct .exp b{color:var(--green)}.quiz-card.wrong .exp b{color:var(--red)}
+.score-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.score{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--violet-2)}
+.limit-stage{margin-top:18px}
+.limit-rows{display:grid;gap:7px}
+.limit-row{display:flex;gap:6px;align-items:center;padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.018);opacity:.22;transition:.35s}
+.limit-row.on{opacity:1;border-color:rgba(169,155,255,.3);background:rgba(169,155,255,.06)}
+.limit-row .t{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);min-width:34px}
+.limit-row .tok{font-size:9.5px}
+.limit-meter{margin-top:14px}
+.limit-note{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.015);color:var(--muted);font-size:12.5px;line-height:1.55}
+.limit-note b{color:var(--ink);font-weight:500}
+.caveat{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:18px;border-radius:16px;border:1px solid rgba(255,128,149,.22);background:rgba(255,128,149,.04);margin-top:16px}
+.caveat .q{font-family:var(--serif);font-size:36px;line-height:.8;color:var(--rose)}
+.caveat p{color:var(--muted);font-size:12.5px;line-height:1.6}
+.caveat b{color:var(--ink);font-weight:500}
+@media(max-width:960px){
+  .truth-wrap{grid-template-columns:1fr}
+  .quiz-grid{grid-template-columns:1fr}
+  .method{grid-template-columns:1fr 1fr}
+  .premise-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  #sceneSvg text[font-size="7"]{font-size:10px}
+  #sceneSvg text[font-size="6.5"]{font-size:9px}
+  #setSvg text[font-size="8"]{font-size:12px}
+  #setSvg text[font-size="9"]{font-size:13px}
+  #setSvg text[font-size="7.5"]{font-size:11px}
+  .def-card{grid-template-columns:1fr}
+  .def-card .q{font-size:32px}
+  .valid-card{grid-template-columns:1fr}
+  .valid-card svg{width:100%;max-width:180px}
+  .method{grid-template-columns:1fr}
+  .caveat{grid-template-columns:1fr}
+}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="topbar">
+  <a class="brand" href="#hero" aria-label="Zum Anfang"><span class="dot"></span><span class="txt">Johnson-Laird · 1983</span></a>
+  <a class="top-link" href="#quellen">Quellen</a>
+</div>
+<nav class="dots" id="dots" aria-label="Abschnitte">
+  <a href="#hero"><span>Start</span></a>
+  <a href="#modell"><span>Idee</span></a>
+  <a href="#baukasten"><span>Baukasten</span></a>
+  <a href="#wahrheit"><span>Wahrheit</span></a>
+  <a href="#gueltigkeit"><span>Prüfung</span></a>
+  <a href="#grenzen"><span>Grenzen</span></a>
+  <a href="#fazit"><span>Fazit</span></a>
+</nav>
+
+<header class="hero" id="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">Philip N. Johnson-Laird · Mental Models · 1983</div>
+    <h1>Du denkst nicht<br><span class="line2">in Sätzen.</span></h1>
+    <p class="sub">Du baust <b>Modelle von Möglichkeiten</b> — strukturgleich, aber nicht unbedingt bildlich. Denken ist ein Probehandeln im Kopf, kein Ableiten nach Regeln.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#modell">Modell ansehen <span aria-hidden="true">↘</span></a>
+      <a class="btn ghost" href="#wahrheit">Prinzip der Wahrheit</a>
+    </div>
+    <div class="hero-pills">
+      <span>Mentales Modell</span><span>Möglichkeit</span><span>Gegenbeispiel</span><span>Prinzip der Wahrheit</span><span>Arbeitsspeicher</span>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>scrollen</span><i></i></div>
+</header>
+
+<main>
+<section id="modell">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">01 · Die Idee</div>
+      <h2 class="title">Ein Modell ist<br><em>eine Möglichkeit.</em></h2>
+      <p class="lede">Johnson-Laird interessiert sich nicht für Sätze im Kopf, sondern für das, was sie beschreiben: <b>mögliche Zustände der Welt</b>. Ein mentales Modell ist strukturgleich mit dem, was es darstellt — aber nicht unbedingt bildlich.</p>
+    </div>
+
+    <div class="measure" style="margin-top:26px">
+      <div class="reveal d1">
+        <div class="glass card-pad">
+          <div class="tabs" id="sceneTabs">
+            <button class="tab" data-view="prop">Proposition</button>
+            <button class="tab active" data-view="image">Bild</button>
+            <button class="tab" data-view="model">Modell</button>
+          </div>
+          <div class="scene-wrap">
+            <svg class="scene-svg" id="sceneSvg" viewBox="0 0 520 300" role="img" aria-label="Szene mit Katze auf einer Matte, Tasse links von einem Teller; darüber ein relationales Modell">
+              <defs>
+                <linearGradient id="jlwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171428"/><stop offset="1" stop-color="#0b0a16"/></linearGradient>
+                <linearGradient id="jltable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3530"/><stop offset="1" stop-color="#2a1e1d"/></linearGradient>
+                <radialGradient id="jllamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(240,196,122,.18)"/><stop offset="1" stop-color="rgba(240,196,122,0)"/></radialGradient>
+              </defs>
+              <g class="scene-g">
+                <rect width="520" height="300" fill="url(#jlwall)"/>
+                <ellipse cx="250" cy="150" rx="200" ry="130" fill="url(#jllamp)"/>
+                <path d="M0 224 H520 V300 H0Z" fill="#0a0913"/>
+                <path d="M0 224 H520" stroke="rgba(169,155,255,.12)"/>
+                <rect x="40" y="214" width="440" height="13" rx="4" fill="url(#jltable)"/>
+                <rect x="70" y="227" width="10" height="58" fill="#241a1a"/>
+                <rect x="440" y="227" width="10" height="58" fill="#241a1a"/>
+                <rect x="88" y="190" width="140" height="24" rx="12" fill="#243a42" stroke="rgba(99,224,224,.35)"/>
+                <path d="M205 174 q30 -22 16 -36" fill="none" stroke="#c98a55" stroke-width="7" stroke-linecap="round"/>
+                <ellipse cx="150" cy="170" rx="41" ry="23" fill="#c98a55"/>
+                <circle cx="186" cy="148" r="19" fill="#d99a62"/>
+                <path d="M172 136 L168 116 L184 130Z" fill="#d99a62"/>
+                <path d="M196 134 L202 114 L208 134Z" fill="#d99a62"/>
+                <circle cx="180" cy="145" r="2.2" fill="#0b0a16"/>
+                <circle cx="193" cy="145" r="2.2" fill="#0b0a16"/>
+                <path d="M183 153 q4 3 8 0" fill="none" stroke="#0b0a16" stroke-width="1.3"/>
+                <path d="M134 160 q10 -7 20 0 M132 168 q10 -7 20 0" stroke="#a86b3d" stroke-width="2" fill="none" opacity=".7"/>
+                <g transform="translate(245,196)">
+                  <rect width="52" height="11" rx="2" fill="#5b3f6b"/>
+                  <rect x="3" y="3" width="46" height="5" rx="1" fill="#d8c7a4" opacity=".6"/>
+                </g>
+                <path d="M314 166 L348 166 L343 199 L319 199 Z" fill="#d8c7a4" stroke="#f0c47a" stroke-width="1"/>
+                <path d="M348 174 q15 4 0 17" fill="none" stroke="#f0c47a" stroke-width="2"/>
+                <ellipse cx="331" cy="166" rx="17" ry="4" fill="#8b6a3e"/>
+                <path d="M326 156 q-6 -10 2 -19 M338 156 q6 -10 -2 -19" stroke="rgba(255,255,255,.18)" fill="none" stroke-width="1.2"/>
+                <ellipse cx="410" cy="206" rx="43" ry="10" fill="#cfd8e4" opacity=".9"/>
+                <ellipse cx="410" cy="204" rx="30" ry="6" fill="#8fa0b6" opacity=".6"/>
+                <path d="M395 202 q15 -9 30 0" fill="none" stroke="#6d768c" stroke-width="1.2" opacity=".7"/>
+                <g class="graph-g">
+                  <line x1="150" y1="118" x2="150" y2="188" stroke="rgba(169,155,255,.6)" stroke-width="1.6"/>
+                  <line x1="330" y1="118" x2="410" y2="118" stroke="rgba(99,224,224,.65)" stroke-width="1.6"/>
+                  <line x1="330" y1="118" x2="260" y2="252" stroke="rgba(169,155,255,.4)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                  <line x1="410" y1="118" x2="260" y2="252" stroke="rgba(169,155,255,.4)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                  <text x="158" y="156" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing=".6" fill="#a99bff">auf</text>
+                  <text x="356" y="112" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing=".6" fill="#63e0e0">links</text>
+                  <text x="278" y="196" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing=".5" fill="#7f78a8">auf</text>
+                  <text x="350" y="196" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing=".5" fill="#7f78a8">auf</text>
+                  <g><circle cx="150" cy="118" r="17" fill="#0d0b1a" stroke="rgba(169,155,255,.7)"/><text x="150" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ded8ff">Katze</text></g>
+                  <g><circle cx="150" cy="188" r="17" fill="#0d0b1a" stroke="rgba(169,155,255,.55)"/><text x="150" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ded8ff">Matte</text></g>
+                  <g><circle cx="330" cy="118" r="17" fill="#0d0b1a" stroke="rgba(99,224,224,.7)"/><text x="330" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bff7f7">Tasse</text></g>
+                  <g><circle cx="410" cy="118" r="17" fill="#0d0b1a" stroke="rgba(99,224,224,.55)"/><text x="410" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bff7f7">Teller</text></g>
+                  <g><circle cx="260" cy="252" r="17" fill="#0d0b1a" stroke="rgba(169,155,255,.45)"/><text x="260" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ded8ff">Tisch</text></g>
+                  <g class="ghost">
+                    <line x1="70" y1="76" x2="138" y2="105" stroke="rgba(243,145,180,.6)" stroke-width="1.3" stroke-dasharray="3 4"/>
+                    <text x="102" y="86" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing=".5" fill="#f391b4">nicht</text>
+                    <circle cx="70" cy="76" r="17" fill="#140d17" stroke="rgba(243,145,180,.65)" stroke-dasharray="3 3"/>
+                    <text x="70" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ffc2d4">¬Hund</text>
+                  </g>
+                </g>
+              </g>
+            </svg>
+            <div class="prop-panel" id="propPanel">
+              <div>
+                <pre>auf(katze, matte)
+links(tasse, teller)
+auf(tasse, tisch)
+auf(teller, tisch)</pre>
+                <span class="cap">Prädikate — Zeichen, keine räumliche Struktur</span>
+              </div>
+            </div>
+          </div>
+          <div class="model-actions">
+            <button class="btn ghost mini" id="hideScene">Bild ausblenden</button>
+            <button class="btn ghost mini" id="ghostToggle">Negation zeigen</button>
+            <span class="small" id="sceneNote" style="align-self:center">Das Bild zeigt die Szene. Das Modell zeigt die Beziehungen.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2" style="display:grid;gap:14px">
+        <div class="def-card">
+          <span class="q">“</span>
+          <div>
+            <p>„A mental model is a representation of a <b>possibility</b>, which itself may occur in many ways, and so its structure and content capture what is common to these many ways.“</p>
+            <span class="who">Johnson-Laird, Girotto &amp; Legrenzi 1998 · autorseitige Zusammenfassung</span>
+          </div>
+        </div>
+        <div class="measure-card">
+          <h3>Struktur, nicht Ähnlichkeit</h3>
+          <p class="hint">Die Teile des Modells entsprechen den Teilen des Dargestellten — ihre <b>Relationen</b> passen. Das Modell muss nicht aussehen wie die Welt.</p>
+          <div class="measure-note" style="margin-top:0">Die Katze sitzt <b>auf</b> der Matte. Die Tasse steht <b>links von</b> dem Teller. Genau diese Beziehungen hält das Modell fest.</div>
+        </div>
+        <div class="measure-card">
+          <h3>Bild ist ein Spezialfall</h3>
+          <p class="hint">Ein Bild zeigt die wahrnehmbaren Teile eines Modells. Ein Modell kann mehr: Negationen, Möglichkeiten, Wenn-dann-Beziehungen.</p>
+          <div class="measure-note" style="margin-top:0">Klicke oben auf <b>Modell</b> und dann auf <b>Negation zeigen</b>: Das Modell kann etwas darstellen, was auf dem Bild nicht vorkommt — einen nicht vorhandenen Hund.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="baukasten" class="grid-bg">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">02 · Der Baukasten</div>
+      <h2 class="title">Baue ein Modell.<br><em>Suche das Gegenbeispiel.</em></h2>
+      <p class="lede">Johnson-Laird erklärt syllogistisches Schließen nicht mit Regeln, sondern mit <b>Modellen der Prämissen</b>. Ein Schluss ist gültig, wenn ihn <b>alle</b> Modelle stützen — nicht nur das erste.</p>
+    </div>
+
+    <div class="reveal d1" style="margin-top:24px">
+      <div class="premise-grid">
+        <div class="premise"><span class="n">Prämisse 1</span>Alle <b>Künstler</b> sind <b>Imker</b>.</div>
+        <div class="premise"><span class="n">Prämisse 2</span>Alle <b>Chemiker</b> sind <b>Imker</b>.</div>
+      </div>
+      <div class="qline">Folgt daraus: „Einige Künstler sind Chemiker“?</div>
+
+      <div class="set-stage">
+        <svg id="setSvg" viewBox="0 0 520 330" role="img" aria-label="Mengendiagramm: Künstler und Chemiker innerhalb der Imker">
+          <defs>
+            <radialGradient id="setGlow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="rgba(169,155,255,.10)"/><stop offset="1" stop-color="rgba(169,155,255,0)"/></radialGradient>
+          </defs>
+          <rect width="520" height="330" fill="url(#setGlow)"/>
+          <ellipse cx="260" cy="164" rx="214" ry="126" fill="rgba(169,155,255,.045)" stroke="rgba(169,155,255,.35)" stroke-width="1.4"/>
+          <text x="260" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="3" fill="#8f88b5">IMKER</text>
+          <g id="setA" style="transition:transform .5s cubic-bezier(.2,.7,.2,1)">
+            <ellipse cx="205" cy="168" rx="73" ry="57" fill="rgba(99,224,224,.08)" stroke="rgba(99,224,224,.55)" stroke-width="1.6"/>
+            <text x="205" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1" fill="#bff7f7">KÜNSTLER</text>
+          </g>
+          <g id="setC" style="transition:transform .5s cubic-bezier(.2,.7,.2,1)">
+            <ellipse cx="315" cy="168" rx="73" ry="57" fill="rgba(243,145,180,.08)" stroke="rgba(243,145,180,.55)" stroke-width="1.6"/>
+            <text x="315" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1" fill="#ffc2d4">CHEMIKER</text>
+          </g>
+          <text x="260" y="316" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="#6d768c">KÜNSTLER ⊆ IMKER · CHEMIKER ⊆ IMKER</text>
+        </svg>
+      </div>
+
+      <div class="verdict-row">
+        <div class="model-btns">
+          <button class="chip active" data-set="m1">Modell 1 · Überlappung</button>
+          <button class="chip" data-set="m2">Modell 2 · getrennt</button>
+          <button class="chip" data-set="counter" style="border-color:rgba(255,128,149,.3);color:#ffb3be">Gegenbeispiel finden</button>
+        </div>
+        <div class="verdict" id="setVerdict"><span class="led"></span>Prüfe die Modelle</div>
+      </div>
+      <p class="set-caption" id="setCaption">Modell 1: Die Künstler- und die Chemiker-Menge überlappen sich. „Einige Künstler sind Chemiker“ ist hier wahr.</p>
+    </div>
+
+    <div class="measure" style="margin-top:18px">
+      <div class="valid-card reveal d1" style="margin-top:0">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="60" rx="54" ry="54" fill="rgba(169,155,255,.05)" stroke="rgba(169,155,255,.4)"/>
+          <ellipse cx="60" cy="64" rx="38" ry="38" fill="rgba(99,224,224,.06)" stroke="rgba(99,224,224,.45)"/>
+          <ellipse cx="60" cy="68" rx="22" ry="22" fill="rgba(243,145,180,.08)" stroke="rgba(243,145,180,.55)"/>
+          <text x="60" y="22" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#8f88b5">TIERE</text>
+          <text x="60" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#7fd7d7">SÄUGER</text>
+          <text x="60" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#ffc2d4">HUNDE</text>
+        </svg>
+        <div>
+          <h4>So sieht ein gültiger Schluss aus</h4>
+          <p>Alle Hunde sind Säugetiere. Alle Säugetiere sind Tiere. → Alle Hunde sind Tiere. <b>Kein Gegenbeispiel</b> ist möglich: Die Hunde-Menge liegt vollständig in der Säugetier-Menge, diese vollständig in der Tier-Menge.</p>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <details class="original-note">
+          <summary>Original-Notation von 1980 <span>+</span></summary>
+          <div class="inner">
+            <pre>a = b
+a = b
+(b)</pre>
+            <p>Johnson-Laird notiert ein Modell der Prämisse „Alle Künstler sind Imker“ als Zeilen von Individuen. Die Klammer zeigt an, dass ein Imker auch außerhalb der Künstler existieren kann. Solche Modelle machen sichtbar, warum der Schluss nicht folgt: Es gibt eines, in dem Künstler und Chemiker getrennt sind.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="wahrheit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">03 · Das Prinzip</div>
+      <h2 class="title">Was wahr ist,<br><em>nicht was falsch ist.</em></h2>
+      <p class="lede">Der Arbeitsspeicher ist klein. Deshalb bauen Menschen Modelle, die nur das <b>Wahre</b> explizit hinstellen — das Falsche bleibt eine vage Auslassung. Das spart Kraft. Und es erzeugt systematische Fehler.</p>
+    </div>
+
+    <div class="reveal d1" style="margin-top:22px">
+      <div class="quote-card">
+        <div class="quote">„Individuals tend to minimize the load on working memory by constructing mental models that represent <i>what is true, but not what is false</i>.“<span class="who">Johnson-Laird, Girotto &amp; Legrenzi 1998 · Principle of Truth</span></div>
+      </div>
+    </div>
+
+    <div class="truth-wrap reveal d2">
+      <div class="truth-card">
+        <div class="tabs">
+          <button class="tab active" data-truth="model">Mentale Modelle</button>
+          <button class="tab" data-truth="table">Wahrheitstabelle</button>
+        </div>
+        <h3>Wenn ein König, dann ein Ass.</h3>
+        <p class="hint">Dann: <b>Kein Ass.</b> Was folgt?</p>
+
+        <div id="modelRows">
+          <div class="mrow explicit" id="rowKA"><div class="toks"><span class="tok k">König</span><span class="tok a">Ass</span></div><span class="tv">explizit</span></div>
+          <div class="mrow implicit" id="rowDots"><div class="toks"><span class="tok dots">…</span></div><span class="tv">implizit</span></div>
+          <div class="mrow expanded hidden" id="rowNKA"><div class="toks"><span class="tok neg">¬König</span><span class="tok a">Ass</span></div><span class="tv">möglich</span></div>
+          <div class="mrow expanded hidden" id="rowNKNA"><div class="toks"><span class="tok neg">¬König</span><span class="tok neg">¬Ass</span></div><span class="tv">möglich</span></div>
+        </div>
+
+        <div id="truthRows" style="display:none">
+          <div class="mrow true" id="tKA"><div class="toks"><span class="tok k">König</span><span class="tok a">Ass</span></div><span class="tv">wahr</span></div>
+          <div class="mrow false" id="tKNA"><div class="toks"><span class="tok k">König</span><span class="tok neg">¬Ass</span></div><span class="tv">falsch</span></div>
+          <div class="mrow true" id="tNKA"><div class="toks"><span class="tok neg">¬König</span><span class="tok a">Ass</span></div><span class="tv">wahr</span></div>
+          <div class="mrow true" id="tNKNA"><div class="toks"><span class="tok neg">¬König</span><span class="tok neg">¬Ass</span></div><span class="tv">wahr</span></div>
+        </div>
+
+        <div class="model-actions">
+          <button class="btn mini" id="notB">¬Ass hinzufügen</button>
+          <button class="btn ghost mini" id="expand" style="display:none">Modell explizit machen</button>
+          <button class="btn ghost mini" id="truthReset">Zurücksetzen</button>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Arbeitsspeicher</span><span id="truthLoad">22 %</span></div>
+          <div class="meter" id="truthMeterBox"><i id="truthMeter" style="width:22%"></i></div>
+        </div>
+        <div class="concl" id="truthConcl">Das explizite Modell ist <b>König + Ass</b>. Die Auslassung „…“ steht für alles, was noch möglich ist.</div>
+      </div>
+
+      <div class="truth-card">
+        <h3>Was gerade passiert</h3>
+        <p class="hint" id="truthExplain">Ein Modell ist nicht die vollständige Wahrheitstabelle. Es zeigt die eine Zeile, die gerade im Vordergrund steht — und lässt den Rest implizit.</p>
+        <div class="measure-note" style="margin-top:12px">
+          <b>Der trickreiche Teil:</b> „Kein Ass“ eliminiert das explizite Modell. Übrig bleibt nur die Auslassung. Wer sie nicht ausbuchstabiert, hat das Gefühl: <i>Nichts folgt.</i> Dabei folgt sehr wohl etwas — nämlich <b>¬König</b>.
+        </div>
+        <div class="measure-note" style="margin-top:10px">
+          Genau das ist der Kern des <b>Prinzips der Wahrheit</b>: Wahrheiten sind billig, Falschheiten teuer. Wer nur das Wahre notiert, spart Arbeit — und übersieht manchmal die entscheidende Möglichkeit.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="gueltigkeit" class="grid-bg">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">04 · Die Prüfung</div>
+      <h2 class="title">Gültig heißt:<br><em>kein Gegenbeispiel.</em></h2>
+      <p class="lede">Nicht „fühlt sich richtig an“, nicht „folgt aus einer Regel“: Ein Schluss ist gültig, wenn es <b>kein Modell</b> der Prämissen gibt, in dem die Konklusion falsch ist.</p>
+    </div>
+
+    <div class="method reveal d1">
+      <div class="m"><div class="n">01</div><p>Prämissen verstehen und ein Modell bauen.</p></div>
+      <div class="m"><div class="n">02</div><p>Einen Schluss formulieren, der in diesem Modell gilt.</p></div>
+      <div class="m"><div class="n">03</div><p>Nach alternativen Modellen suchen.</p></div>
+      <div class="m"><div class="n">04</div><p>Gegenbeispiel gefunden? Dann ist der Schluss ungültig.</p></div>
+    </div>
+
+    <div class="quiz-grid reveal d2" id="quizGrid">
+      <div class="quiz-card" data-answer="valid" data-id="q1">
+        <div class="q"><b>1.</b> Alle A sind B. Alle B sind C. <span style="color:var(--violet-2)">→ Alle A sind C.</span></div>
+        <div class="ans"><button data-pick="valid">Gültig</button><button data-pick="invalid">Ungültig</button></div>
+        <div class="exp"><b>Gültig.</b> Kein Gegenbeispiel: A liegt ganz in B, B ganz in C. Jedes A ist also C.</div>
+      </div>
+      <div class="quiz-card" data-answer="invalid" data-id="q2">
+        <div class="q"><b>2.</b> Alle A sind B. Alle C sind B. <span style="color:var(--violet-2)">→ Alle A sind C.</span></div>
+        <div class="ans"><button data-pick="valid">Gültig</button><button data-pick="invalid">Ungültig</button></div>
+        <div class="exp"><b>Ungültig.</b> Gegenbeispiel: A und C sind getrennt, liegen aber beide in B. Die Prämissen stimmen, der Schluss nicht.</div>
+      </div>
+      <div class="quiz-card" data-answer="invalid" data-id="q3">
+        <div class="q"><b>3.</b> Einige A sind B. Einige B sind C. <span style="color:var(--violet-2)">→ Einige A sind C.</span></div>
+        <div class="ans"><button data-pick="valid">Gültig</button><button data-pick="invalid">Ungültig</button></div>
+        <div class="exp"><b>Ungültig.</b> Gegenbeispiel: Der A, der B ist, und der B, der C ist, können verschiedene Individuen sein. Dann gibt es kein A, das C ist.</div>
+      </div>
+    </div>
+    <div class="score-row reveal d3">
+      <span class="score" id="quizScore">0 / 3 richtig</span>
+      <button class="btn ghost mini" id="quizReset">Nochmal</button>
+    </div>
+    <div class="measure-note reveal d3" style="margin-top:16px">Die Theorie sagt voraus, dass Menschen oft nur das <b>erste</b> Modell bauen. Dann wirkt ein ungültiger Schluss gültig — bis jemand das Gegenbeispiel zeigt.</div>
+  </div>
+</section>
+<section id="grenzen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">05 · Die Grenzen</div>
+      <h2 class="title">Der Arbeitsspeicher<br><em>ist klein.</em></h2>
+      <p class="lede">Je mehr Modelle eine Aufgabe verlangt, desto teurer wird das Denken. Menschen prüfen deshalb oft nur das erste Modell. Das ist keine Dummheit — es ist eine <b>Strategie mit Nebenwirkungen</b>.</p>
+    </div>
+
+    <div class="measure" style="margin-top:24px">
+      <div class="reveal d1">
+        <div class="measure-card">
+          <h3>Wie viele Modelle prüfst du?</h3>
+          <p class="hint">Drei Möglichkeiten. Jede zusätzliche Zeile kostet Arbeitsspeicher — und erhöht die Chance, ein Gegenbeispiel zu finden.</p>
+          <div class="limit-stage">
+            <div class="limit-rows">
+              <div class="limit-row on" data-limit="1"><span class="t">M1</span><span class="tok k">A</span><span class="tok a">B</span><span class="tv" style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--faint)">explizit</span></div>
+              <div class="limit-row" data-limit="2"><span class="t">M2</span><span class="tok k">A</span><span class="tok neg">¬B</span><span class="tv" style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--faint)">möglich</span></div>
+              <div class="limit-row" data-limit="3"><span class="t">M3</span><span class="tok neg">¬A</span><span class="tok a">B</span><span class="tv" style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--faint)">möglich</span></div>
+            </div>
+            <div class="limit-meter">
+              <div class="meter-top"><span>geprüfte Modelle</span><span id="limitLoad">1 / 3</span></div>
+              <div class="meter" id="limitMeterBox"><i id="limitMeter" style="width:33%"></i></div>
+            </div>
+          </div>
+          <div class="model-actions" style="margin-top:14px">
+            <button class="chip active" data-count="1">1 Modell</button>
+            <button class="chip" data-count="2">2 Modelle</button>
+            <button class="chip" data-count="3">3 Modelle</button>
+                      </div>
+          <div class="limit-note" id="limitNote">Ein Modell: schnell, aber blind. Du siehst nur die naheliegende Möglichkeit.</div>
+        </div>
+      </div>
+
+      <div class="reveal d2" style="display:grid;gap:14px">
+        <div class="quote-card">
+          <div class="quote">„There is certainly a limit to the extent that human beings can manipulate models in order to ensure validity, and even certain syllogisms appear to be taxing for this reason.“<span class="who">Johnson-Laird 1980 · S. 100</span></div>
+        </div>
+        <div class="caveat">
+          <span class="q">!</span>
+          <div>
+            <p><b>Die Theorie ist keine Superkraft.</b> Johnson-Laird nennt sie selbst „radically incomplete“ (1998). Sie erklärt, warum Menschen systematisch scheitern — nicht, warum sie immer richtig liegen.</p>
+            <p style="margin-top:8px">Der <b>figurale Effekt</b> und die Neigung zu einer einzigen Modellzeile sind predictions, keine Ausreden. Gute Argumentation heißt: die anderen Modelle wirklich durchgehen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="fazit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">06 · Fazit</div>
+      <h2 class="title">Denken ist<br><em>Simulation.</em></h2>
+      <p class="lede">Nicht Regeln, nicht Sätze: <b>Möglichkeiten</b>. Wir bauen Modelle, prüfen sie an Gegenbeispielen und stoßen an die Grenzen unseres Arbeitsspeichers. Genau darin liegt die Stärke und die Verletzlichkeit des Denkens.</p>
+    </div>
+
+    <div class="fazit-grid">
+      <div class="fazit-list">
+        <div class="fazit-item reveal d1"><span class="idx">01</span><div><h4>Möglichkeiten statt Sätze</h4><p>Ein mentales Modell ist eine Repräsentation einer Möglichkeit. Seine Struktur entspricht der Struktur dessen, was es darstellt — bildlich oder nicht.</p></div></div>
+        <div class="fazit-item reveal d2"><span class="idx">02</span><div><h4>Gültig = kein Gegenbeispiel</h4><p>Ein Schluss ist nicht deshalb gültig, weil er sich richtig anfühlt. Er ist gültig, wenn ihn alle Modelle der Prämissen stützen.</p></div></div>
+        <div class="fazit-item reveal d3"><span class="idx">03</span><div><h4>Wahrheit ist eine Sparmaßnahme</h4><p>Das Prinzip der Wahrheit schont den Arbeitsspeicher — und öffnet die Tür für systematische Fehler. Gutes Denken heißt: die Auslassung ausbuchstabieren.</p></div></div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="quote-card">
+          <div class="quote">„The mind is essentially a model-building device that can itself be modeled on a computer.“<span class="who">Johnson-Laird 1983 · Mental Models (Buchbeschreibung)</span></div>
+        </div>
+        <div class="sources" id="quellen">
+          <h3>Quellen</h3>
+          <div class="src-item"><span class="yr">1983</span><div><b>Johnson-Laird, P. N.</b> <i>Mental Models: Towards a Cognitive Science of Language, Inference, and Consciousness.</i> Cambridge, MA: Harvard University Press. ISBN 0-674-56881-8. — Kapitel: 1. The nature of explanation; 2. The doctrine of mental logic; 3. Reasoning with propositions; 4. Theories of the syllogism; 5. How to reason syllogistically; 6. Inference and mental models; 7. Images, propositions, and models; 8. Meaning in model-theoretic semantics.</div></div>
+          <div class="src-item"><span class="yr">1980</span><div><b>Johnson-Laird, P. N.</b> „Mental Models in Cognitive Science.“ <i>Cognitive Science</i> 4, 71–115. — Craik-Rezeption, Syllogismen, Bilder vs. Modelle, Grenzen der Modellmanipulation (S. 100).</div></div>
+          <div class="src-item"><span class="yr">1981</span><div><b>Johnson-Laird, P. N.</b> „Cognition, computers, and mental models.“ <i>Cognition</i> 10, 139–143.</div></div>
+          <div class="src-item"><span class="yr">1998</span><div><b>Johnson-Laird, P. N., Girotto, V., &amp; Legrenzi, P.</b> „Mental models: a gentle guide for outsiders.“ — Autorseitige Zusammenfassung; Prinzip der Wahrheit, Modell als Möglichkeit, Gegenbeispiele.</div></div>
+          <div class="src-item"><span class="yr">2010</span><div><b>Johnson-Laird, P. N.</b> „Mental models and human reasoning.“ <i>PNAS</i> 107(43), 18243–18250. — Aktuelle Theorie, systematische Fehler, Counterexamples.</div></div>
+          <p class="note">Lesehinweis: Die Originalaufsätze von 1980 und 1981 wurden im Volltext gelesen; das Buch von 1983 über Kapitelstruktur, Inhalt und die autorseitigen Zusammenfassungen von 1998/2010. Zitate aus dem Buch sind als solche markiert; die übrigen Zitate stammen aus den Originalaufsätzen bzw. der autorseitigen Zusammenfassung.</p>
+        </div>
+      </div>
+    </div>
+    <footer><span>Johnson-Laird · Mental Models · 1983</span><span>Möglichkeiten · Modelle · Gegenbeispiele</span></footer>
+  </div>
+</section>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let toastTimer=null;
+function toast(html){
+  const t=$('#toast'); if(!t) return;
+  t.innerHTML=html; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const fx=$('#fx'); const fxc=fx?fx.getContext('2d'):null; let particles=[];
+function sizeFx(){ if(!fx) return; fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; fx.style.width=innerWidth+'px'; fx.style.height=innerHeight+'px'; fxc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+if(fx){ sizeFx(); addEventListener('resize',sizeFx); }
+function burst(x,y,n=28){
+  if(!fx) return;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=1.5+Math.random()*4.5; particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,life:1,col:Math.random()<.5?'#e8b86a':(Math.random()<.5?'#64d8c4':'#e98aa8'),r:1.5+Math.random()*2.5}); }
+  if(!fx.dataset.loop){ fx.dataset.loop='1'; requestAnimationFrame(stepFx); }
+}
+function stepFx(){
+  if(!fxc) return;
+  fxc.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.08; p.vx*=.99; p.life-=.018;
+    fxc.globalAlpha=Math.max(p.life,0); fxc.fillStyle=p.col; fxc.beginPath(); fxc.arc(p.x,p.y,p.r,0,7); fxc.fill(); });
+  fxc.globalAlpha=1;
+  if(particles.length){ requestAnimationFrame(stepFx); } else { fx.dataset.loop=''; }
+}
+const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+function checkReveals(){
+  const vh=innerHeight||800;
+  $$('.reveal:not(.in)').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top<vh*.94) el.classList.add('in'); });
+}
+addEventListener('scroll',checkReveals,{passive:true});
+addEventListener('resize',checkReveals);
+setInterval(checkReveals,500);
+checkReveals();
+const bar=$('#progressBar');
+function onScroll(){
+  const h=document.documentElement.scrollHeight-innerHeight;
+  if(bar) bar.style.transform='scaleX('+(h>0?clamp(scrollY/h,0,1):0)+')';
+  const links=$$('#dots a');
+  let best=null,bestD=1e9;
+  links.forEach(a=>{ const id=a.getAttribute('href').slice(1); const el=document.getElementById(id); if(!el) return; const r=el.getBoundingClientRect(); const d=Math.abs(r.top+r.height*.35-innerHeight*.45); if(d<bestD){bestD=d;best=a;} });
+  links.forEach(a=>a.classList.toggle('active',a===best));
+}
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+
+function initHeroJL(){
+  const c=$('#heroCanvas'); if(!c) return;
+  const ctx=c.getContext('2d'); let w=0,h=0,dpr=1;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){ dpr=Math.min(devicePixelRatio||1,2); w=c.clientWidth; h=c.clientHeight; c.width=w*dpr; c.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); addEventListener('resize',resize);
+  let t=0;
+  function roundRect(x,y,ww,hh,r){ if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);}else{ctx.beginPath();ctx.rect(x,y,ww,hh);} }
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    const rows=3, cols=4;
+    const gap=Math.max(9,Math.min(18,w*.018));
+    const cw=Math.min(96,(w-2*gap*(cols-1)-80)/cols), ch=Math.min(72,cw*.72);
+    const totalW=cols*cw+(cols-1)*gap;
+    const startX=(w-totalW)/2, startY=h*.34;
+    const rowGap=Math.min(92,ch+20);
+    const activeRow=1, activeCol=Math.floor(t*.9)%cols;
+    for(let r=0;r<rows;r++){
+      const y=startY+r*rowGap;
+      const rowOn=(r===activeRow);
+      for(let c2=0;c2<cols;c2++){
+        const x=startX+c2*(cw+gap);
+        const isActive=rowOn&&c2===activeCol;
+        roundRect(x,y,cw,ch,10);
+        ctx.fillStyle=isActive?'rgba(169,155,255,.13)':(rowOn?'rgba(169,155,255,.045)':'rgba(255,255,255,.018)');
+        ctx.fill();
+        ctx.strokeStyle=isActive?'rgba(169,155,255,.65)':(rowOn?'rgba(169,155,255,.22)':'rgba(243,238,251,.08)');
+        ctx.lineWidth=isActive?1.4:1; ctx.stroke();
+        for(let k=0;k<3;k++){
+          const tx=x+16+k*(cw-32)/2;
+          const ty=y+ch*.58+Math.sin(t*1.6+r*1.3+c2+k)*1.8;
+          const hot=isActive&&k===1;
+          ctx.beginPath(); ctx.arc(tx,ty,hot?3.4:2.2,0,7);
+          ctx.fillStyle=hot?'#ded8ff':(rowOn?'rgba(169,155,255,.5)':'rgba(243,238,251,.22)');
+          ctx.fill();
+          if(hot){ ctx.beginPath(); ctx.arc(tx,ty,9,0,7); ctx.fillStyle='rgba(169,155,255,.14)'; ctx.fill(); }
+        }
+      }
+    }
+    // vertical dotted connectors
+    ctx.setLineDash([2,5]); ctx.strokeStyle='rgba(99,224,224,.08)'; ctx.lineWidth=1;
+    for(let c2=0;c2<cols;c2++){
+      const x=startX+c2*(cw+gap)+cw/2;
+      ctx.beginPath(); ctx.moveTo(x,startY+ch+4); ctx.lineTo(x,startY+2*rowGap-4); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // scan line
+    const sy=startY+activeRow*rowGap+ch+8;
+    ctx.strokeStyle='rgba(240,196,122,.22)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(startX-10,sy); ctx.lineTo(startX+totalW+10,sy); ctx.stroke();
+    if(!reduced) t+=.006; else t=.4;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+initHeroJL();
+
+let sceneView='image';
+function initScene(){
+  const svg=$('#sceneSvg'), panel=$('#propPanel'); if(!svg) return;
+  function setView(v){
+    sceneView=v;
+    svg.classList.toggle('dim',v==='prop');
+    svg.classList.toggle('graph',v==='model');
+    panel.classList.toggle('on',v==='prop');
+    $$('#sceneTabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+    const note=$('#sceneNote');
+    if(note) note.textContent=v==='prop'?'Prädikate: diskrete Zeichen ohne räumliche Struktur.':(v==='image'?'Das Bild zeigt die Szene. Das Modell zeigt die Beziehungen.':'Das Modell: Knoten und Relationen — auch das, was das Bild nicht zeigt.');
+    if(v!=='model'){
+      svg.classList.remove('ghost');
+      const g=$('#ghostToggle'); if(g) g.classList.remove('active');
+    }
+    if(v!=='model'){
+      svg.classList.remove('hide-scene');
+      const hs=$('#hideScene'); if(hs){ hs.textContent='Bild ausblenden'; hs.classList.remove('active'); }
+    }
+  }
+  $$('#sceneTabs .tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
+  const hs=$('#hideScene');
+  if(hs) hs.addEventListener('click',()=>{
+    if(sceneView!=='model') setView('model');
+    const hidden=svg.classList.toggle('hide-scene');
+    hs.textContent=hidden?'Bild einblenden':'Bild ausblenden';
+    hs.classList.toggle('active',hidden);
+    toast(hidden?'<b>Nur das Modell:</b> Die Beziehungen bleiben — das Bild war nur eine Ansicht.':'<b>Bild zurück:</b> Die Szene ist wieder sichtbar.');
+  });
+  const gh=$('#ghostToggle');
+  if(gh) gh.addEventListener('click',()=>{
+    if(sceneView!=='model') setView('model');
+    const on=svg.classList.toggle('ghost');
+    gh.classList.toggle('active',on);
+    toast(on?'<b>Negation:</b> Das Modell zeigt einen Hund, der nicht da ist. Ein Bild kann das nicht.':'<b>Negation aus:</b> Nur die vorhandenen Objekte bleiben.');
+  });
+  setView('image');
+}
+initScene();
+
+let setMode='m1';
+function initSets(){
+  const a=$('#setA'), c=$('#setC'), verdict=$('#setVerdict'), cap=$('#setCaption'); if(!a||!c) return;
+  function render(){
+    const m2=setMode==='m2';
+    a.style.transform=m2?'translateX(-38px)':'translateX(0)';
+    c.style.transform=m2?'translateX(38px)':'translateX(0)';
+    if(m2){
+      verdict.className='verdict bad'; verdict.innerHTML='<span class="led"></span>Modell 2: falsch · Gegenbeispiel';
+      cap.textContent='Modell 2: Künstler und Chemiker sind getrennt. Beide liegen in den Imkern. „Einige Künstler sind Chemiker“ ist hier falsch — also folgt der Schluss nicht.';
+    } else {
+      verdict.className='verdict'; verdict.innerHTML='<span class="led"></span>Modell 1: wahr — aber nicht gültig';
+      cap.textContent='Modell 1: Die Mengen überlappen sich. Der Schluss ist hier wahr. Gültig wäre er erst, wenn er in allen Modellen wahr wäre.';
+    }
+    $$('[data-set]').forEach(b=>b.classList.toggle('active',b.dataset.set===(m2?'m2':'m1')));
+  }
+  $$('[data-set]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.set==='counter'){ setMode='m2'; render(); toast('<b>Gegenbeispiel gefunden:</b> Modell 2 macht den Schluss falsch. Also ist er nicht gültig.'); return; }
+    setMode=b.dataset.set; render();
+  }));
+  render();
+}
+initSets();
+
+let truthView='model', truthNotB=false, truthExpanded=false;
+function initTruth(){
+  const modelRows=$('#modelRows'), truthRows=$('#truthRows'); if(!modelRows||!truthRows) return;
+  const els={rowKA:$('#rowKA'),rowDots:$('#rowDots'),rowNKA:$('#rowNKA'),rowNKNA:$('#rowNKNA'),tKA:$('#tKA'),tKNA:$('#tKNA'),tNKA:$('#tNKA'),tNKNA:$('#tNKNA')};
+  function render(){
+    const modelView=truthView==='model';
+    modelRows.style.display=modelView?'block':'none';
+    truthRows.style.display=modelView?'none':'block';
+    $$('[data-truth]').forEach(t=>t.classList.toggle('active',t.dataset.truth===truthView));
+    Object.values(els).forEach(el=>el.classList.remove('gone','hidden'));
+    els.rowKA.classList.toggle('gone',truthNotB);
+    els.rowDots.classList.toggle('hidden',truthExpanded);
+    els.rowNKA.classList.toggle('hidden',!truthExpanded);
+    els.rowNKNA.classList.toggle('hidden',!truthExpanded);
+    els.rowNKA.classList.toggle('gone',truthNotB);
+    els.tKA.classList.toggle('gone',truthNotB);
+    els.tNKA.classList.toggle('gone',truthNotB);
+    els.tKNA.classList.toggle('gone',truthNotB);
+    const nb=$('#notB'), ex=$('#expand');
+    if(nb) nb.style.display=truthNotB?'none':'';
+    if(ex) ex.style.display=(truthNotB&&!truthExpanded)?'':'none';
+    let load=22, text='', cls='', explain='';
+    if(truthView==='table'){
+      load=truthNotB?64:88;
+      text=truthNotB?'Die Zeilen mit <b>Ass</b> sind eliminiert. Übrig bleiben nur Zeilen mit <b>¬König</b>. Also: <b>¬König</b>.':'Die Wahrheitstabelle macht alle vier Zeilen explizit. Sie ist vollständig — und teuer.';
+      cls=truthNotB?'good':'';
+      explain=truthNotB?'Die Tabelle macht sichtbar, warum der Schluss gültig ist: Nach ¬Ass bleiben nur ¬König-Zeilen übrig.':'Die Tabelle zeigt alle Möglichkeiten. Genau das vermeidet das mentale Modell.';
+    } else if(!truthNotB){
+      load=22;
+      text='Das explizite Modell ist <b>König + Ass</b>. Die Auslassung „…“ steht für alles, was noch möglich ist.';
+      explain='Ein Modell ist nicht die vollständige Wahrheitstabelle. Es zeigt die eine Zeile, die gerade im Vordergrund steht — und lässt den Rest implizit.';
+    } else if(!truthExpanded){
+      load=16; cls='bad';
+      text='Nur die Auslassung bleibt. Es <b>scheint</b>, als folge nichts — aber die Information ist nur versteckt.';
+      explain='Das explizite Modell K&A wird durch ¬Ass eliminiert. Übrig bleibt die implizite Zeile. Wer sie nicht ausbuchstabiert, sieht keinen Schluss.';
+    } else {
+      load=58; cls='good';
+      text='Jetzt sind die Möglichkeiten mit falschem Antezedens explizit. <b>¬Ass</b> eliminiert ¬König + Ass; übrig bleibt <b>¬König + ¬Ass</b>. Also: <b>¬König</b>.';
+      explain='Die Auslassung wurde ausbuchstabiert: ¬König + Ass und ¬König + ¬Ass. ¬Ass eliminiert die erste Zeile; übrig bleibt ¬König + ¬Ass. Also: ¬König.';
+    }
+    const concl=$('#truthConcl'); if(concl){ concl.innerHTML=text; concl.className='concl '+cls; }
+    const exp=$('#truthExplain'); if(exp) exp.textContent=explain;
+    const meter=$('#truthMeter'), loadEl=$('#truthLoad'), box=$('#truthMeterBox');
+    if(meter) meter.style.width=load+'%';
+    if(loadEl) loadEl.textContent=load+' %';
+    if(box) box.classList.toggle('warn',load>50||(truthNotB&&!truthExpanded));
+  }
+  $$('[data-truth]').forEach(t=>t.addEventListener('click',()=>{ truthView=t.dataset.truth; render(); }));
+  const nb=$('#notB'), ex=$('#expand'), reset=$('#truthReset');
+  if(nb) nb.addEventListener('click',()=>{ truthNotB=true; truthExpanded=false; render(); toast('<b>¬Ass:</b> Das explizite Modell fällt weg. Übrig bleibt die Auslassung — und das Gefühl: Nichts folgt.'); });
+  if(ex) ex.addEventListener('click',()=>{ truthExpanded=true; render(); toast('<b>Ausbuchstabiert:</b> Jetzt wird sichtbar, dass ¬König folgt.'); });
+  if(reset) reset.addEventListener('click',()=>{ truthNotB=false; truthExpanded=false; truthView='model'; render(); });
+  render();
+}
+initTruth();
+
+let quizScore=0;
+function initQuiz(){
+  const cards=$$('.quiz-card'); if(!cards.length) return;
+  function updateScore(){ const el=$('#quizScore'); if(el) el.textContent=quizScore+' / '+cards.length+' richtig'; }
+  cards.forEach(card=>{
+    $$('.ans button',card).forEach(btn=>btn.addEventListener('click',()=>{
+      if(card.dataset.answered) return;
+      card.dataset.answered='1';
+      const ok=btn.dataset.pick===card.dataset.answer;
+      card.classList.add(ok?'correct':'wrong');
+      card.classList.add('revealed');
+      if(ok) quizScore++;
+      btn.style.borderColor=ok?'rgba(120,224,167,.6)':'rgba(255,128,149,.6)';
+      updateScore();
+    }));
+  });
+  const reset=$('#quizReset');
+  if(reset) reset.addEventListener('click',()=>{
+    quizScore=0; updateScore();
+    cards.forEach(card=>{ card.classList.remove('correct','wrong','revealed'); delete card.dataset.answered; $$('.ans button',card).forEach(b=>b.style.borderColor=''); });
+  });
+}
+initQuiz();
+
+let limitCount=1;
+function initLimits(){
+  const rows=$$('.limit-row'); if(!rows.length) return;
+  function render(){
+    rows.forEach((r,i)=>r.classList.toggle('on',i<limitCount));
+    $$('[data-count]').forEach(b=>{
+      const v=b.dataset.count;
+      b.classList.toggle('active',v==='all'?limitCount===3:+v===limitCount);
+    });
+    const meter=$('#limitMeter'), load=$('#limitLoad'), box=$('#limitMeterBox');
+    if(meter) meter.style.width=(limitCount/3*100)+'%';
+    if(load) load.textContent=limitCount+' / 3';
+    if(box) box.classList.toggle('warn',limitCount>=2);
+    const note=$('#limitNote');
+    if(note) note.innerHTML=limitCount===1?'Ein Modell: schnell, aber blind. Du siehst nur die naheliegende Möglichkeit.':(limitCount===2?'Zwei Modelle: Du hast eine Alternative. Aber ein Gegenbeispiel kann immer noch in der dritten stecken.':'Alle drei Modelle: Der Arbeitsspeicher ist am Limit. Jetzt wird sichtbar, was das erste Modell verschwiegen hat.');
+  }
+  $$('[data-count]').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.dataset.count;
+    limitCount=v==='all'?3:+v;
+    render();
+  }));
+  render();
+}
+initLimits();
+})();
+</script>
+</body>
+</html>

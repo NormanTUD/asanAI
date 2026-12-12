@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein Modell ist keine Kopie · Stachowiak 1973</title>
+<meta name="description" content="Herbert Stachowiaks Allgemeine Modelltheorie interaktiv: Abbildungsmerkmal, Verkürzungsmerkmal, pragmatisches Merkmal, Homomorphismus und die 12 Schritte der Explikation.">
+<meta name="theme-color" content="#07090f">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--ink:#f4efe4;--muted:#a8b0c0;--faint:#6d768c;
+  --gold:#e8b86a;--gold-2:#ffe3ac;--teal:#64d8c4;--copper:#d98d5f;
+  --violet:#9d8cff;--rose:#e98aa8;--green:#78e0a7;--red:#ff8095;
+  --line:rgba(244,239,228,.10);--line-2:rgba(244,239,228,.055);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(58% 46% at 84% 2%,rgba(232,184,106,.14),transparent 62%),radial-gradient(52% 42% at 8% 16%,rgba(100,216,196,.10),transparent 64%),radial-gradient(48% 44% at 50% 98%,rgba(157,140,255,.09),transparent 66%),radial-gradient(40% 36% at 28% 64%,rgba(217,141,95,.06),transparent 70%);filter:blur(18px)}
+body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:screen}
+::selection{background:rgba(232,184,106,.32);color:#fff}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}
+img,svg,canvas{display:block}h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.03;margin:0}p{margin:0}
+.wrap{width:min(var(--maxw),calc(100% - 44px));margin:0 auto}
+section{position:relative;padding:clamp(76px,9vw,138px) 0}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}.d4{transition-delay:.28s}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;background:rgba(244,239,228,.05)}
+.progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--copper),var(--rose))}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;pointer-events:auto}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold),0 0 40px rgba(232,184,106,.5);animation:pulse 4s ease-in-out infinite}
+.brand .txt{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#e9e1d2}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+.top-link{pointer-events:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(7,9,15,.45);backdrop-filter:blur(10px);transition:.25s}
+.top-link:hover{color:var(--gold-2);border-color:rgba(232,184,106,.4);transform:translateY(-1px)}
+.dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:65;display:grid;gap:12px}
+.dots a{position:relative;display:grid;place-items:center;width:16px;height:16px;border-radius:50%}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(244,239,228,.22);transition:.3s}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.4)}
+.dots a span{position:absolute;right:24px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold-2)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.7}
+h2.title{font-size:clamp(40px,5.6vw,76px);margin:18px 0 0}
+h2.title em{font-style:italic;color:var(--gold-2)}
+.lede{margin-top:22px;max-width:64ch;color:var(--muted);font-size:clamp(15px,1.3vw,18px);line-height:1.72}
+.lede b{color:var(--ink);font-weight:500}
+.small{font-size:13.5px;color:var(--faint)}
+.glass{position:relative;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(23,27,40,.66),rgba(9,11,18,.58));box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(16px)}
+.card-pad{padding:clamp(22px,3vw,38px)}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-size:13px;font-weight:500;letter-spacing:.02em;border:1px solid rgba(232,184,106,.4);background:linear-gradient(180deg,rgba(232,184,106,.18),rgba(232,184,106,.06));color:var(--gold-2);transition:.28s;box-shadow:0 8px 30px -14px rgba(232,184,106,.6)}
+.btn:hover{transform:translateY(-2px);border-color:rgba(232,184,106,.7);box-shadow:0 14px 40px -16px rgba(232,184,106,.8)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--muted);box-shadow:none}
+.btn.ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.24)}
+.btn.mini{padding:8px 13px;font-size:11.5px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);font-size:12.5px;transition:.22s}
+.chip:hover{border-color:rgba(232,184,106,.4);color:var(--gold-2);transform:translateY(-1px)}
+.chip.active{border-color:rgba(232,184,106,.6);background:rgba(232,184,106,.13);color:var(--gold-2)}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.hero{min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;position:relative;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.92;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(58% 60% at 50% 46%,rgba(7,9,15,.08),rgba(7,9,15,.8) 78%)}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.hero h1{font-size:clamp(52px,10.2vw,146px);line-height:.92;letter-spacing:-.02em}
+.hero h1 .line2{display:block;font-style:italic;color:transparent;background:linear-gradient(100deg,var(--gold-2),var(--gold) 38%,var(--copper) 68%,var(--violet));-webkit-background-clip:text;background-clip:text}
+.hero .sub{margin:30px auto 0;max-width:62ch;color:var(--muted);font-size:clamp(15px,1.5vw,18.5px);line-height:1.7}
+.hero .sub b{color:var(--ink);font-weight:500}
+.hero-actions{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-pills{margin:52px auto 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:820px}
+.hero-pills span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;background:rgba(7,9,15,.4)}
+.scroll-cue{position:absolute;left:50%;bottom:26px;z-index:3;transform:translateX(-50%);display:grid;place-items:center;gap:8px;color:var(--faint);font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-cue i{width:1px;height:34px;background:linear-gradient(180deg,var(--gold),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+.grid-bg{background-image:linear-gradient(rgba(100,216,196,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(100,216,196,.045) 1px,transparent 1px);background-size:42px 42px}
+.sheet{position:relative;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(18,23,36,.72),rgba(8,10,17,.62));box-shadow:0 30px 80px -46px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.045);overflow:hidden}
+.sheet::before,.sheet::after{content:"";position:absolute;width:14px;height:14px;border-color:rgba(232,184,106,.4);pointer-events:none}
+.sheet::before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
+.sheet::after{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid}
+.werkstatt{display:grid;grid-template-columns:1fr 64px 1fr;gap:18px;align-items:stretch;margin-top:30px}
+.stage-card{padding:18px;display:flex;flex-direction:column;min-height:100%}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.stage-head .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.stage-head .purpose{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);border:1px solid rgba(232,184,106,.3);border-radius:999px;padding:4px 9px;background:rgba(232,184,106,.08)}
+.spec{width:100%;height:auto;border-radius:14px;background:radial-gradient(120% 100% at 50% 0%,rgba(100,216,196,.045),transparent 60%),rgba(5,7,12,.5);border:1px solid var(--line-2)}
+.spec .attr-g{transition:opacity .38s ease,filter .38s ease}
+.spec .attr-g.off{opacity:.1;filter:grayscale(1)}
+.model-svg [data-attr]{opacity:0;transition:opacity .38s ease}
+.model-svg [data-attr].on{opacity:1}
+.werk-arrow{display:grid;place-items:center;gap:8px;color:var(--gold);position:relative}
+.werk-arrow .line{width:1px;height:52px;background:linear-gradient(180deg,transparent,rgba(232,184,106,.65),transparent)}
+.werk-arrow .glyph{font-family:var(--serif);font-size:30px;line-height:1;opacity:.85}
+.werk-arrow .cap{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:center;max-width:64px}
+.attr-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.attr{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.04em;transition:.24s;text-align:left}
+.attr .tick{width:6px;height:6px;border-radius:50%;background:rgba(244,239,228,.16);transition:.24s}
+.attr:hover{color:var(--ink);border-color:rgba(244,239,228,.22)}
+.attr.on{color:var(--gold-2);border-color:rgba(232,184,106,.45);background:rgba(232,184,106,.10)}
+.attr.on .tick{background:var(--gold);box-shadow:0 0 8px rgba(232,184,106,.7)}
+.attr.matched{color:var(--teal);border-color:rgba(100,216,196,.3);background:rgba(100,216,196,.06);cursor:default}
+.attr.matched .tick{background:var(--teal);box-shadow:0 0 8px rgba(100,216,196,.6)}
+.control-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.control-bar .left,.control-bar .right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.mini-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.02);transition:.25s}
+.mini-badge .led{width:5px;height:5px;border-radius:50%;background:rgba(244,239,228,.18);transition:.25s}
+.mini-badge.on{color:var(--gold-2);border-color:rgba(232,184,106,.42);background:rgba(232,184,106,.09)}
+.mini-badge.on .led{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.mini-badge.good.on{color:var(--teal);border-color:rgba(100,216,196,.4);background:rgba(100,216,196,.08)}
+.mini-badge.good.on .led{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.mini-badge.iso.on{color:var(--gold-2);border-color:rgba(232,184,106,.55);background:rgba(232,184,106,.12)}
+.werk-note{margin-top:14px;color:var(--muted);font-size:13.5px;line-height:1.55;min-height:42px}
+.werk-note b{color:var(--ink);font-weight:500}
+.merkmale{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.merk{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42);transition:.3s;position:relative;overflow:hidden}
+.merk:hover{border-color:rgba(232,184,106,.28);transform:translateY(-3px)}
+.merk .num{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--gold);opacity:.8}
+.merk h3{font-size:clamp(22px,2.2vw,29px);margin:10px 0 8px}
+.merk p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.merk .src{display:inline-block;margin-top:13px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border-top:1px solid var(--line);padding-top:10px}
+.quote{border-left:1px solid rgba(232,184,106,.45);padding:4px 0 4px 18px;color:#d9d4c7;font-family:var(--serif);font-size:clamp(19px,2vw,25px);line-height:1.4;font-style:italic}
+.quote .who{display:block;margin-top:10px;font-family:var(--mono);font-style:normal;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.quote-card{padding:24px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.homo-stage{position:relative;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 120% at 28% 0%,rgba(100,216,196,.06),transparent 55%),radial-gradient(120% 120% at 82% 100%,rgba(157,140,255,.07),transparent 55%),rgba(8,11,19,.74);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.homo-stage svg{width:100%;height:auto}
+.homo-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.homo-status{display:grid;grid-template-columns:1fr 1.45fr;gap:18px;align-items:stretch;margin-top:16px}
+.badge-box{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.58);transition:.35s}
+.badge-box .label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.badge{font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);line-height:1;transition:.3s}
+.badge.good{color:var(--green)}.badge.iso{color:var(--gold-2)}.badge.bad{color:var(--red)}.badge.atom{color:var(--violet)}
+.badge-box.good{border-color:rgba(120,224,167,.4);box-shadow:0 0 50px -24px rgba(120,224,167,.6)}
+.badge-box.iso{border-color:rgba(232,184,106,.45);box-shadow:0 0 50px -24px rgba(232,184,106,.6)}
+.badge-box.bad{border-color:rgba(255,128,149,.4);box-shadow:0 0 50px -24px rgba(255,128,149,.6)}
+.badge-box.atom{border-color:rgba(157,140,255,.45);box-shadow:0 0 50px -24px rgba(157,140,255,.6)}
+.status-note{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.45);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.status-note p{color:var(--muted);font-size:14px;line-height:1.6}
+.kernel{display:flex;gap:7px;flex-wrap:wrap}
+.kernel span{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:rgba(255,255,255,.02)}
+.kernel b{color:var(--gold-2);font-weight:500}
+.formula{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.02em;margin-top:2px;line-height:1.6}
+.slider-block{margin-top:18px;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.slider-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.slider-top .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.slider-top .val{font-family:var(--mono);font-size:11px;color:var(--gold-2);letter-spacing:.06em}
+.slider-scale{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--copper),var(--violet));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(232,184,106,.7);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0a0e18;border:2px solid var(--gold);box-shadow:0 0 16px rgba(232,184,106,.7)}
+.pipe-grid{display:grid;grid-template-columns:1.45fr .9fr;gap:18px;margin-top:26px;align-items:start}
+.pipe-grid>*{min-width:0}.pipe-track{max-width:100%}
+.homo-status>*,.measure>*,.nuance>*,.fazit-grid>*,.werkstatt>*{min-width:0}
+.pipe-track{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;scrollbar-color:rgba(232,184,106,.3) transparent}
+.pipe-track::-webkit-scrollbar{height:5px}.pipe-track::-webkit-scrollbar-thumb{background:rgba(232,184,106,.3);border-radius:99px}
+.step{flex:0 0 148px;min-height:126px;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(10,14,24,.48);text-align:left;transition:.26s;position:relative}
+.step:hover{border-color:rgba(232,184,106,.3);transform:translateY(-2px)}
+.step .n{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--faint)}
+.step .t{display:block;margin-top:8px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.step .f{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 6px}
+.step.active{border-color:rgba(232,184,106,.6);background:rgba(232,184,106,.09);box-shadow:0 0 34px -18px rgba(232,184,106,.7)}
+.step.active .n,.step.active .t{color:var(--gold-2)}
+.step.active .f{border-color:rgba(232,184,106,.4);color:var(--gold)}
+.pipe-detail{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.58);position:sticky;top:86px;min-height:290px;display:flex;flex-direction:column;gap:12px}
+.pipe-detail .big{font-family:var(--serif);font-size:48px;line-height:.9;color:rgba(232,184,106,.85)}
+.pipe-detail h3{font-size:clamp(24px,2.4vw,32px);line-height:1.05;margin-top:2px}
+.pipe-detail p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.pipe-detail .feat-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+.nuance{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.nuance .n-card{padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.nuance .n-card h4{font-family:var(--serif);font-size:23px;margin-bottom:7px}
+.nuance .n-card p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.nuance .n-card .src{display:block;margin-top:10px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+.chain-card{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,24,.45);transition:.35s;position:relative;overflow:hidden}
+.chain-card.off{opacity:.22;filter:grayscale(.7)}
+.chain-card .lvl{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.chain-card h4{font-size:22px;margin:7px 0 8px}
+.chain-card p{color:var(--muted);font-size:12.5px;line-height:1.45;min-height:36px}
+.chain-mini{display:flex;gap:4px;align-items:flex-end;height:44px;margin-top:10px}
+.chain-mini i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,rgba(232,184,106,.8),rgba(232,184,106,.15));transition:.4s}
+.chain-card .loss{font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:8px}
+.measure{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:26px}
+.measure-card{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.46)}
+.measure-card h3{font-size:25px;margin-bottom:6px}
+.measure-card .hint{color:var(--faint);font-size:12.5px;line-height:1.5;margin-bottom:12px}
+.measure-list{display:flex;flex-wrap:wrap;gap:7px}
+.bars{display:grid;gap:16px;margin-top:8px}
+.bar-row .bar-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.bar-row .bar-top b{color:var(--ink);font-weight:500}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.bar.teal i{background:linear-gradient(90deg,var(--teal),rgba(100,216,196,.4))}
+.bar.rose i{background:linear-gradient(90deg,var(--rose),rgba(233,138,168,.35))}
+.bar.violet i{background:linear-gradient(90deg,var(--violet),rgba(157,140,255,.35))}
+.measure-note{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.015);color:var(--muted);font-size:12.5px;line-height:1.55}
+.fazit-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:26px;align-items:start}
+.fazit-list{display:grid;gap:12px}
+.fazit-item{display:flex;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.fazit-item .idx{font-family:var(--mono);font-size:10px;color:var(--gold);padding-top:3px}
+.fazit-item h4{font-family:var(--serif);font-size:22px;margin-bottom:4px}
+.fazit-item p{color:var(--muted);font-size:13.5px;line-height:1.55}
+.sources{margin-top:22px;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(10,14,24,.42)}
+.sources h3{font-size:26px;margin-bottom:12px}
+.sources .src-item{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line-2);color:var(--muted);font-size:12.5px;line-height:1.55}
+.sources .src-item:first-of-type{border-top:0}
+.sources .yr{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.06em}
+.sources .src-item b{color:var(--ink);font-weight:500}
+.sources .note{margin-top:12px;color:var(--faint);font-size:11.5px;line-height:1.55}
+footer{padding:26px 0 40px;border-top:1px solid var(--line-2);color:var(--faint);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#fx{position:fixed;inset:0;z-index:90;pointer-events:none;width:100%;height:100%}
+#toast{position:fixed;left:50%;bottom:26px;z-index:95;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:rgba(8,11,19,.9);border:1px solid rgba(232,184,106,.35);border-radius:12px;padding:11px 16px;color:var(--gold-2);font-size:12.5px;backdrop-filter:blur(12px);box-shadow:0 16px 50px -20px rgba(0,0,0,.9);transition:.35s;max-width:min(92vw,520px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast b{color:#fff;font-weight:500}
+@supports not (background-clip:text){.hero h1 .line2{color:var(--gold-2);background:none;-webkit-text-fill-color:var(--gold-2)}}
+@media(max-width:960px){
+  .werkstatt{grid-template-columns:1fr}
+  .werk-arrow{grid-auto-flow:column;justify-content:center;gap:14px;padding:4px 0}
+  .werk-arrow .line{width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,184,106,.65),transparent)}
+  .werk-arrow .glyph{transform:rotate(90deg)}
+  .merkmale{grid-template-columns:1fr}
+  .homo-status{grid-template-columns:1fr}
+  .pipe-grid{grid-template-columns:1fr}
+  .pipe-detail{position:relative;top:0}
+  .nuance{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr 1fr}
+  .measure{grid-template-columns:1fr}
+  .fazit-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .dots{display:none}
+  .wrap{width:calc(100% - 28px)}
+  .topbar{padding:12px 14px}
+  .hero{padding:96px 0 60px}
+  .hero h1{font-size:clamp(50px,15vw,92px)}
+  .hero .sub{font-size:15px}
+  .hero-pills{margin-top:34px}
+  .pipe-detail{min-height:0}
+  .chain{grid-template-columns:1fr}
+  .sources .src-item{grid-template-columns:1fr;gap:4px}
+  #homoSvg text[font-size="13"]{font-size:21px}
+  #homoSvg text[font-size="8"]{font-size:13px}
+  #homoSvg text[font-size="10"]{font-size:13px}
+  .spec text{font-size:8.5px}
+}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="topbar">
+  <a class="brand" href="#hero" aria-label="Zum Anfang"><span class="dot"></span><span class="txt">Stachowiak · 1973</span></a>
+  <a class="top-link" href="#quellen">Quellen</a>
+</div>
+<nav class="dots" id="dots" aria-label="Abschnitte">
+  <a href="#hero"><span>Start</span></a>
+  <a href="#merkmale"><span>Merkmale</span></a>
+  <a href="#homomorphismus"><span>Struktur</span></a>
+  <a href="#definition"><span>Explikation</span></a>
+  <a href="#hierarchie"><span>Kette</span></a>
+  <a href="#messung"><span>Messung</span></a>
+  <a href="#fazit"><span>Fazit</span></a>
+</nav>
+
+<header class="hero" id="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">Herbert Stachowiak · Allgemeine Modelltheorie · 1973</div>
+    <h1>Ein Modell ist<br><span class="line2">keine Kopie.</span></h1>
+    <p class="sub">Es ist eine <b>Abbildung</b>, die <b>verkürzt</b> — und das aus einem <b>Zweck</b>. Die drei Merkmale, der Homomorphismus und die zwölf Schritte der Originalausgabe, zum Anfassen.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#merkmale">Modell bauen <span aria-hidden="true">↘</span></a>
+      <a class="btn ghost" href="#homomorphismus">Struktur sehen</a>
+    </div>
+    <div class="hero-pills">
+      <span>Abbildungsmerkmal</span><span>Verkürzungsmerkmal</span><span>Pragmatisches Merkmal</span><span>Homomorphismus</span><span>Präterition &amp; Abundanz</span>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>scrollen</span><i></i></div>
+</header>
+
+<main>
+<section id="merkmale" class="grid-bg">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">01 · Die drei Merkmale</div>
+      <h2 class="title">Abbilden. Verkürzen.<br><em>Zweck binden.</em></h2>
+      <p class="lede">Stachowiak beginnt nicht mit einer Definition, sondern mit einer Beobachtung: Modelle sind immer Modelle <b>von etwas</b> — und nie von allem. Was übrig bleibt, entscheidet der Zweck.</p>
+    </div>
+
+    <div class="reveal d1">
+      <div class="werkstatt">
+        <div class="stage-card sheet">
+          <div class="stage-head"><span class="tag">Original</span><span class="purpose">Brücke · 8 Attribute</span></div>
+          <svg class="spec spec-orig" id="origSvg" viewBox="0 0 420 270" role="img" aria-label="Stilisierte Brücke als Original mit acht Attributen">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a2b"/><stop offset="1" stop-color="#0a111d"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2b32"/><stop offset="1" stop-color="#081820"/></linearGradient>
+              <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,184,106,.45)" stroke-width="1"/></pattern>
+            </defs>
+            <rect x="0" y="0" width="420" height="270" fill="url(#sky)"/>
+            <g class="attr-g" data-attr="farbe">
+              <circle cx="342" cy="54" r="23" fill="#e8b86a" opacity=".75"/>
+              <circle cx="342" cy="54" r="34" fill="rgba(232,184,106,.08)"/>
+              <rect x="26" y="30" width="54" height="8" rx="4" fill="rgba(232,184,106,.35)"/>
+              <text x="26" y="54" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1.4" fill="#8f7a57">ABENDLICHT</text>
+            </g>
+            <g class="attr-g" data-attr="kontext">
+              <path d="M0 205 Q105 194 210 205 T420 201 L420 270 L0 270Z" fill="url(#water)"/>
+              <path d="M0 204 Q105 194 210 204 T420 200" fill="none" stroke="rgba(100,216,196,.28)" stroke-width="1"/>
+              <path d="M56 205 L70 170 L84 205Z" fill="#173b37" stroke="rgba(100,216,196,.25)"/>
+              <path d="M70 205 L70 178" stroke="#2b5a4e" stroke-width="2"/>
+              <path d="M356 205 L370 174 L384 205Z" fill="#173b37" stroke="rgba(100,216,196,.25)"/>
+              <text x="20" y="230" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1.2" fill="#4f8f86">FLUSS</text>
+            </g>
+            <g class="attr-g" data-attr="form">
+              <path d="M28 170 L392 170" stroke="#d8c7a4" stroke-width="6" stroke-linecap="round"/>
+              <rect x="116" y="104" width="12" height="70" rx="2" fill="#1b2333" stroke="rgba(232,184,106,.55)"/>
+              <rect x="292" y="104" width="12" height="70" rx="2" fill="#1b2333" stroke="rgba(232,184,106,.55)"/>
+              <path d="M120 108 Q210 142 298 108" fill="none" stroke="rgba(232,184,106,.7)" stroke-width="1.6"/>
+              <path d="M120 108 L56 168 M120 108 L84 168 M120 108 L150 168 M120 108 L182 168 M298 108 L232 168 M298 108 L264 168 M298 108 L330 168 M298 108 L362 168" stroke="rgba(232,184,106,.32)" stroke-width="1"/>
+              <text x="194" y="96" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1.2" fill="#8f7a57">BOGENBRÜCKE</text>
+            </g>
+            <g class="attr-g" data-attr="material">
+              <rect x="116" y="104" width="12" height="70" fill="url(#hatch)" opacity=".8"/>
+              <rect x="292" y="104" width="12" height="70" fill="url(#hatch)" opacity=".8"/>
+              <text x="304" y="130" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1.1" fill="#c9a86e">STAHL</text>
+            </g>
+            <g class="attr-g" data-attr="gewicht">
+              <path d="M210 128 L210 156" stroke="rgba(255,128,149,.7)" stroke-width="1.4"/>
+              <path d="M204 150 L210 158 L216 150" fill="none" stroke="rgba(255,128,149,.7)" stroke-width="1.4"/>
+              <text x="218" y="145" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1" fill="#c47d8b">LAST</text>
+              <path d="M160 166 L160 176 M186 166 L186 176 M234 166 L234 176 M260 166 L260 176" stroke="rgba(255,128,149,.5)" stroke-width="1"/>
+            </g>
+            <g class="attr-g" data-attr="funktion">
+              <rect x="196" y="153" width="38" height="12" rx="4" fill="#d8c7a4"/>
+              <rect x="204" y="148" width="20" height="8" rx="3" fill="#d8c7a4"/>
+              <circle cx="204" cy="167" r="4" fill="#0b1220" stroke="#d8c7a4" stroke-width="1.2"/>
+              <circle cx="227" cy="167" r="4" fill="#0b1220" stroke="#d8c7a4" stroke-width="1.2"/>
+              <text x="198" y="143" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1" fill="#b9aa8d">VERKEHR</text>
+            </g>
+            <g class="attr-g" data-attr="geschichte">
+              <rect x="42" y="112" width="48" height="22" rx="4" fill="rgba(10,14,24,.7)" stroke="rgba(232,184,106,.35)"/>
+              <text x="48" y="127" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.4" fill="#c9a86e">1897</text>
+            </g>
+            <g class="attr-g" data-attr="details">
+              <circle cx="122" cy="120" r="1.3" fill="#ffe3ac"/><circle cx="122" cy="132" r="1.3" fill="#ffe3ac"/><circle cx="122" cy="144" r="1.3" fill="#ffe3ac"/><circle cx="122" cy="156" r="1.3" fill="#ffe3ac"/>
+              <circle cx="298" cy="120" r="1.3" fill="#ffe3ac"/><circle cx="298" cy="132" r="1.3" fill="#ffe3ac"/><circle cx="298" cy="144" r="1.3" fill="#ffe3ac"/><circle cx="298" cy="156" r="1.3" fill="#ffe3ac"/>
+              <path d="M36 166 L36 160 M44 166 L44 160 M52 166 L52 160 M60 166 L60 160 M68 166 L68 160 M76 166 L76 160 M84 166 L84 160 M92 166 L92 160" stroke="rgba(232,184,106,.35)" stroke-width="1"/>
+              <text x="196" y="184" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#5f6a7d">NIETEN · GELÄNDER · FUGEN</text>
+            </g>
+          </svg>
+          <div class="attr-list" id="attrList"></div>
+        </div>
+
+        <div class="werk-arrow" aria-hidden="true">
+          <div class="line"></div><div class="glyph">→</div><div class="cap">Abbildung<br>h</div><div class="line"></div>
+        </div>
+
+        <div class="stage-card sheet">
+          <div class="stage-head"><span class="tag">Modell</span><span class="purpose" id="modelPurpose">Erklären</span></div>
+          <svg class="spec model-svg" id="modelSvg" viewBox="0 0 420 270" role="img" aria-label="Vereinfachtes Modell der Brücke, das nur die gewählten Attribute zeigt">
+            <rect x="0" y="0" width="420" height="270" fill="rgba(5,7,12,.4)"/>
+            <g opacity=".45" stroke="rgba(100,216,196,.12)" stroke-width="1">
+              <path d="M0 54 H420 M0 108 H420 M0 162 H420 M0 216 H420 M54 0 V270 M108 0 V270 M162 0 V270 M216 0 V270 M270 0 V270 M324 0 V270 M378 0 V270"/>
+            </g>
+            <g data-attr="form">
+              <path d="M46 170 H374" stroke="#ffe3ac" stroke-width="5" stroke-linecap="round"/>
+              <rect x="130" y="112" width="8" height="58" fill="#151a26" stroke="#e8b86a" stroke-width="1.2"/>
+              <rect x="282" y="112" width="8" height="58" fill="#151a26" stroke="#e8b86a" stroke-width="1.2"/>
+              <path d="M134 116 Q210 146 286 116" fill="none" stroke="#e8b86a" stroke-width="1.4"/>
+              <text x="164" y="96" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1.4" fill="#8f7a57">TRAGWERK</text>
+            </g>
+            <g data-attr="funktion">
+              <rect x="200" y="154" width="34" height="11" rx="3" fill="#d8c7a4"/>
+              <circle cx="208" cy="168" r="3.4" fill="#0b1220" stroke="#d8c7a4" stroke-width="1"/>
+              <circle cx="226" cy="168" r="3.4" fill="#0b1220" stroke="#d8c7a4" stroke-width="1"/>
+              <text x="202" y="145" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#b9aa8d">VERKEHR</text>
+            </g>
+            <g data-attr="gewicht">
+              <path d="M210 126 L210 150" stroke="#ff8095" stroke-width="1.4"/>
+              <path d="M204 144 L210 152 L216 144" fill="none" stroke="#ff8095" stroke-width="1.4"/>
+              <text x="218" y="140" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#c47d8b">LAST</text>
+            </g>
+            <g data-attr="material">
+              <rect x="300" y="196" width="30" height="10" rx="4" fill="rgba(232,184,106,.25)" stroke="rgba(232,184,106,.5)"/>
+              <text x="336" y="204" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1" fill="#c9a86e">STAHL</text>
+            </g>
+            <g data-attr="kontext">
+              <path d="M40 204 H380" stroke="rgba(100,216,196,.4)" stroke-width="1" stroke-dasharray="4 5"/>
+              <text x="40" y="220" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#4f8f86">FLUSS</text>
+            </g>
+            <g data-attr="farbe">
+              <circle cx="64" cy="208" r="8" fill="#e8b86a" opacity=".8"/>
+              <text x="78" y="211" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#8f7a57">FARBE</text>
+            </g>
+            <g data-attr="geschichte">
+              <rect x="46" y="52" width="46" height="20" rx="4" fill="rgba(10,14,24,.7)" stroke="rgba(232,184,106,.35)"/>
+              <text x="52" y="66" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.2" fill="#c9a86e">1897</text>
+            </g>
+            <g data-attr="details">
+              <path d="M150 128 h10 M150 140 h10 M150 152 h10 M274 128 h-10 M274 140 h-10 M274 152 h-10" stroke="rgba(232,184,106,.55)" stroke-width="1"/>
+              <text x="150" y="184" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="1" fill="#5f6a7d">DETAILS</text>
+            </g>
+            <g opacity=".8">
+              <text x="210" y="248" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="2" fill="#6d768c">MODELL FÜR EINEN ZWECK</text>
+            </g>
+          </svg>
+          <div class="badge-row" id="werkBadges">
+            <span class="mini-badge good" id="bAbb"><span class="led"></span>Abbildung</span>
+            <span class="mini-badge good" id="bVer"><span class="led"></span>Verkürzung</span>
+            <span class="mini-badge good" id="bPrag"><span class="led"></span>Pragmatik</span>
+            <span class="mini-badge iso" id="bIso"><span class="led"></span>Isomorphie-Grenzfall</span>
+          </div>
+          <p class="werk-note" id="werkNote">Zum Erklären reichen Form, Funktion und Kontext. Farbe, Material, Last und Geschichte fallen weg.</p>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <div class="left">
+          <span class="kicker" style="margin-right:2px">Zweck</span>
+          <button class="chip active" data-purpose="erklaeren">Erklären</button>
+          <button class="chip" data-purpose="vorhersagen">Vorhersagen</button>
+          <button class="chip" data-purpose="planen">Planen</button>
+          <button class="chip" data-purpose="verstehen">Verstehen</button>
+        </div>
+        <div class="right">
+          <button class="btn ghost mini" id="allAttrs">Alle Attribute</button>
+          <button class="btn ghost mini" id="resetAttrs">Zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="merkmale">
+      <div class="merk reveal d1"><div class="num">2.1.1.1</div><h3>Abbildungs&shy;merkmal</h3><p>„Modelle sind stets Modelle <b>von etwas</b>, nämlich Abbildungen, Repräsentationen natürlicher oder künstlicher Originale, die selbst wieder Modelle sein können.“ Ohne Original kein Modell.</p><span class="src">Stachowiak 1973 · S. 131</span></div>
+      <div class="merk reveal d2"><div class="num">2.1.1.2</div><h3>Verkürzungs&shy;merkmal</h3><p>„Modelle erfassen im allgemeinen <b>nicht alle Attribute</b> des Originals, sondern nur solche, die den Modellerschaffern und/oder Modellbenutzern relevant scheinen.“</p><span class="src">Stachowiak 1973 · S. 132</span></div>
+      <div class="merk reveal d3"><div class="num">2.1.1.3</div><h3>Pragmatisches Merkmal</h3><p>Modelle sind <b>für jemanden</b>, <b>wann</b> und <b>wozu</b> da. Erst diese drei Fragen machen aus einer Abbildung ein brauchbares Modell.</p><span class="src">Stachowiak 1973 · S. 132–133</span></div>
+    </div>
+
+    <div class="reveal d2" style="margin-top:26px">
+      <div class="quote-card">
+        <div class="quote">„Modelle sind nicht nur Modelle <i>von etwas</i>. Sie sind auch Modelle <i>für jemanden</i> […] Und sie sind schließlich Modelle <i>zu einem bestimmten Zweck</i>.“<span class="who">Stachowiak 1973 · S. 133</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="homomorphismus">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">02 · Die Struktur</div>
+      <h2 class="title">Was heißt<br><em>homomorph?</em></h2>
+      <p class="lede">Stachowiak wird mathematisch, wo er den Modellbegriff präzisiert: Eine Abbildung <b>h</b> ist homomorph, wenn sie <b>Relationen erhält</b>. Details dürfen verschwinden — die Struktur nicht.</p>
+    </div>
+
+    <div class="reveal d1">
+      <div class="homo-stage">
+        <svg id="homoSvg" viewBox="0 0 760 400" role="img" aria-label="Graphische Darstellung einer homomorphen Abbildung von einem Original auf ein Modell"></svg>
+      </div>
+      <div class="homo-controls">
+        <button class="chip" data-hmode="iso">Isomorph</button>
+        <button class="chip active" data-hmode="homo">Homomorph</button>
+        <button class="chip" data-hmode="strong">Stark verkürzt</button>
+        <button class="chip" data-hmode="atom">Atommodell</button>
+        <button class="chip" data-hmode="broken" style="margin-left:auto;border-color:rgba(255,128,149,.3);color:#ffb3be">Kaputt</button>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span class="lab">Verkürzung</span><span class="val" id="homoVal">Homomorph · 25 % weniger Knoten</span></div>
+        <input type="range" id="homoRange" min="0" max="3" step="1" value="1" aria-label="Verkürzungsgrad">
+        <div class="slider-scale"><span>Isomorph</span><span>Homomorph</span><span>Stark</span><span>Atom</span></div>
+      </div>
+      <div class="homo-status">
+        <div class="badge-box good" id="homoBadgeBox">
+          <span class="label">Status</span>
+          <span class="badge good" id="homoBadge">Homomorphismus</span>
+          <span class="formula" id="homoFormula"></span>
+        </div>
+        <div class="status-note">
+          <p id="homoNote"></p>
+          <div class="kernel" id="homoKernel"></div>
+        </div>
+      </div>
+      <div class="nuance">
+        <div class="n-card">
+          <h4>Die Richtung zählt</h4>
+          <p>Homomorph heißt: Wenn im Original <b>A mit C</b> verbunden ist, müssen die Bilder <b>h(A) und h(C)</b> im Modell verbunden sein. Das Modell darf zusätzliche Beziehungen haben — das ist dann <b>Abundanz</b>, kein Bruch der Struktur.</p>
+          <span class="src">Definition S. 246 · Abundanz S. 339</span>
+        </div>
+        <div class="n-card">
+          <h4>Der Grenzfall</h4>
+          <p>Der Isomorphismus ist die <b>verlustfreie Spezialform</b>: eins zu eins, gleiche Relationenstruktur. Stachowiak nennt die Isomorphie den einen Grenzfall der strukturellen Angleichung; den anderen nennt er das <b>Atommodell</b>.</p>
+          <span class="src">S. 155 · S. 246</span>
+        </div>
+      </div>
+      <div style="margin-top:18px">
+        <div class="quote-card">
+          <div class="quote">„[…] eine Abbildung h von M auf M* [heißt] ein Homomorphismus von (M, a) auf (M*, a*), wenn für alle x<sub>1</sub>, …, x<sub>r</sub> ∈ M und für alle R<sup>(v)</sup> von a gilt, daß aus (x<sub>1</sub>, …, x<sub>r</sub>) ∈ R<sup>(v)</sup> stets (h(x<sub>1</sub>), …, h(x<sub>r</sub>)) ∈ R*<sup>(v)</sup> folgt.“<span class="who">Stachowiak 1973 · S. 246</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="definition" class="grid-bg">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">03 · Die Explikation</div>
+      <h2 class="title">Zwölf Schritte,<br><em>ein Modell.</em></h2>
+      <p class="lede">Die umgangssprachlichen Merkmale werden bei Stachowiak zu einer <b>formalen Explikation</b>. Klicke dich durch die zwölf Bedingungen — oder lass sie als Durchlauf abspielen.</p>
+    </div>
+    <div class="reveal d1">
+      <div class="pipe-grid">
+        <div>
+          <div class="pipe-track" id="pipeTrack" aria-label="Die zwölf Schritte der Modell-Explikation"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn mini" id="pipePlay">Durchlauf starten</button>
+            <button class="btn ghost mini" id="pipeReset">Schritt 1</button>
+          </div>
+        </div>
+        <div class="pipe-detail" id="pipeDetail">
+          <span class="big" id="pipeNum">01</span>
+          <h3 id="pipeTitle">L-rational sein</h3>
+          <p id="pipeText"></p>
+          <div class="feat-row" id="pipeFeat"></div>
+        </div>
+      </div>
+      <div class="nuance">
+        <div class="n-card">
+          <h4>Der mathematische Rahmen</h4>
+          <p>Homomorphismus ist der allgemeine strukturelle Begriff: eine Abbildung, die Relationen erhält. Er steht bei Stachowiak im Kapitel über formale Modelle (S. 246).</p>
+          <span class="src">S. 243–259</span>
+        </div>
+        <div class="n-card">
+          <h4>Die explizite Definition</h4>
+          <p>Die zwölf Bedingungen arbeiten mit einer <b>ikostrukturellen Abbildung</b> — eineindeutig — und mit <b>Verkürzung</b>. Das ist kein Widerspruch: Die homomorphe Abbildung ist der weitere Rahmen; die Explikation legt eine verlustarme Form fest und misst die Verkürzung separat.</p>
+          <span class="src">S. 313 · S. 322–324</span>
+        </div>
+      </div>
+      <div class="measure-note" style="margin-top:14px">Merksatz: <b>Nicht jede Verkürzung ist ein Homomorphismus.</b> Aber ein gutes Modell muss die Relationen erhalten, die für seinen Zweck relevant sind.</div>
+    </div>
+  </div>
+</section>
+
+<section id="hierarchie">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">04 · Die Kette</div>
+      <h2 class="title">Modelle von<br><em>Modellen.</em></h2>
+      <p class="lede">Weil ein Modell selbst als Original dienen kann, entstehen <b>Modellketten</b>. Jede Ebene kann weiter verkürzen, umcodieren oder einen neuen Zweck bedienen.</p>
+    </div>
+    <div class="reveal d1">
+      <div class="chain" id="chain"></div>
+      <div class="control-bar">
+        <div class="left"><button class="btn mini" id="chainAdd">Ebene hinzufügen</button><button class="btn ghost mini" id="chainReset">Zurücksetzen</button></div>
+        <div class="right"><span class="small" id="chainNote">Original → Modell 1 · 25 % Verkürzung</span></div>
+      </div>
+      <div class="quote-card" style="margin-top:18px">
+        <div class="quote">„Modelle sind stets Modelle von etwas, nämlich Abbildungen, Repräsentationen natürlicher oder künstlicher Originale, die selbst wieder Modelle sein können.“<span class="who">Stachowiak 1973 · S. 131</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="messung" class="grid-bg">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">05 · Die Messung</div>
+      <h2 class="title">Was fehlt?<br><em>Was ist zu viel?</em></h2>
+      <p class="lede">Stachowiak macht die Verkürzung messbar: <b>Präterition</b> ist das Weggelassene, <b>Abundanz</b> das Hinzugefügte. Beides ist normal — aber nicht beliebig.</p>
+    </div>
+    <div class="reveal d1">
+      <div class="measure">
+        <div class="measure-card">
+          <h3>Original-Attribute</h3>
+          <p class="hint">Wähle, was das Modell vom Original erfasst. Alles andere ist Präterition.</p>
+          <div class="measure-list" id="origPick"></div>
+          <div class="measure-note" style="margin-top:16px">Präteritionsmaß <span style="font-family:var(--mono)">a<sub>Prät</sub> = |P₁ \ U₁| / |P₁|</span> — der Anteil der Original-Attribute, der nicht abgebildet wird.</div>
+        </div>
+        <div class="measure-card">
+          <h3>Modell-Attribute</h3>
+          <p class="hint">Wähle, was das Modell zusätzlich einführt. Das ist Abundanz.</p>
+          <div class="measure-list" id="modelPick"></div>
+          <div class="measure-note" style="margin-top:16px">Abundanzmaß <span style="font-family:var(--mono)">a<sub>Abun</sub> = |P₂ \ U₂| / |P₂|</span> — der Anteil der Modell-Attribute ohne Original-Entsprechung.</div>
+        </div>
+      </div>
+      <div class="measure-card" style="margin-top:18px">
+        <div class="bars">
+          <div class="bar-row"><div class="bar-top"><span>Erfasst</span><b id="mKeep">5 / 8</b></div><div class="bar teal"><i id="barKeep"></i></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Präterition · weggelassen</span><b id="mPre">3 / 8</b></div><div class="bar rose"><i id="barPre"></i></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Abundanz · zusätzlich</span><b id="mAbun">1 / 5</b></div><div class="bar violet"><i id="barAbun"></i></div></div>
+        </div>
+        <p class="measure-note" id="measureNote">Das Modell erfasst 5 von 8 Original-Attributen und führt 1 zusätzliches Modell-Attribut ein. Es ist ein typisches Erklärmodell: stark genug für die Struktur, schlank genug für den Kopf.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fazit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">06 · Fazit</div>
+      <h2 class="title">Ein Werkzeug,<br><em>kein Spiegel.</em></h2>
+      <p class="lede">Stachowiaks Modellbegriff ist kein Abbildungsdogma. Er ist eine <b>pragmatische Werkzeuglehre</b>: Ein Modell ist gut, wenn es für einen Zweck die relevanten Strukturen erhält.</p>
+    </div>
+    <div class="fazit-grid">
+      <div class="fazit-list">
+        <div class="fazit-item reveal d1"><span class="idx">01</span><div><h4>Von etwas — für jemanden</h4><p>Ein Modell ist immer relational: Original, Modellbauer, Benutzer, Zeit und Zweck gehören zur Definition.</p></div></div>
+        <div class="fazit-item reveal d2"><span class="idx">02</span><div><h4>Struktur statt Vollständigkeit</h4><p>Gut heißt nicht „möglichst ähnlich“, sondern „die relevanten Relationen bleiben erhalten“ — homomorph, nicht kopiert.</p></div></div>
+        <div class="fazit-item reveal d3"><span class="idx">03</span><div><h4>Verkürzung ist die Bedingung</h4><p>Die Reduktion ist kein Mangel. Sie macht das Modell benutzbar. Die Frage ist nur: Welche Verkürzung ist für welchen Zweck richtig?</p></div></div>
+      </div>
+      <div class="reveal d2">
+        <div class="quote-card">
+          <div class="quote">„Die Allgemeine Modelltheorie tritt nicht ihrerseits wieder mit erkenntnisabsolutistischen Ansprüchen auf. Sie ist selbst nur ein Modell.“<span class="who">Stachowiak 1973 · S. 133</span></div>
+        </div>
+        <div class="sources" id="quellen">
+          <h3>Quellen</h3>
+          <div class="src-item"><span class="yr">1973</span><div><b>Stachowiak, Herbert.</b> <i>Allgemeine Modelltheorie.</i> Wien/New York: Springer. ISBN 3-211-81106-0. — Gelesen: vollständige Originalausgabe (506 S.); Seitenzahlen nach der Buchausgabe.</div></div>
+          <div class="src-item"><span class="yr">S. 131–133</span><div>Die drei Hauptmerkmale: Abbildungs-, Verkürzungs- und pragmatisches Merkmal.</div></div>
+          <div class="src-item"><span class="yr">S. 138–158</span><div>Modelloperationen, strukturelle und materiale Angleichung, Isomorphie und Atommodell.</div></div>
+          <div class="src-item"><span class="yr">S. 243–259</span><div>Formale Modelle: Relationengebilde, Homomorphismus, Isomorphismus.</div></div>
+          <div class="src-item"><span class="yr">S. 313–341</span><div>Ikostrukturelle Abbildung, Explikation des Modellbegriffs, Präterition, Abundanz und strukturelle Maße.</div></div>
+          <div class="src-item"><span class="yr">1965</span><div><b>Stachowiak, Herbert.</b> „Gedanken zu einer allgemeinen Theorie der Modelle.“ <i>Studium Generale</i> 18(7), 432–463. — Vorstufe der Modelltheorie.</div></div>
+          <p class="note">Hinweis zur Darstellung: Die exakten Quotienten der strukturellen Maße stehen auf S. 339–340. Die Balken oben sind die intuitive Fassung (Anteile), keine Neuformulierung der Stachowiak'schen Definition.</p>
+        </div>
+      </div>
+    </div>
+    <footer><span>Stachowiak · Allgemeine Modelltheorie · 1973</span><span>Abbilden · Verkürzen · Zweck binden</span></footer>
+  </div>
+</section>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let toastTimer=null;
+function toast(html){
+  const t=$('#toast'); if(!t) return;
+  t.innerHTML=html; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const fx=$('#fx'); const fxc=fx?fx.getContext('2d'):null; let particles=[];
+function sizeFx(){ if(!fx) return; fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; fx.style.width=innerWidth+'px'; fx.style.height=innerHeight+'px'; fxc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+if(fx){ sizeFx(); addEventListener('resize',sizeFx); }
+function burst(x,y,n=28){
+  if(!fx) return;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=1.5+Math.random()*4.5; particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,life:1,col:Math.random()<.5?'#e8b86a':(Math.random()<.5?'#64d8c4':'#e98aa8'),r:1.5+Math.random()*2.5}); }
+  if(!fx.dataset.loop){ fx.dataset.loop='1'; requestAnimationFrame(stepFx); }
+}
+function stepFx(){
+  if(!fxc) return;
+  fxc.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.08; p.vx*=.99; p.life-=.018;
+    fxc.globalAlpha=Math.max(p.life,0); fxc.fillStyle=p.col; fxc.beginPath(); fxc.arc(p.x,p.y,p.r,0,7); fxc.fill(); });
+  fxc.globalAlpha=1;
+  if(particles.length){ requestAnimationFrame(stepFx); } else { fx.dataset.loop=''; }
+}
+const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+function checkReveals(){
+  const vh=innerHeight||800;
+  $$('.reveal:not(.in)').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top<vh*.94) el.classList.add('in'); });
+}
+addEventListener('scroll',checkReveals,{passive:true});
+addEventListener('resize',checkReveals);
+setInterval(checkReveals,500);
+checkReveals();
+const bar=$('#progressBar');
+function onScroll(){
+  const h=document.documentElement.scrollHeight-innerHeight;
+  if(bar) bar.style.transform='scaleX('+(h>0?clamp(scrollY/h,0,1):0)+')';
+  const links=$$('#dots a');
+  let best=null,bestD=1e9;
+  links.forEach(a=>{ const id=a.getAttribute('href').slice(1); const el=document.getElementById(id); if(!el) return; const r=el.getBoundingClientRect(); const d=Math.abs(r.top+r.height*.35-innerHeight*.45); if(d<bestD){bestD=d;best=a;} });
+  links.forEach(a=>a.classList.toggle('active',a===best));
+}
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+function initHero(){
+  const c=$('#heroCanvas'); if(!c) return;
+  const ctx=c.getContext('2d'); let w=0,h=0,dpr=1;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NL=17, NR=7;
+  function resize(){ dpr=Math.min(devicePixelRatio||1,2); w=c.clientWidth; h=c.clientHeight; c.width=w*dpr; c.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); addEventListener('resize',resize);
+  let t=0, mx=0, my=0;
+  addEventListener('pointermove',e=>{ const r=c.getBoundingClientRect(); mx=(e.clientX-r.left)/Math.max(r.width,1)-.5; my=(e.clientY-r.top)/Math.max(r.height,1)-.5; },{passive:true});
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    ctx.lineWidth=1; ctx.strokeStyle='rgba(232,184,106,.022)';
+    for(let gx=0;gx<w;gx+=48){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); }
+    for(let gy=0;gy<h;gy+=48){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(w,gy); ctx.stroke(); }
+    const cy=h*.5;
+    const lx=w*.33, rx=w*.7;
+    const R=Math.min(w,h)*.30;
+    const left=[], right=[];
+    for(let i=0;i<NL;i++){
+      const a=(i/NL)*Math.PI*2 + t*.05;
+      const rr=R*(.72+.22*Math.sin(i*1.7));
+      left.push({x:lx+Math.cos(a)*rr+mx*22, y:cy+Math.sin(a)*rr*.74+my*22, r:2+1.6*Math.abs(Math.sin(t+i)), id:i});
+    }
+    for(let j=0;j<NR;j++){
+      const a=(j/NR)*Math.PI*2 - t*.04;
+      const rr=R*.34;
+      right.push({x:rx+Math.cos(a)*rr+mx*30, y:cy+Math.sin(a)*rr*.72+my*30, r:3.2+1.4*Math.abs(Math.sin(t*1.2+j)), id:j});
+    }
+    // faint rings
+    ctx.strokeStyle='rgba(232,184,106,.11)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.ellipse(lx,cy,R*1.15,R*.75,0,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(rx,cy,R*.55,R*.42,0,0,7); ctx.stroke();
+    // mapping lines
+    left.forEach((p,i)=>{
+      const q=right[i%NR];
+      const midx=(p.x+q.x)/2, midy=(p.y+q.y)/2;
+      ctx.strokeStyle='rgba(232,184,106,'+(.09+.05*Math.sin(t*1.4+i))+')';
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.quadraticCurveTo(midx,midy-18,p.x*.35+q.x*.65,p.y*.35+q.y*.65); ctx.stroke();
+    });
+    // arrows in the middle
+    const ax=w*.53, ay=cy;
+    ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(100,216,196,.5)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(ax-58,ay); ctx.lineTo(ax+58,ay); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(ax+44,ay-6); ctx.lineTo(ax+58,ay); ctx.lineTo(ax+44,ay+6); ctx.stroke();
+    ctx.fillStyle='rgba(255,227,172,.65)'; ctx.font='18px "Cormorant Garamond", Georgia, serif'; ctx.fillText('h', ax-7, ay-15);
+    // nodes
+    left.forEach((p,i)=>{
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*7);
+      g.addColorStop(0,'rgba(232,184,106,.46)'); g.addColorStop(1,'rgba(232,184,106,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*7,0,7); ctx.fill();
+      ctx.fillStyle='#ffe3ac'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+    });
+    right.forEach((p,j)=>{
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*7);
+      g.addColorStop(0,'rgba(157,140,255,.5)'); g.addColorStop(1,'rgba(157,140,255,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*7,0,7); ctx.fill();
+      ctx.fillStyle='#d8d0ff'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+    });
+    if(!reduced) t+=.006; else t=.5;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+initHero();
+
+const ATTRS=[
+  {id:'farbe',label:'Farbe',short:'Farbe'},
+  {id:'form',label:'Form & Proportion',short:'Form'},
+  {id:'material',label:'Material',short:'Material'},
+  {id:'gewicht',label:'Gewicht & Last',short:'Last'},
+  {id:'funktion',label:'Funktion',short:'Funktion'},
+  {id:'kontext',label:'Kontext',short:'Kontext'},
+  {id:'geschichte',label:'Geschichte',short:'Geschichte'},
+  {id:'details',label:'Feindetails',short:'Details'}
+];
+const PURPOSES={
+  erklaeren:{label:'Erklären',keep:['form','funktion','kontext'],note:'Zum Erklären reichen Form, Funktion und Kontext. Farbe, Material, Last, Geschichte und Details fallen weg.'},
+  vorhersagen:{label:'Vorhersagen',keep:['form','gewicht','funktion'],note:'Für eine Vorhersage zählen Form, Last und Funktion. Der Kontext wird zur Randbedingung, die Geschichte fällt weg.'},
+  planen:{label:'Planen',keep:['form','material','funktion','kontext'],note:'Für Planung brauchst du Form, Material, Funktion und Kontext. Last und Geschichte sind für diesen Schritt nachrangig.'},
+  verstehen:{label:'Verstehen',keep:['farbe','form','material','funktion','kontext','geschichte','details'],note:'Wenn du verstehen willst, nimmst du fast alles mit — nur das Gewicht bleibt draußen. Das ist schon fast ein isomorphes Modell.'},
+  isomorph:{label:'Isomorph',keep:['farbe','form','material','gewicht','funktion','kontext','geschichte','details'],note:'Alle acht Attribute bleiben. Das ist der Isomorphie-Grenzfall: verlustfrei, aber oft zu schwer für den Kopf.'}
+};
+let purpose='erklaeren';
+let kept=new Set(PURPOSES.erklaeren.keep);
+function renderWerk(){
+  $$('#attrList .attr').forEach(b=>{ const on=kept.has(b.dataset.attr); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  $$('#origSvg [data-attr]').forEach(g=>{ g.classList.toggle('off',!kept.has(g.dataset.attr)); });
+  $$('#modelSvg [data-attr]').forEach(g=>{ g.classList.toggle('on',kept.has(g.dataset.attr)); });
+  $$('#werkBadges .mini-badge').forEach(b=>b.classList.remove('on'));
+  const n=kept.size, total=ATTRS.length;
+  const abb=n>0, ver=n<total, iso=n===total;
+  if(abb) $('#bAbb').classList.add('on');
+  if(ver) $('#bVer').classList.add('on');
+  $('#bPrag').classList.add('on');
+  if(iso) $('#bIso').classList.add('on');
+  $('#modelPurpose').textContent=PURPOSES[purpose]?PURPOSES[purpose].label:'Eigenbau';
+  $('#werkNote').innerHTML=(PURPOSES[purpose]?PURPOSES[purpose].note:'Eigenbau: '+n+' von '+total+' Attributen.')+' <b>'+n+' / '+total+'</b> Attribute im Modell.';
+  $$('.chip[data-purpose]').forEach(c=>c.classList.toggle('active',c.dataset.purpose===purpose));
+}
+function buildWerk(){
+  const list=$('#attrList'); if(!list) return;
+  list.innerHTML=ATTRS.map(a=>'<button class="attr" data-attr="'+a.id+'" aria-pressed="false"><span class="tick"></span>'+a.short+'</button>').join('');
+  $$('#attrList .attr').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.attr;
+    if(kept.has(id)){
+      if(kept.size===1){ toast('Ein Modell braucht mindestens <b>eine</b> Abbildung.'); return; }
+      kept.delete(id);
+    } else {
+      kept.add(id);
+      purpose='eigenbau';
+    }
+    renderWerk();
+  }));
+  $$('.chip[data-purpose]').forEach(c=>c.addEventListener('click',()=>{
+    purpose=c.dataset.purpose;
+    kept=new Set(PURPOSES[purpose].keep);
+    renderWerk();
+    toast('<b>'+PURPOSES[purpose].label+':</b> '+PURPOSES[purpose].keep.length+' von '+ATTRS.length+' Attributen sind für diesen Zweck relevant.');
+  }));
+  const all=$('#allAttrs'), reset=$('#resetAttrs');
+  if(all) all.addEventListener('click',()=>{
+    purpose='isomorph'; kept=new Set(ATTRS.map(a=>a.id)); renderWerk();
+    toast('<b>Isomorphie-Grenzfall:</b> alle Attribute bleiben — die verlustfreie Spezialform.');
+  });
+  if(reset) reset.addEventListener('click',()=>{
+    purpose='erklaeren'; kept=new Set(PURPOSES.erklaeren.keep); renderWerk();
+  });
+  renderWerk();
+}
+buildWerk();
+
+const WN={A:{x:104,y:112,label:'A'},B:{x:286,y:112,label:'B'},C:{x:104,y:298,label:'C'},D:{x:286,y:298,label:'D'}};
+const WE=[['A','C'],['A','D'],['B','C'],['B','D']];
+const HMODES={
+  iso:{name:'Isomorphismus',kind:'iso',nodes:{W:{x:528,y:108,label:'W'},X:{x:700,y:108,label:'X'},Y:{x:700,y:300,label:'Y'},Z:{x:528,y:300,label:'Z'}},edges:[['W','Y'],['W','Z'],['X','Y'],['X','Z']],map:{A:'W',B:'X',C:'Y',D:'Z'},note:'Vier Original-Knoten, vier Modell-Knoten, eins zu eins. Jede Beziehung bleibt erhalten. Das ist die verlustfreie Spezialform.',val:'Isomorph · 0 % Verkürzung'},
+  homo:{name:'Homomorphismus',kind:'good',nodes:{X:{x:540,y:150,label:'X'},Y:{x:700,y:150,label:'Y'},Z:{x:700,y:300,label:'Z'}},edges:[['X','Y'],['X','Z']],map:{A:'X',B:'X',C:'Y',D:'Z'},note:'A und B werden zu X, C zu Y, D zu Z. Die Beziehungen A–C und B–C landen beide auf X–Y; A–D und B–D auf X–Z. Die Unterscheidung A/B fällt weg — die Struktur bleibt.',val:'Homomorph · 25 % weniger Knoten'},
+  strong:{name:'Homomorph (stark)',kind:'good',nodes:{X:{x:560,y:200,label:'X'},Y:{x:700,y:200,label:'Y'}},edges:[['X','Y']],map:{A:'X',B:'X',C:'Y',D:'Y'},note:'Alle vier Original-Beziehungen werden zu X–Y. Das Modell ist maximal einfach, aber immer noch homomorph: Keine Beziehung geht verloren, nur die Unterscheidung zwischen den vier Knoten.',val:'Stark verkürzt · 50 % weniger Knoten'},
+  atom:{name:'Atommodell',kind:'atom',nodes:{X:{x:620,y:200,label:'X'}},edges:[['X','X']],map:{A:'X',B:'X',C:'X',D:'X'},note:'Alles wird zu einem einzigen Knoten. Die Beziehungen werden zu Selbstbeziehungen X–X. Stachowiak nennt das den zweiten Grenzfall: das Atommodell (S. 155).',val:'Atommodell · 75 % weniger Knoten'},
+  broken:{name:'Kein Homomorphismus',kind:'bad',nodes:{X:{x:540,y:150,label:'X'},Y:{x:700,y:150,label:'Y'},Z:{x:700,y:300,label:'Z'}},edges:[['X','Y']],map:{A:'X',B:'X',C:'Y',D:'Z'},note:'A und B werden zu X, C zu Y, D zu Z. Aber die Beziehungen A–D und B–D müssten zu X–Z werden — diese Kante fehlt. Die Struktur bricht.',val:'Kaputt · 2 von 4 Beziehungen verloren'}
+};
+let hmode='homo';
+function hasEdge(edges,a,b){ return edges.some(([u,v])=>(u===a&&v===b)||(u===b&&v===a)); }
+function loopPath(n){ return 'M'+(n.x+18)+' '+(n.y-8)+' C'+(n.x+46)+' '+(n.y-48)+' '+(n.x-46)+' '+(n.y-48)+' '+(n.x-18)+' '+(n.y-8); }
+function renderHomo(animate){
+  const svg=$('#homoSvg'); if(!svg) return;
+  const p=HMODES[hmode]; const mn=p.nodes;
+  const mKeys=Object.keys(mn), wKeys=Object.keys(WN);
+  const groups={}; wKeys.forEach(k=>{ const m=p.map[k]; (groups[m]=groups[m]||[]).push(k); });
+  const preserved=WE.filter(([u,v])=>hasEdge(p.edges,p.map[u],p.map[v])).length;
+  const valid=preserved===WE.length;
+  const bijective=valid && mKeys.length===wKeys.length && new Set(Object.values(p.map)).size===wKeys.length;
+  const kind=!valid?'bad':(bijective?'iso':(mKeys.length===1?'atom':'good'));
+  const modelX=mKeys.reduce((s,k)=>s+mn[k].x,0)/mKeys.length;
+  const modelY=mKeys.reduce((s,k)=>s+mn[k].y,0)/mKeys.length;
+  let s='';
+  s+='<defs>';
+  s+='<marker id="ahGood" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64d8c4"/></marker>';
+  s+='<marker id="ahBad" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#ff8095"/></marker>';
+  s+='</defs>';
+  s+='<rect x="18" y="56" width="372" height="312" rx="20" fill="rgba(100,216,196,.035)" stroke="rgba(100,216,196,.14)"/>';
+  s+='<rect x="484" y="56" width="258" height="312" rx="20" fill="rgba(157,140,255,.045)" stroke="rgba(157,140,255,.16)"/>';
+  s+='<text class="hn-head" x="204" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6d768c">ORIGINAL (M, a)</text>';
+  s+='<text class="hn-head" x="613" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#6d768c">MODELL (M*, a*)</text>';
+  wKeys.forEach(k=>{ const w=WN[k], m=mn[p.map[k]]; const mx=(w.x+m.x)/2, my=(w.y+m.y)/2; s+='<path d="M'+w.x+' '+w.y+' Q'+mx+' '+my+' '+m.x+' '+m.y+'" fill="none" stroke="rgba(232,184,106,.22)" stroke-width="1.2" stroke-dasharray="2 5"/>'; });
+  WE.forEach(([u,v])=>{
+    const a=WN[u], b=WN[v], ok=hasEdge(p.edges,p.map[u],p.map[v]);
+    const col=ok?'#64d8c4':'#ff8095', dash=ok?'':' stroke-dasharray="5 4"';
+    s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+col+'" stroke-width="2.2" opacity="'+(ok?.8:.95)+'"'+dash+' marker-end="url(#'+(ok?'ahGood':'ahBad')+')"/>';
+  });
+  wKeys.forEach(k=>{ const n=WN[k]; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="31" fill="rgba(232,184,106,.08)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#141a2b" stroke="rgba(232,184,106,.6)" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#ffe3ac">'+n.label+'</text></g>'; });
+  mKeys.forEach(k=>{ const n=mn[k]; const merged=(groups[k]||[]).length>1; s+='<g><circle cx="'+n.x+'" cy="'+n.y+'" r="'+(merged?35:28)+'" fill="rgba(157,140,255,.10)"/><circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="#161428" stroke="rgba(157,140,255,'+(merged?.9:.55)+')" stroke-width="1.4"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#d8d0ff">'+n.label+'</text>'+(merged?'<text x="'+n.x+'" y="'+(n.y+43)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#6d768c">'+groups[k].join('+')+'</text>':'')+'</g>'; });
+  p.edges.forEach(([u,v])=>{ const a=mn[u], b=mn[v];
+    if(u===v){ s+='<path d="'+loopPath(a)+'" fill="none" stroke="rgba(157,140,255,.9)" stroke-width="2.2"/>'; }
+    else { s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="rgba(157,140,255,.65)" stroke-width="2" stroke-dasharray="1 0"/>'; }
+  });
+  svg.innerHTML=s;
+  const badge=$('#homoBadge'), box=$('#homoBadgeBox'), note=$('#homoNote'), kernel=$('#homoKernel'), formula=$('#homoFormula');
+  badge.textContent=p.name; badge.className='badge '+kind; box.className='badge-box '+kind;
+  note.textContent=p.note;
+  formula.textContent='f: {'+wKeys.join(', ')+'} → {'+mKeys.join(', ')+'} · '+preserved+' / '+WE.length+' Beziehungen erhalten';
+  kernel.innerHTML=mKeys.map(k=>'<span><b>'+k+'</b> ← '+(groups[k]||[]).join(', ')+'</span>').join('')+'<span>Kern = weggelassene Unterscheidung</span>';
+  const val=$('#homoVal'); if(val) val.textContent=p.val;
+  $$('.homo-controls .chip').forEach(c=>c.classList.toggle('active',c.dataset.hmode===hmode));
+  const rr=$('#homoRange'), order=['iso','homo','strong','atom']; if(rr && order.includes(hmode)) rr.value=String(order.indexOf(hmode));
+  if(animate && kind!=='bad'){
+    const r=svg.getBoundingClientRect();
+    const sx=r.left+(modelX/760)*r.width, sy=r.top+(modelY/400)*r.height;
+    burst(sx,sy,kind==='iso'?40:26);
+    toast(kind==='iso'?'<b>Isomorphismus:</b> verlustfrei — gleiche Struktur, neue Namen.':(kind==='atom'?'<b>Atommodell:</b> maximal verkürzt — alle Beziehungen werden zu Selbstbezügen.':'<b>Homomorphismus:</b> Struktur erhalten, Details bewusst weggelassen.'));
+  }
+}
+function initHomo(){
+  const svg=$('#homoSvg'); if(!svg) return;
+  $$('.homo-controls .chip').forEach(c=>c.addEventListener('click',()=>{
+    hmode=c.dataset.hmode; renderHomo(true);
+  }));
+  const range=$('#homoRange');
+  if(range) range.addEventListener('input',()=>{
+    const modes=['iso','homo','strong','atom'];
+    hmode=modes[+range.value]; renderHomo(true);
+  });
+  renderHomo(false);
+}
+initHomo();
+const STEPS=[
+  {n:'01',t:'L-rational sein',f:['pragmatik'],d:'Der Modellierer akzeptiert Logik und hat eine rationale Präferenzstruktur. Modellieren ist kein blindes Kopieren, sondern ein geordneter Akt.'},
+  {n:'02',t:'O₁ beschreiben',f:['abbildung'],d:'Das Original O₁ wird als Prädikatklasse P₁ beschrieben: Welche Individuen, Eigenschaften und Relationen sind relevant?'},
+  {n:'03',t:'O₂ beschreiben',f:['abbildung'],d:'Auch das Modellobjekt O₂ wird beschrieben — als P₂. Jetzt stehen zwei Beschreibungen nebeneinander.'},
+  {n:'04',t:'Ikostrukturell abbilden',f:['abbildung','verkuerzung'],d:'Eine eineindeutige Abbildung F ordnet P₁-Attribute P₂-Attributen zu. Zugleich wird klar, was nicht übernommen wird: die Verkürzung.'},
+  {n:'05',t:'Transkodieren',f:['abbildung'],d:'Die Kodezeichen des Originals werden in die Kodezeichen des Modells übersetzt. Bedeutung wird umkodiert.'},
+  {n:'06',t:'O₁ durch O₂ ersetzen',f:['pragmatik'],d:'Das Modell tritt an die Stelle des Originals. Genau das ist seine Ersetzungsfunktion — für einen bestimmten Gebrauch.'},
+  {n:'07',t:'Am Modell operieren',f:['pragmatik'],d:'Der Modellierer führt Operationen an O₂ aus, um das Ziel Z zu erreichen: rechnen, simulieren, zeichnen, planen.'},
+  {n:'08',t:'O₂* beschreiben',f:['abbildung'],d:'Das veränderte Modell O₂* wird wieder beschrieben. Was ist am Modell durch die Operation neu entstanden?'},
+  {n:'09',t:'Rückabbildung',f:['abbildung'],d:'Die Reverse der Abbildung F überträgt die Modellergebnisse zurück: P₂* → P₁*.'},
+  {n:'10',t:'P₁* akzeptieren',f:['pragmatik'],d:'Der Modellierer akzeptiert P₁* als neue Beschreibung des Originals O₁*. Das Modell hat das Original verändert.'},
+  {n:'11',t:'Ersetzung akzeptieren',f:['pragmatik'],d:'O₁* wird durch O₂* ersetzt: Das neue Wissen über das Modell wird als Wissen über das Original akzeptiert.'},
+  {n:'12',t:'Rekodieren',f:['abbildung'],d:'Die Transkodierung wird auf die neuen Beschreibungen bezogen. Der Kreis schließt sich — und das Modell kann selbst wieder Original werden.'}
+];
+const FEAT_LABEL={abbildung:'Abbildung',verkuerzung:'Verkürzung',pragmatik:'Pragmatik'};
+let pipeI=0, pipeTimer=null;
+function renderPipe(i){
+  pipeI=clamp(i,0,STEPS.length-1);
+  const step=STEPS[pipeI];
+  $$('#pipeTrack .step').forEach(c=>c.classList.toggle('active',+c.dataset.i===pipeI));
+  $('#pipeNum').textContent=step.n;
+  $('#pipeTitle').textContent=step.t;
+  $('#pipeText').textContent=step.d;
+  $('#pipeFeat').innerHTML=step.f.map(f=>'<span class="mini-badge on '+f+'"><span class="led"></span>'+FEAT_LABEL[f]+'</span>').join('');
+  const card=$('#pipeTrack .step[data-i="'+pipeI+'"]');
+  if(card){ const track=$('#pipeTrack'); track.scrollTo({left:Math.max(0,card.offsetLeft-16),behavior:'smooth'}); }
+}
+function buildPipe(){
+  const track=$('#pipeTrack'); if(!track) return;
+  track.innerHTML=STEPS.map((s,i)=>'<button class="step" data-i="'+i+'"><span class="n">'+s.n+'</span><span class="t">'+s.t+'</span><span class="f">'+(s.f.includes('pragmatik')?'Zweck':(s.f.includes('verkuerzung')?'Struktur':'Abbildung'))+'</span></button>').join('');
+  $$('#pipeTrack .step').forEach(c=>c.addEventListener('click',()=>{ stopPipe(); renderPipe(+c.dataset.i); }));
+  const play=$('#pipePlay'), reset=$('#pipeReset');
+  if(play) play.addEventListener('click',()=>{
+    if(pipeTimer){ stopPipe(); return; }
+    play.textContent='Stopp';
+    pipeTimer=setInterval(()=>{
+      if(pipeI>=STEPS.length-1){ stopPipe(); return; }
+      renderPipe(pipeI+1);
+    },1300);
+  });
+  if(reset) reset.addEventListener('click',()=>{ stopPipe(); renderPipe(0); });
+  renderPipe(0);
+}
+function stopPipe(){
+  clearInterval(pipeTimer); pipeTimer=null;
+  const play=$('#pipePlay'); if(play) play.textContent='Durchlauf starten';
+}
+buildPipe();
+
+const LEVELS=[
+  {name:'Original',desc:'Die Brücke, wie sie ist: acht Attribute, volle Komplexität.',loss:0},
+  {name:'Modell 1',desc:'Erklärmodell: Form, Funktion, Kontext. Der Rest wird Präterition.',loss:25},
+  {name:'Modell 2',desc:'Modell des Modells: nur noch Tragwerk und Last.',loss:50},
+  {name:'Modell 3',desc:'Achslinie: ein Strich mit zwei Auflagern. Maximal reduziert.',loss:75}
+];
+let levels=2;
+function renderChain(){
+  const box=$('#chain'); if(!box) return;
+  box.innerHTML=LEVELS.map((l,i)=>{
+    const on=i<levels;
+    const h=[100,72,46,26][i];
+    return '<div class="chain-card'+(on?'':' off')+'"><div class="lvl">'+(i===0?'Original':'Ebene '+i)+'</div><h4>'+l.name+'</h4><p>'+l.desc+'</p><div class="chain-mini"><i style="height:'+h+'%"></i></div><div class="loss">'+(i===0?'0 % Verkürzung':l.loss+' % Verkürzung')+'</div></div>';
+  }).join('');
+  const note=$('#chainNote'); if(note) note.textContent=levels===1?'Original':('Original → '+LEVELS[levels-1].name+' · '+LEVELS[levels-1].loss+' % Verkürzung');
+  const add=$('#chainAdd'); if(add){ add.disabled=levels>=4; add.style.opacity=levels>=4?'.45':'1'; }
+}
+function buildChain(){
+  const add=$('#chainAdd'), reset=$('#chainReset');
+  if(add) add.addEventListener('click',()=>{ if(levels<4){ levels++; renderChain(); } });
+  if(reset) reset.addEventListener('click',()=>{ levels=2; renderChain(); });
+  renderChain();
+}
+buildChain();
+
+const ORIG_MEASURE=ATTRS.map(a=>a.label);
+const MODEL_MEASURE=[
+  {id:'geometrie',label:'Idealisierte Geometrie',extra:false},
+  {id:'last',label:'Norm-Last',extra:false},
+  {id:'achse',label:'Achslinie',extra:true},
+  {id:'massstab',label:'Maßstab',extra:true},
+  {id:'legende',label:'Legende',extra:true}
+];
+let mKept=new Set(['farbe','form','gewicht','funktion','kontext']);
+let mExtra=new Set(['achse']);
+function renderMeasure(){
+  $$('#origPick .attr').forEach(b=>{ const on=mKept.has(b.dataset.attr); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  $$('#modelPick .attr').forEach(b=>{ const def=MODEL_MEASURE.find(x=>x.id===b.dataset.attr); const on=def&&!def.extra?true:mExtra.has(b.dataset.attr); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  const kept=mKept.size, total=ORIG_MEASURE.length;
+  const pre=total-kept;
+  const matched=MODEL_MEASURE.filter(m=>!m.extra).length;
+  const extras=mExtra.size;
+  const p2=matched+extras;
+  const abun=p2>0?extras/p2:0;
+  $('#mKeep').textContent=kept+' / '+total;
+  $('#mPre').textContent=pre+' / '+total;
+  $('#mAbun').textContent=extras+' / '+p2;
+  $('#barKeep').style.width=(kept/total*100)+'%';
+  $('#barPre').style.width=(pre/total*100)+'%';
+  $('#barAbun').style.width=(abun*100)+'%';
+  const note=$('#measureNote');
+  if(note){
+    let txt='Das Modell erfasst '+kept+' von '+total+' Original-Attributen. ';
+    txt+=pre===0?'Es lässt nichts weg — ein Isomorphie-Grenzfall. ':'Es lässt '+pre+' weg (Präterition). ';
+    txt+=extras===0?'Es führt keine zusätzlichen Modell-Attribute ein. ':'Es führt '+extras+' zusätzliche Modell-Attribute ein (Abundanz). ';
+    txt+=pre>4?'Die Verkürzung ist stark: gut für einen Zweck, riskant für einen anderen.':(abun>.5?'Die Abundanz ist hoch: Das Modell trägt Ballast, der im Original keine Entsprechung hat.':'Die Balance ist typisch für ein brauchbares Erklärmodell.');
+    note.textContent=txt;
+  }
+}
+function buildMeasure(){
+  const o=$('#origPick'), m=$('#modelPick'); if(!o||!m) return;
+  o.innerHTML=ORIG_MEASURE.map((label,i)=>'<button class="attr" data-attr="'+ATTRS[i].id+'"><span class="tick"></span>'+label+'</button>').join('');
+  m.innerHTML=MODEL_MEASURE.map(a=>'<button class="attr'+(a.extra?' extra':' matched')+'" data-attr="'+a.id+'"><span class="tick"></span>'+a.label+'</button>').join('');
+  $$('#origPick .attr').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.attr; if(mKept.has(id)){ if(mKept.size===1){ toast('Mindestens ein Original-Attribut muss erfasst bleiben.'); return; } mKept.delete(id); } else mKept.add(id); renderMeasure(); }));
+  $$('#modelPick .attr').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.attr; const def=MODEL_MEASURE.find(x=>x.id===id); if(def&&!def.extra) return; if(mExtra.has(id)) mExtra.delete(id); else mExtra.add(id); renderMeasure(); }));
+  renderMeasure();
+}
+buildMeasure();
+})();
+</script>
+</body>
+</html>
