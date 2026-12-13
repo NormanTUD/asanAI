@@ -167,6 +167,7 @@
   var tipTimer = 0;
   var tipTerm = null;
   var cueObserver = null;
+  var lastDepthHTML = "";
   var cueSuppressUntil = 0;
   var cuesArmed = false;
   var ignoreScroll = false;
@@ -920,6 +921,7 @@
             '<div class="ls-demo-body"><div class="ls-demo" id="ls-demo"></div><div class="ls-demo-loader" id="ls-demo-loader" hidden role="status" aria-live="polite"><span class="ls-demo-loader-label" aria-hidden="true">' + (LANG === "de" ? "Demo lädt …" : "Loading demo …") + '</span><span class="ls-sr-only">' + (LANG === "de" ? "Demo lädt …" : "Loading demo …") + '</span></div></div>' +
             '<div class="ls-stage-foot"><span class="ls-nav-hint" id="ls-nav-hint" aria-hidden="true" hidden><span class="ls-nav-hint-keys"><kbd>←</kbd><kbd>→</kbd></span><span class="ls-nav-hint-touch"><i></i></span><span class="ls-nav-hint-label">' + esc(t("navHint")) + '</span></span><span class="ls-credit" id="ls-credit"></span></div>' +
           '</section>' +
+          '<section class="ls-sources-stage" id="ls-sources-stage" aria-label="' + esc(t("sources")) + '" hidden></section>' +
         '</main>' +
         '<div class="ls-bottom-nav"><button type="button" class="ls-btn ls-btn--green ls-btn--nav" id="ls-prev" data-no-height-test="1">' + esc(t("back")) + '</button><button type="button" class="ls-btn ls-btn--green ls-btn--nav" id="ls-next" data-no-height-test="1">' + esc(t("forward")) + '</button></div>' +
         '<div class="ls-cal-overlay" id="ls-calendar" hidden><div class="ls-cal-panel" role="dialog" aria-modal="true" aria-label="' + esc(t("calendarTitle")) + '"><div class="ls-cal-head"><b>' + esc(t("calendarTitle")) + '</b><span class="ls-cal-tools"><input type="search" class="ls-cal-search" id="ls-calendar-search" placeholder="' + esc(t("calendarSearch")) + '" aria-label="' + esc(t("calendarSearch")) + '" autocomplete="off" spellcheck="false"><button type="button" class="ls-btn ls-btn--tiny" id="ls-calendar-close" data-no-height-test="1" aria-label="' + esc(t("close")) + '">×</button></span></div><div class="ls-cal-grid" id="ls-calendar-grid"></div>' +
@@ -968,6 +970,7 @@
     els.editBtn = root.querySelector("#ls-edit-btn");
     els.openAllBoxes = root.querySelector("#ls-open-all-boxes");
     els.stage = root.querySelector("#ls-stage");
+    els.sourcesStage = root.querySelector("#ls-sources-stage");
     els.stageKicker = root.querySelector("#ls-stage-kicker");
     els.stageTitle = root.querySelector("#ls-stage-title");
     els.demo = root.querySelector("#ls-demo");
@@ -1402,7 +1405,8 @@
     }
     renderCues(s);
     var depth = depthTree(view.groups);
-    if (els.extras.innerHTML !== depth) {
+    if (lastDepthHTML !== depth) {
+      lastDepthHTML = depth;
       els.extras.innerHTML = depth;
       bindTerms(els.extras);
       els.extras.querySelectorAll("[data-control]").forEach(function (input) {
@@ -1421,7 +1425,47 @@
       bindTerms(els.watch);
     }
     els.watch.hidden = !doc.watch;
+    syncSourceStage();
     scheduleTypeset();
+  }
+
+  function stackSources() {
+    if (!window.matchMedia) return false;
+    return window.matchMedia("(max-width: 980px), (max-height: 620px)").matches;
+  }
+
+  function syncSourceStage() {
+    if (!els.sourcesStage || !els.extras) return;
+    var compact = stackSources() && !state.edit;
+    var groups = Array.prototype.filter.call(els.extras.querySelectorAll(".ls-qgroup"), function (g) {
+      return !!g.querySelector(".ls-sources");
+    });
+    if (compact) {
+      if (groups.length) {
+        els.sourcesStage.innerHTML = "";
+        groups.forEach(function (g) {
+          if (!g.hasAttribute("data-stack-open")) g.setAttribute("data-stack-open", g.open ? "1" : "0");
+          g.open = true;
+          els.sourcesStage.appendChild(g);
+        });
+      }
+      els.sourcesStage.hidden = !els.sourcesStage.querySelector(".ls-qgroup");
+    } else {
+      var moved = els.sourcesStage.querySelectorAll(".ls-qgroup");
+      if (moved.length) {
+        var target = els.extras.querySelector(".ls-depth-tree > .ls-deepbox--root") || els.extras;
+        Array.prototype.forEach.call(moved, function (g) {
+          if (g.hasAttribute("data-stack-open")) {
+            g.open = g.getAttribute("data-stack-open") === "1";
+            g.removeAttribute("data-stack-open");
+          }
+          target.appendChild(g);
+        });
+      }
+      els.sourcesStage.innerHTML = "";
+      els.sourcesStage.hidden = true;
+    }
+    els.extras.hidden = !els.extras.querySelector(".ls-qgroup, .ls-qnested");
   }
 
   function clearInlineModeUi() {
@@ -4044,10 +4088,17 @@
     });
     window.addEventListener("resize", function () {
       hideTip();
+      syncSourceStage();
       if (demo && demo.resize) demo.resize();
       lastCenteredDay = -1;
       requestAnimationFrame(function () { updateRailOverflow(); centerActiveDay(true); });
     });
+    if (window.matchMedia) {
+      var stackMq = window.matchMedia("(max-width: 980px), (max-height: 620px)");
+      var onStackChange = function () { syncSourceStage(); };
+      if (stackMq.addEventListener) stackMq.addEventListener("change", onStackChange);
+      else if (stackMq.addListener) stackMq.addListener(onStackChange);
+    }
   }
 
   function colors() {

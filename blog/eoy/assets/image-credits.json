@@ -169,6 +169,14 @@
 			"license": "CC BY 4.0",
 			"source": "https://arxiv.org/abs/2310.02207",
 			"figure": "Figure 10"
+		},
+		{
+			"src": "inceptionism_dumbbells.png",
+			"title": "Inceptionism dream of a dumbbell held by a weightlifter's arm",
+			"author": "Alexander Mordvintsev, Christopher Olah, Mike Tyka",
+			"license": "CC BY 4.0",
+			"source": "https://research.google/blog/inceptionism-going-deeper-into-neural-networks/",
+			"literatureKey": "mordvintsev2015inceptionism"
 		}
 	]
 }

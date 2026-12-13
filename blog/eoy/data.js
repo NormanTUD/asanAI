@@ -2912,10 +2912,28 @@
     sources: spacetimeSpace.sources
   });
 
+  var spacetimeDreams = {
+    kicker: DE ? "Bildmodell" : "Image model",
+    title: DE ? "Was ein Bildmodell über eine Hantel denkt" : "What an image model thinks about a dumbbell",
+    teaser: DE
+      ? "Bisher ging es um Sprachmodelle. Inceptionism zeigt an einem Bildmodell, welche Regelmäßigkeiten es aus seinen Trainingsbildern gelernt hat. Auch Bildmodelle entwickeln so ein statistisches Weltmodell.\n\nDie Bilder entstehen durch Gradientenaufstieg auf der Eingabe: Die Gewichte bleiben fest, die Pixel ändern sich, bis eine gewählte Klasse stark reagiert.\n\nGefragt nach einer Hantel, zeigte das Netz 2015 meist einen Arm oder Gewichtheber: Hanteln kamen in den Trainingsbildern fast immer mit Menschen vor. Das Netz hat die Kopplung mitgelernt. Sprachmodelle lernen ähnliche Muster aus Text, dort aber verteilt über Milliarden Gewichte."
+      : "Until now we have looked at language models. Inceptionism shows, in an image model, which regularities it learned from its training images. Image models also develop a statistical world model.\n\nThe images are made by gradient ascent on the input: the weights stay fixed, the pixels change until a chosen class responds strongly.\n\nAsked for a dumbbell, the network in 2015 usually showed an arm or a weightlifter: dumbbells in the training images almost always came with people. It learned the coupling. Language models learn similar patterns from text, but spread across billions of weights.",
+    watch: DE ? "Betrachte die Hantel und den Arm. In den Trainingsdaten kamen sie fast immer gemeinsam vor; das Netz hat diese Kopplung übernommen." : "Look at the dumbbell and the arm. In the training data they almost always occurred together; the network adopted this coupling.",
+    demoState: { scene: "inceptionism", mode: "dumbbell" },
+    context: "",
+    deep: DE ? "Klassenvisualisierung startet aus Rauschen und maximiert eine Klasse; DeepDream startet aus einem echten Foto und verstärkt, was eine Schicht bereits erkennt. In beiden Fällen bleiben die Gewichte fest, und der Gradientenaufstieg läuft über die Pixel. Das Hantelbild stammt aus dem Originalessay von 2015." : "Class visualisation starts from noise and maximises a class; DeepDream starts from a real photo and amplifies what a layer already detects. In both cases the weights stay fixed, and gradient ascent runs over the pixels. The dumbbell image comes from the original 2015 essay.",
+    boxes: [
+      box("st-dream-method", DE ? "Methode" : "Method", DE ? "Eingabe statt Gewichte" : "Input instead of weights", DE ? "Inceptionism hält die Gewichte fest und verändert die Pixel. Ein Gradientenaufstieg erhöht die Aktivierung einer gewählten Klasse oder Schicht. Das Bild ist die Antwort des Netzes auf die Frage, welche Eingabe diesen Detektor am stärksten reizt." : "Inceptionism keeps the weights fixed and changes the pixels. Gradient ascent increases the activation of a chosen class or layer. The image is the network's answer to the question of which input excites that detector most."),
+      box("st-dream-world", DE ? "Weltmodell" : "World model", DE ? "Was das Bild zeigt" : "What the image shows", DE ? "Das Bild zeigt die Verteilung der Trainingsdaten, keinen Beweis für Bewusstsein oder ein Verständnis des Begriffs. Es macht eine gelernte Kopplung sichtbar: Hantel und Arm gehören für dieses Netz zusammen." : "The image shows the distribution of the training data, not proof of consciousness or an understanding of the concept. It makes a learned coupling visible: for this network, dumbbell and arm belong together."),
+      box("st-dream-llm", DE ? "Sprachmodell" : "Language model", DE ? "Ähnliche Muster, schwerer sichtbar" : "Similar patterns, harder to see", DE ? "Auch ein Sprachmodell lernt Kopplungen aus seinen Daten: welche Wörter, Rollen und Situationen gemeinsam vorkommen. Diese Muster liegen verteilt über Milliarden Gewichte. Sichtbar werden sie über Probes, gezielte Eingaben oder Vergleiche, nicht in einem einzelnen Bild." : "A language model also learns couplings from its data: which words, roles, and situations occur together. These patterns are spread across billions of weights. They become visible through probes, targeted inputs, or comparisons, not in a single image.")
+    ],
+    sources: [{ label: "Mordvintsev, Olah & Tyka (2015), Inceptionism: Going Deeper into Neural Networks", url: "https://research.google/blog/inceptionism-going-deeper-into-neural-networks/", why: { de: "Originalessay mit dem Hantel-Beispiel, CC BY 4.0.", en: "Original essay with the dumbbell example, CC BY 4.0." } }]
+  };
+
   var spacetimeStep = {
     kicker: DE ? "Weltkarte" : "World map",
     title: DE ? "Raum und Zeit im Modell" : "Space and time in the model",
-    substeps: [spacetimeSpace, spacetimeSpace3D, spacetimeSpaceWarp, spacetimeTime]
+    substeps: [spacetimeSpace, spacetimeSpace3D, spacetimeSpaceWarp, spacetimeTime, spacetimeDreams]
   };
 
   var steps = [introSteps[0], bausteineStep, gaussDataStep, tokenizeExamplesStep, tokenizeBpeStep, embeddingMergeStep, manifoldSteps[0], positionStep, attentionMergeStep, qkvStep, codeAttentionStep, inductionStep, neuralActivationStep, neuralNeuronStep, neuralLossStep, neuralLargeStep, neuralMlpStep, ffnStep, residualSteps[0], unembedStep, crossEntropyStep, introSteps[1], meadowSteps[0], worldModelStep, spacetimeStep, agentsCombinedStep, hallucinationStep, historySteps[0], philosophySteps[0], aiSocietyStep, consciousnessStep];

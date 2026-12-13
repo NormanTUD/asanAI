@@ -65,6 +65,47 @@
     } catch (e) {}
   }
 
+  function legalRectIn(links) {
+    for (var i = 0; i < links.length; i++) {
+      var href = (links[i].getAttribute("href") || "").toLowerCase();
+      if (href.indexOf("imprint") === -1 && href.indexOf("impressum") === -1) continue;
+      var el = links[i].closest ? links[i].closest("footer, .site-footer, nav") : null;
+      if (!el) el = links[i].parentElement;
+      if (!el) continue;
+      var cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2) return r;
+    }
+    return null;
+  }
+
+  function legalRect() {
+    return legalRectIn(document.querySelectorAll("footer a[href], .site-footer a[href]")) ||
+      legalRectIn(document.querySelectorAll("a[href]"));
+  }
+
+  function bottomFor(btn) {
+    var bottom = 14;
+    var footer = legalRect();
+    if (!footer) return bottom;
+    var h = btn.offsetHeight || 44;
+    var top = window.innerHeight - bottom - h;
+    if (footer.top < window.innerHeight - bottom && footer.bottom > top) {
+      bottom = Math.max(14, window.innerHeight - footer.top + 10);
+    }
+    return bottom;
+  }
+
+  function placeButtons(prev, next) {
+    if (prev && !prev.hidden && prev.style.display !== "none") {
+      prev.style.setProperty("bottom", bottomFor(prev) + "px", "important");
+    }
+    if (next && !next.hidden && next.style.display !== "none") {
+      next.style.setProperty("bottom", bottomFor(next) + "px", "important");
+    }
+  }
+
   function install() {
     if (window.__navFixInstalled) return;
     window.__navFixInstalled = true;
@@ -101,6 +142,7 @@
       var p = ready && canPrev(), n = ready && canNext();
       prev.style.setProperty("display", p ? "inline-flex" : "none", "important");
       next.style.setProperty("display", n ? "inline-flex" : "none", "important");
+      placeButtons(prev, next);
       pop(prev, p); pop(next, n);
       try {
         if (window.parent && window.parent !== window) {
@@ -117,6 +159,9 @@
     document.addEventListener("visibilitychange", update);
     document.addEventListener("keyup", function () { setTimeout(update, 0); });
     window.addEventListener("resize", update);
+    window.addEventListener("scroll", function () {
+      requestAnimationFrame(function () { placeButtons(prev, next); });
+    }, { passive: true, capture: true });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install, { once: true });
