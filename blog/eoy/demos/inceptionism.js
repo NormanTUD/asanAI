@@ -18,7 +18,7 @@
       ".ls-inc-kicker{font:700 var(--ls-fs-micro)/1.2 'Open Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ls-muted)}" +
       ".ls-inc-ask,.ls-inc-got{font:700 clamp(15px,1.5vw,20px)/1.25 'Barlow','Open Sans',sans-serif;color:var(--ls-ink)}" +
       ".ls-inc-got{color:var(--ls-petrol)}" +
-      ".ls-inc-arrow{font:400 20px/1 'Open Sans',sans-serif;color:var(--ls-muted);margin:2px 0 8px}" +
+      ".ls-inc-shown{margin-top:8px}" +
       ".ls-inc-note{margin:10px 0 0;font:400 var(--ls-fs-ui)/1.5 'Open Sans',sans-serif;color:var(--ls-muted);border-left:3px solid var(--ls-petrol);padding-left:9px}" +
       "@media(max-width:680px){.ls-inc-scene{padding:2px 0 0}.ls-inc-frame{grid-template-columns:1fr;gap:8px}.ls-inc-figure{padding:6px}.ls-inc-side{padding:10px}.ls-inc-imgwrap{min-height:180px}}";
     document.head.appendChild(style);
@@ -50,10 +50,9 @@
         '<aside class="ls-inc-side">' +
           '<span class="ls-inc-kicker">' + L("Gefragt", "Asked for") + '</span>' +
           '<b class="ls-inc-ask">' + L("eine Hantel", "a dumbbell") + '</b>' +
-          '<span class="ls-inc-arrow" aria-hidden="true">→</span>' +
-          '<span class="ls-inc-kicker">' + L("Gezeigt", "Shown") + '</span>' +
+          '<span class="ls-inc-kicker ls-inc-shown">→ ' + L("Gezeigt", "Shown") + '</span>' +
           '<b class="ls-inc-got">' + L("eine Hantel mit Arm", "a dumbbell with an arm") + '</b>' +
-          '<p class="ls-inc-note">' + L("Für dieses Netz gehört der Arm zur Hantel: In den Trainingsbildern hob fast immer ein Mensch die Hantel.", "For this network the arm belongs to the dumbbell: in the training images a person almost always lifted it.") + '</p>' +
+          '<p class="ls-inc-note">' + L("Für dieses Netz gehört der Arm zur Hantel:<br>In den Trainingsbildern hob fast immer ein Mensch die Hantel.", "For this network the arm belongs to the dumbbell:<br>in the training images a person almost always lifted it.") + '</p>' +
         '</aside>' +
       '</div>';
     root.appendChild(el);
