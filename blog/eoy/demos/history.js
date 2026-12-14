@@ -109,6 +109,10 @@
           { src: "../mcculloch_pitts_neuron.png", alt: "Diagramm einer McCulloch-Pitts-Zelle", cap: "McCulloch-Pitts-Zelle. Adrian Lange, CC BY-SA 3.0.", href: "https://commons.wikimedia.org/wiki/File:Diagram_of_a_McCulloch-Pitts-cell.svg" },
           { src: "../walter_pitts_1954.jpg", alt: "Walter Pitts an einer Tafel, 1954", cap: "Walter Pitts, 1954. Francis Bello, Public Domain.", href: "https://commons.wikimedia.org/wiki/File:1954_Walter_Pitts_and_a_blackboard.jpg" }
         ],
+        videos: [
+          { src: "https://www.youtube-nocookie.com/embed/sCjU0ZoLoGM", url: "https://www.youtube.com/watch?v=sCjU0ZoLoGM", title: "Das traurige Leben von Walter Pitts", label: "Das traurige Leben von Walter Pitts" },
+          { src: "https://www.youtube-nocookie.com/embed/8Wdz1Tj5084", url: "https://www.youtube.com/watch?v=8Wdz1Tj5084", title: "Interview mit Warren McCulloch", label: "Interview mit Warren McCulloch" }
+        ],
         sources: [
           { label: "McCulloch & Pitts (1943), A Logical Calculus of the Ideas Immanent in Nervous Activity", url: "https://doi.org/10.1007/BF02478259" },
           { label: "Hebb (1949), The Organization of Behavior", url: "https://archive.org/details/organizationofbe0000hebb" },
@@ -279,6 +283,10 @@
           { src: "../mcculloch_pitts_neuron.png", alt: "Diagram of a McCulloch-Pitts cell", cap: "McCulloch-Pitts cell. Adrian Lange, CC BY-SA 3.0.", href: "https://commons.wikimedia.org/wiki/File:Diagram_of_a_McCulloch-Pitts-cell.svg" },
           { src: "../walter_pitts_1954.jpg", alt: "Walter Pitts at a blackboard, 1954", cap: "Walter Pitts, 1954. Francis Bello, public domain.", href: "https://commons.wikimedia.org/wiki/File:1954_Walter_Pitts_and_a_blackboard.jpg" }
         ],
+        videos: [
+          { src: "https://www.youtube-nocookie.com/embed/sCjU0ZoLoGM", url: "https://www.youtube.com/watch?v=sCjU0ZoLoGM", title: "The sad life of Walter Pitts", label: "The sad life of Walter Pitts" },
+          { src: "https://www.youtube-nocookie.com/embed/8Wdz1Tj5084", url: "https://www.youtube.com/watch?v=8Wdz1Tj5084", title: "Interview with Warren McCulloch", label: "Interview with Warren McCulloch" }
+        ],
         sources: [
           { label: "McCulloch & Pitts (1943), A Logical Calculus of the Ideas Immanent in Nervous Activity", url: "https://doi.org/10.1007/BF02478259" },
           { label: "Hebb (1949), The Organization of Behavior", url: "https://archive.org/details/organizationofbe0000hebb" },
@@ -428,6 +436,17 @@
         return '<p class="ls-time-text">' + api.esc(part.replace(/\n+/g, " ")) + '</p>';
       }).join("");
     }
+    function videosHTML(e) {
+      if (!e.videos || !e.videos.length) return "";
+      return '<div class="ls-time-videos">' + e.videos.map(function (v) {
+        return '<figure class="ls-closing-video">' +
+          '<div class="ls-closing-video-frame">' +
+            '<iframe src="' + api.esc(v.src) + '" title="' + api.esc(v.title) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+          '</div>' +
+          '<figcaption>' + api.esc(v.label) + ' · <a href="' + api.esc(v.url) + '" target="_blank" rel="noopener">YouTube</a></figcaption>' +
+        '</figure>';
+      }).join("") + '</div>';
+    }
     function sourcesHTML(e) {
       var ss = e.sources || (e.source ? [e.source] : []);
       if (!ss.length) return "";
@@ -455,6 +474,7 @@
           '<div class="ls-time-year">' + api.esc(e.year) + '</div>' +
           '<h3 class="ls-time-title">' + api.esc(e.title) + '</h3>' +
           textHTML(e.text) +
+          videosHTML(e) +
           (hasInlineDiagram ? '<div class="ls-time-diagram-inline">' + diagramHTML(e.diagram) + '</div>' : '') +
           sourcesHTML(e) +
         '</div>';
