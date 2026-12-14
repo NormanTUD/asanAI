@@ -1,618 +1,1048 @@
 <!DOCTYPE html>
+
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="History: eine visuelle Reise von den ersten Kerben im Knochen bis zum nächsten Token.">
-<meta name="theme-color" content="#05070f">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta content="History: eine visuelle Reise von den ersten Kerben im Knochen bis zum nächsten Token." name="description"/>
+<meta content="#05070f" name="theme-color"/>
 <title>HISTORY · Eine kurze Geschichte der künstlichen Intelligenz</title>
-<link rel="stylesheet" href="history_deck.css">
+<link href="history_deck.css" rel="stylesheet"/>
 </head>
 <body>
-
-<div id="loader" aria-hidden="true">
-	<div class="loader-inner">
-		<div class="loader-eyebrow">asanAI · Vortrag</div>
-		<div class="loader-title">HISTORY</div>
-		<div class="loader-line"><i id="loader-fill"></i></div>
-		<div class="loader-sub">Kerben, Zahnräder, Neuronen, Token</div>
-	</div>
+<div aria-hidden="true" id="loader">
+<div class="loader-inner">
+<div class="loader-eyebrow" data-de="asanAI · Vortrag" data-en="asanAI · lecture">asanAI · Vortrag</div>
+<div class="loader-title">HISTORY</div>
+<div class="loader-line"><i id="loader-fill"></i></div>
+<div class="loader-sub" data-de="Kerben, Zahnräder, Neuronen, Token" data-en="Notches, gears, neurons, tokens">Kerben, Zahnräder, Neuronen, Token</div>
 </div>
-
+</div>
 <div id="progress-bar"></div>
-
 <header class="deck-chrome">
-	<div class="brand"><b>HISTORY</b><span>asanAI</span></div>
-	<div class="chrome-actions">
-		<button id="btn-auto" type="button" title="Auto (A)" aria-label="Automatisch abspielen">AUTO</button>
-		<button id="btn-overview" type="button" title="Übersicht (O)" aria-label="Folienübersicht">▦</button>
-		<button id="btn-quotes" type="button" title="Zitate (Z)" aria-label="Zitate">“</button>
-		<button id="btn-full" type="button" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
-	</div>
-</header>
-
-<main id="presentation">
-
-	<section class="slide slide--title active" data-title="Titel">
-		<div class="bg bg--deep"><img src="../hubble_ultra_deep_field.jpg" alt="Hubble Ultra Deep Field"></div>
-		<div class="veil veil--title"></div>
-		<div class="stars" id="stars"></div>
-		<div class="slide-inner title-layout">
-			<div class="auto-step" data-at="1">
-				<div class="eyebrow">13,8 Milliarden Jahre in 20 Minuten</div>
-				<h1 class="display">HISTORY</h1>
-			</div>
-			<div class="auto-step" data-at="2">
-				<p class="title-sub">Eine kurze Geschichte der künstlichen Intelligenz</p>
-			</div>
-			<div class="auto-step" data-at="3">
-				<p class="lede">Von den Kerben im Knochen bis zum nächsten Token.</p>
-			</div>
-			<div class="auto-step title-foot" data-at="4">
-				<span>history.php</span><span>untold_history I, II, III</span><span>22 Folien</span>
-			</div>
-		</div>
-		<div class="corner-mark">01</div>
-	</section>
-
-	<section class="slide" data-title="13,8 Milliarden Jahre" data-demo="timeline">
-		<div class="bg"><img src="../wmap_cmb.png" alt="WMAP-Karte des kosmischen Mikrowellenhintergrunds"></div>
-		<div class="veil"></div>
-		<div class="slide-inner">
-			<div class="split-head">
-				<div>
-					<div class="eyebrow auto-step" data-at="1">Der Anfang</div>
-					<h2 class="auto-step" data-at="1">Alles hängt<br>mit allem zusammen.</h2>
-				</div>
-				<p class="side-note auto-step" data-at="2">Eine Geschichte der KI beginnt nicht beim Computer. Sie beginnt bei der Frage, warum überhaupt etwas existiert.</p>
-			</div>
-			<ol class="timeline" aria-label="Zeitstrahl vom Urknall bis ChatGPT">
-				<li class="tl-node auto-step" data-at="1"><b>13,8 Mrd</b><span>Urknall</span></li>
-				<li class="tl-node auto-step" data-at="2"><b>3,5 Mrd</b><span>erste Zellen</span></li>
-				<li class="tl-node auto-step" data-at="2"><b>520 Mio</b><span>erstes Gehirn</span></li>
-				<li class="tl-node auto-step" data-at="3"><b>3,3 Mio</b><span>erste Werkzeuge</span></li>
-				<li class="tl-node auto-step" data-at="3"><b>43.000</b><span>erste Kerben</span></li>
-				<li class="tl-node auto-step" data-at="4"><b>1956</b><span>Dartmouth</span></li>
-				<li class="tl-node tl-node--hot auto-step" data-at="5"><b>2022</b><span>ChatGPT</span></li>
-			</ol>
-			<div class="auto-step quote-line" data-at="5">
-				<span>„Warum ist überhaupt etwas und nicht vielmehr nichts?“</span>
-				<cite>Leibniz; Heidegger, 1935</cite>
-			</div>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Kerben im Knochen" data-demo="tally">
-		<div class="bg"><img src="../cave_hands.jpg" alt="Handnegative in einer Höhle"></div>
-		<div class="veil veil--strong"></div>
-		<div class="slide-inner">
-			<div class="eyebrow auto-step" data-at="1">43.000 · 27.000 · 20.000 v. Chr.</div>
-			<h2 class="auto-step" data-at="1">Zählen wird<br>gegenständlich.</h2>
-			<div class="bone-row">
-				<article class="bone-card auto-step" data-at="2">
-					<img src="../lebombo.jpg" alt="Lebombo-Knochen">
-					<div class="bone-meta"><b>Lebombo</b><span>29 Kerben · ~43.000 v. Chr.</span></div>
-					<div class="tally" data-tally="29" aria-hidden="true"></div>
-				</article>
-				<article class="bone-card auto-step" data-at="3">
-					<img src="../vestonice_wolf_bone.jpg" alt="Wolfsknochen von Dolní Věstonice">
-					<div class="bone-meta"><b>Dolní Věstonice</b><span>55 Kerben · ~27.000 v. Chr.</span></div>
-					<div class="tally" data-tally="55" aria-hidden="true"></div>
-				</article>
-				<article class="bone-card auto-step" data-at="4">
-					<img src="../ishango.jpg" alt="Ishango-Knochen">
-					<div class="bone-meta"><b>Ishango</b><span>11 · 13 · 17 · 19 · ~20.000 v. Chr.</span></div>
-					<div class="tally tally--prime" data-tally="19" aria-hidden="true"></div>
-				</article>
-			</div>
-			<p class="footline auto-step" data-at="5">Externer Speicher für Zahlen. Der erste Schritt aus dem Kopf hinaus.</p>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Antikythera" data-demo="gears">
-		<div class="bg"><img src="../antikythera.jpg" alt="Fragmente des Mechanismus von Antikythera"></div>
-		<div class="veil veil--left"></div>
-		<div class="slide-inner gear-layout">
-			<div class="gear-copy">
-				<div class="eyebrow auto-step" data-at="1">ca. 100 v. Chr.</div>
-				<h2 class="auto-step" data-at="1">Zahnräder<br>für den Himmel.</h2>
-				<ul class="fact-list">
-					<li class="auto-step" data-at="2"><b>30+</b> ineinandergreifende Bronzezahnräder</li>
-					<li class="auto-step" data-at="3"><b>Jahrzehnte</b> im Voraus: Sonne, Mond, Finsternisse</li>
-					<li class="auto-step" data-at="4"><b>1000 Jahre</b> lang ging das Wissen verloren</li>
-				</ul>
-			</div>
-			<div class="gear-stage" aria-hidden="true">
-				<svg viewBox="0 0 620 620" class="gears">
-					<g class="gear gear-a">
-						<circle cx="310" cy="310" r="168" class="gear-teeth"/>
-						<circle cx="310" cy="310" r="140" class="gear-rim"/>
-						<g class="spokes"><line x1="310" y1="170" x2="310" y2="450"/><line x1="170" y1="310" x2="450" y2="310"/><line x1="211" y1="211" x2="409" y2="409"/><line x1="409" y1="211" x2="211" y2="409"/></g>
-						<circle cx="310" cy="310" r="20" class="gear-hub"/>
-					</g>
-					<g class="gear gear-b">
-						<circle cx="482" cy="188" r="92" class="gear-teeth"/>
-						<circle cx="482" cy="188" r="70" class="gear-rim"/>
-						<g class="spokes"><line x1="482" y1="118" x2="482" y2="258"/><line x1="412" y1="188" x2="552" y2="188"/><line x1="433" y1="139" x2="531" y2="237"/><line x1="531" y1="139" x2="433" y2="237"/></g>
-						<circle cx="482" cy="188" r="12" class="gear-hub"/>
-					</g>
-					<g class="gear gear-c">
-						<circle cx="152" cy="470" r="66" class="gear-teeth"/>
-						<circle cx="152" cy="470" r="48" class="gear-rim"/>
-						<g class="spokes"><line x1="152" y1="422" x2="152" y2="518"/><line x1="104" y1="470" x2="200" y2="470"/></g>
-						<circle cx="152" cy="470" r="9" class="gear-hub"/>
-					</g>
-				</svg>
-			</div>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Denken als Regel" data-demo="syllogism">
-		<div class="bg"><img src="../Sanzio_01_Plato_Aristotle.jpg" alt="Raffaels Schule von Athen"></div>
-		<div class="veil veil--left veil--strong"></div>
-		<div class="slide-inner syllogism-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">ca. 350 v. Chr.</div>
-				<h2 class="auto-step" data-at="1">Denken<br>als Regel.</h2>
-			</div>
-			<div class="syllogism" aria-label="Syllogismus">
-				<p class="auto-step" data-at="2">Alle Menschen sind sterblich.</p>
-				<p class="auto-step" data-at="3">Sokrates ist ein Mensch.</p>
-				<p class="syllogism-end auto-step" data-at="4">Also ist Sokrates sterblich.</p>
-			</div>
-			<aside class="mini-card auto-step" data-at="5">
-				<b>Pāṇini</b>
-				<span>Die erste generative Grammatik. Regeln erzeugen Sätze, wie ein Compiler Programme.</span>
-			</aside>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Denken als Maschine" data-demo="wheel">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner">
-			<div class="split-head">
-				<div>
-					<div class="eyebrow auto-step" data-at="1">1275 · 1685 · 1854</div>
-					<h2 class="auto-step" data-at="1">Denken wird<br>kombinierbar.</h2>
-				</div>
-				<p class="side-note auto-step" data-at="2">Llull dreht Begriffe. Leibniz will rechnen. Boole macht aus Wahrheit eine Algebra.</p>
-			</div>
-			<div class="triptych">
-				<figure class="tile auto-step" data-at="2">
-					<img src="../FigurScheiben.jpg" alt="Ramon Llulls drehbare Begriffsscheiben">
-					<figcaption><b>Llull, 1275</b><span>Ars Magna: Begriffe auf Scheiben</span></figcaption>
-					<div class="wheel-mini" aria-hidden="true"><i></i><i></i><i></i></div>
-				</figure>
-				<figure class="tile auto-step" data-at="3">
-					<img src="../Leibnizrechenmaschine.jpg" alt="Nachbau der Leibniz-Rechenmaschine">
-					<figcaption><b>Leibniz, 1685</b><span>Binärsystem und Rechenmaschine</span></figcaption>
-				</figure>
-				<figure class="tile auto-step" data-at="4">
-					<img src="../george_boole_portrait.jpg" alt="George Boole">
-					<figcaption><b>Boole, 1854</b><span>Wahr und falsch als 0 und 1</span></figcaption>
-				</figure>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="5">
-				<p>„Let us calculate! (Calculemus!)“</p>
-				<cite>Leibniz, 1685</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Lochkarten und Algorithmen" data-demo="punch">
-		<div class="bg"><img src="../jacquard_loom.jpg" alt="Jacquard-Webstuhl"></div>
-		<div class="veil veil--left"></div>
-		<div class="slide-inner punch-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1804 · 1837 · 1843</div>
-				<h2 class="auto-step" data-at="1">Lochkarten,<br>Muster, Algorithmen.</h2>
-				<p class="lede auto-step" data-at="2">Der Webstuhl liest Löcher. Babbage trennt Speicher und Rechenwerk. Ada schreibt das erste Programm.</p>
-			</div>
-			<div class="punch-stage">
-				<div class="punch-card auto-step" data-at="1" aria-hidden="true"><div class="punch-grid" id="punch-grid"></div></div>
-				<div class="portrait-pair">
-					<figure class="auto-step" data-at="3"><img src="../babbage.jpg" alt="Charles Babbage"><figcaption>Babbage</figcaption></figure>
-					<figure class="auto-step" data-at="4"><img src="../ada_lovelace_portrait.jpg" alt="Ada Lovelace"><figcaption>Lovelace</figcaption></figure>
-				</div>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="5">
-				<p>„The Analytical Engine weaves algebraic patterns just as the Jacquard-loom weaves flowers and leaves.“</p>
-				<cite>Ada Lovelace, 1843</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Turing" data-demo="tape">
-		<div class="bg"><img src="../turing.jpg" alt="Alan Turing"></div>
-		<div class="veil veil--right"></div>
-		<div class="slide-inner turing-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1936 · 1950</div>
-				<h2 class="auto-step" data-at="1">Eine Maschine<br>für alles.</h2>
-				<p class="lede auto-step" data-at="2">Ein Band, ein Kopf, endlich viele Regeln. Mehr braucht es nicht, um jede Berechnung zu beschreiben.</p>
-			</div>
-			<div class="tape-stage auto-step" data-at="2" aria-hidden="true">
-				<div class="tape">
-					<div class="tape-cells">
-						<span>0</span><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span>
-					</div>
-					<div class="tape-head"><i></i></div>
-					<div class="tape-read"></div>
-				</div>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="4">
-				<p>„I propose to consider the question, 'Can machines think?'“</p>
-				<cite>Turing, 1950</cite>
-			</blockquote>
-			<p class="footline auto-step" data-at="5">Im Beispiel der Arbeit rechnet der Computer 34.957 + 70.764 = 105.621. Absichtlich falsch.</p>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Die Zelle wird sichtbar" data-demo="cell">
-		<div class="bg"><img src="../cajal_cerebellum.jpg" alt="Cajals Zeichnung der Zellen des Kleinhirns"></div>
-		<div class="veil veil--left veil--strong"></div>
-		<div class="slide-inner cell-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1665 · 1888</div>
-				<h2 class="auto-step" data-at="1">Erst sehen,<br>dann rechnen.</h2>
-				<p class="lede auto-step" data-at="2">Hooke sieht Zellen im Kork. Cajal sieht einzelne Neuronen. Das Gehirn wird ein Netz aus diskreten Einheiten.</p>
-			</div>
-			<figure class="cork-card auto-step" data-at="3">
-				<img src="../micrographia_cork.jpg" alt="Hookes Zeichnung der Korkporen">
-				<figcaption>Hooke, Micrographia, 1665</figcaption>
-			</figure>
-			<blockquote class="quote-chip auto-step" data-at="4">
-				<p>„... these pores, or cells ... were indeed the first microscopical pores I ever saw.“</p>
-				<cite>Robert Hooke, 1665</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Das Neuron als Schalter" data-demo="neuron">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner neuron-layout">
-			<div class="neuron-copy">
-				<div class="eyebrow auto-step" data-at="1">1943 · 1949</div>
-				<h2 class="auto-step" data-at="1">Das Neuron<br>als Schalter.</h2>
-				<p class="lede auto-step" data-at="2">McCulloch und Pitts machen aus Nerven Logik. Hebb gibt dem Netz eine Lernregel.</p>
-				<blockquote class="quote-chip quote-chip--small auto-step" data-at="5">
-					<p>„What wires together, fires together.“</p>
-					<cite>Kurzformel zu Hebb, 1949</cite>
-				</blockquote>
-			</div>
-			<div class="neuron-stage auto-step" data-at="3" aria-hidden="true">
-				<svg viewBox="0 0 640 460" class="neuron-svg">
-					<g class="dendrites">
-						<path d="M250 230 C190 180 150 150 92 120"/>
-						<path d="M250 230 C190 240 140 260 78 288"/>
-						<path d="M250 230 C200 300 170 340 118 378"/>
-						<path d="M250 230 C300 170 360 140 420 108"/>
-						<path d="M250 230 C310 250 380 270 448 300"/>
-					</g>
-					<g class="soma">
-						<circle cx="280" cy="230" r="54"/>
-						<circle cx="280" cy="230" r="34" class="soma-core"/>
-					</g>
-					<path class="axon" d="M334 230 C420 230 470 230 552 230"/>
-					<circle class="terminal" cx="568" cy="230" r="10"/>
-					<g class="pulses"><circle class="pulse p1" cx="120" cy="150" r="6"/><circle class="pulse p2" cx="140" cy="268" r="6"/><circle class="pulse p3" cx="130" cy="360" r="6"/></g>
-				</svg>
-				<div class="neuron-tag">Schwelle θ</div>
-			</div>
-			<div class="portrait-strip auto-step" data-at="4">
-				<figure><img src="../mcculloch.png" alt="Warren McCulloch"><figcaption>McCulloch</figcaption></figure>
-				<figure><img src="../walter_pitts_1954.jpg" alt="Walter Pitts"><figcaption>Pitts</figcaption></figure>
-				<figure><img src="../mcculloch_pitts_neuron.png" alt="McCulloch-Pitts-Neuron"><figcaption>Logik-Neuron</figcaption></figure>
-			</div>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Das Perceptron" data-demo="perceptron">
-		<div class="bg"><img src="../Mark_I_perceptron.jpeg" alt="Mark I Perceptron"></div>
-		<div class="veil veil--right"></div>
-		<div class="slide-inner perceptron-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1958</div>
-				<h2 class="auto-step" data-at="1">Lernen<br>heißt Linie ziehen.</h2>
-				<p class="lede auto-step" data-at="2">Das Perceptron liest 400 Fotozellen. Es passt seine Gewichte an, bis eine Linie die Beispiele trennt.</p>
-			</div>
-			<div class="gate-card auto-step" data-at="3">
-				<div class="gate-title">OR</div>
-				<svg viewBox="0 0 260 220" class="gate-plot" aria-label="OR-Gatter, linear trennbar">
-					<line x1="24" y1="196" x2="236" y2="196" class="axis"/>
-					<line x1="24" y1="196" x2="24" y2="24" class="axis"/>
-					<circle cx="70" cy="150" r="10" class="pt neg"/>
-					<circle cx="70" cy="70" r="10" class="pt pos"/>
-					<circle cx="170" cy="150" r="10" class="pt pos"/>
-					<circle cx="170" cy="70" r="10" class="pt pos"/>
-					<line x1="38" y1="184" x2="198" y2="42" class="sep-line"/>
-					<text x="70" y="178">0,0</text><text x="170" y="178">1,0</text><text x="70" y="52">0,1</text><text x="170" y="52">1,1</text>
-				</svg>
-				<div class="gate-foot">linear trennbar</div>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="5">
-				<p>„Perceptrons might be fired to the planets as mechanical space explorers.“</p>
-				<cite>New York Times, 8 July 1958</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide slide--winter" data-title="XOR und der Winter" data-demo="xor">
-		<div class="veil veil--flat"></div>
-		<div class="snow" id="snow" aria-hidden="true"></div>
-		<div class="slide-inner xor-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1969 · 1973</div>
-				<h2 class="auto-step" data-at="1">Eine Linie<br>reicht nicht.</h2>
-				<p class="lede auto-step" data-at="2">XOR lässt sich nicht mit einer einzigen Geraden trennen. Minsky und Papert zeigen die Grenze. Lighthill zieht das Geld ab.</p>
-			</div>
-			<div class="gate-card gate-card--dark auto-step" data-at="3">
-				<div class="gate-title">XOR</div>
-				<svg viewBox="0 0 260 220" class="gate-plot" aria-label="XOR-Gatter, nicht linear trennbar">
-					<line x1="24" y1="196" x2="236" y2="196" class="axis"/>
-					<line x1="24" y1="196" x2="24" y2="24" class="axis"/>
-					<circle cx="70" cy="150" r="10" class="pt neg"/>
-					<circle cx="70" cy="70" r="10" class="pt pos"/>
-					<circle cx="170" cy="150" r="10" class="pt pos"/>
-					<circle cx="170" cy="70" r="10" class="pt neg"/>
-					<line x1="38" y1="184" x2="198" y2="42" class="sep-line sep-line--fail"/>
-					<text x="70" y="178">0,0</text><text x="170" y="178">1,0</text><text x="70" y="52">0,1</text><text x="170" y="52">1,1</text>
-				</svg>
-				<div class="gate-foot">keine Linie trennt T von F</div>
-			</div>
-			<blockquote class="quote-chip quote-chip--small auto-step" data-at="4">
-				<p>„In no part of the field have the discoveries made so far produced the major impact that was then promised.“</p>
-				<cite>Lighthill Report, 1973</cite>
-			</blockquote>
-			<div class="winter-badge auto-step" data-at="5">Erster KI-Winter</div>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Fehler rückwärts" data-demo="backprop">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner backprop-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1970 · 1974 · 1986</div>
-				<h2 class="auto-step" data-at="1">Fehler<br>rückwärts.</h2>
-				<p class="lede auto-step" data-at="2">Vorwärts läuft der Input durchs Netz. Der Fehler läuft zurück. Jedes Gewicht erfährt, in welche Richtung es besser wird.</p>
-			</div>
-			<div class="net-stage auto-step" data-at="3" aria-hidden="true">
-				<svg viewBox="0 0 620 360" class="net-svg">
-					<g class="net-links">
-						<line x1="120" y1="90" x2="280" y2="70"/><line x1="120" y1="90" x2="280" y2="180"/><line x1="120" y1="90" x2="280" y2="290"/>
-						<line x1="120" y1="180" x2="280" y2="70"/><line x1="120" y1="180" x2="280" y2="180"/><line x1="120" y1="180" x2="280" y2="290"/>
-						<line x1="120" y1="270" x2="280" y2="70"/><line x1="120" y1="270" x2="280" y2="180"/><line x1="120" y1="270" x2="280" y2="290"/>
-						<line x1="280" y1="70" x2="460" y2="180"/><line x1="280" y1="180" x2="460" y2="180"/><line x1="280" y1="290" x2="460" y2="180"/>
-					</g>
-					<g class="net-nodes">
-						<circle cx="120" cy="90" r="18"/><circle cx="120" cy="180" r="18"/><circle cx="120" cy="270" r="18"/>
-						<circle cx="280" cy="70" r="18"/><circle cx="280" cy="180" r="18"/><circle cx="280" cy="290" r="18"/>
-						<circle cx="460" cy="180" r="24" class="out-node"/>
-					</g>
-					<g class="flow-fwd"><circle class="flow-dot f1" cx="120" cy="90" r="5"/><circle class="flow-dot f2" cx="120" cy="180" r="5"/><circle class="flow-dot f3" cx="120" cy="270" r="5"/></g>
-					<g class="flow-back"><circle class="back-dot b1" cx="460" cy="180" r="6"/><circle class="back-dot b2" cx="280" cy="180" r="6"/><circle class="back-dot b3" cx="120" cy="180" r="6"/></g>
-					<text x="460" y="228" class="net-label">Fehler</text>
-				</svg>
-			</div>
-			<figure class="inline-portrait auto-step" data-at="4">
-				<img src="../david_rumelhart_portrait.jpg" alt="David Rumelhart">
-				<figcaption>Rumelhart, Hinton, Williams, 1986</figcaption>
-			</figure>
-			<p class="footline auto-step" data-at="5">Versteckte Schichten werden trainierbar. Deep Learning beginnt.</p>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Die Hardware-Lotterie" data-demo="gpu">
-		<div class="bg"><img src="../silicon_wafer_300mm.jpg" alt="Silizium-Wafer"></div>
-		<div class="veil veil--left"></div>
-		<div class="slide-inner gpu-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">2006 · 2012</div>
-				<h2 class="auto-step" data-at="1">Tausend<br>Kerne.</h2>
-				<p class="lede auto-step" data-at="2">CPUs rechnen tief und sequenziell. GPUs rechnen flach und massiv parallel. Genau das braucht Matrixmultiplikation.</p>
-			</div>
-			<div class="core-stage">
-				<div class="cpu-core auto-step" data-at="3"><span>CPU</span><i></i></div>
-				<div class="gpu-grid auto-step" data-at="4" id="gpu-grid" aria-hidden="true"></div>
-				<div class="speed-badge auto-step" data-at="5"><b>70–100×</b><span>schneller als CPU</span></div>
-			</div>
-			<figure class="alexnet-card auto-step" data-at="6">
-				<img src="../alexnet_architecture.png" alt="AlexNet-Architektur">
-				<figcaption>AlexNet, 2012: tiefe CNNs auf GPUs</figcaption>
-			</figure>
-			<p class="footline auto-step" data-at="6">Gebaut für Spiele. Benutzt für Denken.</p>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Niemand baute das für KI" data-demo="prereq">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner prereq-layout">
-			<div class="split-head">
-				<div>
-					<div class="eyebrow auto-step" data-at="1">Krieg · Raumfahrt · Netz</div>
-					<h2 class="auto-step" data-at="1">Niemand baute<br>das für KI.</h2>
-				</div>
-				<p class="side-note auto-step" data-at="2">Displaced prerequisites: Lösungen für ganz andere Probleme, ohne die KI nicht existiert.</p>
-			</div>
-			<div class="montage">
-				<figure class="auto-step" data-at="3"><img src="../eniac.jpg" alt="ENIAC"><figcaption>ENIAC: Artillerie-Tabellen</figcaption></figure>
-				<figure class="auto-step" data-at="3"><img src="../colossus.jpg" alt="Colossus"><figcaption>Colossus: Codebrechen</figcaption></figure>
-				<figure class="auto-step" data-at="4"><img src="../apollo_agc_modules.jpg" alt="Apollo Guidance Computer"><figcaption>Apollo: Echtzeit im All</figcaption></figure>
-				<figure class="auto-step" data-at="5"><img src="../arpanet_map.png" alt="ARPANET-Karte"><figcaption>ARPANET: das Netz</figcaption></figure>
-				<figure class="auto-step" data-at="6"><img src="../first_web_browser.png" alt="Erster Webbrowser"><figcaption>Web: der Textkorpus</figcaption></figure>
-				<figure class="auto-step" data-at="6"><img src="../data_center.jpg" alt="Rechenzentrum"><figcaption>Cloud: gemietete Computer</figcaption></figure>
-			</div>
-			<blockquote class="quote-chip quote-chip--small auto-step" data-at="7">
-				<p>„NASA had no choice but to become a leader in the development of real-time systems.“</p>
-				<cite>Tomayko, 1988</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Die Tabelle" data-demo="spreadsheet">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner sheet-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">1979</div>
-				<h2 class="auto-step" data-at="1">Daten werden<br>alltäglich.</h2>
-				<p class="lede auto-step" data-at="2">VisiCalc macht aus dem Papierledger ein reagierendes Gitter. Eine Zahl ändert sich, alles rechnet neu.</p>
-			</div>
-			<div class="sheet-stage auto-step" data-at="3" aria-hidden="true">
-				<div class="sheet-grid" id="sheet-grid"></div>
-				<div class="sheet-cursor"></div>
-				<div class="sheet-flash"></div>
-			</div>
-			<figure class="visicalc-card auto-step" data-at="4">
-				<img src="../visicalc_screenshot.png" alt="VisiCalc-Bildschirm">
-				<figcaption>VisiCalc auf dem Apple II</figcaption>
-			</figure>
-			<blockquote class="quote-chip auto-step" data-at="5">
-				<p>„VisiCalc took 20 hours of recalculation work and turned it into 15 minutes and a few keystrokes.“</p>
-				<cite>Dan Bricklin</cite>
-			</blockquote>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Attention" data-demo="attention">
-		<div class="bg bg--arch"><img src="../transformer_architecture.png" alt="Transformer-Architektur"></div>
-		<div class="veil veil--right veil--strong"></div>
-		<div class="slide-inner attention-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">2017</div>
-				<h2 class="auto-step" data-at="1">Alles schaut<br>auf alles.</h2>
-				<p class="lede auto-step" data-at="2">Self-Attention gewichtet jedes Token gegen jedes andere. Parallel, nicht nacheinander.</p>
-			</div>
-			<div class="attention-stage auto-step" data-at="3">
-				<div class="token-row" id="token-row">
-					<span class="tok">Der</span><span class="tok">Hund</span><span class="tok">beißt</span><span class="tok">den</span><span class="tok">Mann</span>
-				</div>
-				<svg class="arc-layer" id="arc-layer" aria-hidden="true"></svg>
-				<div class="attn-matrix" id="attn-matrix" aria-hidden="true"></div>
-			</div>
-			<blockquote class="quote-chip quote-chip--small auto-step" data-at="4">
-				<p>„Attention is all you need.“</p>
-				<cite>Vaswani et al., 2017</cite>
-			</blockquote>
-			<p class="footline auto-step" data-at="5">Position bleibt nötig. Sonst wird Sprache ein Sack voller Wörter.</p>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Die bittere Lektion" data-demo="scale">
-		<div class="bg"><img src="../data_center.jpg" alt="Rechenzentrum"></div>
-		<div class="veil veil--left veil--strong"></div>
-		<div class="slide-inner scale-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">2018 · 2020 · 2022</div>
-				<h2 class="auto-step" data-at="1">Die bittere<br>Lektion.</h2>
-				<p class="lede auto-step" data-at="2">Mehr Daten, mehr Rechnen, allgemeinere Verfahren. Handgebaute Regeln verlieren.</p>
-			</div>
-			<div class="scale-bars auto-step" data-at="3">
-				<div class="bar-row"><span>GPT-1</span><i style="--w:8%"></i><b>117 M</b></div>
-				<div class="bar-row"><span>GPT-2</span><i style="--w:22%"></i><b>1,5 B</b></div>
-				<div class="bar-row"><span>GPT-3</span><i style="--w:78%"></i><b>175 B</b></div>
-				<div class="bar-row"><span>ChatGPT</span><i style="--w:100%"></i><b>2022</b></div>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="4">
-				<p>„General methods that leverage computation are ultimately the most effective, and by a large margin.“</p>
-				<cite>Richard Sutton, The Bitter Lesson, 2019</cite>
-			</blockquote>
-			<figure class="altman-card auto-step" data-at="5">
-				<img src="../ilya_sutskever_altman_2023.jpg" alt="Ilya Sutskever und Sam Altman, 2023">
-				<figcaption>November 2022: ChatGPT</figcaption>
-			</figure>
-		</div>
-	</section>
-
-	<section class="slide" data-title="Konvergenz" data-demo="converge">
-		<div class="bg bg--dim"><img src="../cosmic_web.jpg" alt="Kosmischer Web"></div>
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner converge-layout">
-			<div>
-				<div class="eyebrow auto-step" data-at="1">Kein gerader Weg</div>
-				<h2 class="auto-step" data-at="1">Ein Zusammenfluss.</h2>
-				<p class="lede auto-step" data-at="2">Logik, Biologie, Krieg, Spiele, Raumfahrt und Web laufen auf dasselbe Ziel zu. Keiner dieser Wege wollte dorthin.</p>
-			</div>
-			<svg class="converge-svg" id="converge-svg" viewBox="0 0 900 520" aria-label="Konvergenz der Wege zur KI"></svg>
-			<div class="converge-tags auto-step" data-at="7">
-				<span>Mathematik</span><span>Biologie</span><span>Krieg</span><span>Spiele</span><span>Raumfahrt</span><span>Netz</span>
-			</div>
-		</div>
-	</section>
-
-	<section class="slide slide--quotes" data-title="Zitate I" data-demo="quotes1">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner quote-layout">
-			<div class="split-head">
-				<div>
-					<div class="eyebrow auto-step" data-at="1">Von der Antike bis zum Winter</div>
-					<h2 class="auto-step" data-at="1">Zitate I</h2>
-				</div>
-				<p class="side-note auto-step" data-at="1">Alle Pull-Quotes aus history.php und untold_history_*.</p>
-			</div>
-			<div class="quote-grid" id="quote-grid-1"></div>
-		</div>
-	</section>
-
-	<section class="slide slide--quotes" data-title="Zitate II" data-demo="quotes2">
-		<div class="veil veil--flat"></div>
-		<div class="slide-inner quote-layout">
-			<div class="split-head">
-				<div>
-					<div class="eyebrow auto-step" data-at="1">Von Neuronen bis heute</div>
-					<h2 class="auto-step" data-at="1">Zitate II</h2>
-				</div>
-				<p class="side-note auto-step" data-at="1">Originalwortlaut, gekürzt nur mit ...</p>
-			</div>
-			<div class="quote-grid" id="quote-grid-2"></div>
-		</div>
-	</section>
-
-	<section class="slide slide--final" data-title="Ende">
-		<div class="bg"><img src="../earth_night.jpg" alt="Erde bei Nacht"></div>
-		<div class="veil veil--title"></div>
-		<div class="slide-inner final-layout">
-			<div class="auto-step" data-at="1">
-				<div class="eyebrow">Und weiter</div>
-				<h2 class="final-title">Alles hängt<br>zusammen.</h2>
-			</div>
-			<blockquote class="quote-chip auto-step" data-at="2">
-				<p>„We can solve any problem by introducing an extra level of indirection.“</p>
-				<cite>David Wheeler</cite>
-			</blockquote>
-			<div class="final-links auto-step" data-at="3">
-				<a href="../history.php">Die ganze Geschichte lesen</a>
-				<a href="../untold_history_i.php">Untold History</a>
-				<a href="../atlas.php">Der Atlas</a>
-			</div>
-			<div class="final-meta auto-step" data-at="4">
-				<button type="button" id="btn-restart">Nochmal von vorn</button>
-				<span>Tasten: ← → · O Übersicht · Z Zitate · F Vollbild · A Auto</span>
-			</div>
-		</div>
-	</section>
-
-</main>
-
-<footer class="deck-footer">
-	<button type="button" id="btn-prev" aria-label="Zurück">←</button>
-	<span id="slide-counter">1 / 21</span>
-	<button type="button" id="btn-next" aria-label="Weiter">→</button>
-	<span id="demo-hint"></span>
-</footer>
-
-<div id="overview" class="overview" aria-hidden="true">
-	<div class="overview-head">
-		<div>
-			<div class="eyebrow">Übersicht</div>
-			<h2>Alle Folien</h2>
-		</div>
-		<button type="button" id="btn-overview-close" aria-label="Übersicht schließen">✕</button>
-	</div>
-	<div class="overview-grid" id="overview-grid"></div>
-	<div class="overview-foot">Tippen filtert. Esc schließt.</div>
+<div class="brand"><b>HISTORY</b><span>asanAI</span></div>
+<div class="chrome-actions">
+<button aria-label="Sprache wechseln" id="btn-lang" title="Deutsch / English" type="button">EN</button>
+<button aria-label="Automatisch abspielen" id="btn-auto" title="Auto (A)" type="button">AUTO</button>
+<button aria-label="Folienübersicht" id="btn-overview" title="Übersicht (O)" type="button">▦</button>
+<button aria-label="Zitate" id="btn-quotes" title="Zitate (Z)" type="button">“</button>
+<button aria-label="Vollbild" id="btn-full" title="Vollbild (F)" type="button">⛶</button>
 </div>
-
+</header>
+<main id="presentation">
+<section class="slide slide--title active" data-title="Titel" data-title-en="Title">
+<div class="bg bg--deep"><img alt="Hubble Ultra Deep Field" src="../hubble_ultra_deep_field.jpg"/></div>
+<div class="veil veil--title"></div>
+<div class="stars" id="stars"></div>
+<div class="slide-inner title-layout">
+<div class="auto-step" data-at="1">
+<div class="eyebrow" data-de="13,8 Milliarden Jahre in 50 Folien" data-en="13.8 billion years in 50 slides">13,8 Milliarden Jahre in 50 Folien</div>
+<h1 class="display">HISTORY</h1>
+</div>
+<div class="auto-step" data-at="2">
+<p class="title-sub" data-de="Eine kurze Geschichte der künstlichen Intelligenz" data-en="A short history of artificial intelligence">Eine kurze Geschichte der künstlichen Intelligenz</p>
+</div>
+<div class="auto-step" data-at="3">
+<p class="lede" data-de="Von den Kerben im Knochen bis zum nächsten Token." data-en="From notches in bone to the next token.">Von den Kerben im Knochen bis zum nächsten Token.</p>
+</div>
+<div class="auto-step title-foot" data-at="4">
+<span>history.php</span><span>untold_history I, II, III</span><span>50 Folien</span>
+</div>
+</div>
+<div class="corner-mark">01</div>
+</section>
+<section class="slide" data-title="ChatGPT" data-title-en="ChatGPT">
+<div class="veil veil--flat"></div>
+<div class="slide-inner person-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="ChatGPT · 2022" data-en="ChatGPT · 2022">ChatGPT · 2022</div>
+<h2 class="auto-step" data-at="1" data-de="Menschen&lt;br/&gt;als Belohnung." data-en="Humans&lt;br/&gt;as reward.">Menschen<br/>als Belohnung.</h2>
+<p class="lede auto-step" data-at="2" data-de="Paarweise Präferenzen trainieren ein Belohnungsmodell. Die Policy lernt, hilfreicher zu antworten. Das ist RLHF." data-en="Pairwise preferences train a reward model. The policy learns to answer more helpfully. That is RLHF.">Paarweise Präferenzen trainieren ein Belohnungsmodell. Die Policy lernt, hilfreicher zu antworten. Das ist RLHF.</p>
+</div>
+<div class="person-grid person-grid--3">
+<figure class="person-card auto-step" data-at="3"><img alt="Paul Christiano" src="../paul_christiano_portrait.jpg"/><figcaption data-de="&lt;b&gt;Christiano&lt;/b&gt;&lt;span&gt;Präferenzen, 2017&lt;/span&gt;" data-en="&lt;b&gt;Christiano&lt;/b&gt;&lt;span&gt;preferences, 2017&lt;/span&gt;"><b>Christiano</b><span>Präferenzen, 2017</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Dario Amodei" src="../dario_amodei_portrait.jpg"/><figcaption data-de="&lt;b&gt;Amodei&lt;/b&gt;&lt;span&gt;InstructGPT&lt;/span&gt;" data-en="&lt;b&gt;Amodei&lt;/b&gt;&lt;span&gt;InstructGPT&lt;/span&gt;"><b>Amodei</b><span>InstructGPT</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Ilya Sutskever" src="../ilya_sutskever_portrait.jpg"/><figcaption data-de="&lt;b&gt;Sutskever&lt;/b&gt;&lt;span&gt;OpenAI&lt;/span&gt;" data-en="&lt;b&gt;Sutskever&lt;/b&gt;&lt;span&gt;OpenAI&lt;/span&gt;"><b>Sutskever</b><span>OpenAI</span></figcaption></figure>
+</div>
+<div aria-hidden="true" class="chat-mock chat-mock--compact auto-step" data-at="4">
+<div class="chat-line user" data-de="Erklär mir Quantenphysik." data-en="Explain quantum physics to me.">Erklär mir Quantenphysik.</div>
+<div class="chat-line eliza" data-de="Gern. Ich beginne mit Wellen und Teilchen." data-en="Sure. I will start with waves and particles.">Gern. Ich beginne mit Wellen und Teilchen.</div>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Offene Gewichte" data-title-en="Open weights">
+<div class="bg"><img alt="Serverraum" src="../server_room.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="Nach ChatGPT · 2023/24" data-en="After ChatGPT · 2023/24">Nach ChatGPT · 2023/24</div>
+<h2 class="auto-step" data-at="1" data-de="Offene&lt;br/&gt;Gewichte." data-en="Open&lt;br/&gt;weights.">Offene<br/>Gewichte.</h2>
+<p class="lede auto-step" data-at="2" data-de="LLaMA zeigt: kleinere, länger trainierte Modelle konkurrieren. DeepSeek zeigt: offene Gewichte schließen auf." data-en="LLaMA shows that smaller, longer-trained models compete. DeepSeek shows that open weights are catching up.">LLaMA zeigt: kleinere, länger trainierte Modelle konkurrieren. DeepSeek zeigt: offene Gewichte schließen auf.</p>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Yann LeCun" src="../yann_lecun_portrait.jpg"/>
+<figcaption data-de="Yann LeCun, LLaMA/FAIR" data-en="Yann LeCun, LLaMA/FAIR">Yann LeCun, LLaMA/FAIR</figcaption>
+</figure>
+<div class="stat-strip auto-step" data-at="3" data-de="&lt;b&gt;7B–65B&lt;/b&gt;&lt;span&gt;LLaMA&lt;/span&gt;&lt;b&gt;2,8 Mio&lt;/b&gt;&lt;span&gt;GPU-Stunden, V3&lt;/span&gt;" data-en="&lt;b&gt;7B–65B&lt;/b&gt;&lt;span&gt;LLaMA&lt;/span&gt;&lt;b&gt;2.8 m&lt;/b&gt;&lt;span&gt;GPU-hours, V3&lt;/span&gt;"><b>7B–65B</b><span>LLaMA</span><b>2,8 Mio</b><span>GPU-Stunden, V3</span></div>
+</div>
+</section>
+<section class="slide" data-title="GPT-1, 2, 3" data-title-en="GPT-1, 2, 3">
+<div class="bg"><img alt="Rechenzentrum" src="../data_center.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner scale-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="2018 · 2019 · 2020" data-en="2018 · 2019 · 2020">2018 · 2019 · 2020</div>
+<h2 class="auto-step" data-at="1" data-de="Einfach&lt;br/&gt;größer." data-en="Simply&lt;br/&gt;bigger.">Einfach<br/>größer.</h2>
+<p class="lede auto-step" data-at="2" data-de="GPT-1 zeigt Pretraining. GPT-2 zeigt Zero-Shot. GPT-3 zeigt Few-Shot. Das Rezept bleibt gleich." data-en="GPT-1 shows pretraining. GPT-2 shows zero-shot. GPT-3 shows few-shot. The recipe stays the same.">GPT-1 zeigt Pretraining. GPT-2 zeigt Zero-Shot. GPT-3 zeigt Few-Shot. Das Rezept bleibt gleich.</p>
+</div>
+<div class="scale-bars auto-step" data-at="3">
+<div class="bar-row"><span>GPT-1</span><i style="--w:8%"></i><b>117 M</b></div>
+<div class="bar-row"><span>GPT-2</span><i style="--w:22%"></i><b>1,5 B</b></div>
+<div class="bar-row"><span>GPT-3</span><i style="--w:78%"></i><b>175 B</b></div>
+<div class="bar-row"><span>ChatGPT</span><i style="--w:100%"></i><b>2022</b></div>
+</div>
+<blockquote class="quote-chip auto-step" data-at="4">
+<p>„General methods that leverage computation are ultimately the most effective, and by a large margin.“</p>
+<cite>Richard Sutton, The Bitter Lesson, 2019</cite>
+</blockquote>
+<figure class="altman-card auto-step" data-at="5"><img alt="Ilya Sutskever und Sam Altman, 2023" src="../ilya_sutskever_altman_2023.jpg"/><figcaption data-de="November 2022: ChatGPT" data-en="November 2022: ChatGPT">November 2022: ChatGPT</figcaption></figure>
+</div>
+</section>
+<section class="slide" data-title="Interpretierbarkeit" data-title-en="Interpretability">
+<div class="bg"><img alt="Weltmodell in einem Sprachmodell" src="../gurnee-tegmark-world.png"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="2020" data-en="2020">2020</div>
+<h2 class="auto-step" data-at="1" data-de="Noch einmal&lt;br/&gt;hineinzoomen." data-en="Zoom in&lt;br/&gt;once more.">Noch einmal<br/>hineinzoomen.</h2>
+<p class="lede auto-step" data-at="2" data-de="Olah und Carter behandeln Features und Circuits wie Zellen unter dem Mikroskop. Das Netz bekommt eine Anatomie." data-en="Olah and Carter treat features and circuits like cells under a microscope. The network gains an anatomy.">Olah und Carter behandeln Features und Circuits wie Zellen unter dem Mikroskop. Das Netz bekommt eine Anatomie.</p>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="3">
+<p>„Just as the early microscope hinted at a new world of cells and microorganisms, visualizations of artificial neural networks have revealed ... a rich inner world within our models.“</p>
+<cite>Olah &amp; Carter, 2020</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Weltmodell in einem Sprachmodell" src="../gurnee-tegmark-world.png"/>
+<figcaption data-de="Ein Weltmodell, sichtbar gemacht" data-en="A world model, made visible">Ein Weltmodell, sichtbar gemacht</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Die bittere Lektion" data-title-en="The bitter lesson">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="2019" data-en="2019">2019</div>
+<h2 class="auto-step" data-at="1" data-de="Die bittere&lt;br/&gt;Lektion." data-en="The bitter&lt;br/&gt;lesson.">Die bittere<br/>Lektion.</h2>
+<p class="lede auto-step" data-at="2" data-de="Rechnen und Daten schlagen handgebaute Cleverness. Immer wieder. Auch wenn es weh tut." data-en="Compute and data beat hand-built cleverness. Again and again. Even when it hurts.">Rechnen und Daten schlagen handgebaute Cleverness. Immer wieder. Auch wenn es weh tut.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin.“</p>
+<cite>Richard Sutton, 2019</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Richard Sutton" src="../richard_sutton_portrait.jpg"/>
+<figcaption data-de="Richard Sutton, The Bitter Lesson" data-en="Richard Sutton, The Bitter Lesson">Richard Sutton, The Bitter Lesson</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Transformer" data-title-en="Transformer">
+<div class="bg bg--arch"><img alt="Transformer-Architektur" src="../transformer_architecture.png"/></div>
+<div class="veil veil--right veil--strong"></div>
+<div class="slide-inner attention-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="2017" data-en="2017">2017</div>
+<h2 class="auto-step" data-at="1" data-de="Alles schaut&lt;br/&gt;auf alles." data-en="Everything looks&lt;br/&gt;at everything.">Alles schaut<br/>auf alles.</h2>
+<p class="lede auto-step" data-at="2" data-de="Self-Attention gewichtet jedes Token gegen jedes andere. Parallel, nicht nacheinander." data-en="Self-attention weighs every token against every other. In parallel, not one after another.">Self-Attention gewichtet jedes Token gegen jedes andere. Parallel, nicht nacheinander.</p>
+</div>
+<div class="attention-stage auto-step" data-at="3">
+<div class="token-row" data-de='&lt;span class="tok"&gt;Der&lt;/span&gt;&lt;span class="tok"&gt;Hund&lt;/span&gt;&lt;span class="tok"&gt;beißt&lt;/span&gt;&lt;span class="tok"&gt;den&lt;/span&gt;&lt;span class="tok"&gt;Mann&lt;/span&gt;' data-en='&lt;span class="tok"&gt;The&lt;/span&gt;&lt;span class="tok"&gt;dog&lt;/span&gt;&lt;span class="tok"&gt;bites&lt;/span&gt;&lt;span class="tok"&gt;the&lt;/span&gt;&lt;span class="tok"&gt;man&lt;/span&gt;' id="token-row"><span class="tok">Der</span><span class="tok">Hund</span><span class="tok">beißt</span><span class="tok">den</span><span class="tok">Mann</span></div>
+<svg aria-hidden="true" class="arc-layer" id="arc-layer"></svg>
+<div aria-hidden="true" class="attn-matrix" id="attn-matrix"></div>
+</div>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="4">
+<p>„Attention is all you need.“</p>
+<cite>Vaswani et al., 2017</cite>
+</blockquote>
+<p class="footline auto-step" data-at="5" data-de="Position bleibt nötig. Sonst wird Sprache ein Sack voller Wörter." data-en="Position is still needed. Otherwise language becomes a bag of words.">Position bleibt nötig. Sonst wird Sprache ein Sack voller Wörter.</p>
+</div>
+</section>
+<section class="slide" data-title="AlphaGo" data-title-en="AlphaGo">
+<div class="bg"><img alt="Lee Sedol gegen AlphaGo" src="../alphago_leesedol.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner person-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="2016" data-en="2016">2016</div>
+<h2 class="auto-step" data-at="1" data-de="Intuition&lt;br/&gt;aus Spielen." data-en="Intuition&lt;br/&gt;from games.">Intuition<br/>aus Spielen.</h2>
+</div>
+<p class="side-note auto-step" data-at="2" data-de="AlphaGo kombiniert neuronale Netze mit Suche. Es schlägt Lee Sedol in einem Spiel, das als zu tief für Maschinen galt." data-en="AlphaGo combines neural networks with search. It beats Lee Sedol in a game thought too deep for machines.">AlphaGo kombiniert neuronale Netze mit Suche. Es schlägt Lee Sedol in einem Spiel, das als zu tief für Maschinen galt.</p>
+</div>
+<div class="person-grid person-grid--2">
+<figure class="person-card auto-step" data-at="3"><img alt="Demis Hassabis" src="../demis_hassabis_portrait.jpg"/><figcaption data-de="&lt;b&gt;Hassabis&lt;/b&gt;&lt;span&gt;DeepMind&lt;/span&gt;" data-en="&lt;b&gt;Hassabis&lt;/b&gt;&lt;span&gt;DeepMind&lt;/span&gt;"><b>Hassabis</b><span>DeepMind</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="David Silver" src="../david_silver_portrait.jpg"/><figcaption data-de="&lt;b&gt;Silver&lt;/b&gt;&lt;span&gt;AlphaGo&lt;/span&gt;" data-en="&lt;b&gt;Silver&lt;/b&gt;&lt;span&gt;AlphaGo&lt;/span&gt;"><b>Silver</b><span>AlphaGo</span></figcaption></figure>
+</div>
+<p class="footline auto-step" data-at="4" data-de="Suche plus Lernen. Nicht Regel plus Regel." data-en="Search plus learning. Not rule plus rule.">Suche plus Lernen. Nicht Regel plus Regel.</p>
+</div>
+</section>
+<section class="slide" data-title="Attention: Der Blick zurück" data-title-en="Attention: the look back">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="2014" data-en="2014">2014</div>
+<h2 class="auto-step" data-at="1" data-de="Der Blick&lt;br/&gt;zurück." data-en="The look&lt;br/&gt;back.">Der Blick<br/>zurück.</h2>
+<p class="lede auto-step" data-at="2" data-de="Bahdanau lässt den Decoder beim Übersetzen auf die Eingabe schauen. Der Satz muss nicht in einen Vektor passen." data-en="Bahdanau lets the decoder look at the input while translating. The sentence need not fit into one vector.">Bahdanau lässt den Decoder beim Übersetzen auf die Eingabe schauen. Der Satz muss nicht in einen Vektor passen.</p>
+<div aria-hidden="true" class="align-strip auto-step" data-at="3" data-de="&lt;span&gt;Die&lt;/span&gt;&lt;span&gt;Katze&lt;/span&gt;&lt;span&gt;trinkt&lt;/span&gt;&lt;span&gt;Milch&lt;/span&gt;" data-en="&lt;span&gt;The&lt;/span&gt;&lt;span&gt;cat&lt;/span&gt;&lt;span&gt;drinks&lt;/span&gt;&lt;span&gt;milk&lt;/span&gt;"><span>Die</span><span>Katze</span><span>trinkt</span><span>Milch</span></div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Attention Heads" src="../transformer_attention_heads.png"/>
+<figcaption data-de="Attention: Gewichte statt eines festen Vektors" data-en="Attention: weights instead of a fixed vector">Attention: Gewichte statt eines festen Vektors</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="GAN" data-title-en="GAN">
+<div class="veil veil--flat"></div>
+<div class="slide-inner duel-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="2014" data-en="2014">2014</div>
+<h2 class="auto-step" data-at="1" data-de="Fälscher&lt;br/&gt;und Prüfer." data-en="Forger&lt;br/&gt;and judge.">Fälscher<br/>und Prüfer.</h2>
+<p class="lede auto-step" data-at="2" data-de="Ein Generator erzeugt Bilder. Ein Diskriminator prüft sie. Beide lernen im selben Spiel." data-en="A generator creates images. A discriminator judges them. Both learn in the same game.">Ein Generator erzeugt Bilder. Ein Diskriminator prüft sie. Beide lernen im selben Spiel.</p>
+</div>
+<div aria-hidden="true" class="duel-stage auto-step" data-at="3">
+<div class="duel-node" data-de="&lt;b&gt;G&lt;/b&gt;&lt;span&gt;Generator&lt;/span&gt;" data-en="&lt;b&gt;G&lt;/b&gt;&lt;span&gt;Generator&lt;/span&gt;"><b>G</b><span>Generator</span></div>
+<div class="duel-arrow">→</div>
+<div class="duel-node" data-de="&lt;b&gt;D&lt;/b&gt;&lt;span&gt;Diskriminator&lt;/span&gt;" data-en="&lt;b&gt;D&lt;/b&gt;&lt;span&gt;Discriminator&lt;/span&gt;"><b>D</b><span>Diskriminator</span></div>
+</div>
+<figure class="portrait-frame portrait-frame--small auto-step" data-at="4">
+<img alt="Ian Goodfellow" src="../ian_goodfellow_portrait.jpg"/>
+<figcaption data-de="Ian Goodfellow, GAN, 2014" data-en="Ian Goodfellow, GAN, 2014">Ian Goodfellow, GAN, 2014</figcaption>
+</figure>
+<figure class="strip-card auto-step" data-at="5">
+<img alt="Inceptionism Hanteln" src="../inceptionism_dumbbells.png"/>
+<figcaption data-de="Generierte und halluzinierte Bilder werden sichtbar." data-en="Generated and hallucinated images become visible.">Generierte und halluzinierte Bilder werden sichtbar.</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="AlexNet" data-title-en="AlexNet">
+<div class="bg"><img alt="AlexNet-Architektur" src="../alexnet_architecture.png"/></div>
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="2012" data-en="2012">2012</div>
+<h2 class="auto-step" data-at="1" data-de="Der&lt;br/&gt;Sprung." data-en="The&lt;br/&gt;jump.">Der<br/>Sprung.</h2>
+<p class="lede auto-step" data-at="2" data-de="Krizhevsky, Sutskever und Hinton trainieren AlexNet auf zwei GPUs. ReLU und Dropout machen tiefe Netze praktisch." data-en="Krizhevsky, Sutskever and Hinton train AlexNet on two GPUs. ReLU and dropout make deep networks practical.">Krizhevsky, Sutskever und Hinton trainieren AlexNet auf zwei GPUs. ReLU und Dropout machen tiefe Netze praktisch.</p>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Geoffrey Hinton" src="../geoffrey_hinton_portrait.jpg"/>
+<figcaption data-de="Geoffrey Hinton, Turing Award 2018" data-en="Geoffrey Hinton, Turing Award 2018">Geoffrey Hinton, Turing Award 2018</figcaption>
+</figure>
+<div class="stat-strip stat-strip--wide auto-step" data-at="3" data-de="&lt;b&gt;ImageNet&lt;/b&gt;&lt;span&gt;Fehlerrate fällt&lt;/span&gt;&lt;b&gt;GPU&lt;/b&gt;&lt;span&gt;macht es möglich&lt;/span&gt;" data-en="&lt;b&gt;ImageNet&lt;/b&gt;&lt;span&gt;error rate falls&lt;/span&gt;&lt;b&gt;GPU&lt;/b&gt;&lt;span&gt;makes it possible&lt;/span&gt;"><b>ImageNet</b><span>Fehlerrate fällt</span><b>GPU</b><span>macht es möglich</span></div>
+</div>
+</section>
+<section class="slide" data-title="ImageNet" data-title-en="ImageNet">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="2009" data-en="2009">2009</div>
+<h2 class="auto-step" data-at="1" data-de="Die Datenbank&lt;br/&gt;der Welt." data-en="The database&lt;br/&gt;of the world.">Die Datenbank<br/>der Welt.</h2>
+<p class="lede auto-step" data-at="2" data-de="Fei-Fei Li und ihr Team etikettieren Millionen Bilder. ImageNet macht Vision zu einem Datenproblem." data-en="Fei-Fei Li and her team label millions of images. ImageNet turns vision into a data problem.">Fei-Fei Li und ihr Team etikettieren Millionen Bilder. ImageNet macht Vision zu einem Datenproblem.</p>
+<div class="stat-strip auto-step" data-at="3" data-de="&lt;b&gt;14 Mio&lt;/b&gt;&lt;span&gt;Bilder&lt;/span&gt;&lt;b&gt;20.000&lt;/b&gt;&lt;span&gt;Kategorien&lt;/span&gt;" data-en="&lt;b&gt;14 m&lt;/b&gt;&lt;span&gt;images&lt;/span&gt;&lt;b&gt;20,000&lt;/b&gt;&lt;span&gt;categories&lt;/span&gt;"><b>14 Mio</b><span>Bilder</span><b>20.000</b><span>Kategorien</span></div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Fei-Fei Li" src="../fei_fei_li_portrait.jpg"/>
+<figcaption data-de="Fei-Fei Li, ImageNet" data-en="Fei-Fei Li, ImageNet">Fei-Fei Li, ImageNet</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Die Hardware-Lotterie" data-title-en="The hardware lottery">
+<div class="bg"><img alt="Silizium-Wafer" src="../silicon_wafer_300mm.jpg"/></div>
+<div class="veil veil--left"></div>
+<div class="slide-inner gpu-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="2006 · 2012" data-en="2006 · 2012">2006 · 2012</div>
+<h2 class="auto-step" data-at="1" data-de="Tausend&lt;br/&gt;Kerne." data-en="A thousand&lt;br/&gt;cores.">Tausend<br/>Kerne.</h2>
+<p class="lede auto-step" data-at="2" data-de="CPUs rechnen tief und sequenziell. GPUs rechnen flach und massiv parallel. Genau das braucht Matrixmultiplikation." data-en="CPUs compute deep and sequentially. GPUs compute flat and massively parallel. Matrix multiplication needs exactly that.">CPUs rechnen tief und sequenziell. GPUs rechnen flach und massiv parallel. Genau das braucht Matrixmultiplikation.</p>
+</div>
+<div class="core-stage">
+<div class="cpu-core auto-step" data-at="3"><span>CPU</span><i></i></div>
+<div aria-hidden="true" class="gpu-grid auto-step" data-at="4" id="gpu-grid"></div>
+<div class="speed-badge auto-step" data-at="5" data-de="&lt;b&gt;70–100×&lt;/b&gt;&lt;span&gt;schneller als CPU&lt;/span&gt;" data-en="&lt;b&gt;70–100×&lt;/b&gt;&lt;span&gt;faster than CPU&lt;/span&gt;"><b>70–100×</b><span>schneller als CPU</span></div>
+</div>
+<figure class="alexnet-card auto-step" data-at="6"><img alt="AlexNet-Architektur" src="../alexnet_architecture.png"/><figcaption data-de="AlexNet, 2012: tiefe CNNs auf GPUs" data-en="AlexNet, 2012: deep CNNs on GPUs">AlexNet, 2012: tiefe CNNs auf GPUs</figcaption></figure>
+<p class="footline auto-step" data-at="6" data-de="Gebaut für Spiele. Benutzt für Denken." data-en="Built for games. Used for thinking.">Gebaut für Spiele. Benutzt für Denken.</p>
+</div>
+</section>
+<section class="slide" data-title="Deep Blue" data-title-en="Deep Blue">
+<div class="bg"><img alt="Deep Blue Schachcomputer" src="../deep_blue.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1997" data-en="1997">1997</div>
+<h2 class="auto-step" data-at="1" data-de="Die Krone&lt;br/&gt;der Regeln." data-en="The crown&lt;br/&gt;of rules.">Die Krone<br/>der Regeln.</h2>
+<p class="lede auto-step" data-at="2" data-de="Deep Blue schlägt Kasparov mit Suche und Bewertungsfunktion. 200 Millionen Stellungen pro Sekunde." data-en="Deep Blue beats Kasparov with search and an evaluation function. 200 million positions per second.">Deep Blue schlägt Kasparov mit Suche und Bewertungsfunktion. 200 Millionen Stellungen pro Sekunde.</p>
+<div class="stat-strip auto-step" data-at="3" data-de="&lt;b&gt;200 Mio&lt;/b&gt;&lt;span&gt;Stellungen / Sekunde&lt;/span&gt;&lt;b&gt;6&lt;/b&gt;&lt;span&gt;Partien&lt;/span&gt;" data-en="&lt;b&gt;200 m&lt;/b&gt;&lt;span&gt;positions / second&lt;/span&gt;&lt;b&gt;6&lt;/b&gt;&lt;span&gt;games&lt;/span&gt;"><b>200 Mio</b><span>Stellungen / Sekunde</span><b>6</b><span>Partien</span></div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Deep Blue" src="../deep_blue.jpg"/>
+<figcaption data-de="Symbolische KI auf ihrem Höhepunkt" data-en="Symbolic AI at its peak">Symbolische KI auf ihrem Höhepunkt</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="LSTM" data-title-en="LSTM">
+<div class="bg"><img alt="LSTM-Zelle" src="../lstm_cell.svg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner lstm-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1991 · 1997" data-en="1991 · 1997">1991 · 1997</div>
+<h2 class="auto-step" data-at="1" data-de="Erinnerung&lt;br/&gt;mit Ventilen." data-en="Memory&lt;br/&gt;with valves.">Erinnerung<br/>mit Ventilen.</h2>
+<p class="lede auto-step" data-at="2" data-de="Hochreiter zeigt das Vanishing-Gradient-Problem. LSTM hält Fehler mit Gates über lange Sequenzen." data-en="Hochreiter identifies the vanishing-gradient problem. LSTM keeps errors alive with gates over long sequences.">Hochreiter zeigt das Vanishing-Gradient-Problem. LSTM hält Fehler mit Gates über lange Sequenzen.</p>
+</div>
+<div class="person-grid person-grid--2">
+<figure class="person-card auto-step" data-at="3"><img alt="Sepp Hochreiter" src="../sepp_hochreiter_portrait.jpg"/><figcaption data-de="&lt;b&gt;Hochreiter&lt;/b&gt;&lt;span&gt;Vanishing Gradient, 1991&lt;/span&gt;" data-en="&lt;b&gt;Hochreiter&lt;/b&gt;&lt;span&gt;vanishing gradient, 1991&lt;/span&gt;"><b>Hochreiter</b><span>Vanishing Gradient, 1991</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Jürgen Schmidhuber" src="../juergen_schmidhuber_portrait.jpg"/><figcaption data-de="&lt;b&gt;Schmidhuber&lt;/b&gt;&lt;span&gt;LSTM, 1997&lt;/span&gt;" data-en="&lt;b&gt;Schmidhuber&lt;/b&gt;&lt;span&gt;LSTM, 1997&lt;/span&gt;"><b>Schmidhuber</b><span>LSTM, 1997</span></figcaption></figure>
+</div>
+<p class="footline auto-step" data-at="4" data-de="Zwei Jahrzehnte lang das Arbeitspferd für Sprache und Sequenzen." data-en="The workhorse for language and sequences for two decades.">Zwei Jahrzehnte lang das Arbeitspferd für Sprache und Sequenzen.</p>
+</div>
+</section>
+<section class="slide" data-title="CNN und LeNet" data-title-en="CNN and LeNet">
+<div class="veil veil--flat"></div>
+<div class="slide-inner cnn-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1980 · 1989 · 1998" data-en="1980 · 1989 · 1998">1980 · 1989 · 1998</div>
+<h2 class="auto-step" data-at="1" data-de="Sehen&lt;br/&gt;in Schichten." data-en="Seeing&lt;br/&gt;in layers.">Sehen<br/>in Schichten.</h2>
+<p class="lede auto-step" data-at="2" data-de="Fukushimas Neocognitron und LeCuns LeNet lernen Kanten, Formen und Ziffern. Faltungen teilen Gewichte." data-en="Fukushima’s Neocognitron and LeCun’s LeNet learn edges, shapes and digits. Convolutions share weights.">Fukushimas Neocognitron und LeCuns LeNet lernen Kanten, Formen und Ziffern. Faltungen teilen Gewichte.</p>
+</div>
+<div aria-hidden="true" class="conv-grid auto-step" data-at="3" id="conv-grid"></div>
+<figure class="portrait-frame portrait-frame--small auto-step" data-at="4">
+<img alt="Neocognitron" src="../neocognitron_lazofson.png"/>
+<figcaption data-de="Neocognitron: S-Zellen und C-Zellen" data-en="Neocognitron: S-cells and C-cells">Neocognitron: S-Zellen und C-Zellen</figcaption>
+</figure>
+<figure class="strip-card auto-step" data-at="5">
+<img alt="Stoppschild" src="../stop_sign.jpg"/>
+<figcaption data-de="LeNet-5 liest Ziffern. CNNs lesen die Welt." data-en="LeNet-5 reads digits. CNNs read the world.">LeNet-5 liest Ziffern. CNNs lesen die Welt.</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Fehler rückwärts" data-title-en="Error backwards">
+<div class="veil veil--flat"></div>
+<div class="slide-inner backprop-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1970 · 1974 · 1986" data-en="1970 · 1974 · 1986">1970 · 1974 · 1986</div>
+<h2 class="auto-step" data-at="1" data-de="Fehler&lt;br/&gt;rückwärts." data-en="Error&lt;br/&gt;backwards.">Fehler<br/>rückwärts.</h2>
+<p class="lede auto-step" data-at="2" data-de="Vorwärts läuft der Input durchs Netz. Der Fehler läuft zurück. Jedes Gewicht erfährt, in welche Richtung es besser wird." data-en="Forward, the input runs through the network. The error runs back. Every weight learns which direction improves it.">Vorwärts läuft der Input durchs Netz. Der Fehler läuft zurück. Jedes Gewicht erfährt, in welche Richtung es besser wird.</p>
+</div>
+<div aria-hidden="true" class="net-stage auto-step" data-at="3">
+<svg class="net-svg" viewbox="0 0 620 360">
+<g class="net-links">
+<line x1="120" x2="280" y1="90" y2="70"></line><line x1="120" x2="280" y1="90" y2="180"></line><line x1="120" x2="280" y1="90" y2="290"></line>
+<line x1="120" x2="280" y1="180" y2="70"></line><line x1="120" x2="280" y1="180" y2="180"></line><line x1="120" x2="280" y1="180" y2="290"></line>
+<line x1="120" x2="280" y1="270" y2="70"></line><line x1="120" x2="280" y1="270" y2="180"></line><line x1="120" x2="280" y1="270" y2="290"></line>
+<line x1="280" x2="460" y1="70" y2="180"></line><line x1="280" x2="460" y1="180" y2="180"></line><line x1="280" x2="460" y1="290" y2="180"></line>
+</g>
+<g class="net-nodes"><circle cx="120" cy="90" r="18"></circle><circle cx="120" cy="180" r="18"></circle><circle cx="120" cy="270" r="18"></circle><circle cx="280" cy="70" r="18"></circle><circle cx="280" cy="180" r="18"></circle><circle cx="280" cy="290" r="18"></circle><circle class="out-node" cx="460" cy="180" r="24"></circle></g>
+<g class="flow-fwd"><circle class="flow-dot f1" cx="120" cy="90" r="5"></circle><circle class="flow-dot f2" cx="120" cy="180" r="5"></circle><circle class="flow-dot f3" cx="120" cy="270" r="5"></circle></g>
+<g class="flow-back"><circle class="back-dot b1" cx="460" cy="180" r="6"></circle><circle class="back-dot b2" cx="280" cy="180" r="6"></circle><circle class="back-dot b3" cx="120" cy="180" r="6"></circle></g>
+<text class="net-label" x="460" y="228">Fehler</text>
+</svg>
+</div>
+<figure class="inline-portrait auto-step" data-at="4"><img alt="David Rumelhart" src="../david_rumelhart_portrait.jpg"/><figcaption>Rumelhart, Hinton, Williams, 1986</figcaption></figure>
+<p class="footline auto-step" data-at="5" data-de="Versteckte Schichten werden trainierbar. Deep Learning beginnt." data-en="Hidden layers become trainable. Deep learning begins.">Versteckte Schichten werden trainierbar. Deep Learning beginnt.</p>
+</div>
+</section>
+<section class="slide" data-title="Zweiter KI-Winter" data-title-en="Second AI winter">
+<div class="veil veil--flat"></div>
+<div class="slide-inner winter-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1982 · 1994" data-en="1982 · 1994">1982 · 1994</div>
+<h2 class="auto-step" data-at="1" data-de="Der zweite&lt;br/&gt;Winter." data-en="The second&lt;br/&gt;winter.">Der zweite<br/>Winter.</h2>
+<p class="lede auto-step" data-at="2" data-de="Regelbasen werden unwartbar. Der Markt für LISP-Maschinen bricht ein. Japans Fifth Generation endet ohne Durchbruch." data-en="Rule bases become unmaintainable. The market for LISP machines collapses. Japan’s Fifth Generation ends without a breakthrough.">Regelbasen werden unwartbar. Der Markt für LISP-Maschinen bricht ein. Japans Fifth Generation endet ohne Durchbruch.</p>
+</div>
+<div aria-hidden="true" class="code-card auto-step" data-at="3"><span>parent(X,Y) :- child(Y,X).</span><span>grandparent(X,Z) :- parent(X,Y), parent(Y,Z).</span></div>
+<p class="footline auto-step" data-at="4" data-de="Prolog war elegant. Die Welt war größer als die Regeln." data-en="Prolog was elegant. The world was larger than the rules.">Prolog war elegant. Die Welt war größer als die Regeln.</p>
+</div>
+</section>
+<section class="slide" data-title="Expertensysteme" data-title-en="Expert systems">
+<div class="bg"><img alt="Symbolics Lisp Machine" src="../symbolics_lisp_machine.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner rule-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1970er · 1980er" data-en="1970s · 1980s">1970er · 1980er</div>
+<h2 class="auto-step" data-at="1" data-de="Regeln&lt;br/&gt;verkaufen sich." data-en="Rules&lt;br/&gt;sell.">Regeln<br/>verkaufen sich.</h2>
+<p class="lede auto-step" data-at="2" data-de="DENDRAL liest Spektren. MYCIN diagnostiziert Blutinfektionen. XCON konfiguriert Computer. Wissen wird eine Regelbank." data-en="DENDRAL reads spectra. MYCIN diagnoses blood infections. XCON configures computers. Knowledge becomes a rule base.">DENDRAL liest Spektren. MYCIN diagnostiziert Blutinfektionen. XCON konfiguriert Computer. Wissen wird eine Regelbank.</p>
+</div>
+<div aria-hidden="true" class="rule-stack auto-step" data-at="3" data-de="&lt;div&gt;WENN Fieber UND Ausschlag&lt;/div&gt;
+&lt;div&gt;DANN Infektion wahrscheinlich&lt;/div&gt;
+&lt;div&gt;WENN Kultur positiv&lt;/div&gt;
+&lt;div&gt;DANN Antibiotikum&lt;/div&gt;" data-en="&lt;div&gt;IF fever AND rash&lt;/div&gt;&lt;div&gt;THEN infection likely&lt;/div&gt;&lt;div&gt;IF culture positive&lt;/div&gt;&lt;div&gt;THEN antibiotic&lt;/div&gt;">
+<div>WENN Fieber UND Ausschlag</div>
+<div>DANN Infektion wahrscheinlich</div>
+<div>WENN Kultur positiv</div>
+<div>DANN Antibiotikum</div>
+</div>
+<div class="expert-chips auto-step" data-at="4">
+<span>DENDRAL</span><span>MYCIN</span><span>XCON</span><span>EMYCIN</span>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Text aus Wahrscheinlichkeit" data-title-en="Text from probability">
+<div class="veil veil--flat"></div>
+<div class="slide-inner text-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1959 · 1984" data-en="1959 · 1984">1959 · 1984</div>
+<h2 class="auto-step" data-at="1" data-de="Text aus&lt;br/&gt;Wahrscheinlichkeit." data-en="Text from&lt;br/&gt;probability.">Text aus<br/>Wahrscheinlichkeit.</h2>
+<p class="lede auto-step" data-at="2" data-de="Lutz verbindet Wörter nach Übergängen. Racter schreibt 1984 ein ganzes Buch. Beide verstehen nichts." data-en="Lutz links words by transitions. Racter writes a whole book in 1984. Neither understands anything.">Lutz verbindet Wörter nach Übergängen. Racter schreibt 1984 ein ganzes Buch. Beide verstehen nichts.</p>
+</div>
+<div class="text-cards">
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="3">
+<p>„Nicht jeder Blick ist nah. Kein Dorf ist spät. Ein Schloss ist frei und jeder Bauer ist fern.“</p>
+<cite>Theo Lutz, 1959</cite>
+</blockquote>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="4">
+<p>„More than iron, more than lead, more than gold I need electricity. I need it more than I need lamb or pork or lettuce or cucumber. I need it for my dreams.“</p>
+<cite>Racter, 1984</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Die Tabelle" data-title-en="The spreadsheet">
+<div class="veil veil--flat"></div>
+<div class="slide-inner sheet-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1979" data-en="1979">1979</div>
+<h2 class="auto-step" data-at="1" data-de="Daten werden&lt;br/&gt;alltäglich." data-en="Data becomes&lt;br/&gt;everyday.">Daten werden<br/>alltäglich.</h2>
+<p class="lede auto-step" data-at="2" data-de="VisiCalc macht aus dem Papierledger ein reagierendes Gitter. Eine Zahl ändert sich, alles rechnet neu." data-en="VisiCalc turns the paper ledger into a reactive grid. One number changes, everything recalculates.">VisiCalc macht aus dem Papierledger ein reagierendes Gitter. Eine Zahl ändert sich, alles rechnet neu.</p>
+</div>
+<div aria-hidden="true" class="sheet-stage auto-step" data-at="3">
+<div class="sheet-grid" id="sheet-grid"></div>
+<div class="sheet-cursor"></div>
+<div class="sheet-flash"></div>
+</div>
+<figure class="visicalc-card auto-step" data-at="4"><img alt="VisiCalc-Bildschirm" src="../visicalc_screenshot.png"/><figcaption data-de="VisiCalc auf dem Apple II" data-en="VisiCalc on the Apple II">VisiCalc auf dem Apple II</figcaption></figure>
+<blockquote class="quote-chip auto-step" data-at="5">
+<p>„VisiCalc took 20 hours of recalculation work and turned it into 15 minutes and a few keystrokes.“</p>
+<cite>Dan Bricklin</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide slide--winter" data-title="Erster KI-Winter" data-title-en="First AI winter">
+<div class="veil veil--flat"></div>
+<div aria-hidden="true" class="snow" id="snow"></div>
+<div class="slide-inner winter-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1973" data-en="1973">1973</div>
+<h2 class="auto-step" data-at="1" data-de="Der erste&lt;br/&gt;KI-Winter." data-en="The first&lt;br/&gt;AI winter.">Der erste<br/>KI-Winter.</h2>
+<p class="lede auto-step" data-at="2" data-de="Der Lighthill-Bericht zerschlägt die Erwartungen. Großbritannien kürzt, DARPA zieht sich zurück. Die Forschung friert ein." data-en="The Lighthill report shatters expectations. Britain cuts funding, DARPA withdraws. Research freezes.">Der Lighthill-Bericht zerschlägt die Erwartungen. Großbritannien kürzt, DARPA zieht sich zurück. Die Forschung friert ein.</p>
+</div>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„In no part of the field have the discoveries made so far produced the major impact that was then promised.“</p>
+<cite>Lighthill Report, 1973, p. 8</cite>
+</blockquote>
+<div class="winter-badge auto-step" data-at="4">Erster KI-Winter</div>
+</div>
+</section>
+<section class="slide" data-title="Minsky &amp; Papert: XOR" data-title-en="Minsky &amp; Papert: XOR">
+<div class="veil veil--flat"></div>
+<div class="slide-inner xor-detail">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1969" data-en="1969">1969</div>
+<h2 class="auto-step" data-at="1" data-de="Eine Linie&lt;br/&gt;reicht nicht." data-en="One line&lt;br/&gt;is not enough.">Eine Linie<br/>reicht nicht.</h2>
+<p class="lede auto-step" data-at="2" data-de="Minsky und Papert zeigen: Eine Schicht kann XOR nicht trennen. Sie wissen, dass mehrere Schichten es könnten. Nur trainieren kann sie damals niemand." data-en="Minsky and Papert show that one layer cannot separate XOR. They know that several layers could. But nobody can train them at the time.">Minsky und Papert zeigen: Eine Schicht kann XOR nicht trennen. Sie wissen, dass mehrere Schichten es könnten. Nur trainieren kann sie damals niemand.</p>
+</div>
+<div class="xor-pair">
+<figure class="person-card auto-step" data-at="2"><img alt="Marvin Minsky" src="../marvin_minsky_portrait.jpg"/><figcaption data-de="&lt;b&gt;Minsky&lt;/b&gt;&lt;span&gt;MIT&lt;/span&gt;" data-en="&lt;b&gt;Minsky&lt;/b&gt;&lt;span&gt;MIT&lt;/span&gt;"><b>Minsky</b><span>MIT</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="2"><img alt="Perceptron" src="../perceptron2.jpg"/><figcaption data-de="&lt;b&gt;Perceptron&lt;/b&gt;&lt;span&gt;eine Schicht&lt;/span&gt;" data-en="&lt;b&gt;Perceptron&lt;/b&gt;&lt;span&gt;one layer&lt;/span&gt;"><b>Perceptron</b><span>eine Schicht</span></figcaption></figure>
+</div>
+<div class="gate-card gate-card--dark auto-step" data-at="3">
+<div class="gate-title">XOR</div>
+<svg aria-label="XOR-Gatter, nicht linear trennbar" class="gate-plot" viewbox="0 0 260 220">
+<line class="axis" x1="24" x2="236" y1="196" y2="196"></line><line class="axis" x1="24" x2="24" y1="196" y2="24"></line>
+<circle class="pt neg" cx="70" cy="150" r="10"></circle><circle class="pt pos" cx="70" cy="70" r="10"></circle><circle class="pt pos" cx="170" cy="150" r="10"></circle><circle class="pt neg" cx="170" cy="70" r="10"></circle>
+<line class="sep-line sep-line--fail" x1="38" x2="198" y1="184" y2="42"></line>
+<text x="70" y="178">0,0</text><text x="170" y="178">1,0</text><text x="70" y="52">0,1</text><text x="170" y="52">1,1</text>
+</svg>
+<div class="gate-foot" data-de="keine Linie trennt T von F" data-en="no line separates T from F">keine Linie trennt T von F</div>
+</div>
+<p class="footline auto-step" data-at="4" data-de="Die Grenze ist real. Die Schlussfolgerung „Neuronale Netze sind tot“ ist es nicht." data-en="The limit is real. The conclusion “neural networks are dead” is not.">Die Grenze ist real. Die Schlussfolgerung „Neuronale Netze sind tot“ ist es nicht.</p>
+</div>
+</section>
+<section class="slide" data-title="ELIZA" data-title-en="ELIZA">
+<div class="bg"><img alt="CRT-Terminal" src="../crt.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner eliza-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1966" data-en="1966">1966</div>
+<h2 class="auto-step" data-at="1" data-de="Der&lt;br/&gt;ELIZA-Effekt." data-en="The&lt;br/&gt;ELIZA effect.">Der<br/>ELIZA-Effekt.</h2>
+<p class="lede auto-step" data-at="2" data-de="Weizenbaums Programm spiegelt Sätze. Es versteht nichts. Menschen schreiben ihm trotzdem Gefühle zu." data-en="Weizenbaum’s program mirrors sentences. It understands nothing. People still attribute feelings to it.">Weizenbaums Programm spiegelt Sätze. Es versteht nichts. Menschen schreiben ihm trotzdem Gefühle zu.</p>
+</div>
+<div aria-hidden="true" class="chat-mock auto-step" data-at="3">
+<div class="chat-line user" data-de="Meine Mutter hasst mich." data-en="My mother hates me.">Meine Mutter hasst mich.</div>
+<div class="chat-line eliza" data-de="Wer sonst in Ihrer Familie hasst Sie?" data-en="Who else in your family hates you?">Wer sonst in Ihrer Familie hasst Sie?</div>
+<div class="chat-line user" data-de="Warum fragst du das?" data-en="Why do you ask that?">Warum fragst du das?</div>
+<div class="chat-line eliza" data-de="Was fällt Ihnen dazu ein?" data-en="What comes to mind?">Was fällt Ihnen dazu ein?</div>
+</div>
+<blockquote class="quote-chip auto-step" data-at="4">
+<p>„Extremely short exposures to a relatively simple computer program could induce powerful delusional thinking in quite normal people.“</p>
+<cite>Joseph Weizenbaum, 1976, p. 7</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide" data-title="Das Perceptron" data-title-en="The Perceptron">
+<div class="bg"><img alt="Mark I Perceptron" src="../Mark_I_perceptron.jpeg"/></div>
+<div class="veil veil--right"></div>
+<div class="slide-inner perceptron-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1958" data-en="1958">1958</div>
+<h2 class="auto-step" data-at="1" data-de="Lernen&lt;br/&gt;heißt Linie ziehen." data-en="Learning&lt;br/&gt;means drawing a line.">Lernen<br/>heißt Linie ziehen.</h2>
+<p class="lede auto-step" data-at="2" data-de="Das Perceptron liest 400 Fotozellen. Es passt seine Gewichte an, bis eine Linie die Beispiele trennt." data-en="The Perceptron reads 400 photocells. It adjusts its weights until a line separates the examples.">Das Perceptron liest 400 Fotozellen. Es passt seine Gewichte an, bis eine Linie die Beispiele trennt.</p>
+</div>
+<div class="gate-card auto-step" data-at="3">
+<div class="gate-title">OR</div>
+<svg aria-label="OR-Gatter, linear trennbar" class="gate-plot" viewbox="0 0 260 220">
+<line class="axis" x1="24" x2="236" y1="196" y2="196"></line><line class="axis" x1="24" x2="24" y1="196" y2="24"></line>
+<circle class="pt neg" cx="70" cy="150" r="10"></circle><circle class="pt pos" cx="70" cy="70" r="10"></circle><circle class="pt pos" cx="170" cy="150" r="10"></circle><circle class="pt pos" cx="170" cy="70" r="10"></circle>
+<line class="sep-line" x1="38" x2="198" y1="184" y2="42"></line>
+<text x="70" y="178">0,0</text><text x="170" y="178">1,0</text><text x="70" y="52">0,1</text><text x="170" y="52">1,1</text>
+</svg>
+<div class="gate-foot" data-de="linear trennbar" data-en="linearly separable">linear trennbar</div>
+</div>
+<blockquote class="quote-chip auto-step" data-at="5">
+<p>„Perceptrons might be fired to the planets as mechanical space explorers.“</p>
+<cite>New York Times, 8 July 1958</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide" data-title="Logic Theorist, GPS, Samuel" data-title-en="Logic Theorist, GPS, Samuel">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1956 · 1959" data-en="1956 · 1959">1956 · 1959</div>
+<h2 class="auto-step" data-at="1" data-de="Suchen,&lt;br/&gt;beweisen, spielen." data-en="Search,&lt;br/&gt;prove, play.">Suchen,<br/>beweisen, spielen.</h2>
+<p class="lede auto-step" data-at="2" data-de="Logic Theorist beweist Sätze. GPS zerlegt Probleme in Teilziele. Samuels Checker lernt aus Partien." data-en="Logic Theorist proves theorems. GPS breaks problems into subgoals. Samuel’s checkers learns from games.">Logic Theorist beweist Sätze. GPS zerlegt Probleme in Teilziele. Samuels Checker lernt aus Partien.</p>
+<div aria-hidden="true" class="proof-strip auto-step" data-at="3"><span>P</span><span>→</span><span>Q</span><span>·</span><span>P</span><span>∴</span><span>Q</span></div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Symbolics Lisp Machine" src="../symbolics_lisp_machine.jpg"/>
+<figcaption data-de="Symbolische KI: Wissen als ausführbare Regeln" data-en="Symbolic AI: knowledge as executable rules">Symbolische KI: Wissen als ausführbare Regeln</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Dartmouth 1956" data-title-en="Dartmouth 1956">
+<div class="bg"><img alt="John McCarthy" src="../john_mccarthy_portrait.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner person-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1955 · 1956" data-en="1955 · 1956">1955 · 1956</div>
+<h2 class="auto-step" data-at="1" data-de="Das Kind bekommt&lt;br/&gt;einen Namen." data-en="The child gets&lt;br/&gt;a name.">Das Kind bekommt<br/>einen Namen.</h2>
+</div>
+<p class="side-note auto-step" data-at="2" data-de="McCarthy, Minsky, Rochester und Shannon schreiben den Antrag. Der Sommerworkshop wird zum Gründungsmythos." data-en="McCarthy, Minsky, Rochester and Shannon write the proposal. The summer workshop becomes a founding myth.">McCarthy, Minsky, Rochester und Shannon schreiben den Antrag. Der Sommerworkshop wird zum Gründungsmythos.</p>
+</div>
+<div class="person-grid person-grid--3">
+<figure class="person-card auto-step" data-at="3"><img alt="John McCarthy" src="../john_mccarthy_portrait.jpg"/><figcaption data-de="&lt;b&gt;John McCarthy&lt;/b&gt;&lt;span&gt;prägt den Begriff&lt;/span&gt;" data-en="&lt;b&gt;John McCarthy&lt;/b&gt;&lt;span&gt;coined the term&lt;/span&gt;"><b>John McCarthy</b><span>prägt den Begriff</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Marvin Minsky" src="../marvin_minsky_portrait.jpg"/><figcaption data-de="&lt;b&gt;Marvin Minsky&lt;/b&gt;&lt;span&gt;MIT, spätere Kritik&lt;/span&gt;" data-en="&lt;b&gt;Marvin Minsky&lt;/b&gt;&lt;span&gt;MIT, later critique&lt;/span&gt;"><b>Marvin Minsky</b><span>MIT, spätere Kritik</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Claude Shannon" src="../claude_shannon_portrait.jpg"/><figcaption data-de="&lt;b&gt;Claude Shannon&lt;/b&gt;&lt;span&gt;Information, Schach&lt;/span&gt;" data-en="&lt;b&gt;Claude Shannon&lt;/b&gt;&lt;span&gt;information, chess&lt;/span&gt;"><b>Claude Shannon</b><span>Information, Schach</span></figcaption></figure>
+</div>
+<blockquote class="quote-chip auto-step" data-at="4">
+<p>„Every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.“</p>
+<cite>Dartmouth Proposal, 1955</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide" data-title="Turing" data-title-en="Turing">
+<div class="bg bg--portrait">
+<img alt="" class="bg-blur" src="../turing.jpg"/>
+<img alt="Alan Turing" class="bg-main" src="../turing.jpg"/>
+</div>
+<div class="veil veil--right"></div>
+<div class="slide-inner turing-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1936 · 1950" data-en="1936 · 1950">1936 · 1950</div>
+<h2 class="auto-step" data-at="1" data-de="Eine Maschine&lt;br/&gt;für alles." data-en="One machine&lt;br/&gt;for everything.">Eine Maschine<br/>für alles.</h2>
+<p class="lede auto-step" data-at="2" data-de="Ein Band, ein Kopf, endlich viele Regeln. Mehr braucht es nicht, um jede Berechnung zu beschreiben." data-en="A tape, a head, finitely many rules. That is all it takes to describe any computation.">Ein Band, ein Kopf, endlich viele Regeln. Mehr braucht es nicht, um jede Berechnung zu beschreiben.</p>
+</div>
+<div aria-hidden="true" class="tape-stage auto-step" data-at="2">
+<div class="tape">
+<div class="tape-cells"><span>0</span><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span></div>
+<div class="tape-head"><i></i></div>
+<div class="tape-read"></div>
+</div>
+</div>
+<blockquote class="quote-chip auto-step" data-at="4">
+<p>„I propose to consider the question, 'Can machines think?'“</p>
+<cite>Turing, 1950, p. 1</cite>
+</blockquote>
+<p class="footline auto-step" data-at="5" data-de="Im Beispiel rechnet der Computer 34.957 + 70.764 = 105.621. Absichtlich falsch." data-en="In the example the computer computes 34,957 + 70,764 = 105,621. Deliberately wrong.">Im Beispiel rechnet der Computer 34.957 + 70.764 = 105.621. Absichtlich falsch.</p>
+</div>
+</section>
+<section class="slide" data-title="Hebb: Feuern verbindet" data-title-en="Hebb: firing connects">
+<div class="veil veil--flat"></div>
+<div class="slide-inner hebb-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1949" data-en="1949">1949</div>
+<h2 class="auto-step" data-at="1" data-de="Feuern&lt;br/&gt;verbindet." data-en="Firing&lt;br/&gt;connects.">Feuern<br/>verbindet.</h2>
+<p class="lede auto-step" data-at="2" data-de="Hebb gibt dem Netz eine Lernregel: Wiederholung verstärkt die Verbindung. Lernen wird plastisch." data-en="Hebb gives the network a learning rule: repetition strengthens the connection. Learning becomes plastic.">Hebb gibt dem Netz eine Lernregel: Wiederholung verstärkt die Verbindung. Lernen wird plastisch.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„When an axon of cell A is near enough to excite a cell B and repeatedly or persistently takes part in firing it ... A's efficiency ... is increased.“</p>
+<cite>Donald Hebb, 1949, p. 62</cite>
+</blockquote>
+<p class="footline auto-step" data-at="4" data-de="Die Kurzformel „What wires together, fires together“ ist später. Sie fasst Hebbs Regel zusammen." data-en="The short formula “What wires together, fires together” comes later. It summarises Hebb’s rule.">Die Kurzformel „What wires together, fires together“ ist später. Sie fasst Hebbs Regel zusammen.</p>
+</div>
+<div aria-hidden="true" class="hebb-stage auto-step" data-at="2">
+<svg class="hebb-svg" viewbox="0 0 520 360">
+<line class="hebb-link" x1="130" x2="390" y1="180" y2="180"></line>
+<circle class="hebb-cell" cx="110" cy="180" r="46"></circle>
+<circle class="hebb-cell" cx="410" cy="180" r="46"></circle>
+<circle class="hebb-core" cx="110" cy="180" r="16"></circle>
+<circle class="hebb-core" cx="410" cy="180" r="16"></circle>
+<text x="110" y="255">A</text><text x="410" y="255">B</text>
+</svg>
+<div class="hebb-note" data-de="wiederholt feuern → Verbindung wächst" data-en="repeated firing → connection grows">wiederholt feuern → Verbindung wächst</div>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Shannon" data-title-en="Shannon">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1948 · 1950" data-en="1948 · 1950">1948 · 1950</div>
+<h2 class="auto-step" data-at="1" data-de="Information&lt;br/&gt;wird messbar." data-en="Information&lt;br/&gt;becomes measurable.">Information<br/>wird messbar.</h2>
+<p class="lede auto-step" data-at="2" data-de="Shannon trennt Nachricht von Bedeutung. Er baut eine Maus durch ein Labyrinth und schreibt das erste Schachprogramm." data-en="Shannon separates message from meaning. He builds a mouse that solves a maze and writes the first chess program.">Shannon trennt Nachricht von Bedeutung. Er baut eine Maus durch ein Labyrinth und schreibt das erste Schachprogramm.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„The fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point.“</p>
+<cite>Claude Shannon, 1948</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Claude Shannon" src="../claude_shannon_portrait.jpg"/>
+<figcaption data-de="Claude Shannon, 1916–2001" data-en="Claude Shannon, 1916–2001">Claude Shannon, 1916–2001</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Kybernetik" data-title-en="Cybernetics">
+<div class="veil veil--flat"></div>
+<div class="slide-inner person-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1943 · 1956" data-en="1943 · 1956">1943 · 1956</div>
+<h2 class="auto-step" data-at="1" data-de="Regelkreise." data-en="Feedback loops.">Regelkreise.</h2>
+</div>
+<p class="side-note auto-step" data-at="2" data-de="Wiener, Ashby und Bateson beschreiben Lebewesen und Maschinen mit denselben Begriffen: Feedback, Varietät, Information." data-en="Wiener, Ashby and Bateson describe organisms and machines with the same terms: feedback, variety, information.">Wiener, Ashby und Bateson beschreiben Lebewesen und Maschinen mit denselben Begriffen: Feedback, Varietät, Information.</p>
+</div>
+<div class="person-grid">
+<figure class="person-card auto-step" data-at="3"><img alt="Norbert Wiener" src="../wiener.jpg"/><figcaption data-de="&lt;b&gt;Wiener&lt;/b&gt;&lt;span&gt;Cybernetics, 1948&lt;/span&gt;" data-en="&lt;b&gt;Wiener&lt;/b&gt;&lt;span&gt;Cybernetics, 1948&lt;/span&gt;"><b>Wiener</b><span>Cybernetics, 1948</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Ashbys Homeostat" src="../homeostat.jpg"/><figcaption data-de="&lt;b&gt;Homeostat&lt;/b&gt;&lt;span&gt;Ashby, 1948&lt;/span&gt;" data-en="&lt;b&gt;Homeostat&lt;/b&gt;&lt;span&gt;Ashby, 1948&lt;/span&gt;"><b>Homeostat</b><span>Ashby, 1948</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="W. Ross Ashby" src="../ashby.jpg"/><figcaption data-de="&lt;b&gt;Ashby&lt;/b&gt;&lt;span&gt;Design for a Brain&lt;/span&gt;" data-en="&lt;b&gt;Ashby&lt;/b&gt;&lt;span&gt;Design for a Brain&lt;/span&gt;"><b>Ashby</b><span>Design for a Brain</span></figcaption></figure>
+<figure class="person-card auto-step" data-at="3"><img alt="Gregory Bateson" src="../bateson.jpg"/><figcaption data-de="&lt;b&gt;Bateson&lt;/b&gt;&lt;span&gt;Steps to an Ecology of Mind&lt;/span&gt;" data-en="&lt;b&gt;Bateson&lt;/b&gt;&lt;span&gt;Steps to an Ecology of Mind&lt;/span&gt;"><b>Bateson</b><span>Steps to an Ecology of Mind</span></figcaption></figure>
+</div>
+<div class="duo-quotes">
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="4"><p>„Only variety can destroy variety.“</p><cite>W. Ross Ashby, 1956</cite></blockquote>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="5"><p>„The difference which makes a difference.“</p><cite>Gregory Bateson</cite></blockquote>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Das Neuron als Schalter" data-title-en="The neuron as a switch">
+<div class="veil veil--flat"></div>
+<div class="slide-inner neuron-layout">
+<div class="neuron-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1943" data-en="1943">1943</div>
+<h2 class="auto-step" data-at="1" data-de="Das Neuron&lt;br/&gt;als Schalter." data-en="The neuron&lt;br/&gt;as a switch.">Das Neuron<br/>als Schalter.</h2>
+<p class="lede auto-step" data-at="2" data-de="McCulloch und Pitts machen aus Nerven Logik. Ein Netz aus Schwellen kann Boolesche Funktionen berechnen." data-en="McCulloch and Pitts turn nerves into logic. A network of thresholds can compute Boolean functions.">McCulloch und Pitts machen aus Nerven Logik. Ein Netz aus Schwellen kann Boolesche Funktionen berechnen.</p>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="5">
+<p>„A psychon can be no less than the activity of a single neuron.“</p>
+<cite>McCulloch &amp; Pitts, 1943</cite>
+</blockquote>
+</div>
+<div aria-hidden="true" class="neuron-stage auto-step" data-at="3">
+<svg class="neuron-svg" viewbox="0 0 640 460">
+<g class="dendrites"><path d="M250 230 C190 180 150 150 92 120"></path><path d="M250 230 C190 240 140 260 78 288"></path><path d="M250 230 C200 300 170 340 118 378"></path><path d="M250 230 C300 170 360 140 420 108"></path><path d="M250 230 C310 250 380 270 448 300"></path></g>
+<g class="soma"><circle cx="280" cy="230" r="54"></circle><circle class="soma-core" cx="280" cy="230" r="34"></circle></g>
+<path class="axon" d="M334 230 C420 230 470 230 552 230"></path>
+<circle class="terminal" cx="568" cy="230" r="10"></circle>
+<g class="pulses"><circle class="pulse p1" cx="120" cy="150" r="6"></circle><circle class="pulse p2" cx="140" cy="268" r="6"></circle><circle class="pulse p3" cx="130" cy="360" r="6"></circle></g>
+</svg>
+<div class="neuron-tag" data-de="Schwelle θ" data-en="threshold θ">Schwelle θ</div>
+</div>
+<div class="portrait-strip auto-step" data-at="4">
+<figure><img alt="Warren McCulloch" src="../mcculloch.png"/><figcaption>McCulloch</figcaption></figure>
+<figure><img alt="Walter Pitts" src="../walter_pitts_1954.jpg"/><figcaption>Pitts</figcaption></figure>
+<figure><img alt="McCulloch-Pitts-Neuron" src="../mcculloch_pitts_neuron.png"/><figcaption data-de="Logik-Neuron" data-en="logic neuron">Logik-Neuron</figcaption></figure>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Zuse" data-title-en="Zuse">
+<div class="bg"><img alt="Konrad Zuses Z1" src="../zuse.jpg"/></div>
+<div class="veil veil--left"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1936 · 1941" data-en="1936 · 1941">1936 · 1941</div>
+<h2 class="auto-step" data-at="1" data-de="Binär.&lt;br/&gt;Automatisch." data-en="Binary.&lt;br/&gt;Automatic.">Binär.<br/>Automatisch.</h2>
+<p class="lede auto-step" data-at="2" data-de="Zuse baut die Z1 im Wohnzimmer seiner Eltern. Die Z3 ist 1941 der erste funktionsfähige Digitalrechner." data-en="Zuse builds the Z1 in his parents’ living room. The Z3 is the first working digital computer in 1941.">Zuse baut die Z1 im Wohnzimmer seiner Eltern. Die Z3 ist 1941 der erste funktionsfähige Digitalrechner.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„I was too lazy to calculate by hand.“</p>
+<cite>Konrad Zuse, p. 62</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Zuse Z1" src="../zuse.jpg"/>
+<figcaption data-de="Z1 und Z3, Berlin 1936–1941" data-en="Z1 and Z3, Berlin 1936–1941">Z1 und Z3, Berlin 1936–1941</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Die Zelle wird sichtbar" data-title-en="The cell becomes visible">
+<div class="bg"><img alt="Cajals Zeichnung der Zellen des Kleinhirns" src="../cajal_cerebellum.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner cell-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1665 · 1888" data-en="1665 · 1888">1665 · 1888</div>
+<h2 class="auto-step" data-at="1" data-de="Erst sehen,&lt;br/&gt;dann rechnen." data-en="First see,&lt;br/&gt;then compute.">Erst sehen,<br/>dann rechnen.</h2>
+<p class="lede auto-step" data-at="2" data-de="Hooke sieht Zellen im Kork. Cajal sieht einzelne Neuronen. Das Gehirn wird ein Netz aus diskreten Einheiten." data-en="Hooke sees cells in cork. Cajal sees individual neurons. The brain becomes a network of discrete units.">Hooke sieht Zellen im Kork. Cajal sieht einzelne Neuronen. Das Gehirn wird ein Netz aus diskreten Einheiten.</p>
+</div>
+<figure class="cork-card auto-step" data-at="3">
+<img alt="Hookes Zeichnung der Korkporen" src="../micrographia_cork.jpg"/>
+<figcaption data-de="Hooke, Micrographia, 1665" data-en="Hooke, Micrographia, 1665">Hooke, Micrographia, 1665</figcaption>
+</figure>
+<blockquote class="quote-chip auto-step" data-at="4">
+<p>„... these pores, or cells ... were indeed the first microscopical pores I ever saw.“</p>
+<cite>Robert Hooke, 1665</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide" data-title="Boole: Wahrheit als Algebra" data-title-en="Boole: truth as algebra">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1854" data-en="1854">1854</div>
+<h2 class="auto-step" data-at="1" data-de="Wahrheit&lt;br/&gt;als Algebra." data-en="Truth&lt;br/&gt;as algebra.">Wahrheit<br/>als Algebra.</h2>
+<p class="lede auto-step" data-at="2" data-de="Boole schreibt Logik als Gleichung. Wahr und falsch werden 0 und 1. Shannon macht daraus später Schaltkreise." data-en="Boole writes logic as equations. True and false become 0 and 1. Shannon later turns this into circuits.">Boole schreibt Logik als Gleichung. Wahr und falsch werden 0 und 1. Shannon macht daraus später Schaltkreise.</p>
+<div aria-hidden="true" class="bools auto-step" data-at="3">
+<span>0</span><span>1</span><span>AND</span><span>OR</span><span>NOT</span>
+</div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="George Boole" src="../george_boole_portrait.jpg"/>
+<figcaption data-de="George Boole, 1815–1864" data-en="George Boole, 1815–1864">George Boole, 1815–1864</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Ada Lovelace" data-title-en="Ada Lovelace">
+<div class="veil veil--flat"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1843" data-en="1843">1843</div>
+<h2 class="auto-step" data-at="1" data-de="Die erste&lt;br/&gt;Programmiererin." data-en="The first&lt;br/&gt;programmer.">Die erste<br/>Programmiererin.</h2>
+<p class="lede auto-step" data-at="2" data-de="Ada Lovelace schreibt den ersten komplexen Algorithmus für eine Maschine, die noch nicht gebaut ist." data-en="Ada Lovelace writes the first complex algorithm for a machine that has not yet been built.">Ada Lovelace schreibt den ersten komplexen Algorithmus für eine Maschine, die noch nicht gebaut ist.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„The Analytical Engine weaves algebraic patterns just as the Jacquard-loom weaves flowers and leaves.“</p>
+<cite>Ada Lovelace, 1843</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Ada Lovelace" src="../ada_lovelace_portrait.jpg"/>
+<figcaption data-de="Ada Lovelace, 1815–1852" data-en="Ada Lovelace, 1815–1852">Ada Lovelace, 1815–1852</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Babbage: Die Analytical Engine" data-title-en="Babbage: the Analytical Engine">
+<div class="bg"><img alt="Jacquard-Webstuhl" src="../jacquard_loom.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1837" data-en="1837">1837</div>
+<h2 class="auto-step" data-at="1" data-de="Die Analytical&lt;br/&gt;Engine." data-en="The Analytical&lt;br/&gt;Engine.">Die Analytical<br/>Engine.</h2>
+<p class="lede auto-step" data-at="2" data-de="Babbage trennt Speicher und Rechenwerk. Lochkarten tragen das Programm. Der Webstuhl liefert die Idee." data-en="Babbage separates store and mill. Punched cards carry the program. The loom supplies the idea.">Babbage trennt Speicher und Rechenwerk. Lochkarten tragen das Programm. Der Webstuhl liefert die Idee.</p>
+<div aria-hidden="true" class="punch-card punch-card--small auto-step" data-at="3"><div class="punch-grid" id="punch-grid"></div></div>
+</div>
+<figure class="portrait-frame auto-step" data-at="2">
+<img alt="Charles Babbage" src="../charles_babbage_portrait.jpg"/>
+<figcaption data-de="Charles Babbage, 1791–1871" data-en="Charles Babbage, 1791–1871">Charles Babbage, 1791–1871</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Leibniz: Calculemus" data-title-en="Leibniz: Calculemus">
+<div class="bg"><img alt="Nachbau der Leibniz-Rechenmaschine" src="../Leibnizrechenmaschine.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1673 · 1685" data-en="1673 · 1685">1673 · 1685</div>
+<h2 class="auto-step" data-at="1" data-de="Calculemus." data-en="Calculemus.">Calculemus.</h2>
+<p class="lede auto-step" data-at="2" data-de="Leibniz formalisiert das Binärsystem und baut eine Rechenmaschine. Streit soll zur Rechnung werden." data-en="Leibniz formalises binary notation and builds a calculating machine. Dispute should become calculation.">Leibniz formalisiert das Binärsystem und baut eine Rechenmaschine. Streit soll zur Rechnung werden.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„Let us calculate! (Calculemus!)“</p>
+<cite>Leibniz, 1685</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="4">
+<img alt="Leibniz-Rechenmaschine" src="../Leibnizrechenmaschine.jpg"/>
+<figcaption data-de="Binär, mechanisch, universell gedacht." data-en="Binary, mechanical, conceived as universal.">Binär, mechanisch, universell gedacht.</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Hobbes: Denken als Uhrwerk" data-title-en="Hobbes: thinking as clockwork">
+<div class="bg"><img alt="Huygens' Horologium, 1673" src="../huygens_horologium_1673.jpeg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="1651" data-en="1651">1651</div>
+<h2 class="auto-step" data-at="1" data-de="Denken&lt;br/&gt;als Uhrwerk." data-en="Thinking&lt;br/&gt;as clockwork.">Denken<br/>als Uhrwerk.</h2>
+<p class="lede auto-step" data-at="2" data-de="Hobbes beschreibt den Körper als Federn, Saiten und Räder. Der Mensch wird ein Automat, lange vor dem Computer." data-en="Hobbes describes the body as springs, strings and wheels. The human becomes an automaton, long before the computer.">Hobbes beschreibt den Körper als Federn, Saiten und Räder. Der Mensch wird ein Automat, lange vor dem Computer.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„For what is the Heart, but a Spring; and the Nerves, but so many Strings; and the Joynts, but so many Wheeles, giving motion to the whole Body?“</p>
+<cite>Thomas Hobbes, Leviathan, 1651</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="4">
+<img alt="Uhrwerk aus Huygens' Horologium" src="../huygens_horologium_1673.jpeg"/>
+<figcaption data-de="Mechanik wird zum Modell des Lebendigen." data-en="Mechanics becomes the model of the living.">Mechanik wird zum Modell des Lebendigen.</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Llull: Begriffe auf Scheiben" data-title-en="Llull: concepts on discs">
+<div class="veil veil--flat"></div>
+<div class="slide-inner wheel-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="1305" data-en="1305">1305</div>
+<h2 class="auto-step" data-at="1" data-de="Begriffe&lt;br/&gt;auf Scheiben." data-en="Concepts&lt;br/&gt;on discs.">Begriffe<br/>auf Scheiben.</h2>
+<p class="lede auto-step" data-at="2" data-de="Llull kombiniert göttliche Namen mechanisch. Denken wird eine Operation mit endlich vielen Teilen." data-en="Llull combines divine names mechanically. Thinking becomes an operation on finitely many parts.">Llull kombiniert göttliche Namen mechanisch. Denken wird eine Operation mit endlich vielen Teilen.</p>
+</div>
+<div aria-hidden="true" class="llull-stage auto-step" data-at="3">
+<div class="llull-ring ring-a"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+<div class="llull-ring ring-b"><span>I</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span></div>
+<div class="llull-hub">ARS<br/>MAGNA</div>
+</div>
+<figure class="side-figure auto-step" data-at="4">
+<img alt="Llulls drehbare Begriffsscheiben" src="../FigurScheiben.jpg"/>
+<figcaption>Ramon Llull, Ars Magna, 1305</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Denken als Regel" data-title-en="Thinking as rule">
+<div class="bg"><img alt="Raffaels Schule von Athen" src="../Sanzio_01_Plato_Aristotle.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner syllogism-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="ca. 350 v. Chr." data-en="c. 350 BCE">ca. 350 v. Chr.</div>
+<h2 class="auto-step" data-at="1" data-de="Denken&lt;br/&gt;als Regel." data-en="Thinking&lt;br/&gt;as rule.">Denken<br/>als Regel.</h2>
+</div>
+<div aria-label="Syllogismus" class="syllogism">
+<p class="auto-step" data-at="2" data-de="Alle Menschen sind sterblich." data-en="All humans are mortal.">Alle Menschen sind sterblich.</p>
+<p class="auto-step" data-at="3" data-de="Sokrates ist ein Mensch." data-en="Socrates is a human.">Sokrates ist ein Mensch.</p>
+<p class="syllogism-end auto-step" data-at="4" data-de="Also ist Sokrates sterblich." data-en="Therefore Socrates is mortal.">Also ist Sokrates sterblich.</p>
+</div>
+<aside class="mini-card auto-step" data-at="5">
+<b>Pāṇini</b>
+<span data-de="Die erste generative Grammatik. Regeln erzeugen Sätze, wie ein Compiler Programme." data-en="The first generative grammar. Rules generate sentences, as a compiler generates programs.">Die erste generative Grammatik. Regeln erzeugen Sätze, wie ein Compiler Programme.</span>
+</aside>
+</div>
+</section>
+<section class="slide" data-title="Antikythera" data-title-en="Antikythera">
+<div class="bg"><img alt="Fragmente des Mechanismus von Antikythera" src="../antikythera.jpg"/></div>
+<div class="veil veil--left"></div>
+<div class="slide-inner gear-layout">
+<div class="gear-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="ca. 100 v. Chr." data-en="c. 100 BCE">ca. 100 v. Chr.</div>
+<h2 class="auto-step" data-at="1" data-de="Zahnräder&lt;br/&gt;für den Himmel." data-en="Gears&lt;br/&gt;for the sky.">Zahnräder<br/>für den Himmel.</h2>
+<ul class="fact-list">
+<li class="auto-step" data-at="2" data-de="&lt;b&gt;30+&lt;/b&gt; ineinandergreifende Bronzezahnräder" data-en="&lt;b&gt;30+&lt;/b&gt; interlocking bronze gears"><b>30+</b> ineinandergreifende Bronzezahnräder</li>
+<li class="auto-step" data-at="3" data-de="&lt;b&gt;Jahrzehnte&lt;/b&gt; im Voraus: Sonne, Mond, Finsternisse" data-en="&lt;b&gt;Decades&lt;/b&gt; ahead: sun, moon, eclipses"><b>Jahrzehnte</b> im Voraus: Sonne, Mond, Finsternisse</li>
+<li class="auto-step" data-at="4" data-de="&lt;b&gt;1000 Jahre&lt;/b&gt; lang ging das Wissen verloren" data-en="the knowledge was lost for &lt;b&gt;1000 years&lt;/b&gt;"><b>1000 Jahre</b> lang ging das Wissen verloren</li>
+</ul>
+</div>
+<div aria-hidden="true" class="gear-stage">
+<svg class="gears" viewbox="0 0 620 620">
+<g class="gear gear-a">
+<circle class="gear-teeth" cx="310" cy="310" r="168"></circle>
+<circle class="gear-rim" cx="310" cy="310" r="140"></circle>
+<g class="spokes"><line x1="310" x2="310" y1="170" y2="450"></line><line x1="170" x2="450" y1="310" y2="310"></line><line x1="211" x2="409" y1="211" y2="409"></line><line x1="409" x2="211" y1="211" y2="409"></line></g>
+<circle class="gear-hub" cx="310" cy="310" r="20"></circle>
+</g>
+<g class="gear gear-b">
+<circle class="gear-teeth" cx="482" cy="188" r="92"></circle>
+<circle class="gear-rim" cx="482" cy="188" r="70"></circle>
+<g class="spokes"><line x1="482" x2="482" y1="118" y2="258"></line><line x1="412" x2="552" y1="188" y2="188"></line><line x1="433" x2="531" y1="139" y2="237"></line><line x1="531" x2="433" y1="139" y2="237"></line></g>
+<circle class="gear-hub" cx="482" cy="188" r="12"></circle>
+</g>
+<g class="gear gear-c">
+<circle class="gear-teeth" cx="152" cy="470" r="66"></circle>
+<circle class="gear-rim" cx="152" cy="470" r="48"></circle>
+<g class="spokes"><line x1="152" x2="152" y1="422" y2="518"></line><line x1="104" x2="200" y1="470" y2="470"></line></g>
+<circle class="gear-hub" cx="152" cy="470" r="9"></circle>
+</g>
+</svg>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Kerben im Knochen" data-title-en="Notches in bone">
+<div class="bg"><img alt="Handnegative in einer Höhle" src="../cave_hands.jpg"/></div>
+<div class="veil veil--strong"></div>
+<div class="slide-inner">
+<div class="eyebrow auto-step" data-at="1" data-de="43.000 · 27.000 · 20.000 v. Chr." data-en="43,000 · 27,000 · 20,000 BCE">43.000 · 27.000 · 20.000 v. Chr.</div>
+<h2 class="auto-step" data-at="1" data-de="Zählen wird&lt;br/&gt;gegenständlich." data-en="Counting becomes&lt;br/&gt;an object.">Zählen wird<br/>gegenständlich.</h2>
+<div class="bone-row">
+<article class="bone-card auto-step" data-at="2">
+<img alt="Lebombo-Knochen" src="../lebombo.jpg"/>
+<div class="bone-meta"><b>Lebombo</b><span>29 Kerben · ~43.000 v. Chr.</span></div>
+<div aria-hidden="true" class="tally" data-tally="29"></div>
+</article>
+<article class="bone-card auto-step" data-at="3">
+<img alt="Wolfsknochen von Dolní Věstonice" src="../vestonice_wolf_bone.jpg"/>
+<div class="bone-meta"><b>Dolní Věstonice</b><span>55 Kerben · ~27.000 v. Chr.</span></div>
+<div aria-hidden="true" class="tally" data-tally="55"></div>
+</article>
+<article class="bone-card auto-step" data-at="4">
+<img alt="Ishango-Knochen" src="../ishango.jpg"/>
+<div class="bone-meta"><b>Ishango</b><span>11 · 13 · 17 · 19 · ~20.000 v. Chr.</span></div>
+<div aria-hidden="true" class="tally tally--prime" data-tally="19"></div>
+</article>
+</div>
+<p class="footline auto-step" data-at="5" data-de="Externer Speicher für Zahlen. Der erste Schritt aus dem Kopf hinaus." data-en="External memory for numbers. The first step out of the head.">Externer Speicher für Zahlen. Der erste Schritt aus dem Kopf hinaus.</p>
+</div>
+</section>
+<section class="slide" data-title="Die Abstraktion der Arbeit" data-title-en="The abstraction of labour">
+<div class="bg"><img alt="Acheulean Faustkeil" src="../acheulean_handaxe.jpg"/></div>
+<div class="veil veil--left veil--strong"></div>
+<div class="slide-inner portrait-layout">
+<div class="portrait-copy">
+<div class="eyebrow auto-step" data-at="1" data-de="3,3 Mio · Rad · Automat" data-en="3.3M · wheel · automaton">3,3 Mio · Rad · Automat</div>
+<h2 class="auto-step" data-at="1" data-de="Die Abstraktion&lt;br/&gt;der Arbeit." data-en="The abstraction&lt;br/&gt;of labour.">Die Abstraktion<br/>der Arbeit.</h2>
+<p class="lede auto-step" data-at="2" data-de="Werkzeug, Rad, Herons Automat: Der Mensch tritt einen Schritt zurück und managt die Mechanik." data-en="Tool, wheel, Heron’s automaton: the human steps back and manages the mechanism.">Werkzeug, Rad, Herons Automat: Der Mensch tritt einen Schritt zurück und managt die Mechanik.</p>
+<blockquote class="quote-chip auto-step" data-at="3">
+<p>„We can solve any problem by introducing an extra level of indirection.“</p>
+<cite>David Wheeler</cite>
+</blockquote>
+</div>
+<figure class="portrait-frame auto-step" data-at="4">
+<img alt="Hütte aus Mammutknochen" src="../mezhirich_mammoth_hut.jpg"/>
+<figcaption data-de="Aus Knochen wird Bau. Aus Bau wird Werkzeug. Aus Werkzeug wird Verfahren." data-en="Bone becomes building. Building becomes tool. Tool becomes method.">Aus Knochen wird Bau. Aus Bau wird Werkzeug. Aus Werkzeug wird Verfahren.</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide" data-title="Niemand baute das für KI" data-title-en="Nobody built this for AI">
+<div class="veil veil--flat"></div>
+<div class="slide-inner prereq-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="Krieg · Raumfahrt · Netz" data-en="War · spaceflight · network">Krieg · Raumfahrt · Netz</div>
+<h2 class="auto-step" data-at="1" data-de="Niemand baute&lt;br/&gt;das für KI." data-en="Nobody built&lt;br/&gt;this for AI.">Niemand baute<br/>das für KI.</h2>
+</div>
+<p class="side-note auto-step" data-at="2" data-de="Displaced prerequisites: Lösungen für ganz andere Probleme, ohne die KI nicht existiert." data-en="Displaced prerequisites: solutions to entirely different problems, without which AI would not exist.">Displaced prerequisites: Lösungen für ganz andere Probleme, ohne die KI nicht existiert.</p>
+</div>
+<div class="montage">
+<figure class="auto-step" data-at="3"><img alt="ENIAC" src="../eniac.jpg"/><figcaption data-de="ENIAC: Artillerie-Tabellen" data-en="ENIAC: artillery tables">ENIAC: Artillerie-Tabellen</figcaption></figure>
+<figure class="auto-step" data-at="3"><img alt="Colossus" src="../colossus.jpg"/><figcaption data-de="Colossus: Codebrechen" data-en="Colossus: codebreaking">Colossus: Codebrechen</figcaption></figure>
+<figure class="auto-step" data-at="4"><img alt="Apollo Guidance Computer" src="../apollo_agc_modules.jpg"/><figcaption data-de="Apollo: Echtzeit im All" data-en="Apollo: real time in space">Apollo: Echtzeit im All</figcaption></figure>
+<figure class="auto-step" data-at="5"><img alt="ARPANET-Karte" src="../arpanet_map.png"/><figcaption data-de="ARPANET: das Netz" data-en="ARPANET: the network">ARPANET: das Netz</figcaption></figure>
+<figure class="auto-step" data-at="6"><img alt="Erster Webbrowser" src="../first_web_browser.png"/><figcaption data-de="Web: der Textkorpus" data-en="Web: the text corpus">Web: der Textkorpus</figcaption></figure>
+<figure class="auto-step" data-at="6"><img alt="Rechenzentrum" src="../data_center.jpg"/><figcaption data-de="Cloud: gemietete Computer" data-en="Cloud: rented computers">Cloud: gemietete Computer</figcaption></figure>
+</div>
+<blockquote class="quote-chip quote-chip--small auto-step" data-at="7">
+<p>„NASA had no choice but to become a leader in the development of real-time systems.“</p>
+<cite>Tomayko, 1988</cite>
+</blockquote>
+</div>
+</section>
+<section class="slide" data-title="13,8 Milliarden Jahre" data-title-en="13.8 billion years">
+<div class="bg"><img alt="WMAP-Karte des kosmischen Mikrowellenhintergrunds" src="../wmap_cmb.png"/></div>
+<div class="veil"></div>
+<div class="slide-inner">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="Der Anfang" data-en="The beginning">Der Anfang</div>
+<h2 class="auto-step" data-at="1" data-de="Alles hängt&lt;br/&gt;mit allem zusammen." data-en="Everything is&lt;br/&gt;connected.">Alles hängt<br/>mit allem zusammen.</h2>
+</div>
+<p class="side-note auto-step" data-at="2" data-de="Eine Geschichte der KI beginnt nicht beim Computer. Sie beginnt bei der Frage, warum überhaupt etwas existiert." data-en="A history of AI does not begin with the computer. It begins with the question of why anything exists at all.">Eine Geschichte der KI beginnt nicht beim Computer. Sie beginnt bei der Frage, warum überhaupt etwas existiert.</p>
+</div>
+<ol aria-label="Zeitstrahl vom Urknall bis ChatGPT" class="timeline">
+<li class="tl-node auto-step" data-at="1" data-de="&lt;b&gt;13,8 Mrd&lt;/b&gt;&lt;span&gt;Urknall&lt;/span&gt;" data-en="&lt;b&gt;13.8 bn&lt;/b&gt;&lt;span&gt;Big Bang&lt;/span&gt;"><b>13,8 Mrd</b><span>Urknall</span></li>
+<li class="tl-node auto-step" data-at="2" data-de="&lt;b&gt;3,5 Mrd&lt;/b&gt;&lt;span&gt;erste Zellen&lt;/span&gt;" data-en="&lt;b&gt;3.5 bn&lt;/b&gt;&lt;span&gt;first cells&lt;/span&gt;"><b>3,5 Mrd</b><span>erste Zellen</span></li>
+<li class="tl-node auto-step" data-at="2" data-de="&lt;b&gt;520 Mio&lt;/b&gt;&lt;span&gt;erstes Gehirn&lt;/span&gt;" data-en="&lt;b&gt;520 m&lt;/b&gt;&lt;span&gt;first brain&lt;/span&gt;"><b>520 Mio</b><span>erstes Gehirn</span></li>
+<li class="tl-node auto-step" data-at="3" data-de="&lt;b&gt;3,3 Mio&lt;/b&gt;&lt;span&gt;erste Werkzeuge&lt;/span&gt;" data-en="&lt;b&gt;3.3 m&lt;/b&gt;&lt;span&gt;first tools&lt;/span&gt;"><b>3,3 Mio</b><span>erste Werkzeuge</span></li>
+<li class="tl-node auto-step" data-at="3" data-de="&lt;b&gt;43.000&lt;/b&gt;&lt;span&gt;erste Kerben&lt;/span&gt;" data-en="&lt;b&gt;43,000&lt;/b&gt;&lt;span&gt;first notches&lt;/span&gt;"><b>43.000</b><span>erste Kerben</span></li>
+<li class="tl-node auto-step" data-at="4" data-de="&lt;b&gt;1956&lt;/b&gt;&lt;span&gt;Dartmouth&lt;/span&gt;" data-en="&lt;b&gt;1956&lt;/b&gt;&lt;span&gt;Dartmouth&lt;/span&gt;"><b>1956</b><span>Dartmouth</span></li>
+<li class="tl-node tl-node--hot auto-step" data-at="5" data-de="&lt;b&gt;2022&lt;/b&gt;&lt;span&gt;ChatGPT&lt;/span&gt;" data-en="&lt;b&gt;2022&lt;/b&gt;&lt;span&gt;ChatGPT&lt;/span&gt;"><b>2022</b><span>ChatGPT</span></li>
+</ol>
+<div class="auto-step quote-line" data-at="5">
+<span>„Warum ist überhaupt etwas und nicht vielmehr nichts?“</span>
+<cite>Leibniz; Heidegger, 1935</cite>
+</div>
+</div>
+</section>
+<section class="slide" data-title="Konvergenz" data-title-en="Convergence">
+<div class="bg bg--dim"><img alt="Kosmischer Web" src="../cosmic_web.jpg"/></div>
+<div class="veil veil--flat"></div>
+<div class="slide-inner converge-layout">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="Kein gerader Weg" data-en="No straight path">Kein gerader Weg</div>
+<h2 class="auto-step" data-at="1" data-de="Ein Zusammenfluss." data-en="A confluence.">Ein Zusammenfluss.</h2>
+<p class="lede auto-step" data-at="2" data-de="Logik, Biologie, Krieg, Spiele, Raumfahrt und Web laufen auf dasselbe Ziel zu. Keiner dieser Wege wollte dorthin." data-en="Logic, biology, war, games, spaceflight and the web converge on the same target. None of these paths intended to go there.">Logik, Biologie, Krieg, Spiele, Raumfahrt und Web laufen auf dasselbe Ziel zu. Keiner dieser Wege wollte dorthin.</p>
+</div>
+<svg aria-label="Konvergenz der Wege zur KI" class="converge-svg" id="converge-svg" viewbox="0 0 900 520"></svg>
+<div class="converge-tags auto-step" data-at="7" data-de="&lt;span&gt;Mathematik&lt;/span&gt;&lt;span&gt;Biologie&lt;/span&gt;&lt;span&gt;Krieg&lt;/span&gt;&lt;span&gt;Spiele&lt;/span&gt;&lt;span&gt;Raumfahrt&lt;/span&gt;&lt;span&gt;Netz&lt;/span&gt;" data-en="&lt;span&gt;Mathematics&lt;/span&gt;&lt;span&gt;Biology&lt;/span&gt;&lt;span&gt;War&lt;/span&gt;&lt;span&gt;Games&lt;/span&gt;&lt;span&gt;Spaceflight&lt;/span&gt;&lt;span&gt;Network&lt;/span&gt;"><span>Mathematik</span><span>Biologie</span><span>Krieg</span><span>Spiele</span><span>Raumfahrt</span><span>Netz</span></div>
+</div>
+</section>
+<section class="slide slide--quotes" data-title="Zitate I" data-title-en="Quotes I">
+<div class="veil veil--flat"></div>
+<div class="slide-inner quote-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="Von Hobbes bis zum ersten Winter" data-en="From Hobbes to the first winter">Von Hobbes bis zum ersten Winter</div>
+<h2 class="auto-step" data-at="1" data-de="Zitate I" data-en="Quotes I">Zitate I</h2>
+</div>
+<p class="side-note auto-step" data-at="1" data-de="Alle Pull-Quotes aus history.php und untold_history_*, plus die neuen Belege dieser Fassung." data-en="All pull quotes from history.php and untold_history_*, plus the new sources in this version.">Alle Pull-Quotes aus history.php und untold_history_*, plus die neuen Belege dieser Fassung.</p>
+</div>
+<div class="quote-grid" id="quote-grid-1"></div>
+</div>
+</section>
+<section class="slide slide--quotes" data-title="Zitate II" data-title-en="Quotes II">
+<div class="veil veil--flat"></div>
+<div class="slide-inner quote-layout">
+<div class="split-head">
+<div>
+<div class="eyebrow auto-step" data-at="1" data-de="Von Neuronen bis heute" data-en="From neurons to today">Von Neuronen bis heute</div>
+<h2 class="auto-step" data-at="1" data-de="Zitate II" data-en="Quotes II">Zitate II</h2>
+</div>
+<p class="side-note auto-step" data-at="1" data-de="Originalwortlaut, gekürzt nur mit ..." data-en="Original wording, shortened only with ...">Originalwortlaut, gekürzt nur mit ...</p>
+</div>
+<div class="quote-grid" id="quote-grid-2"></div>
+</div>
+</section>
+<section class="slide slide--final slide--why" data-title="Warum ist überhaupt etwas?" data-title-en="Why is there anything at all?">
+<div class="bg"><img alt="WMAP-Karte des kosmischen Mikrowellenhintergrunds" src="../wmap_cmb.png"/></div>
+<div class="veil veil--title"></div>
+<div class="slide-inner why-layout">
+<div class="auto-step" data-at="1">
+<div class="eyebrow" data-de="Die letzte Frage" data-en="The last question">Die letzte Frage</div>
+<h2 class="final-title" data-de="Warum ist überhaupt&lt;br/&gt;etwas?" data-en="Why is there&lt;br/&gt;anything?">Warum ist überhaupt<br/>etwas?</h2>
+<p class="lede" data-de="Nicht vielmehr nichts? Die Frage ist älter als Physik und Computation. Sie steht vor jeder Geschichte." data-en="Why not rather nothing? The question is older than physics and computation. It stands before every story.">Nicht vielmehr nichts? Die Frage ist älter als Physik und Computation. Sie steht vor jeder Geschichte.</p>
+</div>
+<div class="why-grid">
+<article class="why-card auto-step" data-at="2"><span class="why-tag">Leibniz</span><h3 data-de="Der zureichende Grund" data-en="The principle of sufficient reason">Der zureichende Grund</h3><p data-de="Alles hat einen Grund. Die Kette endet in einem notwendigen Wesen." data-en="Everything has a reason. The chain ends in a necessary being.">Alles hat einen Grund. Die Kette endet in einem notwendigen Wesen.</p></article>
+<article class="why-card auto-step" data-at="3"><span class="why-tag">Heidegger</span><h3 data-de="Die Frage offen halten" data-en="Keep the question open">Die Frage offen halten</h3><p data-de="Nicht beantworten, sondern aushalten. Das Staunen ist der Anfang." data-en="Do not answer it, endure it. Wonder is the beginning.">Nicht beantworten, sondern aushalten. Das Staunen ist der Anfang.</p></article>
+<article class="why-card auto-step" data-at="4"><span class="why-tag">Jocax</span><h3 data-de="Das Nichts ist instabil" data-en="Nothingness is unstable">Das Nichts ist instabil</h3><p data-de="Keine Regel kann etwas verbieten, weil Regeln selbst etwas wären. Also entsteht etwas." data-en="No rule can forbid something, because rules would themselves be something. So something arises.">Keine Regel kann etwas verbieten, weil Regeln selbst etwas wären. Also entsteht etwas.</p></article>
+<article class="why-card auto-step" data-at="5"><span class="why-tag">Religion</span><h3 data-de="Grund, Emanation, Schweigen" data-en="Ground, emanation, silence">Grund, Emanation, Schweigen</h3><p data-de="Verschiedene Traditionen antworten. Einen gemeinsamen Beweis gibt es nicht." data-en="Different traditions answer. There is no shared proof.">Verschiedene Traditionen antworten. Einen gemeinsamen Beweis gibt es nicht.</p></article>
+<article class="why-card auto-step" data-at="6"><span class="why-tag" data-de="Ehrlich" data-en="Honest">Ehrlich</span><h3 data-de="Wir wissen es nicht" data-en="We do not know">Wir wissen es nicht</h3><p data-de="Die Frage ist älter als die Physik. Keine Antwort ist heute entschieden." data-en="The question is older than physics. No answer is settled today.">Die Frage ist älter als die Physik. Keine Antwort ist heute entschieden.</p></article>
+</div>
+<p class="why-foot auto-step" data-at="7" data-de="Keine Option ist bewiesen. Die Frage bleibt der Grund, warum es überhaupt eine Geschichte zu erzählen gibt." data-en="No option is proven. The question remains the reason there is a story to tell at all.">Keine Option ist bewiesen. Die Frage bleibt der Grund, warum es überhaupt eine Geschichte zu erzählen gibt.</p>
+</div>
+</section>
+</main>
+<footer class="deck-footer">
+<button aria-label="Zurück" id="btn-prev" type="button">←</button>
+<span id="slide-counter">1 / 50</span>
+<button aria-label="Weiter" id="btn-next" type="button">→</button>
+<span id="demo-hint"></span>
+</footer>
+<div aria-hidden="true" class="overview" id="overview">
+<div class="overview-head">
+<div>
+<div class="eyebrow" data-de="Übersicht" data-en="Overview">Übersicht</div>
+<h2 data-de="Alle Folien" data-en="All slides">Alle Folien</h2>
+</div>
+<button aria-label="Übersicht schließen" id="btn-overview-close" type="button">✕</button>
+</div>
+<div class="overview-grid" id="overview-grid"></div>
+<div class="overview-foot" data-de="Tippen filtert. Esc schließt." data-en="Type to filter. Esc closes.">Tippen filtert. Esc schließt.</div>
+</div>
 <script src="history_demos.js"></script>
+<script src="history_i18n.js"></script>
 <script src="history_deck.js"></script>
 </body>
 </html>

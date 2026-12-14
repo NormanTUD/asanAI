@@ -3,6 +3,8 @@
 
 	var QUOTES_I = [
 		{ text: "If controversies were to arise, there would be no more need of disputation between two philosophers than between two accountants. For it would suffice to take their pencils in their hands, to sit down to their slates, and to say to each other: Let us calculate! (Calculemus!)", source: "Leibniz, 1685" },
+		{ text: "For what is the Heart, but a Spring; and the Nerves, but so many Strings; and the Joynts, but so many Wheeles, giving motion to the whole Body?", source: "Thomas Hobbes, Leviathan, 1651" },
+		{ text: "The fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point.", source: "Claude Shannon, 1948" },
 		{ text: "I could exceedingly plainly perceive it to be all perforated and porous, much like a Honey-comb ... these pores, or cells ... were indeed the first microscopical pores I ever saw.", source: "Robert Hooke, Micrographia, 1665" },
 		{ text: "The Analytical Engine weaves algebraic patterns just as the Jacquard-loom weaves flowers and leaves.", source: "Ada Lovelace, 1843" },
 		{ text: "I was too lazy to calculate by hand.", source: "Konrad Zuse, p. 62" },
@@ -13,7 +15,8 @@
 		{ text: "Only variety can destroy variety.", source: "W. Ross Ashby, 1956" },
 		{ text: "The difference which makes a difference.", source: "Gregory Bateson" },
 		{ text: "Perceptrons might be fired to the planets as mechanical space explorers.", source: "New York Times, 8 July 1958" },
-		{ text: "In no part of the field have the discoveries made so far produced the major impact that was then promised.", source: "Lighthill Report, 1973, p. 8" }
+		{ text: "In no part of the field have the discoveries made so far produced the major impact that was then promised.", source: "Lighthill Report, 1973, p. 8" },
+		{ text: "Every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.", source: "Dartmouth Proposal, 1955" }
 	];
 
 	var QUOTES_II = [
@@ -25,6 +28,7 @@
 		{ text: "Every time I fire a linguist, the performance of the speech recognizer goes up.", source: "Frederick Jelinek" },
 		{ text: "VisiCalc took 20 hours of recalculation work and turned it into 15 minutes and a few keystrokes.", source: "Dan Bricklin" },
 		{ text: "Just as the early microscope hinted at a new world of cells and microorganisms, visualizations of artificial neural networks have revealed tantalizing hints and glimpses of a rich inner world within our models.", source: "Olah & Carter, 2020" },
+		{ text: "Attention is all you need.", source: "Vaswani et al., 2017" },
 		{ text: "The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin ... We have to learn the bitter lesson that building in how we think we think does not work in the long run.", source: "Richard Sutton, 2019" },
 		{ text: "We can solve any problem by introducing an extra level of indirection.", source: "David Wheeler" },
 		{ text: "Warum ist überhaupt etwas und nicht vielmehr nichts?", source: "Leibniz; Heidegger, 1935" }
@@ -203,12 +207,39 @@
 		}
 	}
 
+
+	function buildConvGrid() {
+		var grid = document.getElementById("conv-grid");
+		if (!grid) return;
+		for (var i = 0; i < 49; i++) {
+			var cell = document.createElement("i");
+			cell.style.setProperty("--a", (0.15 + Math.abs(Math.sin(i * 1.7)) * 0.85).toFixed(3));
+			grid.appendChild(cell);
+		}
+	}
+
+	function positionLlullRings() {
+		document.querySelectorAll(".llull-ring").forEach(function (ring) {
+			var spans = Array.prototype.slice.call(ring.querySelectorAll("span"));
+			var size = ring.clientWidth || 300;
+			var radius = size * 0.42;
+			spans.forEach(function (span, i) {
+				var angle = (i / spans.length) * Math.PI * 2 - Math.PI / 2;
+				span.style.left = "calc(50% + " + (Math.cos(angle) * radius).toFixed(1) + "px)";
+				span.style.top = "calc(50% + " + (Math.sin(angle) * radius).toFixed(1) + "px)";
+				span.style.transform = "translate(-50%, -50%)";
+			});
+		});
+	}
+
 	function init() {
 		buildTallies();
 		buildPunchGrid();
 		buildGpuGrid();
 		buildSheet();
+		buildConvGrid();
 		buildAttnMatrix();
+		positionLlullRings();
 		buildQuoteGrid("quote-grid-1", QUOTES_I, 6);
 		buildQuoteGrid("quote-grid-2", QUOTES_II, 5);
 		buildConvergence();
@@ -221,15 +252,22 @@
 			if (slide.getAttribute("data-title") === "Attention" && step >= 4) {
 				buildAttentionArcs();
 			}
+		},
+		refresh: function () {
+			positionLlullRings();
+			buildAttentionArcs();
 		}
 	};
 
 	var resizeTimer = null;
 	window.addEventListener("resize", function () {
 		clearTimeout(resizeTimer);
-		resizeTimer = setTimeout(buildAttentionArcs, 160);
+		resizeTimer = setTimeout(function () {
+			positionLlullRings();
+			buildAttentionArcs();
+		}, 160);
 	});
-	window.addEventListener("load", buildAttentionArcs);
+	window.addEventListener("load", function () { positionLlullRings(); buildAttentionArcs(); });
 	if (document.fonts && document.fonts.ready) {
 		document.fonts.ready.then(buildAttentionArcs);
 	}

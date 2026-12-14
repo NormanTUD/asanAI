@@ -38,10 +38,11 @@
 		if (!hint) return;
 		var max = maxima[current];
 		var step = steps[current];
+		var i18n = window.HistoryI18N;
 		if (max > 1 && step < max) {
-			hint.textContent = "Schritt " + step + "/" + max;
+			hint.textContent = (i18n ? i18n.t("step") : "Schritt") + " " + step + "/" + max;
 		} else {
-			hint.textContent = "weiter →";
+			hint.textContent = i18n ? i18n.t("next") : "weiter →";
 		}
 	}
 
@@ -62,6 +63,7 @@
 		current = index;
 		var slide = slides[current];
 		slide.classList.add("active");
+		document.body.classList.toggle("at-end", current === slides.length - 1);
 		steps[current] = revealAll ? maxima[current] : Math.min(1, maxima[current]);
 		applyStep(current);
 		updateChrome();
@@ -103,7 +105,8 @@
 			var number = document.createElement("b");
 			number.textContent = String(i + 1).padStart(2, "0");
 			var title = document.createElement("span");
-			title.textContent = slide.getAttribute("data-title") || ("Folie " + (i + 1));
+			var i18n = window.HistoryI18N;
+			title.textContent = i18n ? i18n.slideTitle(slide) : (slide.getAttribute("data-title") || ("Folie " + (i + 1)));
 			thumb.appendChild(number);
 			thumb.appendChild(title);
 			thumb.addEventListener("click", function () { setSlide(i, false); });
@@ -156,8 +159,20 @@
 	}
 
 	function jumpToTitle(title) {
-		var index = slides.findIndex(function (slide) { return slide.getAttribute("data-title") === title; });
+		var index = slides.findIndex(function (slide) {
+			return slide.getAttribute("data-title") === title || slide.getAttribute("data-title-en") === title;
+		});
 		if (index >= 0) setSlide(index, false);
+	}
+
+	function goToQuotes() {
+		if (window.HistoryI18N && window.HistoryI18N.goToQuotes) window.HistoryI18N.goToQuotes();
+		else jumpToTitle("Zitate I");
+	}
+
+	function refresh() {
+		updateHint();
+		buildOverview();
 	}
 
 	function onKeydown(event) {
@@ -177,7 +192,7 @@
 		}
 		if (event.key === "o" || event.key === "O") { event.preventDefault(); toggleOverview(); return; }
 		if (event.key === "f" || event.key === "F") { event.preventDefault(); toggleFullscreen(); return; }
-		if (event.key === "z" || event.key === "Z") { event.preventDefault(); jumpToTitle("Zitate I"); return; }
+		if (event.key === "z" || event.key === "Z") { event.preventDefault(); goToQuotes(); return; }
 		if (event.key === "a" || event.key === "A") { event.preventDefault(); toggleAuto(); return; }
 		if (event.key === "Home") { event.preventDefault(); setSlide(0, true); return; }
 		if (event.key === "End") { event.preventDefault(); setSlide(slides.length - 1, true); return; }
@@ -220,7 +235,7 @@
 		var autoBtn = document.getElementById("btn-auto");
 		if (autoBtn) autoBtn.addEventListener("click", toggleAuto);
 		var quotesBtn = document.getElementById("btn-quotes");
-		if (quotesBtn) quotesBtn.addEventListener("click", function () { jumpToTitle("Zitate I"); });
+		if (quotesBtn) quotesBtn.addEventListener("click", goToQuotes);
 		var restartBtn = document.getElementById("btn-restart");
 		if (restartBtn) restartBtn.addEventListener("click", function () { setSlide(0, true); });
 		document.addEventListener("keydown", onKeydown);
@@ -265,6 +280,8 @@
 		goTo: function (index) { setSlide(index, false); },
 		setStep: setStep,
 		maxStep: function () { return maxima[current]; },
+		refresh: refresh,
+		goToQuotes: goToQuotes,
 		openOverview: openOverview,
 		toggleAuto: toggleAuto
 	};
