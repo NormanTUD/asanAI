@@ -58,6 +58,7 @@
 
 	function setSlide(index, revealAll) {
 		if (index < 0 || index >= slides.length) return;
+		clearJump();
 		var old = slides[current];
 		if (old && old !== slides[index]) old.classList.remove("active", "leaving");
 		current = index;
@@ -75,6 +76,7 @@
 	}
 
 	function next() {
+		clearJump();
 		if (Date.now() < transitionUntil) return;
 		if (steps[current] < maxima[current]) {
 			steps[current]++;
@@ -85,6 +87,7 @@
 	}
 
 	function prev() {
+		clearJump();
 		if (Date.now() < transitionUntil) return;
 		if (steps[current] > 1) {
 			steps[current]--;
@@ -94,37 +97,84 @@
 		if (current > 0) setSlide(current - 1, true);
 	}
 
+	function slideText(slide) {
+		return (slide.textContent || "").replace(/\s+/g, " ").trim();
+	}
+
+	function makeSnippet(text, query) {
+		var lower = text.toLowerCase();
+		var at = lower.indexOf(query);
+		if (at < 0) return "";
+		var start = Math.max(0, at - 42);
+		var end = Math.min(text.length, at + query.length + 62);
+		var out = text.slice(start, end).replace(/\s+/g, " ").trim();
+		return (start > 0 ? "… " : "") + out + (end < text.length ? " …" : "");
+	}
+
 	function buildOverview() {
 		var grid = document.getElementById("overview-grid");
 		if (!grid) return;
+		var input = document.getElementById("overview-search");
+		var countEl = document.getElementById("overview-count");
+		var i18n = window.HistoryI18N;
+		if (input) input.placeholder = i18n ? i18n.t("search") : "Folien durchsuchen…";
+		var query = input ? input.value.trim().toLowerCase() : "";
 		grid.innerHTML = "";
+		var shown = 0;
 		slides.forEach(function (slide, i) {
+			var titleText = i18n ? i18n.slideTitle(slide) : (slide.getAttribute("data-title") || ("Folie " + (i + 1)));
+			var body = slideText(slide);
+			var haystack = (titleText + " " + slide.getAttribute("data-title") + " " + slide.getAttribute("data-title-en") + " " + body).toLowerCase();
+			if (query && haystack.indexOf(query) === -1) return;
+			shown++;
 			var thumb = document.createElement("button");
 			thumb.type = "button";
 			thumb.className = "overview-thumb" + (i === current ? " current" : "");
 			var number = document.createElement("b");
 			number.textContent = String(i + 1).padStart(2, "0");
 			var title = document.createElement("span");
-			var i18n = window.HistoryI18N;
-			title.textContent = i18n ? i18n.slideTitle(slide) : (slide.getAttribute("data-title") || ("Folie " + (i + 1)));
+			title.textContent = titleText;
 			thumb.appendChild(number);
 			thumb.appendChild(title);
+			if (query && titleText.toLowerCase().indexOf(query) === -1) {
+				var snippet = makeSnippet(body, query);
+				if (snippet) {
+					var sn = document.createElement("span");
+					sn.className = "thumb-snippet";
+					sn.textContent = snippet;
+					thumb.appendChild(sn);
+				}
+			}
 			thumb.addEventListener("click", function () { setSlide(i, false); });
 			grid.appendChild(thumb);
 		});
+		if (countEl) countEl.textContent = query ? shown + " / " + slides.length : "";
+		if (!shown) {
+			var empty = document.createElement("div");
+			empty.className = "overview-empty";
+			empty.textContent = i18n ? i18n.t("noResults") : "Keine Treffer";
+			grid.appendChild(empty);
+		}
 	}
 
 	function openOverview() {
 		var overlay = document.getElementById("overview");
 		if (!overlay) return;
+		var input = document.getElementById("overview-search");
+		if (input) input.value = "";
 		buildOverview();
 		overlay.classList.add("visible");
 		overlay.setAttribute("aria-hidden", "false");
+		if (input && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+			setTimeout(function () { input.focus(); }, 80);
+		}
 	}
 
 	function closeOverview() {
 		var overlay = document.getElementById("overview");
 		if (!overlay) return;
+		var input = document.getElementById("overview-search");
+		if (input && document.activeElement === input) input.blur();
 		overlay.classList.remove("visible");
 		overlay.setAttribute("aria-hidden", "true");
 	}
@@ -175,9 +225,70 @@
 		buildOverview();
 	}
 
+	var jumpBuffer = "";
+	var jumpTimer = null;
+
+	function jumpBadge() {
+		return document.getElementById("jump-badge");
+	}
+
+	function showJumpBadge(text) {
+		var badge = jumpBadge();
+		if (!badge) return;
+		badge.textContent = text;
+		badge.classList.add("visible");
+	}
+
+	function clearJump() {
+		clearTimeout(jumpTimer);
+		jumpTimer = null;
+		jumpBuffer = "";
+		var badge = jumpBadge();
+		if (badge) badge.classList.remove("visible");
+	}
+
+	function commitJump() {
+		var raw = jumpBuffer;
+		clearJump();
+		var number = parseInt(raw, 10);
+		if (!isNaN(number) && number >= 1 && number <= slides.length) {
+			setSlide(number - 1, false);
+			showJumpBadge(String(number));
+			setTimeout(function () {
+				var badge = jumpBadge();
+				if (badge) badge.classList.remove("visible");
+			}, 680);
+		}
+	}
+
+	function handleDigit(digit) {
+		jumpBuffer += digit;
+		showJumpBadge(jumpBuffer);
+		clearTimeout(jumpTimer);
+		jumpTimer = setTimeout(commitJump, 500);
+	}
+
 	function onKeydown(event) {
 		var tag = event.target && event.target.tagName;
 		if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+		if (/^[0-9]$/.test(event.key)) {
+			event.preventDefault();
+			handleDigit(event.key);
+			return;
+		}
+		if (jumpBuffer) {
+			if (event.key === "Enter") {
+				event.preventDefault();
+				commitJump();
+				return;
+			}
+			if (event.key === "Escape") {
+				event.preventDefault();
+				clearJump();
+				return;
+			}
+			clearJump();
+		}
 		var navNext = ["ArrowRight", " ", "Enter", "PageDown", "ArrowDown"];
 		var navPrev = ["ArrowLeft", "Backspace", "PageUp", "ArrowUp"];
 		if (navNext.indexOf(event.key) !== -1) {
@@ -238,6 +349,21 @@
 		if (quotesBtn) quotesBtn.addEventListener("click", goToQuotes);
 		var restartBtn = document.getElementById("btn-restart");
 		if (restartBtn) restartBtn.addEventListener("click", function () { setSlide(0, true); });
+		var searchInput = document.getElementById("overview-search");
+		if (searchInput) {
+			searchInput.addEventListener("input", buildOverview);
+			searchInput.addEventListener("keydown", function (event) {
+				if (event.key === "Escape") {
+					event.preventDefault();
+					event.stopPropagation();
+					closeOverview();
+				} else if (event.key === "Enter") {
+					event.preventDefault();
+					var first = document.querySelector("#overview-grid .overview-thumb");
+					if (first) first.click();
+				}
+			});
+		}
 		document.addEventListener("keydown", onKeydown);
 		document.addEventListener("touchstart", onTouchStart, { passive: true });
 		document.addEventListener("touchend", onTouchEnd, { passive: true });

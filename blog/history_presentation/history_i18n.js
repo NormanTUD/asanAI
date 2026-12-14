@@ -7,6 +7,8 @@
 			next: "weiter →",
 			slide: "Folie",
 			quotes: "Zitate I",
+			search: "Folien durchsuchen…",
+			noResults: "Keine Treffer",
 			title: "HISTORY · Eine kurze Geschichte der künstlichen Intelligenz"
 		},
 		en: {
@@ -14,6 +16,8 @@
 			next: "next →",
 			slide: "Slide",
 			quotes: "Quotes I",
+			search: "Search slides…",
+			noResults: "No results",
 			title: "HISTORY · A short history of artificial intelligence"
 		}
 	};
