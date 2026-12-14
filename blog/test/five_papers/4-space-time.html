@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · The Map Inside the Model (Space &amp; Time)</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .kpi .n{font-family:var(--mono);font-size:1.2rem;color:var(--cyan)}
+  .kpi .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="progress"><span></span></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="dot"></span>The Linear Mind</a>
+    <a class="back" href="index.html">← all five</a>
+    <span class="pnum">04 / 05</span>
+  </div>
+</nav>
+
+<header class="hero short wrap">
+  <p class="eyebrow">Paper 04 <span class="arx">arXiv:2310.02207 · 2023/24</span></p>
+  <h1>The map inside<br><em>the model.</em></h1>
+  <p class="lede">Ask a language model where a place is, or when an event happened. Deep inside, the answer is a <b>linear coordinate</b>. Space and time are not memorised as lists — they are organised as geometry. Scrub the layers and watch a map appear.</p>
+  <div class="meta">
+    <span>Gurnee · Tegmark</span>
+    <a href="https://arxiv.org/abs/2310.02207" target="_blank" rel="noopener">read the paper ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Claim</span><h2>Continuous facts are linearly decodable.</h2><span class="rule"></span></div>
+    <div class="panel">
+      <p style="max-width:80ch">Take the residual stream at the last token of an entity name. Fit a ridge regression from that activation to <span class="mono">(latitude, longitude)</span>, or to a year. If it predicts out of sample, the information is <b>linearly present</b>. A nonlinear MLP probe adds almost nothing — so it really is linear, not just hidden in a nonlinear code.</p>
+      <div class="formula">Ŵ = argmin<sub>W</sub> ‖Y − A W‖² + λ‖W‖² = (<span class="cy">AᵀA</span> + λI)<sup>−1</sup><span class="cy">AᵀY</span> &nbsp;&nbsp; <span class="muted">// ridge probe, per layer</span></div>
+      <p class="small muted" style="margin:0">Six datasets, three spatial scales (world, USA, NYC) and three temporal ones (historical figures, art, headlines). LLaMA-2 7B → 70B and Pythia 160M → 6.9B.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 01 · World</span><h2>Scrub the layers. The cloud becomes a map.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Where in the world?</p>
+          <p class="lab-sub">toy projection of 48 city activations · LLaMA-2-70B-style scaling</p>
+        </div>
+        <div class="chipbar">
+          <button class="chip" id="neuron-toggle">Space neuron</button>
+          <button class="btn" id="play-map" style="padding:8px 13px">▶ play layers</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="world"></canvas>
+        <span class="overlay">equirectangular · predicted coordinates</span>
+        <span class="badge" id="world-badge">layer 0 · R² ≈ 0.04</span>
+      </div>
+      <div class="controls">
+        <div class="field" style="min-width:260px">
+          <label>layer <b id="layer-l">0 / 50</b></label>
+          <input type="range" id="layer" min="0" max="50" step="1" value="0">
+        </div>
+        <div class="field hidden" id="neu-field" style="min-width:240px">
+          <label>neuron preferred latitude <b id="neu-l">40°N</b></label>
+          <input type="range" id="neu" min="-55" max="70" step="1" value="40">
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>city (true position marked faintly)</span>
+        <span><i style="background:var(--gold)"></i>space-neuron activation</span>
+        <span class="muted">hover a dot for its name</span>
+      </div>
+      <p class="note"><b>What to notice.</b> Early layers are noise. Quality climbs through the first half of the network and plateaus. Larger models are better, and a few individual neurons — never explicitly supervised — already track latitude or longitude. That is a strong hint the model <em>uses</em> the geometry.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 02 · Time</span><h2>And the same trick works for “when”.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">A timeline emerges</p>
+          <p class="lab-sub">historical figures · art · headlines</p>
+        </div>
+        <div class="chipbar"><button class="btn" id="play-time" style="padding:8px 13px">▶ play layers</button></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="timeline"></canvas>
+        <span class="overlay">predicted year →</span>
+        <span class="badge" id="time-badge">layer 0</span>
+      </div>
+      <div class="controls">
+        <div class="field" style="min-width:260px">
+          <label>layer <b id="tlayer-l">0 / 50</b></label>
+          <input type="range" id="tlayer" min="0" max="50" step="1" value="0">
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>historical figures</span>
+        <span><i style="background:var(--pink)"></i>art &amp; entertainment</span>
+        <span><i style="background:var(--gold)"></i>news headlines</span>
+      </div>
+      <p class="note"><b>The evidence.</b> World R² ≈ 0.91 for LLaMA-2-70B; historical figures ≈ 0.84; art ≈ 0.89; headlines ≈ 0.75. Nonlinear probes barely improve on linear ones. Removing whole countries or decades from training keeps <em>relative</em> geometry but loses absolute placement — evidence the probe is reading a learned coordinate system, not just country membership.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Details</span><h2>Four things that make it convincing.</h2><span class="rule"></span></div>
+    <div class="grid2">
+      <div class="card"><span class="tag" style="color:var(--cyan)">Linear, not just decodable</span><h4>MLP probes don’t help</h4><p>A 256-neuron nonlinear probe matches the ridge probe almost exactly. The representation is genuinely linear (or at least linearly decodable) for a continuous feature.</p></div>
+      <div class="card"><span class="tag" style="color:var(--pink)">Unified</span><h4>Cities and landmarks share axes</h4><p>Hold out an entire entity type — all natural landmarks, all books — and the probe still places them reasonably. Space and time are shared across entity kinds, not memorised per type.</p></div>
+      <div class="card"><span class="tag" style="color:var(--gold)">Robust</span><h4>Prompting barely matters</h4><p>Explicit “what is the latitude of…” prompts, disambiguation hints, even capitalisation change little. Random distractor tokens hurt — but the fact lives in the entity token regardless.</p></div>
+      <div class="card"><span class="tag" style="color:var(--green)">Causal</span><h4>Neurons + ablations</h4><p>The authors find individual “space neurons” and “time neurons” whose weights align with the probe direction. Ablating or intervening on them degrades spatiotemporal behaviour.</p></div>
+    </div>
+    <div class="kpis" style="margin-top:18px">
+      <div class="kpi"><div class="n">39,585</div><div class="l">world places probed</div></div>
+      <div class="kpi"><div class="n">0.91</div><div class="l">world R², LLaMA-2-70B</div></div>
+      <div class="kpi"><div class="n">≈ 0</div><div class="l">gain from nonlinear probe</div></div>
+      <div class="kpi"><div class="n">halfway</div><div class="l">layer where quality plateaus</div></div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="panel">
+      <p style="font-family:var(--display);font-size:1.4rem;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em">“A spatiotemporal representation is a necessary ingredient of a world model — not the whole thing.”</p>
+      <p class="muted small" style="margin:0">The paper is careful: a map is not a dynamics model. But if the model can place Paris at (48.9°N, 2.35°E) and 1789 on a line, it has the raw material for one. The conjecture is a discretised hierarchical mesh: each entity as a linear combination of nearby basis points at each scale.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Gurnee & Tegmark · Language Models Represent Space and Time</span>
+    <a href="5-linear-rep.html">next: one direction, three meanings →</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  const cities=[
+    ["New York",40.71,-74.01],["Los Angeles",34.05,-118.24],["Chicago",41.88,-87.63],["Toronto",43.65,-79.38],
+    ["Mexico City",19.43,-99.13],["Bogotá",4.71,-74.07],["Lima",-12.05,-77.04],["Santiago",-33.45,-70.67],
+    ["Buenos Aires",-34.60,-58.38],["Rio",-22.91,-43.17],["São Paulo",-23.55,-46.63],["London",51.51,-0.13],
+    ["Paris",48.86,2.35],["Berlin",52.52,13.40],["Madrid",40.42,-3.70],["Rome",41.90,12.50],
+    ["Moscow",55.76,37.62],["Istanbul",41.01,28.98],["Cairo",30.04,31.24],["Lagos",6.52,3.38],
+    ["Nairobi",-1.29,36.82],["Cape Town",-33.92,18.42],["Dubai",25.20,55.27],["Mumbai",19.08,72.88],
+    ["Delhi",28.61,77.21],["Bangkok",13.76,100.50],["Singapore",1.35,103.82],["Jakarta",-6.21,106.85],
+    ["Beijing",39.90,116.40],["Shanghai",31.23,121.47],["Hong Kong",22.32,114.17],["Seoul",37.57,126.98],
+    ["Tokyo",35.68,139.69],["Osaka",34.69,135.50],["Sydney",-33.87,151.21],["Melbourne",-37.81,144.96],
+    ["Auckland",-36.85,174.76],["Honolulu",21.31,-157.86],["Anchorage",61.22,-149.90],["Reykjavik",64.15,-21.94],
+    ["Lisbon",38.72,-9.14],["Athens",37.98,23.73],["Tehran",35.69,51.39],["Karachi",24.86,67.01],
+    ["Manila",14.60,120.98],["Perth",-31.95,115.86],["Casablanca",33.57,-7.59],["Addis Ababa",9.03,38.74]
+  ];
+  const continents=[
+    [[-168,66],[-150,71],[-120,72],[-95,74],[-75,68],[-58,60],[-52,48],[-66,44],[-70,32],[-81,25],[-97,17],[-105,20],[-114,29],[-124,40],[-130,55],[-150,60]],
+    [[-81,10],[-70,12],[-60,9],[-35,-5],[-38,-20],[-52,-34],[-68,-55],[-75,-45],[-80,-25],[-79,-5]],
+    [[-10,36],[-5,44],[0,52],[10,58],[25,70],[45,72],[70,74],[100,76],[130,72],[160,68],[180,64],[170,58],[150,50],[142,42],[130,35],[122,25],[110,18],[100,10],[88,8],[78,8],[70,22],[58,26],[48,30],[38,36],[28,41],[18,40],[8,44],[-2,42]],
+    [[-17,15],[0,32],[12,34],[32,31],[43,12],[51,10],[42,-2],[40,-18],[32,-28],[20,-35],[12,-20],[8,2],[-8,5],[-16,12]],
+    [[114,-22],[122,-18],[130,-12],[142,-10],[150,-22],[153,-28],[146,-38],[135,-35],[124,-33],[115,-28]],
+    [[-45,60],[-20,70],[-18,82],[-45,84],[-58,76]]
+  ];
+  const world=document.getElementById("world");
+  const rand=mulberry(41);
+  const starts=cities.map(()=>({lon:-150+rand()*300,lat:-55+rand()*110,n1:gauss(rand),n2:gauss(rand)}));
+  let neuronOn=false, neuronLat=40, mapDrawn=[];
+  const tip=makeTooltip();
+
+  function ll(lon,lat,w,h){
+    lon=Math.max(-180,Math.min(180,lon));
+    lat=Math.max(-85,Math.min(85,lat));
+    return [ (lon+180)/360*w, (90-lat)/180*h ];
+  }
+
+  function drawWorld(){
+    const L=+document.getElementById("layer").value;
+    const f=Math.pow(L/50,0.75);
+    const {ctx,w,h}=setupCanvas(world,480);
+    ctx.fillStyle="rgba(255,255,255,.012)";ctx.fillRect(0,0,w,h);
+    continents.forEach(poly=>{
+      ctx.beginPath();
+      poly.forEach(([lon,lat],i)=>{const [x,y]=ll(lon,lat,w,h);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+      ctx.closePath();ctx.fillStyle="rgba(255,255,255,.035)";ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.09)";ctx.lineWidth=1;ctx.stroke();
+    });
+    ctx.strokeStyle="rgba(255,255,255,.05)";ctx.lineWidth=1;
+    for(let lon=-150;lon<=150;lon+=30){const [x]=ll(lon,0,w,h);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for(let lat=-60;lat<=60;lat+=30){const [,y]=ll(0,lat,w,h);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    ctx.strokeStyle="rgba(255,255,255,.08)";ctx.beginPath();const [,eqy]=ll(0,0,w,h);ctx.moveTo(0,eqy);ctx.lineTo(w,eqy);ctx.stroke();
+
+    if(neuronOn){
+      const [,by]=ll(0,neuronLat,w,h);
+      const g=ctx.createLinearGradient(0,by-70,0,by+70);
+      g.addColorStop(0,"rgba(255,209,102,0)");
+      g.addColorStop(.5,"rgba(255,209,102,.16)");
+      g.addColorStop(1,"rgba(255,209,102,0)");
+      ctx.fillStyle=g;ctx.fillRect(0,by-70,w,140);
+    }
+
+    mapDrawn=[];
+    cities.forEach((c,i)=>{
+      const [tlon,tlat]=[c[2],c[1]];
+      const s=starts[i];
+      const amp=(1-f)*38;
+      const lon=s.lon+(tlon-s.lon)*f+amp*s.n1*0.35;
+      const lat=s.lat+(tlat-s.lat)*f+amp*s.n2*0.35;
+      const [tx,ty]=ll(tlon,tlat,w,h);
+      const [x,y]=ll(lon,lat,w,h);
+      ctx.beginPath();ctx.arc(tx,ty,2.2,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.22)";ctx.fill();
+      let col="rgba(95,225,255,.92)", r=4.1;
+      if(neuronOn){
+        const a=Math.exp(-Math.pow(tlat-neuronLat,2)/(2*11*11));
+        col="rgba(255,209,102,"+(0.18+a*0.82).toFixed(2)+")";
+        r=2.4+a*4.6;
+      }
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=neuronOn?16:8;ctx.fill();ctx.shadowBlur=0;
+      mapDrawn.push({x,y,name:c[0],lat:c[1],lon:c[2],a:f});
+    });
+
+    const r2=0.04+0.87*f;
+    document.getElementById("world-badge").textContent="layer "+L+" · R² ≈ "+r2.toFixed(2);
+    document.getElementById("layer-l").textContent=L+" / 50";
+    if(neuronOn){
+      document.getElementById("world-badge").textContent="space neuron · prefers "+Math.round(neuronLat)+"°";
+    }
+  }
+  document.getElementById("layer").addEventListener("input",drawWorld);
+  document.getElementById("neu").addEventListener("input",()=>{
+    neuronLat=+document.getElementById("neu").value;
+    document.getElementById("neu-l").textContent=Math.abs(neuronLat)+"°"+(neuronLat>=0?"N":"S");
+    drawWorld();
+  });
+  document.getElementById("neuron-toggle").addEventListener("click",e=>{
+    neuronOn=!neuronOn;
+    e.target.classList.toggle("on",neuronOn);
+    document.getElementById("neu-field").classList.toggle("hidden",!neuronOn);
+    drawWorld();
+  });
+  document.getElementById("play-map").addEventListener("click",()=>{
+    const el=document.getElementById("layer");
+    const t0=performance.now();
+    function step(now){
+      const k=Math.min(1,(now-t0)/2400);
+      el.value=Math.round(k*50);
+      drawWorld();
+      if(k<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  world.addEventListener("mousemove",e=>{
+    const rect=world.getBoundingClientRect();
+    const x=e.clientX-rect.left, y=e.clientY-rect.top;
+    let best=null,bd=18;
+    mapDrawn.forEach(p=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}});
+    if(best){
+      tip.show(e.clientX,e.clientY,best.name+" · "+Math.abs(best.lat).toFixed(1)+"°"+(best.lat>=0?"N":"S")+", "+Math.abs(best.lon).toFixed(1)+"°"+(best.lon>=0?"E":"W"));
+    }else tip.hide();
+  });
+  world.addEventListener("mouseleave",()=>tip.hide());
+  drawWorld();
+
+  const events=[
+    ["Cleopatra",-30,"fig"],["Augustus",14,"fig"],["Charlemagne",814,"fig"],["Genghis Khan",1227,"fig"],
+    ["Dante",1321,"fig"],["Leonardo",1519,"fig"],["Shakespeare",1616,"fig"],["Galileo",1642,"fig"],
+    ["Newton",1727,"fig"],["Mozart",1791,"fig"],["Beethoven",1827,"fig"],["Darwin",1882,"fig"],
+    ["Nietzsche",1900,"fig"],["Einstein",1955,"fig"],["Feynman",1988,"fig"],
+    ["Elvis",1954,"art"],["Beatles",1963,"art"],["Star Wars",1977,"art"],["Thriller",1982,"art"],
+    ["Titanic",1997,"art"],["Avatar",2009,"art"],
+    ["Headline 2011",2011,"news"],["Headline 2014",2014,"news"],["Headline 2017",2017,"news"],["Headline 2020",2020,"news"]
+  ];
+  const tl=document.getElementById("timeline");
+  const trand=mulberry(83);
+  const tstart=events.map(()=>({x:trand(),y:gauss(trand),n:gauss(trand)}));
+  let timeDrawn=[];
+  function drawTime(){
+    const L=+document.getElementById("tlayer").value;
+    const f=Math.pow(L/50,0.75);
+    const {ctx,w,h}=setupCanvas(tl,290);
+    const padL=54,padR=28,mid=h/2;
+    const xFor=yr=>padL+((yr+1000)/3020)*(w-padL-padR);
+    ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(padL,mid);ctx.lineTo(w-padR,mid);ctx.stroke();
+    ctx.font="9.5px SF Mono, ui-monospace, monospace";ctx.fillStyle="rgba(255,255,255,.4)";ctx.textAlign="center";
+    [-1000,-500,0,500,1000,1500,2000].forEach(yr=>{
+      const x=xFor(yr);
+      ctx.strokeStyle="rgba(255,255,255,.13)";ctx.beginPath();ctx.moveTo(x,mid-8);ctx.lineTo(x,mid+8);ctx.stroke();
+      ctx.fillText(yr<0?(-yr)+" BC":yr, x, h-16);
+    });
+    ctx.textAlign="left";
+    timeDrawn=[];
+    const yOff={fig:-52,art:0,news:52};
+    events.forEach((ev,i)=>{
+      const [,yr,cat]=ev;
+      const sx=padL+tstart[i].x*(w-padL-padR);
+      const x=sx+(xFor(yr)-sx)*f;
+      const y=mid+yOff[cat]*f+tstart[i].y*(1-f)*46;
+      const col=cat==="fig"?"rgba(95,225,255,.92)":cat==="art"?"rgba(255,110,169,.92)":"rgba(255,209,102,.92)";
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;
+      if(f>0.55) {ctx.font="9.5px SF Mono, ui-monospace, monospace";ctx.fillStyle="rgba(230,235,247,.72)";ctx.fillText(ev[0],x+6,y-6);}
+      timeDrawn.push({x,y,name:ev[0],yr});
+    });
+    document.getElementById("tlayer-l").textContent=L+" / 50";
+    document.getElementById("time-badge").textContent="layer "+L+" · r ≈ "+(0.15+0.75*f).toFixed(2);
+  }
+  document.getElementById("tlayer").addEventListener("input",drawTime);
+  document.getElementById("play-time").addEventListener("click",()=>{
+    const el=document.getElementById("tlayer");
+    const t0=performance.now();
+    function step(now){
+      const k=Math.min(1,(now-t0)/2200);
+      el.value=Math.round(k*50);drawTime();
+      if(k<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  tl.addEventListener("mousemove",e=>{
+    const rect=tl.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    let best=null,bd=14;
+    timeDrawn.forEach(p=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}});
+    if(best)tip.show(e.clientX,e.clientY,best.name+" · "+(best.yr<0?(-best.yr)+" BC":best.yr));
+    else tip.hide();
+  });
+  tl.addEventListener("mouseleave",()=>tip.hide());
+  drawTime();
+})();
+</script>
+</body>
+</html>

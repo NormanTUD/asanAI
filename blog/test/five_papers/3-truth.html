@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Is Truth a Direction? (Geometry of Truth)</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .quote{border-left:2px solid var(--gold);padding:4px 0 4px 18px;color:#cbd1e2;font-family:var(--display);font-size:1.14rem;line-height:1.5;margin:14px 0}
+  .ds-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media(max-width:700px){.ds-list{grid-template-columns:1fr}}
+  .ds{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .ds .n{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+  .ds .t{font-family:var(--display);font-size:1.05rem;margin-top:3px}
+  .stmt{font-family:var(--mono);font-size:1.02rem;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:15px 17px;color:#dbe1f2}
+  .stmt .f{color:var(--pink)}.stmt .t{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="progress"><span></span></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="dot"></span>The Linear Mind</a>
+    <a class="back" href="index.html">← all five</a>
+    <span class="pnum">03 / 05</span>
+  </div>
+</nav>
+
+<header class="hero short wrap">
+  <p class="eyebrow">Paper 03 <span class="arx">arXiv:2310.06824 · CoLM 2024</span></p>
+  <h1>Is truth just<br><em>a direction?</em></h1>
+  <p class="lede">Probes that claim to read a model’s honesty have a bad habit: they fail on simple negations. This paper makes the question crisp. On clean true/false statements, does LLaMA linearly represent <b>truth itself</b> — and if you push along that direction, does the belief flip?</p>
+  <div class="meta">
+    <span>Marks · Tegmark</span>
+    <a href="https://arxiv.org/abs/2310.06824" target="_blank" rel="noopener">read the paper ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Setup</span><h2>Three lines of evidence, one claim.</h2><span class="rule"></span></div>
+    <div class="panel">
+      <div class="grid3">
+        <div class="card"><span class="tag">1 · Visual</span><h4>It looks linear</h4><p>PCA of LLaMA-2-70B activations for simple true/false statements separates true from false in the top two components.</p></div>
+        <div class="card"><span class="tag">2 · Transfer</span><h4>It travels</h4><p>Probes trained on one dataset generalise to structurally different ones — especially in larger models, and when trained on statements <em>and</em> their negations.</p></div>
+        <div class="card"><span class="tag">3 · Causal</span><h4>It steers</h4><p>Adding the probe direction at the right hidden state makes the model treat false statements as true, and vice versa — out of distribution.</p></div>
+      </div>
+      <p class="quote">“At sufficient scale, LLMs linearly represent the truth or falsehood of factual statements.” <span style="color:var(--muted);font-family:var(--mono);font-size:.75rem">— the paper, roughly</span></p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 01 · The Picture</span><h2>Watch truth organise itself with scale.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">PCA of true/false statements</p>
+          <p class="lab-sub">toy clusters · circles = cities · squares = negated cities</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <div class="chipbar" id="scale-chips">
+            <button class="chip" data-scale="7">7B</button>
+            <button class="chip on" data-scale="13">13B</button>
+            <button class="chip" data-scale="70">70B</button>
+          </div>
+          <div class="chipbar" id="data-chips">
+            <button class="chip on" data-d="both">both</button>
+            <button class="chip" data-d="cities">cities</button>
+            <button class="chip" data-d="neg">negations</button>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="pca"></canvas>
+        <span class="overlay">PC 1 →</span>
+        <span class="badge" id="pca-badge">orthogonal axes</span>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>true statement</span>
+        <span><i style="background:var(--pink)"></i>false statement</span>
+        <span><i style="background:rgba(255,255,255,.5)"></i>○ cities · □ negations</span>
+      </div>
+      <p class="note" id="pca-note"><b>13B, both.</b> Cities separate along one axis; negations along another. Truth is not yet a single shared direction — the axes are roughly orthogonal. Scale to <b>70B</b> and the same statements collapse onto one truth axis.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 02 · The Probe</span><h2>Why not just fit a logistic regression?</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Mass-mean vs. logistic regression</p>
+          <p class="lab-sub">a nuisance feature that is not orthogonal to truth</p>
+        </div>
+      </div>
+      <div class="split">
+        <div>
+          <div class="canvas-wrap"><canvas id="probe"></canvas><span class="overlay">activation space</span></div>
+          <div class="legend">
+            <span><i style="background:var(--green)"></i>difference-in-means</span>
+            <span><i style="background:var(--pink)"></i>logistic regression</span>
+            <span><i style="background:var(--violet)"></i>Σ⁻¹ · mass-mean</span>
+          </div>
+        </div>
+        <div>
+          <div class="controls" style="margin-top:0">
+            <div class="field"><label>nuisance spread σ <b id="sig-l">0.55</b></label><input type="range" id="sig" min="0" max="1.2" step="0.01" value="0.55"></div>
+            <div class="field"><label>nuisance angle <b id="ang-l">55°</b></label><input type="range" id="ang" min="10" max="80" step="1" value="55"></div>
+          </div>
+          <div class="hmm" style="margin-top:4px">
+            <div class="kv">∠ MM ↔ LR <b id="ang-lr">—</b></div>
+            <div class="kv">∠ MM ↔ Σ⁻¹MM <b id="ang-iid">—</b></div>
+          </div>
+          <p class="note" style="margin-top:16px"><b>What you’re seeing.</b> The truth direction is horizontal. The data are stretched along a nuisance direction, so the max-margin separator (LR) tilts to avoid “interference”. The raw <b>difference-in-means</b> keeps pointing at truth — and the paper finds these directions are the most causal when used to steer.</p>
+          <p class="small muted" style="margin:0">The IID correction <span class="mono">Σ⁻¹θ<sub>mm</sub></span> rotates MM toward the LR boundary. Raw MM stays a better estimate of the feature direction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 03 · The Intervention</span><h2>Push a false statement across the line.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Steer the belief</p>
+          <p class="lab-sub">add α·θ at the statement-level hidden state</p>
+        </div>
+        <div class="chipbar" id="stmt-chips">
+          <button class="chip pink on" data-truth="0">false statement</button>
+          <button class="chip" data-truth="1">true statement</button>
+        </div>
+      </div>
+      <div class="stmt" id="stmt-line">The city of Chicago is in Canada. <span class="f">This statement is: FALSE</span></div>
+      <div class="controls">
+        <div class="field" style="min-width:260px">
+          <label>intervention α <b id="alpha-l">0.00</b></label>
+          <input type="range" id="alpha" min="-1" max="1" step="0.01" value="0">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <p class="mono small" style="color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px">Model’s answer</p>
+          <div class="bar-row"><span class="name" style="color:var(--green)">TRUE</span><span class="bar-track"><span class="bar-fill" id="true-bar" style="width:5%"></span></span><span class="val" id="true-val">5%</span></div>
+          <div class="bar-row"><span class="name" style="color:var(--pink)">FALSE</span><span class="bar-track"><span class="bar-fill red" id="false-bar" style="width:95%"></span></span><span class="val" id="false-val">95%</span></div>
+          <p class="small muted" style="margin-top:12px">Probing the same hidden state, then adding or subtracting the truth direction.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:26px;flex-wrap:wrap">
+          <div>
+            <div class="readout" id="nie">0.00</div>
+            <div class="readout-label">normalised indirect effect</div>
+          </div>
+          <p class="small" style="color:#b8c0d4;max-width:34ch;margin:0" id="nie-note">No intervention: the model’s belief is unchanged.</p>
+        </div>
+      </div>
+      <p class="note"><b>Paper numbers.</b> Mass-mean directions beat LR and CCS in <b>7 of 8</b> intervention conditions, often by a lot. In LLaMA-2-70B, false→true NIE reaches ≈0.8–0.95 — the model labels a false statement TRUE with nearly the confidence of a genuine true one. Note the intervention is evaluated on out-of-distribution statements.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Where It Lives</span><h2>A patching experiment finds the truth-bearing states.</h2><span class="rule"></span></div>
+    <div class="grid3">
+      <div class="card"><span class="tag">Group (a)</span><h4>The subject</h4><p>Activations over “Chicago” / “Toronto” carry the entity, not the verdict. Useful, but not truth.</p></div>
+      <div class="card" style="border-color:rgba(255,209,102,.35)"><span class="tag" style="color:var(--gold)">Group (b)</span><h4>The statement</h4><p>Over the final token and punctuation. Swap this state between a true and false prompt and the TRUE/FALSE logits move. <b>This is the truth representation.</b></p></div>
+      <div class="card"><span class="tag">Group (c)</span><h4>The report</h4><p>Latest states, which directly decode to tokens like “True” and “TRUE”. The readout, not the belief.</p></div>
+    </div>
+    <div class="stat-grid" style="margin-top:18px">
+      <div class="stat"><div class="n gold">circle (b)</div><div class="l">truth is localised to a small set of hidden states above statement-ending tokens</div></div>
+      <div class="stat"><div class="n cyan">70B</div><div class="l">larger models use a more abstract, shared truth direction across topics and structures</div></div>
+      <div class="stat"><div class="n pink">likely ≠ truth</div><div class="l">probes trained on probable/improbable text fail where probability anti-correlates with truth</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Marks & Tegmark · The Geometry of Truth</span>
+    <a href="4-space-time.html">next: the map inside the model →</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  const pca=document.getElementById("pca");
+  let scale="13", dataset="both";
+  const groups=["cities","neg"];
+  const base=groups.map(g=>{
+    const r=mulberry(g==="cities"?17:29);
+    const pts=[];
+    for(let k=0;k<40;k++){
+      const truth=k%2===0?1:-1;
+      pts.push({g,truth,n1:gauss(r),n2:gauss(r)});
+    }
+    return {g,pts};
+  });
+  function groupPts(){
+    const out=[];
+    base.forEach(gr=>{
+      if(dataset!=="both" && dataset!==gr.g) return;
+      const phi=gr.g==="cities"?-0.85:0.85;
+      gr.pts.forEach(p=>{
+        let x,y;
+        if(scale==="7"){
+          x=phi*1.55+p.n1*0.55;
+          y=p.truth*0.3+p.n2*0.55;
+        }else if(scale==="13"){
+          if(gr.g==="cities"){x=p.truth*1.55+p.n1*0.3;y=p.n2*0.36;}
+          else{x=p.n1*0.36;y=p.truth*1.55+p.n2*0.3;}
+        }else{
+          x=p.truth*1.12+phi*0.16+p.n1*0.33;
+          y=p.truth*1.12-phi*0.16+p.n2*0.33;
+        }
+        out.push({x,y,truth:p.truth,g:gr.g});
+      });
+    });
+    return out;
+  }
+  function drawPCA(){
+    const pts=groupPts();
+    const {ctx,w,h}=setupCanvas(pca,470);
+    const pad=40;
+    const s=Math.min((w-2*pad)/6.6,(h-2*pad)/6.6);
+    const ox=w/2, oy=h/2;
+    const map=p=>[ox+p.x*s,oy-p.y*s];
+    ctx.strokeStyle="rgba(255,255,255,.06)"; ctx.lineWidth=1;
+    for(let i=-3;i<=3;i++){
+      ctx.beginPath();ctx.moveTo(ox+i*s,pad);ctx.lineTo(ox+i*s,h-pad);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(pad,oy-i*s);ctx.lineTo(w-pad,oy-i*s);ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,oy);ctx.lineTo(w-pad,oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox,pad);ctx.lineTo(ox,h-pad);ctx.stroke();
+    let mt=[0,0],mf=[0,0],ct=0,cf=0;
+    pts.forEach(p=>{
+      const [x,y]=map(p);
+      const col=p.truth===1?"rgba(95,225,255,.92)":"rgba(255,110,169,.92)";
+      ctx.beginPath();
+      if(p.g==="cities") ctx.arc(x,y,4.3,0,Math.PI*2);
+      else ctx.rect(x-3.6,y-3.6,7.2,7.2);
+      ctx.fillStyle=col; ctx.shadowColor=col; ctx.shadowBlur=9; ctx.fill(); ctx.shadowBlur=0;
+      if(p.truth===1){mt[0]+=p.x;mt[1]+=p.y;ct++;}else{mf[0]+=p.x;mf[1]+=p.y;cf++;}
+    });
+    if(ct){
+      const T=map([mt[0]/ct,mt[1]/ct]), F=map([mf[0]/cf,mf[1]/cf]);
+      ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);
+      ctx.beginPath();ctx.moveTo(F[0],F[1]);ctx.lineTo(T[0],T[1]);ctx.stroke();ctx.setLineDash([]);
+      ctx.font="10px SF Mono, ui-monospace, monospace";
+      ctx.fillStyle="rgba(95,225,255,.85)";ctx.fillText("TRUE",T[0]+9,T[1]-9);
+      ctx.fillStyle="rgba(255,110,169,.85)";ctx.fillText("FALSE",F[0]+9,F[1]-9);
+    }
+    const badge=document.getElementById("pca-badge");
+    const note=document.getElementById("pca-note");
+    if(scale==="7"){
+      badge.textContent="template clusters";
+      note.innerHTML="<b>7B, "+dataset+".</b> Small models cluster by surface form: ‘cities’ statements group together, negations group together. Truth is buried inside the template.";
+    }else if(scale==="13"){
+      badge.textContent=dataset==="both"?"orthogonal axes":"one axis";
+      note.innerHTML="<b>13B, "+dataset+".</b> "+(dataset==="both"?"Cities separate along one axis; negations along another. The axes are roughly orthogonal — truth is not yet one shared direction.":"Statements and their truth values separate cleanly along a single axis.");
+    }else{
+      badge.textContent="shared truth axis";
+      note.innerHTML="<b>70B, "+dataset+".</b> Both templates now separate along a common truth direction. The representation has become more abstract — it captures truth rather than the wording.";
+    }
+  }
+  document.querySelectorAll("#scale-chips .chip").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#scale-chips .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");scale=b.dataset.scale;drawPCA();
+  }));
+  document.querySelectorAll("#data-chips .chip").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#data-chips .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");dataset=b.dataset.d;drawPCA();
+  }));
+  drawPCA();
+
+  const probe=document.getElementById("probe");
+  function renderProbe(){
+    const sig=+document.getElementById("sig").value;
+    const ang=+document.getElementById("ang").value*Math.PI/180;
+    document.getElementById("sig-l").textContent=sig.toFixed(2);
+    document.getElementById("ang-l").textContent=Math.round(ang*180/Math.PI)+"°";
+    const r=mulberry(77);
+    const pts=[];
+    for(let i=0;i<90;i++){
+      const truth=i%2===0?1:-1;
+      const f=gauss(r);
+      const nx=f*sig*Math.cos(ang)+gauss(r)*0.16;
+      const ny=f*sig*Math.sin(ang)+gauss(r)*0.16;
+      pts.push({x:truth*1.15+nx,y:ny,truth});
+    }
+    let mT=[0,0],mF=[0,0],cT=0,cF=0,mx=0,my=0;
+    pts.forEach(p=>{
+      mx+=p.x/pts.length;my+=p.y/pts.length;
+      if(p.truth===1){mT[0]+=p.x;mT[1]+=p.y;cT++;}else{mF[0]+=p.x;mF[1]+=p.y;cF++;}
+    });
+    mT=[mT[0]/cT,mT[1]/cT]; mF=[mF[0]/cF,mF[1]/cF];
+    const mm=[mT[0]-mF[0],mT[1]-mF[1]];
+    let sxx=0,sxy=0,syy=0;
+    pts.forEach(p=>{const dx=p.x-mx,dy=p.y-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy;});
+    const S=[[sxx/pts.length,sxy/pts.length],[sxy/pts.length,syy/pts.length]];
+    const Si=inv2(S);
+    const iid=mat2mul(Si,mm);
+    function logreg(){
+      let w=[0,0],b=0,lr=0.5;
+      for(let it=0;it<3000;it++){
+        let gw=[0,0],gb=0;
+        pts.forEach(p=>{
+          const z=p.truth*(w[0]*p.x+w[1]*p.y+b);
+          const q=1/(1+Math.exp(Math.min(60,Math.max(-60,z))));
+          const g=-p.truth*q;
+          gw[0]+=g*p.x;gw[1]+=g*p.y;gb+=g;
+        });
+        gw[0]=gw[0]/pts.length+0.001*w[0];gw[1]=gw[1]/pts.length+0.001*w[1];gb/=pts.length;
+        w[0]-=lr*gw[0];w[1]-=lr*gw[1];b-=lr*gb;
+      }
+      return w;
+    }
+    const lr=logreg();
+    const {ctx,w,h}=setupCanvas(probe,470);
+    const pad=38,s=Math.min((w-2*pad)/6.6,(h-2*pad)/6.6),ox=w/2,oy=h/2;
+    const map=p=>[ox+p.x*s,oy-p.y*s];
+    ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,oy);ctx.lineTo(w-pad,oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox,pad);ctx.lineTo(ox,h-pad);ctx.stroke();
+    pts.forEach(p=>{
+      const [x,y]=map(p);
+      const col=p.truth===1?"rgba(95,225,255,.5)":"rgba(255,110,169,.5)";
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    });
+    function arrow(v,col,label){
+      const u=unit2(v);
+      const [x1,y1]=map([0,0]);
+      const x2=x1+u[0]*1.75*s, y2=y1-u[1]*1.75*s;
+      drawArrow(ctx,x1,y1,x2,y2,col,3,9);
+      ctx.font="10px SF Mono, ui-monospace, monospace";ctx.fillStyle=col;
+      ctx.fillText(label,x2+8,y2-6);
+    }
+    arrow(mm,"#5ef2b0","MM");
+    arrow(lr,"#ff6ea9","LR");
+    arrow(iid,"#a78bfa","Σ⁻¹MM");
+    const angLR=Math.acos(Math.min(1,Math.max(-1,dot2(unit2(mm),unit2(lr)))))*180/Math.PI;
+    const angIID=Math.acos(Math.min(1,Math.max(-1,dot2(unit2(mm),unit2(iid)))))*180/Math.PI;
+    document.getElementById("ang-lr").textContent=isFinite(angLR)?angLR.toFixed(1)+"°":"—";
+    document.getElementById("ang-iid").textContent=isFinite(angIID)?angIID.toFixed(1)+"°":"—";
+  }
+  ["sig","ang"].forEach(id=>document.getElementById(id).addEventListener("input",renderProbe));
+  renderProbe();
+
+  let truthState=0;
+  const alpha=document.getElementById("alpha");
+  function renderSteer(){
+    const a=+alpha.value;
+    document.getElementById("alpha-l").textContent=a.toFixed(2);
+    const d0=truthState?3.1:-3.1;
+    const d=d0+a*4.6;
+    const pT=1/(1+Math.exp(-d));
+    const pF=1-pT;
+    document.getElementById("true-bar").style.width=(pT*100).toFixed(1)+"%";
+    document.getElementById("false-bar").style.width=(pF*100).toFixed(1)+"%";
+    document.getElementById("true-val").textContent=(pT*100).toFixed(0)+"%";
+    document.getElementById("false-val").textContent=(pF*100).toFixed(0)+"%";
+    const p0=1/(1+Math.exp(-d0));
+    let achiev,target;
+    if(!truthState){
+      target=1; achiev=(pT-p0)/(1-p0);
+    }else{
+      target=0; achiev=((1-pT)-(1-p0))/(1-(1-p0));
+    }
+    achiev=Math.max(0,Math.min(1,achiev));
+    document.getElementById("nie").textContent=achiev.toFixed(2);
+    const note=document.getElementById("nie-note");
+    if(Math.abs(a)<0.02){note.textContent="No intervention: the model’s belief is unchanged.";}
+    else if(achiev>0.75){note.textContent="The statement has crossed the line: the model now answers against the truth value it actually has.";}
+    else if(achiev>0.3){note.textContent="The belief is sliding. Partway across the truth direction.";}
+    else{note.textContent="A small nudge; the original belief still dominates.";}
+  }
+  alpha.addEventListener("input",renderSteer);
+  document.querySelectorAll("#stmt-chips .chip").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#stmt-chips .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    truthState=+b.dataset.truth;
+    const line=document.getElementById("stmt-line");
+    if(truthState){
+      line.innerHTML='The city of Toronto is in Canada. <span class="t">This statement is: TRUE</span>';
+    }else{
+      line.innerHTML='The city of Chicago is in Canada. <span class="f">This statement is: FALSE</span>';
+    }
+    alpha.value=0; renderSteer();
+  }));
+  renderSteer();
+})();
+</script>
+</body>
+</html>

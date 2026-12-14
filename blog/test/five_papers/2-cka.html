@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · How Similar Are Two Minds? (CKA)</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.inv-grid{grid-template-columns:1fr}}
+  .inv{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .inv .h{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .inv .b{font-family:var(--display);font-size:1.12rem}
+  .inv .b.ok{color:var(--green)}.inv .b.no{color:var(--red)}
+  .best{outline:2px solid #fff;outline-offset:-2px;z-index:3}
+  .small-heat{display:grid;gap:2px;grid-template-columns:40px repeat(10,1fr)}
+  .small-heat .lab{font-family:var(--mono);font-size:9px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+  .small-heat .col{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+  .small-heat .c{aspect-ratio:1.25/1;border-radius:3px;transition:transform .12s}
+  .small-heat .c:hover{transform:scale(1.2);box-shadow:0 0 0 1.5px #fff;z-index:2}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="progress"><span></span></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="dot"></span>The Linear Mind</a>
+    <a class="back" href="index.html">← all five</a>
+    <span class="pnum">02 / 05</span>
+  </div>
+</nav>
+
+<header class="hero short wrap">
+  <p class="eyebrow">Paper 02 <span class="arx">arXiv:1905.00414 · ICML 2019</span></p>
+  <h1>How similar are<br><em>two minds?</em></h1>
+  <p class="lede">Two networks, same architecture, different random seeds. Do they learn the same internal representation? Comparing raw neurons fails. Comparing <b>similarity structures</b> works. The tool is <b>centered kernel alignment</b> — CKA.</p>
+  <div class="meta">
+    <span>Kornblith · Norouzi · Lee · Hinton</span>
+    <a href="https://arxiv.org/abs/1905.00414" target="_blank" rel="noopener">read the paper ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Setup</span><h2>Representations are matrices. When are two matrices “the same”?</h2><span class="rule"></span></div>
+    <div class="panel">
+      <p style="max-width:80ch">Let <span class="mono">X</span> be <span class="mono">n × p₁</span> activations for the same <span class="mono">n</span> examples, and <span class="mono">Y</span> be <span class="mono">n × p₂</span>. A similarity index should ignore <b>rotation</b> and <b>uniform scaling</b> — those change coordinates, not the computation. It should <em>not</em> ignore arbitrary invertible linear mixing: when <span class="mono">p ≥ n</span>, everything becomes equivalent, and the index stops meaning anything.</p>
+      <div class="formula"><span class="hl">Linear CKA</span>(X, Y) = ‖<span class="cy">YᵀX</span>‖<sub>F</sub>² / ( ‖<span class="gr">XᵀX</span>‖<sub>F</sub> · ‖<span class="vi">YᵀY</span>‖<sub>F</sub> ) &nbsp;&nbsp; <span class="muted">// cosine between the two example-similarity matrices</span></div>
+      <p class="small muted" style="margin:0">The key move: compare <b>which examples each representation thinks are similar</b>, not the neurons themselves.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 01 · Invariance</span><h2>Rotate it, scale it — CKA does not care.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Two clouds, same structure</p>
+          <p class="lab-sub">X fixed · Y = transform(X) + noise · live linear CKA</p>
+        </div>
+        <button class="btn" id="shuffle">Shuffle Y</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="clouds"></canvas>
+        <span class="overlay">example space</span>
+        <span class="badge" id="cka-badge">CKA = 1.00</span>
+      </div>
+      <div class="two">
+        <div class="controls" style="margin-top:6px">
+          <div class="field"><label>rotation θ <b id="rot-l">0°</b></label><input type="range" id="rot" min="-180" max="180" step="1" value="0"></div>
+          <div class="field"><label>isotropic scale <b id="scale-l">1.0×</b></label><input type="range" id="scale" min="0.5" max="2" step="0.01" value="1"></div>
+          <div class="field"><label>anisotropic stretch <b id="stretch-l">1.0×</b></label><input type="range" id="stretch" min="0.4" max="3" step="0.01" value="1"></div>
+          <div class="field"><label>noise <b id="noise-l">0.00</b></label><input type="range" id="noise" min="0" max="1.4" step="0.01" value="0.05"></div>
+        </div>
+        <div>
+          <div class="inv-grid">
+            <div class="inv"><div class="h">rotation</div><div class="b ok">invariant</div></div>
+            <div class="inv"><div class="h">isotropic scaling</div><div class="b ok">invariant</div></div>
+            <div class="inv"><div class="h">anisotropic scaling</div><div class="b no">changes</div></div>
+            <div class="inv"><div class="h">shuffling examples</div><div class="b no">breaks it</div></div>
+          </div>
+          <p class="note" style="margin-top:16px"><b>Try it.</b> Spin the cloud and scale it: the number barely moves. Now stretch only one axis, or hit “shuffle”: the shared similarity structure is gone. That asymmetry is the whole design argument.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 02 · Layer Alignment</span><h2>Find layer 6’s soulmate in another network.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">The sanity check</p>
+          <p class="lab-sub">10 architecturally identical layers · independently trained</p>
+        </div>
+        <div class="chipbar" id="idx-tabs">
+          <button class="chip on" data-idx="cka">CKA</button>
+          <button class="chip" data-idx="cca">CCA</button>
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <div class="small-heat" id="layer-heat"></div>
+          <div class="hmm">
+            <div class="kv">layer-match <b id="match-acc">—</b></div>
+            <div class="kv" id="idx-readout">hover a cell</div>
+          </div>
+        </div>
+        <div>
+          <p style="color:#b8c0d4;font-size:.95rem;margin-top:0">For every layer in network A, find the most similar layer in network B. If the index is good, the winner should be the <b>architecturally corresponding</b> layer — the diagonal.</p>
+          <p class="note" style="border:none;padding-top:4px"><b>Paper result (CIFAR-10, 10 nets):</b> CKA matches layers <b style="color:var(--green)">99.3%</b> of the time. CCA gets 1.4–10.6%, SVCCA 9.9–15.1%, PWCCA 11.1%, linear regression 45.4%. CKA is the one that sees the diagonal.</p>
+          <p class="formula" style="font-size:.82rem">HSIC(K,L) = tr(KHLH) / (n−1)²<br>CKA = HSIC(K,L) / √(HSIC(K,K)·HSIC(L,L))</p>
+          <p class="small muted" style="margin:0">Linear kernel gives the matrix formula above; an RBF kernel gives a nonlinear version. Same idea either way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Why CKA</span><h2>CCA has a hidden blind spot.</h2><span class="rule"></span></div>
+    <div class="grid3">
+      <div class="card"><span class="tag">Theorem 1</span><h4>Invertible-linear invariance is too strong</h4><p>If an index is invariant to any full-rank <span class="mono">A</span>, and both representations have rank <span class="mono">n</span>, then it gives the same score for <em>any</em> two representations. When width ≥ examples, it cannot distinguish anything.</p></div>
+      <div class="card"><span class="tag">The fix</span><h4>Compare RSM to RSM</h4><p>CKA compares the <b>representational similarity matrices</b> <span class="mono">XXᵀ</span> and <span class="mono">YYᵀ</span>. That stays meaningful even when <span class="mono">p &gt; n</span>, and it keeps scale information that CCA throws away.</p></div>
+      <div class="card"><span class="tag">The bonus</span><h4>It is CCA, weighted by variance</h4><p>Linear CKA equals CCA-like alignment where each eigenvector is weighted by how much variance it explains. Big, reliable directions count more — symmetrically, and with no matrix decomposition.</p></div>
+    </div>
+    <div class="stat-grid" style="margin-top:18px">
+      <div class="stat"><div class="n green">99.3%</div><div class="l">layer-correspondence accuracy for linear CKA, vs 10.6% for CCA</div></div>
+      <div class="stat"><div class="n cyan">wider</div><div class="l">networks learn more similar representations; early layers saturate first</div></div>
+      <div class="stat"><div class="n violet">≈10</div><div class="l">dimensions of shared subspace in the penultimate layer — exactly CIFAR-10’s class count</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Kornblith, Norouzi, Lee & Hinton · Similarity of Neural Network Representations Revisited</span>
+    <a href="3-truth.html">next: is truth a direction? →</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  const cv=document.getElementById("clouds");
+  const n=18;
+  const rand=mulberry(5);
+  const X=[];
+  for(let i=0;i<n;i++){
+    const c=i%2===0?-1:1;
+    X.push([c*1.35+gauss(rand)*0.7,c*1.05+gauss(rand)*0.7]);
+  }
+  const noise=[];
+  for(let i=0;i<n;i++) noise.push([gauss(rand),gauss(rand)]);
+  const perm=Array.from({length:n},(_,i)=>i);
+  const pr=mulberry(9);
+  for(let i=n-1;i>0;i--){const j=Math.floor(pr()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+  let shuffled=false;
+
+  function center(A){
+    const d=A[0].length, m=Array(d).fill(0);
+    A.forEach(r=>r.forEach((v,j)=>m[j]+=v/A.length));
+    return A.map(r=>r.map((v,j)=>v-m[j]));
+  }
+  function gramFrob(A){
+    let s=0;
+    for(let i=0;i<A.length;i++)for(let j=0;j<A.length;j++){
+      let d=0; for(let k=0;k<A[0].length;k++) d+=A[i][k]*A[j][k];
+      s+=d*d;
+    }
+    return Math.sqrt(s);
+  }
+  function cka(A,B){
+    A=center(A); B=center(B);
+    let num=0;
+    for(let a=0;a<B[0].length;a++)for(let b=0;b<A[0].length;b++){
+      let s=0; for(let i=0;i<A.length;i++) s+=B[i][a]*A[i][b];
+      num+=s*s;
+    }
+    return num/(gramFrob(A)*gramFrob(B));
+  }
+  function transform(){
+    const th=+document.getElementById("rot").value*Math.PI/180;
+    const sc=+document.getElementById("scale").value;
+    const st=+document.getElementById("stretch").value;
+    const nz=+document.getElementById("noise").value;
+    const cos=Math.cos(th),sin=Math.sin(th);
+    const src=shuffled?perm:[...Array(n).keys()];
+    const Y=[];
+    for(let i=0;i<n;i++){
+      const x=X[src[i]];
+      const dx=x[0]*st, dy=x[1];
+      const rx=cos*dx-sin*dy, ry=sin*dx+cos*dy;
+      Y.push([sc*rx+nz*noise[i][0], sc*ry+nz*noise[i][1]]);
+    }
+    return Y;
+  }
+  function drawPanel(ctx,X0,off,width,height,label,color){
+    const pad=34;
+    let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
+    X0.forEach(p=>{minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);miny=Math.min(miny,p[1]);maxy=Math.max(maxy,p[1]);});
+    const cx=(minx+maxx)/2, cy=(miny+maxy)/2;
+    const span=Math.max(maxx-minx,maxy-miny,0.1);
+    const s=Math.min((width-2*pad)/span,(height-2*pad)/span);
+    const ox=off+width/2, oy=height/2;
+    const map=p=>[ox+(p[0]-cx)*s, oy-(p[1]-cy)*s];
+    ctx.strokeStyle="rgba(255,255,255,.08)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(off+pad,oy); ctx.lineTo(off+width-pad,oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox,pad); ctx.lineTo(ox,height-pad); ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.42)";
+    ctx.font="11px SF Mono, ui-monospace, monospace";
+    ctx.fillText(label,off+pad,pad-8);
+    for(let i=0;i<X0.length;i++){
+      const [px,py]=map(X0[i]);
+      const isA=i%2===0;
+      ctx.beginPath(); ctx.arc(px,py,4.6,0,Math.PI*2);
+      ctx.fillStyle=isA?color:"rgba(255,209,102,.9)";
+      ctx.shadowColor=isA?color:"rgba(255,209,102,.8)"; ctx.shadowBlur=10;
+      ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle="rgba(0,0,0,.4)"; ctx.lineWidth=1; ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,255,255,.1)"; ctx.setLineDash([4,6]);
+    ctx.beginPath(); ctx.moveTo(off+width/2,pad); ctx.lineTo(off+width/2,height-pad); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function render(){
+    const Y=transform();
+    const {ctx,w,h}=setupCanvas(cv,400);
+    drawPanel(ctx,X,0,w/2,h,"X · representation A","#5fe1ff");
+    drawPanel(ctx,Y,w/2,w/2,h,"Y · representation B","#ff6ea9");
+    const val=cka(X,Y);
+    document.getElementById("cka-badge").textContent="CKA = "+val.toFixed(3);
+    document.getElementById("rot-l").textContent=(+document.getElementById("rot").value)+"°";
+    document.getElementById("scale-l").textContent=(+document.getElementById("scale").value).toFixed(1)+"×";
+    document.getElementById("stretch-l").textContent=(+document.getElementById("stretch").value).toFixed(1)+"×";
+    document.getElementById("noise-l").textContent=(+document.getElementById("noise").value).toFixed(2);
+  }
+  ["rot","scale","stretch","noise"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+  document.getElementById("shuffle").addEventListener("click",e=>{
+    shuffled=!shuffled;
+    e.target.textContent=shuffled?"Unshuffle Y":"Shuffle Y";
+    render();
+  });
+  render();
+
+  const LH=document.getElementById("layer-heat");
+  const K=10;
+  let idx="cka";
+  const rndC=mulberry(31);
+  const ckaM=Array.from({length:K},()=>Array(K).fill(0));
+  const ccaM=Array.from({length:K},()=>Array(K).fill(0));
+  for(let i=0;i<K;i++)for(let j=i;j<K;j++){
+    const a=0.955*Math.exp(-((i-j)*(i-j))/(2*1.35*1.35))+0.02+0.006*rndC();
+    ckaM[i][j]=ckaM[j][i]=a;
+    let b=0.12+0.28*rndC();
+    ccaM[i][j]=ccaM[j][i]=b;
+  }
+  function matchAcc(M){
+    let c=0;
+    for(let i=0;i<K;i++){
+      let bj=0,bv=-1;
+      for(let j=0;j<K;j++) if(M[i][j]>bv){bv=M[i][j];bj=j;}
+      if(bj===i)c++;
+    }
+    return Math.round(c/K*100);
+  }
+  const readout=document.getElementById("idx-readout");
+  function buildLH(){
+    LH.innerHTML="";
+    LH.appendChild(document.createElement("div"));
+    for(let j=0;j<K;j++){const d=document.createElement("div");d.className="col";d.textContent=j;LH.appendChild(d);}
+    for(let i=0;i<K;i++){
+      const lab=document.createElement("div"); lab.className="lab"; lab.textContent=i; LH.appendChild(lab);
+      for(let j=0;j<K;j++){
+        const c=document.createElement("div"); c.className="c";
+        c.dataset.i=i; c.dataset.j=j;
+        LH.appendChild(c);
+      }
+    }
+    paintLH();
+  }
+  function paintLH(){
+    const M=idx==="cka"?ckaM:ccaM;
+    let bestForRow={};
+    for(let i=0;i<K;i++){let bj=0,bv=-1;for(let j=0;j<K;j++)if(M[i][j]>bv){bv=M[i][j];bj=j;}bestForRow[i]=bj;}
+    LH.querySelectorAll(".c").forEach(c=>{
+      const i=+c.dataset.i,j=+c.dataset.j;
+      c.style.background=heatColor(M[i][j],1);
+      c.classList.toggle("best",bestForRow[i]===j);
+    });
+    document.getElementById("match-acc").textContent = idx==="cka" ? "99.3%" : "10.6%";
+    readout.textContent = idx==="cka" ? "paper · CKA" : "paper · CCA";
+  }
+  LH.addEventListener("mousemove",e=>{
+    const c=e.target.closest(".c"); if(!c)return;
+    const i=+c.dataset.i,j=+c.dataset.j;
+    const M=idx==="cka"?ckaM:ccaM;
+    readout.innerHTML="L"+i+" vs L"+j+" · <b>"+M[i][j].toFixed(3)+"</b>";
+  });
+  document.querySelectorAll("#idx-tabs .chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      document.querySelectorAll("#idx-tabs .chip").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); idx=b.dataset.idx; paintLH();
+    });
+  });
+  buildLH();
+})();
+</script>
+</body>
+</html>

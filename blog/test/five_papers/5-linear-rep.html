@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · One Direction, Three Meanings (Linear Representation Hypothesis)</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .meaning{position:relative;padding-top:8px}
+  .meaning .num{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .meaning h4{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:6px 0 7px}
+  .meaning p{font-size:.92rem;color:#b8c0d4;margin:0}
+  .meaning .eq{font-family:var(--mono);font-size:.78rem;color:var(--cyan);margin-top:10px;display:block}
+  .gauge{display:flex;align-items:center;gap:12px;margin:16px 0}
+  .gauge .lab{font-family:var(--mono);font-size:10.5px;color:var(--muted);width:118px;flex:none;letter-spacing:.04em}
+  .gauge .track{flex:1;height:16px;border-radius:99px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+  .gauge .fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  .gauge .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.5)}
+  .gauge .val{font-family:var(--mono);font-size:11px;width:52px;text-align:right;color:var(--ink)}
+  .gauge .ico{font-family:var(--mono);font-size:11px;color:var(--muted);width:26px;text-align:center}
+</style>
+</head>
+<body>
+<div class="progress"><span></span></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="dot"></span>The Linear Mind</a>
+    <a class="back" href="index.html">← all five</a>
+    <span class="pnum">05 / 05</span>
+  </div>
+</nav>
+
+<header class="hero short wrap">
+  <p class="eyebrow">Paper 05 <span class="arx">arXiv:2311.03658 · ICML 2024</span></p>
+  <h1>One direction,<br><em>three meanings.</em></h1>
+  <p class="lede">“Concepts are linear directions” is a slogan until you say what it means. This paper gives three precise versions — as a <b>subspace</b>, as a <b>measurement</b>, and as an <b>intervention</b> — proves how they connect, and finds the right <b>inner product</b> for the job.</p>
+  <div class="meta">
+    <span>Park · Choe · Veitch</span>
+    <a href="https://arxiv.org/abs/2311.03658" target="_blank" rel="noopener">read the paper ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Three Faces</span><h2>The same concept can be read three ways.</h2><span class="rule"></span></div>
+    <div class="grid3">
+      <div class="card meaning">
+        <span class="num">i · Subspace</span>
+        <h4>Difference vectors line up</h4>
+        <p>γ(queen) − γ(king), γ(woman) − γ(man), γ(reine) − γ(roi) … all point the same way. The concept is a <b>direction</b> in unembedding space.</p>
+        <span class="eq">γ(Y(1)) − γ(Y(0)) ∈ Cone(γ̄<sub>W</sub>)</span>
+      </div>
+      <div class="card meaning">
+        <span class="num">ii · Measurement</span>
+        <h4>A linear probe is not an accident</h4>
+        <p>Given that the output is one of a counterfactual pair, the logit of the “1” value is linear in the context representation, with the concept direction as coefficients.</p>
+        <span class="eq">logit P(Y=Y(1) | pair, λ) = α · λᵀγ̄<sub>W</sub></span>
+      </div>
+      <div class="card meaning">
+        <span class="num">iii · Intervention</span>
+        <h4>Add the vector, change the concept</h4>
+        <p>Add λ̄<sub>W</sub> to the context representation and the target concept shifts, while causally separable concepts stay put. That is a steering vector.</p>
+        <span class="eq">λ + c·λ̄<sub>W</sub> → target moves, off-target doesn’t</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 01 · Geometry</span><h2>Euclidean space is the wrong ruler.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">The causal inner product</p>
+          <p class="lab-sub">two causally separable concepts · unit ball drawn</p>
+        </div>
+        <div class="chipbar" id="metric-tabs">
+          <button class="chip pink on" data-m="causal">Causal metric</button>
+          <button class="chip" data-m="euclid">Euclidean</button>
+        </div>
+      </div>
+      <div class="split">
+        <div>
+          <div class="canvas-wrap"><canvas id="ball"></canvas><span class="overlay">concept space</span><span class="badge" id="ball-badge">angle = 90°</span></div>
+          <div class="legend">
+            <span><i style="background:var(--pink)"></i>male → female</span>
+            <span><i style="background:var(--cyan)"></i>English → French</span>
+            <span><i style="background:rgba(255,255,255,.45)"></i>unit ball of the metric</span>
+          </div>
+        </div>
+        <div>
+          <div class="hmm" style="margin-top:0">
+            <div class="kv">inner product <b id="dot-readout">0.00</b></div>
+            <div class="kv">angle <b id="angle-readout">90°</b></div>
+          </div>
+          <p class="note" style="margin-top:16px"><b>Why not just cosine?</b> The softmax is invariant under <span class="mono">γ → Aγ + β</span>, <span class="mono">λ → A<sup>−T</sup>λ</span> for any invertible <span class="mono">A</span>. So the Euclidean dot product is not identified by training. A <b>causal</b> inner product is chosen so that concepts that can vary freely are orthogonal.</p>
+          <p class="small" style="color:#b8c0d4">The trick: pick <span class="mono">M = Cov(γ)<sup>−1</sup></span>, estimated from the unembedding matrix. Under this metric the two arrows above become orthogonal — and the embedding and unembedding representations of each concept coincide.</p>
+          <p class="formula" style="font-size:.8rem">⟨γ, γ′⟩<sub>C</sub> = γᵀ Cov(γ)<sup>−1</sup> γ′</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 02 · Counterfactuals</span><h2>Concept vectors are averages of pairs.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">king − man + woman = ?</p>
+          <p class="lab-sub">difference vectors for one concept vs. random pairs</p>
+        </div>
+        <div class="chipbar"><button class="chip on" id="rand-toggle">random pairs</button></div>
+      </div>
+      <div class="split">
+        <div>
+          <div class="canvas-wrap"><canvas id="pairs"></canvas><span class="overlay">unembedding space</span></div>
+          <div class="legend">
+            <span><i style="background:var(--pink)"></i>counterfactual pair</span>
+            <span><i style="background:var(--green)"></i>mean direction</span>
+            <span><i style="background:rgba(255,255,255,.4)"></i>random pair</span>
+          </div>
+        </div>
+        <div>
+          <div class="controls" style="margin-top:0">
+            <div class="field"><label>pair spread <b id="spread-l">0.18</b></label><input type="range" id="spread" min="0" max="0.9" step="0.01" value="0.18"></div>
+          </div>
+          <div class="hmm" style="margin-top:4px">
+            <div class="kv">pair alignment <b id="align-cf">—</b></div>
+            <div class="kv">random alignment <b id="align-rnd">—</b></div>
+          </div>
+          <p class="note" style="margin-top:16px"><b>The empirical claim.</b> Across 27 concepts, counterfactual differences are far more aligned with their concept direction than random word-pair differences. The best estimate of the direction is simply the (normalised) mean of the pair differences.</p>
+          <p class="small muted" style="margin:0">Caveat from the paper: <span class="mono">thing → part</span> doesn’t behave; no framework is perfect.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 03 · Control</span><h2>Move one concept. Leave the others alone.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Steering vector</p>
+          <p class="lab-sub">add c·λ̄<sub>W</sub> at the representation</p>
+        </div>
+        <div class="chipbar" id="target-tabs">
+          <button class="chip on" data-t="lang">target: language</button>
+          <button class="chip" data-t="gender">target: gender</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="gauge">
+            <span class="lab">French vs English</span>
+            <span class="track"><span class="fill" id="g-lang" style="width:50%"></span><span class="mid"></span></span>
+            <span class="val" id="v-lang">50%</span>
+          </div>
+          <div class="gauge">
+            <span class="lab">female vs male</span>
+            <span class="track"><span class="fill" id="g-gender" style="width:57%"></span><span class="mid"></span></span>
+            <span class="val" id="v-gender">57%</span>
+          </div>
+          <p class="small muted" style="margin:10px 0 0">The gauge shows the probability of the right-hand value. The target concept should move; the other should not.</p>
+        </div>
+        <div>
+          <div class="controls" style="margin-top:0">
+            <div class="field"><label>steering strength c <b id="c-l">0.00</b></label><input type="range" id="c" min="-1" max="1" step="0.01" value="0"></div>
+          </div>
+          <div class="hmm">
+            <div class="kv">target shift <b id="shift-target">0.00</b></div>
+            <div class="kv">off-target drift <b id="shift-off">0.00</b></div>
+          </div>
+          <p class="note" style="margin-top:14px"><b>This is the punchline.</b> The same direction can be estimated from counterfactual pairs, used as a probe (measurement), and added to the residual stream to steer (intervention). The causal inner product is what makes those three stories one story.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Theory</span><h2>Why a special inner product is unavoidable.</h2><span class="rule"></span></div>
+    <div class="panel">
+      <p style="max-width:82ch">The model only sees <span class="mono">λ(x)ᵀγ(y)</span> through a softmax. Any invertible <span class="mono">A</span> with <span class="mono">γ → Aγ</span>, <span class="mono">λ → A<sup>−T</sup>λ</span> gives the same predictions. So “the” geometry is not handed to you by training. You need a principle: <b>causally separable concepts should be orthogonal</b>. That defines the causal inner product. It has an explicit estimator, <span class="mono">M = Cov(γ)<sup>−1</sup></span>, and it unifies the input and output representations of every concept.</p>
+      <div class="formula">
+        <span class="hl">unembedding</span>: γ(Y(1)) − γ(Y(0)) ∈ Cone(γ̄<sub>W</sub>) &nbsp; → &nbsp; <span class="cy">measurement</span><br>
+        <span class="gr">embedding</span>&nbsp;&nbsp;: λ<sub>1</sub> − λ<sub>0</sub> ∈ Cone(λ̄<sub>W</sub>) &nbsp; → &nbsp; <span class="vi">intervention</span><br>
+        <span class="hl">causal inner product</span>: ⟨γ̄<sub>W</sub>, γ̄<sub>Z</sub>⟩<sub>C</sub> = 0 &nbsp; for any causally separable W, Z
+      </div>
+      <p class="small muted" style="margin:0">Estimating it from the vocabulary: sample unembedding vectors <span class="mono">γ</span>, compute their covariance, invert it. Then <span class="mono">⟨γ,γ′⟩<sub>C</sub> = γᵀ Cov(γ)<sup>−1</sup> γ′</span>. In experiments on LLaMA-2-7B, this turns a messy Euclidean inner-product matrix into a nearly block-diagonal one — separable concepts are orthogonal.</p>
+    </div>
+    <div class="stat-grid" style="margin-top:18px">
+      <div class="stat"><div class="n violet">27</div><div class="l">concepts tested (BATS analogies, languages, word frequency)</div></div>
+      <div class="stat"><div class="n cyan">≈ 0</div><div class="l">inner product between causally separable concepts under the causal metric</div></div>
+      <div class="stat"><div class="n green">3-in-1</div><div class="l">subspace, probe, and steering vector — unified by one inner product</div></div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="panel" style="text-align:center">
+      <p style="font-family:var(--display);font-size:1.5rem;line-height:1.35;margin:0 0 10px;letter-spacing:-.01em">Facts in MLPs. Similarity by CKA. Truth, space, and time as directions.<br>One geometry underneath.</p>
+      <p class="muted small" style="margin:0 0 18px">You’ve reached the end of the thread. Go back and break something.</p>
+      <a class="btn primary" href="index.html" style="display:inline-block;text-decoration:none">← back to all five</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Park, Choe & Veitch · The Linear Representation Hypothesis and the Geometry of Large Language Models</span>
+    <a href="index.html">back to the hub →</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  const v1=[1,0.6], v2=[0.3,1];
+  const M_causal=[[2,-1.017],[-1.017,1]];
+  const M_euclid=[[1,0],[0,1]];
+  let metric="causal";
+  const ball=document.getElementById("ball");
+  function mDot(M,a,b){return dot2(mat2mul(M,a),b);}
+  function mNorm(M,a){return Math.sqrt(Math.max(1e-9,mDot(M,a,a)));}
+  function mAngle(M,a,b){
+    const c=mDot(M,a,b)/(mNorm(M,a)*mNorm(M,b));
+    return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
+  }
+  function drawBall(){
+    const M=metric==="causal"?M_causal:M_euclid;
+    const {ctx,w,h}=setupCanvas(ball,470);
+    const s=Math.min(w,h)/5.0, ox=w/2, oy=h/2;
+    const map=p=>[ox+p[0]*s,oy-p[1]*s];
+    ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;
+    for(let i=-2;i<=2;i++){
+      ctx.beginPath();ctx.moveTo(ox+i*s,0);ctx.lineTo(ox+i*s,h);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,oy-i*s);ctx.lineTo(w,oy-i*s);ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,255,255,.2)";
+    ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();
+    ctx.beginPath();
+    for(let k=0;k<=180;k++){
+      const th=k/180*Math.PI*2;
+      const d=[Math.cos(th),Math.sin(th)];
+      const r=1/Math.sqrt(mDot(M,d,d));
+      const [x,y]=map([d[0]*r,d[1]*r]);
+      k?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle="rgba(167,139,250,.07)";ctx.fill();
+    ctx.strokeStyle="rgba(167,139,250,.7)";ctx.lineWidth=1.5;ctx.stroke();
+    function vec(v,col,label,scale){
+      const len=Math.hypot(...v)||1;
+      const u=[v[0]/len*scale,v[1]/len*scale];
+      const [x0,y0]=map([0,0]),[x1,y1]=map(u);
+      drawArrow(ctx,x0,y0,x1,y1,col,3,10);
+      ctx.font="11px SF Mono, ui-monospace, monospace";ctx.fillStyle=col;
+      ctx.fillText(label,x1+8,y1-8);
+    }
+    vec(v1,"#ff6ea9","male→female",1.35);
+    vec(v2,"#5fe1ff","English→French",1.35);
+    const ang=mAngle(M,v1,v2);
+    const dp=mDot(M,unit2(v1),unit2(v2));
+    document.getElementById("angle-readout").textContent=ang.toFixed(1)+"°";
+    document.getElementById("dot-readout").textContent=dp.toFixed(3);
+    document.getElementById("ball-badge").textContent=(metric==="causal"?"causal":"euclidean")+" · angle = "+ang.toFixed(1)+"°";
+  }
+  document.querySelectorAll("#metric-tabs .chip").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#metric-tabs .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");metric=b.dataset.m;drawBall();
+  }));
+  drawBall();
+
+  const pairNames=[["king","queen"],["man","woman"],["actor","actress"],["prince","princess"],["waiter","waitress"],["hero","heroine"],["uncle","aunt"],["son","daughter"],["roi","reine"],["dieu","déesse"]];
+  const pr=mulberry(61);
+  const pairNoise=pairNames.map(()=>({a:gauss(pr),l:0.7+pr()*0.4}));
+  const randPairs=Array.from({length:34},()=>({a:pr()*Math.PI*2,l:0.5+pr()*0.7}));
+  const pairs=document.getElementById("pairs");
+  let showRandom=true;
+  function drawPairs(){
+    const spread=+document.getElementById("spread").value;
+    document.getElementById("spread-l").textContent=spread.toFixed(2);
+    const {ctx,w,h}=setupCanvas(pairs,400);
+    const s=Math.min(w,h)/4.6,ox=w/2,oy=h/2;
+    const map=(a,l)=>[ox+Math.cos(a)*l*s,oy-Math.sin(a)*l*s];
+    ctx.strokeStyle="rgba(255,255,255,.08)";ctx.beginPath();ctx.arc(ox,oy,1.5*s,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.14)";ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();
+    if(showRandom){
+      randPairs.forEach(r=>{
+        const [x,y]=map(r.a,r.l);
+        ctx.strokeStyle="rgba(255,255,255,.1)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();
+      });
+    }
+    const base=-0.45;
+    let sum=[0,0];
+    const angles=[];
+    pairNames.forEach((p,i)=>{
+      const a=base+pairNoise[i].a*spread;
+      angles.push(a);
+      sum[0]+=Math.cos(a);sum[1]+=Math.sin(a);
+      const [x,y]=map(a,pairNoise[i].l);
+      drawArrow(ctx,ox,oy,x,y,"rgba(255,110,169,.72)",1.6,7);
+      ctx.font="9.5px SF Mono, ui-monospace, monospace";ctx.fillStyle="rgba(230,235,247,.55)";
+      ctx.fillText(p[0]+"→"+p[1],x+5,y-4);
+    });
+    const ma=Math.atan2(sum[1],sum[0]);
+    const [mx,my]=map(ma,1.35);
+    drawArrow(ctx,ox,oy,mx,my,"#5ef2b0",3,11);
+    ctx.font="10px SF Mono, ui-monospace, monospace";ctx.fillStyle="#5ef2b0";ctx.fillText("mean",mx+7,my-6);
+    const align=angles.reduce((acc,a)=>acc+Math.cos(a-ma),0)/angles.length;
+    let rsum=0;
+    randPairs.forEach(r=>{rsum+=Math.cos(r.a-ma);});
+    const ralign=rsum/randPairs.length;
+    document.getElementById("align-cf").textContent=align.toFixed(2);
+    document.getElementById("align-rnd").textContent=Math.abs(ralign).toFixed(2);
+  }
+  document.getElementById("spread").addEventListener("input",drawPairs);
+  document.getElementById("rand-toggle").addEventListener("click",e=>{
+    showRandom=!showRandom;e.target.classList.toggle("on",showRandom);drawPairs();
+  });
+  drawPairs();
+
+  let target="lang";
+  const cEl=document.getElementById("c");
+  function sig(x){return 1/(1+Math.exp(-x));}
+  function renderSteer(){
+    const c=+cEl.value;
+    document.getElementById("c-l").textContent=c.toFixed(2);
+    const baseLang=0.5, baseGender=sig(0.3);
+    const pLang=sig(target==="lang"?c*4.2:0);
+    const pGender=sig(0.3+(target==="gender"?c*4.2:0));
+    document.getElementById("g-lang").style.width=(pLang*100).toFixed(1)+"%";
+    document.getElementById("g-gender").style.width=(pGender*100).toFixed(1)+"%";
+    document.getElementById("v-lang").textContent=(pLang*100).toFixed(0)+"%";
+    document.getElementById("v-gender").textContent=(pGender*100).toFixed(0)+"%";
+    const shiftLang=Math.abs(pLang-baseLang)*2;
+    const shiftGender=Math.abs(pGender-baseGender)*2;
+    const shiftT=target==="lang"?shiftLang:shiftGender;
+    const shiftO=target==="lang"?shiftGender:shiftLang;
+    document.getElementById("shift-target").textContent=shiftT.toFixed(2);
+    document.getElementById("shift-off").textContent=shiftO.toFixed(2);
+  }
+  cEl.addEventListener("input",renderSteer);
+  document.querySelectorAll("#target-tabs .chip").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#target-tabs .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");target=b.dataset.t;cEl.value=0;renderSteer();
+  }));
+  renderSteer();
+})();
+</script>
+</body>
+</html>

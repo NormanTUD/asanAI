@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Where Does a Fact Live? (ROME)</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .sites{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.sites{grid-template-columns:1fr}}
+  .site{border-radius:16px;padding:20px;border:1px solid var(--line);background:rgba(255,255,255,.028)}
+  .site .orb{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:9px}
+  .site h4{font-family:var(--display);font-weight:500;font-size:1.18rem;margin:0 0 6px}
+  .site p{font-size:.92rem;color:#b8c0d4;margin:0}
+  .prompt-line{font-family:var(--mono);font-size:clamp(.95rem,2.2vw,1.22rem);line-height:1.6;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:17px 18px;color:#dbe1f2}
+  .prompt-line .old{color:var(--pink);font-weight:700}
+  .prompt-line .new{color:var(--green);font-weight:700}
+  .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  @media(max-width:640px){.meters{grid-template-columns:1fr}}
+  .meter{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .meter .v{font-family:var(--mono);font-size:1.25rem;color:var(--green)}
+  .meter .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .steps{counter-reset:s}
+  .step{position:relative;padding-left:46px;margin:20px 0}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:#0a1018;background:linear-gradient(120deg,var(--pink),var(--violet));font-weight:700}
+  .step h4{font-family:var(--display);font-weight:500;font-size:1.16rem;margin:0 0 5px}
+  .step p{font-size:.92rem;color:#b8c0d4;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .heat-scroll{overflow-x:auto;padding-bottom:4px}
+  .heat{min-width:600px}
+</style>
+</head>
+<body>
+<div class="progress"><span></span></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="dot"></span>The Linear Mind</a>
+    <a class="back" href="index.html">← all five</a>
+    <span class="pnum">01 / 05</span>
+  </div>
+</nav>
+
+<header class="hero short wrap">
+  <p class="eyebrow">Paper 01 <span class="arx">arXiv:2202.05262 · NeurIPS 2022</span></p>
+  <h1>Where does a fact<br><em>actually live?</em></h1>
+  <p class="lede">GPT knows the Space Needle is in Seattle. But <b>where in the network</b> is that stored, and can you <b>edit</b> it directly? Causal tracing points to a tiny site. ROME writes there with a rank-one change.</p>
+  <div class="meta">
+    <span>Meng · Bau · Andonian · Belinkov</span>
+    <a href="https://arxiv.org/abs/2202.05262" target="_blank" rel="noopener">read the paper ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Idea</span><h2>Facts behave like a local key–value store.</h2><span class="rule"></span></div>
+    <div class="panel">
+      <p style="max-width:78ch">The paper’s bet: a fact <span class="mono">(subject, relation, object)</span> is recalled by a <b>middle-layer MLP</b>, while it processes the <b>last token of the subject</b>. The MLP behaves like a memory: a key encodes the subject, a value recalls the property. Attention later copies that value to the final token, where the next word is predicted.</p>
+      <div class="formula"><span class="hl">h</span><sub>i</sub><sup>(l)</sup> = h<sub>i</sub><sup>(l−1)</sup> + <span class="cy">a</span><sub>i</sub><sup>(l)</sup> + <span class="hl">m</span><sub>i</sub><sup>(l)</sup> &nbsp;&nbsp; <span class="muted">// attention + MLP, added to the residual stream</span></div>
+      <p class="muted small">No hand-waving required: the rest of this page lets you trace it, then edit it.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 01 · Causal Tracing</span><h2>Break the subject. Restore one state. See what comes back.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">The decisive-state heatmap</p>
+          <p class="lab-sub">Average indirect effect · GPT-2 XL · simplified to 16 layers</p>
+        </div>
+        <div class="chipbar" id="heat-mode">
+          <button class="chip on" data-mode="all">All</button>
+          <button class="chip" data-mode="mlp">MLP only</button>
+          <button class="chip" data-mode="attn">Attention only</button>
+        </div>
+      </div>
+      <p class="small" style="color:#b8c0d4;margin:0 0 14px">Each cell is a hidden state (layer × token). Colour = how much restoring that one clean state recovers the answer after the subject is corrupted. <span class="muted">Hover a cell; click to pin it.</span></p>
+      <div class="heat-scroll"><div class="heat" id="heat"></div></div>
+      <div class="legend">
+        <span><i style="background:#1a849f"></i>weak</span>
+        <span><i style="background:#ff6ea9"></i>strong</span>
+        <span><i style="background:#ffe4a8"></i>decisive</span>
+        <span class="muted">pink row label = last subject token · cyan = final token</span>
+      </div>
+      <div class="hmm">
+        <div class="kv">ATE <b>18.6%</b></div>
+        <div class="kv">peak AIE <b>8.7%</b> · paper L15/48</div>
+        <div class="kv" id="heat-readout">Hover a cell…</div>
+      </div>
+      <p class="note"><b>How it works.</b> Run clean (answer = Seattle). Run corrupted (add noise to the subject’s embeddings). Run again, but force one state back to its clean value. The jump in P(Seattle) is that state’s <b>indirect effect</b>. Two sites light up: an early site at the last subject token, and a late site at the final token.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Discovery</span><h2>Two sites, two different jobs.</h2><span class="rule"></span></div>
+    <div class="sites">
+      <div class="site">
+        <h4><span class="orb" style="background:var(--pink);box-shadow:0 0 14px var(--pink)"></span>Early site · recall</h4>
+        <p>Middle layers, at the <b>last subject token</b>. Dominated by <b>MLPs</b> (AIE ≈ 6.6% vs attention ≈ 1.6%). This is where the subject key looks up the remembered property.</p>
+      </div>
+      <div class="site">
+        <h4><span class="orb" style="background:var(--cyan);box-shadow:0 0 14px var(--cyan)"></span>Late site · report</h4>
+        <p>Final layers, at the <b>final token</b>. Dominated by <b>attention</b>. It copies the recalled value to the position that predicts the next word. Useful, but not the storage site.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">Lab 02 · ROME</span><h2>Perform surgery on one MLP.</h2><span class="rule"></span></div>
+    <div class="lab">
+      <div class="lab-head">
+        <div>
+          <p class="lab-title">Insert a new fact</p>
+          <p class="lab-sub">Rank-one model editing · toy probabilities</p>
+        </div>
+        <div class="chipbar" id="obj-chips">
+          <button class="chip on" data-obj="Berlin">Berlin</button>
+          <button class="chip" data-obj="Tokyo">Tokyo</button>
+          <button class="chip" data-obj="Cairo">Cairo</button>
+        </div>
+      </div>
+      <div class="prompt-line">The Eiffel Tower is located in the city of <span class="old">Paris</span>.<br><span class="muted small">→ edit the subject “Eiffel Tower” so it now recalls <span class="new" id="new-name">Berlin</span></span></div>
+
+      <div class="controls">
+        <div class="field" style="min-width:240px">
+          <label>edit strength <b id="strength-label">0.00</b></label>
+          <input type="range" id="strength" min="0" max="1" step="0.01" value="0">
+        </div>
+        <button class="btn primary" id="apply">Apply ROME</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <p class="mono small" style="color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px">Next-word distribution</p>
+          <div id="dist"></div>
+        </div>
+        <div>
+          <p class="mono small" style="color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px">Did it stay specific?</p>
+          <div class="prompt-line" style="font-size:.88rem;padding:13px 15px">The Colosseum is in the city of <span class="new">Rome</span>.</div>
+          <div class="meters">
+            <div class="meter"><div class="v" id="m-eff">—</div><div class="l">efficacy</div></div>
+            <div class="meter"><div class="v" id="m-para">—</div><div class="l">paraphrase</div></div>
+            <div class="meter"><div class="v" id="m-spec">—</div><div class="l">neighbourhood</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Why rank-one?</b> Treat <span class="mono">W<sub>proj</sub></span> as a linear memory <span class="mono">W K ≈ V</span>. To add one pair <span class="mono">(k*, v*)</span> while disturbing the others as little as possible, solve a constrained least-squares problem. It has a closed form: <span class="mono">W ← W + Λ(C⁻¹k*)ᵀ</span>. One outer product. That is the whole edit.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Verdict</span><h2>Generalise <em>and</em> stay specific. Usually you only get one.</h2><span class="rule"></span></div>
+    <div class="panel">
+      <p style="max-width:76ch;margin-bottom:16px">On <b>CounterFact</b> (21,919 counterfactual records), fine-tuning either overfits the new sentence and bleeds into neighbours, or plays it safe and never generalises. ROME does both at once. Pick a method:</p>
+      <div class="tabs" id="method-tabs">
+        <button class="chip pink on" data-m="rome">ROME</button>
+        <button class="chip" data-m="ft">Fine-tune</button>
+        <button class="chip" data-m="ftl">Fine-tune + L∞</button>
+        <button class="chip" data-m="mend">MEND</button>
+      </div>
+      <div class="grid2">
+        <div id="method-bars"></div>
+        <div style="display:flex;flex-direction:column;justify-content:center">
+          <div class="readout" id="method-score">89.2</div>
+          <div class="readout-label">CounterFact score ↑</div>
+          <p class="small muted" id="method-note" style="margin-top:14px"></p>
+        </div>
+      </div>
+      <div class="formula" style="margin-top:20px">
+        W ← W + <span class="hl">Λ</span>(<span class="cy">C</span><sup>−1</sup>k*)<sup>T</sup>,
+        &nbsp; C = K K<sup>T</sup>,
+        &nbsp; <span class="hl">Λ</span> = (v* − W k*) / ((<span class="cy">C</span><sup>−1</sup>k*)<sup>T</sup>k*)
+      </div>
+      <p class="small muted" style="margin:0">k* is the average MLP key at the last subject token over random prefixes. v* is optimised to make the model say the new object, while a KL term preserves the subject’s “essence”.</p>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><span class="k">The Recipe</span><h2>Three steps to rewrite a memory.</h2><span class="rule"></span></div>
+    <div class="grid3">
+      <div class="card"><span class="tag">Step 1 · key</span><h4>Find the subject</h4><p>Collect the MLP activation after the nonlinearity at the last subject token, averaged over ~50 random prefixes. That is <span class="mono">k*</span>.</p></div>
+      <div class="card"><span class="tag">Step 2 · value</span><h4>Solve for the object</h4><p>Optimise a vector <span class="mono">v*</span> so that writing it at that token makes the model predict the new object — without drifting the subject’s identity.</p></div>
+      <div class="card"><span class="tag">Step 3 · write</span><h4>One rank-one update</h4><p>Apply the closed-form update to <span class="mono">W<sub>proj</sub></span>. No retraining, no extra parameters, no meta-network.</p></div>
+    </div>
+    <div class="stat-grid" style="margin-top:18px">
+      <div class="stat"><div class="n pink">99.8%</div><div class="l">zsRE efficacy — competitive with fine-tuning and hypernetworks</div></div>
+      <div class="stat"><div class="n cyan">89.2</div><div class="l">CounterFact score vs 65.1 for fine-tuning, 66.9 for constrained FT</div></div>
+      <div class="stat"><div class="n gold">L18/48</div><div class="l">edits generalise best at the mid-layer, last-subject-token site — matching the causal trace</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Meng, Bau, Andonian & Belinkov · Locating and Editing Factual Associations in GPT</span>
+    <a href="2-cka.html">next: how similar are two minds? →</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  const tokens = ["The","Space","Needle","is","in","downtown","→"];
+  const NL = 16;
+  const subjectToken = 2, finalToken = 6;
+  let mode = "all", pinned = null;
+
+  function bump(l,t,amp,lc,tc,sl,st){
+    const dl=(l-lc)/sl, dt=(t-tc)/st;
+    return amp*Math.exp(-0.5*(dl*dl+dt*dt));
+  }
+  const model = {
+    all:(l,t)=> bump(l,t,8.7,8,subjectToken,2.4,0.55)+bump(l,t,9.6,15,finalToken,1.5,0.7)+bump(l,t,3.0,13,3,2.1,0.8)+0.35,
+    mlp:(l,t)=> bump(l,t,6.6,8,subjectToken,2.2,0.55)+bump(l,t,3.2,15,finalToken,1.6,0.7)+bump(l,t,1.2,13,3,2.2,0.8)+0.2,
+    attn:(l,t)=> bump(l,t,1.6,8,subjectToken,2.2,0.55)+bump(l,t,8.6,15,finalToken,1.5,0.7)+bump(l,t,4.2,13,3,2.0,0.8)+0.25
+  };
+  const tip = makeTooltip();
+  const heatEl = document.getElementById("heat");
+  const readout = document.getElementById("heat-readout");
+
+  function buildHeat(){
+    heatEl.innerHTML = "";
+    heatEl.style.gridTemplateColumns = "76px repeat(" + NL + ", 1fr)";
+    heatEl.appendChild(document.createElement("div"));
+    for(let l=0;l<NL;l++){
+      const d=document.createElement("div");
+      d.className="heat-col-label"; d.textContent=l;
+      heatEl.appendChild(d);
+    }
+    tokens.forEach((tok,t)=>{
+      const lab=document.createElement("div");
+      lab.className="heat-row-label";
+      lab.textContent = t===subjectToken ? "“"+tok+"”" : tok;
+      if(t===subjectToken) lab.style.color="var(--pink)";
+      if(t===finalToken) lab.style.color="var(--cyan)";
+      heatEl.appendChild(lab);
+      for(let l=0;l<NL;l++){
+        const c=document.createElement("div");
+        c.className="cell";
+        c.dataset.l=l; c.dataset.t=t;
+        heatEl.appendChild(c);
+      }
+    });
+    paint();
+  }
+  function paint(){
+    const fn=model[mode];
+    heatEl.querySelectorAll(".cell").forEach(c=>{
+      const l=+c.dataset.l, t=+c.dataset.t;
+      const v=fn(l,t);
+      c.style.background=heatColor(v,10.5);
+      c._v=v;
+      c.classList.toggle("pin", pinned && pinned.l===l && pinned.t===t);
+    });
+  }
+  heatEl.addEventListener("mousemove",e=>{
+    const c=e.target.closest(".cell");
+    if(!c){tip.hide();return;}
+    const l=+c.dataset.l, t=+c.dataset.t, v=c._v;
+    const tag = t===subjectToken ? "last subject" : (t===finalToken ? "final token" : tokens[t]);
+    tip.show(e.clientX,e.clientY,"L"+l+" · "+tag+" · AIE "+v.toFixed(1)+"%");
+    readout.innerHTML = "L"+l+" · “"+tokens[t]+"” · <b>"+v.toFixed(1)+"%</b> AIE";
+  });
+  heatEl.addEventListener("mouseleave",()=>tip.hide());
+  heatEl.addEventListener("click",e=>{
+    const c=e.target.closest(".cell");
+    if(!c)return;
+    const l=+c.dataset.l, t=+c.dataset.t;
+    pinned = (pinned && pinned.l===l && pinned.t===t) ? null : {l,t};
+    paint();
+    if(pinned){
+      const part = t===subjectToken ? "last subject token — mid-layer MLP recall site" : (t===finalToken ? "final token — attention report site" : "token “"+tokens[t]+"”");
+      readout.innerHTML = "pinned · L"+l+" · "+part;
+    } else readout.textContent="Hover a cell…";
+  });
+  document.querySelectorAll("#heat-mode .chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      document.querySelectorAll("#heat-mode .chip").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); mode=b.dataset.mode; paint();
+    });
+  });
+  buildHeat();
+
+  const distractors=["Rome","London","Berlin","Tokyo","Cairo"];
+  let newObj="Berlin";
+  const distEl=document.getElementById("dist");
+  function renderDist(s){
+    const old="Paris", neu=newObj;
+    const others=distractors.filter(o=>o!==neu).slice(0,2);
+    const cands=[old,neu,...others];
+    const base={Paris:3.2,Berlin:0.42,Rome:0.28,London:0.1,Tokyo:0.34,Cairo:0.2};
+    const logits=cands.map(o=>(base[o]===undefined?0.2:base[o])+(o===neu?s*6.8:0)-(o===old?s*0.7:0));
+    const p=softmax(logits);
+    distEl.innerHTML="";
+    cands.forEach((o,i)=>{
+      const row=document.createElement("div"); row.className="bar-row";
+      const isOld=o===old, isNew=o===neu;
+      row.innerHTML='<span class="name" style="color:'+(isOld?'var(--pink)':isNew?'var(--green)':'var(--muted)')+'">'+o+'</span>'
+        +'<span class="bar-track"><span class="bar-fill '+(isNew?'':isOld?'red':'')+'" style="width:'+(p[i]*100).toFixed(1)+'%"></span></span>'
+        +'<span class="val">'+(p[i]*100).toFixed(1)+'%</span>';
+      distEl.appendChild(row);
+    });
+    const eff=p[cands.indexOf(neu)]*100;
+    document.getElementById("m-eff").textContent=eff.toFixed(1)+"%";
+    document.getElementById("m-para").textContent=(eff*0.985).toFixed(1)+"%";
+    document.getElementById("m-spec").textContent=(75.4 - s*0.8).toFixed(1)+"%";
+  }
+  const strength=document.getElementById("strength");
+  strength.addEventListener("input",()=>{
+    const s=+strength.value;
+    document.getElementById("strength-label").textContent=s.toFixed(2);
+    renderDist(s);
+  });
+  document.getElementById("apply").addEventListener("click",()=>{
+    let s=0;
+    const target=1, start=performance.now();
+    function step(now){
+      const k=Math.min(1,(now-start)/850);
+      s=(1-Math.cos(k*Math.PI))/2;
+      strength.value=s;
+      document.getElementById("strength-label").textContent=s.toFixed(2);
+      renderDist(s);
+      if(k<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  document.getElementById("reset").addEventListener("click",()=>{
+    strength.value=0;
+    document.getElementById("strength-label").textContent="0.00";
+    renderDist(0);
+  });
+  document.querySelectorAll("#obj-chips .chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      document.querySelectorAll("#obj-chips .chip").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); newObj=b.dataset.obj;
+      document.getElementById("new-name").textContent=newObj;
+      renderDist(+strength.value);
+    });
+  });
+  renderDist(0);
+
+  const methods={
+    rome:{name:"ROME",eff:100,gen:96.4,spec:75.4,score:89.2,note:"One rank-one edit per fact. Generalises to paraphrases and leaves neighbouring subjects alone."},
+    ft:{name:"Fine-tune",eff:100,gen:87.9,spec:40.4,score:65.1,note:"Generalises, but bleeds: ~60% of nearby-subject prompts get the wrong answer."},
+    ftl:{name:"Fine-tune + L∞",eff:99.1,gen:48.7,spec:70.3,score:66.9,note:"Stays specific by staying close to the weights — and often fails to generalise to paraphrases."},
+    mend:{name:"MEND",eff:99.1,gen:65.4,spec:37.9,score:57.9,note:"A hypernetwork predicts the weight change. High efficacy, weaker generalisation and specificity."}
+  };
+  let cm="rome";
+  function renderMethod(){
+    const d=methods[cm];
+    const wrap=document.getElementById("method-bars");
+    const rows=[["Efficacy",d.eff,""],["Generalisation",d.gen,"violet"],["Specificity",d.spec,"pink"]];
+    wrap.innerHTML="";
+    rows.forEach(([label,val,cls])=>{
+      const row=document.createElement("div"); row.className="bar-row";
+      row.innerHTML='<span class="name">'+label+'</span><span class="bar-track"><span class="bar-fill '+cls+'" style="width:'+val+'%"></span></span><span class="val">'+val.toFixed(1)+'</span>';
+      wrap.appendChild(row);
+    });
+    document.getElementById("method-score").textContent=d.score.toFixed(1);
+    document.getElementById("method-note").textContent=d.note;
+  }
+  document.querySelectorAll("#method-tabs .chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      document.querySelectorAll("#method-tabs .chip").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); cm=b.dataset.m; renderMethod();
+    });
+  });
+  renderMethod();
+})();
+</script>
+</body>
+</html>
