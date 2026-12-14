@@ -175,20 +175,20 @@ h3 {
 
 .lede {
 	margin: 0;
-	max-width: 54ch;
-	font-size: clamp(.92rem, 1.15vw, 1.12rem);
-	line-height: 1.62;
+	max-width: 62ch;
+	font-size: clamp(.88rem, 1.05vw, 1.02rem);
+	line-height: 1.56;
 	color: var(--muted);
 }
 
 .side-note {
 	margin: 0;
-	max-width: 38ch;
-	font-size: clamp(.82rem, 1vw, .98rem);
-	line-height: 1.66;
+	max-width: 48ch;
+	font-size: clamp(.78rem, .95vw, .92rem);
+	line-height: 1.55;
 	color: var(--muted);
 	border-left: 1px solid var(--line);
-	padding-left: 18px;
+	padding-left: 16px;
 }
 
 .footline {
@@ -2146,8 +2146,14 @@ body.at-end .deck-footer {
 
 .duo-quotes {
 	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.prereq-quotes {
+	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 14px;
+	gap: 12px;
 }
 
 .bools {
@@ -2641,7 +2647,7 @@ body.at-end .deck-footer {
 	.person-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.portrait-frame img { height: clamp(200px, 40vh, 420px); }
-	.duo-quotes { grid-template-columns: 1fr; }
+	.duo-quotes, .prereq-quotes { grid-template-columns: 1fr; }
 	.triptych { grid-template-columns: 1fr; }
 	.tile { min-height: 0; }
 	.montage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
