@@ -6588,9 +6588,11 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 .ls-rag-doc .ls-rag-pdf-foot{font-size:5px;padding-top:3px}
 .ls-rag-scanfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .2s ease}
 .ls-rag-pdf-wrap.is-scanning .ls-rag-scanfx{opacity:1}
-.ls-rag-scanfx:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(91,165,230,.01),rgba(91,165,230,.10));mix-blend-mode:multiply;opacity:0;animation:ls-rag-scanwash 2.4s ease-in-out forwards}
-.ls-rag-scanfx i{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(91,165,230,.95),transparent);box-shadow:0 0 12px rgba(91,165,230,.85);animation:ls-rag-scanline 2.4s linear forwards}
-@keyframes ls-rag-scanline{from{top:2%}to{top:96%}}
+.ls-rag-scanfx:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(91,165,230,.01),rgba(91,165,230,.10));mix-blend-mode:multiply;opacity:0}
+.ls-rag-pdf-wrap.is-scanning .ls-rag-scanfx:before{animation:ls-rag-scanwash 2.4s ease-in-out forwards}
+.ls-rag-scanfx i{position:absolute;inset:0;height:100%;background:linear-gradient(180deg,transparent calc(50% - 6px),rgba(91,165,230,.18) calc(50% - 1px),rgba(91,165,230,.95) 50%,rgba(91,165,230,.18) calc(50% + 1px),transparent calc(50% + 6px));opacity:0;will-change:transform}
+.ls-rag-pdf-wrap.is-scanning .ls-rag-scanfx i{opacity:1;animation:ls-rag-scanline 2.4s linear forwards}
+@keyframes ls-rag-scanline{from{transform:translateY(-50%)}to{transform:translateY(50%)}}
 @keyframes ls-rag-scanwash{0%,100%{opacity:0}20%,80%{opacity:1}}
 .ls-rag-rail{flex:0 0 105px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto;padding-right:2px;scrollbar-width:thin}
 .ls-rag-rail-head{font:700 14px/1.15 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ls-petrol)}
@@ -6641,8 +6643,8 @@ html.dark .ls-rope-tip,html[data-theme="dark"] .ls-rope-tip{background:#07161d;c
 .ls-rag-picker-note{padding:5px 9px;border-top:1px solid #eef2f6;font:7.5px/1.35 "Open Sans",sans-serif;color:#6b7280}
 .ls-rag-picker-note[hidden]{display:none!important}
 .ls-rag-attach{position:relative}
-.ls-rag[data-step="0"] .ls-rag-attach.is-hint{animation:ls-rag-hint 1.8s ease-in-out infinite}
-@keyframes ls-rag-hint{0%,100%{box-shadow:0 0 0 0 rgba(63,127,176,.32)}50%{box-shadow:0 0 0 5px rgba(63,127,176,0)}}
+.ls-rag[data-step="0"] .ls-rag-attach.is-hint:before{content:"";position:absolute;inset:-5px;border:2px solid rgba(63,127,176,.32);border-radius:50%;pointer-events:none;animation:ls-rag-hint 1.8s ease-in-out infinite}
+@keyframes ls-rag-hint{0%,100%{transform:scale(.85);opacity:.85}50%{transform:scale(1.3);opacity:0}}
 .ls-rag-attach.is-tap:after{content:"";position:absolute;inset:-7px;border:2px solid rgba(63,127,176,.6);border-radius:50%;animation:ls-rag-tap .7s ease-out}
 @keyframes ls-rag-tap{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
 
@@ -7175,9 +7177,10 @@ html.dark .ls-guard-core small,html[data-theme="dark"] .ls-guard-core small{colo
 .ls-time-nav{padding-top:2px}
 @media (max-width:980px){
   .ls-time-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
-  .ls-time-rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 0 4px}
+  .ls-time-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px;overflow:visible;padding:0}
   .ls-time-rail-line{display:none}
-  .ls-time-stop{flex:0 0 auto;min-width:128px}
+  .ls-time-stop{flex:none;width:100%;min-width:0;padding:4px 5px;gap:5px;grid-template-columns:22px minmax(0,1fr) 6px}
+  .ls-time-stop-no{width:22px;height:22px}
   .ls-time-stage{grid-template-columns:1fr;grid-template-rows:minmax(180px,42%) minmax(0,1fr)}
   .ls-time-hero-inset{width:30%;bottom:36px}
   .ls-time-story{padding:14px 16px}
@@ -7464,7 +7467,10 @@ body{--scads-surface:var(--ls-stage-bg);--scads-surface-alt:var(--ls-stage-bg)}
 .ls-time-hero-grid.has-two.is-stacked .is-side{min-height:0}
 .ls-time-hero-grid.has-two.is-stacked{display:flex;flex-direction:column;gap:6px;height:100%;min-height:0;overflow:hidden}
 .ls-time-hero-grid.has-two.is-stacked .ls-time-hero-img{width:100%;height:auto;max-height:calc(50% - 3px);min-height:0;object-fit:contain;background:#fff}
-.ls-time-media{position:relative;display:block;min-width:0;min-height:0;height:100%;overflow:hidden;background:var(--ls-paper-2)}
+.ls-time-media{position:relative;display:block;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:var(--ls-paper-2)}
+.ls-time-hero-grid{grid-template-rows:minmax(0,1fr)}
+.ls-time-hero-img{position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:contain;background:#fff}
+body[data-page="lesson"] .ls-time-hero .ls-time-hero-img{width:100%;height:100%;max-height:none;margin:0;object-fit:contain;background:#fff}
 .ls-time-media-spinner{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:linear-gradient(135deg,var(--ls-paper),var(--ls-paper-2));pointer-events:none}
 .ls-time-media-spinner:after{content:"";width:22px;height:22px;border:2px solid var(--ls-line);border-top-color:var(--ls-green);border-radius:50%;animation:ls-time-spin .8s linear infinite}
 .ls-time-media.is-loaded .ls-time-media-spinner{display:none}
@@ -9421,9 +9427,10 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 #ls-demo[data-scene="riskmap"]{container-type:inline-size}
 @container (max-width:820px){
   .ls-time-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
-  .ls-time-rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 0 4px}
+  .ls-time-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px;overflow:visible;padding:0}
   .ls-time-rail-line{display:none}
-  .ls-time-stop{flex:0 0 auto;min-width:128px}
+  .ls-time-stop{flex:none;width:100%;min-width:0;padding:4px 5px;gap:5px;grid-template-columns:22px minmax(0,1fr) 6px}
+  .ls-time-stop-no{width:22px;height:22px}
   .ls-time-stage{grid-template-columns:1fr;grid-template-rows:minmax(260px,52%) minmax(0,1fr)}
   .ls-time-stage.is-small-hero{grid-template-columns:1fr;grid-template-rows:minmax(180px,42%) minmax(0,1fr)}
   .ls-time-stage:has(.ls-time-hero-grid.is-stacked){grid-template-rows:minmax(360px,64%) minmax(0,1fr)}

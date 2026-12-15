@@ -2739,7 +2739,7 @@
   var worldModelStep = {
     kicker: DE ? "Weltmodelle" : "World models",
     title: DE ? "Das Weltmodell eines LLM" : "An LLM's world model",
-    substeps: [wmBoard, wmMachine, wmGeometry, wmMech, wmGoldenGate]
+    substeps: [wmBoard, wmMachine, wmGeometry, wmGoldenGate]
   };
 
 
