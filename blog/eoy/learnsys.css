@@ -9439,3 +9439,35 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 @media (max-width:700px){
   .ls-rag-doc .ls-rag-pdf-body{font-size:max(4.8px,calc(var(--rag-pdf-fs,8.2px) * .5))}
 }
+@media (max-width:700px){
+  .ls-rag-doc .ls-rag-pdf{height:auto;max-height:none;overflow:visible}
+  .ls-rag-doc .ls-rag-pdf-wrap{overflow:visible}
+  .ls-rag-doc .ls-rag-pdf-body{flex-direction:column;height:auto;overflow:visible;gap:10px}
+  .ls-rag-doc .ls-rag-pdf-media--left{flex:0 0 auto;flex-direction:row;align-items:flex-start;width:100%;max-width:100%;min-width:0;overflow:visible}
+  .ls-rag-doc .ls-rag-pdf-media--left .ls-rag-fig{flex:1 1 0;min-width:0;overflow:hidden;margin:0}
+  .ls-rag-doc .ls-rag-pdf-media--left .ls-rag-fig img{width:100%;height:140px;max-height:140px;object-fit:cover}
+  .ls-rag-doc .ls-rag-pdf-media--left .ls-rag-fig--old img{height:140px;max-height:140px;object-fit:contain}
+  .ls-rag-doc .ls-rag-pdf-flow{width:100%;min-width:0;height:auto;overflow:visible;flex:1 1 auto}
+}
+
+/* Agent-RAG: stack the book/phone layout whenever the demo column itself is narrow. */
+#ls-demo[data-scene="agentrag"]{container-type:inline-size}
+@container (max-width:760px){
+  .ls-rag-doc{position:static;right:auto;left:auto;padding:0;transform:none;display:none}
+  .ls-rag-doc.is-on{display:flex}
+  .ls-rag-phone-col{position:static;width:100%;transform:none;right:auto;margin-top:6px}
+  .ls-rag[data-step="0"] .ls-rag-phone-col{transform:none}
+  .ls-rag-stage{overflow-y:auto}
+  .ls-rag-doc-body{min-height:420px;flex-direction:column;gap:8px}
+  .ls-rag-pdf-media--left{flex:0 0 auto;flex-direction:row;align-items:flex-start;gap:6px;width:100%;max-width:100%;min-width:0;overflow:visible}
+  .ls-rag-pdf-media--left .ls-rag-fig{flex:1 1 0;min-width:0;overflow:hidden;margin:0}
+  .ls-rag-pdf-media--left .ls-rag-fig img{width:100%;height:140px;max-height:140px;object-fit:cover}
+  .ls-rag-pdf-media--left .ls-rag-fig--old img{height:140px;max-height:140px;object-fit:contain}
+  .ls-rag-pdf-media--right{display:none}
+  .ls-rag-pdf-flow{column-count:1;width:100%;min-width:0;height:auto;overflow:visible;flex:1 1 auto}
+  .ls-rag-angle-grid{grid-template-columns:1fr}
+  .ls-rag-doc .ls-rag-pdf{height:auto;max-height:none;overflow:visible}
+  .ls-rag-doc .ls-rag-pdf-wrap{overflow:visible}
+  .ls-rag-doc .ls-rag-pdf-body{flex-direction:column;height:auto;overflow:visible;gap:10px}
+  .ls-rag-doc .ls-rag-pdf-body{font-size:max(4.8px,calc(var(--rag-pdf-fs,8.2px) * .5))}
+}
