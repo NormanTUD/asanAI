@@ -9409,3 +9409,33 @@ mtext.ls-d3-layer-label{font-weight:700;font-size:1em;color:inherit;background:n
 .ls-fb-hover:empty{display:none}
 @media (max-width:560px){.ls-fb-hover{min-height:0}}
 
+
+/* History images: show the whole picture, and give stacked pairs enough height. */
+.ls-time-hero-grid:not(.has-two) .ls-time-hero-img{object-fit:contain;background:#fff}
+.ls-time-hero-grid.has-two.is-stacked{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:6px;height:100%;min-height:0;overflow:hidden}
+.ls-time-hero-grid.has-two.is-stacked .ls-time-media{height:100%;width:100%;max-height:none;min-height:0;flex:none}
+.ls-time-hero-grid.has-two.is-stacked .ls-time-hero-img{height:100%;max-height:none;width:100%;min-height:0;object-fit:contain;background:#fff}
+
+/* Narrow demo containers for history and risk map should stack before the plot gets tiny. */
+#ls-demo[data-scene="history"],
+#ls-demo[data-scene="riskmap"]{container-type:inline-size}
+@container (max-width:820px){
+  .ls-time-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .ls-time-rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 0 4px}
+  .ls-time-rail-line{display:none}
+  .ls-time-stop{flex:0 0 auto;min-width:128px}
+  .ls-time-stage{grid-template-columns:1fr;grid-template-rows:minmax(260px,52%) minmax(0,1fr)}
+  .ls-time-stage.is-small-hero{grid-template-columns:1fr;grid-template-rows:minmax(180px,42%) minmax(0,1fr)}
+  .ls-time-stage:has(.ls-time-hero-grid.is-stacked){grid-template-rows:minmax(360px,64%) minmax(0,1fr)}
+  .ls-time-story{padding:14px 16px}
+  .ls-rm--risks{grid-template-columns:1fr;grid-template-rows:max-content max-content max-content max-content;align-content:start}
+  .ls-rm--risks .ls-rm-quadrant{grid-column:1;grid-row:2;max-height:none}
+  .ls-rm--risks .ls-rm-detail{grid-column:1;grid-row:3;max-height:none}
+  .ls-rm--risks .ls-rm-defense{grid-column:1/-1;grid-row:4}
+  .ls-rm--risks .ls-rm-defense-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Agent-RAG: in the stacked/read view the book text is about half as large. */
+@media (max-width:700px){
+  .ls-rag-doc .ls-rag-pdf-body{font-size:max(4.8px,calc(var(--rag-pdf-fs,8.2px) * .5))}
+}

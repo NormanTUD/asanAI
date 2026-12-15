@@ -6200,6 +6200,11 @@
         return cfg.base + "?" + resolved.pathname.replace(/^\/+/, "") + resolved.search + resolved.hash;
       } catch (e) {}
     }
+    var logical = window.location.search.replace(/^\?/, "").split("?")[0];
+    try {
+      var resolved = new URL(raw, "http://proxy.local/" + (logical || "eoy/"));
+      return window.location.pathname + "?" + resolved.pathname.replace(/^\/+/, "") + resolved.search + resolved.hash;
+    } catch (e) {}
     var clean = raw.replace(/^\.?\//, "");
     return window.location.pathname + "?eoy/" + clean;
   };

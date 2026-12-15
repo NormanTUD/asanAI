@@ -68,6 +68,7 @@
     hero.className = "ls-st-hero";
     hero.setAttribute("data-tip", DE ? "Abbildung 10: eine Karte, die aus gelernten Koordinatenrichtungen entsteht." : "Figure 10: a map built from learned coordinate directions.");
     var paperSrc = "../image.php?f=gurnee-tegmark-world.png&w=1800&fmt=png";
+    if (api.asset) paperSrc = api.asset(paperSrc);
     var paperAlt = DE ? "Weltkarte der aus Llama-2-70B-Aktivierungen gelesenen Koordinaten, Gurnee und Tegmark 2023, Abbildung 10" : "World map of coordinates read from Llama-2-70B activations, Gurnee and Tegmark 2023, Figure 10";
     hero.innerHTML =
       '<div class="ls-st-hero-img" data-tip="' + (DE ? "Aus Llama-2-70B-Aktivierungen gelesene Breiten- und Längengrade." : "Latitude and longitude read from Llama-2-70B activations.") + '">' +
@@ -196,8 +197,8 @@
       );
       var MINY = 1500, MAXY = 2020;
       var availW = W - 2 * pad;
-      var availH = H - top - 64;
       var wide = W >= 760;
+      var availH = H - top - (wide ? 64 : 134);
       var side = Math.min(availH, wide ? availW * 0.66 : availW);
       if (side < 120) side = Math.max(120, Math.min(availW, availH));
       var x0 = wide ? pad : (W - side) / 2;
