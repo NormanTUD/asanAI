@@ -71,45 +71,7 @@
   }
 
   function waitTf(asset) {
-    if (window.tf) return Promise.resolve(window.tf);
-    if (window.__eoyTfPromise) return window.__eoyTfPromise;
-    window.__eoyTfPromise = new Promise(function (resolve, reject) {
-      var done = false;
-      var poll = 0;
-      function finish(ok) {
-        if (done) return;
-        done = true;
-        if (poll) clearInterval(poll);
-        if (window.tf) resolve(window.tf);
-        else if (ok) setTimeout(function () {
-          if (window.tf) resolve(window.tf);
-          else reject(new Error("tf"));
-        }, 60);
-        else reject(new Error("tf"));
-      }
-      var existing = document.querySelector('script[src*="tf.min.js"]');
-      if (existing) {
-        existing.addEventListener("load", function () { finish(true); });
-        existing.addEventListener("error", function () { finish(false); });
-        var tries = 0;
-        poll = setInterval(function () {
-          if (window.tf) finish(true);
-          else if (++tries > 240) finish(false);
-        }, 50);
-        return;
-      }
-      var script = document.createElement("script");
-      script.src = asset || "assets/tf.min.js";
-      script.async = true;
-      script.onload = function () { finish(true); };
-      script.onerror = function () { finish(false); };
-      document.head.appendChild(script);
-    });
-    var promise = window.__eoyTfPromise;
-    promise.catch(function () {
-      if (window.__eoyTfPromise === promise) window.__eoyTfPromise = null;
-    });
-    return promise;
+    return core.loadTf(asset);
   }
 
   function loadImage(src) {

@@ -2,24 +2,14 @@
   "use strict";
   var core = window.LearnSysDemoCore;
   if (!core) return;
-  var tfPromise = null;
 
   function loadTf(asset) {
-    if (window.tf) return Promise.resolve();
-    if (tfPromise) return tfPromise;
-    tfPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.src = asset ? asset("assets/tf.min.js") : "assets/tf.min.js";
-      script.async = true;
-      script.onload = function () { resolve(); };
-      script.onerror = function () { reject(new Error("tf-load")); };
-      document.head.appendChild(script);
-    });
-    return tfPromise;
+    return core.loadTf(asset);
   }
 
   function modelScene(root, api) {
     var DE = api.lang === "de";
+    var dead = false;
     function decorateSin() {
       [
         [".ls-sinus-canvas", "Hauptplot: Datenpunkte, Modellkurve und wahrer Sinus; achte auf die Extrapolation.", "Main plot: data points, model curve and true sine; watch the extrapolation."],
@@ -54,7 +44,7 @@
       return undefined;
     }
     loadTf(api.asset).then(function () {
-      if (!root.isConnected) return;
+      if (dead || !root.isConnected) return;
       placeholder.remove();
       instance = window.TfSinusScene(root, api);
       decorateSin();
@@ -78,6 +68,7 @@
       finish: function () { return call("finish", arguments); },
       onKey: function () { return call("onKey", arguments); },
       destroy: function () {
+        dead = true;
         if (instance && instance.destroy) instance.destroy();
         else placeholder.remove();
       }

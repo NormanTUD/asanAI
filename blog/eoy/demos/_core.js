@@ -99,9 +99,57 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
+  var tfPromise = null;
+  function loadTf(asset) {
+    if (window.tf) return Promise.resolve(window.tf);
+    if (tfPromise) return tfPromise;
+    var src = typeof asset === "function" ? asset("assets/tf.min.js") : (asset || "assets/tf.min.js");
+    tfPromise = new Promise(function (resolve, reject) {
+      var done = false;
+      var poll = 0;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (poll) clearInterval(poll);
+        if (!window.tf) {
+          reject(new Error("tf"));
+          return;
+        }
+        if (window.tf.ready) {
+          window.tf.ready().then(function () { resolve(window.tf); }, function () { reject(new Error("tf")); });
+        } else {
+          resolve(window.tf);
+        }
+      }
+      var existing = document.querySelector('script[src*="tf.min.js"]');
+      if (existing) {
+        existing.addEventListener("load", function () { finish(true); });
+        existing.addEventListener("error", function () { finish(false); });
+        var tries = 0;
+        poll = setInterval(function () {
+          if (window.tf) finish(true);
+          else if (++tries > 240) finish(false);
+        }, 50);
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = function () { finish(true); };
+      script.onerror = function () { finish(false); };
+      document.head.appendChild(script);
+    });
+    var promise = tfPromise;
+    promise.catch(function () {
+      if (tfPromise === promise) tfPromise = null;
+      if (window.__eoyTfPromise === promise) window.__eoyTfPromise = null;
+    });
+    window.__eoyTfPromise = promise;
+    return promise;
+  }
 
   var scenes = {};
   function register(name, factory) { if (typeof name === "string" && typeof factory === "function") scenes[name] = factory; }
   function get(name) { return scenes[name] || null; }
-  window.LearnSysDemoCore = { SHARED: SHARED, TEMP: TEMP, WORDS: WORDS, WORD_IDS: WORD_IDS, WORD_IDS_3D: WORD_IDS_3D, EXAMPLES: EXAMPLES, PAIRS: PAIRS, esc: esc, clamp: clamp, lerp: lerp, ease: ease, canvasTip: canvasTip, register: register, get: get, scenes: scenes };
+  window.LearnSysDemoCore = { SHARED: SHARED, TEMP: TEMP, WORDS: WORDS, WORD_IDS: WORD_IDS, WORD_IDS_3D: WORD_IDS_3D, EXAMPLES: EXAMPLES, PAIRS: PAIRS, esc: esc, clamp: clamp, lerp: lerp, ease: ease, canvasTip: canvasTip, register: register, get: get, scenes: scenes, loadTf: loadTf };
 })();

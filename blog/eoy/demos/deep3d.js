@@ -10,21 +10,7 @@
   var ROW_X_N = 41;
 
   function waitTf(asset) {
-    if (window.tf) return window.tf.ready ? window.tf.ready().then(function () { return window.tf; }) : Promise.resolve(window.tf);
-    if (window.__deep3dTfPromise) return window.__deep3dTfPromise;
-    window.__deep3dTfPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.src = asset || "assets/tf.min.js";
-      script.async = true;
-      script.onload = function () {
-        if (!window.tf) return reject(new Error("tf"));
-        window.tf.ready().then(function () { resolve(window.tf); }).catch(reject);
-      };
-      script.onerror = function () { reject(new Error("tf")); };
-      document.head.appendChild(script);
-    });
-    window.__deep3dTfPromise.catch(function () { window.__deep3dTfPromise = null; });
-    return window.__deep3dTfPromise;
+    return core.loadTf(asset);
   }
 
   function mix(a, b, t) {
