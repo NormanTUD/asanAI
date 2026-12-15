@@ -89,7 +89,7 @@
           '<div class="ls-fb-training"><span>' + esc(labels.training) + '</span><b class="ls-fb-train-value"></b><small class="ls-fb-train-note"></small></div>' +
         '</section>' +
         '<aside class="ls-fb-side">' +
-          '<figure class="ls-fb-photo"><img src="CERN_Server_03.jpg" alt="' + esc(labels.photoCap) + '" loading="lazy" decoding="async"><figcaption>' + esc(labels.photoCap) + '</figcaption></figure>' +
+          '<figure class="ls-fb-photo"><img src="' + esc(api.asset ? api.asset("CERN_Server_03.jpg") : "CERN_Server_03.jpg") + '" alt="' + esc(labels.photoCap) + '" loading="lazy" decoding="async"><figcaption>' + esc(labels.photoCap) + '</figcaption></figure>' +
           '<p class="ls-fb-photo-note">' + esc(labels.photoNote) + '</p>' +
           '<p class="ls-fb-bitter"><b>' + esc(labels.bitter) + '</b><span>' + esc(labels.bitterNote) + '</span></p>' +
         '</aside>' +

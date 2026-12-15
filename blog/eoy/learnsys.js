@@ -4842,7 +4842,7 @@
     if (!CONV_CACHE) {
       img.onload = prepare;
       img.onerror = fallback;
-      img.src = "../stop_sign.jpg";
+      img.src = api.asset ? api.asset("../stop_sign.jpg") : "../stop_sign.jpg";
     }
 
     function computeFeature() {
@@ -5815,7 +5815,7 @@
       current = Math.max(0, Math.min(POINTS.length - 1, i));
       var p = POINTS[current];
       nodes.forEach(function (b) { b.classList.toggle("is-on", parseInt(b.getAttribute("data-hist"), 10) === current); });
-      img.src = p.img;
+      img.src = api.asset ? api.asset(p.img) : p.img;
       img.alt = p.alt;
       cap.innerHTML = p.cap;
       date.textContent = p.date;

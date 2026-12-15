@@ -421,7 +421,8 @@
         var gridClass = "ls-time-hero-grid" + (images.length > 1 ? " has-two" : "") + (images.length > 2 ? " has-three" : "") + (e.stackImages ? " is-stacked" : "") + (e.equalImages ? " is-equal" : "") + (e.secondImageLarge ? " is-second-large" : "");
         return '<figure class="ls-time-hero is-media" style="' + style + '">' +
           '<div class="' + gridClass + '">' + images.map(function (im, i) {
-            return '<span class="ls-time-media' + (i === 0 ? ' is-main' : ' is-side') + '"><img class="ls-time-hero-img' + (i === 0 ? ' is-main' : ' is-side') + '" src="' + api.esc(im.src) + '" alt="' + api.esc(im.alt) + '" loading="lazy" decoding="async" data-tip="' + api.esc(im.cap) + '"><span class="ls-time-media-spinner" aria-hidden="true"></span></span>';
+            var imgSrc = api.asset ? api.asset(im.src) : im.src;
+            return '<span class="ls-time-media' + (i === 0 ? ' is-main' : ' is-side') + '"><img class="ls-time-hero-img' + (i === 0 ? ' is-main' : ' is-side') + '" src="' + api.esc(imgSrc) + '" alt="' + api.esc(im.alt) + '" loading="lazy" decoding="async" data-tip="' + api.esc(im.cap) + '"><span class="ls-time-media-spinner" aria-hidden="true"></span></span>';
           }).join("") + '</div>' +
           '<figcaption class="ls-time-hero-caption">' + caption + '</figcaption>' +
         '</figure>';
