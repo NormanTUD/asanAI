@@ -159,7 +159,7 @@ test.describe('Erweiterte Safety- und Security-Prüfungen: Auth, Fuzzing, Method
 		const bypassPaths = [
 			'SERVER-STATUS', 'server-status', 'server-info', '/.ENV', '/.GIT/CONFIG',
 			'//.env', '/./.env', '/css/../.env', '/tests/e2e/fixtures.js',
-			'/E2E-ARTIFACTS/progress.json', '/php_files/get_number_of_model_names.php/../current_status.php',
+			'/E2E-ARTIFACTS/progress.json', '/php_files/get_number_of_model_names.php/../ribbon.php',
 			'/tabs%2fdata.php', '/blog/tenminutes/lang%2fde%2fshared.php',
 			'/index.php/../.env', '/.%2e/.env'
 		];

@@ -112,9 +112,7 @@ test.describe('Sicherheits-Härtung: Exposure, Header, Typfehler und Nebenwirkun
 			'eoy.php?datum=999999999999999999999999999999',
 			'eoy.php?height[]=100&datum=1',
 			'php_files/get_number_of_model_names.php?name[]=x',
-			'php_files/get_number_of_model_names.php?name=' + encodeURIComponent('x'.repeat(500)),
-			'php_files/current_status.php?hash=' + 'a'.repeat(32) + '&slurm_id=123',
-			'php_files/current_status.php?hash=../../../etc&slurm_id=123'
+			'php_files/get_number_of_model_names.php?name=' + encodeURIComponent('x'.repeat(500))
 		];
 		for (const path of cases) {
 			const response = await request.get(path, { failOnStatusCode: false });
@@ -134,11 +132,6 @@ test.describe('Sicherheits-Härtung: Exposure, Header, Typfehler und Nebenwirkun
 		const modelName = await request.get('php_files/get_number_of_model_names.php?name=e2e-model');
 		expect(modelName.status()).toBe(200);
 		expect(await modelName.json()).toEqual({ number: 0 });
-
-		const currentStatus = await request.get('php_files/current_status.php?hash=' + 'b'.repeat(32) + '&slurm_id=123');
-		expect(currentStatus.status()).toBe(200);
-		const currentJson = await currentStatus.json();
-		expect(Array.isArray(currentJson.errors)).toBe(true);
 	});
 
 	test('traindata/zip.php erlaubt nur bekannte Datasets, blockiert Methoden und räumt Temp-Dateien auf', async ({ request }) => {

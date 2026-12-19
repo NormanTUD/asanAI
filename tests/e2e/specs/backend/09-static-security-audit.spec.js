@@ -37,8 +37,7 @@ const DANGEROUS_PHP_PATTERNS = [
 
 const ALLOWED_PHP_SINKS = [
 	{ file: 'functions.php', name: 'command-exec', snippet: /shell_exec\("git log -n 1 --pretty=format:%H -- \$file \| cat"\)/ },
-	{ file: 'traindata/zip.php', name: 'command-exec', snippet: /system\(\$command, \$returnCode\)/ },
-	{ file: 'php_files/current_status.php', name: 'command-exec', snippet: /system\(/ }
+	{ file: 'traindata/zip.php', name: 'command-exec', snippet: /system\(\$command, \$returnCode\)/ }
 ];
 
 const DANGEROUS_JS_PATTERNS = [
