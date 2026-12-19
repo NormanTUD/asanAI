@@ -15,8 +15,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-liberation xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
-RUN docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install mbstring gd \
+RUN docker-php-ext-install mbstring \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install gd \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug
 

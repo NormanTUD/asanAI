@@ -209,8 +209,9 @@ NEED_BUILD=0
 if ! docker image inspect asanai-e2e >/dev/null 2>&1; then
 	NEED_BUILD=1
 else
+	EXPECTED_LAYOUT="$(grep -m1 '^LABEL asanai\.e2e\.layout=' "$ROOT/tests/e2e/Dockerfile" | cut -d= -f2 | tr -d '[:space:]')"
 	IMG_LAYOUT="$(docker image inspect --format '{{index .Config.Labels "asanai.e2e.layout"}}' asanai-e2e 2>/dev/null || true)"
-	if [ "$IMG_LAYOUT" != "1" ]; then NEED_BUILD=1; fi
+	if [ -z "$EXPECTED_LAYOUT" ] || [ "$IMG_LAYOUT" != "$EXPECTED_LAYOUT" ]; then NEED_BUILD=1; fi
 fi
 if [ "$FORCE_BUILD" = "1" ]; then NEED_BUILD=1; fi
 if [ "${E2E_SKIP_BUILD:-0}" != "1" ] && [ "$NEED_BUILD" = "1" ]; then
