@@ -1,7 +1,11 @@
-RedirectMatch 404 /\.git
-RedirectMatch 404 docker.sh
-RedirectMatch 404 install.sh
-RedirectMatch 404 static_code_analysis.sh
+Options -Indexes
+
+RedirectMatch 404 ^/\.git(?:/|$)
+RedirectMatch 404 ^/\.env(?:\..*)?$
+RedirectMatch 404 ^/\.(?:htaccess|htpasswd|dockerignore)$
+RedirectMatch 404 ^/(?:Dockerfile|docker-compose\.ya?ml)$
+RedirectMatch 404 ^/(?:docker\.sh|install\.sh|static_code_analysis\.sh)$
+RedirectMatch 404 ^/(?:\.github|tests|e2e-artifacts)(?:/|$)
 
 ErrorDocument 400 /error.php?code=400
 ErrorDocument 401 /error.php?code=401
@@ -16,6 +20,8 @@ ErrorDocument 504 /error.php?code=504
 # replace them; the browser bypasses the HTTP cache for the worker script, but
 # proxies and some browsers still honour this header.
 <IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 	<FilesMatch "^(sw\.js|manifest\.json)$">
 		Header always set Cache-Control "no-cache, must-revalidate"
 	</FilesMatch>

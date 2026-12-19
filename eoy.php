@@ -6,12 +6,14 @@ function eoy_root_h($value) {
 }
 
 function eoy_root_date($raw, $year) {
+    if (!is_string($raw) && !is_int($raw)) return null;
     $raw = trim((string) $raw);
-    if ($raw === '') return null;
+    if ($raw === '' || strlen($raw) > 64) return null;
 
     // Prüft auf reine Ganzzahlen (z. B. ?date=1, ?date=2, ?date=15, ?date=0)
     if (preg_match('/^-?\d+$/', $raw)) {
         $day = (int) $raw;
+        if ($day < -3660 || $day > 3660) return null;
         $base = new DateTimeImmutable($year . '-12-01');
         // Verschiebt vom 1. Dezember aus um ($day - 1) Tage
         // ?date=1 -> 1. Dez | ?date=2 -> 2. Dez | ?date=0 -> 30. Nov | ?date=32 -> 1. Jan
@@ -28,7 +30,8 @@ function eoy_root_date($raw, $year) {
 }
 
 $year = 2026;
-$lang = isset($_GET['lang']) ? strtolower((string) $_GET['lang']) : 'de';
+$raw_lang = $_GET['lang'] ?? 'de';
+$lang = is_string($raw_lang) ? strtolower($raw_lang) : 'de';
 $lang = $lang === 'en' ? 'en' : 'de';
 $isDe = $lang === 'de';
 $today = new DateTimeImmutable('today');

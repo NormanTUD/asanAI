@@ -93,7 +93,7 @@ $chart = [
 	<h2>Referrers</h2>
 	<pre>
 <?php
-	print_r($referrers);
+	print htmlspecialchars(print_r($referrers, true), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 ?>
 	</pre>
 </body>

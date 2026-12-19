@@ -145,7 +145,7 @@
 	}
 
 	$html_code = $_POST["html_code"];
-	if (!is_string($html_code) || trim($html_code) === "") {
+	if (!is_string($html_code) || trim($html_code) === "" || strpos($html_code, "\0") !== false) {
 		respond_with_error("Invalid html_code");
 	}
 

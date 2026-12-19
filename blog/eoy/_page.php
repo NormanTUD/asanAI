@@ -66,7 +66,7 @@ if ($localEditor) {
 $pageTitle = $eoyDay === null ? 'One Word at a Time | Ten Minutes' : 'One Word at a Time · Day ' . $eoyDay . ' | Ten Minutes';
 
 $embedHeight = 0;
-if (isset($_GET['height']) && is_numeric($_GET['height'])) {
+if (isset($_GET['height']) && is_numeric($_GET['height']) && is_finite((float) $_GET['height'])) {
 	$embedHeight = (int) round((float) $_GET['height']);
 	$embedHeight = max(0, min(50000, $embedHeight));
 }
@@ -78,7 +78,7 @@ foreach (['learnsys.js', 'learnsys.css', 'scads-theme.css', 'eoy-loading.js', 'd
 
 $previewEntry = null;
 $previewLang = 'en';
-$requestedLang = isset($_GET['lang']) ? strtolower((string) $_GET['lang']) : '';
+$requestedLang = isset($_GET['lang']) && is_string($_GET['lang']) ? strtolower($_GET['lang']) : '';
 if ($requestedLang !== 'de' && $requestedLang !== 'en') {
 	$rawQuery = isset($_SERVER['QUERY_STRING']) ? (string) $_SERVER['QUERY_STRING'] : '';
 	if (preg_match('/(?:^|[?&])lang=(de|en)\b/i', $rawQuery, $langMatch)) {

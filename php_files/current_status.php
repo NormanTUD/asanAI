@@ -1,10 +1,12 @@
 <?php
-	include_once("../functions.php");
+	include_once(__DIR__ . '/../functions.php');
 
 	$data = array(
 		"done" => 0,
 		"errors" => []
 	);
+
+	header('Content-Type: application/json');
 
 	$hash = "";
 	if(array_key_exists("hash", $_GET)) {
@@ -43,6 +45,13 @@
 
 
 	if(!count($data["errors"])) {
+		if (!function_exists('ssh_taurus')) {
+			$data["errors"][] = "SSH helper is not available in this deployment.";
+			header('Content-Type: application/json');
+			print json_encode($data, true);
+			exit;
+		}
+
 		ob_start();
 
 		$start_command = ssh_taurus("ls ~/asanai/$hash/");

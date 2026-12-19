@@ -379,7 +379,8 @@ class ProgressReporter {
 			const next = this.currentIndex >= 0 ? this.tests[this.currentIndex + 1] : null;
 			if (next) {
 				this.writeResume(next, 'pending');
-				console.log(`[resume] Fortschritt gespeichert: weiter bei ${next.specFile || '?'} › ${next.title || '?'}`);
+				const nextMeta = this.testMeta(next);
+				console.log(`[resume] Fortschritt gespeichert: weiter bei ${nextMeta.specFile || '?'} › ${nextMeta.title || '?'}`);
 			}
 		}
 		this.current = null;

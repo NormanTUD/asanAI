@@ -95,7 +95,7 @@ test.describe('Toolkit: PWA, Service Worker und Offline-Betrieb', () => {
 			}));
 			expect(state.bootSettled).toBe(true);
 			expect(state.title).toContain('asanAI');
-			expect(state.bodyText).toContain('asanAI');
+			expect(state.bodyText).toContain('Start training');
 			expect(state.mainVisible).toBe(true);
 			expect(state.layerCount).toBeGreaterThan(0);
 		} finally {
