@@ -1,0 +1,20 @@
+name: Cancel other jobs on failure
+description: Cancels the remaining in-progress jobs in this workflow run after a failure.
+runs:
+  using: composite
+  steps:
+    - name: Cancel workflow run
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ github.token }}
+        script: |
+          try {
+            await github.rest.actions.cancelWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId,
+            });
+            core.info(`Cancelled workflow run ${context.runId} after failure in job ${context.job}.`);
+          } catch (error) {
+            core.warning(`Could not cancel workflow run ${context.runId}: ${error.message}`);
+          }

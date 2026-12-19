@@ -1,0 +1,59 @@
+name: Toolkit TLS Audit
+
+on:
+  push:
+    branches:
+      - '**'
+    paths-ignore:
+      - 'AGENTS.md'
+      - 'blog/**'
+      - 'praesentation/**'
+  pull_request:
+    branches:
+      - master
+    paths-ignore:
+      - 'AGENTS.md'
+      - 'blog/**'
+      - 'praesentation/**'
+  workflow_dispatch:
+
+concurrency:
+  group: toolkit-tls-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tls:
+    name: External TLS Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run TLS security audit (production server)
+        env:
+          E2E_TLS_HOST: ${{ vars.ASANAI_TLS_HOST || 'asanai.scads.ai' }}
+          E2E_TLS_REQUIRED: ${{ vars.ASANAI_TLS_REQUIRED || '0' }}
+        run: node tests/e2e/tls-audit.mjs
+
+      - name: Add TLS report to job summary
+        if: always()
+        run: |
+          if [ -f e2e-artifacts/tls-security-report.md ]; then
+            cat e2e-artifacts/tls-security-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload TLS security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolkit-tls-security-report
+          path: |
+            e2e-artifacts/tls-security-report.md
+            e2e-artifacts/tls-security-report.json
+          if-no-files-found: warn

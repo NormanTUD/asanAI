@@ -980,6 +980,9 @@ function show_long_loading_time_message () {
 	var __loading_time_seconds = Math.abs(start_loading_time - end_loading_time) / 1000;
 	var __loading_time_display = human_readable_time(__loading_time_seconds);
 	var __max_loading_time__ = 10;
+	if(typeof window.__ASANAI_MAX_LOADING_TIME_SECONDS__ === "number" && window.__ASANAI_MAX_LOADING_TIME_SECONDS__ > 0) {
+		__max_loading_time__ = window.__ASANAI_MAX_LOADING_TIME_SECONDS__;
+	}
 
 	if(__loading_time_seconds > __max_loading_time__) {
 		err(sprintf(language[lang]["loading_time_took_more_than_n_seconds_which_is_too_slow"], __max_loading_time__));

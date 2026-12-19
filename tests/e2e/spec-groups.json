@@ -1,0 +1,7 @@
+{
+  "_comment": "Langsame/aufwändige Specs (Fuzz/Injektionsmatrizen, tiefe Trainingsläufe). Werden standardmäßig übersprungen. Ausführen mit --complete, E2E_COMPLETE=1 oder direktem Spec-Pfad.",
+  "complete": [
+    "backend/03-injection-and-malformed-inputs.spec.js",
+    "frontend/09-full-training-csv-deep.spec.js"
+  ]
+}

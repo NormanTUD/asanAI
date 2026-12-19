@@ -1,0 +1,10 @@
+{
+  "name": "asanai-e2e-tests",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  },
+  "scripts": {
+    "test": "playwright test"
+  }
+}
