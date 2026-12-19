@@ -475,6 +475,34 @@ jobs:
           # workflow file. Push with a PAT that has workflow scope instead.
           token: ${{ secrets.TAG_PUSH_TOKEN }}
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run TLS security audit (production server)
+        env:
+          E2E_TLS_HOST: ${{ vars.ASANAI_TLS_HOST || 'asanai.scads.ai' }}
+          E2E_TLS_REQUIRED: ${{ vars.ASANAI_TLS_REQUIRED || '0' }}
+        run: node tests/e2e/tls-audit.mjs
+
+      - name: Add TLS report to job summary
+        if: always()
+        run: |
+          if [ -f e2e-artifacts/tls-security-report.md ]; then
+            cat e2e-artifacts/tls-security-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload TLS security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolkit-tls-security-report
+          path: |
+            e2e-artifacts/tls-security-report.md
+            e2e-artifacts/tls-security-report.json
+          if-no-files-found: warn
+
       - name: Create a new version
         run: |
           echo "Creating new version"
