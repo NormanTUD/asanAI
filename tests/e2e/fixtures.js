@@ -11,7 +11,8 @@ const BENIGN_CONSOLE_PATTERNS = [
 	/Slow network is detected/i,
 	/DevTools failed to load source map/i,
 	/Scripts "build\/three\.js" and "build\/three\.min\.js" are deprecated/i,
-	/Automatic fallback to software WebGL has been deprecated/i
+	/Automatic fallback to software WebGL has been deprecated/i,
+	/^Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true\./
 ];
 
 const configuredMaxLoadingTime = Number(process.env.E2E_MAX_LOADING_TIME_SECONDS || 120);
