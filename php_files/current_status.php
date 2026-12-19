@@ -10,7 +10,7 @@
 
 	$hash = "";
 	if(array_key_exists("hash", $_GET)) {
-		if(preg_match('/^[a-f0-9]{32}$/i', $_GET["hash"])) {
+		if(is_string($_GET["hash"]) && preg_match('/^[a-f0-9]{32}$/i', $_GET["hash"])) {
 			$hash = $_GET["hash"];
 		} else {
 			$data["errors"][] = "hash not an md5 hash";
@@ -25,7 +25,7 @@
 
 	$slurm_id = "";
 	if(array_key_exists("slurm_id", $_GET)) {
-		if(preg_match('/^\d+$/i', $_GET["slurm_id"])) {
+		if(is_string($_GET["slurm_id"]) && preg_match('/^\d+$/i', $_GET["slurm_id"])) {
 			$slurm_id = $_GET["slurm_id"];
 		} else {
 			$data["errors"][] = "slurm id is not a number";
@@ -36,7 +36,7 @@
 
 	$last_shown_line = 0;
 	if(array_key_exists("last_shown_line", $_GET)) {
-		if(preg_match('/^\d+$/i', $_GET["last_shown_line"])) {
+		if(is_string($_GET["last_shown_line"]) && preg_match('/^\d+$/i', $_GET["last_shown_line"])) {
 			$last_shown_line = $_GET["last_shown_line"];
 		} else {
 			$data["errors"][] = "last_shown_line id is not a number";
