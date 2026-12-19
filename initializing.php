@@ -9,7 +9,7 @@
 
 		try {
 			var canvas = document.createElement('canvas');
-			supported = !!window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+			supported = !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
 		} catch(e) {
 			supported = false;
 		}
