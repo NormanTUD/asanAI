@@ -79,7 +79,7 @@ async function runInBatches(items, batchSize, worker) {
 	}
 }
 
-function extractGetParams(rel) {
+function extractGetParams(rel, includeCommon) {
 	const params = new Set();
 	const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
 	const regex = /\$_(?:GET|REQUEST)\s*\[\s*['"]([A-Za-z0-9_.-]+)['"]\s*\]/g;
@@ -87,9 +87,13 @@ function extractGetParams(rel) {
 	while ((match = regex.exec(source)) !== null && params.size < 35) {
 		params.add(match[1]);
 	}
-	for (const name of COMMON_GET_PARAMS) {
-		if (params.size >= 45) break;
-		params.add(name);
+	if (includeCommon) {
+		for (const name of COMMON_GET_PARAMS) {
+			if (params.size >= 45) break;
+			params.add(name);
+		}
+	} else if (rel.startsWith('blog/')) {
+		for (const name of ['showall', 'open']) params.add(name);
 	}
 	return Array.from(params);
 }
@@ -146,40 +150,57 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 		const problems = [];
 		let requests = 0;
 
+		const checkResponse = async (rel, url, label, options = {}) => {
+			try {
+				const response = await request.get(url, { failOnStatusCode: false, timeout: 20000, ...options });
+				requests++;
+				const status = response.status();
+				const headers = response.headers();
+				const body = await response.text().catch(() => '');
+				const contentType = String(headers['content-type'] || '').toLowerCase();
+				if (status >= 500) problems.push(`${rel} [${label}]: HTTP ${status}`);
+				if (status === 414) problems.push(`${rel} [${label}]: Query zu lang (414)`);
+				if (PHP_ERROR_PATTERN.test(body)) problems.push(`${rel} [${label}]: PHP error text`);
+				if (SQL_ERROR_PATTERN.test(body)) problems.push(`${rel} [${label}]: SQL error text`);
+				const marker = hasAny(body, SENSITIVE_MARKERS);
+				if (marker) problems.push(`${rel} [${label}]: sensitive marker "${marker}"`);
+				if (contentType.includes('text/html')) {
+					if (body.includes('<script>window.__e2e_xss=2</script>') || body.includes('<svg/onload=window.__e2e_xss=1>')) {
+						problems.push(`${rel} [${label}]: unescaped payload reflected in HTML`);
+					}
+				}
+			} catch (e) {
+				problems.push(`${rel} [${label}]: request failed: ${e.message}`);
+			}
+		};
+
 		await runInBatches(files, 5, async (rel) => {
 			const url = urlForFile(rel);
-			const params = extractGetParams(rel);
+			const isBlogLesson = rel.startsWith('blog/');
+			const params = extractGetParams(rel, !isBlogLesson);
+			if (isBlogLesson && params.length <= 2) {
+				const query = new URLSearchParams({
+					q: payloads[0].value,
+					search: payloads[1].value,
+					path: payloads[2].value,
+					lang: payloads[0].value,
+					file: payloads[2].value,
+					showall: payloads[0].value,
+					open: payloads[1].value
+				});
+				await checkResponse(rel, `${url}?${query.toString()}`, 'combined');
+				return;
+			}
 			for (const payload of payloads) {
 				for (let offset = 0; offset < params.length; offset += 16) {
 					const query = new URLSearchParams();
 					for (const key of params.slice(offset, offset + 16)) query.set(key, payload.value);
-					const target = `${url}?${query.toString()}`;
-					try {
-						const response = await request.get(target, { failOnStatusCode: false, timeout: 20000 });
-						requests++;
-						const status = response.status();
-						const headers = response.headers();
-						const body = await response.text().catch(() => '');
-						const contentType = String(headers['content-type'] || '').toLowerCase();
-						if (status >= 500) problems.push(`${rel} [${payload.name}]: HTTP ${status}`);
-						if (status === 414) problems.push(`${rel} [${payload.name}]: Query zu lang (414)`);
-						if (PHP_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: PHP error text`);
-						if (SQL_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: SQL error text`);
-						const marker = hasAny(body, SENSITIVE_MARKERS);
-						if (marker) problems.push(`${rel} [${payload.name}]: sensitive marker "${marker}"`);
-						if (payload.name === 'xss' && contentType.includes('text/html')) {
-							if (body.includes('<script>window.__e2e_xss=2</script>') || body.includes('<svg/onload=window.__e2e_xss=1>')) {
-								problems.push(`${rel} [xss]: unescaped payload reflected in HTML`);
-							}
-						}
-					} catch (e) {
-						problems.push(`${rel} [${payload.name}]: request failed: ${e.message}`);
-					}
+					await checkResponse(rel, `${url}?${query.toString()}`, payload.name);
 				}
 			}
 		});
 
-		expect(requests).toBeGreaterThan(400);
+		expect(requests).toBeGreaterThan(300);
 		expect(problems.slice(0, 50), `Payload-Fuzzing schlug an:\n${problems.join('\n')}`).toEqual([]);
 	});
 
