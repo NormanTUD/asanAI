@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Form der Daten — Topological Data Analysis visuell</title>
+<meta name="description" content="Topological Data Analysis with Applications von Carlsson & Vejdemo-Johansson, visuell erklärt: Homologie, Persistenz, Barcodes, Mapper, Vectorisierung und alle 11 Fallstudien.">
+<meta name="theme-color" content="#07080f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080f; --bg2:#0b0d18;
+  --ink:#f3f0e8; --muted:#a5a7bb; --faint:#6f7289;
+  --gold:#f2c57c; --gold2:#f9e2b7; --teal:#6de5d5; --coral:#ff7d8d; --violet:#b69bff; --green:#87e3a8;
+  --line:rgba(243,240,232,.09); --line2:rgba(243,240,232,.16);
+  --panel:rgba(16,18,32,.62); --panel2:rgba(8,10,20,.76);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 30px 90px -35px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.045);
+}
+[data-theme="light"]{
+  --bg:#f4f1ea; --bg2:#ebe6db;
+  --ink:#171822; --muted:#55576b; --faint:#8a8b9a;
+  --gold:#a3651d; --gold2:#7a4308; --teal:#087f79; --coral:#bf334d; --violet:#6847c8; --green:#1f7a4d;
+  --line:rgba(23,24,34,.11); --line2:rgba(23,24,34,.2);
+  --panel:rgba(255,255,255,.72); --panel2:rgba(255,255,255,.86);
+  --shadow:0 30px 80px -40px rgba(60,45,20,.35),inset 0 1px 0 rgba(255,255,255,.7);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(55% 44% at 80% 3%,rgba(109,229,213,.115),transparent 64%),radial-gradient(46% 38% at 8% 20%,rgba(182,155,255,.11),transparent 64%),radial-gradient(46% 40% at 55% 98%,rgba(255,125,141,.08),transparent 66%),radial-gradient(38% 34% at 28% 68%,rgba(242,197,124,.06),transparent 68%),var(--bg);filter:blur(8px)}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:58px 58px;opacity:.36;-webkit-mask-image:radial-gradient(circle at 50% 22%,#000,transparent 78%);mask-image:radial-gradient(circle at 50% 22%,#000,transparent 78%)}
+::selection{background:rgba(242,197,124,.3);color:var(--ink)}
+a{color:var(--teal);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
+a:hover{border-color:var(--teal)}
+strong,b{font-weight:650}
+button,input{font:inherit;color:inherit}
+img,svg,canvas{display:block}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.022em;line-height:1;margin:0}
+p{margin:0}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;pointer-events:none;background:rgba(243,240,232,.035)}
+.progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral))}
+.topbar{position:fixed;inset:0 0 auto 0;z-index:79;pointer-events:none}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 24px}
+.brand{display:flex;align-items:center;gap:11px;pointer-events:none}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold)}
+.brand-mark{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.brand-line{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--faint);margin-top:1px}
+.theme-btn{pointer-events:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:8px 13px;cursor:pointer;backdrop-filter:blur(12px);transition:.25s}
+.theme-btn:hover{color:var(--gold2);border-color:var(--gold);transform:translateY(-1px)}
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:70;display:grid;gap:13px}
+.dots a{position:relative;display:grid;place-items:center;width:14px;height:14px;border-radius:50%;border:0}
+.dots a::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(243,240,232,.24);transition:.3s}
+[data-theme="light"] .dots a::before{background:rgba(23,24,34,.22)}
+.dots a.active::before{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.35)}
+.dots a span{position:absolute;right:22px;white-space:nowrap;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none}
+.dots a:hover span,.dots a.active span{opacity:1;transform:none;color:var(--gold2)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:118px 0 64px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(28px,5vw,68px);align-items:center;width:100%}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.eyebrow i{width:28px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);display:block}
+.hero h1{font-size:clamp(3.25rem,7vw,7rem);line-height:.84;letter-spacing:-.048em;max-width:8.5ch}
+.hero h1 em{font-style:italic;font-weight:300;background:linear-gradient(100deg,var(--gold2),var(--gold) 42%,var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.hero h1 em{color:var(--gold2)}}
+.lede{font-size:clamp(1.02rem,1.45vw,1.2rem);line-height:1.7;color:#d2cabb;max-width:43ch;margin-top:27px}
+[data-theme="light"] .lede{color:var(--muted)}
+.lede b{color:var(--ink);font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:31px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid transparent;transition:.25s;cursor:pointer;white-space:nowrap}
+.btn.primary{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#1a1409;box-shadow:0 14px 36px -14px rgba(242,197,124,.55)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--panel);border-color:var(--line2);color:var(--ink);backdrop-filter:blur(12px)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-2px)}
+.btn.small{padding:8px 13px;font-size:9px}
+.hero-meta{margin-top:26px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);line-height:1.9}
+.hero-meta b{color:var(--muted);font-weight:400}
+.hero-stage{position:relative;padding:14px;border-radius:28px;background:linear-gradient(155deg,rgba(24,26,44,.75),rgba(8,10,20,.58));border:1px solid var(--line2);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(130%)}
+[data-theme="light"] .hero-stage{background:linear-gradient(155deg,rgba(255,255,255,.8),rgba(255,255,255,.56))}
+.hero-stage::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(60% 50% at 70% 10%,rgba(109,229,213,.12),transparent 65%)}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 5px 12px}
+.stage-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.stage-live{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;color:var(--teal);border:1px solid rgba(109,229,213,.25);border-radius:999px;padding:5px 10px;background:rgba(109,229,213,.06)}
+.stage-live i{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.stage-canvas{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(80% 80% at 50% 45%,rgba(20,24,44,.8),rgba(5,7,15,.9))}
+[data-theme="light"] .stage-canvas{background:radial-gradient(80% 80% at 50% 45%,rgba(255,255,255,.95),rgba(235,230,219,.9))}
+.stage-canvas canvas{width:100%;aspect-ratio:4/3.1}
+.stage-tag{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);pointer-events:none}
+.mini-bars{margin-top:11px;padding:11px 12px 10px;border:1px solid var(--line);border-radius:15px;background:rgba(0,0,0,.14)}
+[data-theme="light"] .mini-bars{background:rgba(255,255,255,.45)}
+.mini-row{display:flex;align-items:center;gap:9px}
+.mini-row+.mini-row{margin-top:7px}
+.mini-label{font-family:var(--mono);font-size:9px;color:var(--faint);width:18px;flex:none}
+.mini-track{position:relative;height:5px;flex:1;border-radius:99px;background:rgba(243,240,232,.05);overflow:hidden}
+[data-theme="light"] .mini-track{background:rgba(23,24,34,.06)}
+.mini-track i{position:absolute;top:0;bottom:0;left:calc(var(--b)*100%);width:calc(var(--w)*100%);border-radius:99px;background:var(--teal);opacity:.9;box-shadow:0 0 10px rgba(109,229,213,.35);animation:miniPulse 3.8s ease-in-out infinite alternate}
+.mini-track i.dim{background:var(--muted);opacity:.35;box-shadow:none}
+.mini-track i.amber{background:var(--gold);box-shadow:none}
+@keyframes miniPulse{from{filter:brightness(.86)}to{filter:brightness(1.12)}}
+.tldr{padding:12px 0 64px}
+.tldr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.tldr-card{position:relative;padding:17px 15px 15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden;transition:.3s}
+.tldr-card::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral));opacity:.7}
+.tldr-card:hover{transform:translateY(-4px);border-color:var(--line2)}
+.tldr-num{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--gold);margin-bottom:10px}
+.tldr-card h3{font-size:1.08rem;line-height:1.12;margin-bottom:7px}
+.tldr-card p{font-size:.8rem;line-height:1.55;color:var(--muted)}
+.section{position:relative;padding:clamp(74px,9vw,130px) 0}
+.seclabel{display:flex;align-items:center;gap:13px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.seclabel::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.7}
+.seclabel b{font-weight:400;color:var(--faint);letter-spacing:.14em}
+.h2{font-size:clamp(2.25rem,5vw,4.6rem);line-height:.97;letter-spacing:-.035em;max-width:17ch}
+.h2 em{font-style:italic;font-weight:300;color:var(--gold2)}
+.lead{max-width:66ch;margin-top:22px;color:var(--muted);font-size:clamp(1rem,1.35vw,1.17rem);line-height:1.74}
+.lead b{color:var(--ink);font-weight:500}
+.small{font-size:.9rem;color:var(--muted);line-height:1.66}
+.tiny{font-family:var(--mono);font-size:9px;letter-spacing:.11em;line-height:1.7;color:var(--faint)}
+.split{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,5vw,70px);align-items:center}
+.cases3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.case{position:relative;padding:21px 20px 19px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(24,26,44,.62),rgba(8,10,20,.46));overflow:hidden;transition:.3s}
+[data-theme="light"] .case{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.52))}
+.case:hover{transform:translateY(-4px);border-color:rgba(242,197,124,.3)}
+.case .k{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:13px}
+.case svg{width:100%;height:116px;margin-bottom:13px;overflow:visible}
+.case h3{font-size:1.36rem;line-height:1.05;margin-bottom:8px}
+.case p{font-size:.86rem;line-height:1.62;color:var(--muted)}
+.case .math{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--teal)}
+.quote-strip{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;margin-top:22px;padding:clamp(22px,3vw,34px);border:1px solid var(--line2);border-radius:22px;background:linear-gradient(120deg,rgba(109,229,213,.07),rgba(255,125,141,.055));margin-bottom:4px}
+.quote-strip blockquote{margin:0;font-family:var(--serif);font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.2;font-weight:300}
+.quote-strip blockquote em{color:var(--gold2)}
+.quote-strip p{font-size:.85rem;color:var(--muted);line-height:1.6}
+.pipe-row{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:32px;position:relative}
+.pipe-btn{position:relative;text-align:left;padding:15px 14px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;transition:.25s;overflow:hidden}
+.pipe-btn:hover{border-color:var(--line2);transform:translateY(-2px)}
+.pipe-btn.active{border-color:rgba(242,197,124,.55);background:linear-gradient(150deg,rgba(242,197,124,.13),rgba(109,229,213,.05));box-shadow:0 15px 35px -25px rgba(242,197,124,.6)}
+.pipe-num{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--gold)}
+.pipe-btn strong{display:block;font-family:var(--serif);font-size:1.16rem;font-weight:500;line-height:1.06;margin-top:8px}
+.pipe-btn small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--faint);margin-top:8px}
+.pipe-panel{display:grid;grid-template-columns:1.02fr .98fr;gap:24px;margin-top:14px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel2);box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.pipe-panel h3{font-size:1.9rem;line-height:1;color:var(--gold2);margin-bottom:12px}
+.pipe-panel p{color:var(--muted);font-size:.95rem;line-height:1.7}
+.pipe-panel p+p{margin-top:11px}
+.formula-box{align-self:center;padding:22px 18px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(130deg,rgba(109,229,213,.07),rgba(182,155,255,.06));text-align:center}
+.formula-kicker{font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:11px}
+.formula{font-family:var(--serif);font-size:clamp(1.15rem,2.2vw,1.55rem);line-height:1.45;letter-spacing:.01em}
+.formula sub{font-size:.6em}
+.formula .op{color:var(--teal)}
+.formula-note{font-family:var(--mono);font-size:9px;color:var(--faint);line-height:1.6;margin-top:12px;letter-spacing:.04em}
+.note{border-left:2px solid var(--gold);padding:12px 15px;background:rgba(242,197,124,.055);border-radius:0 12px 12px 0;color:var(--muted);font-size:.85rem;line-height:1.6;margin-top:18px}
+.note b{color:var(--ink)}
+.lab-panel{padding:clamp(18px,2.8vw,28px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(155deg,rgba(20,22,40,.7),rgba(8,10,20,.56));box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+[data-theme="light"] .lab-panel{background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.55))}
+.lab-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:3px}
+.lab-head h3{font-size:clamp(1.35rem,2.2vw,1.85rem);line-height:1.04}
+.lab-head .kicker{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.segmented{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:999px;background:rgba(0,0,0,.18)}
+[data-theme="light"] .segmented{background:rgba(23,24,34,.045)}
+.seg{border:0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:7px 14px;border-radius:999px;cursor:pointer;transition:.2s}
+.seg:hover{color:var(--ink)}
+.seg.active{background:var(--gold);color:#181207;font-weight:600}
+.lab-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:13px;margin-top:17px}
+.lab-panel.single .lab-grid{grid-template-columns:1fr 1fr}
+.canvas-card{position:relative;padding:10px;border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.13);overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.canvas-card.focus{border-color:rgba(242,197,124,.55);box-shadow:0 0 0 1px rgba(242,197,124,.18),0 0 38px -14px rgba(242,197,124,.45)}
+[data-theme="light"] .canvas-card{background:rgba(255,255,255,.44)}
+.canvas-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 4px 9px}
+.canvas-head span{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.canvas-head b{font-family:var(--mono);font-size:9px;font-weight:400;letter-spacing:.07em;color:var(--faint)}
+.canvas-wrap{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:radial-gradient(80% 80% at 50% 46%,rgba(18,22,40,.74),rgba(5,7,15,.88));border:1px solid var(--line)}
+[data-theme="light"] .canvas-wrap{background:radial-gradient(80% 80% at 50% 46%,rgba(255,255,255,.93),rgba(236,231,221,.9))}
+.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.canvas-wrap.tall{aspect-ratio:1/.98}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:13px;margin-top:15px}
+.control{display:flex;align-items:center;gap:10px;flex:1;min-width:210px}
+.control label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.control output{font-family:var(--mono);font-size:11px;color:var(--gold2);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),rgba(243,240,232,.14));outline:none;cursor:pointer}
+[data-theme="light"] input[type=range]{background:linear-gradient(90deg,var(--gold),rgba(23,24,34,.12))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold2);border:2px solid var(--bg);box-shadow:0 0 0 4px rgba(242,197,124,.16),0 0 18px rgba(242,197,124,.45);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold2);border:2px solid var(--bg);box-shadow:0 0 0 4px rgba(242,197,124,.16)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:7px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.readout{padding:11px 12px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.13)}
+[data-theme="light"] .readout{background:rgba(255,255,255,.46)}
+.readout small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.readout b{font-family:var(--mono);font-size:1.08rem;font-weight:500;color:var(--gold2);letter-spacing:-.02em}
+.readout.teal b{color:var(--teal)}.readout.coral b{color:var(--coral)}
+.caption{margin-top:13px;color:var(--muted);font-size:.84rem;line-height:1.65}
+.caption b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px;border-radius:99px}
+.deep{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.12);overflow:hidden}
+[data-theme="light"] .deep{background:rgba(255,255,255,.4)}
+.deep summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.deep summary:hover{color:var(--ink)}
+.deep summary::-webkit-details-marker{display:none}
+.deep summary::before{content:"+";font-size:1rem;line-height:1;color:var(--gold);width:1em;text-align:center}
+.deep[open] summary::before{content:"−"}
+.deep-body{padding:0 19px 21px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7}
+.deep-body p{margin:14px 0}
+.deep-body ul{margin:9px 0;padding-left:18px}
+.deep-body li{margin:6px 0}
+.deep-body b{color:var(--ink)}
+.deep-body code{font-family:var(--mono);font-size:.88em;color:var(--teal);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:32px}
+.method{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;padding:19px 19px 18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);transition:.28s;position:relative;overflow:hidden}
+.method:hover{transform:translateY(-3px);border-color:var(--line2)}
+.method-icon{width:64px;height:64px;border-radius:18px;border:1px solid var(--line2);background:radial-gradient(80% 80% at 50% 45%,rgba(109,229,213,.12),rgba(0,0,0,.1));display:grid;place-items:center}
+.method-icon svg{width:44px;height:44px;overflow:visible}
+.method .mnum{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--gold);margin-bottom:6px}
+.method h3{font-size:1.38rem;line-height:1.02;margin-bottom:7px}
+.method p{font-size:.85rem;line-height:1.63;color:var(--muted)}
+.method .mform{display:inline-block;margin-top:11px;font-family:var(--mono);font-size:10px;color:var(--teal)}
+.matrix{margin-top:15px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+.matrix-head,.matrix-row{display:grid;grid-template-columns:.85fr 1.15fr;gap:16px;padding:13px 18px;align-items:start}
+.matrix-head{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line);background:rgba(0,0,0,.12)}
+.matrix-row{border-bottom:1px solid var(--line);font-size:.86rem;line-height:1.55}
+.matrix-row:last-child{border-bottom:0}
+.matrix-row b{font-weight:500;color:var(--ink)}
+.matrix-row span{color:var(--muted)}
+.mapper-readouts{grid-template-columns:repeat(3,1fr)}
+.mapper-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+.mapper-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.vec-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(26px,4vw,56px);align-items:center;margin-top:30px}
+.vec-list{display:grid;gap:11px;margin-top:22px}
+.vec-item{padding:15px 17px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:.25s}
+.vec-item:hover{border-color:var(--line2);transform:translateX(3px)}
+.vec-item h4{font-size:1.22rem;margin-bottom:5px;color:var(--gold2)}
+.vec-item p{font-size:.84rem;line-height:1.6;color:var(--muted)}
+.vec-item code{font-family:var(--mono);font-size:.86em;color:var(--teal)}
+.vec-lab{padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--panel2);box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.vec-lab .canvas-wrap{aspect-ratio:1.55/1;margin-top:13px}
+.vec-lab-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.vec-caption{margin-top:12px;color:var(--muted);font-size:.82rem;line-height:1.58}
+.case-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:34px}
+.case-card{position:relative;grid-column:span 4;display:flex;flex-direction:column;min-height:222px;padding:21px 20px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(155deg,rgba(23,25,44,.66),rgba(8,10,20,.48));overflow:hidden;transition:.3s}
+[data-theme="light"] .case-card{background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.55))}
+.case-card::after{content:"";position:absolute;right:-70px;top:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(242,197,124,.13),transparent 68%);pointer-events:none;transition:.35s}
+.case-card:hover{transform:translateY(-4px);border-color:rgba(242,197,124,.3)}
+.case-card:hover::after{transform:scale(1.3)}
+.case-card.w7{grid-column:span 7}.case-card.w6{grid-column:span 6}.case-card.w5{grid-column:span 5}.case-card.w12{grid-column:span 12}
+.case-card .giant{position:absolute;right:14px;bottom:-18px;font-family:var(--serif);font-size:6.8rem;line-height:1;color:var(--ink);opacity:.035;pointer-events:none}
+.case-code{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:11px;display:block}
+.case-card h3{font-size:clamp(1.3rem,1.8vw,1.65rem);line-height:1.02;max-width:22ch;margin-bottom:9px}
+.case-card p{font-size:.86rem;line-height:1.64;color:var(--muted);max-width:54ch}
+.case-result{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:.77rem;line-height:1.55;color:var(--muted)}
+.case-result b{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:4px;font-weight:500}
+.case-card.w12{min-height:0}
+.case-card.w12 p{max-width:78ch}
+.case-close{font-family:var(--serif);font-size:clamp(1.35rem,2.2vw,1.9rem);line-height:1.2;margin-top:24px;max-width:35ch;color:var(--ink)}
+.case-close em{color:var(--gold2)}
+.final-quote{padding:clamp(28px,5vw,60px);border:1px solid var(--line2);border-radius:26px;background:linear-gradient(130deg,rgba(109,229,213,.08),rgba(182,155,255,.06) 50%,rgba(255,125,141,.06));box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.final-quote::before{content:"“";position:absolute;left:28px;top:-36px;font-family:var(--serif);font-size:12rem;line-height:1;color:var(--gold);opacity:.18}
+.final-quote blockquote{margin:0 auto;font-family:var(--serif);font-size:clamp(1.7rem,4vw,3.7rem);line-height:1.06;font-weight:300;letter-spacing:-.02em;max-width:21ch}
+.final-quote blockquote em{font-style:italic;color:var(--gold2)}
+.final-quote p{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:18px}
+.take-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.take{padding:22px 20px;border:1px solid var(--line);border-radius:20px;background:var(--panel);transition:.28s}
+.take:hover{transform:translateY(-3px);border-color:var(--line2)}
+.take .tnum{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--gold);margin-bottom:12px}
+.take h3{font-size:1.35rem;line-height:1.05;margin-bottom:8px}
+.take p{font-size:.86rem;line-height:1.62;color:var(--muted)}
+.bookmap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.part{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.part .ptag{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--teal);margin-bottom:10px}
+.part h3{font-size:1.42rem;margin-bottom:9px}
+.part p{font-size:.84rem;line-height:1.62;color:var(--muted)}
+.part ul{margin:11px 0 0;padding:0;list-style:none}
+.part li{font-family:var(--mono);font-size:10px;line-height:1.75;color:var(--muted);border-top:1px solid var(--line);padding:6px 0}
+.footer{border-top:1px solid var(--line);padding:40px 0 62px;color:var(--muted);font-size:.82rem}
+.footer-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:26px}
+.footer h4{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.footer p{line-height:1.68;max-width:56ch}
+.footer a{color:var(--ink)}
+.to-top{position:fixed;right:20px;bottom:20px;z-index:75;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:16px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;backdrop-filter:blur(12px)}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{border-color:var(--gold);color:var(--gold2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:1060px){
+  .tldr-grid{grid-template-columns:repeat(3,1fr)}
+  .dots{display:none}
+  .hero h1{max-width:10ch}
+}
+@media(max-width:900px){
+  .hero{padding-top:104px;min-height:auto}
+  .hero-grid,.split,.vec-grid,.pipe-panel{grid-template-columns:1fr}
+  .hero-stage{max-width:620px;margin:0 auto}
+  .cases3{grid-template-columns:1fr}
+  .pipe-row{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:5px}
+  .lab-grid,.lab-panel.single .lab-grid{grid-template-columns:1fr}
+  .method-grid{grid-template-columns:1fr}
+  .case-grid{grid-template-columns:repeat(6,1fr)}
+  .case-card,.case-card.w7,.case-card.w6,.case-card.w5{grid-column:span 6}
+  .case-card.w12{grid-column:span 6}
+  .take-grid,.bookmap{grid-template-columns:1fr}
+  .quote-strip{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{flex-direction:column}
+}
+@media(max-width:620px){
+  .wrap{width:min(100% - 30px,1180px)}
+  .topbar-inner{padding:13px 15px}
+  .brand-line{display:none}
+  .hero{padding-top:96px}
+  .hero h1{font-size:clamp(3rem,16vw,5rem)}
+  .tldr-grid{grid-template-columns:1fr 1fr}
+  .tldr-card:last-child{grid-column:span 2}
+  .case-grid{grid-template-columns:1fr}
+  .case-card,.case-card.w7,.case-card.w6,.case-card.w5,.case-card.w12{grid-column:span 1}
+  .controls{gap:9px}
+  .control{min-width:100%}
+  .readouts{grid-template-columns:1fr 1fr}
+  .lab-panel{padding:13px;border-radius:22px}
+  .final-quote::before{left:10px;font-size:8rem}
+  .to-top{right:12px;bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div>
+        <div class="brand-mark">TDA · Visuell</div>
+        <div class="brand-line">Die Form der Daten</div>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="Farbschema umschalten">Dunkel</button>
+  </div>
+</div>
+<nav class="dots" aria-label="Abschnitte">
+  <a href="#idee"><span>Die Idee</span></a>
+  <a href="#bauplan"><span>Der Bauplan</span></a>
+  <a href="#labor"><span>Filtration</span></a>
+  <a href="#werkzeuge"><span>Werkzeuge</span></a>
+  <a href="#mapper"><span>Mapper</span></a>
+  <a href="#features"><span>Features</span></a>
+  <a href="#faelle"><span>Fallstudien</span></a>
+  <a href="#fazit"><span>Fazit</span></a>
+</nav>
+<button class="to-top" id="toTop" type="button" aria-label="Nach oben">↑</button>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> Carlsson &amp; Vejdemo-Johansson · 2022</div>
+        <h1>Die <em>Form</em><br>der Daten.</h1>
+        <p class="lede">Topologische Datenanalyse fragt nicht, wie weit zwei Punkte entfernt sind. Sie fragt, <b>welche Gestalt übrig bleibt, wenn man den Maßstab ändert.</b></p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#kurz">In 60 Sekunden</a>
+          <a class="btn ghost" href="#labor">Ins Labor</a>
+        </div>
+        <div class="hero-meta"><b>3 Teile</b> · 6 Kapitel · 11 Fallstudien · 1 Perspektive</div>
+      </div>
+      <div class="hero-stage">
+        <div class="stage-top">
+          <span class="stage-kicker">Punktwolke → Komplex → Barcode</span>
+          <span class="stage-live"><i></i> β<sub>1</sub> = 1</span>
+        </div>
+        <div class="stage-canvas">
+          <canvas id="heroCanvas" aria-label="Animierte Punktwolke mit entstehenden Kanten und Dreiecken"></canvas>
+          <span class="stage-tag">Filtration über ε</span>
+        </div>
+        <div class="mini-bars" id="miniBars" aria-label="Persistenz-Barcode"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tldr" id="kurz">
+  <div class="wrap">
+    <div class="seclabel"><b>00</b> In 60 Sekunden</div>
+    <div class="tldr-grid">
+      <article class="tldr-card reveal">
+        <div class="tldr-num">01 · SHAPE</div>
+        <h3>Nicht Cluster. Gestalt.</h3>
+        <p>TDA modelliert Daten als endliche Punktwolke mit Abstand und sucht qualitative Merkmale: Komponenten, Schleifen, Hohlräume.</p>
+      </article>
+      <article class="tldr-card reveal d1">
+        <div class="tldr-num">02 · HOMOLOGIE</div>
+        <h3>Löcher werden Zahlen.</h3>
+        <p>β<sub>0</sub> zählt Zusammenhangskomponenten, β<sub>1</sub> Schleifen, β<sub>2</sub> Hohlräume – berechenbar mit linearer Algebra über endlichen Körpern.</p>
+      </article>
+      <article class="tldr-card reveal d2">
+        <div class="tldr-num">03 · PERSISTENZ</div>
+        <h3>Alle ε gleichzeitig.</h3>
+        <p>Statt einen Radius zu wählen, verfolgt man alle. Ein langer Balken im Barcode ist Struktur. Ein kurzer ist meist Rauschen.</p>
+      </article>
+      <article class="tldr-card reveal d3">
+        <div class="tldr-num">04 · MAPPER</div>
+        <h3>Die Landkarte.</h3>
+        <p>Filter wählen, überlappend überdecken, in jedem Fenster clustern, den Nerve bilden. So werden hochdimensionale Daten begehbar.</p>
+      </article>
+      <article class="tldr-card reveal">
+        <div class="tldr-num">05 · FEATURES</div>
+        <h3>Topologie wird ML-fähig.</h3>
+        <p>Landscapes, Persistence Images, Euler-Charakteristik-Kurven und Persistenzkurven machen aus Barcodes feste Vektoren.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section" id="idee">
+  <div class="wrap">
+    <div class="seclabel"><b>01</b> Die Idee</div>
+    <h2 class="h2 reveal">Qualität vor <em>Quantität.</em></h2>
+    <p class="lead reveal d1">Die Leitfrage ist oft qualitativ: Gibt es zwei Diabetes-Typen? Ist die Bewegung periodisch? Bilden natürliche Bildpatches eine Schleife? Der Trick: Frage nicht nach exakten Koordinaten, sondern nach der Gestalt, die unter jeder stetigen Verformung gleich bleibt.</p>
+    <div class="quote-strip reveal d2">
+      <blockquote>Topologie ist nicht Geometrie. Sie interessiert sich nicht für Längen und Winkel – nur für das, was beim <em>Ziehen und Drücken</em> erhalten bleibt.</blockquote>
+      <p>Deshalb ist die Tasse dasselbe wie der Donut: Beide haben ein Loch. Für Daten heißt das: Wir brauchen keine Embedding-Koordinaten, nur Abstände.</p>
+    </div>
+    <div class="cases3">
+      <article class="case reveal">
+        <span class="k">01 · DIABETES</span>
+        <svg viewBox="0 0 320 116" aria-hidden="true">
+          <defs><radialGradient id="diabCore" cx="50%" cy="50%"><stop offset="0" stop-color="#f2c57c" stop-opacity=".34"/><stop offset="1" stop-color="#f2c57c" stop-opacity=".05"/></radialGradient></defs>
+          <ellipse cx="160" cy="60" rx="62" ry="40" fill="url(#diabCore)" stroke="#f2c57c" stroke-opacity=".55"/>
+          <path d="M98 55 C76 39 52 44 44 62 C38 80 60 90 98 69 Z" fill="#ff7d8d" fill-opacity=".13" stroke="#ff7d8d" stroke-opacity=".65"/>
+          <path d="M222 55 C244 39 268 44 276 62 C282 80 260 90 222 69 Z" fill="#6de5d5" fill-opacity=".12" stroke="#6de5d5" stroke-opacity=".65"/>
+          <g fill="#f3f0e8" fill-opacity=".6"><circle cx="69" cy="62" r="2.2"/><circle cx="88" cy="57" r="1.8"/><circle cx="254" cy="62" r="2.2"/><circle cx="235" cy="57" r="1.8"/><circle cx="145" cy="53" r="1.8"/><circle cx="174" cy="67" r="1.8"/><circle cx="160" cy="45" r="1.7"/></g>
+          <text x="160" y="106" text-anchor="middle" fill="#f3f0e8" fill-opacity=".48" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5">A: normal · B/C: zwei „Ohren“</text>
+        </svg>
+        <h3>Zwei Ohren sind eine Antwort.</h3>
+        <p>Fünf metabolische Werte pro Patient. Nach Entfernen der Normalgruppe zerfallen die übrigen Daten in zwei getrennte Komponenten. Die medizinische Frage wird zur Topologie-Frage: Wie viele Zusammenhangskomponenten hat X?</p>
+        <span class="math">β<sub>0</sub> = 2</span>
+      </article>
+      <article class="case reveal d1">
+        <span class="k">02 · BEWEGUNG</span>
+        <svg viewBox="0 0 320 116" aria-hidden="true">
+          <ellipse cx="160" cy="58" rx="82" ry="40" fill="none" stroke="#6de5d5" stroke-opacity=".28" stroke-dasharray="4 6"/>
+          <path d="M160 20 C204 18 244 36 244 58 C244 84 202 98 160 96 C116 94 78 82 78 58 C78 36 112 22 160 20 Z" fill="none" stroke="#f2c57c" stroke-width="2"/>
+          <path d="M232 44 L242 58 L226 62" fill="none" stroke="#f2c57c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#6de5d5"><circle cx="160" cy="20" r="3"/><circle cx="212" cy="30" r="2.3"/><circle cx="244" cy="58" r="2.3"/><circle cx="215" cy="90" r="2.3"/><circle cx="165" cy="96" r="2.7"/><circle cx="112" cy="89" r="2.2"/><circle cx="78" cy="58" r="2.4"/><circle cx="108" cy="28" r="2.2"/></g>
+          <circle cx="160" cy="58" r="7" fill="#f2c57c" fill-opacity=".18" stroke="#f2c57c" stroke-opacity=".5"/>
+          <text x="160" y="112" text-anchor="middle" fill="#f3f0e8" fill-opacity=".48" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5">geschlossene Bahn · keine Gleichung nötig</text>
+        </svg>
+        <h3>Ein Orbit ist eine Schleife.</h3>
+        <p>Ob (x(t), y(t), z(t)) eine bekannte Ellipse ist oder eine verwinkelte Bahn: Entscheidend ist nur, ob die Punktwolke ein geschlossenes Ganzes bildet. Die Antwort ist koordinatenfrei.</p>
+        <span class="math">β<sub>1</sub> = 1</span>
+      </article>
+      <article class="case reveal d2">
+        <span class="k">03 · NATURE</span>
+        <svg viewBox="0 0 320 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="pg1" x1="0" x2="1"><stop offset="0" stop-color="#6de5d5"/><stop offset="1" stop-color="#b69bff"/></linearGradient>
+            <linearGradient id="pg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c57c"/><stop offset="1" stop-color="#ff7d8d"/></linearGradient>
+            <linearGradient id="pg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b69bff"/><stop offset="1" stop-color="#6de5d5"/></linearGradient>
+          </defs>
+          <g transform="translate(16 16)"><rect width="72" height="36" rx="2" fill="url(#pg1)" opacity=".75"/><g fill="#f3f0e8" fill-opacity=".55"><circle cx="6" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="30" cy="6" r="1.6"/><circle cx="42" cy="6" r="1.6"/><circle cx="54" cy="6" r="1.6"/><circle cx="66" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="30" cy="18" r="1.6"/><circle cx="42" cy="18" r="1.6"/><circle cx="54" cy="18" r="1.6"/><circle cx="66" cy="18" r="1.6"/><circle cx="6" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="30" cy="30" r="1.6"/><circle cx="42" cy="30" r="1.6"/><circle cx="54" cy="30" r="1.6"/><circle cx="66" cy="30" r="1.6"/></g></g>
+          <g transform="translate(122 16)"><rect width="72" height="36" rx="2" fill="url(#pg2)" opacity=".75"/><g fill="#0a0d18" fill-opacity=".55"><circle cx="6" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="30" cy="6" r="1.6"/><circle cx="42" cy="6" r="1.6"/><circle cx="54" cy="6" r="1.6"/><circle cx="66" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="30" cy="18" r="1.6"/><circle cx="42" cy="18" r="1.6"/><circle cx="54" cy="18" r="1.6"/><circle cx="66" cy="18" r="1.6"/><circle cx="6" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="30" cy="30" r="1.6"/><circle cx="42" cy="30" r="1.6"/><circle cx="54" cy="30" r="1.6"/><circle cx="66" cy="30" r="1.6"/></g></g>
+          <g transform="translate(226 16)"><rect width="72" height="36" rx="2" fill="url(#pg3)" opacity=".75"/><g fill="#f3f0e8" fill-opacity=".52"><circle cx="6" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="30" cy="6" r="1.6"/><circle cx="42" cy="6" r="1.6"/><circle cx="54" cy="6" r="1.6"/><circle cx="66" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="30" cy="18" r="1.6"/><circle cx="42" cy="18" r="1.6"/><circle cx="54" cy="18" r="1.6"/><circle cx="66" cy="18" r="1.6"/><circle cx="6" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="30" cy="30" r="1.6"/><circle cx="42" cy="30" r="1.6"/><circle cx="54" cy="30" r="1.6"/><circle cx="66" cy="30" r="1.6"/></g></g>
+          <text x="160" y="84" text-anchor="middle" fill="#f3f0e8" fill-opacity=".54" font-family="Cormorant Garamond, serif" font-size="27" font-style="italic">→ Schleife → Kleinsche Flasche</text>
+          <text x="160" y="109" text-anchor="middle" fill="#f3f0e8" fill-opacity=".48" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.4">3×3-Patches hohen Kontrasts</text>
+        </svg>
+        <h3>Bildpatches haben eine Form.</h3>
+        <p>Hochkontrastive 3×3-Patches natürlicher Fotos bilden zuerst einen primären Kreis; feinere Dichten zeigen weitere Kreise. Das Modell ist eine Dreikreis-Struktur in einer Kleinschen Flasche – auch bei 5×5-Patches bestätigt.</p>
+        <span class="math">Kleinsche Flasche · β<sub>1</sub> mehrfach</span>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section" id="bauplan">
+  <div class="wrap">
+    <div class="seclabel"><b>02</b> Der Bauplan</div>
+    <h2 class="h2 reveal">Fünf Schritte,<br>ein <em>Barcode.</em></h2>
+    <p class="lead reveal d1">TDA ist keine einzelne Formel, sondern eine Pipeline. Klicke dich durch die fünf Stationen: Jede Station macht aus weniger Struktur eine neue, die man berechnen kann.</p>
+    <div class="pipe-row reveal d2" role="tablist" aria-label="TDA-Pipeline">
+      <button class="pipe-btn active" type="button" data-step="0" role="tab" aria-selected="true"><span class="pipe-num">01</span><strong>Daten</strong><small>→ Abstand</small></button>
+      <button class="pipe-btn" type="button" data-step="1" role="tab" aria-selected="false"><span class="pipe-num">02</span><strong>Filtern</strong><small>→ Komplex</small></button>
+      <button class="pipe-btn" type="button" data-step="2" role="tab" aria-selected="false"><span class="pipe-num">03</span><strong>Homologie</strong><small>→ Betti-Zahlen</small></button>
+      <button class="pipe-btn" type="button" data-step="3" role="tab" aria-selected="false"><span class="pipe-num">04</span><strong>Persistenz</strong><small>→ Barcode</small></button>
+      <button class="pipe-btn" type="button" data-step="4" role="tab" aria-selected="false"><span class="pipe-num">05</span><strong>Features</strong><small>→ ML &amp; Statistik</small></button>
+    </div>
+    <div class="pipe-panel reveal d3" id="pipePanel">
+      <div>
+        <h3 id="pipeTitle">Daten werden zu Abständen</h3>
+        <p id="pipeText"></p>
+      </div>
+      <div class="formula-box">
+        <div class="formula-kicker" id="pipeFormulaKicker">Die einzige Zutat</div>
+        <div class="formula" id="pipeFormula"></div>
+        <div class="formula-note" id="pipeNote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="labor">
+  <div class="wrap">
+    <div class="seclabel"><b>03</b> Das Labor · Filtration</div>
+    <h2 class="h2 reveal">Dreh am <em>Maßstab.</em></h2>
+    <p class="lead reveal d1">Es gibt kein „richtiges“ ε. Also drehen wir daran und beobachten, was passiert: Punkte verbinden sich, Kanten schließen Schleifen, Dreiecke füllen sie wieder. Der Barcode rechts hält alle Radien gleichzeitig fest.</p>
+    <div class="lab-panel reveal d2" style="margin-top:28px">
+      <div class="lab-head">
+        <div>
+          <div class="kicker">Interaktive Punktwolke</div>
+          <h3>Komplex links. Gedächtnis rechts.</h3>
+        </div>
+        <div class="segmented" role="group" aria-label="Datensatz wählen">
+          <button class="seg active" type="button" data-dataset="circle">Kreis</button>
+          <button class="seg" type="button" data-dataset="eight">Achte</button>
+          <button class="seg" type="button" data-dataset="islands">Drei Inseln</button>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <div class="canvas-card">
+          <div class="canvas-head"><span>Punktwolke + Vietoris–Rips</span><b id="complexMeta">30 Punkte</b></div>
+          <div class="canvas-wrap tall"><canvas id="complexCanvas" aria-label="Vietoris-Rips-Komplex in Abhängigkeit von epsilon"></canvas></div>
+        </div>
+        <div class="canvas-card">
+          <div class="canvas-head"><span>Persistenz-Barcode</span><b id="barcodeMeta">H0 · H1</b></div>
+          <div class="canvas-wrap tall"><canvas id="barcodeCanvas" aria-label="Persistenz-Barcode mit wanderndem epsilon"></canvas></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="epsSlider">ε</label>
+          <input id="epsSlider" type="range" min="0" max="220" step="1" value="108">
+          <output id="epsValue">108</output>
+        </div>
+        <button class="btn ghost small" id="playBtn" type="button">ε wandern lassen</button>
+      </div>
+      <div class="readouts">
+        <div class="readout"><small>β<sub>0</sub> · Komponenten</small><b id="beta0">1</b></div>
+        <div class="readout teal"><small>β<sub>1</sub> · Schleifen</small><b id="beta1">1</b></div>
+        <div class="readout"><small>Kanten</small><b id="edgeCount">0</b></div>
+        <div class="readout coral"><small>Dreiecke</small><b id="triCount">0</b></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>Punkte</span>
+        <span><i style="background:rgba(242,197,124,.42)"></i>Kanten</span>
+        <span><i style="background:var(--teal)"></i>echte H1-Balken</span>
+      </div>
+      <p class="caption" id="labCaption">Der lange Balken entsteht bei ε ≈ 32 und stirbt bei ε ≈ 196. In diesem ganzen Bereich ist die Schleife da – obwohl die Punktwolke schon längst zu einem einzigen Klumpen verbunden ist.</p>
+      <details class="deep">
+        <summary>Für Neugierige: Was rechnet der Computer?</summary>
+        <div class="deep-body">
+          <p>Für jeden Radius ε baut der <b>Vietoris–Rips-Komplex</b> eine Kante, sobald zwei Punkte näher als ε sind; ein Dreieck entsteht, sobald alle drei Kanten da sind. Über <code>F₂</code> wird die Randabbildung <code>∂</code> reduziert: Eine Klasse wird geboren, wenn ein Zyklus keinen Rand hat, und stirbt, sobald er selbst zum Rand wird.</p>
+          <p>Für jeden Radius gilt: <code>β_k = dim(Z_k) − rank(B_{k+1})</code> – die k-te Betti-Zahl ist die Zahl der unabhängigen k-Löcher. Die Persistenzrechnung macht daraus Intervalle <code>[b, d)</code> für alle ε gleichzeitig.</p>
+          <p><b>Stabilität:</b> Ändern sich die Daten um höchstens δ, dann ändert sich der Barcode um höchstens δ in der Bottleneck-Distanz. Das macht Persistenz robust gegen Rauschen – vorausgesetzt, man ignoriert kurze Balken.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="section" id="werkzeuge">
+  <div class="wrap">
+    <div class="seclabel"><b>04</b> Werkzeuge</div>
+    <h2 class="h2 reveal">Fünf Arten,<br>Löcher zu <em>bauen.</em></h2>
+    <p class="lead reveal d1">Der Komplex ist eine Entscheidung. Čech ist theoretisch treu, Vietoris–Rips ist schnell, Alpha nutzt Geometrie, Witness nutzt Landmarken, Mapper macht Hochdimensionales sichtbar.</p>
+    <div class="method-grid">
+      <article class="method reveal">
+        <div class="method-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="17" cy="20" r="11" fill="rgba(109,229,213,.08)" stroke="#6de5d5" stroke-opacity=".7"/><circle cx="30" cy="20" r="11" fill="rgba(242,197,124,.07)" stroke="#f2c57c" stroke-opacity=".7"/><circle cx="23.5" cy="30" r="11" fill="rgba(255,125,141,.07)" stroke="#ff7d8d" stroke-opacity=".7"/><circle cx="23.5" cy="24" r="1.8" fill="#f3f0e8"/></svg>
+        </div>
+        <div>
+          <div class="mnum">Methode 01 · exakt</div>
+          <h3>Čech-Komplex</h3>
+          <p>Bälle um die Punkte; ein Simplex entsteht, wenn sich die Bälle treffen. Der <b>Nerve-Satz</b> sagt: Bei einem „guten“ Cover hat der Nerve dieselbe Homologie wie die Vereinigung.</p>
+          <span class="mform">B(x, ε) ∩ B(y, ε) ≠ ∅</span>
+        </div>
+      </article>
+      <article class="method reveal d1">
+        <div class="method-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M9 35 L24 10 L39 35 Z" fill="rgba(242,197,124,.08)" stroke="#f2c57c" stroke-width="1.5"/><g fill="#6de5d5"><circle cx="9" cy="35" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="39" cy="35" r="3"/></g><path d="M24 10 L24 35" stroke="#f2c57c" stroke-opacity=".55" stroke-dasharray="3 3"/></svg>
+        </div>
+        <div>
+          <div class="mnum">Methode 02 · schnell</div>
+          <h3>Vietoris–Rips</h3>
+          <p>Eine Kante, wenn der paarweise Abstand ≤ ε ist; ein Dreieck, wenn alle drei Kanten da sind. Nur die 1-Skeleton-Abstände zählen – kein Ambient-Raum nötig.</p>
+          <span class="mform">d(z<sub>i</sub>, z<sub>j</sub>) ≤ ε für alle Paare</span>
+        </div>
+      </article>
+      <article class="method reveal">
+        <div class="method-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M8 35 L17 12 L27 34 Z M17 12 L38 18 L27 34 Z M38 18 L40 37 L27 34 Z" fill="none" stroke="#6de5d5" stroke-opacity=".65"/><g fill="#f2c57c"><circle cx="8" cy="35" r="2.5"/><circle cx="17" cy="12" r="2.5"/><circle cx="27" cy="34" r="2.5"/><circle cx="38" cy="18" r="2.5"/><circle cx="40" cy="37" r="2.5"/></g></svg>
+        </div>
+        <div>
+          <div class="mnum">Methode 03 · geometrisch</div>
+          <h3>Alpha-Komplex</h3>
+          <p>Voronoi-Zellen und Delaunay-Triangulierung liefern nur die Simplices, die zur Punktwolke passen. Viel dünner als VR – aber nur in niedrigdimensionalem euklidischem Raum.</p>
+          <span class="mform">Del<sub>X(ε)</sub> X ≤ Delaunay(X)</span>
+        </div>
+      </article>
+      <article class="method reveal d1">
+        <div class="method-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><g fill="#f3f0e8" fill-opacity=".23"><circle cx="10" cy="14" r="1.5"/><circle cx="15" cy="25" r="1.5"/><circle cx="8" cy="33" r="1.5"/><circle cx="20" cy="38" r="1.5"/><circle cx="27" cy="9" r="1.5"/><circle cx="32" cy="27" r="1.5"/><circle cx="40" cy="15" r="1.5"/><circle cx="42" cy="35" r="1.5"/></g><g fill="#6de5d5"><circle cx="18" cy="18" r="3.4"/><circle cx="38" cy="24" r="3.4"/><circle cx="26" cy="36" r="3.4"/></g><path d="M18 18 L38 24 L26 36 Z" fill="none" stroke="#6de5d5" stroke-opacity=".65" stroke-dasharray="3 3"/></svg>
+        </div>
+        <div>
+          <div class="mnum">Methode 04 · skaliert</div>
+          <h3>Witness-Komplex</h3>
+          <p>Nur eine kleine Landmarkenmenge L wird zu Simplices; alle anderen Punkte sind „Zeugen“. Das reduziert die Zahl der Simplices drastisch – wichtig bei großen Punktwolken.</p>
+          <span class="mform">W<sub>∞</sub>(X, L, ε)</span>
+        </div>
+      </article>
+      <article class="method reveal" style="grid-column:1 / -1">
+        <div class="method-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="7" rx="2" fill="rgba(109,229,213,.13)" stroke="#6de5d5" stroke-opacity=".5"/><rect x="6" y="19" width="36" height="7" rx="2" fill="rgba(242,197,124,.13)" stroke="#f2c57c" stroke-opacity=".5"/><rect x="6" y="30" width="36" height="7" rx="2" fill="rgba(255,125,141,.13)" stroke="#ff7d8d" stroke-opacity=".5"/><g fill="#f3f0e8"><circle cx="12" cy="11.5" r="2.2"/><circle cx="29" cy="11.5" r="2.2"/><circle cx="20" cy="22.5" r="2.2"/><circle cx="36" cy="22.5" r="2.2"/><circle cx="15" cy="33.5" r="2.2"/><circle cx="31" cy="33.5" r="2.2"/></g><path d="M12 13 L20 20 M29 13 L20 20 M20 25 L15 31 M36 25 L31 31" stroke="#f2c57c" stroke-width="1.1" stroke-opacity=".7"/></svg>
+        </div>
+        <div>
+          <div class="mnum">Methode 05 · explorativ</div>
+          <h3>Mapper: die Landkarte</h3>
+          <p>Wähle einen Filter <code>f</code> (z. B. eine Koordinate, Dichte oder PCA-Achse), überdecke den Wertebereich mit überlappenden Fenstern, clustere in jedem Urbild und bilde den Nerve. Das Ergebnis ist ein Graph, der Flares, Verzweigungen und Loops sichtbar macht.</p>
+          <span class="mform">Mapper(f, U) = Nerve({ Cluster in f<sup>−1</sup>(U<sub>i</sub>) })</span>
+        </div>
+      </article>
+    </div>
+    <div class="matrix reveal">
+      <div class="matrix-head"><span>Situation</span><span>Naheliegende Wahl</span></div>
+      <div class="matrix-row"><b>Kleine euklidische Punktwolke, exakte Geometrie</b><span>Alpha oder Čech</span></div>
+      <div class="matrix-row"><b>Allgemeine Metrik, große n</b><span>Vietoris–Rips oder Witness</span></div>
+      <div class="matrix-row"><b>Hochdimensionale Tabelle, Exploration</b><span>Mapper</span></div>
+      <div class="matrix-row"><b>Zeitabhängige Komplexe</b><span>Zigzag-Persistenz</span></div>
+      <div class="matrix-row"><b>Maßstab und Dichte gleichzeitig</b><span>Multidimensionale Persistenz</span></div>
+    </div>
+    <p class="note reveal"><b>Merksatz:</b> Kein Komplex ist „der wahre“. Die Daten bestimmen, welche Konstruktion die richtige Auflösung liefert – und Persistenz schützt vor der falschen Wahl eines einzelnen ε.</p>
+  </div>
+</section>
+<section class="section" id="mapper">
+  <div class="wrap">
+    <div class="seclabel"><b>05</b> Das Labor · Mapper</div>
+    <h2 class="h2 reveal">Die Daten bekommen eine <em>Landkarte.</em></h2>
+    <p class="lead reveal d1">Ein Barcode sagt, <em>wie viele</em> Löcher es gibt. Mapper sagt, <em>wo</em> sie sind. Der Filter <code>f(x)=y</code> zerlegt die Wolke in überlappende Streifen; in jedem Streifen wird geclustert, und gleiche Punkte verbinden die Cluster.</p>
+    <div class="lab-panel single reveal d2" style="margin-top:28px">
+      <div class="lab-head">
+        <div>
+          <div class="kicker">Interaktive Landkarte</div>
+          <h3>Eine geschwänzte Schleife, sichtbar gemacht.</h3>
+        </div>
+        <div class="segmented" aria-label="Mapper-Ansicht">
+          <button class="seg active" type="button" id="mapperShowData">Daten + Cover</button>
+          <button class="seg" type="button" id="mapperShowGraph">Mapper-Graph</button>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <div class="canvas-card">
+          <div class="canvas-head"><span>Filter f = y</span><b id="mapperFilterMeta">überlappende Fenster</b></div>
+          <div class="canvas-wrap tall"><canvas id="mapperDataCanvas" aria-label="Punktwolke mit überlappenden Filterfenstern"></canvas></div>
+        </div>
+        <div class="canvas-card">
+          <div class="canvas-head"><span>Nerve der Cluster</span><b id="mapperGraphMeta">Knoten = Cluster</b></div>
+          <div class="canvas-wrap tall"><canvas id="mapperGraphCanvas" aria-label="Mapper-Graph der geclusterten Daten"></canvas></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="mapperN">Fenster</label>
+          <input id="mapperN" type="range" min="3" max="9" step="1" value="8">
+          <output id="mapperNValue">8</output>
+        </div>
+        <div class="control">
+          <label for="mapperOverlap">Überlappung</label>
+          <input id="mapperOverlap" type="range" min="10" max="60" step="5" value="40">
+          <output id="mapperOverlapValue">40%</output>
+        </div>
+      </div>
+      <div class="readouts mapper-readouts">
+        <div class="readout"><small>Knoten</small><b id="mapperNodes">12</b></div>
+        <div class="readout"><small>Kanten</small><b id="mapperEdges">12</b></div>
+        <div class="readout teal"><small>β<sub>1</sub> des Graphen</small><b id="mapperB1">1</b></div>
+      </div>
+      <div class="mapper-legend">
+        <span><i style="background:var(--gold)"></i>Datenpunkt</span>
+        <span><i style="background:var(--teal)"></i>Clusterknoten</span>
+        <span><i style="background:var(--coral)"></i>Überlappung / Kante</span>
+      </div>
+      <p class="caption" id="mapperCaption">Bei 40% Überlappung entsteht ein Loop mit Schwanz: Der Graph trennt die Schleife von der Verzweigung – obwohl die Daten nur eine 2D-Wolke sind. Zu wenig Überlappung lässt den Graphen zerfallen, zu viel erfindet Schleifen.</p>
+    </div>
+  </div>
+</section>
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="seclabel"><b>06</b> Barcode → Feature</div>
+    <h2 class="h2 reveal">Aus Form wird <em>Input.</em></h2>
+    <p class="lead reveal d1">Ein Barcode ist eine Multimenge von Intervallen – keine feste Vektorlänge. Für Statistik und ML braucht man deshalb Übersetzer. Die schönsten: Landschaften, Bilder und Kurven.</p>
+    <div class="vec-grid">
+      <div>
+        <div class="vec-list">
+          <div class="vec-item reveal"><h4>Persistence Landscape</h4><p>Faltet jedes Intervall zu einem Zelt und nimmt an jedem Punkt die k-höchste Faltung: <code>λ<sub>k</sub>(t)</code>. Lipschitz-stetig, zentraler Grenzwertsatz vorhanden.</p></div>
+          <div class="vec-item reveal d1"><h4>Persistence Image</h4><p>Barcode-Punkte werden zu Gauß-Mischungen, das Feld wird auf ein festes Gitter gesampelt – fertig ist der Vektor für neuronale Netze.</p></div>
+          <div class="vec-item reveal d2"><h4>Euler-Charakteristik-Kurve</h4><p>Statt aller Betti-Zahlen nur die alternierende Summe <code>χ(Y<sub>t</sub>) = β<sub>0</sub> − β<sub>1</sub> + β<sub>2</sub> − …</code> entlang einer Filtration. Billig und überraschend diskriminativ.</p></div>
+          <div class="vec-item reveal d3"><h4>Persistenzkurven &amp; Polynome</h4><p>Viertelbenen-Summen verallgemeinern Rangfunktion und ECC. Symmetrische Polynome <code>τ<sub>10</sub>, τ<sub>20</sub>, …</code> liefern Koordinaten auf dem Barcode-Raum.</p></div>
+        </div>
+      </div>
+      <div class="vec-lab reveal d2">
+        <div class="vec-lab-head">
+          <div>
+            <div class="kicker">Drei Ansichten, ein Diagramm</div>
+            <h3 style="font-size:1.5rem;margin-top:7px">Barcode, Landschaft, Bild</h3>
+          </div>
+          <div class="segmented" role="group" aria-label="Darstellung des Persistenzdiagramms">
+            <button class="seg active" type="button" data-vec="barcode">Barcode</button>
+            <button class="seg" type="button" data-vec="landscape">Landschaft</button>
+            <button class="seg" type="button" data-vec="image">Bild</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="vecCanvas" aria-label="Barcode, Persistenzlandschaft oder Persistence Image"></canvas></div>
+        <p class="vec-caption" id="vecCaption">Aus variabel vielen Balken wird zuerst eine Funktion und dann ein fester Vektor. Genau das macht TDA mit klassischem ML kombinierbar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="faelle">
+  <div class="wrap">
+    <div class="seclabel"><b>07</b> Fallstudien</div>
+    <h2 class="h2 reveal">Elf Male,<br>dass <em>Form trägt.</em></h2>
+    <p class="lead reveal d1">Mal sind Barcodes das Ergebnis, mal nur der erste Schritt. Diese Karten fassen die elf Anwendungen aus Kapitel 6 zusammen – jeweils in einer Frage, einer Methode und einem Resultat.</p>
+    <div class="case-grid">
+      <article class="case-card w7 reveal">
+        <span class="case-code">06.1 · BILDER</span>
+        <h3>Der Zufall hat eine Schleife.</h3>
+        <p>Mumford-Bilder: Hochkontrastive 3×3-Patches natürlicher Fotos bilden zuerst einen primären Kreis. Senkt man die Dichte, erscheinen fünf Kreise; das konsistente Modell ist eine Dreikreis-Struktur in einer Kleinschen Flasche – bei 5×5-Patches bestätigt. Die Fourier-Koeffizienten auf der Flasche trennen Texturen nahe dem Stand der Technik, und die Triangulierung liefert Architekturen für topologische CNNs.</p>
+        <div class="case-result"><b>Resultat</b>Kleinsche Flasche als nichtlineare Parametrisierung · Texturklassifikation nahe SOTA · Topological CNN</div>
+        <span class="giant">01</span>
+      </article>
+      <article class="case-card w5 reveal d1">
+        <span class="case-code">06.2 · MOLEKÜLE</span>
+        <h3>Abstand mit Bedeutung.</h3>
+        <p>Ein Molekül ist eine endliche Metrik: Atome als Punkte, Abstand als euklidische, Graph- oder gewichtete Kantendistanz. Persistente Homologie wird zu Barcode-Features für Bindung, Konformation und Medikamenten-Repositionierung.</p>
+        <div class="case-result"><b>Resultat</b>TopVS-Ensemble · Covid-19-Kandidaten · schlägt SOTA bei Bindungsaffinität</div>
+        <span class="giant">02</span>
+      </article>
+      <article class="case-card reveal">
+        <span class="case-code">06.3 · VIREN</span>
+        <h3>Bäume lügen manchmal.</h3>
+        <p>Rein klonale Evolution ist baumförmig – und Bäume haben keine positive Homologie. Reassortment und Recombination erzeugen Schleifen. Bei aviärer Influenza und HIV werden sie sichtbar, wenn man Segmente konkateniert.</p>
+        <div class="case-result"><b>Resultat</b>β<sub>1</sub>/β<sub>2</sub> als Signatur horizontalen Gentransfers · Untergrenze für Rekombinationsraten</div>
+        <span class="giant">03</span>
+      </article>
+      <article class="case-card reveal d1">
+        <span class="case-code">06.4 · ZEIT</span>
+        <h3>Aus Verzögerung wird Geometrie.</h3>
+        <p>Delay Embedding (Takens) macht aus einer Zeitreihe eine Punktwolke. Periodische Bewegungen werden zu Schleifen; persistente Kohomologie liefert Phasenkoordinaten. Motion Capture: 70-dimensionale Posen, ein Boxschlag als Kurve.</p>
+        <div class="case-result"><b>Resultat</b>Kohomologie → Phasenwinkel · Periodizitätstest über Sliding Windows</div>
+        <span class="giant">04</span>
+      </article>
+      <article class="case-card reveal d2">
+        <span class="case-code">06.5 · SENSOREN</span>
+        <h3>Lücken, die man beweisen kann.</h3>
+        <p>Abdeckung wird relative Homologie: Ein nichtverschwindender Verbindungshomomorphismus zeigt, dass die Fußabdrücke die Fläche bedecken. Bewegliche Sensoren werden zum Prisma- oder Zigzag-Komplex.</p>
+        <div class="case-result"><b>Resultat</b>Coverage + Evasion · mit zyklischer Ordnung sogar notwendig und hinreichend</div>
+        <span class="giant">05</span>
+      </article>
+      <article class="case-card w5 reveal">
+        <span class="case-code">06.6 · LERNEN</span>
+        <h3>Barcodes als Input.</h3>
+        <p>Persistence Landscapes trennen offene und geschlossene Maltose-Bindungsproteine (p = 5.83×10⁻⁴). Euler-Charakteristik-Kurven erreichen 99.6% auf TOSCA, 96.8% auf Lithic-Steinwerkzeugen. TopoResNet hebt Hautläsions-Erkennung von 80.6% auf 85.1%.</p>
+        <div class="case-result"><b>Resultat</b>Mehrere unabhängige Pipelines, ein Muster: Topologie ist ein nützliches Feature</div>
+        <span class="giant">06</span>
+      </article>
+      <article class="case-card w7 reveal d1">
+        <span class="case-code">06.7 · ROBOTIK</span>
+        <h3>Ein Loch ist ein Griff.</h3>
+        <p>Ein Roboter sucht in der Tiefenpunktwolke nach signifikanten H1-Klassen. Ein kürzester Zyklus wird als Griff interpretiert; die Winding-Zahl um eine Achse führt die Hand durch das Loch – ohne den Gegenstand zu quetschen. Eine Volumenschätzung unterscheidet später den Henkel von der ganzen Tasche.</p>
+        <div class="case-result"><b>Resultat</b>Caging statt Klemmen · Handle statt ganzer Beutel · Greifpose folgt der Topologie</div>
+        <span class="giant">07</span>
+      </article>
+      <article class="case-card w5 reveal">
+        <span class="case-code">06.8 · KOSMOS</span>
+        <h3>Betti-Kurven sehen mehr.</h3>
+        <p>Die Excursion Sets der Dichte im Universum werden über Schwellen verfolgt. Die Form der Betti-Kurven verrät die Steigung des Leistungsspektrums – die Euler-Charakteristik allein nicht.</p>
+        <div class="case-result"><b>Resultat</b>Gaußsche Zufallsfelder · χ<sub>pers</sub> als persistenter Verwandter der Euler-Charakteristik</div>
+        <span class="giant">08</span>
+      </article>
+      <article class="case-card w6 reveal d1">
+        <span class="case-code">06.9 · POLITIK</span>
+        <h3>Das Loch im Plenarsaal.</h3>
+        <p>2010: 447 Abgeordnete × 664 Abstimmungen. Transponiert sind die Themen die Punkte. Die 99% dichtesten bilden ein Quadrat mit drei dichten Ecken und einem Loch in der Mitte; eine H1-Klasse liegt deutlich über der Diagonale.</p>
+        <div class="case-result"><b>Resultat</b>Partei-Peitschen erzeugen das Quadrat · Quorum-Calls sind die Ausreißer</div>
+        <span class="giant">09</span>
+      </article>
+      <article class="case-card w6 reveal d2">
+        <span class="case-code">06.10 · MATERIAL</span>
+        <h3>Unordnung wird lesbar.</h3>
+        <p>In Silikatglas zeigen Persistenzdiagramme drei Kurven (C<sub>P</sub>, C<sub>T</sub>, C<sub>O</sub>), die von deformierten 7er-Ringen stammen. Kristall, Flüssigkeit und amorpher Zustand werden trennbar; die erste scharfe Beugungsspitze und Elastizität werden sichtbar.</p>
+        <div class="case-result"><b>Resultat</b>7-Ring-Geometrie · robust unter Dehnung · Barcodes erfassen mittelreichweitige Ordnung</div>
+        <span class="giant">10</span>
+      </article>
+      <article class="case-card w12 reveal">
+        <span class="case-code">06.11 · GESUNDHEIT</span>
+        <h3>Der Krankheitsraum ist ein Loop.</h3>
+        <p>Mapper auf 109 Genexpressionswerten aus Blutproben infizierter Mäuse und Menschen: Der Weg in die Krankheit und die Genesung sind zwei verschiedene Äste einer Schleife. Bei Listeria-infizierten Fruchtfliegen gibt es einen Spur-Ast, der Nichtüberleben vorhersagt. Der Trick: Man braucht keine Uhrzeit, nur den Zustand des Patienten.</p>
+        <div class="case-result"><b>Resultat</b>Torres et al.: Malaria in Maus &amp; Mensch · Louie et al.: Listeria in Drosophila · Mapper als diagnostische Landkarte</div>
+        <span class="giant">11</span>
+      </article>
+    </div>
+    <p class="case-close reveal">Elf sehr verschiedene Daten. <em>Eine gemeinsame Frage:</em> Welche Lochstruktur überlebt, wenn der Maßstab wandert?</p>
+  </div>
+</section>
+<section class="section" id="fazit">
+  <div class="wrap">
+    <div class="seclabel"><b>08</b> Fazit</div>
+    <div class="final-quote reveal">
+      <blockquote>Topologie zählt nicht die Punkte. Sie zählt, was bleibt, wenn man die Punkte <em>bewegt.</em></blockquote>
+      <p>Der eine Satz, der das ganze Buch trägt</p>
+    </div>
+    <div class="take-grid">
+      <article class="take reveal">
+        <div class="tnum">01 · SKALA</div>
+        <h3>Scale is the theory.</h3>
+        <p>Persistenz ist keine technische Fußnote, sondern die Antwort auf die Frage, die jede Clustermethode offen lässt: Welcher Radius ist der richtige? Die Antwort: alle.</p>
+      </article>
+      <article class="take reveal d1">
+        <div class="tnum">02 · STABILITÄT</div>
+        <h3>Robustheit ist beweisbar.</h3>
+        <p>Die Bottleneck-Stabilität macht aus einem qualitativen Bild ein statistisches Objekt. Kurze Balken darf man wegdenken; lange nicht.</p>
+      </article>
+      <article class="take reveal d2">
+        <div class="tnum">03 · BRÜCKE</div>
+        <h3>Feature Factory.</h3>
+        <p>Landscapes, Images, ECC und Persistenzkurven verbinden Topologie mit ML. Die besten Ergebnisse entstehen, wenn beides zusammenarbeitet – nicht gegeneinander.</p>
+      </article>
+    </div>
+    <div class="bookmap">
+      <div class="part reveal">
+        <div class="ptag">TEIL I · HINTERGRUND</div>
+        <h3>Was ist TDA?</h3>
+        <p>Daten als endliche Metriken, qualitative Eigenschaften, Beispiele aus Medizin, Bewegung und Bildern.</p>
+        <ul><li>1 · Introduction</li><li>2 · Data</li></ul>
+      </div>
+      <div class="part reveal d1">
+        <div class="ptag">TEIL II · THEORIE</div>
+        <h3>Die Maschinerie.</h3>
+        <p>Topologie, Homologie, Komplexe, Persistenz, Barcode-Räume, Mapper, Zigzag und multidimensionale Persistenz.</p>
+        <ul><li>3 · Topology</li><li>4 · Shape of Data</li><li>5 · Structures on Spaces of Barcodes</li></ul>
+      </div>
+      <div class="part reveal d2">
+        <div class="ptag">TEIL III · PRAXIS</div>
+        <h3>Elf Fallstudien.</h3>
+        <p>Von Mumford-Bildern bis Malaria: Wie die Theorie in echte Daten übersetzt wird.</p>
+        <ul><li>6 · Case Studies (S. 159–206)</li><li>Bilder · Moleküle · Viren · Zeit · Sensoren</li><li>Lernen · Greifen · Kosmos · Politik · Glas · Gesundheit</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h4>Quelle</h4>
+      <p>Gunnar Carlsson &amp; Mikael Vejdemo-Johansson: <a href="https://doi.org/10.1017/9781108975704" target="_blank" rel="noopener">Topological Data Analysis with Applications</a>. Cambridge University Press, 2022. DOI: 10.1017/9781108975704.</p>
+    </div>
+    <div>
+      <h4>Zur Lesehilfe</h4>
+      <p>Die Zahlen, Fallstudien und Resultate stammen aus dem Buch. Die interaktiven Demos, Texte und Grafiken wurden für diese visuelle Zusammenfassung neu gebaut. Keine PDF-Seiten wurden kopiert.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function readColors() {
+    const cs = getComputedStyle(root);
+    const get = n => cs.getPropertyValue(n).trim();
+    return {
+      bg: get('--bg'), ink: get('--ink'), muted: get('--muted'), faint: get('--faint'),
+      gold: get('--gold'), gold2: get('--gold2'), teal: get('--teal'), coral: get('--coral'),
+      violet: get('--violet'), green: get('--green'), line: get('--line'), line2: get('--line2'),
+      panel: get('--panel'), panel2: get('--panel2')
+    };
+  }
+  let C = readColors();
+
+  function fitCanvas(cv) {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  function mulberry32(a) {
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(rnd) {
+    let u = 0, v = 0;
+    while (u === 0) u = rnd();
+    while (v === 0) v = rnd();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* Hero mini barcode */
+  (function miniBars() {
+    const rows = [
+      [
+        { b: .07, w: .76, cls: '', d: '0s' }, { b: .20, w: .13, cls: 'dim', d: '.4s' }, { b: .36, w: .10, cls: 'dim', d: '.8s' },
+        { b: .54, w: .08, cls: 'dim', d: '.2s' }, { b: .70, w: .07, cls: 'dim', d: '.6s' }, { b: .83, w: .09, cls: 'dim', d: '.1s' }
+      ],
+      [
+        { b: 0, w: .25, cls: 'amber', d: '0s' }, { b: 0, w: .31, cls: 'amber', d: '.3s' }, { b: 0, w: .16, cls: 'amber', d: '.6s' },
+        { b: 0, w: .11, cls: 'amber', d: '.2s' }, { b: 0, w: .09, cls: 'amber', d: '.5s' }, { b: 0, w: .08, cls: 'amber', d: '.7s' }, { b: 0, w: .07, cls: 'amber', d: '.1s' }
+      ]
+    ];
+    const wrap = $('#miniBars');
+    if (!wrap) return;
+    wrap.innerHTML = rows.map((row, ri) => `
+      <div class="mini-row">
+        <span class="mini-label">H${ri}</span>
+        <div class="mini-track">${row.map(x => `<i class="${x.cls}" style="--b:${x.b};--w:${x.w};animation-delay:${x.d}"></i>`).join('')}</div>
+      </div>`).join('');
+  })();
+
+  /* Theme */
+  const themeBtn = $('#themeToggle');
+  function setTheme(t, persist = true) {
+    root.dataset.theme = t;
+    themeBtn.textContent = t === 'light' ? 'Dunkel' : 'Hell';
+    if (persist) { try { localStorage.setItem('tda-book-theme', t); } catch (e) {} }
+    C = readColors();
+    if (window.__tdaReady) drawAll();
+  }
+  try {
+    const saved = localStorage.getItem('tda-book-theme');
+    if (saved === 'light' || saved === 'dark') setTheme(saved, false);
+    else themeBtn.textContent = 'Hell';
+  } catch (e) { themeBtn.textContent = 'Hell'; }
+  themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light'));
+
+  /* Scroll UI */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+  }, { threshold: .10, rootMargin: '0px 0px -7% 0px' });
+  $$('.reveal').forEach(el => revealObs.observe(el));
+  if (reduceMotion) $$('.reveal').forEach(el => el.classList.add('in'));
+
+  const secLinks = $$('.dots a');
+  const secs = secLinks.map(a => document.querySelector(a.getAttribute('href')));
+  const progressBar = $('#progressBar');
+  const toTop = $('#toTop');
+  function onScroll() {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    progressBar.style.transform = `scaleX(${clamp(scrollY / max, 0, 1)})`;
+    toTop.classList.toggle('show', scrollY > 700);
+    let active = 0;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .42) active = i; });
+    secLinks.forEach((a, i) => a.classList.toggle('active', i === active));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+  onScroll();
+  /* Pipeline */
+  const pipeline = [
+    {
+      title: 'Daten werden zu Abständen',
+      text: 'Alles wird zur endlichen Metrik: Tabelle, Text, Graph, Bild, Zeitreihe. Nicht die Zahl der Spalten zählt, sondern die paarweisen Abstände. Sogar ein Molekül ist eine Metrik – Atome als Punkte, Bindungen als Kanten.',
+      formulaKicker: 'Die einzige Zutat',
+      formula: 'd : X <span class="op">×</span> X <span class="op">→</span> ℝ<sub>≥0</sub>',
+      note: 'Symmetrisch, d(x,x)=0. Dreiecksungleichung ist nützlich, aber nicht immer nötig.'
+    },
+    {
+      title: 'Ein Komplex wächst mit ε',
+      text: 'Eine Filtration baut den Komplex mit wachsendem ε auf: Punkte, dann Kanten, dann Dreiecke, Tetraeder. Aus der flachen Wolke entsteht eine Landschaft mit Löchern, die später wieder gefüllt werden.',
+      formulaKicker: 'Filterung',
+      formula: '∅ = K<sub>0</sub> <span class="op">⊆</span> K<sub>1</sub> <span class="op">⊆</span> … <span class="op">⊆</span> K',
+      note: 'Jeder Schritt fügt Simplices hinzu, ohne die vorherigen zu entfernen.'
+    },
+    {
+      title: 'Homologie zählt Löcher',
+      text: 'Statt geometrischer Winkel zählt lineare Algebra unabhängige Zyklen: β0 Komponenten, β1 Schleifen, β2 Hohlräume. Die Rechnung läuft über Randabbildungen und Quotienten – aus Geometrie wird Algebra.',
+      formulaKicker: 'k-te Betti-Zahl',
+      formula: 'β<sub>k</sub> <span class="op">=</span> dim Z<sub>k</sub> <span class="op">−</span> rank B<sub>k+1</sub>',
+      note: 'Z_k = Ker(∂_k), B_k = Im(∂_{k+1}), und ∂² = 0.'
+    },
+    {
+      title: 'Persistenz macht daraus Gedächtnis',
+      text: 'Jede erzeugte Klasse lebt über ein Intervall [b,d). Der Barcode enthält alle ε gleichzeitig. Die Stabilitätstheorie sagt: kleine Datenänderung → kleine Barcode-Änderung in der Bottleneck-Distanz.',
+      formulaKicker: 'Stabilität',
+      formula: 'd<sub>B</sub>(D(f), D(g)) <span class="op">≤</span> ‖ f <span class="op">−</span> g ‖<sub>∞</sub>',
+      note: 'Lange Balken überleben Rauschen, kurze nicht. Genau das ist die Signallogik.'
+    },
+    {
+      title: 'Barcodes werden Input',
+      text: 'Die variable Liste von Intervallen wird zu einer Funktion oder einem festen Vektor: Landschaft, Bild, ECC, Persistenzkurve, symmetrisches Polynom. Dann können SVM, kNN, boosting oder ein neuronales Netz übernehmen.',
+      formulaKicker: 'Übersetzung',
+      formula: 'Φ : Barcode <span class="op">→</span> ℝ<sup>N</sup>',
+      note: 'Am Ende zählt nicht die schönste Form, sondern ob sie eine sinnvolle Vorhersage trägt.'
+    }
+  ];
+  const pipeBtns = $$('.pipe-btn');
+  function setPipe(i) {
+    const p = pipeline[i];
+    pipeBtns.forEach((b, j) => { b.classList.toggle('active', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    $('#pipeTitle').textContent = p.title;
+    $('#pipeText').textContent = p.text;
+    $('#pipeFormulaKicker').textContent = p.formulaKicker;
+    $('#pipeFormula').innerHTML = p.formula;
+    $('#pipeNote').textContent = p.note;
+  }
+  pipeBtns.forEach((b, i) => b.addEventListener('click', () => setPipe(i)));
+  setPipe(0);
+
+  /* Persistent homology over F2 for VR complexes */
+  function buildPH(pts, maxEps) {
+    const n = pts.length;
+    const dist = Array.from({ length: n }, () => new Float32Array(n));
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+        const d = Math.hypot(dx, dy);
+        dist[i][j] = dist[j][i] = d;
+      }
+    }
+    const simplices = [];
+    const add = (dim, birth, key, faceKeys) => simplices.push({ dim, birth, key, faceKeys });
+    for (let i = 0; i < n; i++) add(0, 0, 'v' + i, []);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = dist[i][j];
+      if (d <= maxEps) add(1, d, 'e' + i + '_' + j, ['v' + i, 'v' + j]);
+    }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      const b = Math.max(dist[i][j], dist[i][k], dist[j][k]);
+      if (b <= maxEps) add(2, b, 't' + i + '_' + j + '_' + k, ['e' + i + '_' + j, 'e' + i + '_' + k, 'e' + j + '_' + k]);
+    }
+    simplices.sort((a, b) => a.birth - b.birth || a.dim - b.dim || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    const id = new Map();
+    simplices.forEach((s, i) => id.set(s.key, i));
+    const N = simplices.length;
+    const pivots = new Int32Array(N).fill(-1);
+    const pivotCols = new Array(N);
+    const killerOf = new Int32Array(N).fill(-1);
+    const creator = new Uint8Array(N);
+    const xorCols = (a, b) => {
+      const out = []; let i = 0, j = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; }
+        else if (a[i] < b[j]) out.push(a[i++]);
+        else out.push(b[j++]);
+      }
+      while (i < a.length) out.push(a[i++]);
+      while (j < b.length) out.push(b[j++]);
+      return out;
+    };
+    for (let j = 0; j < N; j++) {
+      const s = simplices[j];
+      let col = s.dim === 0 ? [] : s.faceKeys.map(k => id.get(k)).sort((a, b) => a - b);
+      while (col.length) {
+        const low = col[col.length - 1];
+        const pcol = pivots[low];
+        if (pcol !== -1) col = xorCols(col, pivotCols[low]);
+        else { pivots[low] = j; pivotCols[low] = col; killerOf[low] = j; break; }
+      }
+      if (!col.length) creator[j] = 1;
+    }
+    const bars = { 0: [], 1: [] };
+    for (let c = 0; c < N; c++) {
+      if (!creator[c]) continue;
+      const s = simplices[c];
+      if (s.dim > 1) continue;
+      const d = killerOf[c] >= 0 ? simplices[killerOf[c]].birth : Infinity;
+      bars[s.dim].push({ b: s.birth, d });
+    }
+    const drawEdges = [], drawTris = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = dist[i][j];
+      if (d <= maxEps) drawEdges.push({ b: d, i, j });
+    }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      const b = Math.max(dist[i][j], dist[i][k], dist[j][k]);
+      if (b <= maxEps) drawTris.push({ b, i, j, k });
+    }
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    return {
+      pts, maxEps, bars, drawEdges, drawTris, n,
+      bounds: { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
+    };
+  }
+
+  function makeDataset(name) {
+    const pts = [];
+    if (name === 'circle') {
+      const rnd = mulberry32(11), n = 30;
+      for (let i = 0; i < n; i++) {
+        const a = 2 * Math.PI * i / n, r = 118 + gauss(rnd) * 7;
+        pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+      }
+      return { pts, maxEps: 220, start: 108, signal: 70, label: 'Kreis',
+        caption: 'Der lange Balken entsteht bei ε ≈ 32 und stirbt bei ε ≈ 196. In diesem ganzen Bereich ist die Schleife da – obwohl die Punktwolke schon längst zu einem einzigen Klumpen verbunden ist.' };
+    }
+    if (name === 'eight') {
+      const rnd = mulberry32(4), n = 40;
+      for (let i = 0; i < n; i++) {
+        const a = 2 * Math.PI * i / n;
+        pts.push({ x: 142 * Math.sin(a) + gauss(rnd) * 4, y: 88 * Math.sin(a) * Math.cos(a) + gauss(rnd) * 4 });
+      }
+      return { pts, maxEps: 145, start: 56, signal: 24, label: 'Achte',
+        caption: 'Zwei Schleifen, zwei lange Balken: Beide werden bei ε ≈ 32–37 geboren und sterben bei ε ≈ 81–82. Die Acht ist kein Kreis – Persistenz zählt die zwei unabhängigen Loops.' };
+    }
+    const rnd = mulberry32(8), centers = [[-120, -52], [112, 68], [30, -120]];
+    for (let i = 0; i < 36; i++) {
+      const c = centers[i % 3];
+      pts.push({ x: c[0] + gauss(rnd) * 7, y: c[1] + gauss(rnd) * 7 });
+    }
+    return { pts, maxEps: 195, start: 52, signal: 30, label: 'Drei Inseln',
+      caption: 'Bis ε ≈ 127 leben drei getrennte Komponenten (β0 = 3). Danach verschmelzen sie – der Barcode macht die Hierarchie der Cluster sichtbar. H1 spielt hier keine Hauptrolle.' };
+  }
+  const lab = { data: {}, current: 'circle', eps: 108, playing: false, last: 0 };
+  const epsSlider = $('#epsSlider'), epsValue = $('#epsValue'), playBtn = $('#playBtn');
+  function ensureDS(name) {
+    if (!lab.data[name]) {
+      const ds = makeDataset(name);
+      lab.data[name] = Object.assign(ds, buildPH(ds.pts, ds.maxEps));
+    }
+    return lab.data[name];
+  }
+  function updateLabReadouts(st) {
+    const eps = lab.eps;
+    const b0 = st.bars[0].reduce((a, x) => a + (x.b <= eps && eps < x.d ? 1 : 0), 0);
+    const b1 = st.bars[1].reduce((a, x) => a + (x.b <= eps && eps < x.d ? 1 : 0), 0);
+    let e = 0, t = 0;
+    for (const x of st.drawEdges) if (x.b <= eps) e++;
+    for (const x of st.drawTris) if (x.b <= eps) t++;
+    $('#beta0').textContent = b0;
+    $('#beta1').textContent = b1;
+    $('#edgeCount').textContent = e;
+    $('#triCount').textContent = t;
+    $('#complexMeta').textContent = `${st.n} Punkte · ${st.label}`;
+    epsValue.textContent = Math.round(eps);
+  }
+  function drawComplex(st, eps) {
+    const { ctx, w, h } = fitCanvas($('#complexCanvas'));
+    const b = st.bounds, pad = 30;
+    const sx = (w - 2 * pad) / Math.max(1, b.maxX - b.minX);
+    const sy = (h - 2 * pad) / Math.max(1, b.maxY - b.minY);
+    const s = Math.min(sx, sy) * .92;
+    const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+    const X = p => w / 2 + (p.x - cx) * s;
+    const Y = p => h / 2 - (p.y - cy) * s;
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = C.teal;
+    for (const tr of st.drawTris) {
+      if (tr.b > eps) continue;
+      const p1 = st.pts[tr.i], p2 = st.pts[tr.j], p3 = st.pts[tr.k];
+      ctx.globalAlpha = .035 + .035 * Math.min(1, (eps - tr.b) / 30);
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); ctx.lineTo(X(p2), Y(p2)); ctx.lineTo(X(p3), Y(p3)); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const e of st.drawEdges) {
+      if (e.b > eps) continue;
+      const fresh = e.b > eps - 13;
+      const p1 = st.pts[e.i], p2 = st.pts[e.j];
+      ctx.strokeStyle = fresh ? C.gold2 : C.gold;
+      ctx.globalAlpha = fresh ? .62 : .24;
+      ctx.lineWidth = fresh ? 1.35 : .9;
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); ctx.lineTo(X(p2), Y(p2)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const p of st.pts) {
+      ctx.shadowColor = C.gold; ctx.shadowBlur = 10;
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(X(p), Y(p), 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = C.gold2;
+      ctx.beginPath(); ctx.arc(X(p) - .7, Y(p) - .8, 1.05, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.font = `9px ${getComputedStyle(root).getPropertyValue('--mono')}`;
+    ctx.fillStyle = C.faint; ctx.globalAlpha = .8;
+    ctx.fillText(`ε = ${Math.round(eps)}`, 14, 20);
+    ctx.globalAlpha = 1;
+  }
+  function drawBarcode(st, eps) {
+    const { ctx, w, h } = fitCanvas($('#barcodeCanvas'));
+    const padL = 42, padR = 22, padT = 24, padB = 26;
+    const x0 = padL, x1 = w - padR, span = Math.max(1, st.maxEps);
+    const xOf = v => x0 + clamp(v / span, 0, 1) * (x1 - x0);
+    const mono = getComputedStyle(root).getPropertyValue('--mono');
+    ctx.font = `9px ${mono}`;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const xv = i / 4;
+      ctx.strokeStyle = C.line; ctx.globalAlpha = .85;
+      ctx.beginPath(); ctx.moveTo(xOf(xv * span), padT); ctx.lineTo(xOf(xv * span), h - padB); ctx.stroke();
+      ctx.fillStyle = C.faint; ctx.globalAlpha = .85;
+      ctx.fillText(String(Math.round(xv * span)), xOf(xv * span) - 8, h - 10);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C.muted; ctx.globalAlpha = .9;
+    ctx.fillText('Geburt → Tod', x0, h - 10);
+    ctx.globalAlpha = 1;
+
+    const h1 = st.bars[1].slice().sort((a, b) => (b.d === Infinity ? 1e9 : b.d - b.b) - (a.d === Infinity ? 1e9 : a.d - a.b));
+    const top = h1.slice(0, 25);
+    const yH1 = padT + 20;
+    const rowGap = Math.min(7.2, (h * .57) / Math.max(1, top.length));
+    ctx.fillStyle = C.teal; ctx.font = `500 10px ${mono}`;
+    ctx.fillText('H1', 14, yH1 + 3);
+    for (let i = 0; i < top.length; i++) {
+      const bar = top[i], y = yH1 + i * rowGap;
+      const len = bar.d === Infinity ? 1e9 : bar.d - bar.b;
+      const big = len > st.signal;
+      const xa = xOf(bar.b);
+      const xb = bar.d === Infinity ? x1 : xOf(Math.min(bar.d, st.maxEps));
+      ctx.strokeStyle = big ? C.teal : C.faint;
+      ctx.globalAlpha = big ? .95 : .34;
+      ctx.lineWidth = big ? 2.7 : 1.1;
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+      if (bar.d === Infinity) {
+        ctx.fillStyle = C.teal; ctx.globalAlpha = .95;
+        ctx.beginPath(); ctx.moveTo(xb + 5, y); ctx.lineTo(xb, y - 3); ctx.lineTo(xb, y + 3); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (top.length && top[0].d !== Infinity && (top[0].d - top[0].b) > st.signal) {
+      const bar = top[0];
+      ctx.fillStyle = C.gold2; ctx.globalAlpha = .85;
+      ctx.font = `9px ${mono}`;
+      const mx = (xOf(bar.b) + xOf(bar.d)) / 2;
+      ctx.fillText('langlebig', mx - 22, yH1 - 8);
+    }
+    ctx.globalAlpha = 1;
+
+    const yH0 = h * .755;
+    ctx.fillStyle = C.gold; ctx.font = `500 10px ${mono}`;
+    ctx.fillText('H0', 14, yH0 + 3);
+    const h0 = st.bars[0].slice().sort((a, b) => (b.d === Infinity ? 1e9 : b.d) - (a.d === Infinity ? 1e9 : a.d)).slice(0, 12);
+    const gap0 = Math.min(5.8, (h * .2) / Math.max(1, h0.length));
+    for (let i = 0; i < h0.length; i++) {
+      const bar = h0[i], y = yH0 + 10 + i * gap0;
+      const xa = xOf(bar.b), xb = bar.d === Infinity ? x1 : xOf(Math.min(bar.d, st.maxEps));
+      ctx.strokeStyle = C.gold; ctx.globalAlpha = i < 3 ? .9 : .4; ctx.lineWidth = i < 3 ? 2.1 : 1;
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    const xe = xOf(eps);
+    ctx.strokeStyle = C.coral; ctx.lineWidth = 1.25; ctx.setLineDash([4, 5]); ctx.globalAlpha = .95;
+    ctx.beginPath(); ctx.moveTo(xe, padT - 2); ctx.lineTo(xe, h - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.coral;
+    ctx.beginPath(); ctx.arc(xe, padT - 2, 2.7, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `9px ${mono}`;
+    let lx = xe + 5; if (lx > w - 54) lx = xe - 44;
+    ctx.fillText(`ε ${Math.round(eps)}`, lx, padT - 6);
+    ctx.globalAlpha = 1;
+  }
+  function drawFiltration() {
+    const st = ensureDS(lab.current);
+    drawComplex(st, lab.eps);
+    drawBarcode(st, lab.eps);
+    updateLabReadouts(st);
+  }
+  function setDataset(name) {
+    lab.current = name;
+    const st = ensureDS(name);
+    lab.eps = st.start;
+    epsSlider.max = st.maxEps;
+    epsSlider.value = st.start;
+    epsValue.textContent = st.start;
+    $$('.seg[data-dataset]').forEach(b => b.classList.toggle('active', b.dataset.dataset === name));
+    $('#labCaption').innerHTML = st.caption;
+    drawFiltration();
+  }
+  $$('.seg[data-dataset]').forEach(b => b.addEventListener('click', () => setDataset(b.dataset.dataset)));
+  epsSlider.addEventListener('input', () => { lab.eps = Number(epsSlider.value); drawFiltration(); });
+  playBtn.addEventListener('click', () => {
+    lab.playing = !lab.playing;
+    playBtn.textContent = lab.playing ? 'anhalten' : 'ε wandern lassen';
+    if (lab.playing) { lab.last = performance.now(); requestAnimationFrame(playStep); }
+  });
+  function playStep(now) {
+    if (!lab.playing) return;
+    const st = ensureDS(lab.current);
+    const dt = Math.min(48, now - lab.last); lab.last = now;
+    lab.eps += st.maxEps * dt / 9500;
+    if (lab.eps > st.maxEps) lab.eps = 0;
+    epsSlider.value = lab.eps;
+    drawFiltration();
+    requestAnimationFrame(playStep);
+  }
+  /* Hero animation */
+  const heroCv = $('#heroCanvas');
+  const heroData = (() => {
+    const rnd = mulberry32(23), pts = [], n = 46;
+    for (let i = 0; i < n; i++) {
+      const a = 2 * Math.PI * i / n, r = 120 + gauss(rnd) * 8;
+      pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+    }
+    const edges = [], tris = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d <= 125) edges.push({ b: d, i, j });
+    }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      const b = Math.max(
+        Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y),
+        Math.hypot(pts[i].x - pts[k].x, pts[i].y - pts[k].y),
+        Math.hypot(pts[j].x - pts[k].x, pts[j].y - pts[k].y)
+      );
+      if (b <= 112) tris.push({ b, i, j, k });
+    }
+    return { pts, edges, tris };
+  })();
+  function drawHero(now) {
+    const { ctx, w, h } = fitCanvas(heroCv);
+    const t = now * .001;
+    const eps = 72 + 21 * Math.sin(t * .48) + 7 * Math.sin(t * .81 + 1.2);
+    const s = Math.min(w, h) / 330;
+    const rot = reduceMotion ? 0 : t * .035;
+    const co = Math.cos(rot), si = Math.sin(rot);
+    const X = p => w / 2 + (p.x * co - p.y * si) * s;
+    const Y = p => h / 2 + (p.x * si + p.y * co) * s;
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = C.teal;
+    for (const tr of heroData.tris) {
+      if (tr.b > eps) continue;
+      const p1 = heroData.pts[tr.i], p2 = heroData.pts[tr.j], p3 = heroData.pts[tr.k];
+      ctx.globalAlpha = .028 + .03 * Math.min(1, (eps - tr.b) / 25);
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); ctx.lineTo(X(p2), Y(p2)); ctx.lineTo(X(p3), Y(p3)); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const e of heroData.edges) {
+      if (e.b > eps) continue;
+      const fresh = e.b > eps - 12;
+      const p1 = heroData.pts[e.i], p2 = heroData.pts[e.j];
+      ctx.strokeStyle = fresh ? C.gold2 : C.gold;
+      ctx.globalAlpha = fresh ? .55 : .2;
+      ctx.lineWidth = fresh ? 1.3 : .85;
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); ctx.lineTo(X(p2), Y(p2)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const p of heroData.pts) {
+      ctx.shadowColor = C.gold; ctx.shadowBlur = 11;
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(X(p), Y(p), 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = C.gold2;
+      ctx.beginPath(); ctx.arc(X(p) - .6, Y(p) - .7, .95, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  let heroVisible = true;
+  const heroIO = new IntersectionObserver(entries => { heroVisible = entries[0].isIntersecting; }, { threshold: .02 });
+  heroIO.observe($('#top'));
+  if (reduceMotion) drawHero(0);
+  else { const heroLoop = now => { if (heroVisible && !document.hidden) drawHero(now); requestAnimationFrame(heroLoop); }; requestAnimationFrame(heroLoop); }
+
+  /* Mapper lab */
+  const mapperPts = (() => {
+    const rnd = mulberry32(11), pts = [];
+    for (let i = 0; i < 80; i++) {
+      const a = 2 * Math.PI * i / 80, r = 100 + gauss(rnd) * 7;
+      pts.push({ x: r * Math.cos(a), y: 20 + r * Math.sin(a), kind: 0 });
+    }
+    for (let i = 0; i < 30; i++) {
+      const t = i / 29;
+      pts.push({ x: gauss(rnd) * 6, y: -80 - 80 * t + gauss(rnd) * 4, kind: 1 });
+    }
+    return pts;
+  })();
+  const mapperState = { data: null, n: 8, overlap: .4, highlight: 'data', drawing: false };
+
+  function computeMapper(nIntervals, overlap) {
+    const pts = mapperPts, vals = pts.map(p => p.y);
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo;
+    const L = span / (1 + (nIntervals - 1) * (1 - overlap));
+    const step = L * (1 - overlap);
+    const intervals = Array.from({ length: nIntervals }, (_, i) => [lo + i * step, lo + i * step + L]);
+    const nodes = [], edges = new Set(), clusterEps = 45;
+    for (let ii = 0; ii < intervals.length; ii++) {
+      const [a, b] = intervals[ii];
+      const idxs = [];
+      for (let i = 0; i < pts.length; i++) if (parentsIn(vals[i], a, b)) idxs.push(i);
+      if (!idxs.length) continue;
+      const par = new Map(idxs.map(i => [i, i]));
+      const find = x => {
+        let y = x;
+        while (par.get(y) !== y) y = par.get(y);
+        while (par.get(x) !== y) { const z = par.get(x); par.set(x, y); x = z; }
+        return y;
+      };
+      for (let x = 0; x < idxs.length; x++) for (let y = x + 1; y < idxs.length; y++) {
+        const i = idxs[x], j = idxs[y];
+        if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) <= clusterEps) {
+          const ri = find(i), rj = find(j);
+          if (ri !== rj) par.set(ri, rj);
+        }
+      }
+      const groups = new Map();
+      for (const i of idxs) {
+        const r = find(i);
+        if (!groups.has(r)) groups.set(r, []);
+        groups.get(r).push(i);
+      }
+      for (const g of groups.values()) {
+        let sx = 0, sy = 0;
+        for (const i of g) { sx += pts[i].x; sy += pts[i].y; }
+        nodes.push({ interval: ii, idx: new Set(g), x: sx / g.length, y: sy / g.length, size: g.length });
+      }
+    }
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      if (nodes[i].interval === nodes[j].interval) continue;
+      let shared = false;
+      for (const p of nodes[i].idx) if (nodes[j].idx.has(p)) { shared = true; break; }
+      if (shared) edges.add(i + '-' + j);
+    }
+    const edgeList = Array.from(edges).map(s => s.split('-').map(Number));
+    const parent = Array.from({ length: nodes.length }, (_, i) => i);
+    const find2 = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    for (const [i, j] of edgeList) { const a = find2(i), b = find2(j); if (a !== b) parent[a] = b; }
+    const comps = new Set(nodes.map((_, i) => find2(i))).size;
+    const b1 = nodes.length ? edgeList.length - nodes.length + comps : 0;
+    return { intervals, nodes, edges: edgeList, b1 };
+  }
+  function parentsIn(v, a, b) { return v >= a && v <= b; }
+
+  function mapperView(st) {
+    const xs = mapperPts.map(p => p.x), ys = mapperPts.map(p => p.y);
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  }
+  function mapperTransform(w, h) {
+    const b = mapperView();
+    const pad = 30, sx = (w - 2 * pad) / (b.maxX - b.minX), sy = (h - 2 * pad) / (b.maxY - b.minY);
+    const s = Math.min(sx, sy) * .9;
+    const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+    return { s, cx, cy, X: p => w / 2 + (p.x - cx) * s, Y: p => h / 2 - (p.y - cy) * s, b };
+  }
+  function drawMapperData() {
+    const st = mapperState.data, { ctx, w, h } = fitCanvas($('#mapperDataCanvas'));
+    const { X, Y, b } = mapperTransform(w, h);
+    const cuts = [];
+    st.intervals.forEach(([a, c]) => { cuts.push([Y({ y: a }), Y({ y: c })]); });
+    const cols = ['rgba(109,229,213,.08)', 'rgba(242,197,124,.08)', 'rgba(255,125,141,.07)'];
+    cuts.forEach(([yt, yb], i) => {
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(0, Math.min(yt, yb), w, Math.abs(yb - yt));
+      ctx.strokeStyle = C.line2; ctx.globalAlpha = .55; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, yt); ctx.lineTo(w, yt); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    ctx.fillStyle = C.gold;
+    for (const p of mapperPts) {
+      ctx.globalAlpha = p.kind ? .75 : .85;
+      ctx.beginPath(); ctx.arc(X(p), Y(p), p.kind ? 1.9 : 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = `9px ${getComputedStyle(root).getPropertyValue('--mono')}`;
+    ctx.fillStyle = C.faint; ctx.globalAlpha = .85;
+    ctx.fillText('f = y', 13, 20);
+    ctx.fillText('überlappende Fenster', 13, h - 11);
+    ctx.globalAlpha = 1;
+  }
+  function drawMapperGraph() {
+    const st = mapperState.data, { ctx, w, h } = fitCanvas($('#mapperGraphCanvas'));
+    const { X, Y } = mapperTransform(w, h);
+    ctx.fillStyle = C.faint;
+    for (const p of mapperPts) { ctx.globalAlpha = .11; ctx.beginPath(); ctx.arc(X(p), Y(p), 1.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for (const [i, j] of st.edges) {
+      const a = st.nodes[i], b = st.nodes[j];
+      ctx.strokeStyle = C.coral; ctx.globalAlpha = .55; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const palette = [C.teal, C.gold, C.violet, C.coral];
+    st.nodes.forEach((n, i) => {
+      const col = palette[n.interval % palette.length];
+      const r = 5 + Math.sqrt(n.size) * 1.65;
+      ctx.shadowColor = col; ctx.shadowBlur = 13;
+      ctx.fillStyle = C.bg; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(X(n), Y(n), r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = col; ctx.globalAlpha = .82;
+      ctx.beginPath(); ctx.arc(X(n), Y(n), 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    ctx.font = `9px ${getComputedStyle(root).getPropertyValue('--mono')}`;
+    ctx.fillStyle = C.faint; ctx.globalAlpha = .85;
+    ctx.fillText('Knoten = Cluster', 13, 20);
+    ctx.fillText('Kanten = geteilte Punkte', 13, h - 11);
+    ctx.globalAlpha = 1;
+  }
+  function updateMapper() {
+    mapperState.data = computeMapper(mapperState.n, mapperState.overlap);
+    const st = mapperState.data;
+    $('#mapperNodes').textContent = st.nodes.length;
+    $('#mapperEdges').textContent = st.edges.length;
+    $('#mapperB1').textContent = st.b1;
+    $('#mapperNValue').textContent = mapperState.n;
+    $('#mapperOverlapValue').textContent = Math.round(mapperState.overlap * 100) + '%';
+    $('#mapperFilterMeta').textContent = `${st.intervals.length} Fenster · ${Math.round(mapperState.overlap * 100)}% overlap`;
+    drawMapperData(); drawMapperGraph();
+  }
+  $('#mapperN').addEventListener('input', e => { mapperState.n = Number(e.target.value); updateMapper(); });
+  $('#mapperOverlap').addEventListener('input', e => { mapperState.overlap = Number(e.target.value) / 100; updateMapper(); });
+  function mapperFocus(which) {
+    mapperState.highlight = which;
+    $('#mapperShowData').classList.toggle('active', which === 'data');
+    $('#mapperShowGraph').classList.toggle('active', which === 'graph');
+    const cards = $$('#mapper .canvas-card');
+    cards.forEach((c, i) => c.classList.toggle('focus', (which === 'data' && i === 0) || (which === 'graph' && i === 1)));
+  }
+  $('#mapperShowData').addEventListener('click', () => mapperFocus('data'));
+  $('#mapperShowGraph').addEventListener('click', () => mapperFocus('graph'));
+  /* Vectorization lab */
+  const vecDiag = [
+    { b: 8, d: 100 }, { b: 18, d: 78 }, { b: 28, d: 62 }, { b: 40, d: 55 }, { b: 50, d: 70 },
+    { b: 58, d: 86 }, { b: 70, d: 105 }, { b: 82, d: 112 }, { b: 10, d: 24 }, { b: 20, d: 32 },
+    { b: 30, d: 42 }, { b: 45, d: 60 }, { b: 62, d: 74 }, { b: 75, d: 90 }, { b: 90, d: 104 },
+    { b: 100, d: 118 }, { b: 35, d: 46 }, { b: 55, d: 64 }, { b: 66, d: 80 }, { b: 88, d: 96 }
+  ];
+  let vecMode = 'barcode';
+  function mixColor(a, b, t) {
+    const pa = a.replace('#', ''), pb = b.replace('#', '');
+    if (pa.length !== 6 || pb.length !== 6) return `rgba(109,229,213,${t})`;
+    const A = [0, 2, 4].map(i => parseInt(pa.slice(i, i + 2), 16));
+    const B = [0, 2, 4].map(i => parseInt(pb.slice(i, i + 2), 16));
+    const c = A.map((v, i) => Math.round(v + (B[i] - v) * t));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  }
+  function drawVector() {
+    const { ctx, w, h } = fitCanvas($('#vecCanvas'));
+    const mono = getComputedStyle(root).getPropertyValue('--mono');
+    const maxX = 124, pad = 28;
+    ctx.font = `9px ${mono}`;
+    if (vecMode === 'barcode') {
+      const top = 22, bottom = h - 26, rows = vecDiag.length;
+      const gap = Math.min(9, (bottom - top) / rows);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const x = pad + (w - 2 * pad) * i / 4;
+        ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x, h - 20); ctx.stroke();
+      }
+      for (let i = 0; i < rows; i++) {
+        const p = vecDiag[i], y = top + i * gap;
+        const len = p.d - p.b;
+        const col = len > 45 ? C.teal : len > 20 ? C.gold : C.faint;
+        const xa = pad + (p.b / maxX) * (w - 2 * pad), xb = pad + (p.d / maxX) * (w - 2 * pad);
+        ctx.strokeStyle = col; ctx.globalAlpha = len > 20 ? .92 : .36; ctx.lineWidth = len > 45 ? 3 : len > 20 ? 2 : 1.1;
+        ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.faint; ctx.fillText('Geburt → Tod', pad, h - 8);
+      ctx.fillStyle = C.gold2; ctx.font = `500 11px ${mono}`; ctx.fillText('Persistenzdiagramm als Barcode', pad, 20);
+    } else if (vecMode === 'landscape') {
+      const padL = 34, padR = 24, padT = 24, padB = 30;
+      const xOf = t => padL + (t / maxX) * (w - padL - padR);
+      const yMax = 42;
+      const Y = v => h - padB - (v / yMax) * (h - padB - padT);
+      ctx.strokeStyle = C.line2; ctx.globalAlpha = .6;
+      ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const colors = [C.teal, C.gold, C.violet];
+      const steps = 160;
+      const curves = [[], [], []];
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * maxX;
+        const hs = vecDiag.map(p => Math.max(0, Math.min(t - p.b, p.d - t))).sort((a, b) => b - a);
+        curves[0].push(hs[0] || 0); curves[1].push(hs[1] || 0); curves[2].push(hs[2] || 0);
+      }
+      const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      grad.addColorStop(0, 'rgba(109,229,213,.22)'); grad.addColorStop(1, 'rgba(109,229,213,0)');
+      ctx.beginPath(); ctx.moveTo(xOf(0), Y(0));
+      curves[0].forEach((v, i) => ctx.lineTo(xOf(i / steps * maxX), Y(v)));
+      ctx.lineTo(xOf(maxX), Y(0)); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+      curves.forEach((curve, k) => {
+        ctx.strokeStyle = colors[k]; ctx.globalAlpha = k === 0 ? .95 : .72; ctx.lineWidth = k === 0 ? 2.4 : 1.5;
+        ctx.beginPath();
+        curve.forEach((v, i) => { const x = xOf(i / steps * maxX), y = Y(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.teal; ctx.font = `500 10px ${mono}`; ctx.fillText('λ₁', w - 58, padT + 10);
+      ctx.fillStyle = C.gold; ctx.fillText('λ₂', w - 38, padT + 10);
+      ctx.fillStyle = C.violet; ctx.fillText('λ₃', w - 22, padT + 10);
+      ctx.fillStyle = C.faint; ctx.font = `9px ${mono}`;
+      ctx.fillText('0', padL - 9, h - 12); ctx.fillText(String(maxX), w - padR - 9, h - 12);
+      ctx.fillText('t', w - padR + 7, h - padB + 3);
+    } else {
+      const cols = 26, rows = 14, padL = 34, padR = 18, padT = 24, padB = 30;
+      const cw = (w - padL - padR) / cols, ch = (h - padT - padB) / rows;
+      const vals = [];
+      let vmax = 0;
+      for (let r = 0; r < rows; r++) {
+        vals[r] = [];
+        for (let c = 0; c < cols; c++) {
+          const b0 = (c + .5) / cols * maxX;
+          const p0 = (1 - (r + .5) / rows) * 62;
+          let sum = 0;
+          for (const p of vecDiag) {
+            const pers = p.d - p.b;
+            const db = b0 - p.b, dp = p0 - pers;
+            sum += Math.exp(-(db * db) / (2 * 8 * 8) - (dp * dp) / (2 * 5 * 5)) * Math.max(2, pers);
+          }
+          vals[r][c] = sum; if (sum > vmax) vmax = sum;
+        }
+      }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const t = Math.pow(vals[r][c] / vmax, .65);
+        ctx.fillStyle = t > .55 ? mixColor(C.gold, C.coral, (t - .55) / .45) : mixColor(C.teal, C.gold, t / .55);
+        ctx.globalAlpha = .14 + t * .86;
+        ctx.fillRect(padL + c * cw, padT + r * ch, cw + .6, ch + .6);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.faint; ctx.font = `9px ${mono}`;
+      ctx.fillText('Geburt →', w - 78, h - 9);
+      ctx.save(); ctx.translate(12, h - 26); ctx.rotate(-Math.PI / 2); ctx.fillText('Lebensdauer →', 0, 0); ctx.restore();
+    }
+  }
+  $$('.seg[data-vec]').forEach(b => b.addEventListener('click', () => {
+    vecMode = b.dataset.vec;
+    $$('.seg[data-vec]').forEach(x => x.classList.toggle('active', x === b));
+    const caps = {
+      barcode: 'Die rohen Intervalle: unterschiedlich viele, unterschiedlich lang. Ein ML-Modell kann damit noch nichts anfangen.',
+      landscape: 'λ₁, λ₂, λ₃: die k-höchsten Zelte an jedem Punkt t. Eine Funktion – und damit statistisch greifbar.',
+      image: 'Der Barcode als geglättete 2D-Dichte, abgetastet auf einem festen Gitter. Fertig ist der Vektor fürs Netz.'
+    };
+    $('#vecCaption').textContent = caps[vecMode];
+    drawVector();
+  }));
+
+  /* Theme + initial draw */
+  function drawAll() {
+    if (window.__tdaReady) {
+      if (lab.data[lab.current]) drawFiltration();
+      if (mapperState.data) { drawMapperData(); drawMapperGraph(); }
+      drawVector();
+    }
+  }
+  let resizeTimer = 0;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { drawAll(); }, 160); });
+  setDataset('circle');
+  updateMapper();
+  mapperFocus('data');
+  drawVector();
+  window.__tdaReady = true;
+});
+</script>
+
+</body>
+</html>
