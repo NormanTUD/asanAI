@@ -6,6 +6,7 @@
     "backend/06-deep-exploit-fuzz.spec.js",
     "backend/07-vulnerability-checklist.spec.js",
     "backend/08-extended-safety-security.spec.js",
+    "backend/09-static-security-audit.spec.js",
     "frontend/09-full-training-csv-deep.spec.js"
   ]
 }
