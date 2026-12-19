@@ -167,7 +167,7 @@ tags.**
 | `blog/rag/` | Optional server-side RAG answer service (Ollama + queue + installer); not web-served |
 | `blog/rag_data/` | Generated server-side RAG indexes (900-char context + 50-char detail chunks + int8 vectors), web-denied |
 | `blog/lndw*/`, `blog/coq/`, `blog/nanoGPT/`, `blog/llm_interpretability_papers/` | Research/working material, not served |
-| `cosmo*/`, `taurus/`, `presentation/` | Kiosk/exhibition variants (standalone, don't refactor for the main site). **`cosmo_ok/` is gitignored** — local only, never commit |
+| `cosmo*/`, `presentation/` | Kiosk/exhibition variants (standalone, don't refactor for the main site). **`cosmo_ok/` is gitignored** — local only, never commit |
 | `manual/`, `manual.html`, `screens/`, `documentation/` | Toolkit docs & assets |
 | `traindata/` | Toolkit dataset catalog (XOR/AND/signs + Keras configs, served) |
 | `api/save_error_log.php` | The one server endpoint: Toolkit failure reports (see Guardrails) |
@@ -1344,9 +1344,9 @@ bash run_tests --no-smoke-tests --no-docker --chromium \
   works only via the inline `onclick="update_lang(…)"` handlers.
 - Theme cookie mismatch: the chooser writes `naturalmode`, but `index.php`
   tests `== "natural"` — a saved natural theme falls back to light on reload.
-- HPC/SSH helpers (`ssh_taurus`, `get_number_model_names`) exist **only in the
-  gitignored `cosmo_ok/` tree**, so `php_files/current_status.php` and
-  `get_number_of_model_names.php` are legacy in the live root deployment.
+- The model-name counter `get_number_model_names` exists **only in the
+  gitignored `cosmo_ok/` tree**, so `php_files/get_number_of_model_names.php`
+  returns `0` in the live root deployment.
 - Duplicate definitions exist in legacy code (e.g. `_predict_table` twice in
   `predict.js` — the first is dead).
 - Never reset form controls from `pageshow`: it fires after `load`, so on a
