@@ -79,6 +79,7 @@ fi
 
 a2enmod rewrite
 a2enmod env
+a2dismod status || true
 
 service apache2 restart
 

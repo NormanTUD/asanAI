@@ -209,7 +209,7 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 		const backupPaths = [
 			'index.php.bak', 'index.php~', 'index.php.old', 'index.php.save', 'index.php.swp',
 			'.env.bak', '.env.local', '.env.production', '.DS_Store', 'Thumbs.db',
-			'config.php', 'phpinfo.php', 'info.php', 'server-status', '.svn/entries',
+			'config.php', 'phpinfo.php', 'info.php', 'server-status', 'server-info', '.svn/entries',
 			'composer.lock', 'package-lock.json', 'yarn.lock', 'web.config', 'crossdomain.xml',
 			'.gitignore', '.dockerignore', 'AGENTS.md', 'CONTRIBUTING.md',
 			'%2eenv', '.%65nv', '.ENV', '.git%2fconfig', '.gitignore%00.txt',

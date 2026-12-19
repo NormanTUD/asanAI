@@ -1,5 +1,5 @@
 FROM php:8.3-apache-bookworm
-LABEL asanai.e2e.layout=3
+LABEL asanai.e2e.layout=4
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -22,6 +22,7 @@ RUN docker-php-ext-install mbstring \
     && docker-php-ext-enable xdebug
 
 RUN a2enmod rewrite headers env \
+    && (a2dismod status || true) \
     && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
     && echo 'ServerName localhost' >> /etc/apache2/apache2.conf
 
