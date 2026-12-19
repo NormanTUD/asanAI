@@ -2,30 +2,6 @@
 	include_once("functions.php");
 	// sed -i 's/PrivateTmp/#PrivateTmp/' /etc/systemd/system/multi-user.target.wants/apache2.service
 
-	function scp_to_taurus_and_start ($dir, $hash) {
-		$this_dir = "/home/scads/asanai/";
-
-		ob_start();
-		$command = ssh_taurus("mkdir -p $this_dir/");
-		system($command);
-
-		$scp_command = "scp -o StrictHostKeyChecking=no -r '$dir' scads@taurus.hrsk.tu-dresden.de:/$this_dir/";
-		system($scp_command);
-
-		$start_command = ssh_taurus("cd $this_dir/$hash; sbatch runme.sh");
-		system($start_command);
-
-		$sbatch_out = ob_get_clean();
-		$slurm_id = preg_replace("/Submitted batch job /", "", $sbatch_out);
-		$slurm_id = intval(trim(preg_replace('/\s\s+/', "", $slurm_id)));
-
-		$data = array(
-			"hash" => $hash,
-			"slurmid" => $slurm_id
-		);
-
-		print json_encode($data);
-	}
         function regex_in_file ($file, $regex, $replace) {
                 $str = file_get_contents($file);
                 $str = preg_replace($regex, $replace, $str);
@@ -137,13 +113,10 @@
 
 				exit(0);
 			}
-			#scp_to_taurus_and_start($tmp, $md5);
 		} else {
 			die("KEIN JSON");
 		}
 
 	}
 
-	#system("scp -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 /$tmp/model.json scads@taurus.hrsk.tu-dresden.de://$maindir");
-	#system("scp -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 /$tmp/model.weights.bin scads@taurus.hrsk.tu-dresden.de://$maindir");
 ?>

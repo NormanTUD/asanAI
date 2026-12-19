@@ -167,7 +167,7 @@ tags.**
 | `blog/rag/` | Optional server-side RAG answer service (Ollama + queue + installer); not web-served |
 | `blog/rag_data/` | Generated server-side RAG indexes (900-char context + 50-char detail chunks + int8 vectors), web-denied |
 | `blog/lndw*/`, `blog/coq/`, `blog/nanoGPT/`, `blog/llm_interpretability_papers/` | Research/working material, not served |
-| `cosmo*/`, `presentation/` | Kiosk/exhibition variants (standalone, don't refactor for the main site). **`cosmo_ok/` is gitignored** — local only, never commit |
+| `cosmo*/`, `taurus/`, `presentation/` | Kiosk/exhibition variants (standalone, don't refactor for the main site). **`cosmo_ok/` is gitignored** — local only, never commit |
 | `manual/`, `manual.html`, `screens/`, `documentation/` | Toolkit docs & assets |
 | `traindata/` | Toolkit dataset catalog (XOR/AND/signs + Keras configs, served) |
 | `api/save_error_log.php` | The one server endpoint: Toolkit failure reports (see Guardrails) |

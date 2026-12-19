@@ -8,7 +8,7 @@ RedirectMatch 404 ^/(?:Dockerfile|docker-compose\.ya?ml)$
 RedirectMatch 404 ^/(?:docker\.sh|install\.sh|static_code_analysis\.sh)$
 RedirectMatch 404 ^/(?:\.github|tests|e2e-artifacts)(?:/|$)
 RedirectMatch 404 (?:^|/)(?:AGENTS|CONTRIBUTING)\.md$
-RedirectMatch 404 ^/php_files/(?!get_number_of_model_names\.php$|current_status\.php$)
+RedirectMatch 404 ^/php_files/(?!get_number_of_model_names\.php$)
 RedirectMatch 404 ^/tabs/
 RedirectMatch 404 ^/(?:initializing|navbar)\.php$
 RedirectMatch 404 ^/(?:server-status|server-info)(?:/|$)

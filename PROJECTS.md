@@ -12,7 +12,7 @@ No-code, offline-first machine learning toolkit running entirely in the browser 
 ## Architecture Overview
 
 - **Frontend:** JavaScript (browser), HTML, CSS
-- **Backend:** PHP (serving, data management)
+- **Backend:** PHP (serving, data management, HPC integration)
 - **ML Engine:** TensorFlow.js (CPU, WebGL, WASM backends)
 - **Visualization:** Plotly.js, custom Canvas/SVG renderers
 - **Libraries:** MathJax, Temml, Prism.js, Pyodide, jszip, SweetAlert2, jstat, Atrament.js
@@ -287,6 +287,17 @@ Each is self-contained with encapsulated CSS and a JS class:
 | `find_unwrapped_base_functions` | Checks TF.js API methods used directly without wrappers |
 | `find_missing_func_params` | Finds functions with missing parameters |
 | `fake.y4m` | Fake video file for webcam testing |
+
+---
+
+## HPC Integration (`taurus/`)
+
+| File | Purpose |
+|---|---|
+| `runme.sh` | SLURM batch script: loads TF 2.6.0+CUDA, creates venv, runs training/prediction |
+| `network.py` | Loads `model_data.json`, converts to Keras, trains with `model.fit()` |
+| `predict.py` | Loads saved Keras model, prints summary |
+| `.example_data.json` | Sample model_data.json (Sequential Dense network) |
 
 ---
 
