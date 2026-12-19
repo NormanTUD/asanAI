@@ -1222,11 +1222,11 @@ async function get_x_and_y_or_die_in_case_of_error (recursive=0) {
 				explanation = "";
 			}
 			await send_bug_report();
-			Swal.fire(
-				"Error while training",
-				e.toString() + explanation,
-				"warning"
-			);
+			Swal.fire({
+				title: "Error while training",
+				html: _escape_html(e.toString()) + explanation,
+				icon: "warning"
+			});
 			header("ERROR");
 			err(e);
 			log("============================");
