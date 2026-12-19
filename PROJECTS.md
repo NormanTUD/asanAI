@@ -12,7 +12,7 @@ No-code, offline-first machine learning toolkit running entirely in the browser 
 ## Architecture Overview
 
 - **Frontend:** JavaScript (browser), HTML, CSS
-- **Backend:** PHP (serving, data management, HPC integration)
+- **Backend:** PHP (serving, data management)
 - **ML Engine:** TensorFlow.js (CPU, WebGL, WASM backends)
 - **Visualization:** Plotly.js, custom Canvas/SVG renderers
 - **Libraries:** MathJax, Temml, Prism.js, Pyodide, jszip, SweetAlert2, jstat, Atrament.js
@@ -36,7 +36,7 @@ Main class is `asanAI` in `asanai.js`. Heavy use of global variables + jQuery DO
 
 | File | Purpose |
 |---|---|
-| `functions.php` | Helper functions: `getUserId()`, `ssh_taurus()`, `get_number_model_names()`, markdown parsing |
+| `functions.php` | Helper functions: `getUserId()`, markdown parsing |
 | `translations.php` | All EN/DE UI translations |
 | `navbar.php` | Navigation bar HTML template |
 | `stats.php` | Usage statistics tracking |
@@ -55,7 +55,6 @@ Main class is `asanAI` in `asanai.js`. Heavy use of global variables + jQuery DO
 | `status_bar.php` | Status bar: model status, data loading progress, training progress, memory debugger |
 | `sources_popup.php` | Parses README.md for sources/credits |
 | `get_number_of_model_names.php` | JSON API: count of saved model names |
-| `current_status.php` | Checks HPC training status via SSH to Taurus cluster |
 | `errorcontainer.php` | Error display container |
 | `upload_model_dialog.php` | Upload dialog for model.json, labels.json, weights.json, custom_images.zip |
 | `save_model_dialog.php` | Download/save dialog with optional database save |
@@ -288,17 +287,6 @@ Each is self-contained with encapsulated CSS and a JS class:
 | `find_unwrapped_base_functions` | Checks TF.js API methods used directly without wrappers |
 | `find_missing_func_params` | Finds functions with missing parameters |
 | `fake.y4m` | Fake video file for webcam testing |
-
----
-
-## HPC Integration (`taurus/`)
-
-| File | Purpose |
-|---|---|
-| `runme.sh` | SLURM batch script: loads TF 2.6.0+CUDA, creates venv, runs training/prediction |
-| `network.py` | Loads `model_data.json`, converts to Keras, trains with `model.fit()` |
-| `predict.py` | Loads saved Keras model, prints summary |
-| `.example_data.json` | Sample model_data.json (Sequential Dense network) |
 
 ---
 
