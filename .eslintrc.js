@@ -351,6 +351,7 @@ module.exports = {
 		"has_zero_output_shape": "writable",
 		"get_model_data": "readonly",
 		"explain_error_msg": "readonly",
+		"_escape_html": "readonly",
 		"last_status_hash": "writable",
 		"show_bars_instead_of_numbers": "readonly",
 		"predict_handdrawn_counter": "writable",
