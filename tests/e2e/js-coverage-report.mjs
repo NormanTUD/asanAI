@@ -141,4 +141,3 @@ const summary = [
 fs.mkdirSync(path.dirname(summaryFile), { recursive: true });
 fs.writeFileSync(summaryFile, summary);
 fs.writeFileSync(jsonFile, JSON.stringify({ overall, totalBytes, coveredBytes, files: rows }, null, 2));
-console.log(summary);

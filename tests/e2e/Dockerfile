@@ -1,5 +1,5 @@
 FROM php:8.3-apache-bookworm
-LABEL asanai.e2e.layout=1
+LABEL asanai.e2e.layout=2
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 \
     libpango-1.0-0 libcairo2 libasound2 libgtk-3-0 libdbus-1-3 libexpat1 \
     libx11-6 libx11-xcb1 libxcb1 libxcb-dri3-0 libxext6 libxi6 libxtst6 \
+    libgl1 libegl1 libvulkan1 libxshmfence1 \
     fonts-liberation xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 

@@ -23,7 +23,11 @@ module.exports = async function globalSetup() {
 			'--disable-setuid-sandbox',
 			'--disable-dev-shm-usage',
 			'--enable-unsafe-swiftshader',
-			...(headed ? ['--window-position=0,0', '--window-size=1440,1000', '--disable-gpu'] : [])
+			'--enable-webgl',
+			'--ignore-gpu-blocklist',
+			'--use-gl=angle',
+			'--use-angle=swiftshader',
+			...(headed ? ['--window-position=0,0', '--window-size=1440,1000'] : [])
 		]
 	});
 	const context = await browser.newContext({

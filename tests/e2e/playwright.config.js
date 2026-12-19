@@ -37,10 +37,13 @@ module.exports = defineConfig({
 				'--disable-setuid-sandbox',
 				'--disable-dev-shm-usage',
 				'--enable-unsafe-swiftshader',
+				'--enable-webgl',
+				'--ignore-gpu-blocklist',
+				'--use-gl=angle',
+				'--use-angle=swiftshader',
 				...(process.env.E2E_HEADED === '1' ? [
 					'--window-position=0,0',
-					'--window-size=1600,1100',
-					'--disable-gpu'
+					'--window-size=1600,1100'
 				] : [])
 			]
 		},

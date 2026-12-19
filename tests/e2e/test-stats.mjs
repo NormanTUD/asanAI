@@ -27,6 +27,8 @@ try {
 	completeSpecs = new Set((groups.complete || []).map((s) => String(s).replace(/^specs\//, '')));
 } catch (e) {}
 
+const stripAnsi = (value) => String(value || '').replace(/\u001b\[[0-9;]*m/g, '');
+
 const tests = [];
 function walkSuite(suite, suiteTitles = []) {
 	if (!suite) return;
@@ -40,12 +42,20 @@ function walkSuite(suite, suiteTitles = []) {
 			const results = test.results || [];
 			const last = results.length ? results[results.length - 1] : {};
 			const status = String(last.status || test.status || 'unknown');
+			const errors = Array.isArray(last.errors)
+				? last.errors.map((error) => {
+					if (!error) return '';
+					if (typeof error === 'string') return error;
+					return [error.message || error.value || '', error.stack || ''].filter(Boolean).join('\n');
+				}).filter(Boolean).join('\n---\n')
+				: '';
 			tests.push({
 				file: specFile,
 				title: specTitle,
 				fullTitle: fullTitle || specTitle,
 				line: Number(spec.line || 0),
 				status,
+				error: stripAnsi(errors),
 				durationMs: Math.max(0, Number(last.duration || 0)),
 				complete: completeSpecs.has(specFile)
 			});
@@ -172,4 +182,39 @@ try {
 } catch (e) {
 	console.error(`[test-stats] Schreiben fehlgeschlagen: ${e.message}`);
 }
-process.stdout.write(markdown);
+
+const failedTests = tests.filter((t) => statusClass(t.status) === 'failed');
+const overallLabel = failedTests.length ? 'FAILED' : 'PASSED';
+const human = [];
+human.push('');
+human.push('='.repeat(78));
+human.push('E2E TEST SUMMARY (English)');
+human.push('='.repeat(78));
+human.push(`Result: ${overallLabel}`);
+human.push(`Tests: ${tests.length} total | ${counts.passed} passed | ${counts.failed} failed | ${counts.skipped} skipped | ${fmtMs(totalDurationMs)}`);
+human.push(`Specs: ${specs.length}`);
+human.push('');
+human.push('What was tested:');
+for (const spec of specs.slice().sort((a, b) => String(a.file).localeCompare(String(b.file)))) {
+	human.push(`  ${spec.file}  (${spec.passed}/${spec.tests} passed, ${spec.failed} failed, ${fmtMs(spec.durationMs)})`);
+	const specTests = tests.filter((t) => t.file === spec.file);
+	for (const t of specTests) {
+		const tag = statusClass(t.status) === 'passed' ? 'PASS' : (statusClass(t.status) === 'skipped' ? 'SKIP' : 'FAIL');
+		human.push(`    [${tag}] ${t.title} (${fmtMs(t.durationMs)})`);
+	}
+}
+if (failedTests.length) {
+	human.push('');
+	human.push('Failures and what triggered them:');
+	for (const t of failedTests) {
+		human.push(`  [FAIL] ${t.file}:${t.line} › ${t.title}`);
+		const lines = String(t.error || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 10);
+		for (const line of lines) human.push(`    ${line}`);
+	}
+} else {
+	human.push('');
+	human.push('Failures: none.');
+}
+human.push('='.repeat(78));
+human.push('');
+process.stdout.write(human.join('\n'));

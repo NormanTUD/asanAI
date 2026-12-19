@@ -22,6 +22,8 @@ test.describe('Toolkit: Boot, App-Shell und URL-Konfiguration', () => {
 				manifestHref: (document.querySelector('link[rel="manifest"]') || {}).href || '',
 				bootSettled: window.boot_settled,
 				finishedLoading: window.finished_loading,
+				webgl: window.has_webgl,
+				webglContext: !!(document.createElement('canvas').getContext('webgl') || document.createElement('canvas').getContext('experimental-webgl')),
 				layerCount: model && Array.isArray(model.layers) ? model.layers.length : 0,
 				dataset: $('#dataset').val(),
 				datasetOptions: $('#dataset option').map((i, el) => el.value).get(),
@@ -38,6 +40,8 @@ test.describe('Toolkit: Boot, App-Shell und URL-Konfiguration', () => {
 
 		expect(state.bootSettled).toBe(true);
 		expect(state.finishedLoading).toBe(true);
+		expect(state.webgl, 'WebGL muss im E2E-Browser verfügbar sein').toBe(true);
+		expect(state.webglContext, 'WebGL-Kontext muss erzeugt werden können').toBe(true);
 		expect(state.layerCount).toBeGreaterThan(0);
 		expect(state.title).toContain('asanAI');
 		expect(state.lang).toBeTruthy();

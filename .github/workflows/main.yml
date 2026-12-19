@@ -361,9 +361,12 @@ jobs:
       - name: Add E2E test stats to job summary
         if: always()
         run: |
-          if [ -f e2e-artifacts/test-stats.md ]; then
-            cat e2e-artifacts/test-stats.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+          for summary in \
+            e2e-artifacts/test-stats.md \
+            e2e-artifacts/js-coverage-summary.md \
+            e2e-artifacts/e2e-php-coverage-summary.md; do
+            if [ -f "$summary" ]; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
 
       - name: Upload E2E artifacts and coverage
         if: always()

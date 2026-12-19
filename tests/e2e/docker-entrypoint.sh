@@ -68,7 +68,6 @@ generate_coverage_reports() {
 		--root=/var/www/html \
 		--summary=/var/www/html/e2e-artifacts/e2e-php-coverage-summary.md \
 		--json=/var/www/html/e2e-artifacts/e2e-php-coverage.json || true
-	if [ -f /var/www/html/e2e-artifacts/e2e-php-coverage-summary.md ]; then cat /var/www/html/e2e-artifacts/e2e-php-coverage-summary.md; fi
 }
 
 start_control_server() {
@@ -317,7 +316,6 @@ RUNNER_PID=$!
 wait "$RUNNER_PID"
 STATUS=$?
 set -e
-generate_test_stats
 
 if [ "$STATUS" -ne 0 ]; then
 	echo "============================================================"
@@ -347,6 +345,8 @@ if [ "$STATUS" -ne 0 ]; then
 	if [ -f /var/www/html/e2e-artifacts/failure-logs/summary.log ]; then
 		echo "Fehlerlogs: /var/www/html/e2e-artifacts/failure-logs/summary.log"
 	fi
+	generate_coverage_reports
+	generate_test_stats
 	if [ "${E2E_KEEP_OPEN:-0}" = "1" ]; then
 		wait_for_finish_button
 	fi
@@ -354,6 +354,7 @@ if [ "$STATUS" -ne 0 ]; then
 fi
 
 generate_coverage_reports
+generate_test_stats
 
 rm -f /var/www/html/e2e-artifacts/last-failed-test.json /var/www/html/e2e-artifacts/failure-screenshots/last-failed-test.json
 
