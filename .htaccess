@@ -12,6 +12,7 @@ RedirectMatch 404 ^/php_files/(?!get_number_of_model_names\.php$)
 RedirectMatch 404 ^/tabs/
 RedirectMatch 404 ^/(?:initializing|navbar)\.php$
 RedirectMatch 404 ^/(?:server-status|server-info)(?:/|$)
+RedirectMatch 404 ^/cosmo_ok(?:/|$)
 
 ErrorDocument 400 /error.php?code=400
 ErrorDocument 401 /error.php?code=401
