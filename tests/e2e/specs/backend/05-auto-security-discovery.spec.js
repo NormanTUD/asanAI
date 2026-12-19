@@ -148,33 +148,36 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 			const url = urlForFile(rel);
 			const params = extractGetParams(rel);
 			for (const payload of payloads) {
-				const query = new URLSearchParams();
-				for (const key of params) query.set(key, payload.value);
-				const target = `${url}?${query.toString()}`;
-				try {
-					const response = await request.get(target, { failOnStatusCode: false, timeout: 20000 });
-					requests++;
-					const status = response.status();
-					const headers = response.headers();
-					const body = await response.text().catch(() => '');
-					const contentType = String(headers['content-type'] || '').toLowerCase();
-					if (status >= 500) problems.push(`${rel} [${payload.name}]: HTTP ${status}`);
-					if (PHP_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: PHP error text`);
-					if (SQL_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: SQL error text`);
-					const marker = hasAny(body, SENSITIVE_MARKERS);
-					if (marker) problems.push(`${rel} [${payload.name}]: sensitive marker "${marker}"`);
-					if (payload.name === 'xss' && contentType.includes('text/html')) {
-						if (body.includes('<script>window.__e2e_xss=2</script>') || body.includes('<svg/onload=window.__e2e_xss=1>')) {
-							problems.push(`${rel} [xss]: unescaped payload reflected in HTML`);
+				for (let offset = 0; offset < params.length; offset += 16) {
+					const query = new URLSearchParams();
+					for (const key of params.slice(offset, offset + 16)) query.set(key, payload.value);
+					const target = `${url}?${query.toString()}`;
+					try {
+						const response = await request.get(target, { failOnStatusCode: false, timeout: 20000 });
+						requests++;
+						const status = response.status();
+						const headers = response.headers();
+						const body = await response.text().catch(() => '');
+						const contentType = String(headers['content-type'] || '').toLowerCase();
+						if (status >= 500) problems.push(`${rel} [${payload.name}]: HTTP ${status}`);
+						if (status === 414) problems.push(`${rel} [${payload.name}]: Query zu lang (414)`);
+						if (PHP_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: PHP error text`);
+						if (SQL_ERROR_PATTERN.test(body)) problems.push(`${rel} [${payload.name}]: SQL error text`);
+						const marker = hasAny(body, SENSITIVE_MARKERS);
+						if (marker) problems.push(`${rel} [${payload.name}]: sensitive marker "${marker}"`);
+						if (payload.name === 'xss' && contentType.includes('text/html')) {
+							if (body.includes('<script>window.__e2e_xss=2</script>') || body.includes('<svg/onload=window.__e2e_xss=1>')) {
+								problems.push(`${rel} [xss]: unescaped payload reflected in HTML`);
+							}
 						}
+					} catch (e) {
+						problems.push(`${rel} [${payload.name}]: request failed: ${e.message}`);
 					}
-				} catch (e) {
-					problems.push(`${rel} [${payload.name}]: request failed: ${e.message}`);
 				}
 			}
 		});
 
-		expect(requests).toBeGreaterThan(150);
+		expect(requests).toBeGreaterThan(400);
 		expect(problems.slice(0, 50), `Payload-Fuzzing schlug an:\n${problems.join('\n')}`).toEqual([]);
 	});
 
