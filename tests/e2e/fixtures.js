@@ -2,6 +2,8 @@ const base = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
+// Strict allowlist: only browser-internal noise that cannot be fixed in app code.
+// Application warnings/errors are always fatal unless a test explicitly opts in.
 const BENIGN_CONSOLE_PATTERNS = [
 	/Using format enabled by implicitly enabled extension: EXT_float_blend/,
 	/Using format enabled by implicitly enabled extension: WEBGL_color_buffer_float/,
@@ -247,14 +249,33 @@ function attachConsole(page, testInfo) {
 	const label = testInfo ? testInfo.title : 'setup';
 	if (!page.__asanaiE2EErrors) page.__asanaiE2EErrors = [];
 	if (!page.__asanaiE2ERequestFailures) page.__asanaiE2ERequestFailures = [];
+	if (!page.__asanaiE2EMessageCounts) page.__asanaiE2EMessageCounts = new Map();
 
 	const fail = (kind, text) => {
+		if (page.__asanaiClosingForFatalError) return;
 		const message = `[browser ${kind}][${label}] ${text}`;
-		console.log(message);
-		page.__asanaiE2EErrors.push(message);
+		const count = (page.__asanaiE2EMessageCounts.get(message) || 0) + 1;
+		page.__asanaiE2EMessageCounts.set(message, count);
+		if (count === 1) {
+			console.log(message);
+			page.__asanaiE2EErrors.push(message);
+		} else if (count === 2) {
+			console.log(`${message} (weitere identische Meldungen werden unterdrückt)`);
+		}
+		const allowed = page.__asanaiAllowBrowserErrors || process.env.E2E_ALLOW_BROWSER_ERRORS === '1';
+		if (!allowed && !page.__asanaiFatalBrowserError) {
+			page.__asanaiFatalBrowserError = message;
+		}
+		if (!allowed && !page.__asanaiClosingForFatalError) {
+			page.__asanaiClosingForFatalError = true;
+			setImmediate(() => {
+				page.close({ runBeforeUnload: false }).catch(() => {});
+			});
+		}
 	};
 
 	page.on('console', (msg) => {
+		if (page.__asanaiClosingForFatalError) return;
 		const type = msg.type();
 		const loc = msg.location ? ` @ ${msg.location().url || ''}:${msg.location().lineNumber || 0}` : '';
 		const text = msg.text();
@@ -267,6 +288,7 @@ function attachConsole(page, testInfo) {
 	page.on('pageerror', (err) => fail('PAGEERROR', err && err.stack ? err.stack : String(err)));
 
 	page.on('requestfailed', (req) => {
+		if (page.__asanaiClosingForFatalError) return;
 		const failureText = req.failure() ? req.failure().errorText : '';
 		if (isIgnoredRequestFailure(req, failureText)) return;
 		const entry = `${req.method()} ${req.url()} ${failureText}`;
@@ -330,7 +352,8 @@ async function saveFailureArtifacts(page, testInfo, label) {
 	const errors = testInfo && Array.isArray(testInfo.errors)
 		? testInfo.errors.map((error) => error && (error.message || String(error)))
 		: [];
-	const errorText = errors.join('\n');
+	const fatalBrowserError = page.__asanaiFatalBrowserError || '';
+	const errorText = fatalBrowserError ? `${fatalBrowserError}\n${errors.join('\n')}` : errors.join('\n');
 	const firstErrorLine = errorText.split('\n').map((line) => line.trim()).filter(Boolean)[0] || '';
 
 	try { url = page.url(); } catch (e) {}
@@ -410,10 +433,12 @@ async function saveFailureArtifacts(page, testInfo, label) {
 		url,
 		pageTitle: title,
 		errors,
+		fatalBrowserError,
 		consoleErrors,
 		requestFailures,
 		diagnosis: {
 			firstErrorLine,
+			fatalBrowserError,
 			phpErrors,
 			consoleErrors,
 			requestFailures

@@ -52,6 +52,7 @@ module.exports = async function globalSetup() {
 			throw new Error('Browser errors during global setup:\n' + page.__asanaiE2EErrors.join('\n'));
 		}
 	} catch (error) {
+		const fatalBrowserError = page.__asanaiFatalBrowserError || '';
 		try {
 			await saveFailureArtifacts(page, null, 'global-setup-boot-failed');
 		} catch (e) {}
@@ -61,7 +62,7 @@ module.exports = async function globalSetup() {
 			stopLiveCapture();
 		}
 		await browser.close();
-		throw new Error(`asanAI E2E global setup failed: ${error.message}\nPage text: ${body.slice(0, 800)}`);
+		throw new Error(`asanAI E2E global setup failed: ${fatalBrowserError || error.message}\nPage text: ${body.slice(0, 800)}`);
 	}
 	if (stopLiveCapture) {
 		if (page.__asanaiLiveCaptureStop === stopLiveCapture) page.__asanaiLiveCaptureStop = null;
