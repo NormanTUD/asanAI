@@ -164,7 +164,8 @@ test.describe('Erweiterte Safety- und Security-Prüfungen: Auth, Fuzzing, Method
 			'/index.php/../.env', '/.%2e/.env'
 		];
 		for (const target of bypassPaths) {
-			const response = await request.get(target, { failOnStatusCode: false, timeout: 15000 });
+			const absoluteTarget = BASE_URL.replace(/\/+$/, '') + (target.startsWith('/') ? target : '/' + target);
+			const response = await request.get(absoluteTarget, { failOnStatusCode: false, timeout: 15000 });
 			const body = await response.text().catch(() => '');
 			if (response.status() === 200) problems.push(`${target}: HTTP 200 (Bypass/Exposure)`);
 			if (response.status() >= 500) problems.push(`${target}: HTTP ${response.status()}`);
