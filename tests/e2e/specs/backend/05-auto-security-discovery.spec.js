@@ -36,7 +36,7 @@ const COMMON_GET_PARAMS = [
 
 const SQL_ERROR_PATTERN = /(?:SQLSTATE\[|PDOException|mysqli_sql_exception|SQLite3?Exception|sqlite3?\.? error|unrecognized token:|You have an error in your SQL|SQL syntax[^<]{0,80}(?:error|near)|near\s+"[^"]+":\s+syntax error)/i;
 
-const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', '<?php', 'LOCAL_PORT'];
+const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', 'LOCAL_PORT', 'function checkElementsInAllowedTypes', 'function _js'];
 
 function isExcluded(rel) {
 	return SKIP_PREFIXES.some((prefix) => rel === prefix || rel.startsWith(prefix + '/'))
@@ -111,12 +111,14 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 				const body = await response.text().catch(() => '');
 				if (status >= 500) problems.push(`${rel} (${url}): HTTP ${status}`);
 				if (PHP_ERROR_PATTERN.test(body)) problems.push(`${rel} (${url}): PHP error text in response`);
+				if (/^\s*<\?php/i.test(body)) problems.push(`${rel} (${url}): PHP source code leaked`);
 				const marker = hasAny(body, SENSITIVE_MARKERS);
 				if (marker) problems.push(`${rel} (${url}): sensitive marker "${marker}" leaked`);
 				if ((headers['content-type'] || '').toLowerCase().includes('text/html') && /Index of \//i.test(body)) {
 					problems.push(`${rel} (${url}): directory listing exposed`);
 				}
-				if ((headers['x-content-type-options'] || '').toLowerCase() !== 'nosniff') {
+				const nosniff = String(headers['x-content-type-options'] || '').toLowerCase().split(/\s*,\s*/);
+				if (!nosniff.includes('nosniff')) {
 					problems.push(`${rel} (${url}): missing X-Content-Type-Options: nosniff`);
 				}
 				if (headers['x-powered-by']) {

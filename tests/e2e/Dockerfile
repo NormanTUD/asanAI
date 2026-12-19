@@ -1,5 +1,5 @@
 FROM php:8.3-apache-bookworm
-LABEL asanai.e2e.layout=2
+LABEL asanai.e2e.layout=3
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -11,10 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpango-1.0-0 libcairo2 libasound2 libgtk-3-0 libdbus-1-3 libexpat1 \
     libx11-6 libx11-xcb1 libxcb1 libxcb-dri3-0 libxext6 libxi6 libxtst6 \
     libgl1 libegl1 libvulkan1 libxshmfence1 \
+    libjpeg62-turbo-dev libpng-dev libwebp-dev \
     fonts-liberation xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
-RUN docker-php-ext-install mbstring \
+RUN docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install mbstring gd \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug
 
