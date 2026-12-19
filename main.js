@@ -853,20 +853,24 @@ async function try_to_set_backend() {
 
 function set_values_from_url () {
 	var urlParams = new URLSearchParams(window.location.search);
-	if(urlParams.get("epochs")) {
-		set_epochs(urlParams.get("epochs"));
+
+	var epochs = urlParams.get("epochs");
+	if(epochs && looks_like_number(epochs) && Number.isInteger(Number(epochs))) {
+		set_epochs(epochs);
 	}
 
-	if(urlParams.get("imgcat")) {
-		set_imgcat(urlParams.get("imgcat"));
+	var imgcat = urlParams.get("imgcat");
+	if(imgcat && looks_like_number(imgcat) && Number.isInteger(Number(imgcat))) {
+		set_imgcat(imgcat);
 	}
 
 	if(urlParams.get("show_layer_data")) {
 		$("#show_layer_data").prop("checked", true).trigger("change");
 	}
 
-	if(urlParams.get("valsplit")) {
-		$("#validationSplit").val(urlParams.get("valsplit")).trigger("change");
+	var valsplit = urlParams.get("valsplit");
+	if(valsplit && looks_like_number(valsplit)) {
+		$("#validationSplit").val(valsplit).trigger("change");
 	}
 
 	if(urlParams.get("no_jump_to_interesting_tab")) {
@@ -877,19 +881,24 @@ function set_values_from_url () {
 		train_neural_network(); // cannot be async
 	}
 
-	if(urlParams.get("data_source")) {
-		$("#data_origin").val(urlParams.get("data_source")).trigger("change");
+	var data_source = urlParams.get("data_source");
+	if(data_source && $("#data_origin option").filter(function() { return this.value === data_source; }).length > 0) {
+		$("#data_origin").val(data_source).trigger("change");
 	}
 }
 
 function set_architecture_from_url () {
 	var urlParams = new URLSearchParams(window.location.search);
 	var architecture = urlParams.get("architecture");
-	if (architecture && traindata_struct[architecture]) {
+	if (architecture && Object.prototype.hasOwnProperty.call(traindata_struct, architecture)) {
+		var $option = $("#dataset option").filter(function() { return this.value === architecture; });
+		if ($option.length === 0) {
+			return;
+		}
 		// Mark the option with the `selected` content attribute as well, so a
 		// browser restoring form state from history keeps this choice instead of
 		// falling back to the first option.
-		$("#dataset option[value='" + architecture + "']").attr("selected", "selected");
+		$option.attr("selected", "selected");
 		$("#dataset").val(architecture);
 		// Re-derive the per-model dataset override (#model_dataset) from the new
 		// choice; otherwise it keeps the default dataset's weight-file and the
