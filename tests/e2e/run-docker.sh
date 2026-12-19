@@ -225,6 +225,7 @@ RUN_ARGS=(
 	-v "$OUT/debuglogs:/var/www/html/debuglogs"
 	-v "$ROOT/tests/e2e/docker-entrypoint.sh:/usr/local/bin/asanai-e2e-entrypoint:ro"
 	-e "E2E_SCOPE=${SCOPE}"
+	-e E2E_XVFB=1
 )
 if [ "$CI_MODE" = "1" ]; then
 	RUN_ARGS+=(-e CI=1 -e E2E_LIVE_PROGRESS=0 -e E2E_NO_SOUND=1)

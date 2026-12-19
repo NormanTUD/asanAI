@@ -16,7 +16,7 @@ module.exports = async function globalSetup() {
 	const baseURL = process.env.E2E_BASE_URL || 'http://localhost/';
 	const headed = process.env.E2E_HEADED === '1';
 	const browser = await chromium.launch({
-		headless: !headed,
+		headless: process.env.E2E_XVFB === '1' ? false : !headed,
 		slowMo: Number(process.env.E2E_SLOW_MO || (headed ? 15 : 0)),
 		args: [
 			'--no-sandbox',

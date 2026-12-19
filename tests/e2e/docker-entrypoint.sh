@@ -83,6 +83,17 @@ start_control_server() {
 	fi
 }
 
+if [ "${E2E_HEADED:-0}" != "1" ] && [ "${E2E_XVFB:-0}" = "1" ]; then
+	export DISPLAY=:99
+	Xvfb :99 -screen 0 1600x1100x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
+	XVFB_PID=$!
+	for i in $(seq 1 50); do
+		if [ -S /tmp/.X11-unix/X99 ]; then break; fi
+		sleep 0.2
+	done
+	sleep 0.2
+fi
+
 if [ "${E2E_HEADED:-0}" = "1" ]; then
 	export DISPLAY=:99
 	Xvfb :99 -screen 0 1600x1100x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &

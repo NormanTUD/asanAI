@@ -28,7 +28,7 @@ module.exports = defineConfig({
 	outputDir: process.env.E2E_OUTPUT_DIR || 'playwright-artifacts',
 	use: {
 		baseURL: process.env.E2E_BASE_URL || 'http://localhost/',
-		headless: process.env.E2E_HEADED !== '1',
+		headless: process.env.E2E_XVFB === '1' ? false : process.env.E2E_HEADED !== '1',
 		launchOptions: {
 			slowMo: Number(process.env.E2E_SLOW_MO || (process.env.E2E_HEADED === '1' ? 15 : 0)),
 			env: { ...process.env, DISPLAY: process.env.DISPLAY || ':99' },
