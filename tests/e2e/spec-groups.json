@@ -4,6 +4,7 @@
     "backend/03-injection-and-malformed-inputs.spec.js",
     "backend/05-auto-security-discovery.spec.js",
     "backend/06-deep-exploit-fuzz.spec.js",
+    "backend/07-vulnerability-checklist.spec.js",
     "frontend/09-full-training-csv-deep.spec.js"
   ]
 }
