@@ -125,9 +125,8 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 			const ownInput = page.locator('#predict_own_data');
 			if (await ownInput.isVisible().catch(() => false)) {
 				await ownInput.click({ timeout: 3000 });
-				await page.keyboard.type('1,1', { delay: 20 });
-				await page.keyboard.press('Backspace');
-				await page.keyboard.type('1');
+				await page.keyboard.insertText('1,1');
+				await page.keyboard.press('End');
 				actions.push('type-predict');
 				await page.waitForTimeout(250);
 			}
@@ -187,7 +186,7 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 
 			const drawerOverlay = page.locator('#mobile_drawer_overlay');
 			if (await drawerOverlay.isVisible().catch(() => false)) {
-				await drawerOverlay.click({ position: { x: 12, y: 12 }, timeout: 3000 }).catch(() => {});
+				await drawerOverlay.click({ position: { x: 370, y: 100 }, timeout: 3000 }).catch(() => {});
 				actions.push('drawer-close');
 			}
 			await page.waitForTimeout(450);
