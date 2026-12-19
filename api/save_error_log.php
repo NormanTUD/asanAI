@@ -129,6 +129,7 @@
 	}
 
 	header("Content-Type: application/json; charset=utf-8");
+	header("Cache-Control: no-store, max-age=0");
 
 	function respond_with_error(string $message, int $status_code = 400): void {
 		http_response_code($status_code);

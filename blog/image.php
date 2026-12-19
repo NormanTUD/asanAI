@@ -415,15 +415,20 @@ if ($cropW < 1 || $cropH < 1) {
 
 $outW = $cropW;
 if (isset($_GET['w'])) {
-	if (!is_numeric($_GET['w']) || (int)$_GET['w'] <= 0) {
+	if (!is_numeric($_GET['w']) || (int)$_GET['w'] <= 0 || (float)$_GET['w'] > 10000) {
 		imagedestroy($src);
 		img_err(400, 'Invalid "w" parameter.',
-			'Pass a positive integer, e.g. &w=800');
+			'Pass a positive integer up to 10000, e.g. &w=800');
 	}
 	$outW = (int)$_GET['w'];
 }
 if ($outW < 1) $outW = 1;
 $outH = (int)max(1, round($outW * $cropH / $cropW));
+if ($outW > 10000 || $outH > 10000 || ($outW * $outH) > 20000000) {
+	imagedestroy($src);
+	img_err(400, 'Requested output image is too large.',
+		'Use a smaller width via &w=... (max 10000 per side, max 20 megapixels).');
+}
 
 // ---------------------------------------------------------------------------
 // Allocate destination
