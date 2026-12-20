@@ -103,7 +103,7 @@ test.describe('Host-Header, Formular-CSRF, Secure-Cookies, SQL-Spalteninjektion,
 		const poisonHost = `host-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.invalid`;
 		const pages = [
 			'index.php', 'stats.php', 'error.php?code=404', 'eoy.php?datum=1',
-			'blog/transformer', 'blog/transformer.php', 'blog/stats.php',
+			'blog/transformer', 'blog/transformer?from=e2e', 'blog/stats.php',
 			'blog/feedback.php?embed=1', 'blog/questions.php', 'cosmo/index.php'
 		];
 		const problems = [];
