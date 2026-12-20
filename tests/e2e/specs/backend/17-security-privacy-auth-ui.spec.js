@@ -192,8 +192,9 @@ test.describe('Privacy-/Auth-/UI-Sicherheit: RAG-Health, Admin-CSRF, Such-Overla
 			"'x-content-type-options' => 'X-Content-Type-Options'",
 			"'set-cookie'",
 			'asanai_proxy_rewrite_cookie',
-			'error_domain',
-			'content-security-policy'
+			'domain=',
+			'$allowed_cookies',
+			'CURLOPT_FOLLOWLOCATION, false'
 		]) {
 			if (!source.includes(fragment)) problems.push(`Proxy-Regel fehlt (${fragment})`);
 		}
