@@ -13,6 +13,7 @@
     "backend/13-security-edge-matrix.spec.js",
     "backend/14-security-safety-advanced.spec.js",
     "backend/15-security-safety-adversarial.spec.js",
+    "backend/16-security-auth-json-inventory.spec.js",
     "frontend/09-full-training-csv-deep.spec.js"
   ]
 }
