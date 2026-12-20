@@ -4,7 +4,7 @@ const { test, expect } = require('../../fixtures');
 const { BASE_URL, PROJECT_ROOT, PHP_ERROR_PATTERN, requestGetWithRetry } = require('../../helpers');
 
 const SQL_ERROR_PATTERN = /(?:SQLSTATE\[|PDOException|mysqli_sql_exception|SQLite3?Exception|sqlite3?\.? error|unrecognized token:|You have an error in your SQL|SQL syntax[^<]{0,80}(?:error|near)|near\s+"[^"]+":\s+syntax error)/i;
-const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', 'LOCAL_PORT', '<?php', 'function checkElementsInAllowedTypes', 'function _js', 'e2eOverlayInit'];
+const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', 'LOCAL_PORT', 'function checkElementsInAllowedTypes', 'function _js', 'e2eOverlayInit'];
 
 function hasAny(text, markers) {
 	return markers.find((marker) => String(text || '').includes(marker));
@@ -198,6 +198,7 @@ test.describe('Stored-XSS in Admin-Feedback, Lesson-Shell-Array-Robustheit, stat
 					if (PHP_ERROR_PATTERN.test(body)) problems.push(`${name}: PHP error text`);
 					if (SQL_ERROR_PATTERN.test(body)) problems.push(`${name}: SQL error text`);
 					if (hasAny(body, SENSITIVE_MARKERS)) problems.push(`${name}: sensitiver Marker`);
+					if (/^\s*<\?php\b/.test(body)) problems.push(`${name}: PHP-Quellcode geleakt`);
 					if (headers['x-injected'] || headers['pwned']) problems.push(`${name}: Header-Injection`);
 					if (String(headers['content-type'] || '').toLowerCase().includes('text/html') && body.includes(payload)) {
 						problems.push(`${name}: unescaped Array-Payload in HTML`);
