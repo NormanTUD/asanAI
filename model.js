@@ -1252,6 +1252,7 @@ async function _add_layers_to_model(model_structure, fake_model_structure, model
 	});
 
 	new_model._allLayers = allLayers;
+	new_model["uuid"] = model_uuid;
 
 	if (!fake_model_structure) {
 		_custom_tensors["" + new_model.id] = ["UUID:" + model_uuid, new_model, "[model in tf_sequential]"];

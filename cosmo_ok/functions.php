@@ -465,10 +465,6 @@
 		return !!get_single_value_from_query($query);
 	}
 
-	function ssh_taurus ($command) {
-		return 'ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=60 scads@taurus.hrsk.tu-dresden.de "'.$command.'"';
-	}
-
 	function get_last_commit_hash_of_file ($file) {
 		if(file_exists($file)) {
 			return chop(shell_exec("git log -n 1 --pretty=format:%H -- $file | cat"));

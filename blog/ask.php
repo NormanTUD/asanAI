@@ -88,7 +88,7 @@ if ($method === 'GET' && isset($_GET['health'])) {
 }
 
 if ($method === 'GET' && isset($_GET['status'])) {
-	$id = substr(preg_replace('/[^a-f0-9]/', '', (string)$_GET['status']), 0, 64);
+	$id = is_string($_GET['status']) ? substr(preg_replace('/[^a-f0-9]/', '', $_GET['status']), 0, 64) : '';
 	if ($id === '') {
 		rag_reply(400, ['error' => 'invalid_id']);
 	}

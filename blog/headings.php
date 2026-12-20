@@ -16,7 +16,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-cache');
 if (!headers_sent()) { header('X-Content-Type-Options: nosniff'); }
 
-$slug = isset($_GET['lesson']) ? (string)$_GET['lesson'] : '';
+$slug = isset($_GET['lesson']) && is_string($_GET['lesson']) ? $_GET['lesson'] : '';
 // Allow only [a-z0-9_] up to 64 chars: blocks path traversal (no '.', '/',
 // null bytes) and caps the string before any file join.
 if (!preg_match('/^[a-z0-9_]{1,64}$/i', $slug)) {

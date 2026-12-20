@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asanAI E2E läuft</title>
+<style>
+	html, body { margin: 0; width: 100%; height: 100%; }
+	body { overflow: auto; background: radial-gradient(circle at 20% 20%, #16324f, #08121f 60%); color: #e8f3fb; font-family: system-ui, sans-serif; padding: 22px 0; box-sizing: border-box; }
+	.wrap { width: min(1420px, 94vw); margin: 0 auto; }
+	.head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+	h1 { margin: 0; font-size: 28px; }
+	.badge { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: #1f6feb; color: #fff; }
+	.badge.paused { background: #bf8700; }
+	.badge.done { background: #1a7f37; }
+	.badge.failed { background: #b62324; }
+	.sub { color: #a9c4e0; font-size: 13px; margin-bottom: 14px; }
+	.card { border: 1px solid #35567f; border-radius: 14px; background: rgba(12,24,40,.88); box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 16px 18px; margin-bottom: 12px; }
+	.current-label { color: #8fb4d9; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+	#test { font-size: 21px; font-weight: 650; color: #fff; min-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	#where { margin-top: 4px; color: #9fd0ff; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.bar { height: 12px; border-radius: 999px; background: #253a56; overflow: hidden; margin-top: 10px; }
+	#fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1a7f37, #46c46c); transition: width .25s ease; }
+	body.paused #fill { background: linear-gradient(90deg, #bf8700, #f0b429); }
+	#progress-text { margin-top: 7px; font-size: 12px; color: #b7d2ec; }
+	#live { margin-top: 11px; padding-top: 10px; border-top: 1px solid #294566; font-size: 13px; color: #9fd0ff; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	#live-bar { height: 5px; border-radius: 999px; background: #253a56; overflow: hidden; margin-top: 6px; }
+	#live-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #388bfd, #79c0ff); transition: width .2s ease; }
+	.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 12px; }
+	.stat { padding: 10px 12px; border: 1px solid #35567f; border-radius: 10px; background: rgba(12,24,40,.78); }
+	.stat .k { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #8fb4d9; }
+	.stat .v { margin-top: 3px; font-size: 18px; font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.stat.pass .v { color: #7ee787; }
+	.stat.fail .v { color: #ff7b72; }
+	.stat.skip .v { color: #e3b341; }
+	.stat.info .v { color: #9fd0ff; }
+	.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+	.card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #a9c4e0; }
+	.list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+	.item { display: flex; align-items: baseline; gap: 8px; padding: 5px 7px; border-radius: 7px; background: rgba(255,255,255,.03); min-width: 0; }
+	.item .ico { width: 14px; flex: 0 0 auto; font-weight: 700; }
+	.item .ico.ok { color: #7ee787; }
+	.item .ico.bad { color: #ff7b72; }
+	.item .ico.skip { color: #e3b341; }
+	.item .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d8e6f7; }
+	.item .dur { color: #8fb4d9; font-size: 11px; white-space: nowrap; }
+	.item .file { color: #6f8fae; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32%; }
+	.empty { color: #6f8fae; font-size: 12px; }
+	.spec-row { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 4px; }
+	.spec-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bcd3ea; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+	.spec-row .num { color: #8fb4d9; white-space: nowrap; }
+	.spec-row .mini { width: 70px; height: 5px; border-radius: 999px; background: #253a56; overflow: hidden; flex: 0 0 auto; }
+	.spec-row .mini > i { display: block; height: 100%; background: #46c46c; }
+	.spec-row.current .name { color: #fff; font-weight: 600; }
+	@media (max-width: 950px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<div class="head">
+		<h1>asanAI E2E Testlauf</h1>
+		<span id="status" class="badge">warte</span>
+	</div>
+	<div class="sub" id="sub">Der Browser bleibt während des Testwechsels sichtbar – Fortschritt und Live-Stats werden automatisch aktualisiert.</div>
+
+	<div class="card">
+		<div class="current-label">Aktueller Test</div>
+		<div id="test">Warte auf Testfortschritt ...</div>
+		<div id="where"></div>
+		<div class="bar"><div id="fill"></div></div>
+		<div id="progress-text"></div>
+		<div id="live"></div>
+		<div id="live-bar"><div id="live-fill"></div></div>
+	</div>
+
+	<div class="stats" id="stats"></div>
+
+	<div class="cols">
+		<div class="card">
+			<h2>Zuletzt ausgeführt</h2>
+			<div class="list" id="recent"><div class="empty">Noch keine Tests abgeschlossen.</div></div>
+		</div>
+		<div>
+			<div class="card">
+				<h2>Langsamste Tests</h2>
+				<div class="list" id="slowest"><div class="empty">Noch keine Messwerte.</div></div>
+			</div>
+			<div class="card">
+				<h2>Spec-Dateien</h2>
+				<div id="specs"><div class="empty">Noch keine Spec-Daten.</div></div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+(function () {
+	var statusEl = document.getElementById('status');
+	var testEl = document.getElementById('test');
+	var whereEl = document.getElementById('where');
+	var fillEl = document.getElementById('fill');
+	var progressTextEl = document.getElementById('progress-text');
+	var liveEl = document.getElementById('live');
+	var liveFillEl = document.getElementById('live-fill');
+	var statsEl = document.getElementById('stats');
+	var recentEl = document.getElementById('recent');
+	var slowestEl = document.getElementById('slowest');
+	var specsEl = document.getElementById('specs');
+	var subEl = document.getElementById('sub');
+	var pollTimer = null;
+
+	function fmt(ms) {
+		if (!Number.isFinite(ms) || ms < 0) return '–';
+		var s = Math.round(ms / 1000);
+		var h = Math.floor(s / 3600);
+		var m = Math.floor((s % 3600) / 60);
+		if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+		return m + 'm ' + String(s % 60).padStart(2, '0') + 's';
+	}
+	function shorten(text, max) {
+		text = String(text || '');
+		return text.length > max ? text.slice(0, max - 1) + '…' : text;
+	}
+	function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+	function addStat(k, v, cls) {
+		if (v === null || typeof v === 'undefined' || v === '') return;
+		var d = document.createElement('div');
+		d.className = 'stat' + (cls ? ' ' + cls : '');
+		var kk = document.createElement('div'); kk.className = 'k'; kk.textContent = k;
+		var vv = document.createElement('div'); vv.className = 'v'; vv.textContent = String(v);
+		d.appendChild(kk); d.appendChild(vv); statsEl.appendChild(d);
+	}
+	function statusFor(st, p) {
+		if (st && st.paused) return { text: 'pausiert', cls: 'paused' };
+		if (p && p.done) {
+			var fail = Number(p.failedTotal || 0);
+			return { text: fail > 0 ? 'beendet mit Fehlern' : 'fertig', cls: fail > 0 ? 'failed' : 'done' };
+		}
+		if (p && /fail/i.test(String(p.status || ''))) return { text: 'fehlgeschlagen', cls: 'failed' };
+		if (p && /interrupt/i.test(String(p.status || ''))) return { text: 'abgebrochen', cls: 'failed' };
+		return { text: 'läuft', cls: '' };
+	}
+	function makeItem(icon, iconCls, title, durationMs, file) {
+		var item = document.createElement('div');
+		item.className = 'item';
+		var ic = document.createElement('span'); ic.className = 'ico ' + iconCls; ic.textContent = icon;
+		var t = document.createElement('span'); t.className = 'title'; t.textContent = String(title || ''); t.title = String(title || '');
+		var dur = document.createElement('span'); dur.className = 'dur'; dur.textContent = fmt(Number(durationMs || 0));
+		item.appendChild(ic); item.appendChild(t); item.appendChild(dur);
+		if (file) {
+			var f = document.createElement('span'); f.className = 'file'; f.textContent = String(file); f.title = String(file);
+			item.appendChild(f);
+		}
+		return item;
+	}
+	function render(st) {
+		var p = st && st.progress ? st.progress : null;
+		var live = st && st.live ? st.live : null;
+		document.body.classList.toggle('paused', !!(st && st.paused));
+		statsEl.textContent = '';
+		if (!p) {
+			statusEl.textContent = 'warte'; statusEl.className = 'badge';
+			testEl.textContent = 'Warte auf Testfortschritt ...';
+			whereEl.textContent = '';
+			fillEl.style.width = '0%';
+			progressTextEl.textContent = '';
+			liveEl.textContent = '';
+			liveFillEl.style.width = '0%';
+			subEl.textContent = 'Der Browser bleibt während des Testwechsels sichtbar – bitte warten.';
+			return;
+		}
+		var total = Number(p.total || 0), done = Number(p.completed || 0);
+		var remaining = Number(p.remaining || Math.max(0, total - done));
+		var pct = total > 0 ? Math.max(0, Math.min(100, 100 * done / total)) : 0;
+		var si = statusFor(st, p);
+		statusEl.textContent = si.text;
+		statusEl.className = 'badge' + (si.cls ? ' ' + si.cls : '');
+		fillEl.style.width = pct.toFixed(1) + '%';
+		progressTextEl.textContent = done + ' / ' + total + ' Tests erledigt (' + pct.toFixed(1) + '%) · ' + remaining + ' offen' + (p.specsTotal ? ' · Spec-Dateien ' + Number(p.specsCompleted || 0) + '/' + Number(p.specsTotal || 0) : '');
+		if (p.current) {
+			testEl.textContent = shorten(p.current, 150);
+			testEl.title = p.currentTitlePath && p.currentTitlePath.length ? p.currentTitlePath.join(' › ') : p.current;
+			var parts = [];
+			if (p.currentFile) parts.push(shorten(p.currentFile, 70) + (p.currentLine ? ':' + p.currentLine : ''));
+			parts.push('läuft seit ' + fmt(Number(p.currentElapsedMs || 0)));
+			if (p.currentSpec && Number(p.currentSpec.total || 0) > 0) parts.push('Spec ' + Number(p.currentSpec.completed || 0) + '/' + Number(p.currentSpec.total || 0));
+			whereEl.textContent = parts.join(' · ');
+		} else if (p.done) {
+			testEl.textContent = Number(p.failedTotal || 0) > 0 ? 'Testlauf mit Fehlern beendet' : 'Alle Tests abgeschlossen';
+			whereEl.textContent = p.finishedAt ? 'beendet um ' + new Date(p.finishedAt).toLocaleTimeString() : '';
+		} else {
+			testEl.textContent = 'Warte auf nächsten Test ...';
+			whereEl.textContent = '';
+		}
+		if (live && live.label) {
+			var liveEta = live.etaMs !== null && typeof live.etaMs !== 'undefined' ? ', ETA ' + fmt(Number(live.etaMs)) : '';
+			liveEl.textContent = (live.done ? 'Letzter Schritt: ' : 'Aktuell: ') + live.label + ': ' + Number(live.current || 0) + '/' + Number(live.total || 0) + ' (' + Number(live.percent || 0) + '%, ' + fmt(Number(live.elapsedMs || 0)) + liveEta + ')' + (live.detail ? ' — ' + live.detail : '');
+			liveFillEl.style.width = Math.max(0, Math.min(100, Number(live.percent || 0))) + '%';
+		} else {
+			liveEl.textContent = '';
+			liveFillEl.style.width = '0%';
+		}
+		addStat('bestanden', Number(p.passed || 0), Number(p.passed || 0) > 0 ? 'pass' : '');
+		addStat('fehlgeschlagen', Number(p.failedTotal || 0), Number(p.failedTotal || 0) > 0 ? 'fail' : '');
+		if (Number(p.skipped || 0) > 0) addStat('übersprungen', Number(p.skipped || 0), 'skip');
+		if (Number(p.timedOut || 0) > 0) addStat('timeouts', Number(p.timedOut || 0), 'fail');
+		if (Number(p.interrupted || 0) > 0) addStat('abgebrochen', Number(p.interrupted || 0), 'fail');
+		addStat('Laufzeit', fmt(Number(p.elapsedMs || 0)), 'info');
+		if (!p.done && remaining > 0) addStat('ETA', p.etaMs !== null && typeof p.etaMs !== 'undefined' ? fmt(Number(p.etaMs)) : (done === 0 ? 'wird berechnet ...' : '–'), 'info');
+		addStat('Ø pro Test', Number(p.completed || 0) > 0 ? fmt(Number(p.averageMs || 0)) : '–', 'info');
+		addStat('Tempo', Number(p.elapsedMs || 0) > 0 && Number(p.completed || 0) > 0 ? (Number(p.completed) / (Number(p.elapsedMs) / 60000)).toFixed(1) + ' Tests/min' : '–', 'info');
+		addStat('Starten', p.startedAt ? new Date(p.startedAt).toLocaleTimeString() : '–', 'info');
+		addStat('Aktualisiert', p.updatedAt ? new Date(p.updatedAt).toLocaleTimeString() : '–', 'info');
+
+		clear(recentEl);
+		if (Array.isArray(p.recent) && p.recent.length) {
+			for (var i = 0; i < Math.min(p.recent.length, 14); i++) {
+				var r = p.recent[i];
+				if (!r) continue;
+				var ok = r.status === 'passed';
+				var skip = r.status === 'skipped';
+				recentEl.appendChild(makeItem(ok ? '✓' : (skip ? '⊘' : '✗'), ok ? 'ok' : (skip ? 'skip' : 'bad'), r.title, r.durationMs, r.specFile + (r.line ? ':' + r.line : '')));
+			}
+		} else {
+			var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Tests abgeschlossen.'; recentEl.appendChild(e);
+		}
+		clear(slowestEl);
+		if (Array.isArray(p.slowest) && p.slowest.length) {
+			for (var j = 0; j < p.slowest.length; j++) {
+				var s = p.slowest[j];
+				slowestEl.appendChild(makeItem(String(j + 1) + '.', 'skip', s.title, s.durationMs, s.specFile + (s.line ? ':' + s.line : '')));
+			}
+		} else {
+			var e2 = document.createElement('div'); e2.className = 'empty'; e2.textContent = 'Noch keine Messwerte.'; slowestEl.appendChild(e2);
+		}
+		clear(specsEl);
+		if (Array.isArray(p.specs) && p.specs.length) {
+			var specs = p.specs.slice().sort(function (a, b) {
+				if (a.current && !b.current) return -1;
+				if (!a.current && b.current) return 1;
+				return Number(b.completed || 0) - Number(a.completed || 0) || String(a.file).localeCompare(String(b.file));
+			});
+			for (var k = 0; k < Math.min(specs.length, 9); k++) {
+				var sp = specs[k];
+				var row = document.createElement('div');
+				row.className = 'spec-row' + (sp.current ? ' current' : '');
+				var name = document.createElement('span'); name.className = 'name'; name.textContent = sp.file; name.title = sp.file + (sp.current ? ' — ' + sp.current : '');
+				var mini = document.createElement('span'); mini.className = 'mini';
+				var bar = document.createElement('i');
+				var spPct = Number(sp.total || 0) > 0 ? Math.max(0, Math.min(100, 100 * Number(sp.completed || 0) / Number(sp.total || 0))) : 0;
+				bar.style.width = spPct.toFixed(1) + '%';
+				mini.appendChild(bar);
+				var num = document.createElement('span'); num.className = 'num';
+				num.textContent = Number(sp.completed || 0) + '/' + Number(sp.total || 0) + (sp.failed ? ' ✗' + sp.failed : '') + (sp.durationMs ? ' ' + fmt(Number(sp.durationMs)) : '');
+				row.appendChild(name); row.appendChild(mini); row.appendChild(num);
+				specsEl.appendChild(row);
+			}
+			if (specs.length > 9) {
+				var more = document.createElement('div'); more.className = 'empty'; more.textContent = '+' + (specs.length - 9) + ' weitere Spec-Dateien';
+				specsEl.appendChild(more);
+			}
+		} else {
+			var e3 = document.createElement('div'); e3.className = 'empty'; e3.textContent = 'Noch keine Spec-Daten.'; specsEl.appendChild(e3);
+		}
+	}
+	async function update() {
+		var delay = 500;
+		try {
+			var r = await fetch('/state', { cache: 'no-store' });
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			render(await r.json());
+		} catch (e) {
+			testEl.textContent = 'Fortschrittsserver nicht erreichbar · versuche Reconnect ...';
+			delay = 2000;
+		} finally {
+			if (pollTimer) clearTimeout(pollTimer);
+			pollTimer = setTimeout(update, delay);
+		}
+	}
+	update();
+})();
+</script>
+</body>
+</html>

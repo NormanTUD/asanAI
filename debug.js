@@ -1,5 +1,15 @@
 "use strict";
 
+function _escape_html(s) {
+	if (s == null) return "";
+	return String(s)
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
 var _full_debug_log = [];
 
 var printed_msgs = [];
@@ -124,7 +134,7 @@ function err (...args) {
 	args.forEach(arg => console.error(`${_debug_value_to_string(arg)}`));
 	args.forEach((arg) => {
 		if(arg) {
-			l("[&#128721; ERROR] " + _debug_value_to_string(arg));
+			l("[🚫 ERROR] " + _debug_value_to_string(arg));
 		}
 	});
 
@@ -160,7 +170,7 @@ function wrn (...args) {
 	args.forEach(arg => console.warn(`${_debug_value_to_string(arg)}`));
 	args.forEach((arg) => {
 		if(arg) {
-			l("[&#9888; WARN] " + _debug_value_to_string(arg));
+			l("[⚠ WARN] " + _debug_value_to_string(arg));
 		}
 	});
 

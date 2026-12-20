@@ -1344,9 +1344,9 @@ bash run_tests --no-smoke-tests --no-docker --chromium \
   works only via the inline `onclick="update_lang(…)"` handlers.
 - Theme cookie mismatch: the chooser writes `naturalmode`, but `index.php`
   tests `== "natural"` — a saved natural theme falls back to light on reload.
-- HPC/SSH helpers (`ssh_taurus`, `get_number_model_names`) exist **only in the
-  gitignored `cosmo_ok/` tree**, so `php_files/current_status.php` and
-  `get_number_of_model_names.php` are legacy in the live root deployment.
+- The model-name counter `get_number_model_names` exists **only in the
+  gitignored `cosmo_ok/` tree**, so `php_files/get_number_of_model_names.php`
+  returns `0` in the live root deployment.
 - Duplicate definitions exist in legacy code (e.g. `_predict_table` twice in
   `predict.js` — the first is dead).
 - Never reset form controls from `pageshow`: it fires after `load`, so on a

@@ -35,20 +35,24 @@
         }
 
         function zip_project ($dataset) {
-		if(preg_match('/^[a-z]+$/', $dataset) && is_dir($dataset)) {
+		$allowed_datasets = ['and', 'egg_shape', 'signs', 'xor'];
+		if(is_string($dataset) && in_array($dataset, $allowed_datasets, true) && is_dir($dataset)) {
 			$tmp_folder = "/tmp/";
 			$tmp_file = mt_rand(1, 1000000000);
 			$tmp_path = $tmp_folder.$tmp_file.'.zip';
 
-			while (is_dir($tmp_folder.$tmp_file.'.zip')) {
+			while (file_exists($tmp_path)) {
 				$tmp_file = mt_rand(1, 1000000000);
+				$tmp_path = $tmp_folder.$tmp_file.'.zip';
 			}
-
 
 			$folder = "$dataset";
 
 			$command = "zip -r $tmp_path $folder";
 			my_shell_exec($command);
+			if (!is_file($tmp_path)) {
+				die("Could not create the specified project archive!");
+			}
 			return $tmp_path;
 		} else {
 			die("Could not find the specified project!");
@@ -56,6 +60,13 @@
 
                 return null;
         }
+
+	$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+	if ($method !== 'GET' && $method !== 'HEAD') {
+		http_response_code(405);
+		header('Content-Type: text/plain; charset=utf-8');
+		die('Method Not Allowed');
+	}
 
 	$dataset = get_get('dataset');
 
@@ -65,6 +76,9 @@
 		header("Content-Disposition: attachment; filename=$dataset.zip");
 		header("Content-Length: ".filesize($file));
 
-		readfile($file);
+		if ($method !== 'HEAD') {
+			readfile($file);
+		}
+		@unlink($file);
 	}
 ?>

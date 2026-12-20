@@ -43,6 +43,15 @@ function img_err(int $code, string $msg, string $hint = ''): void {
 	img_send($code, $msg, $hint);
 }
 
+function img_get_scalar(string $name, string $default = ''): string {
+	if (!array_key_exists($name, $_GET)) return $default;
+	$value = $_GET[$name];
+	if (!is_string($value) && !is_int($value) && !is_float($value)) {
+		img_err(400, "Invalid \"{$name}\" parameter.", 'Pass a single scalar value, not an array.');
+	}
+	return (string)$value;
+}
+
 set_error_handler(function (int $severity, string $message, string $file, int $line): bool {
 	// Only convert errors that are part of the active error_reporting mask.
 	if (!(error_reporting() & $severity)) {
@@ -153,7 +162,7 @@ function img_clamp01(float $v): float {
 // Resolve & validate the source file
 // ---------------------------------------------------------------------------
 
-$file = isset($_GET['f']) ? (string)$_GET['f'] : '';
+$file = img_get_scalar('f');
 if ($file === '') {
 	img_err(400, 'Missing "f" parameter.',
 		'Pass a filename: image.php?f=picture.jpg');
@@ -257,7 +266,7 @@ $defaultFmt = [
 	IMAGETYPE_WEBP => 'webp',
 ][$srcType] ?? 'jpg';
 
-$fmt = strtolower((string)($_GET['fmt'] ?? $defaultFmt));
+$fmt = strtolower(img_get_scalar('fmt', $defaultFmt));
 if (!in_array($fmt, ['jpg', 'jpeg', 'png', 'webp'], true)) {
 	imagedestroy($src);
 	img_err(400, "Unsupported output format: {$fmt}",
@@ -286,8 +295,8 @@ if (!function_exists($encFn) || (isset($gdInfo[$encGdKey]) && $gdInfo[$encGdKey]
 // ---------------------------------------------------------------------------
 
 $ar = null;
-if (isset($_GET['ar-base']) && $_GET['ar-base'] !== '') {
-	$baseFile = (string)$_GET['ar-base'];
+if (array_key_exists('ar-base', $_GET) && img_get_scalar('ar-base') !== '') {
+	$baseFile = img_get_scalar('ar-base');
 	if (!preg_match('/^[A-Za-z0-9._\-]+$/', $baseFile)) {
 		imagedestroy($src);
 		img_err(400, 'Invalid "ar-base" filename (allowed: A-Z a-z 0-9 . _ -).');
@@ -315,8 +324,8 @@ if (isset($_GET['ar-base']) && $_GET['ar-base'] !== '') {
 			"The file may be corrupt: file " . escapeshellarg($basePath));
 	}
 	$ar = (float)$binfo[0] / (float)$binfo[1];
-} elseif (isset($_GET['ar']) && $_GET['ar'] !== '') {
-	$ar = img_parse_ratio((string)$_GET['ar']);
+} elseif (array_key_exists('ar', $_GET) && img_get_scalar('ar') !== '') {
+	$ar = img_parse_ratio(img_get_scalar('ar'));
 	if ($ar === null) {
 		imagedestroy($src);
 		img_err(400, 'Invalid "ar" value.',
@@ -328,7 +337,7 @@ if (isset($_GET['ar-base']) && $_GET['ar-base'] !== '') {
 // Resolve explicit crop edges
 // ---------------------------------------------------------------------------
 
-$mode = strtolower((string)($_GET['mode'] ?? 'px'));
+$mode = strtolower(img_get_scalar('mode', 'px'));
 if ($mode !== 'px' && $mode !== 'frac') {
 	imagedestroy($src);
 	img_err(400, "Invalid \"mode\" value: {$mode}",
@@ -415,15 +424,20 @@ if ($cropW < 1 || $cropH < 1) {
 
 $outW = $cropW;
 if (isset($_GET['w'])) {
-	if (!is_numeric($_GET['w']) || (int)$_GET['w'] <= 0) {
+	if (!is_numeric($_GET['w']) || (int)$_GET['w'] <= 0 || (float)$_GET['w'] > 10000) {
 		imagedestroy($src);
 		img_err(400, 'Invalid "w" parameter.',
-			'Pass a positive integer, e.g. &w=800');
+			'Pass a positive integer up to 10000, e.g. &w=800');
 	}
 	$outW = (int)$_GET['w'];
 }
 if ($outW < 1) $outW = 1;
 $outH = (int)max(1, round($outW * $cropH / $cropW));
+if ($outW > 10000 || $outH > 10000 || ($outW * $outH) > 20000000) {
+	imagedestroy($src);
+	img_err(400, 'Requested output image is too large.',
+		'Use a smaller width via &w=... (max 10000 per side, max 20 megapixels).');
+}
 
 // ---------------------------------------------------------------------------
 // Allocate destination

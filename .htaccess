@@ -1,7 +1,18 @@
-RedirectMatch 404 /\.git
-RedirectMatch 404 docker.sh
-RedirectMatch 404 install.sh
-RedirectMatch 404 static_code_analysis.sh
+Options -Indexes
+
+RedirectMatch 404 (?:^|/)\.(?!well-known(?:/|$))
+RedirectMatch 404 ^/\.git(?:/|$)
+RedirectMatch 404 ^/\.env(?:\..*)?$
+RedirectMatch 404 ^/\.(?:htaccess|htpasswd|dockerignore)$
+RedirectMatch 404 ^/(?:Dockerfile|docker-compose\.ya?ml)$
+RedirectMatch 404 ^/(?:docker\.sh|install\.sh|static_code_analysis\.sh)$
+RedirectMatch 404 ^/(?:\.github|tests|e2e-artifacts)(?:/|$)
+RedirectMatch 404 (?:^|/)(?:AGENTS|CONTRIBUTING)\.md$
+RedirectMatch 404 ^/php_files/(?!get_number_of_model_names\.php$)
+RedirectMatch 404 ^/tabs/
+RedirectMatch 404 ^/(?:initializing|navbar)\.php$
+RedirectMatch 404 ^/(?:server-status|server-info)(?:/|$)
+RedirectMatch 404 ^/cosmo_ok(?:/|$)
 
 ErrorDocument 400 /error.php?code=400
 ErrorDocument 401 /error.php?code=401
@@ -15,7 +26,21 @@ ErrorDocument 504 /error.php?code=504
 # The service worker and manifest must be revalidated so a deployment can
 # replace them; the browser bypasses the HTTP cache for the worker script, but
 # proxies and some browsers still honour this header.
+<IfModule mod_php8.c>
+	php_flag expose_php off
+</IfModule>
+<IfModule mod_php.c>
+	php_flag expose_php off
+</IfModule>
+<IfModule mod_php7.c>
+	php_flag expose_php off
+</IfModule>
+
 <IfModule mod_headers.c>
+	Header unset X-Powered-By
+	Header always unset X-Powered-By
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 	<FilesMatch "^(sw\.js|manifest\.json)$">
 		Header always set Cache-Control "no-cache, must-revalidate"
 	</FilesMatch>
@@ -23,6 +48,9 @@ ErrorDocument 504 /error.php?code=504
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/\.\.(?:/|\?|\s)
+    RewriteRule ^ - [R=404,L]
 
     # Leitet /eoy (oder /eoy/) intern auf eoy.php um
     RewriteCond %{REQUEST_FILENAME} !-f

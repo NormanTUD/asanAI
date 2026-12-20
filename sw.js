@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
 // subdirectory (/asanai/) denies the same endpoints as a root deployment.
 const DENY_PREFIXES = [
 	"api/", "rag/", "stats", "feedback", "questions",
+	"debuglogs", "tests", "e2e-artifacts", ".git", ".env",
 	// The course is a separate project. The Toolkit service worker must not
 	// cache or offline it.
 	"blog"

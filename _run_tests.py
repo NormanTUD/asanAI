@@ -132,6 +132,18 @@ BENIGN_BROWSER_WARNINGS = (
     "Using format enabled by implicitly enabled extension: WEBGL_color_buffer_float",
 )
 
+TRANSIENT_BROWSER_EXIT_CODE = -2
+TRANSIENT_BROWSER_ERROR_FRAGMENTS = (
+    "Target page, context or browser has been closed",
+    "TargetClosedError",
+    "Page crashed",
+    "Browser has been closed",
+)
+
+
+def is_transient_browser_error(message: str) -> bool:
+    return any(fragment in message for fragment in TRANSIENT_BROWSER_ERROR_FRAGMENTS)
+
 
 def capture_console(page, browser_label: str):
     def handle_console(msg):
@@ -340,7 +352,10 @@ async def run(browser_name: str, executable_path: Optional[str], url: str, wait_
                 tracing_saved = tracing_started
             return result
         except Error as e:
-            logging.error(f"[{browser_label}] Playwright evaluation error: {e}")
+            message = str(e)
+            logging.error(f"[{browser_label}] Playwright evaluation error: {message}")
+            if is_transient_browser_error(message):
+                return TRANSIENT_BROWSER_EXIT_CODE
             await _save_failure_artifacts(page, context, browser_name, args, browser_label)
             tracing_saved = tracing_started
             return 1
@@ -452,12 +467,16 @@ async def main():
                 executable_path = args.firefox_executable
 
             started = time.monotonic()
-            try:
-                r = await run(browser_name, executable_path, url_with_from_test, args.wait, args, browser_label)
-                rc = to_int_exit(r)
-            except Exception:
-                logging.exception(f"[{browser_label}] Unhandled exception during run")
-                rc = 1
+            for attempt in range(2):
+                try:
+                    r = await run(browser_name, executable_path, url_with_from_test, args.wait, args, browser_label)
+                    rc = to_int_exit(r)
+                except Exception:
+                    logging.exception(f"[{browser_label}] Unhandled exception during run")
+                    rc = 1
+                if rc != TRANSIENT_BROWSER_EXIT_CODE or attempt == 1:
+                    break
+                logging.warning(f"[{browser_label}] Browser closed unexpectedly; retrying once with a fresh session")
 
             duration = time.monotonic() - started
             if rc != 0 and args.stop_on_failure:

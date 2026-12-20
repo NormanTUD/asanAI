@@ -1,5 +1,17 @@
 <?php
-$code = intval($_GET['code'] ?? 500);
+$raw_code = $_GET['code'] ?? 500;
+$code = 500;
+if (is_string($raw_code) || is_int($raw_code)) {
+    $text = trim((string) $raw_code);
+    if (preg_match('/^\d+/', $text, $matches)) {
+        $candidate = (int) $matches[0];
+        $code = ($candidate >= 100 && $candidate <= 599) ? $candidate : 400;
+    } else {
+        $code = 400;
+    }
+} else {
+    $code = 400;
+}
 
 $messages = [
     400 => "Bad Request",

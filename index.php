@@ -195,7 +195,7 @@
 
 			<?php
 				print "user_id = ";
-				if(array_key_exists("session_id", $_COOKIE)) {
+				if(array_key_exists("session_id", $_COOKIE) && is_string($_COOKIE["session_id"]) && function_exists("get_js_user_id_from_session_id")) {
 					print get_js_user_id_from_session_id($_COOKIE["session_id"]);
 				} else {
 					print " null";

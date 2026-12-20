@@ -8,6 +8,9 @@ RewriteEngine On
 # subdirectory as well.
 RewriteOptions Inherit
 
+# Language data files are PHP includes, never web endpoints.
+RewriteRule ^lang(?:/|$) - [F,L]
+
 # A requested .html page that does not exist falls back to the pretty URL
 # (history.html -> history), which the blog root rewrites to history.php.
 # Real static .html files are still served.

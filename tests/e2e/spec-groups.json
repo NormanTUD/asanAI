@@ -1,0 +1,25 @@
+{
+  "_comment": "Langsame/aufwändige Specs (Fuzz/Injektionsmatrizen, tiefe Trainingsläufe). Werden standardmäßig übersprungen. Ausführen mit --complete, E2E_COMPLETE=1 oder direktem Spec-Pfad.",
+  "complete": [
+    "backend/03-injection-and-malformed-inputs.spec.js",
+    "backend/05-auto-security-discovery.spec.js",
+    "backend/06-deep-exploit-fuzz.spec.js",
+    "backend/07-vulnerability-checklist.spec.js",
+    "backend/08-extended-safety-security.spec.js",
+    "backend/09-static-security-audit.spec.js",
+    "backend/10-security-headers-surface-config.spec.js",
+    "backend/11-security-fuzzing-boundaries.spec.js",
+    "backend/12-security-static-audit-and-browser.spec.js",
+    "backend/13-security-edge-matrix.spec.js",
+    "backend/14-security-safety-advanced.spec.js",
+    "backend/15-security-safety-adversarial.spec.js",
+    "backend/16-security-auth-json-inventory.spec.js",
+    "backend/17-security-privacy-auth-ui.spec.js",
+    "backend/18-security-wide-inventory.spec.js",
+    "backend/19-security-deep-matrix.spec.js",
+    "backend/20-security-client-messaging-framing.spec.js",
+    "backend/21-security-host-forms-csp-leaks.spec.js",
+    "backend/22-security-stored-lesson-static.spec.js",
+    "frontend/09-full-training-csv-deep.spec.js"
+  ]
+}

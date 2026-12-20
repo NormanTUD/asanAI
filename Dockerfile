@@ -3,7 +3,7 @@ FROM php:apache
 ENV APACHE_PORT=8080
 ENV APACHE_DOCUMENT_ROOT=/var/www/html
 
-RUN a2enmod rewrite
+RUN a2enmod rewrite && (a2dismod status || true)
 
 # Install all needed tools in one go
 RUN apt-get update && \

@@ -528,19 +528,6 @@ function _format_shape(shape) {
 }
 
 // ============================================================
-// HELPER: Escape HTML
-// ============================================================
-function _escape_html(s) {
-	if (s == null) return "";
-	return String(s)
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;")
-		.replace(/'/g, "&#39;");
-}
-
-// ============================================================
 // INJECT EXTRAS (chart, export bar, tooltip styles)
 // ============================================================
 // ============================================================
@@ -563,6 +550,7 @@ function _build_export_bar(container) {
 	try {
 		var bar_el = container.querySelector("[id='summary_export_bar']");
 		if (!bar_el) return;
+		if (bar_el.querySelector(".summary-export-btn")) return;
 
 		var btn_style = "display:inline-block; margin:4px 3px; padding:4px 10px; " +
 			"font-size:11px; cursor:pointer; border:1px solid #ccc; border-radius:3px; " +

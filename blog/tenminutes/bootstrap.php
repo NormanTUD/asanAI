@@ -30,11 +30,11 @@ function tm_parse_date(?string $raw): ?DateTimeImmutable
 
 function tm_lang(): string
 {
-	$requested = strtolower((string) ($_GET['lang'] ?? ''));
+	$requested = strtolower(is_string($_GET['lang'] ?? null) ? $_GET['lang'] : '');
 	if ($requested === 'de' || $requested === 'en') {
 		return $requested;
 	}
-	$cookie = strtolower((string) ($_COOKIE['tm_lang'] ?? ''));
+	$cookie = strtolower(is_string($_COOKIE['tm_lang'] ?? null) ? $_COOKIE['tm_lang'] : '');
 	return $cookie === 'de' ? 'de' : 'en';
 }
 
@@ -139,7 +139,8 @@ if (PHP_SAPI !== 'cli' && isset($_GET['lang']) && ($_GET['lang'] === 'de' || $_G
 	]);
 }
 
-$tm_today = tm_parse_date($_GET['date'] ?? $_GET['datum'] ?? null) ?? new DateTimeImmutable('today');
+$raw_tm_date = $_GET['date'] ?? $_GET['datum'] ?? null;
+$tm_today = tm_parse_date(is_string($raw_tm_date) ? $raw_tm_date : null) ?? new DateTimeImmutable('today');
 $tm_in_advent = $tm_today >= new DateTimeImmutable('2026-12-01')
 	&& $tm_today <= new DateTimeImmutable('2026-12-31');
 

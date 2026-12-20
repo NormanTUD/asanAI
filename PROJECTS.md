@@ -36,7 +36,7 @@ Main class is `asanAI` in `asanai.js`. Heavy use of global variables + jQuery DO
 
 | File | Purpose |
 |---|---|
-| `functions.php` | Helper functions: `getUserId()`, `ssh_taurus()`, `get_number_model_names()`, markdown parsing |
+| `functions.php` | Helper functions: `getUserId()`, markdown parsing |
 | `translations.php` | All EN/DE UI translations |
 | `navbar.php` | Navigation bar HTML template |
 | `stats.php` | Usage statistics tracking |
@@ -55,7 +55,6 @@ Main class is `asanAI` in `asanai.js`. Heavy use of global variables + jQuery DO
 | `status_bar.php` | Status bar: model status, data loading progress, training progress, memory debugger |
 | `sources_popup.php` | Parses README.md for sources/credits |
 | `get_number_of_model_names.php` | JSON API: count of saved model names |
-| `current_status.php` | Checks HPC training status via SSH to Taurus cluster |
 | `errorcontainer.php` | Error display container |
 | `upload_model_dialog.php` | Upload dialog for model.json, labels.json, weights.json, custom_images.zip |
 | `save_model_dialog.php` | Download/save dialog with optional database save |

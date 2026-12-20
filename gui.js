@@ -1199,10 +1199,14 @@ async function write_error(e, fn, hide_swal) {
 			msg = e.message;
 		}
 
-		var explanation = explain_error_msg("" + msg);
+		msg = "" + msg;
+		var explanation = explain_error_msg(msg);
+		var log_msg = msg;
+		var swal_html = _escape_html(msg);
 
 		if (explanation) {
-			msg = msg + "\n<br><br>\n" + explanation;
+			log_msg = msg + " " + explanation.replace(/<br\s*\/?>/gi, " ");
+			swal_html = swal_html + "\n<br><br>\n" + explanation;
 		}
 
 		$(".train_neural_network_button").html("<span class='TRANSLATEME_start_training'></span>").removeClass("stop_training").addClass("start_training");
@@ -1210,14 +1214,14 @@ async function write_error(e, fn, hide_swal) {
 
 		await update_translations();
 		await write_descriptions();
-		err("[write_error] "+ msg);
+		err("[write_error] "+ log_msg);
 		console.trace();
 
 		if(!hide_swal) {
 			Swal.fire({
 				icon: "error",
 				title: language[lang]["oops"],
-				html: msg
+				html: swal_html
 			});
 		} else {
 			l(msg);
@@ -2194,13 +2198,14 @@ function l(msg) {
 			var _load_time = new Date().toLocaleString();
 			_load_time = _load_time.replace(/ GMT.*/, "");
 			msg = ("" + msg).replace(/^(Error:\s*)+/, "Error: ");
-			$("#log").prepend(_load_time + ": " + msg + "\n");
+			$("#log").prepend(document.createTextNode(_load_time + ": " + msg + "\n"));
 			last_l = msg;
+			var display_msg = _escape_html(msg);
 			if(msg.toString().startsWith("ERROR:") || msg.toString().startsWith("TypeError:")) {
 				err(msg);
-				msg = "<span style='color: red'>" + msg + "</span>";
+				display_msg = "<span style='color: red'>" + display_msg + "</span>";
 			}
-			$("#status_bar_log").html(msg);
+			$("#status_bar_log").html(display_msg);
 			schedule_status_bar_log_tooltip_update();
 		}
 	} catch (e) {

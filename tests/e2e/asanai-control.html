@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asanAI E2E VNC</title>
+<style>
+	html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111; font-family: system-ui, sans-serif; }
+	#layout { display: grid; grid-template-columns: clamp(330px, 27vw, 440px) minmax(0, 1fr); width: 100vw; height: 100vh; }
+	#stage { position: relative; min-width: 0; min-height: 0; background: #000; display: flex; }
+	iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: #000; display: block; transition: opacity .15s ease; }
+	#stage.vnc-wait iframe { opacity: 0; }
+	#vnc-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: #08121f; color: #cfe0f5; font-size: 15px; text-align: center; padding: 24px; box-sizing: border-box; opacity: 1; transition: opacity .15s ease; }
+	#stage.vnc-ready #vnc-overlay { opacity: 0; pointer-events: none; visibility: hidden; }
+	#vnc-overlay .spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #253a56; border-top-color: #62b6ff; animation: asanai-spin 1s linear infinite; }
+	@keyframes asanai-spin { to { transform: rotate(360deg); } }
+	#vnc-failure-img { display: none; max-width: 92%; max-height: 72vh; border: 2px solid #b62324; border-radius: 8px; background: #fff; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+	#vnc-failure-meta { display: none; max-width: 86%; color: #ffb4ae; font-size: 13px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+	#asanai-live-screen { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: contain; background: #000; }
+	#live-placeholder { display: none; position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center; flex-direction: column; gap: 8px; background: #08121f; color: #cfe0f5; text-align: center; padding: 24px; box-sizing: border-box; font-size: 15px; }
+	#live-placeholder span { color: #8fb4d9; font-size: 12px; max-width: 420px; line-height: 1.4; }
+	#side { height: 100vh; box-sizing: border-box; overflow-y: auto; background: #0c1828; border-right: 1px solid #35567f; padding: 10px 12px 20px; color: #fff; font-size: 12px; scrollbar-width: thin; scrollbar-color: #35567f transparent; }
+	#side::-webkit-scrollbar { width: 8px; }
+	#side::-webkit-scrollbar-thumb { background: #35567f; border-radius: 999px; }
+	#asanai-e2e-hud { display: flex; flex-direction: column; gap: 8px; }
+	#asanai-e2e-hud .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+	#asanai-e2e-hud .label { overflow: hidden; text-overflow: ellipsis; flex: 1; color: #d8e6f7; font-size: 12px; }
+	#asanai-e2e-hud button { font-size: 12px; padding: 5px 10px; border-radius: 6px; border: 1px solid #62b6ff; background: #1f6feb; color: #fff; cursor: pointer; }
+	#asanai-e2e-hud button:hover { background: #2b7cf0; }
+	#asanai-e2e-hud button:disabled { opacity: .5; cursor: default; }
+	#asanai-e2e-status { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: #1f6feb; color: #fff; }
+	#asanai-e2e-status.paused { background: #bf8700; }
+	#asanai-e2e-status.done { background: #1a7f37; }
+	#asanai-e2e-status.failed { background: #b62324; }
+	#asanai-e2e-status.offline { background: #6e7681; }
+	.panel { background: #12263d; border: 1px solid #2b4a6d; border-radius: 9px; padding: 9px 10px; }
+	.panel-title { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8fb4d9; margin-bottom: 6px; }
+	#asanai-e2e-progress { height: 8px; background: #253a56; border-radius: 999px; overflow: hidden; }
+	#asanai-e2e-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1a7f37, #46c46c); transition: width .25s ease; }
+	#asanai-e2e-hud.paused #asanai-e2e-progress-fill { background: linear-gradient(90deg, #bf8700, #f0b429); }
+	#asanai-e2e-current-title { color: #fff; font-size: 14px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+	#asanai-e2e-current-where { margin-top: 5px; color: #9fd0ff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+	#asanai-e2e-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+	#asanai-e2e-stats .stat { background: #12263d; border: 1px solid #2b4a6d; border-radius: 6px; padding: 4px 6px; color: #cfe0f5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	#asanai-e2e-stats .stat.pass { color: #7ee787; border-color: #2ea043; }
+	#asanai-e2e-stats .stat.fail { color: #ff7b72; border-color: #b62324; }
+	#asanai-e2e-stats .stat.skip { color: #e3b341; border-color: #7d5900; }
+	#asanai-e2e-live { font-size: 11px; color: #9fd0ff; line-height: 1.4; overflow-wrap: anywhere; }
+	#asanai-e2e-live-bar { height: 5px; border-radius: 999px; background: #253a56; overflow: hidden; margin-top: 6px; }
+	#asanai-e2e-live-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #388bfd, #79c0ff); transition: width .2s ease; }
+	#asanai-e2e-recent, #asanai-e2e-slowest, #asanai-e2e-specs { display: flex; flex-direction: column; gap: 4px; }
+	.recent-item { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.05); min-width: 0; }
+	.recent-item:last-child { border-bottom: 0; }
+	.recent-item .ico { flex: 0 0 auto; width: 12px; font-weight: 700; }
+	.recent-item .ico.ok, #asanai-e2e-recent .ok, #asanai-e2e-slowest .ok { color: #7ee787; }
+	.recent-item .ico.bad, #asanai-e2e-recent .bad, #asanai-e2e-slowest .bad { color: #ff7b72; }
+	.recent-item .ico.skip, #asanai-e2e-recent .skip, #asanai-e2e-slowest .skip { color: #e3b341; }
+	.recent-item .txt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d8e6f7; font-size: 11px; }
+	.recent-item .dur { flex: 0 0 auto; color: #8fb4d9; font-size: 10px; white-space: nowrap; }
+	.spec-row { display: flex; align-items: center; gap: 6px; font-size: 10px; min-width: 0; }
+	.spec-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bcd3ea; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+	.spec-row.current .name { color: #fff; font-weight: 600; }
+	.spec-row .num { color: #8fb4d9; white-space: nowrap; }
+	.spec-row .mini { width: 45px; height: 4px; border-radius: 999px; background: #253a56; overflow: hidden; flex: 0 0 auto; }
+	.spec-row .mini > i { display: block; height: 100%; background: #46c46c; }
+	#asanai-vnc-control { display: flex; flex-direction: column; align-items: stretch; gap: 7px; background: #0c1828; color: #fff; padding: 9px 10px; border: 1px solid #3f6ea8; border-radius: 9px; font-size: 12px; }
+	#asanai-vnc-control .hint { color: #cfe0f5; font-size: 11px; }
+	#asanai-vnc-control button { font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid #62b6ff; background: #1f6feb; color: #fff; cursor: pointer; }
+	#asanai-vnc-control button:hover { background: #2b7cf0; }
+	.empty { color: #6f8fae; font-size: 11px; }
+	@media (max-width: 900px) {
+		#layout { grid-template-columns: 1fr; grid-template-rows: 45vh 55vh; }
+		#side { height: 45vh; border-right: 0; border-bottom: 1px solid #35567f; }
+		#stage { height: 55vh; }
+	}
+</style>
+</head>
+<body>
+<div id="layout">
+	<aside id="side">
+		<div id="asanai-e2e-hud">
+			<div id="asanai-vnc-control" role="region" aria-label="VNC-Steuerung">
+				<span class="hint">VNC live · Maus/Tastatur gesperrt</span>
+				<button id="asanai-vnc-enable" type="button">Steuerung aktivieren</button>
+			</div>
+			<div class="panel">
+				<div class="row">
+					<div id="asanai-e2e-progress-text" class="label">Tests: warte auf Fortschritt ...</div>
+					<span id="asanai-e2e-status">warte</span>
+				</div>
+				<div id="asanai-e2e-progress" style="margin-top:7px"><div id="asanai-e2e-progress-fill"></div></div>
+				<div class="row" style="margin-top:8px">
+					<button id="asanai-e2e-pause" type="button">Pause</button>
+					<button id="asanai-e2e-finish" type="button" style="display:none">Testlauf beenden</button>
+				</div>
+			</div>
+			<div class="panel">
+				<div class="panel-title">Aktueller Test</div>
+				<div id="asanai-e2e-current-title">Warte auf aktuellen Test ...</div>
+				<div id="asanai-e2e-current-where"></div>
+			</div>
+			<div id="asanai-e2e-stats"></div>
+			<div class="panel">
+				<div class="panel-title">Live-Schritt</div>
+				<div id="asanai-e2e-live"></div>
+				<div id="asanai-e2e-live-bar"><div id="asanai-e2e-live-fill"></div></div>
+			</div>
+			<div class="panel">
+				<div class="panel-title">Zuletzt ausgeführt</div>
+				<div id="asanai-e2e-recent"><div class="empty">Noch keine Tests abgeschlossen.</div></div>
+			</div>
+			<div class="panel">
+				<div class="panel-title">Langsamste Tests</div>
+				<div id="asanai-e2e-slowest"><div class="empty">Noch keine Messwerte.</div></div>
+			</div>
+			<div class="panel">
+				<div class="panel-title">Spec-Dateien</div>
+				<div id="asanai-e2e-specs"><div class="empty">Noch keine Spec-Daten.</div></div>
+			</div>
+		</div>
+	</aside>
+	<div id="stage" class="vnc-wait">
+		<iframe id="asanai-vnc-frame" inert tabindex="-1" src="vnc.html?autoconnect=true&resize=scale&path=%2Fwebsockify" allow="clipboard-read; clipboard-write" allowfullscreen></iframe>
+		<img id="asanai-live-screen" alt="Live-Testansicht">
+		<div id="live-placeholder" role="status">
+			<strong>Kein Browser-Bild für diesen Schritt</strong>
+			<span>Backend-/API-Tests laufen ohne sichtbaren Browser. Frontend-Tests erscheinen hier automatisch.</span>
+		</div>
+		<div id="vnc-overlay" role="status" aria-live="polite">
+			<div class="spinner" id="vnc-spinner" aria-hidden="true"></div>
+			<div id="vnc-overlay-text">VNC verbindet ...</div>
+			<img id="vnc-failure-img" alt="Letzter Fehler">
+			<div id="vnc-failure-meta"></div>
+		</div>
+	</div>
+</div>
+<script>
+(function () {
+	var btn = document.getElementById('asanai-vnc-enable');
+	var bar = document.getElementById('asanai-vnc-control');
+	var frame = document.getElementById('asanai-vnc-frame');
+	var stageEl = document.getElementById('stage');
+	var overlayTextEl = document.getElementById('vnc-overlay-text');
+	var spinnerEl = document.getElementById('vnc-spinner');
+	var failureImgEl = document.getElementById('vnc-failure-img');
+	var failureMetaEl = document.getElementById('vnc-failure-meta');
+	var liveScreenEl = document.getElementById('asanai-live-screen');
+	var livePlaceholderEl = document.getElementById('live-placeholder');
+	var lastLiveScreenTs = null;
+	var params = new URLSearchParams(location.search);
+	var liveOnly = params.get('vnc') === '0' || params.get('mode') === 'live' || location.pathname.replace(/\/+$/, '') === '/live';
+	if (liveScreenEl) {
+		liveScreenEl.addEventListener('error', function () {
+			lastLiveScreenTs = null;
+			liveScreenEl.style.display = 'none';
+			if (liveOnly && livePlaceholderEl) livePlaceholderEl.style.display = 'flex';
+		});
+	}
+	if (liveOnly) {
+		bar.style.display = 'none';
+		frame.src = 'about:blank';
+		frame.style.display = 'none';
+		stageEl.classList.add('vnc-ready');
+	} else {
+		btn.addEventListener('click', function () {
+			bar.remove();
+			frame.removeAttribute('inert');
+			frame.setAttribute('tabindex', '0');
+			try { frame.focus(); } catch (e) {}
+		});
+	}
+	var controlPort = params.get('control_port') || location.port || '6081';
+	var api = location.protocol + '//' + (location.hostname || '127.0.0.1') + ':' + controlPort;
+	var hud = document.getElementById('asanai-e2e-hud');
+	var textEl = document.getElementById('asanai-e2e-progress-text');
+	var fillEl = document.getElementById('asanai-e2e-progress-fill');
+	var statusEl = document.getElementById('asanai-e2e-status');
+	var currentTitleEl = document.getElementById('asanai-e2e-current-title');
+	var currentWhereEl = document.getElementById('asanai-e2e-current-where');
+	var statsEl = document.getElementById('asanai-e2e-stats');
+	var liveEl = document.getElementById('asanai-e2e-live');
+	var liveFillEl = document.getElementById('asanai-e2e-live-fill');
+	var recentEl = document.getElementById('asanai-e2e-recent');
+	var slowestEl = document.getElementById('asanai-e2e-slowest');
+	var specsEl = document.getElementById('asanai-e2e-specs');
+	var pauseBtn = document.getElementById('asanai-e2e-pause');
+	var finishBtn = document.getElementById('asanai-e2e-finish');
+	var paused = false;
+	var keepOpen = false;
+	var finished = false;
+	var busy = false;
+	var pollTimer = null;
+	var serverOnline = true;
+	var vncReconnectBusy = false;
+	var vncDisconnectedChecks = 0;
+	var vncLoadedOnce = false;
+	var vncStartedAt = Date.now();
+	var vncBaseSrc = frame.getAttribute('data-base-src') || 'vnc.html?autoconnect=true&resize=scale&path=%2Fwebsockify';
+	if (!liveOnly) {
+		frame.setAttribute('data-base-src', vncBaseSrc);
+		frame.addEventListener('load', function () { vncLoadedOnce = true; vncStartedAt = Date.now(); vncDisconnectedChecks = 0; setVncReady(true); poll(); });
+	}
+
+	function formatDuration(ms) {
+		if (!Number.isFinite(ms) || ms < 0) return '–';
+		var totalSec = Math.max(0, Math.round(ms / 1000));
+		var h = Math.floor(totalSec / 3600);
+		var m = Math.floor((totalSec % 3600) / 60);
+		var s = totalSec % 60;
+		if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+		return m + 'm ' + String(s).padStart(2, '0') + 's';
+	}
+	function shorten(text, max) {
+		text = String(text || '');
+		return text.length > max ? text.slice(0, max - 1) + '…' : text;
+	}
+	function addStat(label, value, cls) {
+		if (value === null || typeof value === 'undefined' || value === '') return;
+		var el = document.createElement('span');
+		el.className = 'stat' + (cls ? ' ' + cls : '');
+		el.textContent = label + ': ' + value;
+		statsEl.appendChild(el);
+	}
+	function statusInfo(p) {
+		if (!serverOnline) return { text: 'offline', cls: 'offline' };
+		if (paused) return { text: 'pausiert', cls: 'paused' };
+		if (p && p.done) {
+			var fail = Number(p.failedTotal || 0);
+			return { text: fail > 0 ? 'beendet mit Fehlern' : 'fertig', cls: fail > 0 ? 'failed' : 'done' };
+		}
+		if (p && /fail/i.test(String(p.status || ''))) return { text: 'fehlgeschlagen', cls: 'failed' };
+		if (p && /interrupt/i.test(String(p.status || ''))) return { text: 'abgebrochen', cls: 'failed' };
+		return { text: 'läuft', cls: '' };
+	}
+	function renderRecent(p) {
+		recentEl.textContent = '';
+		var list = Array.isArray(p.recent) ? p.recent : [];
+		if (!list.length && p.last) list = [p.last];
+		if (!list.length) {
+			var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Tests abgeschlossen.'; recentEl.appendChild(e);
+			return;
+		}
+		for (var i = 0; i < Math.min(list.length, 12); i++) {
+			var r = list[i];
+			if (!r) continue;
+			var ok = r.status === 'passed', skip = r.status === 'skipped';
+			var item = document.createElement('div'); item.className = 'recent-item';
+			var icon = document.createElement('span'); icon.className = 'ico ' + (ok ? 'ok' : (skip ? 'skip' : 'bad')); icon.textContent = ok ? '✓' : (skip ? '⊘' : '✗');
+			var txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = String(r.title || ''); txt.title = String(r.title || '') + (r.specFile ? ' — ' + r.specFile : '');
+			var dur = document.createElement('span'); dur.className = 'dur'; dur.textContent = formatDuration(Number(r.durationMs || 0));
+			item.appendChild(icon); item.appendChild(txt); item.appendChild(dur);
+			recentEl.appendChild(item);
+		}
+	}
+	function renderSlowest(p) {
+		slowestEl.textContent = '';
+		var list = Array.isArray(p.slowest) ? p.slowest : [];
+		if (!list.length) {
+			var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Messwerte.'; slowestEl.appendChild(e);
+			return;
+		}
+		for (var i = 0; i < Math.min(list.length, 6); i++) {
+			var s = list[i];
+			var item = document.createElement('div'); item.className = 'recent-item';
+			var num = document.createElement('span'); num.className = 'ico skip'; num.textContent = String(i + 1) + '.';
+			var txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = String(s.title || ''); txt.title = String(s.title || '') + (s.specFile ? ' — ' + s.specFile : '');
+			var dur = document.createElement('span'); dur.className = 'dur'; dur.textContent = formatDuration(Number(s.durationMs || 0));
+			item.appendChild(num); item.appendChild(txt); item.appendChild(dur);
+			slowestEl.appendChild(item);
+		}
+	}
+	function renderSpecs(p) {
+		specsEl.textContent = '';
+		var list = Array.isArray(p.specs) ? p.specs.slice() : [];
+		if (!list.length) {
+			var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Spec-Daten.'; specsEl.appendChild(e);
+			return;
+		}
+		list.sort(function (a, b) {
+			if (a.current && !b.current) return -1;
+			if (!a.current && b.current) return 1;
+			return Number(b.completed || 0) - Number(a.completed || 0) || String(a.file).localeCompare(String(b.file));
+		});
+		for (var i = 0; i < Math.min(list.length, 8); i++) {
+			var sp = list[i];
+			var row = document.createElement('div'); row.className = 'spec-row' + (sp.current ? ' current' : '');
+			var name = document.createElement('span'); name.className = 'name'; name.textContent = String(sp.file || ''); name.title = String(sp.file || '') + (sp.current ? ' — ' + sp.current : '');
+			var mini = document.createElement('span'); mini.className = 'mini';
+			var bar = document.createElement('i');
+			var pct = Number(sp.total || 0) > 0 ? Math.max(0, Math.min(100, 100 * Number(sp.completed || 0) / Number(sp.total || 0))) : 0;
+			bar.style.width = pct.toFixed(1) + '%';
+			mini.appendChild(bar);
+			var num = document.createElement('span'); num.className = 'num';
+			num.textContent = Number(sp.completed || 0) + '/' + Number(sp.total || 0) + (sp.failed ? ' ✗' + sp.failed : '');
+			row.appendChild(name); row.appendChild(mini); row.appendChild(num);
+			specsEl.appendChild(row);
+		}
+		if (list.length > 8) {
+			var more = document.createElement('div'); more.className = 'empty'; more.textContent = '+' + (list.length - 8) + ' weitere Spec-Dateien';
+			specsEl.appendChild(more);
+		}
+	}
+	function render(state) {
+		var p = state && state.progress ? state.progress : null;
+		paused = !!(state && state.paused);
+		keepOpen = !!(state && state.keepOpen);
+		finished = !!(state && state.finished);
+		serverOnline = true;
+		applyFailureState(state && state.failure ? state.failure : null);
+		var ls = state && state.liveScreen ? state.liveScreen : null;
+		var hasLiveScreen = !!(ls && ls.available && !ls.placeholder);
+		if (hasLiveScreen && liveScreenEl) {
+			var ts = String(ls.mtimeMs || Date.now());
+			if (lastLiveScreenTs !== ts) {
+				lastLiveScreenTs = ts;
+				liveScreenEl.src = api + '/live-screen.jpg?ts=' + encodeURIComponent(ts);
+			}
+			liveScreenEl.style.display = 'block';
+		} else if (liveScreenEl) {
+			lastLiveScreenTs = null;
+			liveScreenEl.style.display = 'none';
+		}
+		if (liveOnly && livePlaceholderEl) {
+			livePlaceholderEl.style.display = hasLiveScreen ? 'none' : 'flex';
+		}
+		hud.classList.toggle('paused', paused);
+		pauseBtn.textContent = paused ? 'Fortsetzen' : 'Pause';
+		finishBtn.style.display = keepOpen ? '' : 'none';
+		finishBtn.disabled = finished;
+		statusEl.className = '';
+		statsEl.textContent = '';
+		if (!p) {
+			textEl.textContent = 'Tests: warte auf Fortschritt ...';
+			fillEl.style.width = '0%';
+			currentTitleEl.textContent = 'Warte auf aktuellen Test ...';
+			currentTitleEl.title = '';
+			currentWhereEl.textContent = '';
+			statusEl.textContent = 'warte';
+			liveEl.textContent = '';
+			liveFillEl.style.width = '0%';
+			recentEl.textContent = ''; var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Tests abgeschlossen.'; recentEl.appendChild(e);
+			slowestEl.textContent = ''; var e2 = document.createElement('div'); e2.className = 'empty'; e2.textContent = 'Noch keine Messwerte.'; slowestEl.appendChild(e2);
+			specsEl.textContent = ''; var e3 = document.createElement('div'); e3.className = 'empty'; e3.textContent = 'Noch keine Spec-Daten.'; specsEl.appendChild(e3);
+			return;
+		}
+		var total = Number(p.total || 0);
+		var done = Number(p.completed || 0);
+		var remaining = Number(p.remaining || Math.max(0, total - done));
+		var pct = total > 0 ? Math.max(0, Math.min(100, 100 * done / total)) : 0;
+		fillEl.style.width = pct.toFixed(1) + '%';
+		var st = statusInfo(p);
+		statusEl.textContent = st.text;
+		statusEl.className = st.cls;
+		textEl.textContent = done + ' / ' + total + ' erledigt (' + pct.toFixed(1) + '%) · ' + remaining + ' offen';
+		if (p.current) {
+			currentTitleEl.textContent = shorten(p.current, 220);
+			currentTitleEl.title = p.currentTitlePath && p.currentTitlePath.length ? p.currentTitlePath.join(' › ') : p.current;
+			var where = [];
+			if (p.currentFile) where.push(shorten(p.currentFile, 90) + (p.currentLine ? ':' + p.currentLine : ''));
+			where.push('läuft seit ' + formatDuration(Number(p.currentElapsedMs || 0)));
+			if (p.currentSpec && Number(p.currentSpec.total || 0) > 0) where.push('Spec ' + Number(p.currentSpec.completed || 0) + '/' + Number(p.currentSpec.total || 0));
+			currentWhereEl.textContent = where.join(' · ');
+		} else if (p.done) {
+			currentTitleEl.textContent = Number(p.failedTotal || 0) > 0 ? 'Testlauf mit Fehlern beendet' : 'Alle Tests abgeschlossen';
+			currentTitleEl.title = '';
+			currentWhereEl.textContent = p.finishedAt ? 'beendet ' + new Date(p.finishedAt).toLocaleTimeString() : '';
+		} else {
+			currentTitleEl.textContent = 'Warte auf nächsten Test ...';
+			currentTitleEl.title = '';
+			currentWhereEl.textContent = '';
+		}
+		addStat('bestanden', Number(p.passed || 0), Number(p.passed || 0) > 0 ? 'pass' : '');
+		addStat('fehlgeschlagen', Number(p.failedTotal || 0), Number(p.failedTotal || 0) > 0 ? 'fail' : '');
+		if (Number(p.skipped || 0) > 0) addStat('übersprungen', Number(p.skipped || 0), 'skip');
+		if (Number(p.timedOut || 0) > 0) addStat('timeouts', Number(p.timedOut || 0), 'fail');
+		if (Number(p.interrupted || 0) > 0) addStat('abgebrochen', Number(p.interrupted || 0), 'fail');
+		addStat('Laufzeit', formatDuration(Number(p.elapsedMs || 0)));
+		if (!p.done && remaining > 0) addStat('ETA', p.etaMs !== null && typeof p.etaMs !== 'undefined' ? formatDuration(Number(p.etaMs)) : (done === 0 ? 'wird berechnet ...' : '–'));
+		if (Number(p.completed || 0) > 0) addStat('Ø/Test', formatDuration(Number(p.averageMs || 0)));
+		if (Number(p.specsTotal || 0) > 0) addStat('Specs', Number(p.specsCompleted || 0) + '/' + Number(p.specsTotal || 0));
+		if (Number(p.elapsedMs || 0) > 0 && Number(p.completed || 0) > 0) addStat('Tempo', (Number(p.completed) / (Number(p.elapsedMs) / 60000)).toFixed(1) + '/min');
+		if (p.updatedAt) addStat('Stand', new Date(p.updatedAt).toLocaleTimeString());
+		var live = state && state.live ? state.live : null;
+		if (live && live.label) {
+			var livePct = Number(live.percent || 0);
+			var liveEta = live.etaMs !== null && typeof live.etaMs !== 'undefined' ? ', ETA ' + formatDuration(Number(live.etaMs)) : '';
+			liveEl.textContent = (live.done ? 'Letzter Schritt: ' : 'Aktuell: ') + live.label + ': ' + Number(live.current || 0) + '/' + Number(live.total || 0) + ' (' + livePct + '%, ' + formatDuration(Number(live.elapsedMs || 0)) + liveEta + ')' + (live.detail ? ' — ' + live.detail : '');
+			liveFillEl.style.width = Math.max(0, Math.min(100, livePct)) + '%';
+		} else {
+			liveEl.textContent = '';
+			liveFillEl.style.width = '0%';
+		}
+		renderRecent(p);
+		renderSlowest(p);
+		renderSpecs(p);
+	}
+	function schedulePoll(ms) {
+		if (pollTimer) clearTimeout(pollTimer);
+		pollTimer = setTimeout(poll, ms);
+	}
+	async function poll() {
+		var delay = 500;
+		try {
+			var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+			var timer = controller ? setTimeout(function () { try { controller.abort(); } catch (e) {} }, 1500) : null;
+			var r = await fetch(api + '/state', { cache: 'no-store', signal: controller ? controller.signal : undefined });
+			if (timer) clearTimeout(timer);
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			render(await r.json());
+			pauseBtn.disabled = false;
+		} catch (e) {
+			serverOnline = false;
+			pauseBtn.disabled = true;
+			finishBtn.style.display = 'none';
+			statusEl.textContent = 'offline';
+			statusEl.className = 'offline';
+			textEl.textContent = 'Fortschrittsserver nicht erreichbar (' + api + ') · versuche Reconnect ...';
+			delay = 1000;
+		} finally {
+			schedulePoll(delay);
+		}
+	}
+	function vncStatusInfo() {
+		if (!vncLoadedOnce) return { disconnected: Date.now() - vncStartedAt > 8000, ready: false };
+		try {
+			var doc = frame.contentDocument;
+			if (!doc) return { disconnected: true, ready: false };
+			var status = doc.getElementById('noVNC_status');
+			var cls = '', stext = '';
+			if (status) {
+				cls = String(status.className || '');
+				stext = String(status.textContent || '').trim().toLowerCase();
+				if (/noVNC_status_error/i.test(cls)) return { disconnected: true, ready: false };
+				if (/^(?:disconnected|disconnected from server|connection (?:closed|lost)|failed to connect|connection failed|error:)/i.test(stext)) return { disconnected: true, ready: false };
+				if (/connecting|verbind|wird hergestellt/i.test(stext)) return { disconnected: false, ready: false };
+			}
+			var hasNoVnc = doc.getElementById('noVNC_screen') || doc.getElementById('noVNC_container') || doc.querySelector('[id^="noVNC_"]');
+			if (hasNoVnc) return { disconnected: false, ready: true };
+			var html = doc.documentElement ? String(doc.documentElement.innerHTML || '').slice(0, 4000) : '';
+			var bodyText = doc.body ? String(doc.body.innerText || doc.body.textContent || '') : '';
+			if (!html.trim() || /(?:ERR_|can't reach|refused|unavailable|502|503|failed to load)/i.test(bodyText)) return { disconnected: true, ready: false };
+			return { disconnected: false, ready: true };
+		} catch (e) {
+			return { disconnected: false, ready: true };
+		}
+	}
+	function vncIsDisconnected() { return vncStatusInfo().disconnected; }
+	var cachedFailure = null;
+	var lastWaitMessage = 'VNC verbindet ...';
+	function buildFailureInfo(meta) {
+		if (!meta) return 'Letzter Fehler';
+		var parts = [];
+		if (meta.title) parts.push(String(meta.title));
+		var loc = String(meta.specFile || '') + (meta.line ? ':' + meta.line : '');
+		if (loc) parts.push(loc);
+		if (meta.time) {
+			try { parts.push(new Date(meta.time).toLocaleTimeString()); } catch (e) {}
+		}
+		var text = 'Letzter Fehler: ' + parts.join(' · ');
+		if (meta.firstErrorLine) text += ' — ' + String(meta.firstErrorLine).slice(0, 300);
+		return text;
+	}
+	function refreshOverlayContent(message) {
+		if (message) lastWaitMessage = message;
+		if (cachedFailure && cachedFailure.url) {
+			if (failureImgEl.getAttribute('src') !== cachedFailure.url) failureImgEl.src = cachedFailure.url;
+			failureImgEl.style.display = 'block';
+			failureMetaEl.style.display = 'block';
+			failureMetaEl.textContent = cachedFailure.infoText;
+			if (spinnerEl) spinnerEl.style.display = 'none';
+			overlayTextEl.textContent = 'Verbindung verloren – letzter Fehlerstand:';
+		} else {
+			if (failureImgEl) failureImgEl.style.display = 'none';
+			if (failureMetaEl) failureMetaEl.style.display = 'none';
+			if (spinnerEl) spinnerEl.style.display = '';
+			overlayTextEl.textContent = lastWaitMessage;
+		}
+	}
+	function applyFailureState(failure) {
+		if (!failure || !failure.available) return;
+		var version = String(failure.mtimeMs || '') + '|' + String((failure.meta && failure.meta.time) || '');
+		if (cachedFailure && cachedFailure.version === version) {
+			cachedFailure.meta = failure.meta || cachedFailure.meta;
+			cachedFailure.infoText = buildFailureInfo(cachedFailure.meta);
+			if (stageEl && !stageEl.classList.contains('vnc-ready')) refreshOverlayContent();
+			return;
+		}
+		var ts = encodeURIComponent(String(failure.mtimeMs || Date.now()));
+		fetch(api + '/latest-failure.png?ts=' + ts, { cache: 'no-store' }).then(function (r) {
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			return r.blob();
+		}).then(function (blob) {
+			if (cachedFailure && cachedFailure.url) { try { URL.revokeObjectURL(cachedFailure.url); } catch (e) {} }
+			cachedFailure = {
+				version: version,
+				url: URL.createObjectURL(blob),
+				meta: failure.meta || null,
+				infoText: buildFailureInfo(failure.meta)
+			};
+			if (stageEl && !stageEl.classList.contains('vnc-ready')) refreshOverlayContent();
+		}).catch(function () {});
+	}
+	function setVncReady(ready, message) {
+		if (stageEl) stageEl.classList.toggle('vnc-ready', !!ready);
+		if (!ready) refreshOverlayContent(message || lastWaitMessage);
+	}
+	function reconnectVnc() {
+		if (vncReconnectBusy) return;
+		vncReconnectBusy = true;
+		setVncReady(false, 'VNC verbindet neu ...');
+		try {
+			var sep = vncBaseSrc.indexOf('?') === -1 ? '?' : '&';
+			frame.src = vncBaseSrc + sep + 'reconnect=' + Date.now();
+			vncLoadedOnce = false;
+			vncStartedAt = Date.now();
+		} catch (e) {}
+		setTimeout(function () { vncReconnectBusy = false; }, 5000);
+		poll();
+	}
+	setInterval(function () {
+		if (liveOnly) return;
+		if (navigator.onLine === false) {
+			setVncReady(false, 'Netzwerk offline – VNC verbindet neu ...');
+			return;
+		}
+		var info = vncStatusInfo();
+		if (info.ready || vncLoadedOnce) {
+			setVncReady(true);
+			if (!info.disconnected) vncDisconnectedChecks = 0;
+		}
+		if (info.disconnected) {
+			vncDisconnectedChecks++;
+			if (vncDisconnectedChecks >= 8) {
+				vncDisconnectedChecks = 0;
+				reconnectVnc();
+			}
+		}
+	}, 500);
+	window.addEventListener('offline', function () {
+		serverOnline = false;
+		if (!liveOnly) setVncReady(false, 'Netzwerk offline – VNC verbindet neu ...');
+		statusEl.textContent = 'offline';
+		statusEl.className = 'offline';
+	});
+	window.addEventListener('online', function () {
+		if (!liveOnly && vncIsDisconnected()) reconnectVnc();
+		poll();
+	});
+	pauseBtn.addEventListener('click', async function () {
+		if (busy) return;
+		busy = true;
+		pauseBtn.disabled = true;
+		try {
+			var endpoint = paused ? '/resume' : '/pause';
+			var r = await fetch(api + endpoint, { method: 'POST' });
+			if (r.ok) render(await r.json());
+		} catch (e) {}
+		busy = false;
+		await poll();
+	});
+	finishBtn.addEventListener('click', async function () {
+		if (busy) return;
+		busy = true;
+		finishBtn.disabled = true;
+		try {
+			var r = await fetch(api + '/finish', { method: 'POST' });
+			if (r.ok) {
+				render(await r.json());
+				textEl.textContent = 'Testlauf wird beendet ...';
+			}
+		} catch (e) {}
+		busy = false;
+	});
+	poll();
+})();
+</script>
+</body>
+</html>

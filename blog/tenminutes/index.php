@@ -26,7 +26,7 @@ function tm_parse_sim_date(?string $raw): ?DateTimeImmutable {
 }
 
 $simRaw = $_GET['date'] ?? $_GET['datum'] ?? null;
-$today = tm_parse_sim_date($simRaw) ?? new DateTimeImmutable('today');
+$today = tm_parse_sim_date(is_string($simRaw) ? $simRaw : null) ?? new DateTimeImmutable('today');
 $monthDay = $today->format('m-d');
 $showSnow = $monthDay === '12-24';
 $showSanta = $monthDay === '12-24';
@@ -43,7 +43,8 @@ $todayDay = $isDecember2026 ? (int) $today->format('j') : 0;
 
 // Date-gated labels are generated per day, so they cannot live as fixed
 // keys in lang/de/index.php; format them server-side instead.
-$isDe = (function_exists('tm_lang') ? tm_lang() : strtolower((string) ($_GET['lang'] ?? ($_COOKIE['tm_lang'] ?? '')))) === 'de';
+$fallbackLang = $_GET['lang'] ?? ($_COOKIE['tm_lang'] ?? '');
+$isDe = (function_exists('tm_lang') ? tm_lang() : strtolower(is_string($fallbackLang) ? $fallbackLang : '')) === 'de';
 $lockedLabel = $isDe ? 'Gesperrt' : 'Locked';
 $sectionPrefix = $isDe ? 'Abschnitt ' : 'Section ';
 $monthNames = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
