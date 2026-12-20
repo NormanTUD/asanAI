@@ -19,7 +19,7 @@ module.exports = defineConfig({
 	fullyParallel: false,
 	workers,
 	retries: 0,
-	maxFailures: (process.env.E2E_KEEP_GOING === '0' || process.env.E2E_FAIL_FAST === '1') ? 1 : 0,
+	maxFailures: process.env.E2E_FAIL_FAST === '1' ? 1 : 0,
 	globalSetup: require.resolve('./global-setup.js'),
 	reporter: [
 		[progressReporter, { file: process.env.E2E_PROGRESS_FILE || '' }],

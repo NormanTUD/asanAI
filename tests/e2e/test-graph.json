@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedBy": "tests/e2e/build-test-graph.mjs",
-  "sourceHash": "d4d102e38c9eca205cfdd4c15f1ba590fcfe01517b3d9a63a3c5afd270e49e47",
+  "sourceHash": "9963b023a1666098ce70b0e4ae788d54f46dd4a41ffffc4d14201f4ac3eaffeb",
   "summary": {
     "specs": 34,
-    "tests": 142,
+    "tests": 146,
     "backendSpecs": 23,
     "frontendSpecs": 11,
     "completeSpecs": 20,
@@ -361,6 +361,54 @@
           "file": "backend/01-error-log-api-security.spec.js",
           "line": 74,
           "title": "gültige erlaubte Berichte werden als Klartext-.txt gespeichert",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:115",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 115,
+          "title": "Parallele gültige Fehlerberichte erhalten eindeutige Dateinamen und exakte Inhalte",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:169",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 169,
+          "title": "Ungültige, fremde und übergroße Fehlerberichte hinterlassen keine Dateien oder Teilreste",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:203",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 203,
+          "title": "Gespeicherte Fehlerberichte werden text/plain ausgeliefert und Log-Pfade bleiben geschützt",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:246",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 246,
+          "title": "Dateinamengenerierung bleibt kollisionssicher und auf 100 Versuche begrenzt",
           "resources": [
             {
               "id": "debuglogs",

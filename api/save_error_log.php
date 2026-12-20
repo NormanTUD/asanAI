@@ -101,12 +101,6 @@
 			try {
 				// Store as plain text, never as .html: the report is only read by an
 				// admin behind basic auth, and serving it as text/plain rules out stored XSS.
-				try {
-					$filename = bin2hex(random_bytes(16)) . '.txt';
-				} catch (Throwable $e) {
-					$filename = hash('sha256', uniqid('', true) . getmypid() . mt_rand()) . '.txt';
-				}
-
 				$unallowed_tags = checkElementsInAllowedTypes($html_code);
 				if (count($unallowed_tags)) {
 					$joined_allowed_tags = join(", ", $GLOBALS["allowed_types"]);
@@ -114,14 +108,36 @@
 
 					$GLOBALS['error_messages'][] = "Contains unallowed_tags: " . $joined_unallowed_tags . " , allowed, (" . $joined_allowed_tags . ").";
 				} else {
-					$file_path = $log_dir . '/' . $filename;
-					file_put_contents($file_path, $html_code);
+					$file_path = null;
+					for ($attempt = 0; $attempt < 100; $attempt++) {
+						try {
+							$filename = bin2hex(random_bytes(16)) . '.txt';
+						} catch (Throwable $e) {
+							$filename = hash('sha256', uniqid('', true) . getmypid() . mt_rand() . $attempt) . '.txt';
+						}
+						$candidate_path = $log_dir . '/' . $filename;
+						if (file_exists($candidate_path)) {
+							continue;
+						}
+						$handle = @fopen($candidate_path, 'xb');
+						if ($handle === false) {
+							continue;
+						}
+						$written = fwrite($handle, $html_code);
+						fclose($handle);
+						if ($written === false || $written !== strlen($html_code)) {
+							@unlink($candidate_path);
+							continue;
+						}
+						$file_path = $candidate_path;
+						break;
+					}
 
-					if (file_exists($file_path)) {
+					if ($file_path !== null && file_exists($file_path)) {
 						echo json_encode(array("status" => "success", "message" => "Report saved successfully."));
 						return;
 					}
-					$GLOBALS['error_messages'][] = "Failed to save the report to the log file directory.";
+					$GLOBALS['error_messages'][] = "Failed to save the report after 100 unique filename attempts.";
 				}
 			} catch (Exception $e) {
 				$GLOBALS['error_messages'][] = "An error occurred while saving the report.";

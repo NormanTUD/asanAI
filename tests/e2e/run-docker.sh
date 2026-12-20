@@ -14,7 +14,7 @@ KEEP_OPEN=0
 CHANGED=0
 CHANGED_BASE="${E2E_CHANGED_BASE:-}"
 COMPLETE="${E2E_COMPLETE:-0}"
-KEEP_GOING="${E2E_KEEP_GOING:-1}"
+FAIL_FAST="${E2E_FAIL_FAST:-0}"
 CI_MODE=0
 FORCE_BUILD=0
 PARALLEL=
@@ -89,8 +89,7 @@ Wichtige Umgebungsvariablen:
   E2E_LOCK_TIMEOUT_MS=600000    Timeout für gemeinsame Ressourcen-Locks
   E2E_RESOURCE_LOCKS=0          Ressourcen-Locks deaktivieren (nur zum Debuggen)
   E2E_COMPLETE=1                Entspricht --complete
-  E2E_KEEP_GOING=0              Standard deaktivieren und beim ersten Fehler stoppen
-  E2E_FAIL_FAST=1               Entspricht --fail-fast / --stop-on-failure
+  E2E_FAIL_FAST=1               Beim ersten Fehler stoppen (Standard: alle Tests laufen)
   E2E_DEBUG_LOGS=1              Apache-/VNC-Logs bei Fehlern ausgeben
   E2E_VERBOSE_LOGS=1            Ausführlichere Testdiagnosen
   E2E_VERBOSE_CONSOLE=1         Zusätzliche Browser-Konsolenlogs
@@ -163,8 +162,8 @@ for arg in "$@"; do
 		--no-live|--no_live) LIVE=0 ;;
 		--ci) CI_MODE=1 ;;
 		--complete|--complete-all) COMPLETE=1 ;;
-		--keep-going|--keep_going|--continue-on-failure|--continue_on_failure) KEEP_GOING=1 ;;
-		--fail-fast|--fail_fast|--stop-on-failure|--stop_on_failure) KEEP_GOING=0 ;;
+		--keep-going|--keep_going|--continue-on-failure|--continue_on_failure) FAIL_FAST=0 ;;
+		--fail-fast|--fail_fast|--stop-on-failure|--stop_on_failure) FAIL_FAST=1 ;;
 		--parallel) PARALLEL=auto ;;
 		--parallel=*) PARALLEL="${arg#*=}" ;;
 		--jobs=*) PARALLEL="${arg#*=}" ;;
@@ -265,7 +264,7 @@ RUN_ARGS=(
 	-v "$ROOT/tests/e2e/docker-entrypoint.sh:/usr/local/bin/asanai-e2e-entrypoint:ro"
 	-e "E2E_SCOPE=${SCOPE}"
 	-e "E2E_WORKERS=${WORKERS}"
-	-e "E2E_KEEP_GOING=${KEEP_GOING}"
+	-e "E2E_FAIL_FAST=${FAIL_FAST}"
 	-e E2E_XVFB=1
 )
 if [ "$CI_MODE" = "1" ]; then
