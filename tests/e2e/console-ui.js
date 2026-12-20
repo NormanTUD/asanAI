@@ -5,7 +5,15 @@ const useTransient = isTTY
 	&& process.env.E2E_VERBOSE_LOGS !== '1';
 
 let progressVisible = false;
+let renderedLines = 0;
 let cursorHidden = false;
+const GRADIENT_STOPS = [
+	[168, 85, 247],
+	[59, 130, 246],
+	[6, 182, 212],
+	[34, 197, 94],
+	[132, 204, 22]
+];
 
 const code = (value) => (useColor ? `\x1b[${value}m` : '');
 const wrap = (value, text) => (useColor ? `${code(value)}${text}${code(0)}` : String(text));
@@ -39,8 +47,12 @@ function truncateAnsi(text, maxColumns) {
 
 function clearProgress() {
 	if (!useTransient || !progressVisible) return;
-	process.stdout.write('\r\x1b[2K');
+	const count = Math.max(1, renderedLines);
+	process.stdout.write('\r');
+	for (let index = 1; index < count; index++) process.stdout.write('\x1b[1A');
+	process.stdout.write('\x1b[J');
 	progressVisible = false;
+	renderedLines = 0;
 }
 
 function start() {
@@ -58,16 +70,18 @@ function stop() {
 	}
 }
 
-function drawProgress(line) {
+function drawProgress(lines) {
 	if (!useTransient) return;
 	const columns = Math.max(40, Number(process.stdout.columns) || 120);
-	process.stdout.write(`\r\x1b[2K${truncateAnsi(line, columns - 1)}`);
+	const items = (Array.isArray(lines) ? lines : [lines]).map((line) => truncateAnsi(line, columns - 1));
+	clearProgress();
+	process.stdout.write(items.join('\n'));
+	renderedLines = items.length;
 	progressVisible = true;
 }
 
 function logPermanent(message) {
-	if (useTransient) process.stdout.write('\r\x1b[2K');
-	progressVisible = false;
+	if (useTransient) clearProgress();
 	process.stdout.write(`${String(message)}\n`);
 }
 
@@ -76,18 +90,33 @@ function logProblem(kind, message) {
 	logPermanent(wrap(color, String(message)));
 }
 
+function gradientRgb(ratio) {
+	const t = Math.max(0, Math.min(1, Number(ratio) || 0)) * (GRADIENT_STOPS.length - 1);
+	const index = Math.min(GRADIENT_STOPS.length - 2, Math.floor(t));
+	const local = t - index;
+	return GRADIENT_STOPS[index].map((value, channel) => Math.round(value + (GRADIENT_STOPS[index + 1][channel] - value) * local));
+}
+
+function rgbTo256(rgb) {
+	const levels = [0, 95, 135, 175, 215, 255];
+	const nearest = (value) => {
+		let best = 0;
+		for (let i = 1; i < levels.length; i++) {
+			if (Math.abs(levels[i] - value) < Math.abs(levels[best] - value)) best = i;
+		}
+		return best;
+	};
+	return 16 + 36 * nearest(rgb[0]) + 6 * nearest(rgb[1]) + nearest(rgb[2]);
+}
+
 function barCell(index, width) {
 	if (!useColor) return '█';
 	const ratio = width > 1 ? Math.min(1, Math.max(0, index / (width - 1))) : 0;
-	const start = [56, 189, 248];
-	const end = [52, 211, 153];
-	const rgb = start.map((value, channel) => Math.round(value + (end[channel] - value) * ratio));
+	const rgb = gradientRgb(ratio);
 	if (/truecolor|24bit/i.test(process.env.COLORTERM || '')) {
 		return `\x1b[38;2;${rgb[0]};${rgb[1]};${rgb[2]}m█`;
 	}
-	const levels = [45, 44, 43, 42, 41, 40, 39];
-	const colorIndex = levels[Math.min(levels.length - 1, Math.round(ratio * (levels.length - 1)))];
-	return `\x1b[38;5;${colorIndex}m█`;
+	return `\x1b[38;5;${rgbTo256(rgb)}m█`;
 }
 
 module.exports = {
@@ -105,6 +134,7 @@ module.exports = {
 	drawProgress,
 	logPermanent,
 	logProblem,
+	stripAnsi,
 	barCell
 };
 

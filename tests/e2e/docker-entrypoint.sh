@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+info() { if [ "${E2E_VERBOSE_LOGS:-0}" = "1" ]; then printf '%s\n' "$*"; fi; }
 
 cleanup() {
 	trap - INT TERM
@@ -42,6 +43,7 @@ export E2E_JSON_REPORT=/var/www/html/e2e-artifacts/playwright-report.json
 export E2E_BASE_URL=http://localhost/
 export XDEBUG_MODE=coverage
 export E2E_DEBUGLOG_DIR=/var/www/html/debuglogs
+export E2E_DURATIONS_FILE=/var/www/html/e2e-artifacts/test-durations.json
 export E2E_WORKERS="${E2E_WORKERS:-1}"
 rm -rf /tmp/asanai-e2e-locks
 export E2E_TEST_GRAPH=/var/www/html/e2e-artifacts/test-graph.json
@@ -66,7 +68,7 @@ generate_test_stats() {
 		node /var/www/html/tests/e2e/test-stats.mjs \
 			--report=/var/www/html/e2e-artifacts/playwright-report.json \
 			--groups=/var/www/html/tests/e2e/spec-groups.json \
-			--out-dir=/var/www/html/e2e-artifacts || true
+			--out-dir=/var/www/html/e2e-artifacts >/tmp/asanai-test-stats.log 2>&1 || true
 	fi
 }
 
@@ -91,7 +93,7 @@ start_control_server() {
 		sleep 0.2
 	done
 	if [ "${E2E_HEADED:-0}" != "1" ]; then
-		echo "Live browser view: http://127.0.0.1:${E2E_HOST_CONTROL_PORT:-6081}/live?run=$(date +%s)"
+		info "Live browser view: http://127.0.0.1:${E2E_HOST_CONTROL_PORT:-6081}/live?run=$(date +%s)"
 	fi
 }
 
@@ -190,6 +192,23 @@ is_complete_spec() {
 	local rel="${1#specs/}"
 	grep -Fxq "$rel" "$COMPLETE_LIST_FILE" 2>/dev/null
 }
+order_specs_file() {
+	local input="$1"
+	local first="${2:-}"
+	if [ ! -s "$input" ] || [ ! -f /var/www/html/tests/e2e/order-tests.mjs ]; then
+		cat "$input" 2>/dev/null || true
+		return 0
+	fi
+	local output=/tmp/asanai-order-output.txt
+	local plan=/var/www/html/e2e-artifacts/test-order.json
+	local cmd=(node /var/www/html/tests/e2e/order-tests.mjs --input="$input" --graph="$E2E_TEST_GRAPH" --durations="$E2E_DURATIONS_FILE" --plan-out="$plan")
+	if [ -n "$first" ]; then cmd+=(--first="$first"); fi
+	if "${cmd[@]}" > "$output" 2>/tmp/asanai-order-error.log && [ -s "$output" ]; then
+		cat "$output"
+	else
+		cat "$input"
+	fi
+}
 SELECTED_SPECS=()
 HAS_SELECTION=0
 if [ -n "${E2E_CHANGED_FILES_FILE:-}" ] && [ -f "$E2E_CHANGED_FILES_FILE" ]; then
@@ -205,7 +224,7 @@ if [ -n "${E2E_CHANGED_FILES_FILE:-}" ] && [ -f "$E2E_CHANGED_FILES_FILE" ]; the
 		SELECTED_SPECS=("${FILTERED_SELECTED[@]}")
 	fi
 	if [ "${#SELECTED_SPECS[@]}" -eq 0 ] && [ "${E2E_ONLY_FAILED:-0}" != "1" ]; then
-		echo "[Changed] Keine relevanten Tests für die geänderten Dateien – nichts zu tun."
+		info "[Changed] Keine relevanten Tests für die geänderten Dateien – nichts zu tun."
 		exit 0
 	fi
 fi
@@ -224,7 +243,7 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" = "1" ]; then
 	RUN_ONLY_FAILED_DONE=0
 	if [ "${E2E_ONLY_FAILED:-0}" = "1" ]; then
 		GREP_PATTERN="$(node -e 'const fs=require("fs"); const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const t=String(j.title||""); process.stdout.write(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));' "$RESUME_FILE")"
-		echo "[OnlyFailed] Führe nur fehlgeschlagenen Test aus: ${RESUME_SPEC} › ${RESUME_TITLE}"
+		info "[OnlyFailed] Führe nur fehlgeschlagenen Test aus: ${RESUME_SPEC} › ${RESUME_TITLE}"
 		PLAY_ARGS+=("specs/$RESUME_SPEC" "--grep" "$GREP_PATTERN")
 		RUN_ONLY_FAILED_DONE=1
 	fi
@@ -249,7 +268,7 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" = "1" ]; then
 		done
 		if [ "${#RESUME_FILES[@]}" -eq 0 ]; then
 			if [ "$HAS_SELECTION" = "1" ] && [ "${#SELECTED_SPECS[@]}" -gt 0 ]; then
-				echo "[Changed] Letzter Fehler liegt außerhalb der relevanten Auswahl; starte relevante Tests von Anfang."
+				info "[Changed] Letzter Fehler liegt außerhalb der relevanten Auswahl; starte relevante Tests von Anfang."
 				RESUME_FILES=("${SELECTED_SPECS[@]}")
 			else
 				echo "FEHLER: Spec $RESUME_SPEC nicht im Bereich ${E2E_SCOPE:-all} gefunden." >&2
@@ -262,18 +281,20 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" = "1" ]; then
 			for spec in "${RESUME_FILES[@]}"; do
 				if is_complete_spec "$spec"; then
 					SKIPPED_RESUME_COMPLETE=$((SKIPPED_RESUME_COMPLETE + 1))
-					echo "[Complete] Übersprungen (mit --complete ausführen): $spec"
+					info "[Complete] Übersprungen (mit --complete ausführen): $spec"
 				else
 					FILTERED_RESUME+=("$spec")
 				fi
 			done
 			RESUME_FILES=("${FILTERED_RESUME[@]}")
 			if [ "${#RESUME_FILES[@]}" -eq 0 ]; then
-				echo "[Complete] Keine schnellen Folge-Specs mehr – zum Fortsetzen inkl. Complete-Specs --complete verwenden."
+				info "[Complete] Keine schnellen Folge-Specs mehr – zum Fortsetzen inkl. Complete-Specs --complete verwenden."
 				exit 0
 			fi
 		fi
-		echo "[Resume] Setze fort ab ${RESUME_SPEC} (${#RESUME_FILES[@]} Spec-Dateien, inkl. fehlgeschlagenem Test: ${RESUME_TITLE})"
+		printf '%s\n' "${RESUME_FILES[@]}" > /tmp/asanai-order-input.txt
+		mapfile -t RESUME_FILES < <(order_specs_file /tmp/asanai-order-input.txt "specs/$RESUME_SPEC")
+		info "[Resume] Setze fort ab ${RESUME_SPEC} (${#RESUME_FILES[@]} Spec-Dateien, inkl. fehlgeschlagenem Test: ${RESUME_TITLE})"
 		PLAY_ARGS+=("${RESUME_FILES[@]}")
 	fi
 fi
@@ -282,7 +303,7 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" != "1" ] && [ "$HAS_SELECTION" = "1" ] && 
 		FILTERED_SELECTED=()
 		for spec in "${SELECTED_SPECS[@]}"; do
 			if is_complete_spec "$spec"; then
-				echo "[Complete] Übersprungen (mit --complete ausführen): $spec"
+				info "[Complete] Übersprungen (mit --complete ausführen): $spec"
 			else
 				FILTERED_SELECTED+=("$spec")
 			fi
@@ -290,10 +311,12 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" != "1" ] && [ "$HAS_SELECTION" = "1" ] && 
 		SELECTED_SPECS=("${FILTERED_SELECTED[@]}")
 	fi
 	if [ "${#SELECTED_SPECS[@]}" -eq 0 ]; then
-		echo "[Complete] Alle relevanten Specs sind als Complete markiert – mit --complete ausführen. Nichts zu tun."
+		info "[Complete] Alle relevanten Specs sind als Complete markiert – mit --complete ausführen. Nichts zu tun."
 		exit 0
 	fi
-	echo "[Changed] Führe ${#SELECTED_SPECS[@]} relevante Spec-Datei(en) aus."
+	printf '%s\n' "${SELECTED_SPECS[@]}" > /tmp/asanai-order-input.txt
+	mapfile -t SELECTED_SPECS < <(order_specs_file /tmp/asanai-order-input.txt)
+	info "[Changed] Führe ${#SELECTED_SPECS[@]} relevante Spec-Datei(en) aus."
 	PLAY_ARGS+=("${SELECTED_SPECS[@]}")
 fi
 if [ "${E2E_CONTINUE_FROM_FAILED:-0}" != "1" ] && [ "$HAS_SELECTION" != "1" ]; then
@@ -321,10 +344,12 @@ if [ "${E2E_CONTINUE_FROM_FAILED:-0}" != "1" ] && [ "$HAS_SELECTION" != "1" ]; t
 				fi
 			done
 			DEFAULT_SPECS=("${FILTERED_DEFAULT[@]}")
-			echo "[Complete] ${SKIPPED_COMPLETE} langsame/Complete-Specs übersprungen (mit --complete ausführen)."
+			info "[Complete] ${SKIPPED_COMPLETE} langsame/Complete-Specs übersprungen (mit --complete ausführen)."
 		fi
 		if [ "${#DEFAULT_SPECS[@]}" -gt 0 ]; then
-			echo "[Run] Standard-Suite: ${#DEFAULT_SPECS[@]} relativ schnelle Specs (Scope: ${E2E_SCOPE:-all})."
+			printf '%s\n' "${DEFAULT_SPECS[@]}" > /tmp/asanai-order-input.txt
+			mapfile -t DEFAULT_SPECS < <(order_specs_file /tmp/asanai-order-input.txt)
+			info "[Run] Standard-Suite: ${#DEFAULT_SPECS[@]} relativ schnelle Specs (Scope: ${E2E_SCOPE:-all})."
 			PLAY_ARGS+=("${DEFAULT_SPECS[@]}")
 		fi
 	fi
@@ -388,9 +413,9 @@ if [ "${E2E_HEADED:-0}" = "1" ] || [ "${E2E_LIVE:-0}" = "1" ]; then
 	HOLD="${E2E_HOLD_SECONDS:-30}"
 	if [ "$HOLD" != "0" ]; then
 		if [ "${E2E_HEADED:-0}" = "1" ]; then
-			echo "Headed browser bleibt noch ${HOLD}s unter http://localhost:${E2E_HOST_VNC_PORT:-6080}/asanai-control.html sichtbar..."
+			info "Headed browser bleibt noch ${HOLD}s unter http://localhost:${E2E_HOST_VNC_PORT:-6080}/asanai-control.html sichtbar..."
 		else
-			echo "Live-Ansicht bleibt noch ${HOLD}s unter http://localhost:${E2E_HOST_CONTROL_PORT:-6081}/live sichtbar..."
+			info "Live-Ansicht bleibt noch ${HOLD}s unter http://localhost:${E2E_HOST_CONTROL_PORT:-6081}/live sichtbar..."
 		fi
 		sleep "$HOLD"
 	fi

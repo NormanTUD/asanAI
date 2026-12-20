@@ -75,6 +75,9 @@ class ProgressReporter {
 		this.resumeFailureFile = path.join(path.dirname(this.file), 'failure-screenshots', 'last-failed-test.json');
 		this.timingsFile = process.env.E2E_TIMINGS_FILE || path.join(path.dirname(this.file), 'test-timings.jsonl');
 		this.failureLogDir = process.env.E2E_FAILURE_LOG_DIR || path.join(path.dirname(this.file), 'failure-logs');
+		this.durationsFile = process.env.E2E_DURATIONS_FILE || path.join(path.dirname(this.file), 'test-durations.json');
+		this.durations = this.loadDurations();
+		this.liveOutput = null;
 		this.failures = [];
 		this.firstFailure = null;
 		this.counts = { passed: 0, failed: 0, skipped: 0, timedOut: 0, interrupted: 0, other: 0 };
@@ -86,6 +89,41 @@ class ProgressReporter {
 		this.spinnerIndex = 0;
 		this.lastProgressWrite = 0;
 		this.hadError = false;
+	}
+
+	loadDurations() {
+		try {
+			const parsed = JSON.parse(fs.readFileSync(this.durationsFile, 'utf8'));
+			if (parsed && typeof parsed === 'object' && parsed.tests && typeof parsed.tests === 'object') {
+				return { schemaVersion: 1, tests: parsed.tests };
+			}
+		} catch (e) {}
+		return { schemaVersion: 1, tests: {} };
+	}
+
+	writeDurations() {
+		try {
+			fs.mkdirSync(path.dirname(this.durationsFile), { recursive: true });
+			const tmp = this.durationsFile + '.tmp.' + process.pid;
+			fs.writeFileSync(tmp, JSON.stringify({
+				schemaVersion: 1,
+				updatedAt: new Date().toISOString(),
+				tests: this.durations.tests
+			}, null, 2) + '\n');
+			fs.renameSync(tmp, this.durationsFile);
+		} catch (e) {}
+	}
+
+	recordDuration(meta, status, durationMs) {
+		if (!meta || !meta.specFile || !meta.title) return;
+		if (status === 'skipped') return;
+		const key = `${meta.specFile}|${meta.title}`;
+		this.durations.tests[key] = {
+			durationMs: Math.max(0, Math.round(Number(durationMs) || 0)),
+			status,
+			updatedAt: new Date().toISOString()
+		};
+		this.writeDurations();
 	}
 
 	workerIndexFrom(result) {
@@ -110,6 +148,7 @@ class ProgressReporter {
 				currentStartedAt: null,
 				currentStartedMs: null,
 				last: null,
+				liveOutput: '',
 				passed: 0,
 				failed: 0,
 				skipped: 0
@@ -212,6 +251,12 @@ class ProgressReporter {
 		return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
 	}
 
+	formatElapsed(ms) {
+		const value = Math.max(0, Number(ms) || 0);
+		if (value < 60000) return `${(value / 1000).toFixed(1)}s`;
+		return this.formatDuration(value);
+	}
+
 	currentSpecOrdinal() {
 		const index = this.specOrder.indexOf(this.currentFile);
 		return index >= 0 ? index + 1 : 0;
@@ -227,7 +272,7 @@ class ProgressReporter {
 		const average = completed > 0 ? elapsed / completed : 0;
 		const eta = completed > 0 && remaining > 0 ? Math.round(average * remaining) : (remaining === 0 ? 0 : null);
 		const columns = Math.max(40, Number(process.stdout.columns) || 120);
-		const barWidth = columns >= 130 ? 26 : columns >= 100 ? 20 : columns >= 70 ? 14 : 10;
+		const barWidth = columns >= 130 ? 32 : columns >= 100 ? 26 : columns >= 70 ? 18 : 12;
 		const filled = Math.round(ratio * barWidth);
 		let bar = '';
 		for (let index = 0; index < filled; index++) bar += ui.barCell(index, barWidth);
@@ -245,20 +290,39 @@ class ProgressReporter {
 		const activeWorkers = Array.from(this.workerStates.values())
 			.filter((worker) => worker.active)
 			.sort((a, b) => a.id - b.id);
-		const workerLabel = this.workerCount > 1 ? ` · ${ui.dim(`⚙ ${activeWorkers.length}/${this.workerCount} Worker`)}` : '';
-		const lead = activeWorkers[0] || null;
-		const currentFile = lead ? lead.currentFile : this.currentFile;
-		const currentLine = lead ? lead.currentLine : this.currentLine;
-		const currentTitle = lead ? lead.current : this.current;
-		const current = currentTitle
-			? `${currentFile}${currentLine ? ':' + currentLine : ''} › ${currentTitle}${activeWorkers.length > 1 ? ` (+${activeWorkers.length - 1})` : ''}`
-			: 'Bereit…';
+		const workerLabel = this.workerCount > 1 ? ` · ${ui.dim(`⚙ ${activeWorkers.length}/${this.workerCount}`)}` : '';
 		const etaLabel = eta !== null ? ` · ETA ${this.formatDuration(eta)}` : '';
-		return `${ui.cyan(spinner)} ${ui.dim('[')}${bar}${ui.dim(']')} ${ui.bold(`${completed}/${total}`)} ${ui.dim(`${Math.round(ratio * 100)}%`)} · ${counts.join(' ')}${workerLabel} · ${ui.dim(specLabel)} · ${ui.dim(`⏱ ${this.formatDuration(elapsed)}${etaLabel}`)} · ${ui.dim(current)}`;
+		return `${ui.cyan(spinner)} ${ui.dim('[')}${bar}${ui.dim(']')} ${ui.bold(`${completed}/${total}`)} ${ui.dim(`${Math.round(ratio * 100)}%`)} · ${counts.join(' ')}${workerLabel} · ${ui.dim(specLabel)} · ${ui.dim(`⏱ ${this.formatDuration(elapsed)}${etaLabel}`)}`;
+	}
+
+	buildInfoLine() {
+		const activeWorkers = Array.from(this.workerStates.values())
+			.filter((worker) => worker.active)
+			.sort((a, b) => a.id - b.id);
+		if (activeWorkers.length) {
+			const pieces = [];
+			for (const worker of activeWorkers.slice(0, this.workerCount > 1 ? 3 : 1)) {
+				const elapsed = Math.max(0, Date.now() - (worker.currentStartedMs || Date.now()));
+				const where = `${worker.currentFile || '?'}${worker.currentLine ? ':' + worker.currentLine : ''}`;
+				let piece = `${ui.cyan('▶')} ${ui.bold(`W${worker.id + 1}`)} ${ui.cyan(where)} › ${worker.current || '?'} ${ui.dim(`(${this.formatElapsed(elapsed)})`)}`;
+				if (worker.liveOutput) piece += ` ${ui.dim('· out:')} ${worker.liveOutput}`;
+				pieces.push(piece);
+			}
+			if (activeWorkers.length > 3) pieces.push(ui.dim(`+${activeWorkers.length - 3} weitere Worker`));
+			return pieces.join(ui.dim('  │  '));
+		}
+		if (this.last) {
+			const info = this.last.status === 'passed'
+				? ui.green('✓')
+				: (this.last.status === 'skipped' ? ui.yellow('⊘') : ui.red('✗'));
+			const where = `${this.last.specFile || '?'}${this.last.line ? ':' + this.last.line : ''}`;
+			return `${ui.dim('Letzter Test:')} ${info} ${where} › ${this.last.title || '?'} ${ui.dim(`(${this.formatElapsed(this.last.durationMs)})`)}`;
+		}
+		return ui.dim('Bereit für den nächsten Test …');
 	}
 
 	renderProgress() {
-		ui.drawProgress(this.buildProgressLine());
+		ui.drawProgress([this.buildProgressLine(), this.buildInfoLine()]);
 	}
 
 	formatFailure(entry) {
@@ -270,9 +334,9 @@ class ProgressReporter {
 			.map((line) => line.replace(/\s+$/, ''));
 		while (errorLines.length && !errorLines[0].trim()) errorLines.shift();
 		while (errorLines.length && !errorLines[errorLines.length - 1].trim()) errorLines.pop();
-		const visible = errorLines.slice(0, 14);
+		const visible = errorLines.slice(0, 40);
 		for (const rawLine of visible) {
-			const line = rawLine.length > 240 ? rawLine.slice(0, 239) + '…' : rawLine;
+			const line = rawLine.length > 400 ? rawLine.slice(0, 399) + '…' : rawLine;
 			lines.push(`  ${ui.red('│')} ${line}`);
 		}
 		if (errorLines.length > visible.length) {
@@ -327,6 +391,7 @@ class ProgressReporter {
 				currentTitlePath: worker.currentTitlePath,
 				currentStartedAt: worker.currentStartedAt,
 				currentElapsedMs: worker.active && worker.currentStartedMs ? Math.max(0, now - worker.currentStartedMs) : 0,
+				liveOutput: worker.liveOutput || '',
 				last: worker.last,
 				passed: worker.passed,
 				failed: worker.failed,
@@ -495,6 +560,43 @@ class ProgressReporter {
 		this.write();
 	}
 
+	handleOutput(chunk, test, result, stream) {
+		const text = typeof chunk === 'string' ? chunk : (chunk && typeof chunk.toString === 'function' ? chunk.toString('utf8') : String(chunk || ''));
+		const lines = ui.stripAnsi(text).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+		if (!lines.length) return;
+		let workerIndex = null;
+		const record = test ? (this.testRecordByObject.get(test) || null) : null;
+		if (record && Number.isFinite(Number(record.worker))) workerIndex = Number(record.worker);
+		if (workerIndex === null && result) workerIndex = this.workerIndexFrom(result);
+		if (workerIndex === null) {
+			const active = Array.from(this.workerStates.values()).filter((worker) => worker.active).sort((a, b) => a.id - b.id);
+			if (active.length) workerIndex = active[0].id;
+		}
+		const worker = workerIndex !== null ? this.ensureWorker(workerIndex) : null;
+		const lastLine = lines[lines.length - 1].slice(0, 260);
+		let visibleOutput = '';
+		for (const line of lines) {
+			if (/^\[failure-artifact\]/.test(line)) ui.logPermanent(ui.dim(line));
+			else if (/^\[browser /.test(line)) ui.logProblem(/\[browser WARNING\]/.test(line) ? 'warning' : 'error', line);
+			else if (/^\[resume\] WARNUNG/.test(line)) ui.logProblem('warning', line);
+			else visibleOutput = line;
+		}
+		if (worker) {
+			worker.liveOutput = (stream === 'stderr' ? '! ' : '') + (visibleOutput || lastLine);
+		}
+		this.liveOutput = { worker: worker ? worker.id : 0, line: visibleOutput || lastLine, time: Date.now() };
+		if (process.env.E2E_VERBOSE_LOGS === '1' && visibleOutput) ui.logPermanent(ui.dim(`[${stream}] ${visibleOutput}`));
+		if (this.activeTests.size) this.renderProgress();
+	}
+
+	onStdOut(chunk, test, result) {
+		this.handleOutput(chunk, test, result, 'stdout');
+	}
+
+	onStdErr(chunk, test, result) {
+		this.handleOutput(chunk, test, result, 'stderr');
+	}
+
 	onTestBegin(test, result) {
 		const meta = this.testMeta(test);
 		const record = this.findTestRecord(test, meta);
@@ -509,6 +611,7 @@ class ProgressReporter {
 		worker.currentTitlePath = meta.titlePath;
 		worker.currentStartedAt = startedAt;
 		worker.currentStartedMs = startedMs;
+		worker.liveOutput = '';
 		record.status = 'running';
 		record.worker = workerIndex;
 		record.startedAt = startedAt;
@@ -634,6 +737,7 @@ class ProgressReporter {
 		else this.counts.other++;
 		const summary = this.summaryOf(test, result);
 		const meta = this.testMeta(test);
+		this.recordDuration(meta, status, summary.durationMs);
 		const record = this.findTestRecord(test, meta);
 		const rawWorker = result && typeof result === 'object'
 			? (result.parallelIndex !== undefined && result.parallelIndex !== null ? result.parallelIndex : result.workerIndex)
@@ -658,6 +762,7 @@ class ProgressReporter {
 		worker.currentTitlePath = [];
 		worker.currentStartedAt = null;
 		worker.currentStartedMs = null;
+		worker.liveOutput = '';
 		worker.last = {
 			title: summary.title,
 			specFile: summary.specFile,

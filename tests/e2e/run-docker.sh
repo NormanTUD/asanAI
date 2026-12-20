@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+info() { if [ "${E2E_VERBOSE_LOGS:-0}" = "1" ]; then printf '%s\n' "$*"; fi; }
 OUT="${E2E_OUT_DIR:-$ROOT/e2e-artifacts}"
 HEADED=0
 LIVE="${E2E_LIVE:-}"
@@ -100,7 +101,9 @@ Hinweis:
   Die Live-Ansicht hat die Tabs Live, Graph und Tests; der Graph wird aus
   tests/e2e/test-graph.config.json gebaut (node tests/e2e/build-test-graph.mjs).
   --parallel aktiviert mehrere Playwright-Worker; gemeinsame Testressourcen
-  werden über exklusive/geteilte Locks automatisch serialisiert.
+  werden über exklusive/geteilte Locks automatisch serialisiert. Die Reihenfolge
+  nutzt bisherige Dauern (e2e-artifacts/test-durations.json): schnelle
+  unabhängige Specs zuerst, langsame und abhängige Specs später.
   Unbekannte Argumente werden direkt an `playwright test` weitergegeben,
   z. B. Spec-Pfade, --grep, --max-failures oder --list.
 EOF
@@ -227,7 +230,6 @@ if [ "$CHANGED" = "1" ]; then
 	else
 		echo "WARN: --changed benötigt ein Git-Repository." >&2
 	fi
-	echo "[Changed] Geänderte Dateien: $(wc -l < "$CHANGED_FILE" | tr -d ' ') – relevante Tests werden automatisch gewählt."
 fi
 if [ "$CONTINUE_FROM_FAILED" = "1" ]; then
 	if [ ! -f "$OUT/last-failed-test.json" ] && [ -f "$OUT/failure-screenshots/last-failed-test.json" ]; then
@@ -291,14 +293,14 @@ fi
 if [ "$HEADED" = "1" ]; then
 	VNC_PORT="${E2E_VNC_PORT:-6080}"
 	RUN_ARGS+=(-e E2E_HEADED=1 -e "E2E_HOST_VNC_PORT=${VNC_PORT}" -p "127.0.0.1:${VNC_PORT}:6080")
-	echo "Starte Container... die VNC-URL erscheint, sobald Xvfb/noVNC bereit sind."
+	info "Starte Container... die VNC-URL erscheint, sobald Xvfb/noVNC bereit sind."
 elif [ "$LIVE" = "1" ]; then
-	echo "Starte Container... die Live-URL erscheint, sobald der Control-Server bereit ist."
+	info "Starte Container... die Live-URL erscheint, sobald der Control-Server bereit ist."
 fi
 
-echo "E2E-Bereich: ${SCOPE} (backend = Server/API/Sicherheit, frontend = Toolkit/UI/Features)"
+info "E2E-Bereich: ${SCOPE} (backend = Server/API/Sicherheit, frontend = Toolkit/UI/Features)"
 if [ "$WORKERS" -gt 1 ]; then
-	echo "Parallel: ${WORKERS} Worker mit ressourcenbewussten Test-Locks (gemeinsame Testzustände werden serialisiert)."
+	info "Parallel: ${WORKERS} Worker mit ressourcenbewussten Test-Locks (gemeinsame Testzustände werden serialisiert)."
 fi
 set +e
 docker run "${RUN_ARGS[@]}" asanai-e2e "${PLAY_ARGS[@]}"

@@ -255,13 +255,12 @@ function attachConsole(page, testInfo) {
 	if (!page.__asanaiE2EMessageCounts) page.__asanaiE2EMessageCounts = new Map();
 
 	const fail = (kind, text) => {
-		if (page.__asanaiClosingForFatalError) return;
 		const message = `[browser ${kind}][${label}] ${text}`;
 		const allowed = page.__asanaiAllowBrowserErrors || process.env.E2E_ALLOW_BROWSER_ERRORS === '1';
 		const count = (page.__asanaiE2EMessageCounts.get(message) || 0) + 1;
 		page.__asanaiE2EMessageCounts.set(message, count);
 		if (count === 1) {
-			if (process.env.E2E_VERBOSE_CONSOLE === '1') {
+			if (!allowed || process.env.E2E_VERBOSE_CONSOLE === '1') {
 				ui.logProblem(kind === 'WARNING' ? 'warning' : 'error', message);
 			}
 			page.__asanaiE2EErrors.push(message);
@@ -271,29 +270,23 @@ function attachConsole(page, testInfo) {
 		if (!allowed && !page.__asanaiFatalBrowserError) {
 			page.__asanaiFatalBrowserError = message;
 		}
-		if (!allowed && !page.__asanaiClosingForFatalError) {
-			page.__asanaiClosingForFatalError = true;
-			setImmediate(() => {
-				page.close({ runBeforeUnload: false }).catch(() => {});
-			});
-		}
 	};
 
 	page.on('console', (msg) => {
-		if (page.__asanaiClosingForFatalError) return;
 		const type = msg.type();
 		const loc = msg.location ? ` @ ${msg.location().url || ''}:${msg.location().lineNumber || 0}` : '';
 		const text = msg.text();
 		const line = `[browser][${label}][${type}] ${text}${loc}`;
-		const isProblem = (type === 'warning' || type === 'error') && !isBenignConsoleMessage(type, text);
+		const isWarning = type === 'warning' || type === 'warn';
+		const isError = type === 'error' || type === 'assert';
+		const isProblem = (isWarning || isError) && !isBenignConsoleMessage(isWarning ? 'warning' : type, text);
 		if (process.env.E2E_VERBOSE_CONSOLE === '1') ui.logPermanent(ui.dim(line));
-		if (isProblem) fail(type === 'warning' ? 'WARNING' : 'ERROR', `${text}${loc}`);
+		if (isProblem) fail(isWarning ? 'WARNING' : 'ERROR', `${text}${loc}`);
 	});
 
 	page.on('pageerror', (err) => fail('PAGEERROR', err && err.stack ? err.stack : String(err)));
 
 	page.on('requestfailed', (req) => {
-		if (page.__asanaiClosingForFatalError) return;
 		const failureText = req.failure() ? req.failure().errorText : '';
 		if (isIgnoredRequestFailure(req, failureText)) return;
 		const entry = `${req.method()} ${req.url()} ${failureText}`;

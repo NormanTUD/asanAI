@@ -36,7 +36,7 @@ if (changedFile && fs.existsSync(changedFile)) {
 }
 changed = Array.from(new Set(changed));
 if (!changed.length) {
-	console.error('[Changed] Keine geänderten Dateien gefunden.');
+	if (process.env.E2E_VERBOSE_LOGS === '1') console.error('[Changed] Keine geänderten Dateien gefunden.');
 	process.exit(0);
 }
 
@@ -69,7 +69,7 @@ const ALL_TRIGGER_RE = [
 	/^sw\.js$/,
 	/^pwa\.js$/,
 	/^offline\.html$/,
-	/^tests\/e2e\/(?:helpers\.js|fixtures\.js|global-setup\.js|playwright\.config\.js|run-docker\.sh|docker-entrypoint\.sh|progress-reporter\.js|console-ui\.js|build-test-graph\.mjs|test-graph\.config\.json|test-graph\.json|test-locks\.js|asanai-control-server\.mjs|asanai-control\.html|asanai-background\.html|select-tests\.mjs|spec-groups\.json|test-stats\.mjs|js-coverage-report\.mjs|php-coverage-report\.mjs|php_coverage_bootstrap\.php|package\.json|Dockerfile)$/
+	/^tests\/e2e\/(?:helpers\.js|fixtures\.js|global-setup\.js|playwright\.config\.js|run-docker\.sh|docker-entrypoint\.sh|progress-reporter\.js|console-ui\.js|build-test-graph\.mjs|order-tests\.mjs|test-graph\.config\.json|test-graph\.json|test-locks\.js|asanai-control-server\.mjs|asanai-control\.html|asanai-background\.html|select-tests\.mjs|spec-groups\.json|test-stats\.mjs|js-coverage-report\.mjs|php-coverage-report\.mjs|php_coverage_bootstrap\.php|package\.json|Dockerfile)$/
 ];
 
 function addReferencing(token, selected) {
@@ -112,6 +112,6 @@ if (selectAll) {
 }
 
 const result = Array.from(selected).sort();
-console.error(`[Changed] ${changed.length} geänderte Datei(en) → ${result.length} relevante Spec(s)${selectAll ? ' (alle, wegen gemeinsamer Datei)' : ''}`);
-for (const relative of result) console.error(`[Changed]   - ${relative}`);
+if (process.env.E2E_VERBOSE_LOGS === '1') console.error(`[Changed] ${changed.length} geänderte Datei(en) → ${result.length} relevante Spec(s)${selectAll ? ' (alle, wegen gemeinsamer Datei)' : ''}`);
+if (process.env.E2E_VERBOSE_LOGS === '1') for (const relative of result) console.error(`[Changed]   - ${relative}`);
 process.stdout.write(result.join('\n') + (result.length ? '\n' : ''));
