@@ -16,6 +16,7 @@
     "backend/16-security-auth-json-inventory.spec.js",
     "backend/17-security-privacy-auth-ui.spec.js",
     "backend/18-security-wide-inventory.spec.js",
+    "backend/19-security-deep-matrix.spec.js",
     "frontend/09-full-training-csv-deep.spec.js"
   ]
 }
