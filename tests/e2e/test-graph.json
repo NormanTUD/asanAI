@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "tests/e2e/build-test-graph.mjs",
-  "sourceHash": "6915272e9076198ecc6579b64be3881eda0447391fa862dd69b36e8c2382fdef",
+  "sourceHash": "43918baaf5783b015161d54d8c0994ac9c8f2cc56fde59d304d53a8d7e136ba4",
   "summary": {
     "specs": 34,
     "tests": 146,
@@ -3051,9 +3051,9 @@
           "resources": []
         },
         {
-          "id": "frontend/10-impatient-user-fuzz.spec.js:153",
+          "id": "frontend/10-impatient-user-fuzz.spec.js:162",
           "file": "frontend/10-impatient-user-fuzz.spec.js",
-          "line": 153,
+          "line": 162,
           "title": "tippt auf schmalem Bildschirm wild auf Navigation, Overlays und Panels",
           "resources": []
         }
