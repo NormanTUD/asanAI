@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "environment": [
+    {
+      "id": "env:apache",
+      "label": "Apache/PHP-Server",
+      "description": "Alle Specs teilen sich denselben lokalen Webserver und die Analytics-SQLite-Datei. Schreibende Zugriffe werden über die Ressourcen-Locks serialisiert."
+    },
+    {
+      "id": "env:browser",
+      "label": "Playwright-Browser/Worker",
+      "description": "Jeder Worker besitzt eigene Browser-Kontexte (Cookies, localStorage, Service Worker). Tests innerhalb einer Spec laufen weiterhin sequenziell."
+    }
+  ],
+  "dependsOn": [],
+  "resources": [
+    {
+      "id": "blogpassword",
+      "label": "Admin-Passwortdatei",
+      "path": "/etc/blogpassword",
+      "description": "Mehrere Security-Specs schreiben temporär ein Testpasswort und stellen den Vorzustand wieder her. Gleichzeitige Zugriffe würden Login-, CSRF- und Setup-Banner-Tests verfälschen.",
+      "exclusivePatterns": ["/etc/blogpassword", "withTempPassword"]
+    },
+    {
+      "id": "analytics-data",
+      "label": "Analytics-Datenverzeichnis",
+      "path": "/var/www/.asanai-blog",
+      "description": "Tests legen das Datenverzeichnis an oder ändern dessen Rechte, damit Feedback- und Analytics-Konfigurationen gerendert werden.",
+      "exclusivePatterns": ["/var/www/.asanai-blog"]
+    },
+    {
+      "id": "debuglogs",
+      "label": "Debug-Logdateien",
+      "path": "debuglogs/",
+      "description": "Tests schreiben gültige Fehlerberichte und räumen das Log-Verzeichnis auf. parallele Schreiber würden Marker- und Cleanup-Prüfungen stören.",
+      "exclusivePatterns": ["debugLogDir", "listDebugLogFiles", "cleanupDebugLogFiles"],
+      "exclusiveSpecs": ["backend/06-deep-exploit-fuzz.spec.js"]
+    },
+    {
+      "id": "zip-temp",
+      "label": "/tmp ZIP-Tempdateien",
+      "path": "/tmp/*.zip",
+      "description": "ZIP-Downloads erzeugen kurzlebige Dateien in /tmp. Tests, die /tmp auf saubere Temp-Dateien prüfen, benötigen exklusiven Zugriff; andere ZIP-Nutzer teilen sich den Lesezugriff.",
+      "exclusiveSpecs": [
+        "backend/04-security-hardening.spec.js",
+        "backend/14-security-safety-advanced.spec.js"
+      ],
+      "sharedPatterns": ["zip.php"]
+    },
+    {
+      "id": "workspace-transient",
+      "label": "Temporäre Workspace-Dateien",
+      "path": "/var/www/html",
+      "description": "Einige Tests erzeugen kurzlebige Dateien im Webroot (Symlink in blog/, Frame-Harness im Root). Statische Scanner dürfen währenddessen nicht laufen; Scanner untereinander dürfen parallel lesen.",
+      "exclusivePatterns": ["symlinkSync", "harnessPath"],
+      "sharedSpecs": [
+        "backend/05-auto-security-discovery.spec.js",
+        "backend/06-deep-exploit-fuzz.spec.js",
+        "backend/07-vulnerability-checklist.spec.js",
+        "backend/09-static-security-audit.spec.js",
+        "backend/11-security-fuzzing-boundaries.spec.js",
+        "backend/12-security-static-audit-and-browser.spec.js",
+        "backend/13-security-edge-matrix.spec.js",
+        "backend/18-security-wide-inventory.spec.js",
+        "backend/22-security-stored-lesson-static.spec.js"
+      ]
+    }
+  ]
+}

@@ -23,6 +23,10 @@ cleanup() {
 trap cleanup INT TERM
 
 mkdir -p /var/www/html/e2e-artifacts/php-coverage /var/www/html/e2e-artifacts/js-coverage /var/www/html/debuglogs
+if [ ! -s /etc/blogpassword ]; then
+	printf 'e2e-baseline-%s\n' "$$-$(date +%s)" > /etc/blogpassword
+	chmod 644 /etc/blogpassword || true
+fi
 touch /var/log/asanai_visitors.log /var/log/asanai_referrers.log
 chmod 666 /var/log/asanai_visitors.log /var/log/asanai_referrers.log || true
 printf 'post_max_size=32M\nupload_max_filesize=16M\n' > /usr/local/etc/php/conf.d/zz-e2e-uploads.ini
@@ -38,6 +42,13 @@ export E2E_JSON_REPORT=/var/www/html/e2e-artifacts/playwright-report.json
 export E2E_BASE_URL=http://localhost/
 export XDEBUG_MODE=coverage
 export E2E_DEBUGLOG_DIR=/var/www/html/debuglogs
+export E2E_WORKERS="${E2E_WORKERS:-1}"
+rm -rf /tmp/asanai-e2e-locks
+export E2E_TEST_GRAPH=/var/www/html/e2e-artifacts/test-graph.json
+if ! node /var/www/html/tests/e2e/build-test-graph.mjs --out="$E2E_TEST_GRAPH" >/tmp/asanai-test-graph.log 2>&1; then
+	echo "WARN: Testgraph konnte nicht neu gebaut werden; verwende eingecheckten Graphen." >&2
+	export E2E_TEST_GRAPH=/var/www/html/tests/e2e/test-graph.json
+fi
 
 wait_for_finish_button() {
 	echo "[KeepOpen] Container und VNC bleiben offen. Zum Beenden im VNC-Fenster 'Testlauf beenden' klicken oder Ctrl+C drücken."

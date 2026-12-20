@@ -69,7 +69,7 @@ const ALL_TRIGGER_RE = [
 	/^sw\.js$/,
 	/^pwa\.js$/,
 	/^offline\.html$/,
-	/^tests\/e2e\/(?:helpers\.js|fixtures\.js|global-setup\.js|playwright\.config\.js|run-docker\.sh|docker-entrypoint\.sh|progress-reporter\.js|console-ui\.js|asanai-control-server\.mjs|asanai-control\.html|asanai-background\.html|select-tests\.mjs|spec-groups\.json|test-stats\.mjs|js-coverage-report\.mjs|php-coverage-report\.mjs|php_coverage_bootstrap\.php|package\.json|Dockerfile)$/
+	/^tests\/e2e\/(?:helpers\.js|fixtures\.js|global-setup\.js|playwright\.config\.js|run-docker\.sh|docker-entrypoint\.sh|progress-reporter\.js|console-ui\.js|build-test-graph\.mjs|test-graph\.config\.json|test-graph\.json|test-locks\.js|asanai-control-server\.mjs|asanai-control\.html|asanai-background\.html|select-tests\.mjs|spec-groups\.json|test-stats\.mjs|js-coverage-report\.mjs|php-coverage-report\.mjs|php_coverage_bootstrap\.php|package\.json|Dockerfile)$/
 ];
 
 function addReferencing(token, selected) {

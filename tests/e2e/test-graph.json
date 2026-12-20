@@ -1,0 +1,3655 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tests/e2e/build-test-graph.mjs",
+  "sourceHash": "d4d102e38c9eca205cfdd4c15f1ba590fcfe01517b3d9a63a3c5afd270e49e47",
+  "summary": {
+    "specs": 34,
+    "tests": 142,
+    "backendSpecs": 23,
+    "frontendSpecs": 11,
+    "completeSpecs": 20,
+    "fastSpecs": 14,
+    "resources": 5,
+    "conflicts": 74,
+    "parallelSafeSpecs": 12
+  },
+  "environment": [
+    {
+      "id": "env:apache",
+      "label": "Apache/PHP-Server",
+      "description": "Alle Specs teilen sich denselben lokalen Webserver und die Analytics-SQLite-Datei. Schreibende Zugriffe werden über die Ressourcen-Locks serialisiert."
+    },
+    {
+      "id": "env:browser",
+      "label": "Playwright-Browser/Worker",
+      "description": "Jeder Worker besitzt eigene Browser-Kontexte (Cookies, localStorage, Service Worker). Tests innerhalb einer Spec laufen weiterhin sequenziell."
+    }
+  ],
+  "resources": [
+    {
+      "id": "blogpassword",
+      "label": "Admin-Passwortdatei",
+      "path": "/etc/blogpassword",
+      "description": "Mehrere Security-Specs schreiben temporär ein Testpasswort und stellen den Vorzustand wieder her. Gleichzeitige Zugriffe würden Login-, CSRF- und Setup-Banner-Tests verfälschen.",
+      "specs": [
+        {
+          "spec": "spec:backend/16-security-auth-json-inventory.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/17-security-privacy-auth-ui.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/18-security-wide-inventory.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/19-security-deep-matrix.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/20-security-client-messaging-framing.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/22-security-stored-lesson-static.spec.js",
+          "mode": "exclusive"
+        }
+      ]
+    },
+    {
+      "id": "analytics-data",
+      "label": "Analytics-Datenverzeichnis",
+      "path": "/var/www/.asanai-blog",
+      "description": "Tests legen das Datenverzeichnis an oder ändern dessen Rechte, damit Feedback- und Analytics-Konfigurationen gerendert werden.",
+      "specs": [
+        {
+          "spec": "spec:backend/14-security-safety-advanced.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/19-security-deep-matrix.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/22-security-stored-lesson-static.spec.js",
+          "mode": "exclusive"
+        }
+      ]
+    },
+    {
+      "id": "debuglogs",
+      "label": "Debug-Logdateien",
+      "path": "debuglogs/",
+      "description": "Tests schreiben gültige Fehlerberichte und räumen das Log-Verzeichnis auf. parallele Schreiber würden Marker- und Cleanup-Prüfungen stören.",
+      "specs": [
+        {
+          "spec": "spec:backend/01-error-log-api-security.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/06-deep-exploit-fuzz.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/14-security-safety-advanced.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/18-security-wide-inventory.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/19-security-deep-matrix.spec.js",
+          "mode": "exclusive"
+        }
+      ]
+    },
+    {
+      "id": "zip-temp",
+      "label": "/tmp ZIP-Tempdateien",
+      "path": "/tmp/*.zip",
+      "description": "ZIP-Downloads erzeugen kurzlebige Dateien in /tmp. Tests, die /tmp auf saubere Temp-Dateien prüfen, benötigen exklusiven Zugriff; andere ZIP-Nutzer teilen sich den Lesezugriff.",
+      "specs": [
+        {
+          "spec": "spec:backend/00-server-endpoints.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/03-injection-and-malformed-inputs.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/04-security-hardening.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/06-deep-exploit-fuzz.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/08-extended-safety-security.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/09-static-security-audit.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/10-security-headers-surface-config.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/13-security-edge-matrix.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/14-security-safety-advanced.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/18-security-wide-inventory.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/19-security-deep-matrix.spec.js",
+          "mode": "shared"
+        }
+      ]
+    },
+    {
+      "id": "workspace-transient",
+      "label": "Temporäre Workspace-Dateien",
+      "path": "/var/www/html",
+      "description": "Einige Tests erzeugen kurzlebige Dateien im Webroot (Symlink in blog/, Frame-Harness im Root). Statische Scanner dürfen währenddessen nicht laufen; Scanner untereinander dürfen parallel lesen.",
+      "specs": [
+        {
+          "spec": "spec:backend/05-auto-security-discovery.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/06-deep-exploit-fuzz.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/07-vulnerability-checklist.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/09-static-security-audit.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/12-security-static-audit-and-browser.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/13-security-edge-matrix.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/15-security-safety-adversarial.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/18-security-wide-inventory.spec.js",
+          "mode": "shared"
+        },
+        {
+          "spec": "spec:backend/20-security-client-messaging-framing.spec.js",
+          "mode": "exclusive"
+        },
+        {
+          "spec": "spec:backend/22-security-stored-lesson-static.spec.js",
+          "mode": "shared"
+        }
+      ]
+    }
+  ],
+  "specs": [
+    {
+      "id": "spec:backend/00-server-endpoints.spec.js",
+      "file": "backend/00-server-endpoints.spec.js",
+      "suite": "backend",
+      "complete": false,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/00-server-endpoints.spec.js:5",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 5,
+          "title": "index.php liefert die App-Shell mit COOP/COEP und ohne PHP-Fehler",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/00-server-endpoints.spec.js:20",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 20,
+          "title": "PWA-Artefakte und statische Seiten sind erreichbar",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/00-server-endpoints.spec.js:55",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 55,
+          "title": "error.php liefert alle unterstützten Fehlercodes sauber",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/00-server-endpoints.spec.js:76",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 76,
+          "title": "eoy.php validiert Datum und Sprache ohne PHP-Fehler",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/00-server-endpoints.spec.js:96",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 96,
+          "title": "traindata/index.php liefert JSON-Listings und blockiert ungültige Datasets",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/00-server-endpoints.spec.js:129",
+          "file": "backend/00-server-endpoints.spec.js",
+          "line": 129,
+          "title": "traindata/zip.php liefert nur erlaubte Datasets und blockiert Traversal",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/01-error-log-api-security.spec.js",
+      "file": "backend/01-error-log-api-security.spec.js",
+      "suite": "backend",
+      "complete": false,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "debuglogs",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/01-error-log-api-security.spec.js:9",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 9,
+          "title": "Methoden und fehlende oder falsch typisierte Parameter werden abgelehnt",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:40",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 40,
+          "title": "HTML-Whitelist lehnt Skripte, Attribute, fremde Tags und Übergröße ab",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/01-error-log-api-security.spec.js:74",
+          "file": "backend/01-error-log-api-security.spec.js",
+          "line": 74,
+          "title": "gültige erlaubte Berichte werden als Klartext-.txt gespeichert",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/02-http-security-and-exposure.spec.js",
+      "file": "backend/02-http-security-and-exposure.spec.js",
+      "suite": "backend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "backend/02-http-security-and-exposure.spec.js:5",
+          "file": "backend/02-http-security-and-exposure.spec.js",
+          "line": 5,
+          "title": "kritische Projektdateien und Skripte sind nicht abrufbar",
+          "resources": []
+        },
+        {
+          "id": "backend/02-http-security-and-exposure.spec.js:25",
+          "file": "backend/02-http-security-and-exposure.spec.js",
+          "line": 25,
+          "title": "PHP-Quellcode wird ausgeführt und nicht als Klartext ausgeliefert",
+          "resources": []
+        },
+        {
+          "id": "backend/02-http-security-and-exposure.spec.js:37",
+          "file": "backend/02-http-security-and-exposure.spec.js",
+          "line": 37,
+          "title": "error.php und eoy.php reflektieren Angriffsparameter nicht unescaped",
+          "resources": []
+        },
+        {
+          "id": "backend/02-http-security-and-exposure.spec.js:56",
+          "file": "backend/02-http-security-and-exposure.spec.js",
+          "line": 56,
+          "title": "stats.php, asanai.js.php und Cache-Header funktionieren ohne PHP-Fehler",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/03-injection-and-malformed-inputs.spec.js",
+      "file": "backend/03-injection-and-malformed-inputs.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/03-injection-and-malformed-inputs.spec.js:27",
+          "file": "backend/03-injection-and-malformed-inputs.spec.js",
+          "line": 27,
+          "title": "Parameter-Fuzz über öffentliche Endpunkte erzeugt keine Serverfehler oder Leaks",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/03-injection-and-malformed-inputs.spec.js:53",
+          "file": "backend/03-injection-and-malformed-inputs.spec.js",
+          "line": 53,
+          "title": "HTTP-Methodenmatrix auf Endpunkten bleibt kontrolliert",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/03-injection-and-malformed-inputs.spec.js:68",
+          "file": "backend/03-injection-and-malformed-inputs.spec.js",
+          "line": 68,
+          "title": "XSS-Payloads in URL-Parametern werden im Browser nicht ausgeführt",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/04-security-hardening.spec.js",
+      "file": "backend/04-security-hardening.spec.js",
+      "suite": "backend",
+      "complete": false,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "zip-temp",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/00-server-endpoints.spec.js",
+        "spec:backend/03-injection-and-malformed-inputs.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/08-extended-safety-security.spec.js",
+        "spec:backend/09-static-security-audit.spec.js",
+        "spec:backend/10-security-headers-surface-config.spec.js",
+        "spec:backend/11-security-fuzzing-boundaries.spec.js",
+        "spec:backend/13-security-edge-matrix.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/04-security-hardening.spec.js:15",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 15,
+          "title": "sensible Dateien, Verzeichnislisten, Traversal und Sicherheitsheader sind dicht",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/04-security-hardening.spec.js:74",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 74,
+          "title": "stats.php maskiert geloggte Referrer und verhindert gespeichertes XSS",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/04-security-hardening.spec.js:94",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 94,
+          "title": "Array-, Typ- und Größenfehler werden über alle Endpunkte abgefangen",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/04-security-hardening.spec.js:137",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 137,
+          "title": "traindata/zip.php erlaubt nur bekannte Datasets, blockiert Methoden und räumt Temp-Dateien auf",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/04-security-hardening.spec.js:175",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 175,
+          "title": "save_error_log.php lehnt Nullbytes, Attribut- und Tag-Varianten ab und bleibt JSON",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/04-security-hardening.spec.js:211",
+          "file": "backend/04-security-hardening.spec.js",
+          "line": 211,
+          "title": "Service Worker schließt interne und sensible Pfade vom Cache aus",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/05-auto-security-discovery.spec.js",
+      "file": "backend/05-auto-security-discovery.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/05-auto-security-discovery.spec.js:102",
+          "file": "backend/05-auto-security-discovery.spec.js",
+          "line": 102,
+          "title": "alle automatisch gefundenen PHP/HTML-Seiten laden ohne Serverfehler, Leaks oder Header-Lücken",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/05-auto-security-discovery.spec.js:140",
+          "file": "backend/05-auto-security-discovery.spec.js",
+          "line": 140,
+          "title": "fuzzet alle PHP-Endpunkte mit XSS-, SQLi- und Traversal-Payloads über automatisch erkannte GET-Parameter",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/05-auto-security-discovery.spec.js:207",
+          "file": "backend/05-auto-security-discovery.spec.js",
+          "line": 207,
+          "title": "findet sensible Dateien, Dotfiles, Backups und Quellcode-Reste automatisch und prüft sie auf Web-Exposure",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/05-auto-security-discovery.spec.js:258",
+          "file": "backend/05-auto-security-discovery.spec.js",
+          "line": 258,
+          "title": "prüft Blog-APIs auf SQL-Injection, offene Redirects, CRLF-Header-Injection und kaputte JSON-Bodies",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "file": "backend/06-deep-exploit-fuzz.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "debuglogs",
+          "mode": "exclusive"
+        },
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/01-error-log-api-security.spec.js",
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/06-deep-exploit-fuzz.spec.js:94",
+          "file": "backend/06-deep-exploit-fuzz.spec.js",
+          "line": 94,
+          "title": "fuzzet alle PHP-Endpunkte mit Array-Parametern und manipulierten Cookies",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/06-deep-exploit-fuzz.spec.js:154",
+          "file": "backend/06-deep-exploit-fuzz.spec.js",
+          "line": 154,
+          "title": "fuzzet automatisch alle POST-Parameter mit Skript-, SQLi- und Array-Payloads",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/06-deep-exploit-fuzz.spec.js:201",
+          "file": "backend/06-deep-exploit-fuzz.spec.js",
+          "line": 201,
+          "title": "prüft automatisch alle Verzeichnisse auf Directory-Listing und alle Pfad-/Encoding-Bypässe",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/06-deep-exploit-fuzz.spec.js:246",
+          "file": "backend/06-deep-exploit-fuzz.spec.js",
+          "line": 246,
+          "title": "testet Method-Override, Content-Type-Verwirrung, doppelte Parameter und Header-Injection",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/06-deep-exploit-fuzz.spec.js:330",
+          "file": "backend/06-deep-exploit-fuzz.spec.js",
+          "line": 330,
+          "title": "findet Redirect-Parameter automatisch und prüft sie auf offene Weiterleitungen",
+          "resources": [
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/07-vulnerability-checklist.spec.js",
+      "file": "backend/07-vulnerability-checklist.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/07-vulnerability-checklist.spec.js:74",
+          "file": "backend/07-vulnerability-checklist.spec.js",
+          "line": 74,
+          "title": "prüft Cache-Control, Admin-Cookie-Flags, JSONP-Ausgabe, CORS-Preflight und keine JavaScript-Reflektion",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/07-vulnerability-checklist.spec.js:143",
+          "file": "backend/07-vulnerability-checklist.spec.js",
+          "line": 143,
+          "title": "prüft blog/image.php auf Traversal, Formatfehler, Größenlimits und echte Bildausgabe",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/07-vulnerability-checklist.spec.js:194",
+          "file": "backend/07-vulnerability-checklist.spec.js",
+          "line": 194,
+          "title": "fuzzet Root- und Kern-Endpunkte mit SSTI-, Kommando-Injection-, PHP-Wrapper- und LFI-Payloads",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/07-vulnerability-checklist.spec.js:244",
+          "file": "backend/07-vulnerability-checklist.spec.js",
+          "line": 244,
+          "title": "prüft Host-Header-Poisoning, Redirect-Bypässe, Proxy-SSRF-Schutz und CSRF-Schutz",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/07-vulnerability-checklist.spec.js:326",
+          "file": "backend/07-vulnerability-checklist.spec.js",
+          "line": 326,
+          "title": "Browser-DOM-XSS und Prototype-Pollution über alle gängigen URL-Parameter",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/08-extended-safety-security.spec.js",
+      "file": "backend/08-extended-safety-security.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/08-extended-safety-security.spec.js:17",
+          "file": "backend/08-extended-safety-security.spec.js",
+          "line": 17,
+          "title": "Admin-Seiten geben ohne gültige Session nichts preis und sind gegen SQLi/CSRF/gefälschte Cookies gehärtet",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/08-extended-safety-security.spec.js:60",
+          "file": "backend/08-extended-safety-security.spec.js",
+          "line": 60,
+          "title": "fuzzet Kern-Endpunkte mit Nullbytes, CRLF, ungültigem UTF-8, Overlength, LDAP/XPath/Log4Shell/Deserialisierung",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/08-extended-safety-security.spec.js:107",
+          "file": "backend/08-extended-safety-security.spec.js",
+          "line": 107,
+          "title": "prüft die erweiterte HTTP-Methodenmatrix auf Toolkit- und Blog-Endpunkten",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/08-extended-safety-security.spec.js:138",
+          "file": "backend/08-extended-safety-security.spec.js",
+          "line": 138,
+          "title": "Fehlerseiten leaken keine Serverpfade und Case-/Encoding-Bypässe öffnen keine geschützten Dateien",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/08-extended-safety-security.spec.js:179",
+          "file": "backend/08-extended-safety-security.spec.js",
+          "line": 179,
+          "title": "Browser-Safety: localStorage bleibt erhalten, keine externen oder Telemetrie-Requests bei normaler Nutzung",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/09-static-security-audit.spec.js",
+      "file": "backend/09-static-security-audit.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/09-static-security-audit.spec.js:99",
+          "file": "backend/09-static-security-audit.spec.js",
+          "line": 99,
+          "title": "scannt automatisch allen serverseitigen PHP-Code auf gefährliche Sinks und Taint-Muster",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/09-static-security-audit.spec.js:138",
+          "file": "backend/09-static-security-audit.spec.js",
+          "line": 138,
+          "title": "scannt automatisch allen first-party JavaScript-Code auf unsichere dynamische Senken",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/09-static-security-audit.spec.js:159",
+          "file": "backend/09-static-security-audit.spec.js",
+          "line": 159,
+          "title": "prüft Sicherheitsheader für Admin-/Session-Seiten und Root-App auf Clickjacking/CSP/nosniff",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/10-security-headers-surface-config.spec.js",
+      "file": "backend/10-security-headers-surface-config.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:38",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 38,
+          "title": "Kernendpunkte liefern konsistente Schutzheader, kein X-Powered-By und keine offene CORS-Freigabe",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:95",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 95,
+          "title": "Sensible Dateien, interne Includes, Konfiguration und Artefakte sind nicht erreichbar",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:144",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 144,
+          "title": "Session-Cookies sind gehärtet und gefälschte Admin-Cookies öffnen keine Adminfunktion",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:213",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 213,
+          "title": "HTTP-Methodenmatrix und Content-Type-Verwirrung bleiben kontrolliert",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:277",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 277,
+          "title": "CORS- und Preflight-Verhalten gibt fremde Origins nicht frei",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:329",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 329,
+          "title": "Header-Injection und Response-Splitting über Parameter werden neutralisiert",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:388",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 388,
+          "title": "Open-Redirect-Umgehungen über Encoding, Backslashes und Schemata werden abgewiesen",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/10-security-headers-surface-config.spec.js:437",
+          "file": "backend/10-security-headers-surface-config.spec.js",
+          "line": 437,
+          "title": "Proxy-SSRF-Schutz lehnt fremde Schemata, Traversal und Arrays ab",
+          "resources": [
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "file": "backend/11-security-fuzzing-boundaries.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/11-security-fuzzing-boundaries.spec.js:35",
+          "file": "backend/11-security-fuzzing-boundaries.spec.js",
+          "line": 35,
+          "title": "SQLi-, Template-, Kommando- und Wrapper-Fuzzing über kombinierte GET-Parameter",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/11-security-fuzzing-boundaries.spec.js:97",
+          "file": "backend/11-security-fuzzing-boundaries.spec.js",
+          "line": 97,
+          "title": "Grenzwerte, Typfehler, Arrays und Encodings auf Spezialendpunkten",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/11-security-fuzzing-boundaries.spec.js:232",
+          "file": "backend/11-security-fuzzing-boundaries.spec.js",
+          "line": 232,
+          "title": "JSON-Endpunkte und kaputte oder übergroße Bodies liefern kontrollierte Antworten",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/11-security-fuzzing-boundaries.spec.js:369",
+          "file": "backend/11-security-fuzzing-boundaries.spec.js",
+          "line": 369,
+          "title": "XSS-Payloads werden in HTML-, Attribut-, Skript- und JSON-Kontexten nicht unescaped reflektiert",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/12-security-static-audit-and-browser.spec.js",
+      "file": "backend/12-security-static-audit-and-browser.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/12-security-static-audit-and-browser.spec.js:46",
+          "file": "backend/12-security-static-audit-and-browser.spec.js",
+          "line": 46,
+          "title": "PHP-Codeblöcke enthalten keine gefährlichen Superglobal-Sinks, dynamischen Includes oder Evaluierungen",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/12-security-static-audit-and-browser.spec.js:97",
+          "file": "backend/12-security-static-audit-and-browser.spec.js",
+          "line": 97,
+          "title": "JavaScript enthält keine ungesicherten DOM-Sinks und keinen fest verdrahteten Secret-Leak",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/12-security-static-audit-and-browser.spec.js:167",
+          "file": "backend/12-security-static-audit-and-browser.spec.js",
+          "line": 167,
+          "title": "Serverkonfiguration, Service Worker und Proxy tragen die erwarteten Schutzregeln",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/12-security-static-audit-and-browser.spec.js:262",
+          "file": "backend/12-security-static-audit-and-browser.spec.js",
+          "line": 262,
+          "title": "Browser führt Schadcodes aus URL, Hash, Cookies, localStorage und Prototype-Pollution nicht aus",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/13-security-edge-matrix.spec.js",
+      "file": "backend/13-security-edge-matrix.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:21",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 21,
+          "title": "Fehler- und Schutzantworten behalten Sicherheitsheader und leaken keine Pfade oder Stacktraces",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:69",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 69,
+          "title": "Encoding-, Case- und Doppel-Encoding-Bypässe öffnen keine geschützten Pfade",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:135",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 135,
+          "title": "Parameter-Pollution mit doppelten Skalar-/Array-Parametern erzeugt keine Fehler oder XSS",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:181",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 181,
+          "title": "Gespeicherte Referrer-Payloads werden in stats.php in mehreren XSS-Varianten escaped",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:225",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 225,
+          "title": "Admin-Aktionen bleiben ohne gültige Session/CSRF folgenlos, Origin-/CSRF-Varianten werden abgewiesen",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:312",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 312,
+          "title": "Admin-Ansichten halten CSP-, Frame- und Cache-Schutz über alle Varianten",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:353",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 353,
+          "title": "Proxy- und Forwarded-Header landen nicht in Antwortkörper, Weiterleitungen oder Cookies",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:392",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 392,
+          "title": "Browser bleibt bei manipulierten Cookies, localStorage, window.name und Hash sicher",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:444",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 444,
+          "title": "Erweiterte statische Suche nach Superglobal-Flüssen in PHP und unsicheren HTML-Sinks",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/13-security-edge-matrix.spec.js:524",
+          "file": "backend/13-security-edge-matrix.spec.js",
+          "line": 524,
+          "title": "Öffentliche Seiten setzen keine Admin-, Session- oder Tracking-Cookies",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/14-security-safety-advanced.spec.js",
+      "file": "backend/14-security-safety-advanced.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "analytics-data",
+          "mode": "exclusive"
+        },
+        {
+          "id": "debuglogs",
+          "mode": "exclusive"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/00-server-endpoints.spec.js",
+        "spec:backend/01-error-log-api-security.spec.js",
+        "spec:backend/03-injection-and-malformed-inputs.spec.js",
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/08-extended-safety-security.spec.js",
+        "spec:backend/09-static-security-audit.spec.js",
+        "spec:backend/10-security-headers-surface-config.spec.js",
+        "spec:backend/11-security-fuzzing-boundaries.spec.js",
+        "spec:backend/13-security-edge-matrix.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:14",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 14,
+          "title": "Feedback-Tokens sind an Pfad und Signatur gebunden und werden bei Manipulation abgelehnt",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:72",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 72,
+          "title": "Parallele ZIP-Downloads und Log-Schreibvorgänge kollidieren nicht und räumen auf",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:117",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 117,
+          "title": "Binäre, kaputte UTF-8- und Steuerzeichen-Payloads erzeugen keine Serverfehler oder Leaks",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:165",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 165,
+          "title": "Sehr lange Suchbegriffe und viele Query-Parameter bleiben ohne Absturz oder 414",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:208",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 208,
+          "title": "CORS gibt auch bei null-, Subdomain- und fremden Origin-Varianten nichts frei",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:251",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 251,
+          "title": "Weiterleitungen bleiben same-origin und tragen keine ausnutzbaren Header",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:292",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 292,
+          "title": "Service Worker cached keine privaten, Admin-, API- oder Blog-Pfade",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/14-security-safety-advanced.spec.js:324",
+          "file": "backend/14-security-safety-advanced.spec.js",
+          "line": 324,
+          "title": "save_error_log-Sanitizer bleibt bei verschachtelten und malformed HTML-Payloads sicher",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/15-security-safety-adversarial.spec.js",
+      "file": "backend/15-security-safety-adversarial.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "workspace-transient",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/05-auto-security-discovery.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/07-vulnerability-checklist.spec.js",
+        "spec:backend/09-static-security-audit.spec.js",
+        "spec:backend/11-security-fuzzing-boundaries.spec.js",
+        "spec:backend/12-security-static-audit-and-browser.spec.js",
+        "spec:backend/13-security-edge-matrix.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:22",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 22,
+          "title": "blog/image.php verweigert Symlink-Escapes für f und ar-base",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:61",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 61,
+          "title": "Merkmale: Cookie-Arrays, übergroße und kaputte Cookies öffnen keine Adminfunktionen",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:98",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 98,
+          "title": "Proxy lehnt vollständig und mehrfach percent-encodierte SSRF-/Traversal-Pfade ab",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:137",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 137,
+          "title": "Browser-DOM-XSS-Matrix über Query, Hash und localStorage mit modernen Payload-Varianten",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:210",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 210,
+          "title": "Öffentliche Seiten laden ohne externe Drittanbieter-Requests",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/15-security-safety-adversarial.spec.js:233",
+          "file": "backend/15-security-safety-adversarial.spec.js",
+          "line": 233,
+          "title": "Statischer Audit aller Blog-JS-Dateien und servierten Dateien auf DOM-Sinks und Secrets",
+          "resources": [
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "file": "backend/16-security-auth-json-inventory.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/16-security-auth-json-inventory.spec.js:20",
+          "file": "backend/16-security-auth-json-inventory.spec.js",
+          "line": 20,
+          "title": "Admin-Login erzwingt CSRF, setzt gehärtete Cookies, sperrt nach Fehlversuchen und logout entwertet die Session",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/16-security-auth-json-inventory.spec.js:171",
+          "file": "backend/16-security-auth-json-inventory.spec.js",
+          "line": 171,
+          "title": "JSON-Parser bleibt bei tiefer Verschachtelung, Arrays, Duplikaten und Extremwerten stabil",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/16-security-auth-json-inventory.spec.js:216",
+          "file": "backend/16-security-auth-json-inventory.spec.js",
+          "line": 216,
+          "title": "Automatischer Header-/Fehler-Scan über alle Root-Endpunkte",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "file": "backend/17-security-privacy-auth-ui.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/17-security-privacy-auth-ui.spec.js:19",
+          "file": "backend/17-security-privacy-auth-ui.spec.js",
+          "line": 19,
+          "title": "blog/ask.php health/status leakt keine internen Dienstpfade und bleibt bei Arrays stabil",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/17-security-privacy-auth-ui.spec.js:57",
+          "file": "backend/17-security-privacy-auth-ui.spec.js",
+          "line": 57,
+          "title": "Authentifizierte Admin-Aktionen verweigern fehlendes/falsches CSRF und zeigen keine Fehler",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/17-security-privacy-auth-ui.spec.js:148",
+          "file": "backend/17-security-privacy-auth-ui.spec.js",
+          "line": 148,
+          "title": "Blog-Such-Overlay führt XSS-Payloads in Eingabe und Suchergebnis nicht aus",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/17-security-privacy-auth-ui.spec.js:183",
+          "file": "backend/17-security-privacy-auth-ui.spec.js",
+          "line": 183,
+          "title": "Blog-Proxy-Source enthält gehärtete Header-, Cookie- und Pfadregeln",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/18-security-wide-inventory.spec.js",
+      "file": "backend/18-security-wide-inventory.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        },
+        {
+          "id": "debuglogs",
+          "mode": "exclusive"
+        },
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/01-error-log-api-security.spec.js",
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:92",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 92,
+          "title": "Automatischer Header-/Fehler-/Leak-Scan über alle entdeckten PHP-/HTML-Seiten",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:126",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 126,
+          "title": "Private Endpunkte ignorieren Conditional-Request-Header und liefern keine Cache-Treffer",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:168",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 168,
+          "title": "DNT, Sec-GPC und Prefetch-Header deaktivieren Analytics-Konfiguration und Cookies",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:193",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 193,
+          "title": "Admin-Endpunkte verkraften Array-, Nested- und Type-Confusion-Query-Parameter ohne Leak oder Fehler",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:232",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 232,
+          "title": "Blog-URL-Kanonisierung und Admin-Endpunkte leiten sicher und same-origin weiter",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:279",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 279,
+          "title": "Content-Type-Verwirrung und kaputte Bodies auf Schreib-APIs bleiben folgenlos",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:326",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 326,
+          "title": "traindata/zip.php setzt sichere Download-Header, unterstützt HEAD und blockt Schreibmethoden",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:372",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 372,
+          "title": "Blog-Service-Worker cached keine privaten API-, Admin-, Such- oder RAG-Pfade",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:401",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 401,
+          "title": "Gerenderte Kernseiten enthalten keine externen Skript-, Stylesheet-, iframe- oder Form-Aktionen",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/18-security-wide-inventory.spec.js:430",
+          "file": "backend/18-security-wide-inventory.spec.js",
+          "line": 430,
+          "title": "Dynamischer Scan: vorhandene Dotfiles, sensible Endungen und Backups sind nicht abrufbar",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/19-security-deep-matrix.spec.js",
+      "file": "backend/19-security-deep-matrix.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "analytics-data",
+          "mode": "exclusive"
+        },
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        },
+        {
+          "id": "debuglogs",
+          "mode": "exclusive"
+        },
+        {
+          "id": "zip-temp",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/01-error-log-api-security.spec.js",
+        "spec:backend/04-security-hardening.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:58",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 58,
+          "title": "Content-Type- und MIME-Konsistenz über HTML, JavaScript, CSS, JSON, ZIP, Bilder und Fehler",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:106",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 106,
+          "title": "Eingebettete Analytics-/Feedback-JSON-Konfigurationen sind sicher serialisiert",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:162",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 162,
+          "title": "traindata/index.php liefert nur sichere Kategorie- und Dateinamen ohne Pfadanteile",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:209",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 209,
+          "title": "Browser überträgt localStorage-Geheimnisse nicht in Requests",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:230",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 230,
+          "title": "Browser übersteht korrupte/feindliche localStorage-Werte ohne XSS oder Datenverlust",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:274",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 274,
+          "title": "Session-Fixation: unbekannte Session-ID wird verworfen und Login rotiert die Session",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:327",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 327,
+          "title": "CSRF-Tokens sind lang, zufällig und an die jeweilige Session gebunden",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:367",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 367,
+          "title": "Authentifizierte Feedback-/Questions-Aktionen verweigern ungültige CSRF-Tokens ohne Fehler",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:423",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 423,
+          "title": "Doppelte POST-Parameter und Parameter-Pollution auf Formular-Endpunkten bleiben sicher",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/19-security-deep-matrix.spec.js:486",
+          "file": "backend/19-security-deep-matrix.spec.js",
+          "line": 486,
+          "title": "Übergroße und abgeschnittene JSON-Bodies auf Beacon-Endpunkten bleiben kontrolliert",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "debuglogs",
+              "mode": "exclusive"
+            },
+            {
+              "id": "zip-temp",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "file": "backend/20-security-client-messaging-framing.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        },
+        {
+          "id": "workspace-transient",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/05-auto-security-discovery.spec.js",
+        "spec:backend/06-deep-exploit-fuzz.spec.js",
+        "spec:backend/07-vulnerability-checklist.spec.js",
+        "spec:backend/09-static-security-audit.spec.js",
+        "spec:backend/11-security-fuzzing-boundaries.spec.js",
+        "spec:backend/12-security-static-audit-and-browser.spec.js",
+        "spec:backend/13-security-edge-matrix.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/20-security-client-messaging-framing.spec.js:57",
+          "file": "backend/20-security-client-messaging-framing.spec.js",
+          "line": 57,
+          "title": "Fremde postMessage-/MessageEvent-Payloads lösen weder DOM-XSS noch Storage- oder Prototype-Änderungen aus",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/20-security-client-messaging-framing.spec.js:118",
+          "file": "backend/20-security-client-messaging-framing.spec.js",
+          "line": 118,
+          "title": "Service-Worker-Message-Handler ignoriert Cache-Poisoning für fremde, private und interne URLs",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/20-security-client-messaging-framing.spec.js:161",
+          "file": "backend/20-security-client-messaging-framing.spec.js",
+          "line": 161,
+          "title": "Clickjacking-Schutz blockiert Framing von Admin-Seiten, erlaubt aber den vorgesehenen Feedback-Embed",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/20-security-client-messaging-framing.spec.js:207",
+          "file": "backend/20-security-client-messaging-framing.spec.js",
+          "line": 207,
+          "title": "Browser gibt HttpOnly-Admin-/Session-Cookies nicht an JavaScript frei und scoped sie auf /blog/",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/20-security-client-messaging-framing.spec.js:243",
+          "file": "backend/20-security-client-messaging-framing.spec.js",
+          "line": 243,
+          "title": "Browser persistiert das Admin-Passwort nicht in URL, DOM, Storage oder History",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/22-security-stored-lesson-static.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:101",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 101,
+          "title": "Raw-HTTP Host-Header-Poisoning gelangt nicht in Body, Location oder Cookies",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:134",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 134,
+          "title": "Alle POST-Formulare der Admin-Seiten enthalten ein CSRF-Token",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:178",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 178,
+          "title": "HTTPS-Proxy-Header setzt Secure auf Session- und Admin-Cookies",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:225",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 225,
+          "title": "SQL-Injection über Sortier-, Spalten-, Gruppen- und Limit-Parameter bleibt wirkungslos",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:259",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 259,
+          "title": "JSON-Operator-/NoSQL-Injection in Beacon- und Ask-Endpunkten bleibt folgenlos",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        },
+        {
+          "id": "backend/21-security-host-forms-csp-leaks.spec.js:292",
+          "file": "backend/21-security-host-forms-csp-leaks.spec.js",
+          "line": 292,
+          "title": "Gerenderte Seiten enthalten keine sensitiven Hinweise oder Secrets in HTML-Kommentaren",
+          "resources": [
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "file": "backend/22-security-stored-lesson-static.spec.js",
+      "suite": "backend",
+      "complete": true,
+      "parallelRisk": true,
+      "resources": [
+        {
+          "id": "analytics-data",
+          "mode": "exclusive"
+        },
+        {
+          "id": "blogpassword",
+          "mode": "exclusive"
+        },
+        {
+          "id": "workspace-transient",
+          "mode": "shared"
+        }
+      ],
+      "dependsOn": [],
+      "conflictsWith": [
+        "spec:backend/14-security-safety-advanced.spec.js",
+        "spec:backend/15-security-safety-adversarial.spec.js",
+        "spec:backend/16-security-auth-json-inventory.spec.js",
+        "spec:backend/17-security-privacy-auth-ui.spec.js",
+        "spec:backend/18-security-wide-inventory.spec.js",
+        "spec:backend/19-security-deep-matrix.spec.js",
+        "spec:backend/20-security-client-messaging-framing.spec.js",
+        "spec:backend/21-security-host-forms-csp-leaks.spec.js"
+      ],
+      "tests": [
+        {
+          "id": "backend/22-security-stored-lesson-static.spec.js:52",
+          "file": "backend/22-security-stored-lesson-static.spec.js",
+          "line": 52,
+          "title": "Gespeichertes Feedback mit XSS-Payloads wird im Admin-Dashboard escaped und sicher gelöscht",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/22-security-stored-lesson-static.spec.js:166",
+          "file": "backend/22-security-stored-lesson-static.spec.js",
+          "line": 166,
+          "title": "Lesson-Shell verarbeitet Array-Parameter in showall/open auf allen Lektionen ohne Fehler oder Crash",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        },
+        {
+          "id": "backend/22-security-stored-lesson-static.spec.js:219",
+          "file": "backend/22-security-stored-lesson-static.spec.js",
+          "line": 219,
+          "title": "Statischer Audit: keine direkten HTTP-Server-Superglobals in Ausgabe, Headern oder Cookies",
+          "resources": [
+            {
+              "id": "analytics-data",
+              "mode": "exclusive"
+            },
+            {
+              "id": "blogpassword",
+              "mode": "exclusive"
+            },
+            {
+              "id": "workspace-transient",
+              "mode": "shared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/00-boot-and-public-pages.spec.js",
+      "file": "frontend/00-boot-and-public-pages.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/00-boot-and-public-pages.spec.js:5",
+          "file": "frontend/00-boot-and-public-pages.spec.js",
+          "line": 5,
+          "title": "Startseite bootet vollständig, offline-fähig und ohne externe Requests",
+          "resources": []
+        },
+        {
+          "id": "frontend/00-boot-and-public-pages.spec.js:77",
+          "file": "frontend/00-boot-and-public-pages.spec.js",
+          "line": 77,
+          "title": "URL-Parameter wählen Architektur und Schalter ohne Fehler",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/01-ui-controls-and-tabs.spec.js",
+      "file": "frontend/01-ui-controls-and-tabs.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/01-ui-controls-and-tabs.spec.js:5",
+          "file": "frontend/01-ui-controls-and-tabs.spec.js",
+          "line": 5,
+          "title": "Ribbon, Expertenmodus, Layer-Panel, Popups und Tabs funktionieren",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/02-datasets-and-model-state.spec.js",
+      "file": "frontend/02-datasets-and-model-state.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/02-datasets-and-model-state.spec.js:5",
+          "file": "frontend/02-datasets-and-model-state.spec.js",
+          "line": 5,
+          "title": "Datensatzwechsel aktualisiert Eingabeform, Bildmodus und Modell konsistent",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/03-training-and-prediction.spec.js",
+      "file": "frontend/03-training-and-prediction.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/03-training-and-prediction.spec.js:14",
+          "file": "frontend/03-training-and-prediction.spec.js",
+          "line": 14,
+          "title": "kurzes Training, Live-Metriken und Prognose funktionieren",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/04-custom-data-csv-tensor.spec.js",
+      "file": "frontend/04-custom-data-csv-tensor.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/04-custom-data-csv-tensor.spec.js:10",
+          "file": "frontend/04-custom-data-csv-tensor.spec.js",
+          "line": 10,
+          "title": "CSV-Funktion erzeugt Vorschau, Formen und Trainierbarkeit",
+          "resources": []
+        },
+        {
+          "id": "frontend/04-custom-data-csv-tensor.spec.js:45",
+          "file": "frontend/04-custom-data-csv-tensor.spec.js",
+          "line": 45,
+          "title": "eigene Bilder: Kategorien, Zeichenflächen und Hinzufügen funktionieren",
+          "resources": []
+        },
+        {
+          "id": "frontend/04-custom-data-csv-tensor.spec.js:84",
+          "file": "frontend/04-custom-data-csv-tensor.spec.js",
+          "line": 84,
+          "title": "Tensor-Uploads setzen Formen und geben Training frei",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/05-language-theme-mode.spec.js",
+      "file": "frontend/05-language-theme-mode.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/05-language-theme-mode.spec.js:5",
+          "file": "frontend/05-language-theme-mode.spec.js",
+          "line": 5,
+          "title": "Sprachwechsel aktualisiert DOM und Cookie; Themes wechseln Stylesheets und Dark-Mode",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/06-summary-code-and-exports.spec.js",
+      "file": "frontend/06-summary-code-and-exports.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/06-summary-code-and-exports.spec.js:6",
+          "file": "frontend/06-summary-code-and-exports.spec.js",
+          "line": 6,
+          "title": "Summary-Tabelle, Export-Downloads und Python/HTML-Code werden erzeugt",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/07-pwa-offline-and-assets.spec.js",
+      "file": "frontend/07-pwa-offline-and-assets.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/07-pwa-offline-and-assets.spec.js:25",
+          "file": "frontend/07-pwa-offline-and-assets.spec.js",
+          "line": 25,
+          "title": "Service Worker registriert sich, cached App-Assets und respektiert Deny-Prefixes",
+          "resources": []
+        },
+        {
+          "id": "frontend/07-pwa-offline-and-assets.spec.js:69",
+          "file": "frontend/07-pwa-offline-and-assets.spec.js",
+          "line": 69,
+          "title": "App startet nach Offline-Umschaltung aus dem Service-Worker-Cache neu",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/08-responsive-mobile-accessibility.spec.js",
+      "file": "frontend/08-responsive-mobile-accessibility.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/08-responsive-mobile-accessibility.spec.js:5",
+          "file": "frontend/08-responsive-mobile-accessibility.spec.js",
+          "line": 5,
+          "title": "Mobile-Navigation, Panels und Layer-Drawer funktionieren bei kleiner Viewport-Breite",
+          "resources": []
+        },
+        {
+          "id": "frontend/08-responsive-mobile-accessibility.spec.js:53",
+          "file": "frontend/08-responsive-mobile-accessibility.spec.js",
+          "line": 53,
+          "title": "Metadaten, Manifest, Theme-Farbe und beschriftete Kernfelder sind vorhanden",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/09-full-training-csv-deep.spec.js",
+      "file": "frontend/09-full-training-csv-deep.spec.js",
+      "suite": "frontend",
+      "complete": true,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/09-full-training-csv-deep.spec.js:14",
+          "file": "frontend/09-full-training-csv-deep.spec.js",
+          "line": 14,
+          "title": "Training auf selbst erzeugter x²-CSV lernt und liefert endliche Vorhersagen",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "spec:frontend/10-impatient-user-fuzz.spec.js",
+      "file": "frontend/10-impatient-user-fuzz.spec.js",
+      "suite": "frontend",
+      "complete": false,
+      "parallelRisk": false,
+      "resources": [],
+      "dependsOn": [],
+      "conflictsWith": [],
+      "tests": [
+        {
+          "id": "frontend/10-impatient-user-fuzz.spec.js:36",
+          "file": "frontend/10-impatient-user-fuzz.spec.js",
+          "line": 36,
+          "title": "klickt schon beim Booten und hetzt danach durch Ribbon, Popups, Tabs und Eingaben",
+          "resources": []
+        },
+        {
+          "id": "frontend/10-impatient-user-fuzz.spec.js:153",
+          "file": "frontend/10-impatient-user-fuzz.spec.js",
+          "line": 153,
+          "title": "tippt auf schmalem Bildschirm wild auf Navigation, Overlays und Panels",
+          "resources": []
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "b": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/19-security-deep-matrix.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/19-security-deep-matrix.spec.js",
+      "b": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/19-security-deep-matrix.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "b": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "blogpassword"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "analytics-data"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "analytics-data"
+    },
+    {
+      "a": "spec:backend/19-security-deep-matrix.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "analytics-data"
+    },
+    {
+      "a": "spec:backend/01-error-log-api-security.spec.js",
+      "b": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/01-error-log-api-security.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/01-error-log-api-security.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/01-error-log-api-security.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "debuglogs"
+    },
+    {
+      "a": "spec:backend/00-server-endpoints.spec.js",
+      "b": "spec:backend/04-security-hardening.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/00-server-endpoints.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/03-injection-and-malformed-inputs.spec.js",
+      "b": "spec:backend/04-security-hardening.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/03-injection-and-malformed-inputs.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/08-extended-safety-security.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/09-static-security-audit.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/10-security-headers-surface-config.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/13-security-edge-matrix.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/04-security-hardening.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/08-extended-safety-security.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/09-static-security-audit.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/10-security-headers-surface-config.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/13-security-edge-matrix.spec.js",
+      "b": "spec:backend/14-security-safety-advanced.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/14-security-safety-advanced.spec.js",
+      "b": "spec:backend/19-security-deep-matrix.spec.js",
+      "resource": "zip-temp"
+    },
+    {
+      "a": "spec:backend/05-auto-security-discovery.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/05-auto-security-discovery.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/07-vulnerability-checklist.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/07-vulnerability-checklist.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/09-static-security-audit.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/09-static-security-audit.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/12-security-static-audit-and-browser.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/12-security-static-audit-and-browser.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/13-security-edge-matrix.spec.js",
+      "b": "spec:backend/15-security-safety-adversarial.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/13-security-edge-matrix.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/15-security-safety-adversarial.spec.js",
+      "b": "spec:backend/18-security-wide-inventory.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/15-security-safety-adversarial.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/15-security-safety-adversarial.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/18-security-wide-inventory.spec.js",
+      "b": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "resource": "workspace-transient"
+    },
+    {
+      "a": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "b": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "resource": "workspace-transient"
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec:backend/00-server-endpoints.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/01-error-log-api-security.spec.js",
+      "to": "resource:debuglogs",
+      "kind": "uses",
+      "resource": "debuglogs",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/03-injection-and-malformed-inputs.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/04-security-hardening.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/05-auto-security-discovery.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "to": "resource:debuglogs",
+      "kind": "uses",
+      "resource": "debuglogs",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/06-deep-exploit-fuzz.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/07-vulnerability-checklist.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/08-extended-safety-security.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/09-static-security-audit.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/09-static-security-audit.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/10-security-headers-surface-config.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/11-security-fuzzing-boundaries.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/12-security-static-audit-and-browser.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/13-security-edge-matrix.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/13-security-edge-matrix.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/14-security-safety-advanced.spec.js",
+      "to": "resource:analytics-data",
+      "kind": "uses",
+      "resource": "analytics-data",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/14-security-safety-advanced.spec.js",
+      "to": "resource:debuglogs",
+      "kind": "uses",
+      "resource": "debuglogs",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/14-security-safety-advanced.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/15-security-safety-adversarial.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/16-security-auth-json-inventory.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/17-security-privacy-auth-ui.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/18-security-wide-inventory.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/18-security-wide-inventory.spec.js",
+      "to": "resource:debuglogs",
+      "kind": "uses",
+      "resource": "debuglogs",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/18-security-wide-inventory.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/18-security-wide-inventory.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/19-security-deep-matrix.spec.js",
+      "to": "resource:analytics-data",
+      "kind": "uses",
+      "resource": "analytics-data",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/19-security-deep-matrix.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/19-security-deep-matrix.spec.js",
+      "to": "resource:debuglogs",
+      "kind": "uses",
+      "resource": "debuglogs",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/19-security-deep-matrix.spec.js",
+      "to": "resource:zip-temp",
+      "kind": "uses",
+      "resource": "zip-temp",
+      "mode": "shared"
+    },
+    {
+      "from": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/20-security-client-messaging-framing.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/21-security-host-forms-csp-leaks.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "to": "resource:analytics-data",
+      "kind": "uses",
+      "resource": "analytics-data",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "to": "resource:blogpassword",
+      "kind": "uses",
+      "resource": "blogpassword",
+      "mode": "exclusive"
+    },
+    {
+      "from": "spec:backend/22-security-stored-lesson-static.spec.js",
+      "to": "resource:workspace-transient",
+      "kind": "uses",
+      "resource": "workspace-transient",
+      "mode": "shared"
+    }
+  ]
+}

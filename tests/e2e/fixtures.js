@@ -2,6 +2,7 @@ const base = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const ui = require('./console-ui');
+const { acquireTestLocks } = require('./test-locks');
 
 // Strict allowlist: only browser-internal noise that cannot be fixed in app code.
 // Application warnings/errors are always fatal unless a test explicitly opts in.
@@ -525,6 +526,14 @@ const test = base.test.extend({
 			}
 		}
 		await use();
+	}, { auto: true }],
+	_resourceLocks: [async ({}, use, testInfo) => {
+		const release = await acquireTestLocks(testInfo);
+		try {
+			await use();
+		} finally {
+			await release();
+		}
 	}, { auto: true }],
 	_failureScreenshot: [async ({ page, _browserConsole }, use, testInfo) => {
 		await use();

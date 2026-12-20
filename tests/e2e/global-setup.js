@@ -1,4 +1,5 @@
 const { chromium } = require('@playwright/test');
+const fs = require('fs');
 const { attachConsole, saveFailureArtifacts, installE2EInitScript, startLiveScreenCapture, testOverlayInfo } = require('./fixtures');
 
 const APP_READY = () => (
@@ -13,6 +14,22 @@ const APP_READY = () => (
 );
 
 module.exports = async function globalSetup() {
+	let createdPasswordFile = null;
+	try {
+		const passwordFile = '/etc/blogpassword';
+		if (!fs.existsSync(passwordFile) || fs.statSync(passwordFile).size === 0) {
+			fs.writeFileSync(passwordFile, `e2e-baseline-${Date.now()}-${Math.random().toString(36).slice(2, 8)}\n`, { mode: 0o644 });
+			fs.chmodSync(passwordFile, 0o644);
+			createdPasswordFile = passwordFile;
+		}
+	} catch (e) {}
+	const cleanupPasswordFile = async () => {
+		if (!createdPasswordFile) return;
+		try {
+			if (fs.existsSync(createdPasswordFile)) fs.unlinkSync(createdPasswordFile);
+		} catch (e) {}
+		createdPasswordFile = null;
+	};
 	const baseURL = process.env.E2E_BASE_URL || 'http://localhost/';
 	const headed = process.env.E2E_HEADED === '1';
 	const browser = await chromium.launch({
@@ -62,6 +79,7 @@ module.exports = async function globalSetup() {
 			stopLiveCapture();
 		}
 		await browser.close();
+		await cleanupPasswordFile();
 		throw new Error(`asanAI E2E global setup failed: ${fatalBrowserError || error.message}\nPage text: ${body.slice(0, 800)}`);
 	}
 	if (stopLiveCapture) {
@@ -69,4 +87,7 @@ module.exports = async function globalSetup() {
 		stopLiveCapture();
 	}
 	await browser.close();
+	if (createdPasswordFile) {
+		return async () => { await cleanupPasswordFile(); };
+	}
 };

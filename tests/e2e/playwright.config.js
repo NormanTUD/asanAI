@@ -8,6 +8,8 @@ const testMatch = scope === 'backend'
 		: ['backend/**/*.spec.js', 'frontend/**/*.spec.js'];
 
 const progressReporter = require.resolve('./progress-reporter.js');
+const configuredWorkers = Number(process.env.E2E_WORKERS || 1);
+const workers = Number.isFinite(configuredWorkers) && configuredWorkers > 0 ? Math.floor(configuredWorkers) : 1;
 
 module.exports = defineConfig({
 	testDir: './specs',
@@ -15,7 +17,7 @@ module.exports = defineConfig({
 	timeout: 180 * 1000,
 	expect: { timeout: 15 * 1000 },
 	fullyParallel: false,
-	workers: 1,
+	workers,
 	retries: 0,
 	maxFailures: process.env.E2E_KEEP_GOING === '1' ? 0 : 1,
 	globalSetup: require.resolve('./global-setup.js'),

@@ -52,14 +52,19 @@ test.describe('Breite Sicherheits- und Safety-Inventur: Header, Caching, Privacy
 
 	test.beforeAll(() => {
 		const passwordFile = '/etc/blogpassword';
-		passwordFileBackup = {
-			exists: fs.existsSync(passwordFile),
-			content: null,
-			mode: null
-		};
-		if (passwordFileBackup.exists) {
-			passwordFileBackup.content = fs.readFileSync(passwordFile);
-			passwordFileBackup.mode = fs.statSync(passwordFile).mode & 0o777;
+		let exists = false;
+		let nonEmpty = false;
+		try {
+			exists = fs.existsSync(passwordFile);
+			nonEmpty = exists && fs.statSync(passwordFile).size > 0;
+		} catch (e) {}
+		if (exists && nonEmpty) return;
+		passwordFileBackup = { exists, content: null, mode: null };
+		if (exists) {
+			try {
+				passwordFileBackup.content = fs.readFileSync(passwordFile);
+				passwordFileBackup.mode = fs.statSync(passwordFile).mode & 0o777;
+			} catch (e) {}
 		}
 		try {
 			fs.writeFileSync(passwordFile, `e2e-inventory-${Date.now()}-${Math.random().toString(36).slice(2, 10)}\n`, { mode: 0o644 });
@@ -74,8 +79,8 @@ test.describe('Breite Sicherheits- und Safety-Inventur: Header, Caching, Privacy
 		const passwordFile = '/etc/blogpassword';
 		try {
 			if (passwordFileBackup.exists) {
-				fs.writeFileSync(passwordFile, passwordFileBackup.content, { mode: passwordFileBackup.mode });
-				fs.chmodSync(passwordFile, passwordFileBackup.mode);
+				fs.writeFileSync(passwordFile, passwordFileBackup.content || '', { mode: passwordFileBackup.mode || 0o644 });
+				if (passwordFileBackup.mode !== null) fs.chmodSync(passwordFile, passwordFileBackup.mode);
 			} else if (fs.existsSync(passwordFile)) {
 				fs.unlinkSync(passwordFile);
 			}

@@ -18,6 +18,8 @@ const FAILURE_DIR = process.env.E2E_FAILURE_DIR || path.join(path.dirname(PROGRE
 const FAILURE_PNG = path.join(FAILURE_DIR, 'latest-failure.png');
 const FAILURE_META = path.join(FAILURE_DIR, 'latest-failure.json');
 const LIVE_SCREEN = process.env.E2E_LIVE_SCREEN_FILE || path.join(path.dirname(PROGRESS_FILE), 'live-screen.jpg');
+const TEST_GRAPH_FILE = process.env.E2E_TEST_GRAPH || path.join(path.dirname(PROGRESS_FILE), 'test-graph.json');
+const FALLBACK_TEST_GRAPH_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'test-graph.json');
 let stoppedPid = null;
 
 function cors(res) {
@@ -38,6 +40,16 @@ function readProgress() {
 
 function readLiveProgress() {
 	try { return JSON.parse(fs.readFileSync(LIVE_PROGRESS_FILE, 'utf8')); } catch (e) { return null; }
+}
+
+function readTestGraph() {
+	for (const file of [TEST_GRAPH_FILE, FALLBACK_TEST_GRAPH_FILE]) {
+		try {
+			const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+			if (parsed && Array.isArray(parsed.specs)) return parsed;
+		} catch (e) {}
+	}
+	return null;
 }
 
 function readFailure() {
@@ -74,6 +86,15 @@ function stateData(extra = {}) {
 		const started = Date.parse(progress.currentStartedAt);
 		if (Number.isFinite(started)) {
 			progress.currentElapsedMs = Math.max(Number(progress.currentElapsedMs || 0), Math.max(0, Date.now() - started));
+		}
+	}
+	if (progress && Array.isArray(progress.workers)) {
+		for (const worker of progress.workers) {
+			if (!worker || !worker.active || !worker.currentStartedAt) continue;
+			const started = Date.parse(worker.currentStartedAt);
+			if (Number.isFinite(started)) {
+				worker.currentElapsedMs = Math.max(Number(worker.currentElapsedMs || 0), Math.max(0, Date.now() - started));
+			}
 		}
 	}
 	let live = readLiveProgress();
@@ -197,6 +218,15 @@ const server = http.createServer((req, res) => {
 	}
 	if (url.pathname === '/state' && req.method === 'GET') {
 		json(res, 200, stateData());
+		return;
+	}
+	if (url.pathname === '/graph' && req.method === 'GET') {
+		const graph = readTestGraph();
+		if (!graph) {
+			json(res, 404, { error: 'test graph not available' });
+			return;
+		}
+		json(res, 200, graph);
 		return;
 	}
 	if (url.pathname === '/background' && req.method === 'GET') {

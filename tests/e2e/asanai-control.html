@@ -68,6 +68,83 @@
 	#asanai-vnc-control button { font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid #62b6ff; background: #1f6feb; color: #fff; cursor: pointer; }
 	#asanai-vnc-control button:hover { background: #2b7cf0; }
 	.empty { color: #6f8fae; font-size: 11px; }
+	#worker-tabs, #tests-worker-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+	.worker-tab, #asanai-e2e-hud .worker-tab { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid #35567f; background: #0d1d31; color: #bcd3ea; font-size: 10px; cursor: pointer; }
+	.worker-tab:hover, #asanai-e2e-hud .worker-tab:hover { border-color: #62b6ff; background: #0d1d31; }
+	.worker-tab.active, #asanai-e2e-hud .worker-tab.active { border-color: #62b6ff; background: #173a63; color: #fff; box-shadow: 0 0 0 1px rgba(98,182,255,.35); }
+	.worker-tab .w-ico { font-weight: 700; font-size: 11px; line-height: 1; }
+	.w-ico.ok, .st-ok { color: #7ee787; }
+	.w-ico.bad, .st-bad { color: #ff7b72; }
+	.w-ico.skip, .st-skip { color: #e3b341; }
+	.w-ico.run, .st-run { color: #79c0ff; }
+	.w-ico.idle, .st-idle { color: #6f8fae; }
+	#worker-detail-meta { min-height: 14px; margin-bottom: 4px; color: #8fb4d9; font-size: 10px; }
+	#worker-locks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+	.lock-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 4px; border: 1px solid #3f6ea8; color: #9fd0ff; font-size: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+	.lock-badge.exclusive { border-color: #9e6a03; color: #e3b341; }
+	.lock-badge.shared { border-color: #1f6feb; color: #79c0ff; }
+	#stage-tabs { position: absolute; top: 0; left: 0; right: 0; height: 38px; z-index: 12; display: flex; align-items: center; gap: 4px; padding: 5px 8px; box-sizing: border-box; background: rgba(8,18,31,.94); border-bottom: 1px solid #2b4a6d; }
+	#stage-tabs button { font-size: 11px; padding: 5px 10px; border-radius: 6px; border: 1px solid #35567f; background: #0d1d31; color: #bcd3ea; cursor: pointer; }
+	#stage-tabs button:hover { border-color: #62b6ff; }
+	#stage-tabs button.active { background: #1f6feb; border-color: #62b6ff; color: #fff; }
+	#stage-tabs .spacer { flex: 1; }
+	#stage-tabs .worker-chip { color: #8fb4d9; font-size: 10px; white-space: nowrap; }
+	#graph-view, #tests-view { display: none; position: absolute; inset: 38px 0 0; z-index: 4; background: #08121f; color: #d8e6f7; overflow: auto; padding: 12px 14px 22px; box-sizing: border-box; }
+	#stage.view-graph > iframe, #stage.view-graph > #asanai-live-screen, #stage.view-graph > #live-placeholder, #stage.view-graph > #vnc-overlay,
+	#stage.view-tests > iframe, #stage.view-tests > #asanai-live-screen, #stage.view-tests > #live-placeholder, #stage.view-tests > #vnc-overlay { display: none !important; }
+	#stage.view-graph #graph-view { display: block; }
+	#stage.view-tests #tests-view { display: block; }
+	.view-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+	.view-title { font-size: 15px; font-weight: 700; color: #fff; }
+	.view-sub { margin-top: 3px; color: #8fb4d9; font-size: 11px; line-height: 1.4; }
+	.view-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+	.view-actions input { background: #0c1828; border: 1px solid #35567f; color: #d8e6f7; border-radius: 6px; padding: 5px 8px; font-size: 11px; min-width: 190px; }
+	.view-actions button { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid #35567f; background: #0d1d31; color: #bcd3ea; cursor: pointer; }
+	.view-actions button:hover { border-color: #62b6ff; }
+	.view-actions button.active { background: #1f6feb; border-color: #62b6ff; color: #fff; }
+	.legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 8px; color: #8fb4d9; font-size: 10px; }
+	.legend span { display: inline-flex; align-items: center; gap: 4px; }
+	.legend .line { display: inline-block; width: 20px; height: 0; border-top: 2px solid #f0883e; vertical-align: middle; }
+	.legend .line.shared { border-top-color: #58a6ff; border-top-style: dashed; }
+	.graph-scroll { border: 1px solid #2b4a6d; border-radius: 8px; background: #0a1626; overflow: auto; max-height: calc(100vh - 230px); }
+	#graph-svg { display: block; }
+	.graph-edge { fill: none; stroke-width: 1.5; opacity: .16; transition: opacity .15s ease, stroke-width .15s ease; }
+	.graph-edge.exclusive { stroke: #f0883e; }
+	.graph-edge.shared { stroke: #58a6ff; stroke-dasharray: 4 4; }
+	.graph-edge.hot { opacity: .85; stroke-width: 2.4; }
+	.graph-node { cursor: pointer; }
+	.graph-node rect { fill: #0d1d31; stroke: #35567f; stroke-width: 1; rx: 5; }
+	.graph-node:hover rect, .graph-node.selected rect { stroke: #79c0ff; stroke-width: 1.6; }
+	.graph-node.status-passed rect { stroke: #2ea043; }
+	.graph-node.status-failed rect { stroke: #b62324; fill: #251418; }
+	.graph-node.status-running rect { stroke: #1f6feb; fill: #112844; }
+	.graph-node.status-skipped rect { stroke: #7d5900; }
+	.graph-node.dimmed { opacity: .28; }
+	.graph-node text { fill: #cfe0f5; font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; pointer-events: none; }
+	.graph-node .node-status { font-size: 11px; font-weight: 700; font-family: system-ui, sans-serif; }
+	.graph-node .node-icon { font-size: 12px; font-family: system-ui, sans-serif; }
+	.graph-node .node-worker { fill: #8fb4d9; font-size: 9px; font-family: system-ui, sans-serif; }
+	.graph-node.resource-node rect { fill: #12263d; stroke: #9e6a03; }
+	.graph-node.resource-node.selected rect { stroke: #f0b429; }
+	.graph-node.resource-node text { font-family: system-ui, sans-serif; }
+	.graph-node.resource-node .resource-label { fill: #f0b429; font-size: 11px; font-weight: 650; }
+	.graph-node.resource-node .resource-path { fill: #8fb4d9; font-size: 9.5px; }
+	.graph-detail { margin-top: 8px; border: 1px solid #2b4a6d; border-radius: 8px; background: #0c1828; padding: 9px 11px; font-size: 11px; line-height: 1.45; color: #cfe0f5; }
+	.graph-detail strong { color: #fff; }
+	.graph-detail code { color: #9fd0ff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
+	.graph-detail .detail-row { margin-top: 4px; }
+	.tests-spec { border: 1px solid #2b4a6d; border-radius: 8px; background: #0c1828; margin-bottom: 7px; overflow: hidden; }
+	.tests-spec-head { display: flex; align-items: center; gap: 7px; padding: 7px 9px; background: #10243b; min-width: 0; }
+	.tests-spec-head .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 650; color: #dcecff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+	.tests-spec-head .meta { color: #8fb4d9; font-size: 10px; white-space: nowrap; }
+	.tests-spec-head .locks { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+	.test-row { display: flex; align-items: center; gap: 7px; padding: 5px 9px 5px 25px; border-top: 1px solid rgba(255,255,255,.05); min-width: 0; }
+	.test-row .t-icon { flex: 0 0 auto; width: 14px; text-align: center; font-weight: 700; font-size: 11px; }
+	.test-row .t-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cfe0f5; font-size: 11px; }
+	.test-row .t-worker { flex: 0 0 auto; padding: 1px 5px; border-radius: 4px; background: #173a63; color: #9fd0ff; font-size: 9px; white-space: nowrap; }
+	.test-row .t-dur { flex: 0 0 auto; color: #8fb4d9; font-size: 10px; white-space: nowrap; min-width: 42px; text-align: right; }
+	.worker-card { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 7px; border: 1px solid #35567f; background: #0d1d31; color: #bcd3ea; font-size: 10px; cursor: pointer; }
+	.worker-card.active { border-color: #62b6ff; color: #fff; }
 	@media (max-width: 900px) {
 		#layout { grid-template-columns: 1fr; grid-template-rows: 45vh 55vh; }
 		#side { height: 45vh; border-right: 0; border-bottom: 1px solid #35567f; }
@@ -95,9 +172,12 @@
 				</div>
 			</div>
 			<div class="panel">
-				<div class="panel-title">Aktueller Test</div>
+				<div class="panel-title">Worker &amp; aktueller Test</div>
+				<div id="worker-tabs"></div>
+				<div id="worker-detail-meta"></div>
 				<div id="asanai-e2e-current-title">Warte auf aktuellen Test ...</div>
 				<div id="asanai-e2e-current-where"></div>
+				<div id="worker-locks"></div>
 			</div>
 			<div id="asanai-e2e-stats"></div>
 			<div class="panel">
@@ -120,6 +200,13 @@
 		</div>
 	</aside>
 	<div id="stage" class="vnc-wait">
+		<div id="stage-tabs" role="tablist" aria-label="Test-Ansichten">
+			<button type="button" data-stage-view="live" class="active">Live</button>
+			<button type="button" data-stage-view="graph">Graph</button>
+			<button type="button" data-stage-view="tests">Tests</button>
+			<span class="spacer"></span>
+			<span id="stage-worker-chip" class="worker-chip"></span>
+		</div>
 		<iframe id="asanai-vnc-frame" inert tabindex="-1" src="vnc.html?autoconnect=true&resize=scale&path=%2Fwebsockify" allow="clipboard-read; clipboard-write" allowfullscreen></iframe>
 		<img id="asanai-live-screen" alt="Live-Testansicht">
 		<div id="live-placeholder" role="status">
@@ -131,6 +218,50 @@
 			<div id="vnc-overlay-text">VNC verbindet ...</div>
 			<img id="vnc-failure-img" alt="Letzter Fehler">
 			<div id="vnc-failure-meta"></div>
+		</div>
+		<div id="graph-view" role="region" aria-label="Test-Abhängigkeitsgraph">
+			<div class="view-toolbar">
+				<div>
+					<div class="view-title">Abhängigkeits- &amp; Ressourcengraph</div>
+					<div id="graph-summary" class="view-sub">Graph wird geladen ...</div>
+				</div>
+				<div class="view-actions" id="graph-filters">
+					<button type="button" data-graph-filter="all" class="active">Alle</button>
+					<button type="button" data-graph-filter="fast">Fast</button>
+					<button type="button" data-graph-filter="complete">Complete</button>
+				</div>
+			</div>
+			<div class="legend">
+				<span><i class="st-ok">✓</i> bestanden</span>
+				<span><i class="st-bad">✗</i> fehlgeschlagen</span>
+				<span><i class="st-run">⟳</i> läuft</span>
+				<span><i class="st-skip">⊘</i> übersprungen</span>
+				<span><i class="st-idle">○</i> offen</span>
+				<span><span class="line"></span> exklusive Ressource</span>
+				<span><span class="line shared"></span> geteilte Ressource</span>
+			</div>
+			<div id="graph-scroll" class="graph-scroll"><svg id="graph-svg" role="img" aria-label="Graph der Testabhängigkeiten"></svg></div>
+			<div id="graph-detail" class="graph-detail">Spec oder Ressource im Graphen anklicken. Kanten zeigen gemeinsame Ressourcen: exklusiv serialisiert Konflikte, geteilt erlaubt paralleles Lesen; dependsOn wäre eine harte Reihenfolge.</div>
+		</div>
+		<div id="tests-view" role="region" aria-label="Testliste">
+			<div class="view-toolbar">
+				<div>
+					<div class="view-title">Tests &amp; Worker</div>
+					<div id="tests-summary" class="view-sub">Noch keine Testdaten.</div>
+				</div>
+				<div class="view-actions">
+					<input id="tests-search" type="search" placeholder="Spec oder Test suchen ..." autocomplete="off">
+					<div id="tests-filters">
+						<button type="button" data-test-filter="all" class="active">Alle</button>
+						<button type="button" data-test-filter="failed">Fehler</button>
+						<button type="button" data-test-filter="running">Aktiv</button>
+						<button type="button" data-test-filter="passed">Bestanden</button>
+						<button type="button" data-test-filter="pending">Offen</button>
+					</div>
+				</div>
+			</div>
+			<div id="tests-worker-strip"></div>
+			<div id="tests-list"></div>
 		</div>
 	</div>
 </div>
@@ -185,6 +316,29 @@
 	var specsEl = document.getElementById('asanai-e2e-specs');
 	var pauseBtn = document.getElementById('asanai-e2e-pause');
 	var finishBtn = document.getElementById('asanai-e2e-finish');
+	var workerTabsEl = document.getElementById('worker-tabs');
+	var workerMetaEl = document.getElementById('worker-detail-meta');
+	var workerLocksEl = document.getElementById('worker-locks');
+	var stageWorkerChipEl = document.getElementById('stage-worker-chip');
+	var graphSummaryEl = document.getElementById('graph-summary');
+	var graphSvgEl = document.getElementById('graph-svg');
+	var graphScrollEl = document.getElementById('graph-scroll');
+	var graphDetailEl = document.getElementById('graph-detail');
+	var testsSummaryEl = document.getElementById('tests-summary');
+	var testsListEl = document.getElementById('tests-list');
+	var testsWorkerStripEl = document.getElementById('tests-worker-strip');
+	var testsSearchEl = document.getElementById('tests-search');
+	var selectedWorkerId = null;
+	var lastState = null;
+	var stageView = 'live';
+	var testGraph = null;
+	var graphLoading = false;
+	var graphLoadFailedAt = 0;
+	var graphFilter = 'all';
+	var selectedGraphNode = null;
+	var testFilter = 'all';
+	var testSearch = '';
+	var testWorkerFilter = null;
 	var paused = false;
 	var keepOpen = false;
 	var finished = false;
@@ -300,7 +454,527 @@
 			specsEl.appendChild(more);
 		}
 	}
+	function iconForStatus(status) {
+		if (status === 'passed') return { icon: '✓', cls: 'ok' };
+		if (status === 'failed' || status === 'timedOut' || status === 'interrupted') return { icon: '✗', cls: 'bad' };
+		if (status === 'skipped') return { icon: '⊘', cls: 'skip' };
+		if (status === 'running') return { icon: '⟳', cls: 'run' };
+		if (status === 'partial') return { icon: '◐', cls: 'run' };
+		return { icon: '○', cls: 'idle' };
+	}
+	function workerStatusInfo(worker) {
+		if (!worker) return { icon: '○', cls: 'idle', label: 'wartet' };
+		if (worker.active) return { icon: '⟳', cls: 'run', label: 'läuft' };
+		if (worker.last && worker.last.status) return iconForStatus(worker.last.status);
+		return { icon: '○', cls: 'idle', label: 'wartet' };
+	}
+	function workersOf(p) {
+		if (!p) return [];
+		if (Array.isArray(p.workers) && p.workers.length) return p.workers;
+		if (p.current) {
+			return [{
+				id: 0,
+				active: true,
+				current: p.current,
+				currentFile: p.currentFile || '',
+				currentLine: p.currentLine || '',
+				currentTitlePath: p.currentTitlePath || [],
+				currentElapsedMs: Number(p.currentElapsedMs || 0),
+				last: p.last || null,
+				passed: Number(p.passed || 0),
+				failed: Number(p.failedTotal || 0),
+				skipped: Number(p.skipped || 0)
+			}];
+		}
+		return [];
+	}
+	function progressTestsForSpec(spec, p) {
+		if (!spec || !p || !Array.isArray(p.tests)) return [];
+		return p.tests.filter(function (record) {
+			return record && record.specFile === spec.file;
+		});
+	}
+	function statusOfSpec(spec, p) {
+		var records = progressTestsForSpec(spec, p);
+		if (!records.length) {
+			if (!p) return { status: 'pending', icon: '○', cls: 'idle', records: [], workers: [], passed: 0, failed: 0, skipped: 0, total: spec && spec.tests ? spec.tests.length : 0 };
+			return { status: 'unselected', icon: '·', cls: 'idle', records: [], workers: [], passed: 0, failed: 0, skipped: 0, total: spec && spec.tests ? spec.tests.length : 0 };
+		}
+		var passed = 0, failed = 0, skipped = 0, running = 0, pending = 0, workers = [];
+		for (var i = 0; i < records.length; i++) {
+			var r = records[i];
+			if (r.status === 'passed') passed++;
+			else if (r.status === 'failed' || r.status === 'timedOut' || r.status === 'interrupted') failed++;
+			else if (r.status === 'skipped') skipped++;
+			else if (r.status === 'running') {
+				running++;
+				if (r.worker !== null && typeof r.worker !== 'undefined' && workers.indexOf(Number(r.worker)) < 0) workers.push(Number(r.worker));
+			} else pending++;
+		}
+		var status = 'pending';
+		if (failed > 0) status = 'failed';
+		else if (running > 0) status = 'running';
+		else if (passed > 0 && passed + skipped >= records.length) status = 'passed';
+		else if (skipped === records.length) status = 'skipped';
+		else if (passed > 0) status = 'partial';
+		else status = 'pending';
+		var icon = iconForStatus(status);
+		return { status: status, icon: icon.icon, cls: icon.cls, records: records, workers: workers, passed: passed, failed: failed, skipped: skipped, total: spec && spec.tests ? spec.tests.length : records.length };
+	}
+	function graphSpecByFile(file) {
+		if (!testGraph || !Array.isArray(testGraph.specs)) return null;
+		for (var i = 0; i < testGraph.specs.length; i++) if (testGraph.specs[i].file === file) return testGraph.specs[i];
+		return null;
+	}
+	function resourceLabel(resourceId) {
+		if (testGraph && Array.isArray(testGraph.resources)) {
+			for (var i = 0; i < testGraph.resources.length; i++) if (testGraph.resources[i].id === resourceId) return testGraph.resources[i].label || resourceId;
+		}
+		return resourceId;
+	}
+	function renderLockBadges(container, resources) {
+		container.textContent = '';
+		if (!Array.isArray(resources) || !resources.length) return;
+		for (var i = 0; i < resources.length; i++) {
+			var resource = resources[i];
+			if (!resource || !resource.id) continue;
+			var badge = document.createElement('span');
+			badge.className = 'lock-badge ' + (resource.mode === 'shared' ? 'shared' : 'exclusive');
+			badge.textContent = (resource.mode === 'shared' ? '◌ ' : '▣ ') + resourceLabel(resource.id);
+			container.appendChild(badge);
+		}
+	}
+	function renderWorkerPanel(p) {
+		var workers = workersOf(p);
+		if (!workers.length) {
+			workerTabsEl.textContent = '';
+			workerMetaEl.textContent = '';
+			workerLocksEl.textContent = '';
+			currentTitleEl.textContent = p && p.done ? (Number(p.failedTotal || 0) > 0 ? 'Testlauf mit Fehlern beendet' : 'Alle Tests abgeschlossen') : 'Warte auf aktuellen Test ...';
+			currentTitleEl.title = '';
+			currentWhereEl.textContent = p && p.done && p.finishedAt ? 'beendet ' + new Date(p.finishedAt).toLocaleTimeString() : '';
+			if (stageWorkerChipEl) stageWorkerChipEl.textContent = '';
+			return;
+		}
+		if (selectedWorkerId === null) {
+			var preferred = null;
+			for (var a = 0; a < workers.length; a++) if (workers[a].active) { preferred = workers[a]; break; }
+			if (!preferred) {
+				for (var b = 0; b < workers.length; b++) if (workers[b].last && workers[b].last.status && workers[b].last.status !== 'passed') { preferred = workers[b]; break; }
+			}
+			if (!preferred) preferred = workers[0];
+			selectedWorkerId = Number(preferred.id);
+		}
+		var selected = null;
+		for (var c = 0; c < workers.length; c++) if (Number(workers[c].id) === Number(selectedWorkerId)) { selected = workers[c]; break; }
+		if (!selected) {
+			selected = workers[0];
+			selectedWorkerId = Number(selected.id);
+		}
+		workerTabsEl.textContent = '';
+		for (var i = 0; i < workers.length; i++) {
+			var worker = workers[i];
+			var info = workerStatusInfo(worker);
+			var tab = document.createElement('button');
+			tab.type = 'button';
+			tab.className = 'worker-tab' + (Number(worker.id) === Number(selectedWorkerId) ? ' active' : '');
+			tab.setAttribute('data-worker-id', String(worker.id));
+			var icon = document.createElement('span');
+			icon.className = 'w-ico ' + info.cls;
+			icon.textContent = info.icon;
+			var label = document.createElement('span');
+			label.textContent = 'W' + (Number(worker.id) + 1);
+			tab.appendChild(icon); tab.appendChild(label);
+			var hover = info.label;
+			if (worker.active && worker.current) hover += ': ' + worker.current;
+			else if (worker.last && worker.last.title) hover += ': ' + worker.last.title;
+			tab.title = hover;
+			workerTabsEl.appendChild(tab);
+		}
+		var meta = [];
+		meta.push('Worker W' + (Number(selected.id) + 1) + ' · ' + workerStatusInfo(selected).label);
+		if (selected.active) meta.push('läuft seit ' + formatDuration(Number(selected.currentElapsedMs || 0)));
+		if (Number(selected.passed || 0) > 0) meta.push(selected.passed + ' ok');
+		if (Number(selected.failed || 0) > 0) meta.push(selected.failed + ' Fehler');
+		if (Number(selected.skipped || 0) > 0) meta.push(selected.skipped + ' übersprungen');
+		workerMetaEl.textContent = meta.join(' · ');
+		var activeCount = 0;
+		for (var ac = 0; ac < workers.length; ac++) if (workers[ac].active) activeCount++;
+		if (stageWorkerChipEl) stageWorkerChipEl.textContent = workers.length + ' Worker · ' + activeCount + ' aktiv';
+		var activeSpec = selected.currentFile ? graphSpecByFile(selected.currentFile) : null;
+		if (selected.active && selected.current) {
+			currentTitleEl.textContent = shorten(selected.current, 220);
+			currentTitleEl.title = selected.currentTitlePath && selected.currentTitlePath.length ? selected.currentTitlePath.join(' › ') : selected.current;
+			var where = [];
+			if (selected.currentFile) where.push(shorten(selected.currentFile, 90) + (selected.currentLine ? ':' + selected.currentLine : ''));
+			where.push('läuft seit ' + formatDuration(Number(selected.currentElapsedMs || 0)));
+			if (activeSpec && activeSpec.tests) where.push('Spec ' + activeSpec.tests.length + ' Tests');
+			currentWhereEl.textContent = where.join(' · ');
+			renderLockBadges(workerLocksEl, activeSpec ? activeSpec.resources : []);
+		} else if (selected.last) {
+			var last = selected.last;
+			var lastInfo = iconForStatus(last.status);
+			currentTitleEl.textContent = lastInfo.icon + ' ' + shorten(last.title || 'Test abgeschlossen', 210);
+			currentTitleEl.title = last.title || '';
+			currentWhereEl.textContent = (last.specFile ? shorten(last.specFile, 86) + (last.line ? ':' + last.line : '') + ' · ' : '') + formatDuration(Number(last.durationMs || 0)) + ' · ' + String(last.status || '');
+			var lastSpec = last.specFile ? graphSpecByFile(last.specFile) : null;
+			renderLockBadges(workerLocksEl, lastSpec ? lastSpec.resources : []);
+		} else {
+			currentTitleEl.textContent = p && p.done ? (Number(p.failedTotal || 0) > 0 ? 'Testlauf mit Fehlern beendet' : 'Alle Tests abgeschlossen') : 'Warte auf nächsten Test ...';
+			currentTitleEl.title = '';
+			currentWhereEl.textContent = p && p.done && p.finishedAt ? 'beendet ' + new Date(p.finishedAt).toLocaleTimeString() : '';
+			workerLocksEl.textContent = '';
+		}
+	}
+	function ensureGraph() {
+		if (testGraph || graphLoading) return;
+		if (graphLoadFailedAt && Date.now() - graphLoadFailedAt < 5000) return;
+		graphLoading = true;
+		fetch(api + '/graph', { cache: 'no-store' }).then(function (r) {
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			return r.json();
+		}).then(function (graph) {
+			testGraph = graph;
+			graphLoadFailedAt = 0;
+			graphLoading = false;
+			renderGraph();
+			if (stageView === 'tests') renderTestsView(lastState);
+		}).catch(function () {
+			graphLoading = false;
+			graphLoadFailedAt = Date.now();
+			if (graphSummaryEl) graphSummaryEl.textContent = 'Testgraph nicht verfügbar.';
+		});
+	}
+	function svgEl(name, attrs) {
+		var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+		if (attrs) Object.keys(attrs).forEach(function (key) { el.setAttribute(key, String(attrs[key])); });
+		return el;
+	}
+	function renderGraph() {
+		if (!graphSvgEl) return;
+		if (!testGraph) {
+			ensureGraph();
+			if (graphSummaryEl) graphSummaryEl.textContent = graphLoadFailedAt ? 'Testgraph nicht verfügbar.' : 'Graph wird geladen ...';
+			return;
+		}
+		var p = lastState && lastState.progress ? lastState.progress : null;
+		var visibleSpecs = testGraph.specs.filter(function (spec) {
+			if (graphFilter === 'fast') return !spec.complete;
+			if (graphFilter === 'complete') return !!spec.complete;
+			return true;
+		});
+		var visibleById = {};
+		visibleSpecs.forEach(function (spec) { visibleById[spec.id] = true; });
+		var resourceMap = {};
+		(testGraph.resources || []).forEach(function (resource) { resourceMap[resource.id] = resource; });
+		var resourceIds = [];
+		visibleSpecs.forEach(function (spec) {
+			(spec.resources || []).forEach(function (resource) {
+				if (resourceMap[resource.id] && resourceIds.indexOf(resource.id) < 0) resourceIds.push(resource.id);
+			});
+		});
+		resourceIds.sort();
+		var width = Math.max(920, (graphScrollEl && graphScrollEl.clientWidth ? graphScrollEl.clientWidth - 4 : 920));
+		var specNodeW = Math.min(430, Math.max(300, width - 290));
+		var specX = 16;
+		var resourceW = 220;
+		var resourceX = width - resourceW - 16;
+		var positions = {};
+		var y = 18;
+		var previousSuite = '';
+		visibleSpecs.forEach(function (spec) {
+			if (previousSuite && previousSuite !== spec.suite) y += 12;
+			previousSuite = spec.suite;
+			positions[spec.id] = { x: specX, y: y, w: specNodeW, h: 22 };
+			y += 27;
+		});
+		var height = Math.max(520, y + 20);
+		resourceIds.forEach(function (id, index) {
+			var ry = Math.max(24, Math.round(((index + 0.5) * height) / Math.max(1, resourceIds.length) - 22));
+			positions['resource:' + id] = { x: resourceX, y: ry, w: resourceW, h: 44, resourceId: id };
+		});
+		var selectedId = selectedGraphNode && positions[selectedGraphNode] ? selectedGraphNode : null;
+		var connected = {};
+		if (selectedId) {
+			connected[selectedId] = true;
+			var selectedSpec = selectedId.indexOf('spec:') === 0 ? selectedId.slice(5) : '';
+			var selectedResource = selectedId.indexOf('resource:') === 0 ? selectedId.slice(9) : '';
+			if (selectedSpec) {
+				(visibleSpecs.find(function (s) { return s.id === selectedId; }) || { resources: [] }).resources.forEach(function (resource) {
+					connected['resource:' + resource.id] = true;
+				});
+				(testGraph.specs.find(function (s) { return s.id === selectedId; }) || { conflictsWith: [] }).conflictsWith.forEach(function (other) { connected[other] = true; });
+			}
+			if (selectedResource) {
+				visibleSpecs.forEach(function (spec) {
+					if ((spec.resources || []).some(function (resource) { return resource.id === selectedResource; })) connected[spec.id] = true;
+				});
+			}
+		}
+		graphSvgEl.textContent = '';
+		graphSvgEl.setAttribute('width', String(width));
+		graphSvgEl.setAttribute('height', String(height));
+		graphSvgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+		var edgeLayer = svgEl('g');
+		var nodeLayer = svgEl('g');
+		graphSvgEl.appendChild(edgeLayer);
+		graphSvgEl.appendChild(nodeLayer);
+		(testGraph.edges || []).forEach(function (edge) {
+			if (edge.kind === 'uses') {
+				if (!visibleById[edge.from] || resourceIds.indexOf(edge.resource) < 0) return;
+				var from = positions[edge.from];
+				var to = positions['resource:' + edge.resource];
+				if (!from || !to) return;
+				var x1 = from.x + from.w;
+				var y1 = from.y + from.h / 2;
+				var x2 = to.x;
+				var y2 = to.y + to.h / 2;
+				var mid = Math.round((x1 + x2) / 2);
+				var path = svgEl('path', {
+					d: 'M ' + x1 + ' ' + y1 + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + y2 + ', ' + x2 + ' ' + y2,
+					class: 'graph-edge ' + (edge.mode === 'shared' ? 'shared' : 'exclusive') + ((selectedId && (selectedId === 'resource:' + edge.resource || selectedId === edge.from)) ? ' hot' : '')
+				});
+				edgeLayer.appendChild(path);
+			} else if (edge.kind === 'dependsOn') {
+				if (!visibleById[edge.from] || !visibleById[edge.to]) return;
+				var a = positions[edge.from];
+				var b = positions[edge.to];
+				if (!a || !b) return;
+				edgeLayer.appendChild(svgEl('path', {
+					d: 'M ' + (a.x + a.w) + ' ' + (a.y + a.h / 2) + ' C ' + (a.x + a.w + 40) + ' ' + (a.y + a.h / 2) + ', ' + (b.x + b.w + 40) + ' ' + (b.y + b.h / 2) + ', ' + (b.x + b.w) + ' ' + (b.y + b.h / 2),
+					class: 'graph-edge exclusive' + (selectedId && (connected[edge.from] || connected[edge.to]) ? ' hot' : '')
+				}));
+			}
+		});
+		visibleSpecs.forEach(function (spec) {
+			var pos = positions[spec.id];
+			if (!pos) return;
+			var info = statusOfSpec(spec, p);
+			var dimmed = selectedId && !connected[spec.id];
+			var group = svgEl('g', {
+				class: 'graph-node spec-node status-' + info.status + (dimmed ? ' dimmed' : '') + (selectedId === spec.id ? ' selected' : ''),
+				'data-node-id': spec.id
+			});
+			group.appendChild(svgEl('rect', { x: pos.x, y: pos.y, width: pos.w, height: pos.h }));
+			var icon = svgEl('text', { class: 'node-status st-' + (info.status === 'passed' ? 'ok' : (info.status === 'failed' ? 'bad' : (info.status === 'running' ? 'run' : (info.status === 'skipped' ? 'skip' : 'idle')))), x: pos.x + 8, y: pos.y + 15 });
+			icon.textContent = info.icon;
+			group.appendChild(icon);
+			var text = svgEl('text', { x: pos.x + 22, y: pos.y + 15 });
+			text.textContent = shorten(spec.file, Math.max(20, Math.floor((pos.w - 24) / 6.2)));
+			group.appendChild(text);
+			if (info.workers && info.workers.length) {
+				var workerText = svgEl('text', { class: 'node-worker', x: pos.x + pos.w - 6, y: pos.y + 15, 'text-anchor': 'end' });
+				workerText.textContent = info.workers.map(function (w) { return 'W' + (Number(w) + 1); }).join(' ');
+				group.appendChild(workerText);
+			}
+			nodeLayer.appendChild(group);
+		});
+		resourceIds.forEach(function (id) {
+			var pos = positions['resource:' + id];
+			var resource = resourceMap[id];
+			if (!pos || !resource) return;
+			var group = svgEl('g', {
+				class: 'graph-node resource-node' + (selectedId === 'resource:' + id ? ' selected' : '') + ((selectedId && !connected['resource:' + id]) ? ' dimmed' : ''),
+				'data-node-id': 'resource:' + id
+			});
+			group.appendChild(svgEl('rect', { x: pos.x, y: pos.y, width: pos.w, height: pos.h }));
+			var lock = svgEl('text', { class: 'node-icon', x: pos.x + 8, y: pos.y + 17 });
+			lock.textContent = '▣';
+			group.appendChild(lock);
+			var label = svgEl('text', { class: 'resource-label', x: pos.x + 23, y: pos.y + 17 });
+			label.textContent = shorten(resource.label || id, 25);
+			group.appendChild(label);
+			var pathText = svgEl('text', { class: 'resource-path', x: pos.x + 23, y: pos.y + 33 });
+			pathText.textContent = shorten(resource.path || id, 30);
+			group.appendChild(pathText);
+			nodeLayer.appendChild(group);
+		});
+		if (graphSummaryEl) {
+			var summary = testGraph.summary || {};
+			var passedSpecs = 0, failedSpecs = 0;
+			testGraph.specs.forEach(function (spec) {
+				var info = statusOfSpec(spec, p);
+				if (info.status === 'passed') passedSpecs++;
+				if (info.status === 'failed') failedSpecs++;
+			});
+			graphSummaryEl.textContent = summary.specs + ' Specs · ' + summary.tests + ' Tests · ' + summary.resources + ' Ressourcen · ' + summary.conflicts + ' Konflikte · ' + passedSpecs + ' bestanden · ' + failedSpecs + ' fehlgeschlagen' + (p && p.workerCount ? ' · ' + p.workerCount + ' Worker' : '');
+		}
+		renderGraphDetail(p);
+	}
+	function renderGraphDetail(p) {
+		if (!graphDetailEl) return;
+		graphDetailEl.textContent = '';
+		if (!selectedGraphNode || !testGraph) {
+			graphDetailEl.textContent = 'Spec oder Ressource im Graphen anklicken. Kanten zeigen gemeinsame Ressourcen: exklusiv serialisiert Konflikte, geteilt erlaubt paralleles Lesen; dependsOn wäre eine harte Reihenfolge.';
+			return;
+		}
+		if (selectedGraphNode.indexOf('resource:') === 0) {
+			var resourceId = selectedGraphNode.slice(9);
+			var resource = (testGraph.resources || []).find(function (item) { return item.id === resourceId; });
+			if (!resource) return;
+			var title = document.createElement('div');
+			var strong = document.createElement('strong'); strong.textContent = resource.label || resource.id; title.appendChild(strong);
+			graphDetailEl.appendChild(title);
+			var path = document.createElement('div'); path.className = 'detail-row'; path.textContent = 'Pfad: ' + (resource.path || resource.id); graphDetailEl.appendChild(path);
+			if (resource.description) { var desc = document.createElement('div'); desc.className = 'detail-row'; desc.textContent = resource.description; graphDetailEl.appendChild(desc); }
+			var users = document.createElement('div'); users.className = 'detail-row';
+			var activeUsers = visibleSpecsUsingResource(resource.id);
+			users.textContent = users.length + ' Specs nutzen diese Ressource' + (activeUsers.length ? ' · aktuell aktiv: ' + activeUsers.map(function (v) { return 'W' + (v.worker + 1); }).join(', ') : '');
+			graphDetailEl.appendChild(users);
+			var list = document.createElement('div'); list.className = 'detail-row';
+			(resource.specs || []).forEach(function (usage) {
+				var item = document.createElement('span'); item.className = 'lock-badge ' + (usage.mode === 'shared' ? 'shared' : 'exclusive'); item.style.marginRight = '5px';
+				item.textContent = (usage.mode === 'shared' ? '◌ ' : '▣ ') + usage.spec.replace(/^spec:/, '');
+				list.appendChild(item);
+			});
+			graphDetailEl.appendChild(list);
+			return;
+		}
+		var spec = (testGraph.specs || []).find(function (item) { return item.id === selectedGraphNode; });
+		if (!spec) return;
+		var info = statusOfSpec(spec, p);
+		var head = document.createElement('div');
+		var strongSpec = document.createElement('strong'); strongSpec.textContent = spec.file; head.appendChild(strongSpec);
+		var statusSpan = document.createElement('span'); statusSpan.className = 'st-' + (info.status === 'passed' ? 'ok' : (info.status === 'failed' ? 'bad' : (info.status === 'running' ? 'run' : 'idle'))); statusSpan.textContent = '  ' + info.icon + ' ' + info.status;
+		head.appendChild(statusSpan);
+		graphDetailEl.appendChild(head);
+		var row1 = document.createElement('div'); row1.className = 'detail-row';
+		row1.textContent = (spec.complete ? 'Complete' : 'Fast') + ' · ' + spec.tests.length + ' Tests · ' + info.passed + ' bestanden · ' + info.failed + ' fehlgeschlagen · ' + info.skipped + ' übersprungen';
+		graphDetailEl.appendChild(row1);
+		if (spec.resources && spec.resources.length) {
+			var locks = document.createElement('div'); locks.className = 'detail-row';
+			renderLockBadges(locks, spec.resources);
+			graphDetailEl.appendChild(locks);
+		}
+		if (spec.conflictsWith && spec.conflictsWith.length) {
+			var conflicts = document.createElement('div'); conflicts.className = 'detail-row';
+			conflicts.textContent = 'Serialisiert mit: ' + spec.conflictsWith.map(function (id) { return id.replace(/^spec:/, ''); }).join(', ');
+			graphDetailEl.appendChild(conflicts);
+		}
+		if (spec.tests && spec.tests.length) {
+			var testLine = document.createElement('div'); testLine.className = 'detail-row';
+			spec.tests.forEach(function (test) {
+				var record = null;
+				if (p && Array.isArray(p.tests)) record = p.tests.find(function (t) { return t.id === test.id || (t.specFile === test.file && t.title === test.title); });
+				var status = record ? record.status : 'pending';
+				var icon = iconForStatus(status).icon;
+				var span = document.createElement('span'); span.style.marginRight = '10px'; span.textContent = icon + ' ' + test.title;
+				testLine.appendChild(span);
+			});
+			graphDetailEl.appendChild(testLine);
+		}
+	}
+	function visibleSpecsUsingResource(resourceId) {
+		if (!testGraph || !lastState || !lastState.progress || !Array.isArray(lastState.progress.tests)) return [];
+		var result = [];
+		lastState.progress.tests.forEach(function (record) {
+			if (!record || record.status !== 'running') return;
+			var spec = graphSpecByFile(record.specFile);
+			if (spec && (spec.resources || []).some(function (resource) { return resource.id === resourceId; })) result.push(record);
+		});
+		return result;
+	}
+	function renderTestsView(state) {
+		if (!testsListEl) return;
+		if (!testGraph) ensureGraph();
+		var p = state && state.progress ? state.progress : null;
+		var workers = workersOf(p);
+		var progressTests = p && Array.isArray(p.tests) ? p.tests : [];
+		var counts = { passed: 0, failed: 0, skipped: 0, running: 0, pending: 0 };
+		progressTests.forEach(function (record) {
+			if (!record) return;
+			if (record.status === 'passed') counts.passed++;
+			else if (record.status === 'failed' || record.status === 'timedOut' || record.status === 'interrupted') counts.failed++;
+			else if (record.status === 'skipped') counts.skipped++;
+			else if (record.status === 'running') counts.running++;
+			else counts.pending++;
+		});
+		if (testsSummaryEl) testsSummaryEl.textContent = progressTests.length + ' Tests im Lauf · ' + counts.passed + ' bestanden · ' + counts.failed + ' fehlgeschlagen · ' + counts.running + ' aktiv · ' + counts.skipped + ' übersprungen · ' + workers.length + ' Worker';
+		testsWorkerStripEl.textContent = '';
+		workers.forEach(function (worker) {
+			var info = workerStatusInfo(worker);
+			var card = document.createElement('button');
+			card.type = 'button';
+			card.className = 'worker-card' + (Number(testWorkerFilter) === Number(worker.id) ? ' active' : '');
+			card.setAttribute('data-test-worker', String(worker.id));
+			var ic = document.createElement('span'); ic.className = 'w-ico ' + info.cls; ic.textContent = info.icon;
+			var label = document.createElement('span'); label.textContent = 'W' + (Number(worker.id) + 1) + ' · ' + info.label;
+			card.appendChild(ic); card.appendChild(label);
+			if (worker.active && worker.current) { var c = document.createElement('span'); c.textContent = shorten(worker.current, 34); card.appendChild(c); }
+			else if (worker.last && worker.last.title) { var l = document.createElement('span'); l.textContent = shorten(worker.last.title, 34); card.appendChild(l); }
+			testsWorkerStripEl.appendChild(card);
+		});
+		if (!testGraph) {
+			testsListEl.textContent = '';
+			var waiting = document.createElement('div'); waiting.className = 'empty'; waiting.textContent = 'Testgraph wird geladen ...'; testsListEl.appendChild(waiting);
+			return;
+		}
+		var recordByKey = {};
+		progressTests.forEach(function (record) {
+			if (!record) return;
+			recordByKey[record.id] = record;
+			recordByKey[record.specFile + '|' + record.title] = record;
+		});
+		var query = String(testSearch || '').trim().toLowerCase();
+		testsListEl.textContent = '';
+		var shownSpecs = 0;
+		testGraph.specs.forEach(function (spec) {
+			var testRows = [];
+			(spec.tests || []).forEach(function (test) {
+				var record = recordByKey[test.id] || recordByKey[test.file + '|' + test.title] || null;
+				var status = record ? record.status : (p ? 'unselected' : 'pending');
+				var worker = record ? record.worker : null;
+				if (testWorkerFilter !== null && (worker === null || typeof worker === 'undefined' || Number(worker) !== Number(testWorkerFilter))) return;
+				if (testFilter !== 'all') {
+					if (testFilter === 'failed' && !(status === 'failed' || status === 'timedOut' || status === 'interrupted')) return;
+					if (testFilter === 'running' && status !== 'running') return;
+					if (testFilter === 'passed' && status !== 'passed') return;
+					if (testFilter === 'pending' && status !== 'pending' && status !== 'unselected') return;
+				}
+				if (query && spec.file.toLowerCase().indexOf(query) < 0 && test.title.toLowerCase().indexOf(query) < 0) return;
+				testRows.push({ test: test, record: record, status: status, worker: worker });
+			});
+			if (!testRows.length) return;
+			shownSpecs++;
+			var info = statusOfSpec(spec, p);
+			var specBox = document.createElement('div'); specBox.className = 'tests-spec';
+			var head = document.createElement('div'); head.className = 'tests-spec-head';
+			var hIcon = document.createElement('span'); hIcon.className = 'st-' + (info.status === 'passed' ? 'ok' : (info.status === 'failed' ? 'bad' : (info.status === 'running' ? 'run' : (info.status === 'skipped' ? 'skip' : 'idle')))); hIcon.textContent = info.icon;
+			var hName = document.createElement('span'); hName.className = 'name'; hName.textContent = spec.file; hName.title = spec.file;
+			var hMeta = document.createElement('span'); hMeta.className = 'meta'; hMeta.textContent = testRows.length + ' Tests · ' + info.passed + ' ✓' + (info.failed ? ' · ' + info.failed + ' ✗' : '');
+			var hLocks = document.createElement('span'); hLocks.className = 'locks';
+			renderLockBadges(hLocks, spec.resources);
+			head.appendChild(hIcon); head.appendChild(hName); head.appendChild(hMeta); head.appendChild(hLocks);
+			specBox.appendChild(head);
+			testRows.forEach(function (row) {
+				var statusInfo = iconForStatus(row.status === 'unselected' ? 'pending' : row.status);
+				var line = document.createElement('div'); line.className = 'test-row';
+				var icon = document.createElement('span'); icon.className = 't-icon st-' + (row.status === 'passed' ? 'ok' : (row.status === 'failed' || row.status === 'timedOut' || row.status === 'interrupted' ? 'bad' : (row.status === 'running' ? 'run' : (row.status === 'skipped' ? 'skip' : 'idle')))); icon.textContent = row.status === 'unselected' ? '·' : statusInfo.icon;
+				var title = document.createElement('span'); title.className = 't-title'; title.textContent = row.test.title; title.title = row.test.title;
+				var worker = document.createElement('span'); worker.className = 't-worker'; worker.textContent = row.worker !== null && typeof row.worker !== 'undefined' ? 'W' + (Number(row.worker) + 1) : '–';
+				var dur = document.createElement('span'); dur.className = 't-dur'; dur.textContent = row.record ? formatDuration(Number(row.record.durationMs || 0)) : '';
+				line.appendChild(icon); line.appendChild(title); line.appendChild(worker); line.appendChild(dur);
+				specBox.appendChild(line);
+			});
+			testsListEl.appendChild(specBox);
+		});
+		if (!shownSpecs) {
+			var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Keine Tests passen zu Filter oder Suche.'; testsListEl.appendChild(empty);
+		}
+	}
+	function setStageView(view) {
+		stageView = view;
+		if (stageEl) {
+			stageEl.classList.toggle('view-graph', view === 'graph');
+			stageEl.classList.toggle('view-tests', view === 'tests');
+		}
+		var buttons = document.querySelectorAll('#stage-tabs button[data-stage-view]');
+		for (var i = 0; i < buttons.length; i++) buttons[i].classList.toggle('active', buttons[i].getAttribute('data-stage-view') === view);
+		if (view === 'graph') { ensureGraph(); renderGraph(); }
+		if (view === 'tests') renderTestsView(lastState);
+	}
 	function render(state) {
+		lastState = state;
 		var p = state && state.progress ? state.progress : null;
 		paused = !!(state && state.paused);
 		keepOpen = !!(state && state.keepOpen);
@@ -332,15 +1006,15 @@
 		if (!p) {
 			textEl.textContent = 'Tests: warte auf Fortschritt ...';
 			fillEl.style.width = '0%';
-			currentTitleEl.textContent = 'Warte auf aktuellen Test ...';
-			currentTitleEl.title = '';
-			currentWhereEl.textContent = '';
+			renderWorkerPanel(null);
 			statusEl.textContent = 'warte';
 			liveEl.textContent = '';
 			liveFillEl.style.width = '0%';
 			recentEl.textContent = ''; var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch keine Tests abgeschlossen.'; recentEl.appendChild(e);
 			slowestEl.textContent = ''; var e2 = document.createElement('div'); e2.className = 'empty'; e2.textContent = 'Noch keine Messwerte.'; slowestEl.appendChild(e2);
 			specsEl.textContent = ''; var e3 = document.createElement('div'); e3.className = 'empty'; e3.textContent = 'Noch keine Spec-Daten.'; specsEl.appendChild(e3);
+			if (stageView === 'graph') renderGraph();
+			if (stageView === 'tests') renderTestsView(state);
 			return;
 		}
 		var total = Number(p.total || 0);
@@ -352,23 +1026,7 @@
 		statusEl.textContent = st.text;
 		statusEl.className = st.cls;
 		textEl.textContent = done + ' / ' + total + ' erledigt (' + pct.toFixed(1) + '%) · ' + remaining + ' offen';
-		if (p.current) {
-			currentTitleEl.textContent = shorten(p.current, 220);
-			currentTitleEl.title = p.currentTitlePath && p.currentTitlePath.length ? p.currentTitlePath.join(' › ') : p.current;
-			var where = [];
-			if (p.currentFile) where.push(shorten(p.currentFile, 90) + (p.currentLine ? ':' + p.currentLine : ''));
-			where.push('läuft seit ' + formatDuration(Number(p.currentElapsedMs || 0)));
-			if (p.currentSpec && Number(p.currentSpec.total || 0) > 0) where.push('Spec ' + Number(p.currentSpec.completed || 0) + '/' + Number(p.currentSpec.total || 0));
-			currentWhereEl.textContent = where.join(' · ');
-		} else if (p.done) {
-			currentTitleEl.textContent = Number(p.failedTotal || 0) > 0 ? 'Testlauf mit Fehlern beendet' : 'Alle Tests abgeschlossen';
-			currentTitleEl.title = '';
-			currentWhereEl.textContent = p.finishedAt ? 'beendet ' + new Date(p.finishedAt).toLocaleTimeString() : '';
-		} else {
-			currentTitleEl.textContent = 'Warte auf nächsten Test ...';
-			currentTitleEl.title = '';
-			currentWhereEl.textContent = '';
-		}
+		renderWorkerPanel(p);
 		addStat('bestanden', Number(p.passed || 0), Number(p.passed || 0) > 0 ? 'pass' : '');
 		addStat('fehlgeschlagen', Number(p.failedTotal || 0), Number(p.failedTotal || 0) > 0 ? 'fail' : '');
 		if (Number(p.skipped || 0) > 0) addStat('übersprungen', Number(p.skipped || 0), 'skip');
@@ -393,6 +1051,8 @@
 		renderRecent(p);
 		renderSlowest(p);
 		renderSpecs(p);
+		if (stageView === 'graph') renderGraph();
+		if (stageView === 'tests') renderTestsView(state);
 	}
 	function schedulePoll(ms) {
 		if (pollTimer) clearTimeout(pollTimer);
@@ -571,6 +1231,72 @@
 		} catch (e) {}
 		busy = false;
 	});
+	var stageTabButtons = document.querySelectorAll('#stage-tabs button[data-stage-view]');
+	for (var sti = 0; sti < stageTabButtons.length; sti++) {
+		stageTabButtons[sti].addEventListener('click', function () {
+			setStageView(this.getAttribute('data-stage-view') || 'live');
+		});
+	}
+	if (workerTabsEl) {
+		workerTabsEl.addEventListener('click', function (event) {
+			var target = event.target;
+			while (target && target !== workerTabsEl && !(target.getAttribute && target.getAttribute('data-worker-id'))) target = target.parentNode;
+			if (!target || target === workerTabsEl) return;
+			selectedWorkerId = Number(target.getAttribute('data-worker-id'));
+			renderWorkerPanel(lastState && lastState.progress ? lastState.progress : null);
+		});
+	}
+	var graphFilterButtons = document.querySelectorAll('#graph-filters button[data-graph-filter]');
+	for (var gfi = 0; gfi < graphFilterButtons.length; gfi++) {
+		graphFilterButtons[gfi].addEventListener('click', function () {
+			graphFilter = this.getAttribute('data-graph-filter') || 'all';
+			for (var i = 0; i < graphFilterButtons.length; i++) graphFilterButtons[i].classList.toggle('active', graphFilterButtons[i] === this);
+			renderGraph();
+		});
+	}
+	if (graphSvgEl) {
+		graphSvgEl.addEventListener('click', function (event) {
+			var target = event.target;
+			while (target && target !== graphSvgEl && !(target.getAttribute && target.getAttribute('data-node-id'))) target = target.parentNode;
+			if (!target || target === graphSvgEl) return;
+			var id = target.getAttribute('data-node-id');
+			selectedGraphNode = selectedGraphNode === id ? null : id;
+			renderGraph();
+		});
+	}
+	var testFilterButtons = document.querySelectorAll('#tests-filters button[data-test-filter]');
+	for (var tfi = 0; tfi < testFilterButtons.length; tfi++) {
+		testFilterButtons[tfi].addEventListener('click', function () {
+			testFilter = this.getAttribute('data-test-filter') || 'all';
+			for (var i = 0; i < testFilterButtons.length; i++) testFilterButtons[i].classList.toggle('active', testFilterButtons[i] === this);
+			renderTestsView(lastState);
+		});
+	}
+	if (testsSearchEl) {
+		testsSearchEl.addEventListener('input', function () {
+			testSearch = this.value || '';
+			renderTestsView(lastState);
+		});
+	}
+	if (testsWorkerStripEl) {
+		testsWorkerStripEl.addEventListener('click', function (event) {
+			var target = event.target;
+			while (target && target !== testsWorkerStripEl && !(target.getAttribute && target.getAttribute('data-test-worker'))) target = target.parentNode;
+			if (!target || target === testsWorkerStripEl) return;
+			var id = Number(target.getAttribute('data-test-worker'));
+			testWorkerFilter = testWorkerFilter !== null && Number(testWorkerFilter) === id ? null : id;
+			renderTestsView(lastState);
+		});
+	}
+	var graphResizeTimer = null;
+	window.addEventListener('resize', function () {
+		if (stageView !== 'graph') return;
+		if (graphResizeTimer) clearTimeout(graphResizeTimer);
+		graphResizeTimer = setTimeout(function () { graphResizeTimer = null; renderGraph(); }, 150);
+	});
+	var initialView = params.get('view');
+	if (initialView === 'graph' || initialView === 'tests') setStageView(initialView);
+	ensureGraph();
 	poll();
 })();
 </script>

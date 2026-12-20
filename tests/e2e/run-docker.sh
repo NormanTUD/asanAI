@@ -16,6 +16,8 @@ COMPLETE="${E2E_COMPLETE:-0}"
 KEEP_GOING="${E2E_KEEP_GOING:-0}"
 CI_MODE=0
 FORCE_BUILD=0
+PARALLEL=
+WORKERS="${E2E_WORKERS:-1}"
 HELP=0
 PLAY_ARGS=()
 BUILD_ARGS=()
@@ -35,6 +37,8 @@ Optionen:
   --frontend                    Nur Frontend-Specs (Toolkit/UI/Features) ausführen
   --ci                          Playwright-CI-Modus (kein interaktives Verhalten)
   --complete                    Auch langsame/aufwändige Complete-Specs ausführen (Standard: nur schnelle Specs)
+  --parallel[=N]                Lokal sicher parallelisieren (Standard N: min(4, CPU-Kerne))
+  --jobs=N                      Alias für --parallel=N
   --keep-going                  Nach Fehlern weiterlaufen und alle Fehler in failure-logs/ speichern
   --continue_from_failed        Ab dem zuletzt gespeicherten Test fortsetzen
   --continue                     Alias für --continue_from_failed
@@ -53,6 +57,8 @@ Beispiele:
   tests/e2e/run-docker.sh --headed
   tests/e2e/run-docker.sh --headed --complete
   tests/e2e/run-docker.sh --ci --complete --live
+  tests/e2e/run-docker.sh --headed --parallel --complete
+  tests/e2e/run-docker.sh --parallel=3 --backend
   tests/e2e/run-docker.sh --headed --keep-going
   tests/e2e/run-docker.sh --headed --continue_from_failed
   tests/e2e/run-docker.sh --headed --only-failed
@@ -75,6 +81,10 @@ Wichtige Umgebungsvariablen:
   E2E_VIDEO=1                   Videoaufzeichnung bei Fehlschlag aktivieren
   E2E_TRACE=1                   Trace-Aufzeichnung bei Fehlschlag aktivieren
   E2E_JS_COVERAGE_ALL=1         JS-Coverage auch für Backend-Specs sammeln
+  E2E_WORKERS=N                 Anzahl paralleler Playwright-Worker (Standard: 1)
+  E2E_PARALLEL_JOBS=N           Obergrenze für --parallel ohne Zahl
+  E2E_LOCK_TIMEOUT_MS=600000    Timeout für gemeinsame Ressourcen-Locks
+  E2E_RESOURCE_LOCKS=0          Ressourcen-Locks deaktivieren (nur zum Debuggen)
   E2E_COMPLETE=1                Entspricht --complete
   E2E_KEEP_GOING=1              Entspricht --keep-going
   E2E_DEBUG_LOGS=1              Apache-/VNC-Logs bei Fehlern ausgeben
@@ -87,6 +97,10 @@ Wichtige Umgebungsvariablen:
 Hinweis:
   Der Fortschritt wird nach jedem Test in e2e-artifacts/last-failed-test.json
   (gitignored) gespeichert; --continue_from_failed setzt dort wieder fort.
+  Die Live-Ansicht hat die Tabs Live, Graph und Tests; der Graph wird aus
+  tests/e2e/test-graph.config.json gebaut (node tests/e2e/build-test-graph.mjs).
+  --parallel aktiviert mehrere Playwright-Worker; gemeinsame Testressourcen
+  werden über exklusive/geteilte Locks automatisch serialisiert.
   Unbekannte Argumente werden direkt an `playwright test` weitergegeben,
   z. B. Spec-Pfade, --grep, --max-failures oder --list.
 EOF
@@ -144,6 +158,9 @@ for arg in "$@"; do
 		--ci) CI_MODE=1 ;;
 		--complete|--complete-all) COMPLETE=1 ;;
 		--keep-going|--keep_going|--continue-on-failure|--continue_on_failure) KEEP_GOING=1 ;;
+		--parallel) PARALLEL=auto ;;
+		--parallel=*) PARALLEL="${arg#*=}" ;;
+		--jobs=*) PARALLEL="${arg#*=}" ;;
 		--frontend) [ -n "$SEEN_SCOPE" ] && [ "$SEEN_SCOPE" != "frontend" ] && { echo "Bitte nur eines von --frontend/--backend angeben." >&2; exit 2; }; SCOPE=frontend; SEEN_SCOPE=frontend ;;
 		--backend) [ -n "$SEEN_SCOPE" ] && [ "$SEEN_SCOPE" != "backend" ] && { echo "Bitte nur eines von --frontend/--backend angeben." >&2; exit 2; }; SCOPE=backend; SEEN_SCOPE=backend ;;
 		--continue|--continue_from_failed|--continue-from-failed|--resume|--resume-from-last|--resume_from_last) CONTINUE_FROM_FAILED=1 ;;
@@ -161,6 +178,21 @@ if [ "$HELP" = "1" ]; then
 	show_help
 	exit 0
 fi
+
+if [ -n "$PARALLEL" ]; then
+	if [ "$PARALLEL" = "auto" ]; then
+		DETECTED_CPUS="$(nproc 2>/dev/null || echo 2)"
+		if [ "$DETECTED_CPUS" -lt 2 ]; then DETECTED_CPUS=2; fi
+		if [ "$DETECTED_CPUS" -gt 4 ]; then DETECTED_CPUS=4; fi
+		WORKERS="${E2E_PARALLEL_JOBS:-$DETECTED_CPUS}"
+	else
+		WORKERS="$PARALLEL"
+	fi
+fi
+case "$WORKERS" in
+	''|*[!0-9]*) echo "Ungültige Worker-Anzahl: $WORKERS" >&2; exit 2 ;;
+esac
+if [ "$WORKERS" -lt 1 ]; then echo "Worker-Anzahl muss mindestens 1 sein." >&2; exit 2; fi
 
 if [ -z "$LIVE" ]; then
 	if [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ] || [ -n "${GITLAB_CI:-}" ] || [ -n "${JENKINS_URL:-}" ]; then
@@ -226,6 +258,7 @@ RUN_ARGS=(
 	-v "$OUT/debuglogs:/var/www/html/debuglogs"
 	-v "$ROOT/tests/e2e/docker-entrypoint.sh:/usr/local/bin/asanai-e2e-entrypoint:ro"
 	-e "E2E_SCOPE=${SCOPE}"
+	-e "E2E_WORKERS=${WORKERS}"
 	-e E2E_XVFB=1
 )
 if [ "$CI_MODE" = "1" ]; then
@@ -248,7 +281,7 @@ if [ -t 0 ] && [ -t 1 ]; then
 fi
 if [ "$COMPLETE" = "1" ]; then RUN_ARGS+=(-e E2E_COMPLETE=1); fi
 if [ "$KEEP_GOING" = "1" ]; then RUN_ARGS+=(-e E2E_KEEP_GOING=1); fi
-for variable in E2E_DEBUG_LOGS E2E_VERBOSE_LOGS E2E_VERBOSE_CONSOLE E2E_TRANSIENT_PROGRESS E2E_MAX_LOADING_TIME_SECONDS E2E_JS_COVERAGE_ALL E2E_TRACE E2E_VIDEO E2E_LIVE_SCREEN_INTERVAL_MS; do
+for variable in E2E_DEBUG_LOGS E2E_VERBOSE_LOGS E2E_VERBOSE_CONSOLE E2E_TRANSIENT_PROGRESS E2E_LOCK_TIMEOUT_MS E2E_LOCK_STALE_MS E2E_RESOURCE_LOCKS E2E_MAX_LOADING_TIME_SECONDS E2E_JS_COVERAGE_ALL E2E_TRACE E2E_VIDEO E2E_LIVE_SCREEN_INTERVAL_MS; do
 	if [ -n "${!variable:-}" ]; then RUN_ARGS+=(-e "$variable=${!variable}"); fi
 done
 if [ "$HEADED" = "1" ] || [ "$LIVE" = "1" ]; then
@@ -264,6 +297,9 @@ elif [ "$LIVE" = "1" ]; then
 fi
 
 echo "E2E-Bereich: ${SCOPE} (backend = Server/API/Sicherheit, frontend = Toolkit/UI/Features)"
+if [ "$WORKERS" -gt 1 ]; then
+	echo "Parallel: ${WORKERS} Worker mit ressourcenbewussten Test-Locks (gemeinsame Testzustände werden serialisiert)."
+fi
 set +e
 docker run "${RUN_ARGS[@]}" asanai-e2e "${PLAY_ARGS[@]}"
 RUN_EXIT=$?

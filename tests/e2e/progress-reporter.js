@@ -59,7 +59,13 @@ class ProgressReporter {
 		this.currentTitlePath = [];
 		this.currentStartedAt = null;
 		this.currentStartedMs = null;
-		this.currentIndex = -1;
+		this.workerCount = 1;
+		this.workerStates = new Map();
+		this.activeTests = new Map();
+		this.testRecords = [];
+		this.testRecordById = new Map();
+		this.testRecordByComposite = new Map();
+		this.testRecordByObject = new Map();
 		this.startedAt = new Date().toISOString();
 		this.startedMs = Date.now();
 		this.last = null;
@@ -80,6 +86,121 @@ class ProgressReporter {
 		this.spinnerIndex = 0;
 		this.lastProgressWrite = 0;
 		this.hadError = false;
+	}
+
+	workerIndexFrom(result) {
+		const raw = result && typeof result === 'object'
+			? (result.parallelIndex !== undefined && result.parallelIndex !== null ? result.parallelIndex : result.workerIndex)
+			: 0;
+		const value = Number(raw);
+		return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+	}
+
+	ensureWorker(index) {
+		const id = Number.isFinite(Number(index)) && Number(index) >= 0 ? Math.floor(Number(index)) : 0;
+		if (id >= this.workerCount) this.workerCount = id + 1;
+		if (!this.workerStates.has(id)) {
+			this.workerStates.set(id, {
+				id,
+				active: false,
+				current: null,
+				currentFile: '',
+				currentLine: '',
+				currentTitlePath: [],
+				currentStartedAt: null,
+				currentStartedMs: null,
+				last: null,
+				passed: 0,
+				failed: 0,
+				skipped: 0
+			});
+		}
+		return this.workerStates.get(id);
+	}
+
+	establishTestRecords() {
+		this.testRecords = [];
+		this.testRecordById = new Map();
+		this.testRecordByComposite = new Map();
+		this.testRecordByObject = new Map();
+		for (const test of this.tests) {
+			const meta = this.testMeta(test);
+			const baseId = `${meta.specFile}:${meta.line}`;
+			let id = baseId;
+			let suffix = 2;
+			while (this.testRecordById.has(id)) id = `${baseId}#${suffix++}`;
+			const record = {
+				id,
+				key: `${meta.specFile}|${meta.line}|${meta.title}`,
+				test,
+				specFile: meta.specFile,
+				line: meta.line,
+				title: meta.title,
+				titlePath: meta.titlePath,
+				status: 'pending',
+				worker: null,
+				durationMs: 0,
+				startedAt: null,
+				finishedAt: null,
+				error: ''
+			};
+			this.testRecords.push(record);
+			this.testRecordById.set(id, record);
+			this.testRecordByComposite.set(record.key, record);
+			this.testRecordByObject.set(test, record);
+		}
+	}
+
+	findTestRecord(test, meta) {
+		let record = this.testRecordByObject.get(test)
+			|| this.testRecordByComposite.get(`${meta.specFile}|${meta.line}|${meta.title}`);
+		if (record) return record;
+		const baseId = `${meta.specFile}:${meta.line}`;
+		let id = baseId;
+		let suffix = 2;
+		while (this.testRecordById.has(id)) id = `${baseId}#${suffix++}`;
+		record = {
+			id,
+			key: `${meta.specFile}|${meta.line}|${meta.title}`,
+			test,
+			specFile: meta.specFile,
+			line: meta.line,
+			title: meta.title,
+			titlePath: meta.titlePath,
+			status: 'pending',
+			worker: null,
+			durationMs: 0,
+			startedAt: null,
+			finishedAt: null,
+			error: ''
+		};
+		this.testRecords.push(record);
+		this.testRecordById.set(id, record);
+		this.testRecordByComposite.set(record.key, record);
+		this.testRecordByObject.set(test, record);
+		return record;
+	}
+
+	syncLegacyCurrent() {
+		const activeWorkers = Array.from(this.workerStates.values())
+			.filter((worker) => worker.active)
+			.sort((a, b) => a.id - b.id);
+		const worker = activeWorkers.length ? activeWorkers[0] : null;
+		if (!worker) {
+			this.current = null;
+			this.currentFile = '';
+			this.currentLine = '';
+			this.currentTitlePath = [];
+			this.currentStartedAt = null;
+			this.currentStartedMs = null;
+			return;
+		}
+		this.current = worker.current;
+		this.currentFile = worker.currentFile;
+		this.currentLine = worker.currentLine;
+		this.currentTitlePath = worker.currentTitlePath;
+		this.currentStartedAt = worker.currentStartedAt;
+		this.currentStartedMs = worker.currentStartedMs;
 	}
 
 	formatDuration(ms) {
@@ -121,11 +242,19 @@ class ProgressReporter {
 		const spinner = SPINNER[this.spinnerIndex % SPINNER.length];
 		const specOrdinal = this.currentSpecOrdinal();
 		const specLabel = specOrdinal > 0 ? `Spec ${specOrdinal}/${this.specOrder.length}` : `Specs ${this.specOrder.length}`;
-		const current = this.current
-			? `${this.currentFile}${this.currentLine ? ':' + this.currentLine : ''} › ${this.current}`
+		const activeWorkers = Array.from(this.workerStates.values())
+			.filter((worker) => worker.active)
+			.sort((a, b) => a.id - b.id);
+		const workerLabel = this.workerCount > 1 ? ` · ${ui.dim(`⚙ ${activeWorkers.length}/${this.workerCount} Worker`)}` : '';
+		const lead = activeWorkers[0] || null;
+		const currentFile = lead ? lead.currentFile : this.currentFile;
+		const currentLine = lead ? lead.currentLine : this.currentLine;
+		const currentTitle = lead ? lead.current : this.current;
+		const current = currentTitle
+			? `${currentFile}${currentLine ? ':' + currentLine : ''} › ${currentTitle}${activeWorkers.length > 1 ? ` (+${activeWorkers.length - 1})` : ''}`
 			: 'Bereit…';
 		const etaLabel = eta !== null ? ` · ETA ${this.formatDuration(eta)}` : '';
-		return `${ui.cyan(spinner)} ${ui.dim('[')}${bar}${ui.dim(']')} ${ui.bold(`${completed}/${total}`)} ${ui.dim(`${Math.round(ratio * 100)}%`)} · ${counts.join(' ')} · ${ui.dim(specLabel)} · ${ui.dim(`⏱ ${this.formatDuration(elapsed)}${etaLabel}`)} · ${ui.dim(current)}`;
+		return `${ui.cyan(spinner)} ${ui.dim('[')}${bar}${ui.dim(']')} ${ui.bold(`${completed}/${total}`)} ${ui.dim(`${Math.round(ratio * 100)}%`)} · ${counts.join(' ')}${workerLabel} · ${ui.dim(specLabel)} · ${ui.dim(`⏱ ${this.formatDuration(elapsed)}${etaLabel}`)} · ${ui.dim(current)}`;
 	}
 
 	renderProgress() {
@@ -163,6 +292,7 @@ class ProgressReporter {
 		if (failedTotal > 0) pieces.push(ui.red(`✘ ${failedTotal} fehlgeschlagen`));
 		if (this.counts.skipped > 0) pieces.push(ui.dim(`↷ ${this.counts.skipped} übersprungen`));
 		if (notRun > 0) pieces.push(ui.dim(`◌ ${notRun} nicht gelaufen`));
+		if (this.workerCount > 1) pieces.push(ui.dim(`⚙ ${this.workerCount} Worker`));
 		const duration = this.formatDuration(Date.now() - this.startedMs);
 		return `${headline}  ${pieces.join(' · ')}${pieces.length ? '  ·  ' : ''}${ui.dim(duration)}`;
 	}
@@ -186,6 +316,34 @@ class ProgressReporter {
 		const currentElapsedMs = this.current && this.currentStartedMs ? Math.max(0, now - this.currentStartedMs) : 0;
 		const currentSpec = this.currentFile && this.specStats[this.currentFile] ? this.specStats[this.currentFile] : null;
 		const failedTotal = this.counts.failed + this.counts.timedOut + this.counts.interrupted;
+		const workers = Array.from(this.workerStates.values())
+			.sort((a, b) => a.id - b.id)
+			.map((worker) => ({
+				id: worker.id,
+				active: worker.active,
+				current: worker.current,
+				currentFile: worker.currentFile,
+				currentLine: worker.currentLine,
+				currentTitlePath: worker.currentTitlePath,
+				currentStartedAt: worker.currentStartedAt,
+				currentElapsedMs: worker.active && worker.currentStartedMs ? Math.max(0, now - worker.currentStartedMs) : 0,
+				last: worker.last,
+				passed: worker.passed,
+				failed: worker.failed,
+				skipped: worker.skipped
+			}));
+		const tests = this.testRecords.map((record) => ({
+			id: record.id,
+			specFile: record.specFile,
+			line: record.line,
+			title: record.title,
+			status: record.status,
+			worker: record.worker,
+			durationMs: record.durationMs,
+			startedAt: record.startedAt,
+			finishedAt: record.finishedAt,
+			error: record.error || ''
+		}));
 		const data = {
 			startedAt: this.startedAt,
 			updatedAt: new Date().toISOString(),
@@ -218,6 +376,10 @@ class ProgressReporter {
 			specs: Object.values(this.specStats),
 			specsTotal: Object.keys(this.specStats).length,
 			specsCompleted: Object.values(this.specStats).filter((s) => s.total > 0 && s.completed >= s.total).length,
+			workerCount: this.workerCount,
+			activeWorkers: workers.filter((worker) => worker.active).length,
+			workers,
+			tests,
 			run: {
 				scope: process.env.E2E_SCOPE || 'all',
 				baseURL: process.env.E2E_BASE_URL || '',
@@ -234,10 +396,10 @@ class ProgressReporter {
 	}
 
 	startTick() {
-		this.stopTick();
+		if (this.tickTimer) return;
 		this.lastProgressWrite = Date.now();
 		this.tickTimer = setInterval(() => {
-			if (!this.current) return;
+			if (!this.activeTests.size) return;
 			this.spinnerIndex++;
 			this.renderProgress();
 			const now = Date.now();
@@ -302,6 +464,12 @@ class ProgressReporter {
 		this.total = this.tests.length;
 		this.failures = [];
 		this.firstFailure = null;
+		const configuredWorkers = Number(config && config.workers);
+		this.workerCount = Number.isFinite(configuredWorkers) && configuredWorkers > 0 ? Math.floor(configuredWorkers) : 1;
+		this.workerStates = new Map();
+		for (let index = 0; index < this.workerCount; index++) this.ensureWorker(index);
+		this.activeTests = new Map();
+		this.establishTestRecords();
 		try {
 			fs.mkdirSync(path.dirname(this.timingsFile), { recursive: true });
 			fs.writeFileSync(this.timingsFile, '');
@@ -329,18 +497,28 @@ class ProgressReporter {
 
 	onTestBegin(test, result) {
 		const meta = this.testMeta(test);
-		this.current = meta.title;
-		this.currentFile = meta.specFile;
-		this.currentLine = meta.line;
-		this.currentTitlePath = meta.titlePath;
-		this.currentStartedAt = new Date().toISOString();
-		this.currentStartedMs = Date.now();
-		this.currentIndex = this.tests.indexOf(test);
-		if (this.currentIndex < 0) {
-			this.currentIndex = this.tests.findIndex((t) => t && t.location && test && test.location && t.location.file === test.location.file && t.title === test.title);
-		}
-		if (this.currentFile && this.specStats[this.currentFile]) {
-			this.specStats[this.currentFile].current = meta.title;
+		const record = this.findTestRecord(test, meta);
+		const workerIndex = this.workerIndexFrom(result);
+		const worker = this.ensureWorker(workerIndex);
+		const startedAt = new Date().toISOString();
+		const startedMs = Date.now();
+		worker.active = true;
+		worker.current = meta.title;
+		worker.currentFile = meta.specFile;
+		worker.currentLine = meta.line;
+		worker.currentTitlePath = meta.titlePath;
+		worker.currentStartedAt = startedAt;
+		worker.currentStartedMs = startedMs;
+		record.status = 'running';
+		record.worker = workerIndex;
+		record.startedAt = startedAt;
+		record.finishedAt = null;
+		record.durationMs = 0;
+		record.error = '';
+		this.activeTests.set(record.id, { record, workerIndex });
+		this.syncLegacyCurrent();
+		if (meta.specFile && this.specStats[meta.specFile]) {
+			this.specStats[meta.specFile].current = meta.title;
 		}
 		const resumeFile = process.env.E2E_RESUME_FILE || this.resumeFile;
 		if (!fs.existsSync(resumeFile)) this.writeResume(test, 'running');
@@ -445,7 +623,6 @@ class ProgressReporter {
 	}
 
 	onTestEnd(test, result) {
-		this.stopTick();
 		ui.clearProgress();
 		this.completed++;
 		const status = String((result && result.status) || 'failed');
@@ -456,10 +633,44 @@ class ProgressReporter {
 		else if (status === 'failed') this.counts.failed++;
 		else this.counts.other++;
 		const summary = this.summaryOf(test, result);
+		const meta = this.testMeta(test);
+		const record = this.findTestRecord(test, meta);
+		const rawWorker = result && typeof result === 'object'
+			? (result.parallelIndex !== undefined && result.parallelIndex !== null ? result.parallelIndex : result.workerIndex)
+			: undefined;
+		const workerIndex = rawWorker !== undefined && rawWorker !== null && Number.isFinite(Number(rawWorker))
+			? Math.floor(Number(rawWorker))
+			: (Number.isFinite(Number(record.worker)) ? Number(record.worker) : 0);
+		const worker = this.ensureWorker(workerIndex);
 		let failureEntry = null;
 		if (status !== 'passed' && status !== 'skipped') {
 			failureEntry = this.registerFailure(test, result, summary, status);
 		}
+		record.status = status;
+		record.worker = workerIndex;
+		record.durationMs = summary.durationMs;
+		record.finishedAt = new Date().toISOString();
+		record.error = summary.error ? String(summary.error).split(/\r?\n/)[0].slice(0, 300) : '';
+		worker.active = false;
+		worker.current = null;
+		worker.currentFile = '';
+		worker.currentLine = '';
+		worker.currentTitlePath = [];
+		worker.currentStartedAt = null;
+		worker.currentStartedMs = null;
+		worker.last = {
+			title: summary.title,
+			specFile: summary.specFile,
+			line: summary.line,
+			status,
+			durationMs: summary.durationMs,
+			time: record.finishedAt
+		};
+		if (status === 'passed') worker.passed++;
+		else if (status === 'skipped') worker.skipped++;
+		else worker.failed++;
+		this.activeTests.delete(record.id);
+		this.syncLegacyCurrent();
 		this.last = summary;
 		const file = summary.specFile;
 		if (file && this.specStats[file]) {
@@ -497,23 +708,23 @@ class ProgressReporter {
 			if (this.slowest.length > 10) this.slowest.length = 10;
 		}
 		if (status === 'passed') {
-			const next = this.currentIndex >= 0 ? this.tests[this.currentIndex + 1] : null;
-			if (next) {
-				this.writeResume(next, 'pending');
+			const nextRecord = this.testRecords.find((entry) => entry && (entry.status === 'pending' || entry.status === 'running') && entry.test);
+			if (nextRecord) {
+				this.writeResume(nextRecord.test, 'pending');
 				if (process.env.E2E_VERBOSE_LOGS === '1') {
-					const nextMeta = this.testMeta(next);
-					ui.logPermanent(`[resume] Fortschritt gespeichert: weiter bei ${nextMeta.specFile || '?'} › ${nextMeta.title || '?'}`);
+					ui.logPermanent(`[resume] Fortschritt gespeichert: weiter bei ${nextRecord.specFile || '?'} › ${nextRecord.title || '?'}`);
 				}
 			}
 		}
-		this.current = null;
-		this.currentFile = '';
-		this.currentLine = '';
-		this.currentTitlePath = [];
-		this.currentStartedAt = null;
-		this.currentStartedMs = null;
 		this.write();
 		if (failureEntry) ui.logPermanent(this.formatFailure(failureEntry));
+		if (this.activeTests.size > 0) {
+			this.spinnerIndex++;
+			this.renderProgress();
+			this.startTick();
+		} else {
+			this.stopTick();
+		}
 	}
 
 	onEnd(result) {
@@ -523,6 +734,16 @@ class ProgressReporter {
 		this.current = null;
 		this.currentStartedAt = null;
 		this.currentStartedMs = null;
+		this.activeTests.clear();
+		for (const worker of this.workerStates.values()) {
+			worker.active = false;
+			worker.current = null;
+			worker.currentFile = '';
+			worker.currentLine = '';
+			worker.currentTitlePath = [];
+			worker.currentStartedAt = null;
+			worker.currentStartedMs = null;
+		}
 		if (this.firstFailure) {
 			for (const target of [this.resumeFile, this.resumeFailureFile]) {
 				try {
