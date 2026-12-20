@@ -1,0 +1,2182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plato Probe — Die Struktur hinter dem Rauschen</title>
+<meta name="description" content="Interaktiver Research-Atlas: Was KI-Modelle über Weltmodelle, Homomorphismen, Topologie und die Struktur der Wirklichkeit verraten — und was nicht.">
+<style>
+:root{
+  --bg:#06080d; --bg2:#0a0f18; --ink:#f6f1e7; --muted:#a9b1bf; --dim:#707a8c;
+  --gold:#f2c46d; --gold2:#ffe2a6; --cyan:#63e6df; --violet:#b49cff; --rose:#ff7aa8;
+  --green:#7ee2a8; --red:#ff6f6f; --amber:#ffb45e;
+  --line:rgba(255,255,255,.105); --line2:rgba(255,255,255,.055);
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next","Segoe UI","Helvetica Neue",system-ui,-apple-system,sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
+  --maxw:1180px; --r:26px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(1000px 700px at 88% -8%,rgba(99,230,223,.13),transparent 62%),
+  radial-gradient(900px 650px at 2% 12%,rgba(242,196,109,.14),transparent 60%),
+  radial-gradient(1100px 800px at 55% 108%,rgba(180,156,255,.11),transparent 62%),
+  linear-gradient(180deg,#070a11,#05070c 55%,#070a11)}
+.grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.04;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+::selection{background:rgba(242,196,109,.32);color:#fff}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:var(--gold2)}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+img,svg,canvas{max-width:100%}
+
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;background:transparent}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--cyan),var(--rose));box-shadow:0 0 18px rgba(99,230,223,.5);transition:width .08s linear}
+.nav{position:fixed;top:0;left:0;right:0;z-index:900;transition:background .35s,border-color .35s,backdrop-filter .35s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(6,8,13,.72);backdrop-filter:blur(20px) saturate(130%);border-bottom-color:var(--line2)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:20px;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+.brand:hover{color:var(--ink)}
+.brand-mark{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff7dd 0,var(--gold) 35%,#b16a2c 72%,#2a1608 100%);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 22px rgba(242,196,109,.45);position:relative;flex:0 0 auto}
+.brand-mark::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(242,196,109,.35);border-radius:50%;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(28deg)}
+.navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{font-size:11.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);padding:8px 11px;border-radius:999px;white-space:nowrap;transition:color .25s,background .25s}
+.navlinks a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.navlinks a.active{color:var(--gold);background:rgba(242,196,109,.09);box-shadow:inset 0 0 0 1px rgba(242,196,109,.2)}
+
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:122px 0 70px;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.9}
+.hero-inner{width:100%;max-width:1220px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;position:relative;z-index:2}
+.eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(3.4rem,8.4vw,7.6rem);line-height:.93;letter-spacing:-.045em;margin:0 0 26px;text-wrap:balance}
+.hero h1 .accent{display:block;font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--gold2) 0%,var(--gold) 34%,var(--rose) 78%,var(--violet) 110%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.lede{font-size:1.12rem;line-height:1.7;color:var(--muted);max-width:56ch;margin:0 0 34px}
+.lede strong{color:var(--ink);font-weight:600}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:38px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-size:13.5px;font-weight:600;letter-spacing:.02em;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:transform .25s,background .25s,border-color .25s,box-shadow .25s;text-decoration:none}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:var(--ink)}
+.btn.primary{background:linear-gradient(135deg,#ffe2a6,var(--gold) 55%,#e29b4d);color:#1c1206;border-color:transparent;box-shadow:0 12px 34px rgba(242,196,109,.26)}
+.btn.primary:hover{box-shadow:0 16px 44px rgba(242,196,109,.4);background:linear-gradient(135deg,#fff0c9,var(--gold) 58%,#eaa85a);color:#170e04}
+.btn.ghost{background:transparent}
+.btn .arrow{display:inline-block;transition:transform .25s}
+.btn:hover .arrow{transform:translateX(4px)}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;padding-top:26px;border-top:1px solid var(--line2)}
+.stat{min-width:110px}
+.stat b{display:block;font-family:var(--serif);font-size:30px;font-weight:500;color:var(--gold);line-height:1.1}
+.stat span{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+
+.hero-card{padding:30px 30px 26px;border-radius:32px;background:linear-gradient(160deg,rgba(26,35,54,.72),rgba(9,13,22,.72));border:1px solid rgba(255,255,255,.13);Box-shadow:0 40px 110px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(20px);position:relative;overflow:hidden}
+.hero-card::before{content:"";position:absolute;width:260px;height:260px;right:-100px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(99,230,223,.28),transparent 68%);pointer-events:none}
+.hero-card .card-kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;display:flex;justify-content:space-between;gap:12px}
+.hero-card .card-kicker span:last-child{color:var(--dim);letter-spacing:.08em}
+.eq{font-family:var(--serif);font-size:clamp(1.55rem,2.6vw,2.15rem);line-height:1.35;margin:0 0 18px;letter-spacing:-.01em}
+.eq .v-world{color:var(--gold)}
+.eq .v-model{color:var(--cyan)}
+.eq .v-map{color:var(--rose);font-style:italic}
+.eq small{display:block;font-family:var(--sans);font-size:12px;color:var(--dim);letter-spacing:.02em;line-height:1.6;margin-top:12px}
+.hero-hud{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:18px;overflow:hidden;margin-top:20px}
+.hud-cell{background:rgba(8,12,20,.72);padding:14px 15px}
+.hud-cell .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.hud-cell .v{font-family:var(--mono);font-size:16px;color:var(--gold2);min-height:24px;transition:opacity .3s}
+.hud-cell .v.cy{color:var(--cyan)}
+.hero-orbit{position:relative;height:86px;margin:22px 0 4px;display:flex;align-items:center;justify-content:center}
+.hero-orbit::before,.hero-orbit::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.hero-orbit::before{width:74px;height:74px;border-top-color:var(--gold);border-right-color:rgba(242,196,109,.2);animation:spin 14s linear infinite}
+.hero-orbit::after{width:112px;height:112px;border-bottom-color:var(--cyan);border-left-color:rgba(99,230,223,.15);animation:spin 22s linear infinite reverse}
+.hero-orbit .dot{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--gold) 45%,#b8732f);box-shadow:0 0 24px rgba(242,196,109,.8);z-index:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:3}
+.scroll-cue::after{content:"";width:1px;height:38px;background:linear-gradient(var(--gold),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleY(.35);opacity:.4;transform-origin:top}50%{transform:scaleY(1);opacity:1;transform-origin:top}}
+
+.section{max-width:var(--maxw);margin:0 auto;padding:108px 28px;position:relative}
+.section-head{display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:start;margin-bottom:44px}
+.section-num{font-family:var(--serif);font-style:italic;font-size:78px;line-height:.8;color:var(--gold);opacity:.32;letter-spacing:-.05em}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:22px;height:1px;background:var(--cyan);opacity:.6}
+h2.title{font-family:var(--serif);font-weight:500;font-size:clamp(2.15rem,4.4vw,3.75rem);line-height:1.03;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+h2.title em{font-style:italic;color:var(--gold)}
+.section-intro{color:var(--muted);max-width:76ch;font-size:1.03rem;margin:0}
+.section-intro strong{color:var(--ink)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 30px 80px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(14px)}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:rgba(242,196,109,.28);background:rgba(242,196,109,.07)}
+.tag.cy{color:var(--cyan);border-color:rgba(99,230,223,.25);background:rgba(99,230,223,.06)}
+.tag.rose{color:var(--rose);border-color:rgba(255,122,168,.25);background:rgba(255,122,168,.06)}
+.tag.green{color:var(--green);border-color:rgba(126,226,168,.25);background:rgba(126,226,168,.06)}
+.tag.red{color:var(--red);border-color:rgba(255,111,111,.25);background:rgba(255,111,111,.06)}
+.tag.violet{color:var(--violet);border-color:rgba(180,156,255,.25);background:rgba(180,156,255,.06)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+
+.idea-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:28px;align-items:stretch}
+.idea-copy{padding:34px;display:flex;flex-direction:column;gap:18px}
+.idea-copy p{margin:0;color:var(--muted);font-size:1.02rem}
+.idea-copy p strong{color:var(--ink)}
+.idea-copy .pull{font-family:var(--serif);font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.25;color:var(--ink);letter-spacing:-.02em;margin:4px 0 6px}
+.idea-copy .pull em{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 13px;border-radius:999px;font-size:12px;transition:all .25s;cursor:pointer}
+.chip:hover,.chip.active{border-color:rgba(242,196,109,.5);color:var(--ink);background:rgba(242,196,109,.09)}
+.diagram-card{padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative;overflow:hidden}
+.diagram-card .tag{align-self:flex-start}
+.comm-svg{width:100%;height:auto;overflow:visible}
+.comm-svg text{font-family:var(--sans);fill:var(--muted);font-size:12px}
+.comm-svg .node-world{fill:rgba(242,196,109,.12);stroke:var(--gold);stroke-width:1.5}
+.comm-svg .node-model{fill:rgba(99,230,223,.10);stroke:var(--cyan);stroke-width:1.5}
+.comm-svg .node-label{fill:var(--ink);font-family:var(--serif);font-size:24px;font-style:italic}
+.comm-svg .edge{stroke:rgba(255,255,255,.28);stroke-width:1.3;fill:none}
+.comm-svg .edge.map{stroke:var(--rose);stroke-dasharray:5 5}
+.comm-svg .arrow-label{fill:var(--dim);font-size:11px;letter-spacing:.04em}
+.comm-svg .pulse-dot{fill:#fff;filter:drop-shadow(0 0 6px var(--gold))}
+.comm-svg.pulsing .edge{animation:edgeGlow 1.8s ease}
+@keyframes edgeGlow{0%,100%{stroke:rgba(255,255,255,.28)}45%{stroke:var(--gold);stroke-width:2.2}}
+.diagram-note{font-size:12.5px;color:var(--dim);line-height:1.6;margin:0}
+.mini-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn.sm{padding:9px 15px;font-size:12px}
+
+.findings{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.finding{padding:28px 28px 26px;position:relative;overflow:hidden;transition:transform .4s,border-color .4s}
+.finding:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22)}
+.finding .f-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:20px}
+.finding .f-num{font-family:var(--serif);font-size:46px;line-height:1;color:var(--gold);letter-spacing:-.04em;font-weight:500}
+.finding .f-num small{font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:var(--dim);display:block;margin-top:8px;text-transform:uppercase}
+.finding h3{font-family:var(--serif);font-size:1.65rem;font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:0 0 12px}
+.finding p{margin:0 0 14px;color:var(--muted);font-size:.96rem}
+.finding p:last-child{margin-bottom:0}
+.finding .f-link{font-size:12px;color:var(--cyan);border-bottom:1px solid rgba(99,230,223,.3);padding-bottom:1px}
+.finding::after{content:"";position:absolute;right:-70px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(99,230,223,.12),transparent 68%);pointer-events:none}
+.finding.gold::after{background:radial-gradient(circle,rgba(242,196,109,.14),transparent 68%)}
+.finding.rose::after{background:radial-gradient(circle,rgba(255,122,168,.12),transparent 68%)}
+.finding.violet::after{background:radial-gradient(circle,rgba(180,156,255,.13),transparent 68%)}
+.sparkline{width:100%;height:54px;display:block;margin:4px 0 14px}
+
+.evidence-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:26px;align-items:start}
+.level-list{display:flex;flex-direction:column;gap:9px}
+.level-row{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.025);color:var(--ink);transition:all .22s}
+.level-row:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);transform:translateX(3px)}
+.level-row.on{border-color:rgba(242,196,109,.45);background:linear-gradient(90deg,rgba(242,196,109,.11),rgba(242,196,109,.025));box-shadow:inset 0 0 0 1px rgba(242,196,109,.08)}
+.level-row.focus{outline:1px solid rgba(99,230,223,.35);outline-offset:2px}
+.lvl-code{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.06em}
+.lvl-main b{display:block;font-size:14px;font-weight:600;letter-spacing:.01em}
+.lvl-main span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.lvl-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:all .2s}
+.lvl-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .2s}
+.level-row.on .lvl-dot{border-color:var(--gold);box-shadow:0 0 14px rgba(242,196,109,.35)}
+.level-row.on .lvl-dot::after{transform:scale(1)}
+.evidence-panel{padding:28px;position:sticky;top:98px}
+.evidence-panel .scenario-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.evidence-panel .scenario-pills button{font-size:11px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);transition:all .2s}
+.evidence-panel .scenario-pills button:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.claim-meter{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.ring{width:112px;height:112px;flex:0 0 auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .ring-bg{stroke:rgba(255,255,255,.08);fill:none;stroke-width:8}
+.ring .ring-fg{stroke:url(#ringGrad);fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:301.6;stroke-dashoffset:301.6;transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1)}
+.ring .ring-num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:28px;color:var(--gold2)}
+.ring .ring-num small{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center;margin-top:-44px}
+.claim-head{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.claim-text{font-family:var(--serif);font-size:1.34rem;line-height:1.28;letter-spacing:-.015em;color:var(--ink);min-height:3.8em;transition:opacity .3s}
+.claim-badge{display:inline-flex;margin-top:12px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid rgba(126,226,168,.3);color:var(--green);background:rgba(126,226,168,.06)}
+.level-detail{border-top:1px solid var(--line2);padding-top:18px;display:grid;gap:12px}
+.level-detail h4{margin:0;font-family:var(--serif);font-size:1.28rem;font-weight:500}
+.license-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.license-box{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line2)}
+.license-box .lb-head{font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.license-box.yes .lb-head{color:var(--green)}
+.license-box.no .lb-head{color:var(--red)}
+.license-box p{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}
+.caveat{font-size:11.5px;color:var(--dim);line-height:1.55;margin:0}
+
+/* Werkstatt */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tab-btn{padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em;transition:all .22s}
+.tab-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.tab-btn.active{color:#1a1206;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;box-shadow:0 8px 24px rgba(242,196,109,.2)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:panelIn .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.exp-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.exp-title{font-family:var(--serif);font-size:1.85rem;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.exp-meta{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dash-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:18px}
+.dash-grid.three{grid-template-columns:1.02fr .98fr}
+.stack{display:grid;gap:18px}
+.chart-card{padding:22px;position:relative;overflow:hidden}
+.chart-card h4{margin:0 0 4px;font-family:var(--serif);font-weight:500;font-size:1.25rem;letter-spacing:-.01em}
+.chart-card .sub{font-size:12px;color:var(--dim);margin:0 0 14px;line-height:1.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.scatter-wrap{position:relative;width:100%;height:330px;border-radius:16px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.035),transparent 70%);border:1px solid var(--line2);overflow:hidden}
+.scatter-wrap.short{height:280px}
+.scatter-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.scatter-tip{position:absolute;pointer-events:none;background:rgba(7,11,19,.94);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-size:11px;color:var(--ink);line-height:1.45;opacity:0;transform:translate(-50%,-115%);transition:opacity .15s;white-space:nowrap;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.slider-row label{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.slider-row output{font-family:var(--mono);font-size:12px;color:var(--gold2);min-width:42px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:100px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--gold) 55%,#b8752f);border:1px solid rgba(255,255,255,.4);box-shadow:0 0 16px rgba(242,196,109,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:1px solid #fff4;box-shadow:0 0 16px rgba(242,196,109,.5);cursor:pointer}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini-stat{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.028);border:1px solid var(--line2)}
+.mini-stat .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:3px;line-height:1.3}
+.mini-stat .v{font-family:var(--serif);font-size:1.42rem;line-height:1.1;color:var(--ink);letter-spacing:-.01em}
+.mini-stat .v.gold{color:var(--gold)} .mini-stat .v.cy{color:var(--cyan)} .mini-stat .v.green{color:var(--green)} .mini-stat .v.red{color:var(--red)} .mini-stat .v.rose{color:var(--rose)}
+.mini-stat .s{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.35}
+.callout{font-size:12.5px;line-height:1.62;color:var(--muted);padding:13px 15px 13px 17px;border-left:2px solid var(--gold);background:rgba(242,196,109,.05);border-radius:0 12px 12px 0;margin-top:14px}
+.callout.good{border-left-color:var(--green);background:rgba(126,226,168,.05)}
+.callout.warn{border-left-color:var(--red);background:rgba(255,111,111,.05)}
+.callout b{color:var(--ink)}
+.chart-svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-svg text{font-family:var(--sans);font-size:10px;fill:var(--dim)}
+.chart-svg .grid-line{stroke:rgba(255,255,255,.07);stroke-width:1}
+.chart-svg .axis-line{stroke:rgba(255,255,255,.16);stroke-width:1}
+.chart-svg .axis-title{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+.heatmap{display:grid;grid-template-columns:34px repeat(3,1fr);gap:4px;align-items:center;margin-top:8px}
+.heatmap .hm-label{font-size:10px;color:var(--dim);text-align:center}
+.heatmap .hm-cell{aspect-ratio:1.5;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.heatmap .hm-cell.diag{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod-box{padding:14px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.025)}
+.mod-box h5{margin:0 0 10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.mod-line{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.mod-line:last-child{border-bottom:none}
+.mod-line span:last-child{font-family:var(--mono);color:var(--gold2)}
+.mod-box.bad .mod-line span:last-child{color:var(--red)}
+.mod-calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mod-calc .eqline{font-family:var(--serif);font-size:1.3rem;color:var(--ink);margin:8px 0 2px}
+.mod-dots{display:flex;gap:6px;margin-top:10px}
+.mod-dots i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);transition:all .25s}
+.mod-dots i.on{background:radial-gradient(circle at 32% 30%,#fff,var(--gold) 55%,#b8752f);border-color:transparent;box-shadow:0 0 14px rgba(242,196,109,.45)}
+.othello-layout{display:grid;grid-template-columns:minmax(240px,.86fr) 1.14fr;gap:18px;align-items:start}
+.board-wrap{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.othello-board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px;border-radius:16px;background:#0a2b25;border:1px solid rgba(126,226,168,.2);box-shadow:inset 0 0 30px rgba(0,0,0,.4);width:min(100%,288px);aspect-ratio:1}
+.sq{position:relative;border-radius:8px;background:linear-gradient(145deg,#164a3d,#0d332b);border:1px solid rgba(255,255,255,.05);display:grid;place-items:center;transition:background .2s,transform .15s}
+.sq:hover{background:linear-gradient(145deg,#1d5b4b,#114037)}
+.sq.legal::after{content:"";width:26%;height:26%;border-radius:50%;background:rgba(242,196,109,.55);box-shadow:0 0 14px rgba(242,196,109,.55);position:absolute;animation:legalPulse 1.8s ease-in-out infinite}
+@keyframes legalPulse{0%,100%{transform:scale(.8);opacity:.55}50%{transform:scale(1.12);opacity:.95}}
+.disc{width:74%;height:74%;border-radius:50%;position:relative;animation:discPop .28s cubic-bezier(.2,1.4,.4,1);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.disc.black{background:radial-gradient(circle at 32% 28%,#5b6270,#11151d 62%,#030407);border:1px solid rgba(255,255,255,.14)}
+.disc.white{background:radial-gradient(circle at 32% 28%,#ffffff,#e8e2d4 58%,#9b9485);border:1px solid rgba(255,255,255,.55)}
+@keyframes discPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.board-status{font-size:12px;color:var(--muted);text-align:center;min-height:2.8em;line-height:1.5}
+.board-status b{color:var(--gold)}
+.board-counts{display:flex;gap:16px;font-size:11px;color:var(--dim);align-items:center}
+.board-counts i{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+.board-counts .bb{background:#11151d;border:1px solid #555} .board-counts .ww{background:#e8e2d4}
+.othello-real{display:grid;gap:14px}
+.geo-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.geo-layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px;align-items:start}
+.map-wrap{position:relative;width:100%;aspect-ratio:1.55;border-radius:16px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 45%,rgba(99,230,223,.05),transparent 70%),rgba(6,10,17,.6);overflow:hidden}
+.map-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:10px}
+.map-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* Playground */
+.play-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:20px;align-items:start}
+.play-visual{padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#homoSvg{width:100%;max-width:520px;height:auto;overflow:visible}
+#homoSvg text{font-family:var(--sans);font-size:10px;fill:var(--dim)}
+#homoSvg .ring-line{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1}
+#homoSvg .tick-world{fill:rgba(242,196,109,.45)}
+#homoSvg .tick-model{fill:rgba(99,230,223,.45)}
+#homoSvg .tick-world.active{fill:var(--gold);filter:drop-shadow(0 0 8px rgba(242,196,109,.9))}
+#homoSvg .tick-world.target{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 3}
+#homoSvg .tick-model.active{fill:var(--cyan);filter:drop-shadow(0 0 9px rgba(99,230,223,.9))}
+#homoSvg .map-line{stroke:var(--rose);stroke-width:1.2;stroke-dasharray:4 4;opacity:.8}
+#homoSvg .arc-arrow{fill:none;stroke:var(--gold);stroke-width:1.5;marker-end:url(#arrowGold);opacity:.75}
+#homoSvg .center-label{fill:var(--ink);font-family:var(--serif);font-size:17px;font-style:italic;text-anchor:middle}
+#homoSvg .center-sub{fill:var(--dim);font-size:9px;letter-spacing:.12em;text-transform:uppercase;text-anchor:middle}
+.play-controls{padding:24px;display:grid;gap:15px}
+.control-row{display:grid;gap:6px}
+.control-row .cr-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.control-row .cr-head output{font-family:var(--mono);font-size:12px;color:var(--gold2)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:11.5px;transition:all .2s}
+.seg button:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.seg button.active{color:#13100a;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent}
+.eq-live{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid var(--line2)}
+.eq-live .side{text-align:center}
+.eq-live .side .k{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.eq-live .side .v{font-family:var(--serif);font-size:1.42rem;color:var(--ink)}
+.eq-live .side.world .v{color:var(--gold)} .eq-live .side.model .v{color:var(--cyan)}
+.eq-live .sym{font-family:var(--serif);font-size:1.35rem;color:var(--rose);font-style:italic}
+.play-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gauge-note{font-size:11px;color:var(--dim);line-height:1.55;margin:0}
+
+/* Topology lab */
+.topo-layout{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:start}
+.topo-left{display:grid;gap:14px}
+.topo-right{display:grid;gap:14px}
+.topo-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.topo-quick button,.noise-seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:11.5px;transition:all .2s}
+.topo-quick button:hover,.noise-seg button:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.topo-quick button.active,.noise-seg button.active{color:#13100a;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent}
+.topo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.topo-caption{font-size:12.5px;color:var(--muted);line-height:1.62;padding:13px 15px;border-left:2px solid var(--cyan);background:rgba(99,230,223,.045);border-radius:0 12px 12px 0}
+.persist-svg{width:100%;height:auto;display:block;overflow:visible}
+.persist-svg text{font-family:var(--sans);font-size:10px;fill:var(--dim)}
+.persist-svg .p-axis{stroke:rgba(255,255,255,.15);stroke-width:1}
+.persist-svg .p-diag{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:4 4}
+
+/* PRH lab */
+.prh-layout{display:grid;grid-template-columns:.94fr 1.06fr;gap:20px;align-items:start}
+.prh-controls{padding:24px;display:grid;gap:16px}
+.prh-chart{padding:24px}
+.prh-bars{display:grid;gap:14px;margin:8px 0 16px}
+.lab-bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center}
+.lab-bar-row .lb-name{font-size:12px;color:var(--muted);line-height:1.35}
+.lab-bar-row .lb-name small{display:block;color:var(--dim);font-size:10px;letter-spacing:.05em}
+.lab-track{height:18px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.lab-fill{height:100%;border-radius:999px;transition:width .45s cubic-bezier(.2,.7,.2,1);background:linear-gradient(90deg,rgba(242,196,109,.65),var(--gold))}
+.lab-fill.cy{background:linear-gradient(90deg,rgba(99,230,223,.55),var(--cyan))}
+.lab-fill.rose{background:linear-gradient(90deg,rgba(255,122,168,.55),var(--rose))}
+.lab-fill.green{background:linear-gradient(90deg,rgba(126,226,168,.55),var(--green))}
+.lab-val{font-family:var(--mono);font-size:12px;color:var(--gold2);text-align:right}
+.prh-note{font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px}
+.prh-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+
+/* Mythen */
+.myths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flip-card{perspective:1400px;min-height:250px;cursor:pointer;border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit}
+.flip-inner{position:relative;width:100%;height:100%;min-height:250px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;border-radius:22px;padding:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.flip-front{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(12px)}
+.flip-front::after{content:"";position:absolute;right:-50px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(242,196,109,.15),transparent 68%)}
+.flip-front .myth-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.flip-front h3{margin:0;font-family:var(--serif);font-size:1.5rem;line-height:1.2;font-weight:500;letter-spacing:-.015em}
+.flip-front .flip-hint{font-size:11px;letter-spacing:.08em;color:var(--dim);display:flex;align-items:center;gap:7px}
+.flip-front .flip-hint::after{content:"↻";font-size:15px;color:var(--gold)}
+.flip-back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(18,28,38,.96),rgba(10,15,24,.97));border-color:rgba(126,226,168,.24)}
+.flip-back .reality-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+.flip-back p{margin:0;font-size:13px;line-height:1.65;color:var(--muted)}
+.flip-back p b{color:var(--ink)}
+.flip-back .src{font-size:10px;color:var(--dim);letter-spacing:.03em}
+
+/* Literatur */
+.lit-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.lit-search{position:relative;flex:0 1 300px}
+.lit-search input{width:100%;padding:11px 14px 11px 38px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:13px;outline:none;transition:border-color .2s}
+.lit-search input:focus{border-color:rgba(242,196,109,.5)}
+.lit-search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);font-size:18px;color:var(--dim)}
+.lit-filters{display:flex;flex-wrap:wrap;gap:7px}
+.lit-filters button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:11px;transition:all .2s}
+.lit-filters button:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.lit-filters button.active{color:#13100a;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent}
+.lit-count{font-size:11px;color:var(--dim);margin-bottom:14px}
+.lit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.lit-card{padding:20px 20px 18px;border-radius:18px;border:1px solid var(--line2);background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:9px;transition:transform .25s,border-color .25s,background .25s}
+.lit-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.045)}
+.lit-card.hidden{display:none}
+.lit-card .lc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lit-card h4{margin:0;font-family:var(--serif);font-weight:500;font-size:1.14rem;line-height:1.28;letter-spacing:-.01em}
+.lit-card .authors{font-size:11.5px;color:var(--dim)}
+.lit-card .take{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0}
+.lit-card .take b{color:var(--ink);font-weight:600}
+.lit-card .lc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
+.lit-card .arx{font-family:var(--mono);font-size:10.5px;color:var(--cyan)}
+.lit-card a.arx:hover{color:var(--gold)}
+.lit-more{display:flex;justify-content:center;margin-top:22px}
+.lit-more button{padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);font-size:12px;transition:all .2s}
+.lit-more button:hover{border-color:rgba(242,196,109,.45);background:rgba(242,196,109,.08)}
+
+/* Tool */
+.tool-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:20px;align-items:start}
+.term{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#070b12;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.term-top{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.035);border-bottom:1px solid var(--line2)}
+.term-top i{width:10px;height:10px;border-radius:50%;display:block}
+.term-top i:nth-child(1){background:#ff6b6b}.term-top i:nth-child(2){background:#f2c46d}.term-top i:nth-child(3){background:#63e6df}
+.term-top span{margin-left:8px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+.term-tabs{display:flex;gap:2px;padding:10px 12px 0;flex-wrap:wrap}
+.term-tabs button{padding:7px 11px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--dim);font-size:11px;font-family:var(--mono);transition:all .2s}
+.term-tabs button:hover{color:var(--ink)}
+.term-tabs button.active{background:#0c1320;border-color:var(--line2);color:var(--gold2)}
+.term-body{background:#0c1320;padding:18px 18px 16px;border-top:1px solid var(--line2);position:relative}
+.term-body pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12px;line-height:1.75;color:#d9e3ef}
+.term-body .cmd{color:var(--cyan)} .term-body .cm{color:#66758a} .term-body .st{color:var(--gold)}
+.term-copy{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase;transition:all .2s}
+.term-copy:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.feature{padding:17px 17px 15px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.025)}
+.feature .ft-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.feature h4{margin:0;font-family:var(--serif);font-size:1.12rem;font-weight:500}
+.feature .fi{font-family:var(--mono);font-size:10px;color:var(--gold)}
+.feature p{margin:0;font-size:11.8px;color:var(--muted);line-height:1.58}
+.files-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.file-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:11.5px;color:var(--muted);transition:all .2s}
+.file-pill:hover{color:var(--ink);border-color:rgba(242,196,109,.4);background:rgba(242,196,109,.07)}
+.file-pill b{color:var(--gold);font-weight:600}
+.next-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.next-card{padding:18px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.022)}
+.next-card .n{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:.08em;margin-bottom:8px}
+.next-card h4{margin:0 0 6px;font-family:var(--serif);font-size:1.08rem;font-weight:500;line-height:1.25}
+.next-card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;position:relative;overflow:hidden}
+.footer-inner{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
+.footer-quote{font-family:var(--serif);font-size:clamp(1.8rem,3.6vw,3.05rem);line-height:1.14;letter-spacing:-.03em;margin:0;font-weight:500}
+.footer-quote em{color:var(--gold);font-style:italic}
+.footer-meta{font-size:12px;color:var(--dim);line-height:1.7;text-align:right}
+.footer-meta a{color:var(--muted)}
+.footer-bottom{max-width:var(--maxw);margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+#toTop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(10,15,24,.82);backdrop-filter:blur(12px);color:var(--gold);font-size:18px;z-index:800;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{transform:translateY(-3px);border-color:rgba(242,196,109,.45)}
+
+@media (max-width:1020px){
+  .hero-inner{grid-template-columns:1fr;gap:44px}
+  .hero{padding-top:108px}
+  .hero-card{max-width:620px}
+  .idea-grid,.evidence-grid,.dash-grid,.play-grid,.topo-layout,.prh-layout,.tool-grid{grid-template-columns:1fr}
+  .evidence-panel{position:static}
+  .findings{grid-template-columns:1fr}
+  .myths{grid-template-columns:repeat(2,1fr)}
+  .geo-layout{grid-template-columns:1fr}
+  .othello-layout{grid-template-columns:1fr}
+  .next-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-inner{grid-template-columns:1fr}
+  .footer-meta{text-align:left}
+}
+@media (max-width:720px){
+  .section{padding:78px 20px}
+  .hero-inner{padding:0 20px}
+  .nav-inner{padding:12px 18px;gap:12px}
+  .brand{font-size:17px}
+  .navlinks a{font-size:10px;padding:7px 8px}
+  .section-head{grid-template-columns:1fr;gap:8px}
+  .section-num{font-size:52px}
+  .myths,.lit-grid,.feature-grid{grid-template-columns:1fr}
+  .mini-stats,.topo-stats,.geo-stats,.play-stats,.prh-kpis{grid-template-columns:1fr 1fr}
+  .license-grid{grid-template-columns:1fr}
+  .mod-grid,.mod-calc{grid-template-columns:1fr}
+  .next-grid{grid-template-columns:1fr}
+  .level-row{grid-template-columns:36px 1fr auto;padding:12px}
+  .claim-meter{gap:14px}
+  .ring{width:94px;height:94px}
+  .heatmap{grid-template-columns:28px repeat(3,1fr)}
+  .lab-bar-row{grid-template-columns:106px 1fr 52px;gap:8px}
+  .hero-stats{gap:22px}
+  .stat{min-width:90px}
+  .scatter-wrap{height:280px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="grain"></div>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#start"><span class="brand-mark"></span>Plato Probe</a>
+    <nav class="navlinks" aria-label="Kapitel">
+      <a href="#idee">Idee</a>
+      <a href="#befunde">Befunde</a>
+      <a href="#evidenz">Evidenz</a>
+      <a href="#werkstatt">Werkstatt</a>
+      <a href="#spielwiese">Spielwiese</a>
+      <a href="#topologie">Topologie</a>
+      <a href="#prh">PRH-Labor</a>
+      <a href="#mythen">Mythen</a>
+      <a href="#literatur">Literatur</a>
+      <a href="#tool">Tool</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="start">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow">Plato Probe · interaktiver Research-Atlas</div>
+      <h1>Die Struktur<span class="accent">hinter dem Rauschen.</span></h1>
+      <p class="lede">Was weiß ein Modell, wenn es nichts als das nächste Token vorhersagt? Eine Reise durch <strong>Weltmodelle, Homomorphismen, Topologie und Morse-Theorie</strong> — und durch die Frage, ob KI etwas über die Struktur der Wirklichkeit verrät, oder nur über unsere Daten.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#idee">Die Idee verstehen <span class="arrow">→</span></a>
+        <a class="btn ghost" href="#werkstatt">Echte Messdaten <span class="arrow">↗</span></a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>10</b><span>Research-Reports</span></div>
+        <div class="stat"><b>~400</b><span>verifizierte Quellen</span></div>
+        <div class="stat"><b>5</b><span>Welten im Tool</span></div>
+        <div class="stat"><b>E1–E8</b><span>Evidenzstufen</span></div>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Kernfrage">
+      <div class="card-kicker"><span>Die eine Frage</span><span>≈ approx. Homomorphismus</span></div>
+      <p class="eq"><span class="v-map">h</span>(<span class="v-model">f<sub>a</sub>(x)</span>) &nbsp;≈&nbsp; <span class="v-world">T<sub>a</sub>(h(x))</span><small>Übersetzt man den internen Zustand x ins Weltformat, ist der Modellschritt dann dasselbe wie der Weltschritt? Nicht „ist die Probe genau?“ — sondern: <em>kommutiert das Diagramm?</em></small></p>
+      <div class="hero-orbit" aria-hidden="true"><span class="dot"></span></div>
+      <div class="hero-hud">
+        <div class="hud-cell"><div class="k">Grid · Probe (held-out)</div><div class="v" id="heroFactA">88.5 %</div></div>
+        <div class="hud-cell"><div class="k">Othello 4×4 · Zell-Decode</div><div class="v cy" id="heroFactB">92.7 %</div></div>
+        <div class="hud-cell"><div class="k">Othello 4×4 · Rollout exakt</div><div class="v" id="heroFactC">18.9 %</div></div>
+        <div class="hud-cell"><div class="k">ModAdd · Verhalten</div><div class="v cy" id="heroFactD">100 %</div></div>
+      </div>
+      <p class="diagram-note" style="margin-top:12px">Die vier Zahlen sind echte Messwerte aus den Läufen auf dieser Seite — und sie erzählen absichtlich <em>nicht</em> dieselbe Geschichte.</p>
+    </aside>
+  </div>
+  <div class="scroll-cue">Scrollen</div>
+</section>
+
+<section class="section" id="idee">
+  <div class="section-head reveal">
+    <div class="section-num">01</div>
+    <div>
+      <div class="kicker">Die Idee in sechzig Sekunden</div>
+      <h2 class="title">Nicht fragen, ob das Modell die Welt <em>kennt</em>. Fragen, ob seine Dynamik <em>kommutiert</em>.</h2>
+      <p class="section-intro">Ein Modell kann eine Variable perfekt vorhersagen und trotzdem kein Weltmodell haben — etwa weil es eine Oberflächenkorrelation ausnutzt. Der prüfbare Kern ist bescheidener und stärker zugleich: <strong>Ist die interne Übergangsdynamik ein approximatives homomorphes Bild der Weltdynamik?</strong> Und wird dieses Bild auch <em>benutzt</em>?</p>
+    </div>
+  </div>
+  <div class="idea-grid">
+    <div class="glass idea-copy reveal">
+      <div class="pull">„Dekodierbar“ heißt nur: <em>irgendwer</em> kann den Zustand auslesen. „Homomorph“ heißt: <em>die Übergänge stimmen</em>.</div>
+      <p>Die Platonische Repräsentationshypothese (PRH) behauptet, dass Modelle über Architekturen und Modalitäten hinweg zu einer gemeinsamen Darstellung der Welt konvergieren. Das ist eine faszinierende <strong>Konjektur</strong> — aber die üblichen Ähnlichkeitsmaße wie CKA oder mutual k-NN messen erst einmal nur, wie ähnlich sich <em>Korrelationsmuster</em> sind. Sie sagen nicht, ob ein Modell Zustände, Aktionen und Regeln ineinander überführt.</p>
+      <p>Deshalb fragt dieser Atlas nicht nach einem einzelnen „Platonic Score“. Er zerlegt die Behauptung in acht Evidenzstufen: <strong>dekodierbar, strukturiert, kausal genutzt, invariant, OOD-fähig, komprimierend, skalierend, an Messungen verankert.</strong> Jede Stufe lizenziert eine andere Aussage — und keine davon beweist Platonische Formen oder das Kantische <em>Ding an sich</em>.</p>
+      <div class="chips" id="ideaChips">
+        <button class="chip active" data-idea="0">Welt Zustand</button>
+        <button class="chip" data-idea="1">Modell Hidden State</button>
+        <button class="chip" data-idea="2">Decoder h</button>
+        <button class="chip" data-idea="3">Transition T / f</button>
+        <button class="chip" data-idea="4">Gauge-Freiheit</button>
+      </div>
+      <p id="ideaText" class="diagram-note" style="font-size:12.5px">Wähle einen Begriff — oder folge dem Diagramm rechts. Die Welt ist hier ein Übergangssystem: Zustände, Aktionen, Regeln.</p>
+    </div>
+    <div class="glass diagram-card reveal" style="--d:.1s">
+      <span class="tag gold">Kommutatives Diagramm</span>
+      <svg class="comm-svg" id="commSvg" viewBox="0 0 520 360" role="img" aria-label="Kommutatives Diagramm: Welt und Modell">
+        <defs>
+          <marker id="arrowW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="rgba(255,255,255,.45)"/></marker>
+          <marker id="arrowM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="rgba(255,122,168,.85)"/></marker>
+        </defs>
+        <rect x="48" y="52" width="170" height="78" rx="18" class="node-world"/>
+        <rect x="302" y="52" width="170" height="78" rx="18" class="node-world"/>
+        <rect x="48" y="228" width="170" height="78" rx="18" class="node-model"/>
+        <rect x="302" y="228" width="170" height="78" rx="18" class="node-model"/>
+        <text x="133" y="88" text-anchor="middle" class="node-label">s</text>
+        <text x="133" y="110" text-anchor="middle">Weltzustand</text>
+        <text x="387" y="88" text-anchor="middle" class="node-label">Tₐ(s)</text>
+        <text x="387" y="110" text-anchor="middle">nächster Weltzustand</text>
+        <text x="133" y="264" text-anchor="middle" class="node-label">x</text>
+        <text x="133" y="286" text-anchor="middle">Hidden State</text>
+        <text x="387" y="264" text-anchor="middle" class="node-label">fₐ(x)</text>
+        <text x="387" y="286" text-anchor="middle">nächster Hidden State</text>
+        <path class="edge" d="M220 91 L298 91" marker-end="url(#arrowW)"/>
+        <path class="edge" d="M220 267 L298 267" marker-end="url(#arrowW)"/>
+        <path class="edge map" d="M133 133 L133 224" marker-end="url(#arrowM)"/>
+        <path class="edge map" d="M387 133 L387 224" marker-end="url(#arrowM)"/>
+        <text x="260" y="80" text-anchor="middle" class="arrow-label">Tₐ : Welt-Transition</text>
+        <text x="260" y="256" text-anchor="middle" class="arrow-label">fₐ : Modell-Transition</text>
+        <text x="152" y="180" class="arrow-label" style="fill:var(--rose)">h : Decoder</text>
+        <text x="406" y="180" class="arrow-label" style="fill:var(--rose)">h : Decoder</text>
+        <circle id="pulseDot" class="pulse-dot" cx="133" cy="91" r="4" opacity="0"/>
+      </svg>
+      <div class="mini-row">
+        <button class="btn sm primary" id="commPlay">Schritt abspielen</button>
+        <span class="diagram-note" id="commNote">Der Test: h(fₐ(x)) soll Tₐ(h(x)) treffen — nicht nur „nah dran“ sein, sondern strukturell dasselbe.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="befunde">
+  <div class="section-head reveal">
+    <div class="section-num">02</div>
+    <div>
+      <div class="kicker">Was die Forschung wirklich sagt</div>
+      <h2 class="title">Vier Befunde, die alles <em>komplizierter</em> — und interessanter machen.</h2>
+      <p class="section-intro">Die Kurzfassung von 95.000 Wörtern Recherche, verdichtet auf die vier Spannungen, die dieses Projekt antreiben. Jede Karte ist ein eigener kleiner Schock für naive Erwartungen.</p>
+    </div>
+  </div>
+  <div class="findings">
+    <article class="glass finding gold reveal">
+      <div class="f-top">
+        <div class="f-num">0,16<small>kreuzmodales Alignment im Original</small></div>
+        <span class="tag gold">PRH</span>
+      </div>
+      <h3>Konvergenz ist real — die starke Version wackelt.</h3>
+      <svg class="sparkline" viewBox="0 0 300 54" aria-hidden="true">
+        <path d="M4 46 C60 40, 90 34, 140 22 S240 10, 296 5" fill="none" stroke="rgba(242,196,109,.85)" stroke-width="2"/>
+        <path d="M4 47 C60 46, 100 42, 150 36 S240 24, 296 14" fill="none" stroke="rgba(99,230,223,.8)" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="296" cy="5" r="3" fill="#f2c46d"/><circle cx="296" cy="14" r="3" fill="#63e6df"/>
+      </svg>
+      <p>Die PRH (Huh et al. 2024) ist die eleganteste Idee der letzten Jahre: Modelle konvergieren auf ein gemeinsames statistisches Weltmodell. Aber die Hauptmetrik ist <strong>mutual k-NN</strong>, nicht CKA, die absoluten kreuzmodalen Werte sind niedrig, und 2026 zeigt Gröger et al.: <strong>rohe Ähnlichkeitsmaße steigen mit Breite/Tiefe</strong>. Nach Permutations-Kalibrierung bleibt lokale Struktur — globale Spektralkonvergenz weitgehend nicht.</p>
+      <a class="f-link" href="#prh">→ Selbst kalibrieren im PRH-Labor</a>
+    </article>
+
+    <article class="glass finding rose reveal" style="--d:.08s">
+      <div class="f-top">
+        <div class="f-num">1,7 %<small>Tile-Probe-Fehler OthelloGPT (nichtlinear)</small></div>
+        <span class="tag rose">Weltmodelle</span>
+      </div>
+      <h3>Ein Brett im Kopf — aber ein brüchiges.</h3>
+      <p>OthelloGPT (Li et al. 2023) lernt erstaunlich kohärente Brettdarstellungen; Nanda et al. (2023) finden lineare „mein Stein vs. Gegner“-Codes. Doch Vafa et al. (2024) prüfen das Weltmodell mit Myhill-Nerode: <strong>0,00 Kompression</strong> auf synthetischen Daten, nur 0,05 valide Spiele unter 10 % Zufalls-Detours (vs. 0,97 beim echten Simulator). Und in unserem 4×4-Tiny-Modell: <strong>92,7 % Zell-Decode, aber 18,9 % exakte Rollouts.</strong></p>
+      <a class="f-link" href="#werkstatt">→ Echte Messdaten ansehen</a>
+    </article>
+
+    <article class="glass finding violet reveal" style="--d:.16s">
+      <div class="f-top">
+        <div class="f-num">1 → 14<small>H1-Loops: Kreis ohne → mit Rauschen</small></div>
+        <span class="tag violet">Topologie</span>
+      </div>
+      <h3>Form ist ein Mikroskop, kein Urteil.</h3>
+      <svg class="sparkline" viewBox="0 0 300 54" aria-hidden="true">
+        <g fill="rgba(180,156,255,.75)">
+          <rect x="12" y="20" width="10" height="30" rx="2"/><rect x="36" y="34" width="10" height="16" rx="2"/><rect x="60" y="42" width="10" height="8" rx="2"/><rect x="84" y="45" width="10" height="5" rx="2"/><rect x="108" y="40" width="10" height="10" rx="2"/><rect x="132" y="46" width="10" height="4" rx="2"/><rect x="156" y="44" width="10" height="6" rx="2"/><rect x="180" y="47" width="10" height="3" rx="2"/><rect x="204" y="48" width="10" height="2" rx="2"/><rect x="228" y="46" width="10" height="4" rx="2"/><rect x="252" y="48" width="10" height="2" rx="2"/><rect x="276" y="49" width="10" height="1.5" rx="2"/>
+        </g>
+      </svg>
+      <p>Persistente Homologie ist mächtig — aber H1-Zählungen explodieren mit Rauschen und Stichprobe. Ein Kreis hat ohne Rauschen einen langlebigen Loop; mit σ = 0,35 werden daraus 14 kurze Bars. In unserem Grid-Modell liefert Layer 2: <strong>11 H1-Bars, längste Persistenz 4,35, TwoNN 2,69</strong> — eine Stichprobenbeschreibung, kein Beweis für eine Mannigfaltigkeit. Morse auf kNN-Graphen ist Lower-Star-Topologie, keine glatte Morse-Theorie.</p>
+      <a class="f-link" href="#topologie">→ Das Topologie-Labor öffnen</a>
+    </article>
+
+    <article class="glass finding reveal" style="--d:.24s">
+      <div class="f-top">
+        <div class="f-num">E1–E8<small>acht Stufen, keine einzelne Wahrheit</small></div>
+        <span class="tag cy">Philosophie</span>
+      </div>
+      <h3>Struktur statt Gewissheit.</h3>
+      <p>„Platonische Repräsentation“ ist eine Konjektur über Konvergenz, nicht Platons Ideenlehre. Was sich über Theoriewechsel hinweg hält, ist nach Worrall <strong>Struktur</strong>, nicht intrinsische Natur. Interne Koordinaten sind Gauge-frei; das <strong>Newman-Problem</strong> zeigt, dass reine Isomorphie ohne kausale oder messtechnische Anker trivial erfüllbar ist. Die ehrliche Behauptung ist daher: <strong>approximative strukturelle Rekonstruktion in einer Domäne</strong> — nie Zugang zum Ding an sich.</p>
+      <a class="f-link" href="#evidenz">→ Die Evidenzleiter ausprobieren</a>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="evidenz">
+  <div class="section-head reveal">
+    <div class="section-num">03</div>
+    <div>
+      <div class="kicker">Der Kommunikationskompass</div>
+      <h2 class="title">Acht Stufen. Klicke, was du <em>wirklich</em> getestet hast.</h2>
+      <p class="section-intro">Probe-Accuracy klingt nach Wahrheit. Aber „dekodierbar“ ist nur die erste Stufe. Schalte die Ebenen an und sieh, welche Behauptung deine Evidenz tatsächlich trägt — und welche nicht. Der Prozentwert ist ein heuristischer Kompass, kein Beweis.</p>
+    </div>
+  </div>
+  <div class="evidence-grid">
+    <div class="level-list reveal" id="levelList" role="group" aria-label="Evidenzstufen"></div>
+    <div class="glass evidence-panel reveal" style="--d:.1s">
+      <div class="scenario-pills" id="scenarioPills">
+        <button data-preset="probe">Nur Probe-Acc 99 %</button>
+        <button data-preset="structure">Probe + Rollout</button>
+        <button data-preset="causal">Kausal + robust</button>
+        <button data-preset="reality">Mit Wirklichkeitsanker</button>
+        <button data-preset="trend">Nur PRH-Trend</button>
+      </div>
+      <div class="claim-meter">
+        <div class="ring" aria-hidden="true">
+          <svg viewBox="0 0 112 112" width="112" height="112">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c46d"/><stop offset=".55" stop-color="#63e6df"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient></defs>
+            <circle class="ring-bg" cx="56" cy="56" r="48"/>
+            <circle class="ring-fg" id="ringFg" cx="56" cy="56" r="48"/>
+          </svg>
+          <div class="ring-num"><span id="ringNum">0</span><small>Kompass</small></div>
+        </div>
+        <div>
+          <div class="claim-head">Was du behaupten darfst</div>
+          <div class="claim-text" id="claimText">Noch nichts angeklickt. Wähle links eine oder mehrere Evidenzstufen.</div>
+          <span class="claim-badge" id="claimBadge">keine Evidenz</span>
+        </div>
+      </div>
+      <div class="level-detail" id="levelDetail">
+        <h4 id="detailTitle">So funktioniert der Kompass</h4>
+        <p class="caveat" id="detailMethod">Jede Stufe hat ein eigenes Gewicht. Die Summe ist absichtlich kein „Wahrheitsgrad“: E1 allein kann bei 99 % Probe-Accuracy trotzdem nur eine Oberflächenkorrelation sein. Klicke eine Stufe für Details.</p>
+        <div class="license-grid">
+          <div class="license-box yes"><div class="lb-head">Lizenziert</div><p id="detailYes">—</p></div>
+          <div class="license-box no"><div class="lb-head">Nicht lizenziert</div><p id="detailNo">—</p></div>
+        </div>
+      </div>
+      <p class="caveat" style="margin-top:14px">Die stärkste belastbare Aussage ist eine <strong>Konjunktion</strong>: E1 + E3 + E2 + E4 + E5 (plus E8 für physische Anker). Nichts davon beweist Platonische Formen oder eine mind-unabhängige Realität.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="werkstatt">
+  <div class="section-head reveal">
+    <div class="section-num">04</div>
+    <div>
+      <div class="kicker">Werkstatt · echte Messdaten</div>
+      <h2 class="title">Keine Behauptungen. <em>Echte Läufe.</em></h2>
+      <p class="section-intro">Alle Zahlen und Plots in diesem Bereich stammen aus tatsächlichen Läufen von <code style="font-family:var(--mono);font-size:.86em;color:var(--gold)">plato_probe.py</code> auf dieser CPU — winzige Modelle (64–96 Dimensionen, 600–2200 Schritte), nicht aus Lehrbuchbeispielen. Genau deshalb sind manche Ergebnisse unspektakulär, widersprüchlich oder unangenehm. Das ist der Punkt.</p>
+    </div>
+  </div>
+
+  <div class="glass reveal" style="padding:24px">
+    <div class="tabs" id="expTabs" role="tablist" aria-label="Experimente">
+      <button class="tab-btn active" data-exp="grid" role="tab" aria-selected="true">Grid · 4×4</button>
+      <button class="tab-btn" data-exp="modadd" role="tab" aria-selected="false">ModAdd · Z₇</button>
+      <button class="tab-btn" data-exp="othello" role="tab" aria-selected="false">Othello · 4×4</button>
+      <button class="tab-btn" data-exp="geo" role="tab" aria-selected="false">Geo · Pythia-70M</button>
+      <button class="tab-btn" data-exp="diff" role="tab" aria-selected="false">Finetune-Diff</button>
+    </div>
+
+    <div class="tab-panel active" id="exp-grid" role="tabpanel">
+      <div class="exp-head">
+        <div>
+          <div class="exp-title">Grid-Welt: Wo ist der Agent?</div>
+          <div class="exp-meta" id="gridMeta">Tiny GPT · 2 Layer · 600 Steps · 4×4 Grid</div>
+        </div>
+        <span class="tag green">Echte Messdaten</span>
+      </div>
+      <div class="dash-grid">
+        <div class="glass chart-card" style="padding:18px">
+          <h4>PCA der Hidden States</h4>
+          <p class="sub">Jeder Punkt = ein Weltzustand (Position nach einer Zugfolge). Farbe = Zelle (x,y). Bewege den Layer-Slider.</p>
+          <div class="scatter-wrap short"><canvas id="gridScatter"></canvas><div class="scatter-tip" id="gridTip"></div></div>
+          <div class="slider-row">
+            <label for="gridLayer">Residual-Layer</label>
+            <input id="gridLayer" type="range" min="0" max="2" step="1" value="2">
+            <output id="gridLayerOut">2</output>
+            <span class="tag cy" id="gridEvr">EVR –</span>
+          </div>
+          <div class="legend"><span><i style="background:var(--gold)"></i>Farbe: Zelle 0–15</span><span><i style="background:rgba(255,255,255,.45)"></i>Hover: Weltwert</span></div>
+        </div>
+        <div class="stack">
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Probes &amp; Struktur</h4>
+            <p class="sub">Held-out-Zellgenauigkeit pro Layer. Der Sprung von Layer 0 zu Layer 1 ist kein Zufall: Der Zustand muss erst über die Zugfolge integriert werden.</p>
+            <div id="gridProbeChart"></div>
+            <div class="mini-stats" style="margin-top:12px">
+              <div class="mini-stat"><div class="k">Probe held-out</div><div class="v gold" id="gridAcc">–</div><div class="s" id="gridAccSub">Layer –</div></div>
+              <div class="mini-stat"><div class="k">Transition (Zug)</div><div class="v green" id="gridTrans">–</div><div class="s">dekodiert → Regel → nächster Zustand</div></div>
+              <div class="mini-stat"><div class="k">Kommutator u ↔ r</div><div class="v red" id="gridComm">–</div><div class="s">lineare Zug-Operatoren</div></div>
+            </div>
+            <div id="gridCausal" style="margin-top:12px"></div>
+            <div class="callout">Dekodieren und Transition funktionieren — aber der lineare Kommutator-Residuum ist <b>1,46</b> (perfekt wäre 0). Begrenzte Ränder, Nichtlinearität und zu wenige Paare pro Zug brechen die Operator-Algebra. <b>Ein guter Decoder ist kein linearer Gruppenhomomorphismus.</b></div>
+          </div>
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Topologie &amp; Morse · Layer 2 · n = 120</h4>
+            <div class="mini-stats" id="gridTopoStats" style="margin-top:8px"></div>
+            <p class="sub" style="margin:10px 0 0">Graph-Lower-Star-Morse (keine 2-Zellen!), Zufalls-Subsample. Die Zahlen beschreiben die Stichprobe unter PC1 — nicht die Topologie des Modells.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="exp-modadd" role="tabpanel">
+      <div class="exp-head">
+        <div>
+          <div class="exp-title">ModAdd Z₇: Verhalten perfekt, Algebra wackelt.</div>
+          <div class="exp-meta" id="modMeta">Tiny GPT · 2 Layer · 2200 Steps · 98 Paare (a,b)</div>
+        </div>
+        <span class="tag green">Echte Messdaten</span>
+      </div>
+      <div class="dash-grid">
+        <div class="glass chart-card" style="padding:18px">
+          <h4>PCA der Hidden States am „=“-Token</h4>
+          <p class="sub">Farbe = Ergebnis c = a + b mod 7. Layer-Slider zeigt, wie die Kreis-/Clock-Struktur entsteht.</p>
+          <div class="scatter-wrap short"><canvas id="modScatter"></canvas><div class="scatter-tip" id="modTip"></div></div>
+          <div class="slider-row">
+            <label for="modLayer">Residual-Layer</label>
+            <input id="modLayer" type="range" min="0" max="2" step="1" value="2">
+            <output id="modLayerOut">2</output>
+            <span class="tag cy" id="modEvr">EVR –</span>
+          </div>
+          <div class="legend" id="modLegend"></div>
+        </div>
+        <div class="stack">
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Was glänzt — und was bricht</h4>
+            <div id="modProbeChart"></div>
+            <div class="mod-grid" style="margin-top:12px">
+              <div class="mod-box">
+                <h5>Glänzt</h5>
+                <div class="mod-line"><span>Modell sagt c korrekt voraus</span><span id="modNext">–</span></div>
+                <div class="mod-line"><span>Dekodiertes c ≈ a + b</span><span id="modRel">–</span></div>
+                <div class="mod-line"><span>Equivarianz-Decode (a→a+1)</span><span id="modEqui">–</span></div>
+                <div class="mod-line"><span>Probe held-out (a,b,c)</span><span id="modAcc">–</span></div>
+              </div>
+              <div class="mod-box bad">
+                <h5>Bricht</h5>
+                <div class="mod-line"><span>A₂ vs. A₁·A₁</span><span id="modLaw1">–</span></div>
+                <div class="mod-line"><span>Kommutator A·B vs. B·A</span><span id="modComm">–</span></div>
+                <div class="mod-line"><span>AB vs. A dann B</span><span id="modLaw2">–</span></div>
+                <div class="mod-line"><span>lineares Geometrie-R²</span><span id="modGeom">–</span></div>
+              </div>
+            </div>
+            <div class="callout warn"><b>Der wichtigste Kontrast dieser Seite:</b> Das Modell verhält sich auf allen 98 Paaren perfekt und die dekodierten Variablen erfüllen a+b≡c — aber die gelernten linearen Shift-Operatoren auf den Hidden States erfüllen die Gruppenrelationen nicht sauber (Residuen ≈ 0,7–0,8). Decodierbarkeit, Verhalten und Operator-Homomorphismus sind drei verschiedene Dinge.</div>
+          </div>
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Probier die Welt: a + b mod 7</h4>
+            <p class="sub">Das ist die Ground Truth, gegen die alles getestet wird. Bewege a und b.</p>
+            <div class="mod-calc">
+              <div class="control-row"><div class="cr-head"><span>a</span><output id="modAOut">3</output></div><input id="modA" type="range" min="0" max="6" step="1" value="3"></div>
+              <div class="control-row"><div class="cr-head"><span>b</span><output id="modBOut">4</output></div><input id="modB" type="range" min="0" max="6" step="1" value="4"></div>
+            </div>
+            <div class="eqline" id="modEq">3 + 4 ≡ 0 (mod 7)</div>
+            <div class="mod-dots" id="modDots" aria-hidden="true"></div>
+            <p class="sub" style="margin:10px 0 0">Die sieben Punkte sind Z₇; gold markiert a, b und c. Das Clock-Bild ist der Grund, warum lineare Probes hier Fourier-/Kreis-Features sehen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="exp-othello" role="tabpanel">
+      <div class="exp-head">
+        <div>
+          <div class="exp-title">Othello 4×4: Ein Brett im Kopf ist nicht genug.</div>
+          <div class="exp-meta" id="othMeta">Tiny GPT · 3 Layer · 1000 Steps · 196 Zustände</div>
+        </div>
+        <span class="tag green">Echte Messdaten</span>
+      </div>
+      <div class="othello-layout">
+        <div class="glass board-wrap">
+          <div class="mini-row" style="justify-content:space-between;width:100%">
+            <span class="tag gold">Spielbare Welt</span>
+            <button class="btn sm" id="othReset">Zurücksetzen</button>
+          </div>
+          <div class="othello-board" id="othBoard" aria-label="4×4 Othello"></div>
+          <div class="board-status" id="othStatus"></div>
+          <div class="board-counts"><span><i class="bb"></i>Schwarz <b id="othBlack">2</b></span><span><i class="ww"></i>Weiß <b id="othWhite">2</b></span><span id="othTurn"></span></div>
+          <p class="sub" style="margin:0;text-align:center">Klicke einen leuchtenden legalen Zug. Die Ground Truth ist die echte Othello-Regel — inklusive Flips und Pass.</p>
+        </div>
+        <div class="othello-real">
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Was das winzige Modell dekodiert</h4>
+            <p class="sub">Held-out-Genauigkeit (Zelle + Seite) pro Layer, sowie der Unterschied zwischen „fit auf allen Samples“ und echtem Rollout.</p>
+            <div id="othProbeChart"></div>
+            <div class="mini-stats" style="margin-top:10px">
+              <div class="mini-stat"><div class="k">Zellen-Decode (fit all)</div><div class="v gold" id="othDecode">–</div></div>
+              <div class="mini-stat"><div class="k">Held-out (Zelle+Seite)</div><div class="v" id="othHeld">–</div></div>
+              <div class="mini-stat"><div class="k">Rollout Zellgenauigkeit</div><div class="v green" id="othRoll">–</div></div>
+              <div class="mini-stat"><div class="k">Rollout exakt</div><div class="v red" id="othExact">–</div></div>
+              <div class="mini-stat"><div class="k">Seite am Zug</div><div class="v cy" id="othSide">–</div></div>
+              <div class="mini-stat"><div class="k">Patching-Recovery best</div><div class="v rose" id="othCausal">–</div></div>
+            </div>
+            <div id="othCausalChart" style="margin-top:10px"></div>
+            <div class="callout warn"><b>92,7 % Zell-Decode</b> auf allen Samples, aber nur <b>68,4 %</b> held-out und <b>18,9 %</b> exakte Brett-Rollouts. Das Modell hat Information über das Brett — aber es simuliert es nicht stabil. Genau hier trennen sich E1, E3 und E5.</div>
+          </div>
+          <div class="glass chart-card" style="padding:18px">
+            <h4>PCA der Hidden States — Farbe = schwarze Steine</h4>
+            <div class="scatter-wrap short"><canvas id="othScatter"></canvas><div class="scatter-tip" id="othTip"></div></div>
+            <div class="slider-row">
+              <label for="othLayer">Residual-Layer</label>
+              <input id="othLayer" type="range" min="0" max="3" step="1" value="3">
+              <output id="othLayerOut">3</output>
+              <span class="tag cy" id="othEvr">EVR –</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="exp-geo" role="tabpanel">
+      <div class="exp-head">
+        <div>
+          <div class="exp-title">Geo · Pythia-70M: ein bisschen Weltkarte.</div>
+          <div class="exp-meta">EleutherAI/pythia-70m-deduped · 6 Layer · 512 d · 45 Städte · lineare Ridge-Probes</div>
+        </div>
+        <span class="tag green">Echte Messdaten</span>
+      </div>
+      <div class="geo-stats" id="geoStats"></div>
+      <div class="geo-layout" style="margin-top:14px">
+        <div class="glass chart-card" style="padding:18px">
+          <h4>R² pro Layer — und die Streuung</h4>
+          <p class="sub">Held-out-R² der linearen Dekodierung von (lat, lon). Der Slider wählt den Layer für die Detailwerte rechts unten.</p>
+          <div id="geoLayerChart"></div>
+          <div class="slider-row">
+            <label for="geoLayer">Residual-Layer</label>
+            <input id="geoLayer" type="range" min="0" max="6" step="1" value="6">
+            <output id="geoLayerOut">6</output>
+          </div>
+          <div class="mini-stats" id="geoLayerStats" style="margin-top:12px;grid-template-columns:repeat(4,1fr)"></div>
+          <div class="callout warn">Nur 45 Städte, ca. 14 Teststädte, 512 Dimensionen: R² schwankt stark mit dem Test-Split. In einem früheren Lauf mit anderem Seed war der beste Wert <b>negativ</b> (max ≈ −0,10), im hier gezeigten Lauf <b>+0,56</b>. Ein einzelner Score ist kein PRH-Beweis.</div>
+        </div>
+        <div class="glass chart-card" style="padding:18px">
+          <h4>Weltkarte: wahr vs. dekodiert (bester Layer 6)</h4>
+          <p class="sub">Gold = echte Stadt (lat, lon). Cyan = was der lineare Decoder aus den Hidden States liest. Linien = Fehler.</p>
+          <div class="map-wrap"><canvas id="geoMap"></canvas><div class="scatter-tip" id="geoTip"></div></div>
+          <div class="map-legend"><span><i style="background:var(--gold)"></i>wahr</span><span><i style="background:var(--cyan)"></i>dekodiert</span><span><i style="background:rgba(255,255,255,.3)"></i>Fehlervektor</span><span>Hover: Stadt + Koordinaten</span></div>
+          <div class="callout">Europäische Städte liegen oft erstaunlich nah — Berlin, Paris, Rom fast auf dem Punkt. Andere Kontinente werden teils weit daneben geschätzt. Genau so sieht schwache, aber nicht-null Weltstruktur aus: <b>Signal + Bias + Ausreißer</b>. Die lineare Probe liest eine Karte, keine Navigation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="exp-diff" role="tabpanel">
+      <div class="exp-head">
+        <div>
+          <div class="exp-title">Finetune-Diff: Was ändern 300 weitere Schritte?</div>
+          <div class="exp-meta">Grid-Modell A (600 Steps) vs. B (+300 Steps, lr 1e-3, Seed 99) · gleiche Architektur</div>
+        </div>
+        <span class="tag green">Echte Messdaten</span>
+      </div>
+      <div class="dash-grid">
+        <div class="stack">
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Probe-Kurven &amp; Repräsentations-Drift</h4>
+            <p class="sub">A = vorher, B = nachher. Dazu CKA und Aktivierungs-Cosinus auf demselben Layern.</p>
+            <div id="diffProbeChart"></div>
+            <div class="mini-stats" style="margin-top:10px">
+              <div class="mini-stat"><div class="k">CKA Layer 0</div><div class="v gold" id="diffCka0">–</div><div class="s">fast identische Gram-Struktur</div></div>
+              <div class="mini-stat"><div class="k">CKA Layer 1 / 2</div><div class="v" id="diffCka12">–</div><div class="s">tiefere Layer driften stärker</div></div>
+              <div class="mini-stat"><div class="k">Gewichts-Δ (rel. L2)</div><div class="v red" id="diffWeight">–</div><div class="s">messbar, aber nicht gleichbedeutend mit Funktionsänderung</div></div>
+            </div>
+            <div class="callout">CKA 0,994 auf Layer 0 heißt: fast dieselbe <b>Relation zwischen Samples</b> — nicht identische Koordinaten. Die tieferen Layer driften stärker (0,86 / 0,84), während die lineare Übersetzung A→B auf Layer-Ebene mit R² ≈ 0,99997 fast perfekt bleibt. <b>Repräsentationsdrift ist ungleichmäßig über die Tiefe.</b></div>
+          </div>
+          <div class="glass chart-card" style="padding:18px">
+            <h4>Gewichts-Delta pro Block</h4>
+            <div class="mini-stats" id="diffParamStats"></div>
+            <p class="sub" style="margin:10px 0 0">Relative L2-Differenz und Gewichts-Cosinus vor/nach Finetuning. Ein sinkender Loss allein sagt nicht, ob ein Weltmodell besser wurde — dafür braucht es Verhaltens-, OOD- und Seed-Kontrollen.</p>
+          </div>
+        </div>
+        <div class="glass chart-card" style="padding:18px">
+          <h4>CKA-Matrix A × B</h4>
+          <p class="sub">Zeilen = Layer A, Spalten = Layer B. Gold-Umriss = gleicher Layer-Index. Die Off-Diagonalen zeigen, ob Layer 1A besser zu Layer 0B oder Layer 2B passt.</p>
+          <div class="heatmap" id="diffHeatmap"></div>
+          <div class="legend"><span><i style="background:#162435"></i>niedrige CKA</span><span><i style="background:var(--cyan)"></i>hohe CKA</span><span><i style="background:var(--gold)"></i>Diagonale</span></div>
+          <div class="callout">Die Off-Diagonalen sind niedrig (0,12–0,18): Layer-Identität bleibt trotz Finetuning erhalten. Gleichzeitig wandern die Gewichte (ΔL2 18 %) — ein schönes Beispiel dafür, dass <b>Gewichtsänderung ≠ Repräsentationsänderung ≠ Verhaltensänderung</b>.</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="caveat" style="margin:16px 0 0">Daten: <code style="font-family:var(--mono)">research/experiments.json</code>, erzeugt mit <code style="font-family:var(--mono)">plato_probe.py</code>. Jedes Panel zeigt genau einen Lauf; Wiederholungen mit anderen Seeds können — besonders bei kleinen n — deutlich abweichen. Das ist selbst ein Befund.</p>
+  </div>
+</section>
+
+<section class="section" id="spielwiese">
+  <div class="section-head reveal">
+    <div class="section-num">05</div>
+    <div>
+      <div class="kicker">Didaktische Spielwiese · Z₂₃</div>
+      <h2 class="title">Dreh an der Gauge. <em>Die Struktur bleibt.</em></h2>
+      <p class="section-intro">Die Welt ist hier ein Kreis mit 23 Zuständen: <code style="font-family:var(--mono);font-size:.86em;color:var(--gold)">T(s) = s + 1 mod 23</code>. Das Modell hat seinen eigenen inneren Winkel. Der Decoder <em>h</em> übersetzt zurück. Gauge drehen ändert die inneren Koordinaten — aber nicht, ob das Diagramm kommutiert. Rauschen oder ein falsch gelernter Übergang erzeugen Defekt.</p>
+    </div>
+  </div>
+  <div class="play-grid">
+    <div class="glass play-visual reveal">
+      <svg id="homoSvg" viewBox="0 0 520 520" role="img" aria-label="Zwei Ringe: Welt und Modell mit Decoder-Verbindung">
+        <defs>
+          <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f2c46d"/></marker>
+        </defs>
+        <g id="homoLayer"></g>
+      </svg>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>Welt Z₂₃ (außen)</span>
+        <span><i style="background:var(--cyan)"></i>Modell-Koordinaten (innen, Gauge θ)</span>
+        <span><i style="background:var(--rose)"></i>h-Übersetzung</span>
+      </div>
+    </div>
+    <div class="glass play-controls reveal" style="--d:.08s">
+      <div class="control-row">
+        <div class="cr-head"><span>Gauge-Winkel θ (nur interne Basis)</span><output id="homoThetaOut">37°</output></div>
+        <input id="homoTheta" type="range" min="0" max="360" step="1" value="37">
+      </div>
+      <div class="control-row">
+        <div class="cr-head"><span>Rauschen σ (in Welt-Schritten)</span><output id="homoNoiseOut">0.06</output></div>
+        <input id="homoNoise" type="range" min="0" max="0.45" step="0.01" value="0.06">
+      </div>
+      <div class="control-row">
+        <div class="cr-head"><span>Was hat das Modell gelernt?</span></div>
+        <div class="seg" id="homoModes">
+          <button class="active" data-mode="correct">T: +1 (richtig)</button>
+          <button data-mode="wrong">+2 (falsch)</button>
+          <button data-mode="id">0 (Identität)</button>
+        </div>
+      </div>
+      <div class="eq-live" aria-live="polite">
+        <div class="side model"><div class="k">h(f(x)) — Modell sagt</div><div class="v" id="homoHAx">–</div></div>
+        <div class="sym" id="homoSym">≈</div>
+        <div class="side world"><div class="k">T(h(x)) — Welt sagt</div><div class="v" id="homoTx">–</div></div>
+      </div>
+      <div class="mini-row">
+        <button class="btn sm primary" id="homoStep">Ein Schritt</button>
+        <button class="btn sm" id="homoAuto">Auto ▶</button>
+        <button class="btn sm ghost" id="homoReset">Reset</button>
+        <span class="tag" id="homoStatus">–</span>
+      </div>
+      <div class="play-stats">
+        <div class="mini-stat"><div class="k">D₁ · Ein-Schritt-Defekt</div><div class="v gold" id="homoD1">–</div><div class="s">Mittel über 400 Schritte</div></div>
+        <div class="mini-stat"><div class="k">Rollout-Fehler @10</div><div class="v cy" id="homoRoll">–</div><div class="s">mittlerer Zustandsabstand</div></div>
+        <div class="mini-stat"><div class="k">Gauge-Effekt auf D₁</div><div class="v green" id="homoGaugeConst">0.000</div><div class="s">D₁(θ) − D₁(0) = 0</div></div>
+      </div>
+      <p class="gauge-note">Die Monte-Carlo-Werte (D₁, Rollout) werden aus σ und dem gelernten Übergang berechnet und sind <strong>unabhängig von θ</strong>. Der Slider dreht nur die inneren Koordinaten; in echten Modellen würde eine neu gefittete Probe mitrotieren. Genau das meint Gauge-Freiheit: Koordinaten sind willkürlich, Relationen sind es nicht.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="topologie">
+  <div class="section-head reveal">
+    <div class="section-num">06</div>
+    <div>
+      <div class="kicker">Topologie- &amp; Morse-Mikroskop</div>
+      <h2 class="title">Zähle nicht die Löcher. <em>Lies die Balken.</em></h2>
+      <p class="section-intro">Persistente Homologie übersetzt eine Punktwolke in Geburts- und Todeszeiten topologischer Merkmale. Der Trick ist nicht, H1 zu zählen — sondern zu fragen, welche Merkmale <strong>lange leben</strong>. Bewege Form, Rauschen und Mindest-Persistenz. Alle Werte hier sind echte Ripser-/Morse-Berechnungen aus denselben Funktionen wie im Tool.</p>
+    </div>
+  </div>
+  <div class="glass reveal" style="padding:24px">
+    <div class="topo-quick" id="topoShapes" role="group" aria-label="Form">
+      <button class="active" data-shape="circle">Kreis</button>
+      <button data-shape="clusters">Zwei Cluster</button>
+      <button data-shape="line">Linie</button>
+      <button data-shape="gaussian">Gauß-Wolke</button>
+      <span style="width:1px;background:var(--line2);margin:0 4px"></span>
+      <span class="tag" style="border:none;background:none;padding-left:0;color:var(--dim)">Rauschen</span>
+      <button class="noise-seg" data-noise="0.0" style="display:none"></button>
+    </div>
+    <div class="topo-quick" id="topoNoise" role="group" aria-label="Rauschen">
+      <button class="active" data-noise="0.0">σ = 0</button>
+      <button data-noise="0.15">σ = 0.15</button>
+      <button data-noise="0.35">σ = 0.35</button>
+    </div>
+    <div class="topo-layout" style="margin-top:14px">
+      <div class="topo-left">
+        <div class="scatter-wrap short"><canvas id="topoScatter"></canvas><div class="scatter-tip" id="topoTip"></div></div>
+        <div class="mini-stats topo-stats" id="topoStats"></div>
+        <div class="topo-caption" id="topoCaption"></div>
+      </div>
+      <div class="topo-right">
+        <div class="glass chart-card" style="padding:18px">
+          <h4>Betti-Kurven</h4>
+          <p class="sub">β₀ = Komponenten, β₁ = 1-Zyklen als Funktion des Rips-Radius (95 %-Quantil der Distanzen).</p>
+          <div id="topoBetti"></div>
+        </div>
+        <div class="glass chart-card" style="padding:18px">
+          <h4>Persistenzdiagramm H1</h4>
+          <p class="sub">Jeder Punkt = ein Loop (Geburt, Tod). Punkte über der Diagonale leben lange; nahe der Diagonale sind sie Rauschen.</p>
+          <div id="topoPersist"></div>
+          <div class="slider-row">
+            <label for="topoThresh">Mindest-Persistenz</label>
+            <input id="topoThresh" type="range" min="0" max="2" step="0.05" value="0">
+            <output id="topoThreshOut">0.00</output>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><b>Morse-Kaution:</b> Die Dreiecke im Scatter sind <em>Graph-lokale</em> Minima/Maxima der PC1-Funktion im kNN-Graph (k = 10), keine glatten Morse-Indizes. `morse_merge_saddles` sind Lower-Star-Merge-Ereignisse (0D-Persistenz). Auf einem Graphen gibt es keine 2-Zellen — H1-Loops sterben nie, Index-2-Sättel sind unsichtbar. TwoNN kann auf perfekt regelmäßigen Punktwolken (Linie ohne Rauschen) explodieren oder undefiniert sein.</div>
+  </div>
+</section>
+
+<section class="section" id="prh">
+  <div class="section-head reveal">
+    <div class="section-num">07</div>
+    <div>
+      <div class="kicker">PRH-Kalibrierungslabor · Simulation</div>
+      <h2 class="title">Warum CKA lügen kann, <em>ohne zu lügen</em>.</h2>
+      <p class="section-intro">Zwei unabhängige Zufallsrepräsentationen werden mit wachsender Breite immer „ähnlicher“ — weil ihre Gram-Matrizen gegen die Identität konvergieren. Keine gemeinsame Struktur, kein Weltmodell, nur lineare Algebra. Schiebe die Breite und die echte Kopplung. Dann schalte den Permutations-Null als Vergleich ein.</p>
+    </div>
+  </div>
+  <div class="prh-layout">
+    <div class="glass prh-controls reveal">
+      <div class="control-row">
+        <div class="cr-head"><span>Modellbreite d (Features)</span><output id="prhDOut">48</output></div>
+        <input id="prhD" type="range" min="4" max="192" step="4" value="48">
+      </div>
+      <div class="control-row">
+        <div class="cr-head"><span>Geteiltes Signal ρ (0 = unabhängig)</span><output id="prhRhoOut">0.00</output></div>
+        <input id="prhRho" type="range" min="0" max="1" step="0.01" value="0">
+      </div>
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="k">Samples n</div><div class="v" style="font-size:1.15rem">32</div></div>
+        <div class="mini-stat"><div class="k">Latente Dimension</div><div class="v" style="font-size:1.15rem">5</div></div>
+        <div class="mini-stat"><div class="k">Permutationen</div><div class="v" style="font-size:1.15rem">40</div></div>
+      </div>
+      <p class="gauge-note">Die Simulation erzeugt <code style="font-family:var(--mono)">X = √ρ·(hA) + √(1−ρ)·ε</code>, <code style="font-family:var(--mono)">Y = √ρ·(hB) + √(1−ρ)·ε′</code> mit latentem <code style="font-family:var(--mono)">h ∈ ℝ<sup>32×5</sup></code>. CKA = lineare CKA (Gram-Version); Null = 95 %-Quantil über 40 Zeilen-Permutationen von Y; kalibriert = max(0, (roh − q₉₅)/(1 − q₉₅)).</p>
+      <div class="callout warn"><b>Didaktische Simulation</b>, inspiriert von Gröger et al. (2026), <em>nicht</em> eine Messung an echten Modellen. Die Botschaft: Roh-CKA ist größenkonfundiert. Kalibrierung, Breiten-/Tiefen-Kontrolle und unabhängige Modelle sind Pflicht, bevor „Konvergenz“ irgendetwas bedeutet.</div>
+    </div>
+    <div class="glass prh-chart reveal" style="--d:.08s">
+      <h4 style="margin:0 0 4px;font-family:var(--serif);font-weight:500;font-size:1.35rem">CKA gegen Breite — der Aristoteles-Effekt</h4>
+      <p class="sub" style="font-size:12px;color:var(--dim);margin:0 0 12px">Roh, Permutations-Null und kalibriert. Der Slider setzt die aktuelle Breite; die Linien zeigen den Verlauf über d.</p>
+      <div class="prh-bars">
+        <div class="lab-bar-row"><div class="lb-name">Rohes CKA<small>Kernel-Ähnlichkeit</small></div><div class="lab-track"><div class="lab-fill" id="prhRawFill"></div></div><div class="lab-val" id="prhRawVal">–</div></div>
+        <div class="lab-bar-row"><div class="lb-name">Permutations-Null q₉₅<small>was Zufall bei gleichem d liefert</small></div><div class="lab-track"><div class="lab-fill cy" id="prhNullFill"></div></div><div class="lab-val" id="prhNullVal">–</div></div>
+        <div class="lab-bar-row"><div class="lb-name">Kalibriert<small>Signal über dem Null</small></div><div class="lab-track"><div class="lab-fill green" id="prhCalFill"></div></div><div class="lab-val" id="prhCalVal">–</div></div>
+      </div>
+      <div id="prhCurve"></div>
+      <div class="prh-kpis">
+        <div class="mini-stat"><div class="k">Roh bei ρ=0, hohem d</div><div class="v gold">≈ 0,9</div><div class="s">fast 1, ohne gemeinsame Struktur</div></div>
+        <div class="mini-stat"><div class="k">Kalibriert bei ρ=0</div><div class="v green">≈ 0</div><div class="s">Null steigt mit</div></div>
+        <div class="mini-stat"><div class="k">Kalibriert bei ρ=1</div><div class="v cy">hoch</div><div class="s">echte Kopplung hebt sich ab</div></div>
+      </div>
+      <p class="prh-note" id="prhNote">Bewege die Breite: Bei ρ = 0 steigt rohes CKA — der Null aber auch. Schiebe ρ nach oben, um echte Kopplung vom Null zu trennen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mythen">
+  <div class="section-head reveal">
+    <div class="section-num">08</div>
+    <div>
+      <div class="kicker">Mythen-Check · klicken zum Umdrehen</div>
+      <h2 class="title">Sechs Sätze, die sich <em>so gut anfühlen</em> — und meist falsch sind.</h2>
+      <p class="section-intro">Jede Karte vorne: ein plausibler Mythos. Hinten: was die Evidenz wirklich hergibt. Klicke oder drücke Enter.</p>
+    </div>
+  </div>
+  <div class="myths" id="myths"></div>
+</section>
+
+<section class="section" id="literatur">
+  <div class="section-head reveal">
+    <div class="section-num">09</div>
+    <div>
+      <div class="kicker">Literatur-Explorer · 40 verifizierte Quellen</div>
+      <h2 class="title">Nicht „irgendein Paper“, sondern <em>diese</em>.</h2>
+      <p class="section-intro">Die kuratierte Landkarte: 40 Schlüsselarbeiten, deren arXiv-IDs gegen die API/Abstract-Seiten geprüft wurden. Suche nach Begriffen oder filtere nach Thema. Die vollständigen Reports mit ~400 Quellen liegen in <code style="font-family:var(--mono);font-size:.86em;color:var(--gold)">research/</code>.</p>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="lit-controls">
+      <div class="lit-search"><input id="litSearch" type="search" placeholder="Suchen: CKA, Othello, Morse, Gauge …" aria-label="Literatur durchsuchen"></div>
+      <div class="lit-filters" id="litFilters"></div>
+    </div>
+    <div class="lit-count" id="litCount"></div>
+    <div class="lit-grid" id="litGrid"></div>
+    <div class="lit-more"><button id="litMore">Mehr anzeigen</button></div>
+  </div>
+</section>
+
+<section class="section" id="tool">
+  <div class="section-head reveal">
+    <div class="section-num">10</div>
+    <div>
+      <div class="kicker">Mitmachen · Plato Probe</div>
+      <h2 class="title">Ein Werkzeug, keine Offenbarung.</h2>
+      <p class="section-intro"><code style="font-family:var(--mono);font-size:.86em;color:var(--gold)">plato_probe.py</code> ist ein einziges PEP-723-uv-Skript mit Gradio-GUI: Tiny-Modelle auf synthetischen Welten trainieren, HF-Modelle laden, LoRA finetunen, Layer inspizieren, Probes und Homomorphismus-Tests fahren, kausal patchen, Topologie/Morse berechnen und Modell-Snapshots vergleichen. Selbst installierend, offline-testbar, auf CPU ausgelegt.</p>
+    </div>
+  </div>
+  <div class="tool-grid">
+    <div class="reveal">
+      <div class="term">
+        <div class="term-top"><i></i><i></i><i></i><span>plato_probe.py · terminal</span></div>
+        <div class="term-tabs" id="termTabs">
+          <button class="active" data-term="gui">GUI starten</button>
+          <button data-term="selftest">Self-Test</button>
+          <button data-term="hf">HF-Tests</button>
+          <button data-term="check">GUI-Check</button>
+        </div>
+        <div class="term-body">
+          <button class="term-copy" id="termCopy">Kopieren</button>
+          <pre id="termCode"></pre>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px"><b>Umgebung:</b> Entwickelt/getestet in einer Alpine/musl-Sandbox — dort gibt es keine PyTorch-Wheels. Die Tests liefen daher mit glibc-Python 3.12 und exakt dem PEP-723-Dependency-Set (torch 2.16 CPU, transformers 5.27.1, peft 0.22, gradio 6.34, ripser 0.7.1); <code style="font-family:var(--mono)">uv lock --script</code> löst 85 Pakete auf. Auf normalem glibc-Linux, macOS oder Windows installiert <code style="font-family:var(--mono)">uv run plato_probe.py</code> alles automatisch. Self-Test 6/6, HF-Tests 3/3, GUI-Callbacks für Tiny + HF, echtes Pythia-70M end-to-end.</div>
+      <div class="files-row">
+        <a class="file-pill" href="plato_probe.py"><b>⚙</b> plato_probe.py</a>
+        <a class="file-pill" href="research/00_SYNTHESE.md"><b>✦</b> Synthese (DE)</a>
+        <a class="file-pill" href="research/"><b>⌘</b> 10 Research-Reports</a>
+        <a class="file-pill" href="research/experiments.json"><b>∿</b> experiments.json</a>
+      </div>
+    </div>
+    <div class="reveal" style="--d:.08s">
+      <div class="feature-grid">
+        <div class="feature"><div class="ft-top"><h4>Tiny-Welten</h4><span class="fi">Tab 1</span></div><p>GPT von Grund auf auf <code>cyclic</code>, <code>grid</code>, <code>modadd</code>, <code>othello4</code> trainieren — mit bekannten Zuständen, Transitionen, Grundwahrheit.</p></div>
+        <div class="feature"><div class="ft-top"><h4>HF &amp; LoRA</h4><span class="fi">Tab 1</span></div><p>GPT-2, Pythia, SmolLM2, Qwen2.5, Llama oder eigene HF-ID. Hooks + finale Norm + Logit-Lens architekturkorrekt; LoRA-Finetune mit Snapshot.</p></div>
+        <div class="feature"><div class="ft-top"><h4>Layer-Inspektion</h4><span class="fi">Tab 2</span></div><p>Für jeden Kontext: PCA pro Layer, Token×Layer-PC1, Trajektorie eines Tokens, Logit-Lens-Wahrscheinlichkeiten, Top-1-Tabelle.</p></div>
+        <div class="feature"><div class="ft-top"><h4>Homomorphismus-Labor</h4><span class="fi">Tab 3</span></div><p>Ridge-Probes pro Layer, Transitions-/Rollout-/Gruppen-/Kommutator-/Equivarianz-Tests, Geo/Time-Dekodierung, kausales Activation Patching.</p></div>
+        <div class="feature"><div class="ft-top"><h4>Topologie/Morse</h4><span class="fi">Tab 4</span></div><p>Ripser H0/H1, Betti-Kurven, Persistenzdiagramm, Graph-Lower-Star-Morse, TwoNN/MLE/Rang/Anisotropie, Layer-Trajektorien-Morse.</p></div>
+        <div class="feature"><div class="ft-top"><h4>Vergleich &amp; Diff</h4><span class="fi">Tab 5</span></div><p>Layer×Layer-CKA, lineare Übersetzung held-out, PCA nebeneinander, Gewichts-Delta pro Block, Aktivierungs-Cosinus, LoRA-Statistik.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="next-grid">
+    <div class="next-card"><div class="n">NÄCHSTES 01</div><h4>Drei-Modell-Zyklus</h4><p>Lineare Übersetzungen A→B→C→A auf Anker-/Weltzuständen: Zyklus-Konsistenz als stärkerer Homomorphismus-Test als CKA.</p></div>
+    <div class="next-card"><div class="n">NÄCHSTES 02</div><h4>Subspace-Patching &amp; DAS</h4><p>Nicht den ganzen Residual-Vektor patchen, sondern die gelernte Probe-Richtung — mit Random-Direction- und Dose-Response-Kontrollen.</p></div>
+    <div class="next-card"><div class="n">NÄCHSTES 03</div><h4>Permutations-Null &amp; Multi-Seed</h4><p>Kalibrierte CKA, Breiten-/Tiefen-Kontrollen, Bootstrap-Intervalle und vorab festgelegte Layer statt Maximum über alles.</p></div>
+    <div class="next-card"><div class="n">NÄCHSTES 04</div><h4>MetaOthello &amp; 8×8</h4><p>Regelvarianten und 8×8-Othello, OOD-Detours, Prefix-Transfer kurz→lang, Myhill-Nerode-Kompression als echte Weltmodell-Gates.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p class="footer-quote">Die Karte ist nicht das Gebiet.<br>Aber eine gute Karte zeigt dir, <em>wo du stehst</em> — und wo der Abgrund beginnt.</p>
+    <div class="footer-meta">
+      <strong style="color:var(--muted);font-weight:600">Plato Probe</strong><br>
+      Research-Atlas &amp; Werkbank für mechanistische Interpretierbarkeit<br>
+      Struktureller Realismus statt Platonismus-Beweis<br><br>
+      <a href="plato_probe.py">plato_probe.py</a> · <a href="research/00_SYNTHESE.md">Synthese</a> · <a href="research/">Research-Reports</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Gebaut mit Neugier, Skepsis und echten CPU-Läufen</span>
+    <span>Kein Zugang zum Ding an sich · nur prüfbare Struktur</span>
+  </div>
+</footer>
+<button id="toTop" aria-label="Nach oben">↑</button>
+
+<script id="data" type="application/json">__PLATO_DATA_JSON__</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fmt(v, d = 2) {
+  if (v === null || v === undefined || !isFinite(v)) return '–';
+  return Number(v).toFixed(d).replace('.', ',');
+}
+function pct(v, d = 1) {
+  if (v === null || v === undefined || !isFinite(v)) return '–';
+  return (Number(v) * 100).toFixed(d).replace('.', ',') + ' %';
+}
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function wrapState(d, N = 23) { return ((d + N / 2) % N + N) % N - N / 2; }
+function hexToRgb(h) {
+  h = h.replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function mixColor(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  t = clamp(t, 0, 1);
+  return `rgb(${Math.round(A[0] + (B[0] - A[0]) * t)},${Math.round(A[1] + (B[1] - A[1]) * t)},${Math.round(A[2] + (B[2] - A[2]) * t)})`;
+}
+function heatColor(t) {
+  t = clamp(t, 0, 1);
+  if (t < .5) return mixColor('#63e6df', '#f2c46d', t / .5);
+  return mixColor('#f2c46d', '#ff7aa8', (t - .5) / .5);
+}
+function gridCellColor(c) {
+  const hues = [38, 52, 90, 130, 165, 190, 210, 232, 255, 278, 300, 322, 340, 12, 24, 46];
+  return `hsl(${hues[c % 16]} 74% 63%)`;
+}
+function modColor(c) { return `hsl(${(205 + c * 34) % 360} 72% 64%)`; }
+
+/* ---------- Navigation, progress, reveal ---------- */
+(function initChrome() {
+  const nav = $('#nav'), bar = $('#progressBar'), top = $('#toTop');
+  const links = $$('.navlinks a');
+  function onScroll() {
+    const st = window.scrollY || document.documentElement.scrollTop;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? clamp(st / h, 0, 1) * 100 : 0) + '%';
+    nav.classList.toggle('scrolled', st > 24);
+    top.classList.toggle('show', st > 700);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { rootMargin: '-38% 0px -55% 0px', threshold: 0 });
+    sections.forEach(s => io.observe(s));
+    const rev = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rev.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    $$('.reveal').forEach(el => rev.observe(el));
+  } else {
+    $$('.reveal').forEach(el => el.classList.add('in'));
+  }
+})();
+
+/* ---------- Hero canvas ---------- */
+(function initHeroCanvas() {
+  const c = $('#heroCanvas'); if (!c) return;
+  const ctx = c.getContext('2d');
+  let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), parts = [], raf = 0;
+  const mouse = { x: -999, y: -999 };
+  const cols = ['242,196,109', '99,230,223', '255,122,168', '180,156,255'];
+  function resize() {
+    const r = c.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const count = Math.min(120, Math.max(46, Math.round(W * H / 15000)));
+    if (parts.length !== count) {
+      parts = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22,
+        r: Math.random() * 1.8 + .6, col: cols[i % cols.length], ph: Math.random() * 6.28
+      }));
+    }
+    drawStatic(0);
+  }
+  function drawStatic(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      for (let j = i + 1; j < parts.length; j++) {
+        const q = parts[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 < 15000) {
+          const a = (1 - d2 / 15000) * .16;
+          ctx.strokeStyle = `rgba(${p.col},${a})`; ctx.lineWidth = .7;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+      const tw = .55 + .35 * Math.sin(t * .0007 + p.ph);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = `rgba(${p.col},${tw})`; ctx.fill();
+    }
+    ctx.lineWidth = 1;
+    const cx = W * .72, cy = H * .5, rr = Math.min(W, H) * .33;
+    ctx.strokeStyle = 'rgba(242,196,109,.07)'; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = 'rgba(99,230,223,.05)'; ctx.beginPath(); ctx.arc(cx, cy, rr * .68, 0, 6.283); ctx.stroke();
+  }
+  function tick(t) {
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 9000 && d2 > 1) { p.x += dx / Math.sqrt(d2) * .35; p.y += dy / Math.sqrt(d2) * .35; }
+    }
+    drawStatic(t); raf = requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener('resize', () => { clearTimeout(resize._t); resize._t = setTimeout(resize, 150); });
+  if (!reduceMotion) {
+    window.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; }, { passive: true });
+    window.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+    tick(0);
+  }
+  const facts = [
+    { a: '88.5 %', b: '92.7 %', c: '18.9 %', d: '100 %' },
+    { a: 'CKA L0 0.994', b: 'CKA L2 0.838', c: 'ΔL2 18.1 %', d: 'R² Geo 0.558' },
+    { a: 'H1 11 Bars', b: 'max Persist 4.35', c: 'TwoNN 2.69', d: 'Morse-Sättel 3' }
+  ];
+  let fi = 0;
+  if (!reduceMotion) {
+    setInterval(() => {
+      fi = (fi + 1) % facts.length;
+      const f = facts[fi];
+      [['heroFactA', f.a], ['heroFactB', f.b], ['heroFactC', f.c], ['heroFactD', f.d]].forEach(([id, val]) => {
+        const el = $('#' + id); if (!el) return;
+        el.style.opacity = '0';
+        setTimeout(() => { el.textContent = val; el.style.opacity = '1'; }, 280);
+      });
+    }, 3600);
+  }
+})();
+
+/* ---------- Idea chips + commutative diagram ---------- */
+(function initIdea() {
+  const texts = [
+    'Weltzustand s: In einer synthetischen Welt ist s exakt bekannt — z. B. die Position im Grid, das Othello-Brett oder a, b, c in Z₇. Die Ground Truth ist von uns definiert; das ist Stärke und Grenze zugleich.',
+    'Hidden State x: Was das Modell intern trägt. Interessant wird es, wenn x nicht das letzte Token kopiert, sondern eine über die Historie integrierte Variable wie Position oder Brettzustand ist.',
+    'Decoder h: Eine lineare Probe (Ridge) oder ein gelerntes Mapping von x in den Weltzustandsraum. Sie zeigt, ob Information auslesbar ist — noch nicht, ob das Modell sie benutzt.',
+    'Transitionen Tₐ und fₐ: Die Welt-Regel vs. der Modellschritt. Der Homomorphismus-Test vergleicht h(fₐ(x)) mit Tₐ(h(x)) — nicht nur die Zustände, sondern die Übergänge.',
+    'Gauge-Freiheit: Interne Koordinaten sind nur bis auf Rotation/Permutation/lineare Transformation bestimmt. Tests müssen deshalb gauge-invariant sein: normalisierte Gruppenresiduen, Decode-Relationen, Rollout-Fehler — nicht rohe Koordinaten.'
+  ];
+  const chips = $$('#ideaChips .chip'), out = $('#ideaText');
+  chips.forEach(ch => ch.addEventListener('click', () => {
+    chips.forEach(c => c.classList.remove('active')); ch.classList.add('active');
+    out.textContent = texts[+ch.dataset.idea]; out.style.opacity = '0';
+    setTimeout(() => out.style.opacity = '1', 30);
+  }));
+  const svg = $('#commSvg'), dot = $('#pulseDot'), note = $('#commNote'), play = $('#commPlay');
+  let running = false;
+  function run() {
+    if (running) return; running = true;
+    note.textContent = 'Der Test: h(fₐ(x)) soll Tₐ(h(x)) treffen — nicht nur „nah dran“ sein, sondern strukturell dasselbe.';
+    svg.classList.add('pulsing');
+    if (reduceMotion) { dot.setAttribute('opacity', '1'); dot.setAttribute('cx', '387'); dot.setAttribute('cy', '91'); setTimeout(() => { dot.setAttribute('opacity', '0'); svg.classList.remove('pulsing'); running = false; note.textContent = 'Kommutiert ✓ — die beiden Wege (erst Weltregel, dann Decoder — oder erst Modellschritt, dann Decoder) enden am selben Zustand.'; }, 900); return; }
+    const pts = [[133, 91], [387, 91], [387, 267], [133, 267], [133, 91]];
+    const dur = 2000, t0 = performance.now();
+    dot.setAttribute('opacity', '1');
+    function frame(t) {
+      const u = clamp((t - t0) / dur, 0, 1), seg = Math.min(3, Math.floor(u * 4)), local = u * 4 - seg;
+      const a = pts[seg], b = pts[seg + 1];
+      dot.setAttribute('cx', a[0] + (b[0] - a[0]) * local); dot.setAttribute('cy', a[1] + (b[1] - a[1]) * local);
+      if (u < 1) requestAnimationFrame(frame);
+      else {
+        dot.setAttribute('opacity', '0'); svg.classList.remove('pulsing'); running = false;
+        note.textContent = 'Kommutiert ✓ — die beiden Wege (erst Weltregel, dann Decoder — oder erst Modellschritt, dann Decoder) enden am selben Zustand.';
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  if (play) play.addEventListener('click', run);
+})();
+
+/* ---------- Evidence ladder ---------- */
+const LEVELS = [
+  { id: 'E1', title: 'Dekodierbarkeit', short: 'Lineare Probe sagt die Variable voraus', weight: 12, liz: 'Die Variable ist (linear oder nichtlinear) aus Hidden States auslesbar — auf der Testverteilung, held-out.', nicht: 'Kausalität, Mechanismus, Weltmodell, OOD-Generalität.', method: 'Ridge-Probe mit Item-/Trajektorien-Split; Kontrolle gegen Token-Identität und Basisraten.' },
+  { id: 'E2', title: 'Kausale Nutzung', short: 'Intervention ändert Verhalten wie das Weltmodell', weight: 20, liz: 'Die Information wird an Ort/Position kausal genutzt: Ein Eingriff reproduziert das hochstufige Counterfactual.', nicht: 'Spezifische Variable ohne Subspace-Patching + Random-Controls; vollständiger Mechanismus.', method: 'Activation Patching, Interchange Interventions, DAS, Causal Scrubbing; Dose-Response & Off-Target-Kontrollen.' },
+  { id: 'E3', title: 'Strukturerhaltung', short: 'Transitionen, Rollouts, Gruppenrelationen stimmen', weight: 20, liz: 'Approximativer Homomorphismus auf der Testverteilung: h(fₐ(x)) ≈ Tₐ(h(x)), Rollout-Konsistenz, Gruppen-/Kommutatorrelationen.', nicht: 'Gültigkeit außerhalb der Verteilung, Einzigkeit, vollständiges Weltmodell.', method: 'Ein-Schritt-Defekt, Mehrschritt-Rollout, Fiber-Invarianz, Aktionsoperatoren, Shift-Equivarianz.' },
+  { id: 'E4', title: 'Invarianz', short: 'Über Modelle, Seeds, Architekturen geteilt', weight: 14, liz: 'Gauge-invariante relationale Struktur über unabhängige Modelle: kalibrierte CKA, Procrustes, lineare Übersetzung, Stitching.', nicht: 'Realismus-Beweis; geteilte Daten, Tokenizer, Architektur, Breite/Tiefe und Benchmarks können Konvergenz erzeugen.', method: 'Layer×Layer-CKA mit Permutations-Null, Procrustes, lineare Übersetzung held-out, mutual k-NN, Drei-Modell-Zyklus.' },
+  { id: 'E5', title: 'OOD & Counterfactuals', short: 'Rollout hält außerhalb der Trainingsverteilung', weight: 18, liz: 'Generalisierung auf längere Horizonte, unseen Prefixe, Detours, Counterfactual-Zustände.', nicht: 'Vollständigkeit, probabilistisches MDP-Modell, Bewusstsein.', method: 'OOD-Prefixe, Zufalls-Detours (Myhill-Nerode), Counterfactual-Interventionen, held-out Spiele/Entitäten.' },
+  { id: 'E6', title: 'Kompression & Identifikation', short: 'Sparsame, nicht-triviale, identifizierbare Struktur', weight: 6, liz: 'MDL-/minimal-suffiziente Beschreibung unter Annahmen; nicht-triviale Quotienten statt bloßer Isomorphie.', nicht: 'Eindeutigkeit ohne Annahmen; Platonische Form; das Newman-Problem verschwindet nicht von selbst.', method: 'MDL, minimale sufficient statistics, Bisimulations-/Quotientenmetriken, Rank-/Condition-Diagnostik.' },
+  { id: 'E7', title: 'Skalierung & Konvergenz', short: 'Trend über Größe, Training, Modalitäten', weight: 5, liz: 'Empirischer Konvergenztrend (PRH), kalibriert gegen Breite/Tiefe, Layer-Selektion und Permutations-Null.', nicht: 'Kausalität, Mechanismus, Beweis von Realismus; starke globale PRH.', method: 'Kalibrierte CKA, mutual k-NN, Permutations-Null, Breiten-/Tiefen-/Seed-Kontrollen.' },
+  { id: 'E8', title: 'Messanker', short: 'Externer physischer oder messtechnischer Bezug', weight: 5, liz: 'Bezug zu gemessenen Weltkoordinaten, Zeit oder Kausalgesetzen — struktureller Realismus mit Anker.', nicht: 'Ding an sich, dynamisches Weltmodell, Universalität über Domänen.', method: 'Geo/Time-Datensätze, entitäten-disjunkte Splits, Distanz-/Messfehler, Basis-Wissens-Gate.' }
+];
+(function initEvidence() {
+  const list = $('#levelList'), ringFg = $('#ringFg'), ringNum = $('#ringNum'), claim = $('#claimText'), badge = $('#claimBadge');
+  const dTitle = $('#detailTitle'), dMethod = $('#detailMethod'), dYes = $('#detailYes'), dNo = $('#detailNo');
+  const active = new Set(['E1']); let focus = 'E1';
+  const C = 2 * Math.PI * 48;
+  function claimFor() {
+    const h = id => active.has(id), n = active.size;
+    if (n === 0) return ['Noch nichts angeklickt. Wähle links eine oder mehrere Evidenzstufen.', 'keine Evidenz', 'var(--dim)'];
+    if (!h('E1') && n === 1 && h('E7')) return ['Ein Konvergenztrend ohne Dekodierbarkeit ist eine Kurve über Modellgrößen — kein Weltmodell.', 'nur ein Trend', 'var(--gold)'];
+    if (h('E1') && n === 1) return ['Eine Variable ist auslesbar. Das ist ein Anfang — mehr nicht. Oberflächenkorrelationen, Token-Identität und Positionsartefakte können 99 % erzeugen.', 'dekodierbar', 'var(--gold)'];
+    if (!h('E1')) return ['Ohne Dekodierbarkeit fehlt die Basis: Was nicht auslesbar ist, kann nicht als Struktur getestet werden.', 'unvollständig', 'var(--dim)'];
+    if (h('E1') && h('E3') && !h('E2')) return ['Das Modell bewahrt einen Teil der Weltstruktur auf der Testverteilung — ein approximativer Homomorphismus. Ob es ihn kausal nutzt und ob er generalisiert, ist offen.', 'strukturiert', 'var(--cyan)'];
+    if (h('E1') && h('E3') && h('E2') && !h('E4') && !h('E5')) return ['Das Modell nutzt die rekonstruierte Struktur kausal — an diesem Ort, in dieser Domäne. Ob es ein Weltmodell ist, entscheidet sich an Invarianz und OOD.', 'kausal genutzt', 'var(--green)'];
+    if (h('E1') && h('E3') && h('E2') && h('E4') && !h('E5')) return ['Die Struktur wird kausal genutzt und ist über Modelle/Seeds hinweg geteilt. Der Rollout-/OOD-Test fehlt noch.', 'invariant', 'var(--green)'];
+    if (h('E1') && h('E3') && h('E2') && h('E4') && h('E5') && h('E8')) return ['Strukturell-realistische Rekonstruktion mit externem Messanker: das Maximum, was dieses Framework lizenzieren kann. Das Ding an sich bleibt unerreichbar.', 'verankert', 'var(--gold)'];
+    if (h('E1') && h('E3') && h('E2') && h('E4') && h('E5')) return ['Starke Evidenz für strukturelle Rekonstruktion: dekodierbar, strukturiert, kausal genutzt, invariant und OOD-fähig. Kein Beweis für Platonische Formen.', 'strukturell rekonstruiert', 'var(--green)'];
+    if (h('E1') && h('E7')) return ['Dekodierbarkeit plus ein kalibrierter Konvergenztrend: ein faszinierender Befund über Trainingsdynamik — aber kein Beweis kausaler Nutzung oder von Realität.', 'PRH-Trend', 'var(--gold)'];
+    return ['Einzelne Evidenzstufen sind aktiv. Die stärkste Aussage entsteht aus der Konjunktion E1 + E3 + E2 + E4 + E5.', 'teilweise Evidenz', 'var(--muted)'];
+  }
+  function render() {
+    list.innerHTML = LEVELS.map(L => `<button class="level-row ${active.has(L.id) ? 'on' : ''} ${focus === L.id ? 'focus' : ''}" data-id="${L.id}" aria-pressed="${active.has(L.id)}">
+      <span class="lvl-code">${L.id}</span><span class="lvl-main"><b>${L.title}</b><span>${L.short}</span></span><span class="lvl-dot"></span></button>`).join('');
+    list.querySelectorAll('.level-row').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.id; focus = id;
+      if (active.has(id)) active.delete(id); else active.add(id);
+      render();
+    }));
+    const score = LEVELS.reduce((s, L) => s + (active.has(L.id) ? L.weight : 0), 0);
+    ringNum.textContent = score;
+    ringFg.style.strokeDasharray = C; ringFg.style.strokeDashoffset = C * (1 - score / 100);
+    const [ct, cb, cc] = claimFor(); claim.textContent = ct; badge.textContent = cb; badge.style.color = cc; badge.style.borderColor = cc === 'var(--dim)' ? 'var(--line)' : 'currentColor';
+    const L = LEVELS.find(x => x.id === focus) || LEVELS[0];
+    dTitle.textContent = `${L.id} · ${L.title}`; dMethod.textContent = `Methode im Tool: ${L.method}`; dYes.textContent = L.liz; dNo.textContent = L.nicht;
+  }
+  const presets = {
+    probe: ['E1'], structure: ['E1', 'E3'], causal: ['E1', 'E3', 'E2', 'E4', 'E5'], reality: ['E1', 'E3', 'E2', 'E4', 'E5', 'E8'], trend: ['E1', 'E7']
+  };
+  $$('#scenarioPills button').forEach(b => b.addEventListener('click', () => {
+    active.clear(); (presets[b.dataset.preset] || []).forEach(x => active.add(x)); focus = [...active].pop() || 'E1'; render();
+  }));
+  render();
+})();
+
+/* ---------- Generic canvas scatter ---------- */
+class ScatterView {
+  constructor(canvas, tip) {
+    this.canvas = canvas; this.tip = tip; this.ctx = canvas.getContext('2d');
+    this.points = []; this.opts = {}; this.hover = -1; this.screen = []; this.W = 0; this.H = 0;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.addEventListener('mousemove', e => this.onMove(e));
+    canvas.addEventListener('mouseleave', () => { this.hover = -1; this.tip.style.opacity = '0'; this.draw(); });
+    if ('ResizeObserver' in window) new ResizeObserver(() => this.draw()).observe(canvas.parentElement);
+    window.addEventListener('resize', () => this.draw());
+  }
+  set(points, opts = {}) { this.points = points || []; this.opts = opts || {}; this.hover = -1; this.tip.style.opacity = '0'; this.draw(); }
+  bounds() {
+    if (this.opts.bounds) return this.opts.bounds;
+    const pts = this.points; if (!pts.length) return { xMin: 0, xMax: 1, yMin: 0, yMax: 1 };
+    let xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    let xMin = Math.min(...xs), xMax = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(...ys);
+    if (xMax - xMin < 1e-6) { xMin -= .5; xMax += .5; } if (yMax - yMin < 1e-6) { yMin -= .5; yMax += .5; }
+    const px = (xMax - xMin) * .09, py = (yMax - yMin) * .1;
+    return { xMin: xMin - px, xMax: xMax + px, yMin: yMin - py, yMax: yMax + py };
+  }
+  draw() {
+    const c = this.canvas, r = c.getBoundingClientRect();
+    const W = r.width, H = r.height; if (W < 10 || H < 10) return;
+    this.W = W; this.H = H;
+    if (c.width !== Math.round(W * this.dpr) || c.height !== Math.round(H * this.dpr)) { c.width = Math.round(W * this.dpr); c.height = Math.round(H * this.dpr); }
+    const ctx = this.ctx; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const pts = this.points; this.screen = [];
+    const pad = Object.assign({ l: 36, r: 16, t: 16, b: 28 }, this.opts.pad || {});
+    const b = this.bounds(); this.b = b;
+    const X = x => pad.l + (x - b.xMin) / (b.xMax - b.xMin) * (W - pad.l - pad.r);
+    const Y = y => H - pad.b - (y - b.yMin) / (b.yMax - b.yMin) * (H - pad.t - pad.b);
+    // grid
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.065)'; ctx.fillStyle = 'rgba(166,176,192,.65)'; ctx.font = '9px ' + getComputedStyle(document.body).fontFamily;
+    const gx = this.opts.gridX || 4, gy = this.opts.gridY || 4;
+    for (let i = 0; i <= gx; i++) { const xx = pad.l + (W - pad.l - pad.r) * i / gx; ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, H - pad.b); ctx.stroke(); if (this.opts.xTicks) { const val = b.xMin + (b.xMax - b.xMin) * i / gx; ctx.textAlign = 'center'; ctx.fillText(this.opts.xFmt ? this.opts.xFmt(val) : Math.round(val), xx, H - 10); } }
+    for (let i = 0; i <= gy; i++) { const yy = pad.t + (H - pad.t - pad.b) * i / gy; ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke(); if (this.opts.yTicks) { const val = b.yMax - (b.yMax - b.yMin) * i / gy; ctx.textAlign = 'right'; ctx.fillText(this.opts.yFmt ? this.opts.yFmt(val) : Math.round(val), pad.l - 7, yy + 3); } }
+    if (this.opts.xLabel) { ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(120,130,148,.85)'; ctx.fillText(this.opts.xLabel, pad.l + (W - pad.l - pad.r) / 2, H - 3); }
+    if (this.opts.yLabel) { ctx.save(); ctx.translate(10, pad.t + (H - pad.t - pad.b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(120,130,148,.85)'; ctx.fillText(this.opts.yLabel, 0, 0); ctx.restore(); }
+    // links
+    (this.opts.links || []).forEach(l => { ctx.strokeStyle = l.color || 'rgba(255,255,255,.16)'; ctx.lineWidth = l.width || .8; ctx.beginPath(); ctx.moveTo(X(l.a.x), Y(l.a.y)); ctx.lineTo(X(l.b.x), Y(l.b.y)); ctx.stroke(); });
+    // shapes
+    (this.opts.shapes || []).forEach(s => {
+      const x = X(s.x), y = Y(s.y), r = s.r || 6; ctx.fillStyle = s.color || '#f2c46d'; ctx.strokeStyle = 'rgba(7,10,17,.85)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      if (s.type === 'up') { ctx.moveTo(x, y - r); ctx.lineTo(x + r * .9, y + r * .75); ctx.lineTo(x - r * .9, y + r * .75); }
+      else { ctx.moveTo(x, y + r); ctx.lineTo(x + r * .9, y - r * .75); ctx.lineTo(x - r * .9, y - r * .75); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    // points
+    pts.forEach((p, i) => {
+      const x = X(p.x), y = Y(p.y); this.screen.push([x, y]);
+      const rad = p.r || this.opts.radius || 3.6;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
+      ctx.fillStyle = p.color || '#f2c46d'; ctx.globalAlpha = p.alpha !== undefined ? p.alpha : (this.opts.alpha ?? .82);
+      ctx.shadowColor = p.color || '#f2c46d'; ctx.shadowBlur = this.opts.glow === false ? 0 : 7; ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      if (i === this.hover) { ctx.beginPath(); ctx.arc(x, y, rad + 4, 0, 6.283); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke(); }
+    });
+  }
+  onMove(e) {
+    if (!this.screen.length) return;
+    const r = this.canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = -1, bd = 14 * 14;
+    this.screen.forEach(([x, y], i) => { const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (best !== this.hover) { this.hover = best; this.draw(); }
+    if (best >= 0) {
+      const p = this.points[best], [x, y] = this.screen[best];
+      this.tip.innerHTML = p.label || '';
+      this.tip.style.left = clamp(x, 70, this.W - 70) + 'px'; this.tip.style.top = clamp(y, 34, this.H - 10) + 'px'; this.tip.style.opacity = '1';
+    } else this.tip.style.opacity = '0';
+  }
+}
+
+/* ---------- SVG plot helpers ---------- */
+function xyPlotHTML(series, opts = {}) {
+  const w = opts.w || 460, h = opts.h || 205, padL = opts.padL || 44, padR = opts.padR || 16, padT = opts.padT || 16, padB = opts.padB || 30;
+  const allX = series.flatMap(s => s.x.filter(Number.isFinite)), allY = series.flatMap(s => s.y.filter(Number.isFinite));
+  if (!allX.length || !allY.length) return '<div class="sub">keine Daten</div>';
+  let xMin = opts.xMin !== undefined ? opts.xMin : Math.min(...allX), xMax = opts.xMax !== undefined ? opts.xMax : Math.max(...allX);
+  let yMin = opts.yMin !== undefined ? opts.yMin : Math.min(...allY), yMax = opts.yMax !== undefined ? opts.yMax : Math.max(...allY);
+  if (xMax === xMin) xMax = xMin + 1; if (yMax === yMin) yMax = yMin + 1;
+  const X = x => padL + (x - xMin) / (xMax - xMin) * (w - padL - padR);
+  const Y = y => h - padB - (y - yMin) / (yMax - yMin) * (h - padT - padB);
+  const yTicks = opts.yTicks || Array.from({ length: 5 }, (_, i) => yMin + (yMax - yMin) * i / 4);
+  const fmtY = opts.yFmt || (v => fmt(v, opts.yDigits ?? 2));
+  let s = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opts.aria || 'Diagramm'}">`;
+  yTicks.forEach(v => { if (v < yMin - 1e-9 || v > yMax + 1e-9) return; const yy = Y(v); s += `<line class="grid-line" x1="${padL}" x2="${w - padR}" y1="${yy}" y2="${yy}"/><text x="${padL - 7}" y="${yy + 3}" text-anchor="end">${fmtY(v)}</text>`; });
+  (opts.xTicks || []).forEach(t => { const xx = X(t.x); s += `<line class="grid-line" x1="${xx}" x2="${xx}" y1="${padT}" y2="${h - padB}"/><text x="${xx}" y="${h - padB + 15}" text-anchor="middle">${t.label}</text>`; });
+  s += `<line class="axis-line" x1="${padL}" x2="${w - padR}" y1="${h - padB}" y2="${h - padB}"/><line class="axis-line" x1="${padL}" x2="${padL}" y1="${padT}" y2="${h - padB}"/>`;
+  (opts.hlines || []).forEach(hl => { if (hl.y < yMin || hl.y > yMax) return; const yy = Y(hl.y); s += `<line x1="${padL}" x2="${w - padR}" y1="${yy}" y2="${yy}" stroke="${hl.color || 'rgba(255,255,255,.2)'}" stroke-width="1" stroke-dasharray="4 4"/>`; });
+  if (opts.markerX !== undefined && opts.markerX !== null) { const xx = X(opts.markerX); s += `<line x1="${xx}" x2="${xx}" y1="${padT}" y2="${h - padB}" stroke="rgba(242,196,109,.5)" stroke-width="1" stroke-dasharray="3 4"/>`; }
+  series.forEach(ser => {
+    let d = '', started = false; const pts = [];
+    ser.x.forEach((x, i) => { const y = ser.y[i]; if (!Number.isFinite(x) || !Number.isFinite(y)) { started = false; return; } const xx = X(x), yy = Y(y); d += (started ? ' L ' : ' M ') + xx.toFixed(2) + ' ' + yy.toFixed(2); started = true; pts.push([xx, yy, y]); });
+    if (ser.fill && pts.length > 1) { const base = Y(Math.max(yMin, 0)); s += `<path d="${d} L ${pts[pts.length - 1][0]} ${base} L ${pts[0][0]} ${base} Z" fill="${ser.color}" opacity=".08"/>`; }
+    if (d) s += `<path d="${d}" fill="none" stroke="${ser.color}" stroke-width="${ser.width || 2.2}" stroke-linecap="round" stroke-linejoin="round" ${ser.dash ? `stroke-dasharray="${ser.dash}"` : ''}/>`;
+    if (ser.markers !== false && pts.length <= 24) pts.forEach(([xx, yy], i) => { s += `<circle cx="${xx}" cy="${yy}" r="${ser.r || 3.4}" fill="${ser.color}" stroke="#0a0f18" stroke-width="1.2"/>`; if (ser.labels && Math.abs(ser.x[i] - (opts.markerX ?? NaN)) < 1e-9) s += `<text x="${xx}" y="${yy - 9}" text-anchor="middle" style="fill:${ser.color};font-weight:600">${ser.labels[i]}</text>`; });
+  });
+  if (opts.xLabel) s += `<text x="${padL + (w - padL - padR) / 2}" y="${h - 2}" text-anchor="middle" class="axis-title">${opts.xLabel}</text>`;
+  if (opts.yLabel) s += `<text x="11" y="${padT + (h - padT - padB) / 2}" text-anchor="middle" transform="rotate(-90 11 ${padT + (h - padT - padB) / 2})" class="axis-title">${opts.yLabel}</text>`;
+  s += '</svg>';
+  const legend = series.length > 1 ? `<div class="legend">${series.map(ser => `<span><i style="background:${ser.color}"></i>${ser.name}</span>`).join('')}</div>` : '';
+  return s + legend;
+}
+function ckaColor(v) {
+  v = clamp(v, 0, 1);
+  if (v < .55) return mixColor('#122033', '#2a5f6d', v / .55);
+  if (v < .88) return mixColor('#2a5f6d', '#63e6df', (v - .55) / .33);
+  return mixColor('#63e6df', '#f2c46d', (v - .88) / .12);
+}
+function causalChart(el, causal, labels, color = '#63e6df') {
+  if (!el) return;
+  if (!causal || causal.error) { el.innerHTML = '<div class="sub">Patching nicht verfügbar: ' + (causal && causal.error ? causal.error : '') + '</div>'; return; }
+  el.innerHTML = '<div class="sub" style="margin-bottom:2px">Kausaler Activation-Patching-Test · Recovery pro Layer (≈1 = Vorhersage kippt zur Quelle)</div>' + xyPlotHTML([{ name: 'Recovery', color, x: causal.layers, y: causal.recovery }], { xTicks: causal.layers.map(l => ({ x: l, label: 'L' + l })), yMin: -0.08, yMax: 1.15, h: 150, yTicks: [0, .5, 1], hlines: [{ y: 0, color: 'rgba(255,255,255,.22)' }, { y: 1, color: 'rgba(126,226,168,.35)' }], yLabel: 'Recovery', aria: 'Patching-Recovery' });
+}
+
+/* ---------- Werkstatt ---------- */
+const scatterViews = [];
+(function initWerkstatt() {
+  const views = {};
+  // tabs
+  $$('#expTabs .tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    $$('#expTabs .tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+    $$('.tab-panel').forEach(p => p.classList.remove('active'));
+    const panel = $('#exp-' + btn.dataset.exp); if (panel) panel.classList.add('active');
+    requestAnimationFrame(() => Object.values(views).forEach(v => v.draw && v.draw()));
+  }));
+
+  // ---- GRID ----
+  const G = DATA.models.grid;
+  if (G && !G.error) {
+    const v = new ScatterView($('#gridScatter'), $('#gridTip')); views.grid = v; scatterViews.push(v);
+    const slider = $('#gridLayer'), out = $('#gridLayerOut'), evr = $('#gridEvr');
+    slider.max = G.stages - 1;
+    function upd() {
+      const li = +slider.value, p = G.pca[String(li)];
+      const pts = p.scores.map((s, i) => ({ x: s[0], y: s[1], color: gridCellColor(p.primary[i]), label: `Layer ${li} · Zelle ${p.primary[i]} (x=${p.primary[i] % 4}, y=${Math.floor(p.primary[i] / 4)})` }));
+      v.set(pts, { xLabel: 'PC1', yLabel: 'PC2', gridX: 4, gridY: 4 });
+      out.textContent = li; evr.textContent = `EVR ${p.evr.map(x => fmt(x, 2)).join(' / ')}`;
+      const row = G.probe_layers[li];
+      $('#gridAcc').textContent = pct(row.mean_acc ?? row.r2); $('#gridAccSub').textContent = `Layer ${li} · ${row.n_test} Test-Samples`;
+    }
+    slider.addEventListener('input', upd);
+    $('#gridMeta').textContent = `Tiny GPT · ${G.stages} Residual-Stages · ${G.steps} Steps · 4×4 Grid · ${G.n_samples} Samples`;
+    const last = G.hom_layers[G.hom_layers.length - 1];
+    $('#gridTrans').textContent = pct(last.transition_acc); $('#gridComm').textContent = fmt(last.commutator_residual_u_r, 2);
+    $('#gridProbeChart').innerHTML = xyPlotHTML([
+      { name: 'Zell-Decode (held-out)', color: '#f2c46d', x: G.probe_layers.map(r => r.layer), y: G.probe_layers.map(r => r.mean_acc) },
+      { name: 'Geometrie R²', color: '#63e6df', x: G.probe_layers.map(r => r.layer), y: G.probe_layers.map(r => r.geom_r2) }
+    ], { xTicks: G.probe_layers.map(r => ({ x: r.layer, label: 'L' + r.layer })), yMin: 0, yMax: 1.05, h: 180, yTicks: [0, .25, .5, .75, 1], yLabel: 'Score', aria: 'Grid-Probes' });
+    causalChart($('#gridCausal'), G.causal, G.causal && G.causal.layers ? G.causal.layers : [0, 1, 2]);
+    const topo = G.topology_table ? G.topology_table[G.topology_table.length - 1] : null;
+    if (topo) {
+      $('#gridTopoStats').innerHTML = [
+        ['TwoNN-ID', fmt(topo.two_nn, 2), 'gold', 'regularisierte Schätzung'],
+        ['Participation Ratio', fmt(topo.participation_ratio, 2), 'cy', 'effektive Dimension'],
+        ['H1-Bars', String(Math.round(topo.h1_count)), 'violet', 'Rips, endlich'],
+        ['längste H1-Persistenz', fmt(topo.h1_max_persistence, 2), 'rose', 'langlebiger Loop'],
+        ['Morse min / max', `${Math.round(topo.morse_local_min)} / ${Math.round(topo.morse_local_max)}`, '', 'Graph-lokal, PC1'],
+        ['Merge-Sättel', String(Math.round(topo.morse_merge_saddles)), 'green', 'Lower-Star 0D']
+      ].map(([k, val, cls, sub]) => `<div class="mini-stat"><div class="k">${k}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`).join('');
+    }
+    upd();
+  }
+
+  // ---- MODADD ----
+  const M = DATA.models.modadd;
+  if (M && !M.error) {
+    const v = new ScatterView($('#modScatter'), $('#modTip')); views.mod = v; scatterViews.push(v);
+    const slider = $('#modLayer'), out = $('#modLayerOut'), evr = $('#modEvr');
+    slider.max = M.stages - 1;
+    function upd() {
+      const li = +slider.value, p = M.pca[String(li)];
+      const pts = p.scores.map((s, i) => ({ x: s[0], y: s[1], color: modColor(p.primary[i]), label: `Layer ${li} · c = ${p.primary[i]}` }));
+      v.set(pts, { xLabel: 'PC1', yLabel: 'PC2', gridX: 4, gridY: 4 });
+      out.textContent = li; evr.textContent = `EVR ${p.evr.map(x => fmt(x, 2)).join(' / ')}`;
+    }
+    slider.addEventListener('input', upd);
+    $('#modMeta').textContent = `Tiny GPT · ${M.stages} Residual-Stages · ${M.steps} Steps · p = 7 · ${M.n_samples} Samples`;
+    const last = M.hom_layers[M.hom_layers.length - 1];
+    $('#modNext').textContent = pct(last.model_next_acc); $('#modRel').textContent = pct(last.relation_acc);
+    $('#modEqui').textContent = pct(last.equivariance_decode_acc); $('#modAcc').textContent = pct(last.test_mean_acc);
+    $('#modLaw1').textContent = fmt(last.group_law_residual_A2_vs_AA, 2); $('#modComm').textContent = fmt(last.commutator_residual_A_B, 2); $('#modLaw2').textContent = fmt(last.group_law_residual_AB_vs_A_then_B, 2); $('#modGeom').textContent = fmt(last.test_r2, 2);
+    $('#modProbeChart').innerHTML = xyPlotHTML([
+      { name: 'Probe held-out (a,b,c)', color: '#f2c46d', x: M.probe_layers.map(r => r.layer), y: M.probe_layers.map(r => r.mean_acc) },
+      { name: 'Geometrie R²', color: '#63e6df', x: M.probe_layers.map(r => r.layer), y: M.probe_layers.map(r => r.geom_r2) }
+    ], { xTicks: M.probe_layers.map(r => ({ x: r.layer, label: 'L' + r.layer })), yMin: 0, yMax: 1.05, h: 170, yTicks: [0, .25, .5, .75, 1], yLabel: 'Score', aria: 'ModAdd-Probes' });
+    $('#modLegend').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(c => `<span><i style="background:${modColor(c)}"></i>c = ${c}</span>`).join('');
+    // calculator
+    const aEl = $('#modA'), bEl = $('#modB');
+    function calc() {
+      const a = +aEl.value, b = +bEl.value, c = (a + b) % 7;
+      $('#modAOut').textContent = a; $('#modBOut').textContent = b; $('#modEq').textContent = `${a} + ${b} ≡ ${c} (mod 7)`;
+      $('#modDots').innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i === a || i === b || i === c ? 'on' : ''}" title="Z${i}"></i>`).join('');
+    }
+    aEl.addEventListener('input', calc); bEl.addEventListener('input', calc); calc(); upd();
+  }
+
+  // ---- OTHELLO ----
+  const O = DATA.models.othello4;
+  if (O && !O.error) {
+    const v = new ScatterView($('#othScatter'), $('#othTip')); views.oth = v; scatterViews.push(v);
+    const slider = $('#othLayer'), out = $('#othLayerOut'), evr = $('#othEvr');
+    slider.max = O.stages - 1;
+    function upd() {
+      const li = +slider.value, p = O.pca[String(li)];
+      const pts = p.scores.map((s, i) => ({ x: s[0], y: s[1], color: heatColor(p.primary[i] / 16), label: `Layer ${li} · schwarze Steine: ${p.primary[i]}` }));
+      v.set(pts, { xLabel: 'PC1', yLabel: 'PC2', gridX: 4, gridY: 4 });
+      out.textContent = li; evr.textContent = `EVR ${p.evr.map(x => fmt(x, 2)).join(' / ')}`;
+    }
+    slider.addEventListener('input', upd);
+    $('#othMeta').textContent = `Tiny GPT · ${O.stages} Residual-Stages · ${O.steps} Steps · ${O.n_samples} Zustände · ${O.n_pairs} Transitionen`;
+    const last = O.hom_layers[O.hom_layers.length - 1];
+    $('#othDecode').textContent = pct(last.decode_cell_acc); $('#othHeld').textContent = pct(last.test_mean_acc); $('#othRoll').textContent = pct(last.rollout_cell_acc); $('#othExact').textContent = pct(last.rollout_exact_acc); $('#othSide').textContent = pct(last.decode_side_acc); $('#othCausal').textContent = `L${O.causal.best_layer} · ${fmt(O.causal.best_recovery, 2)}`;
+    $('#othProbeChart').innerHTML = xyPlotHTML([{ name: 'Held-out (Zelle + Seite)', color: '#f2c46d', x: O.probe_layers.map(r => r.layer), y: O.probe_layers.map(r => r.mean_acc) }], { xTicks: O.probe_layers.map(r => ({ x: r.layer, label: 'L' + r.layer })), yMin: .5, yMax: 1, h: 155, yTicks: [.5, .75, 1], yLabel: 'Acc', aria: 'Othello-Probes' });
+    causalChart($('#othCausalChart'), O.causal, null, '#ff7aa8');
+    upd();
+  }
+  // ---- Othello playable board ----
+  (function initOthelloBoard() {
+    const boardEl = $('#othBoard'); if (!boardEl) return;
+    const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    const N = 4;
+    let board, side, over = false;
+    const sqName = (x, y) => 'abcdefgh'[x] + (y + 1);
+    function init() {
+      board = Array.from({ length: N }, () => Array(N).fill(0));
+      board[1][1] = -1; board[2][2] = -1; board[2][1] = 1; board[1][2] = 1; side = 1; over = false; render();
+    }
+    function legalMoves(pl) {
+      const out = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if (board[y][x] !== 0) continue;
+        const flips = [];
+        for (const [dx, dy] of DIRS) {
+          let cx = x + dx, cy = y + dy; const line = [];
+          while (cx >= 0 && cx < N && cy >= 0 && cy < N && board[cy][cx] === -pl) { line.push([cx, cy]); cx += dx; cy += dy; }
+          if (line.length && cx >= 0 && cx < N && cy >= 0 && cy < N && board[cy][cx] === pl) flips.push(...line);
+        }
+        if (flips.length) out.push([x, y]);
+      }
+      return out;
+    }
+    function apply(x, y) {
+      if (over) return;
+      const moves = legalMoves(side), mv = moves.find(m => m[0] === x && m[1] === y); if (!mv) return;
+      board[y][x] = side;
+      for (const [dx, dy] of DIRS) {
+        let cx = x + dx, cy = y + dy; const line = [];
+        while (cx >= 0 && cx < N && cy >= 0 && cy < N && board[cy][cx] === -side) { line.push([cx, cy]); cx += dx; cy += dy; }
+        if (line.length && cx >= 0 && cx < N && cy >= 0 && cy < N && board[cy][cx] === side) line.forEach(([fx, fy]) => { board[fy][fx] = side; });
+      }
+      side = -side;
+      if (!legalMoves(side).length) {
+        if (legalMoves(-side).length) side = -side; else over = true;
+      }
+      render();
+    }
+    function render() {
+      const moves = over ? [] : legalMoves(side), legalSet = new Set(moves.map(([x, y]) => x + ',' + y));
+      let html = '';
+      for (let y = N - 1; y >= 0; y--) for (let x = 0; x < N; x++) {
+        const v = board[y][x], legal = legalSet.has(x + ',' + y);
+        html += `<button type="button" class="sq ${legal ? 'legal' : ''}" data-x="${x}" data-y="${y}" aria-label="${sqName(x, y)}${v === 1 ? ' schwarz' : v === -1 ? ' weiß' : ''}">${v === 1 ? '<span class="disc black"></span>' : v === -1 ? '<span class="disc white"></span>' : ''}</button>`;
+      }
+      boardEl.innerHTML = html;
+      boardEl.querySelectorAll('.sq').forEach(b => b.addEventListener('click', () => apply(+b.dataset.x, +b.dataset.y)));
+      const black = board.flat().filter(v => v === 1).length, white = board.flat().filter(v => v === -1).length;
+      $('#othBlack').textContent = black; $('#othWhite').textContent = white;
+      const sideTxt = side === 1 ? 'Schwarz' : 'Weiß';
+      $('#othTurn').textContent = over ? 'Spiel beendet' : '· ' + sideTxt + ' am Zug';
+      $('#othStatus').innerHTML = over
+        ? `Spiel beendet: <b>${black} : ${white}</b> (${black === white ? 'Unentschieden' : black > white ? 'Schwarz gewinnt' : 'Weiß gewinnt'}).`
+        : (moves.length ? `<b>${sideTxt}</b> am Zug · legal: <b>${moves.map(([x, y]) => sqName(x, y)).join(', ')}</b>` : 'Kein legaler Zug — Pass.');
+    }
+    $('#othReset').addEventListener('click', init); init();
+  })();
+
+  // ---- GEO ----
+  const GE = DATA.geo_pythia;
+  if (GE && !GE.error) {
+    const mapV = new ScatterView($('#geoMap'), $('#geoTip')); views.map = mapV; scatterViews.push(mapV);
+    const L = GE.layers;
+    $('#geoStats').innerHTML = [
+      ['Bester Layer', 'L' + GE.best_layer, 'gold', 'von ' + GE.stages + ' Residual-Stages'],
+      ['R² (held-out)', fmt(GE.best_r2, 3), 'cy', 'lineare Karte (lat, lon)'],
+      ['Distanz-Spearman', fmt(L[GE.best_layer].distance_spearman, 3), 'green', 'Rangkorrelation der Paardistanzen'],
+      ['CKA Hidden ↔ Welt', fmt(L[GE.best_layer].cka, 3), '', 'Kernel-Ähnlichkeit (nicht kausal)']
+    ].map(([k, val, cls, sub]) => `<div class="mini-stat"><div class="k">${k}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`).join('');
+    const slider = $('#geoLayer'), out = $('#geoLayerOut');
+    slider.max = L.length - 1;
+    function renderLayerChart() {
+      const li = +slider.value;
+      $('#geoLayerChart').innerHTML = xyPlotHTML([{ name: 'R² held-out', color: '#f2c46d', x: L.map(r => r.layer), y: L.map(r => r.r2) }], { xTicks: L.map(r => ({ x: r.layer, label: 'L' + r.layer })), yMin: -.5, yMax: .7, h: 185, yTicks: [-.5, -.25, 0, .25, .5], hlines: [{ y: 0, color: 'rgba(255,255,255,.25)' }], markerX: li, yLabel: 'R²', aria: 'Geo R2 pro Layer' });
+      const r = L[li];
+      $('#geoLayerStats').innerHTML = [
+        ['R² held-out', fmt(r.r2, 3), 'gold'], ['MAE', fmt(r.mae, 1) + '°', 'red'], ['CKA', fmt(r.cka, 3), 'cy'], ['Dist-Spearman', fmt(r.distance_spearman, 3), 'green']
+      ].map(([k, val, cls]) => `<div class="mini-stat"><div class="k">${k}</div><div class="v ${cls}" style="font-size:1.15rem">${val}</div><div class="s">Layer ${li}</div></div>`).join('');
+      out.textContent = li;
+    }
+    slider.addEventListener('input', renderLayerChart);
+    renderLayerChart();
+    const truePts = GE.cities.map((name, i) => ({ x: GE.lon[i], y: GE.lat[i], color: '#f2c46d', r: 4.2, label: `<b>${name}</b> · wahr<br>lat ${fmt(GE.lat[i], 1)}°, lon ${fmt(GE.lon[i], 1)}°` }));
+    const decPts = GE.cities.map((name, i) => ({ x: GE.decoded_best[i][1], y: GE.decoded_best[i][0], color: '#63e6df', r: 3.6, alpha: .9, label: `<b>${name}</b> · dekodiert<br>lat ${fmt(GE.decoded_best[i][0], 1)}°, lon ${fmt(GE.decoded_best[i][1], 1)}°` }));
+    const links = GE.cities.map((_, i) => ({ a: { x: GE.lon[i], y: GE.lat[i] }, b: { x: GE.decoded_best[i][1], y: GE.decoded_best[i][0] }, color: 'rgba(255,255,255,.13)', width: .8 }));
+    // draw links first: ScatterView draws links before points, but all points share one loop; combine as links separate from pts
+    mapV.set([...truePts, ...decPts], { bounds: { xMin: -180, xMax: 180, yMin: -90, yMax: 90 }, links, gridX: 6, gridY: 4, xTicks: true, yTicks: true, xFmt: v => Math.round(v) + '°', yFmt: v => Math.round(v) + '°', radius: 3.8, alpha: .88, pad: { l: 34, r: 12, t: 14, b: 26 } });
+  }
+
+  // ---- DIFF ----
+  const D = DATA.grid_compare;
+  if (D && !D.error) {
+    $('#diffProbeChart').innerHTML = xyPlotHTML([
+      { name: 'A (vorher) · Probe held-out', color: '#f2c46d', x: D.metric_a.map((_, i) => i), y: D.metric_a },
+      { name: 'B (nachher) · Probe held-out', color: '#63e6df', x: D.metric_b.map((_, i) => i), y: D.metric_b }
+    ], { xTicks: D.metric_a.map((_, i) => ({ x: i, label: 'L' + i })), yMin: 0, yMax: 1.05, h: 185, yTicks: [0, .25, .5, .75, 1], yLabel: 'Score', aria: 'Diff-Probes' });
+    $('#diffCka0').textContent = fmt(D.cka_matrix[0][0], 3);
+    $('#diffCka12').textContent = `${fmt(D.cka_matrix[1][1], 2)} / ${fmt(D.cka_matrix[2][2], 2)}`;
+    $('#diffWeight').textContent = pct(D.parameter_diff.relative_l2);
+    const pd = D.parameter_diff;
+    $('#diffParamStats').innerHTML = [
+      ['relative L2 gesamt', pct(pd.relative_l2), 'red', 'alle Parameter'],
+      ['Gewichts-Cosinus', fmt(pd.cosine, 3), 'gold', 'vor vs. nach'],
+      ['Block 0 · ΔL2', pct(pd.per_block_relative_l2['0']), 'cy', 'früher Block'],
+      ['Block 1 · ΔL2', pct(pd.per_block_relative_l2['1']), 'rose', 'später Block']
+    ].map(([k, val, cls, sub]) => `<div class="mini-stat"><div class="k">${k}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`).join('');
+    const hm = $('#diffHeatmap'); let hh = '<div class="hm-label"></div>' + [0, 1, 2].map(j => `<div class="hm-label">B${j}</div>`).join('');
+    for (let i = 0; i < 3; i++) {
+      hh += `<div class="hm-label">A${i}</div>`;
+      for (let j = 0; j < 3; j++) {
+        const val = D.cka_matrix[i][j], bg = ckaColor(val), fg = val > .72 ? '#071018' : '#eaf2fb';
+        hh += `<div class="hm-cell ${i === j ? 'diag' : ''}" style="background:${bg};color:${fg}" title="CKA(A${i}, B${j}) = ${fmt(val, 4)}">${fmt(val, 2)}</div>`;
+      }
+    }
+    hm.innerHTML = hh;
+  }
+})();
+/* ---------- Homomorphism playground ---------- */
+(function initPlayground() {
+  const layer = $('#homoLayer'); if (!layer) return;
+  const N = 23, cx = 260, cy = 260, rO = 188, rI = 112;
+  const thetaEl = $('#homoTheta'), thetaOut = $('#homoThetaOut'), noiseEl = $('#homoNoise'), noiseOut = $('#homoNoiseOut');
+  const modesEl = $('#homoModes'), statusEl = $('#homoStatus'), stepBtn = $('#homoStep'), autoBtn = $('#homoAuto'), resetBtn = $('#homoReset');
+  let theta = +thetaEl.value, noise = +noiseEl.value, mode = 'correct';
+  let aVis = 3, lastInfo = null, autoTimer = null, visRng = mulberry32(777);
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function randn(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * v); }
+  function kOf(m) { return m === 'correct' ? 1 : m === 'wrong' ? 2 : 0; }
+  function sim(nv, mv) {
+    const k = kOf(mv), steps = 400; let r = mulberry32(98765), a = 3, sum = 0;
+    for (let i = 0; i < steps; i++) {
+      const eps = randn(r) * nv, x = a + k + eps;
+      const prev = ((Math.round(a) % N) + N) % N, cur = ((Math.round(x) % N) + N) % N, pred = (prev + 1) % N;
+      sum += Math.abs(wrapState(cur - pred, N));
+      a = ((x % N) + N) % N;
+    }
+    const episodes = 140, H = 10; let rr = mulberry32(54321), roll = 0;
+    for (let e = 0; e < episodes; e++) {
+      const s = Math.floor(rr() * N); let aa = s;
+      for (let t = 0; t < H; t++) { aa = ((aa + k + randn(rr) * nv) % N + N) % N; }
+      const dec = ((Math.round(aa) % N) + N) % N, world = (s + H) % N;
+      roll += Math.abs(wrapState(dec - world, N));
+    }
+    return { d1: sum / steps, roll: roll / episodes };
+  }
+  const pt = (v, off, r) => { const ang = -Math.PI / 2 + (v + off) * 2 * Math.PI / N; return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)]; };
+  function renderRing() {
+    const g = theta / 360 * N;
+    const cur = ((Math.round(aVis) % N) + N) % N;
+    const target = lastInfo ? lastInfo.tx : null;
+    let h = `<circle class="ring-line" cx="${cx}" cy="${cy}" r="${rO}"/><circle class="ring-line" cx="${cx}" cy="${cy}" r="${rI}"/>`;
+    for (let i = 0; i < N; i++) {
+      const [x, y] = pt(i, 0, rO);
+      const cls = 'tick-world' + (i === cur ? ' active' : '') + (i === target ? ' target' : '');
+      h += `<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === cur ? 5 : 3.1}"/>`;
+      if (i % 3 === 0) { const [lx, ly] = pt(i, 0, rO + 20); h += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">${i}</text>`; }
+      const [ix, iy] = pt(i, g, rI);
+      h += `<circle class="tick-model" cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="2.8" opacity=".75"/>`;
+    }
+    const [ax, ay] = pt(aVis, g, rI);
+    h += `<circle class="tick-model active" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6.2"/>`;
+    const [ox, oy] = pt(cur, 0, rO);
+    h += `<line class="map-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}"/>`;
+    const mx = (ax + ox) / 2, my = (ay + oy) / 2;
+    h += `<text x="${(mx + 8).toFixed(1)}" y="${(my - 5).toFixed(1)}" style="fill:var(--rose);font-family:var(--serif);font-style:italic;font-size:14px">h</text>`;
+    if (lastInfo) {
+      const [sx, sy] = pt(lastInfo.prev, 0, rO), [tx, ty] = pt(lastInfo.tx, 0, rO);
+      h += `<path class="arc-arrow" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${rO} ${rO} 0 0 1 ${tx.toFixed(1)} ${ty.toFixed(1)}"/>`;
+    }
+    h += `<text x="${cx}" y="${cy - 6}" class="center-label">Welt Z₂₃</text><text x="${cx}" y="${cy + 14}" class="center-sub">außen: Zustand · innen: x = a + θ</text>`;
+    layer.innerHTML = h;
+  }
+  function renderStep() {
+    if (!lastInfo) {
+      ['homoHAx', 'homoTx'].forEach(id => $('#' + id).textContent = '–');
+      $('#homoSym').textContent = '…'; statusEl.textContent = 'bereit'; statusEl.className = 'tag';
+    } else {
+      const { cur, tx } = lastInfo, ok = cur === tx;
+      $('#homoHAx').textContent = `${cur}`; $('#homoTx').textContent = `${tx}`;
+      $('#homoSym').textContent = ok ? '=' : '≠';
+      statusEl.textContent = ok ? 'kommutiert ✓' : `Defekt = ${Math.abs(wrapState(cur - tx, N))}`;
+      statusEl.className = 'tag ' + (ok ? 'green' : 'red');
+    }
+  }
+  function updateMC() {
+    const r = sim(noise, mode);
+    $('#homoD1').textContent = fmt(r.d1, 3); $('#homoRoll').textContent = fmt(r.roll, 2); $('#homoGaugeConst').textContent = '0.000';
+  }
+  function step() {
+    const prev = ((Math.round(aVis) % N) + N) % N;
+    const eps = randn(visRng) * noise;
+    aVis = ((aVis + kOf(mode) + eps) % N + N) % N;
+    const cur = ((Math.round(aVis) % N) + N) % N, tx = (prev + 1) % N;
+    lastInfo = { prev, cur, tx, eps }; renderRing(); renderStep();
+  }
+  function reset(keepAuto = false) {
+    stopAuto(); aVis = 3; lastInfo = null; visRng = mulberry32(777); renderRing(); renderStep();
+  }
+  function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; autoBtn.classList.remove('active'); autoBtn.textContent = 'Auto ▶'; } }
+  thetaEl.addEventListener('input', () => { theta = +thetaEl.value; thetaOut.textContent = theta + '°'; renderRing(); });
+  noiseEl.addEventListener('input', () => { noise = +noiseEl.value; noiseOut.textContent = fmt(noise, 2); updateMC(); lastInfo = null; renderStep(); renderRing(); });
+  modesEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    modesEl.querySelectorAll('button').forEach(x => x.classList.remove('active')); b.classList.add('active');
+    mode = b.dataset.mode; updateMC(); lastInfo = null; renderStep(); renderRing();
+  }));
+  stepBtn.addEventListener('click', step);
+  resetBtn.addEventListener('click', () => reset());
+  autoBtn.addEventListener('click', () => {
+    if (autoTimer) { stopAuto(); return; }
+    autoBtn.classList.add('active'); autoBtn.textContent = 'Auto ■';
+    autoTimer = setInterval(step, 900);
+  });
+  thetaOut.textContent = theta + '°'; noiseOut.textContent = fmt(noise, 2);
+  updateMC(); renderRing(); renderStep();
+})();
+
+/* ---------- Topology lab ---------- */
+(function initTopoLab() {
+  const canvas = $('#topoScatter'); if (!canvas) return;
+  const view = new ScatterView(canvas, $('#topoTip')); scatterViews.push(view);
+  const shapesEl = $('#topoShapes'), noiseEl = $('#topoNoise'), threshEl = $('#topoThresh'), threshOut = $('#topoThreshOut');
+  let shape = 'circle', noise = '0.0', cur = null;
+  function data() { return DATA.topology_lab[shape][noise]; }
+  function h1Bars(d) { return (d.h1 || []).filter(b => Array.isArray(b) && Number.isFinite(b[0]) && Number.isFinite(b[1]) && b[1] > b[0]); }
+  function filtered() {
+    const bars = h1Bars(cur), th = +threshEl.value;
+    return { bars, active: bars.filter(b => (b[1] - b[0]) >= th - 1e-9) };
+  }
+  function renderBetti() {
+    const r = cur.radii, b0 = cur.beta0, b1 = cur.beta1;
+    const yMax = Math.max(1, ...b0, ...b1) * 1.08;
+    const ticks = [0, yMax / 2, yMax];
+    const i1 = Math.floor(r.length / 2), i2 = r.length - 1;
+    $('#topoBetti').innerHTML = xyPlotHTML([
+      { name: 'β₀ (Komponenten)', color: '#63e6df', x: r, y: b0, markers: false, width: 2.4 },
+      { name: 'β₁ (Loops)', color: '#ff7aa8', x: r, y: b1, markers: false, width: 2.4 }
+    ], { h: 160, yMin: 0, yMax, yTicks: ticks, yFmt: v => Math.round(v), xTicks: [{ x: r[0], label: fmt(r[0], 1) }, { x: r[i1], label: fmt(r[i1], 1) }, { x: r[i2], label: fmt(r[i2], 1) }], xLabel: 'Rips-Radius', yLabel: 'Anzahl', aria: 'Betti-Kurven' });
+  }
+  function renderPersist() {
+    const { bars, active } = filtered();
+    const th = +threshEl.value;
+    const W = 440, H = 200, padL = 40, padR = 16, padT = 14, padB = 30;
+    const maxV = Math.max(0.5, ...bars.flat(), ...cur.radii.slice(-1));
+    const axis = Math.ceil(maxV * 10) / 10;
+    const X = v => padL + v / axis * (W - padL - padR), Y = v => H - padB - v / axis * (H - padT - padB);
+    const maxP = Math.max(1e-6, ...bars.map(b => b[1] - b[0]));
+    let s = `<svg class="persist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Persistenzdiagramm H1">`;
+    for (let i = 0; i <= 4; i++) { const v = axis * i / 4; s += `<line class="grid-line" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${padL - 6}" y="${Y(v) + 3}" text-anchor="end">${fmt(v, 1)}</text>`; s += `<text x="${X(v)}" y="${H - 12}" text-anchor="middle">${fmt(v, 1)}</text>`; }
+    s += `<line class="p-axis" x1="${padL}" x2="${W - padR}" y1="${H - padB}" y2="${H - padB}"/><line class="p-axis" x1="${padL}" x2="${padL}" y1="${padT}" y2="${H - padB}"/>`;
+    s += `<line class="p-diag" x1="${X(0)}" y1="${Y(0)}" x2="${X(axis)}" y2="${Y(axis)}"/>`;
+    s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" class="axis-title">Geburt</text><text x="11" y="${H / 2}" text-anchor="middle" transform="rotate(-90 11 ${H / 2})" class="axis-title">Tod</text>`;
+    if (!bars.length) s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="fill:var(--dim)">keine endlichen H1-Bars</text>`;
+    bars.forEach(b => {
+      const life = b[1] - b[0], on = life >= th - 1e-9, col = mixColor('#63e6df', '#ff7aa8', clamp(life / maxP, 0, 1));
+      s += `<circle cx="${X(b[0]).toFixed(1)}" cy="${Y(b[1]).toFixed(1)}" r="${on ? 5 : 3.2}" fill="${col}" opacity="${on ? .95 : .2}" stroke="${on ? '#071018' : 'none'}" stroke-width="1"><title>Geburt ${fmt(b[0], 2)} · Tod ${fmt(b[1], 2)} · Persistenz ${fmt(life, 2)}</title></circle>`;
+    });
+    s += '</svg>';
+    $('#topoPersist').innerHTML = s;
+  }
+  function caption() {
+    const { bars, active } = filtered(), th = +threshEl.value;
+    const maxP = active.length ? Math.max(...active.map(b => b[1] - b[0])) : 0;
+    const maxAll = bars.length ? Math.max(...bars.map(b => b[1] - b[0])) : 0;
+    const m = cur.metrics;
+    let base = '';
+    if (shape === 'circle') base = 'Der Kreis trägt einen echten 1D-Loop: ein langlebiger H1-Balken. Rauschen erzeugt viele kurze Zusatz-Loops — der lange Balken bleibt. Zähle also nicht β₁, sondern filtere nach Persistenz.';
+    if (shape === 'clusters') base = 'Zwei getrennte Wolken: H0 zeigt die zwei Komponenten; die H1-Bars sind kurze Zufalls-Loops aus der Rips-Filtration innerhalb der Cluster. Nach Persistenzfilter bleibt fast nichts übrig.';
+    if (shape === 'line') base = 'Eine Linie hat keine echten H1-Loops. Ohne Rauschen ist das Gitter zu regelmäßig für TwoNN (Schätzer instabil/undefiniert); mit Rauschen wird die ID-Schätzung sinnvoll, die Loops bleiben kurz.';
+    if (shape === 'gaussian') base = 'Eine Gauß-Wolke hat keine Struktur — produziert aber viele kurze H1-Bars. Genau deshalb braucht man Persistenzschwellen und Nullmodelle, sonst interpretiert man Rauschen als Form.';
+    $('#topoCaption').innerHTML = `${base}<br><span style="color:var(--dim)">Aktuell: ${active.length} von ${bars.length} H1-Bars über Schwelle ${fmt(th, 2)} · längste Persistenz ${fmt(maxP, 2)} (alle: ${fmt(maxAll, 2)}) · TwoNN ${m.two_nn == null ? 'n/a' : fmt(m.two_nn, 2)}.</span>`;
+  }
+  function renderStats() {
+    const { bars, active } = filtered(), m = cur.metrics;
+    const activePers = active.map(b => b[1] - b[0]);
+    const sumPers = activePers.reduce((a, b) => a + b, 0);
+    const maxPers = activePers.length ? Math.max(...activePers) : 0;
+    const minMax = `${(cur.local_min || []).length} / ${(cur.local_max || []).length}`;
+    $('#topoStats').innerHTML = [
+      ['H1-Bars ≥ Schwelle', `${active.length} / ${bars.length}`, 'rose', 'von H1-Bars insgesamt'],
+      ['längste H1-Persistenz', fmt(maxPers, 2), 'gold', 'Leben des stabilsten Loops'],
+      ['Σ H1-Persistenz', fmt(sumPers, 2), 'cy', 'gefilterte Bars'],
+      ['TwoNN-ID', m.two_nn == null ? 'n/a' : fmt(m.two_nn, 2), 'violet', 'regularisiert instabil'],
+      ['Participation Ratio', fmt(m.participation_ratio, 2), 'green', 'effektive Dimension'],
+      ['Morse min/max · Sättel', `${minMax.replace(' / ', '/')} · ${(cur.merge_bars || []).length}`, '', 'Graph-lokal, PC1, k=10']
+    ].map(([k, val, cls, sub]) => `<div class="mini-stat"><div class="k">${k}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`).join('');
+  }
+  function renderAll() {
+    cur = data();
+    const bars = h1Bars(cur);
+    const maxP = bars.length ? Math.max(...bars.map(b => b[1] - b[0])) : 0;
+    threshEl.max = Math.max(0.5, Math.ceil(maxP * 10) / 10).toFixed(2);
+    if (+threshEl.value > +threshEl.max) threshEl.value = threshEl.max;
+    threshOut.textContent = fmt(+threshEl.value, 2);
+    const fs = cur.f, mn = Math.min(...fs), mx = Math.max(...fs);
+    const pts = cur.pca.map((p, i) => ({ x: p[0], y: p[1], r: 3.2, color: heatColor(mx === mn ? .5 : (fs[i] - mn) / (mx - mn)), label: `Punkt ${i}<br>f = ${fmt(fs[i], 3)}` }));
+    const shapesL = [
+      ...(cur.local_min || []).map(i => ({ x: cur.pca[i][0], y: cur.pca[i][1], type: 'up', color: '#ff6f6f', r: 6 })),
+      ...(cur.local_max || []).map(i => ({ x: cur.pca[i][0], y: cur.pca[i][1], type: 'down', color: '#63e6df', r: 6 }))
+    ];
+    const nz = cur.metrics.h1_count, nn = cur.metrics.h1_total_persistence;
+    view.set(pts, { shapes: shapesL, xLabel: 'PC1 (= PC1-Färbung / Morse-Funktion)', yLabel: 'PC2', gridX: 4, gridY: 4, radius: 3.2, glow: false });
+    renderBetti(); renderPersist(); renderStats(); caption();
+  }
+  shapesEl.querySelectorAll('button[data-shape]').forEach(b => b.addEventListener('click', () => {
+    shapesEl.querySelectorAll('button[data-shape]').forEach(x => x.classList.remove('active')); b.classList.add('active'); shape = b.dataset.shape; renderAll();
+  }));
+  noiseEl.querySelectorAll('button[data-noise]').forEach(b => b.addEventListener('click', () => {
+    noiseEl.querySelectorAll('button[data-noise]').forEach(x => x.classList.remove('active')); b.classList.add('active'); noise = b.dataset.noise; renderAll();
+  }));
+  threshEl.addEventListener('input', () => { threshOut.textContent = fmt(+threshEl.value, 2); renderPersist(); renderStats(); caption(); });
+  renderAll();
+})();
+
+/* ---------- PRH calibration lab ---------- */
+(function initPRH() {
+  const dEl = $('#prhD'); if (!dEl) return;
+  const rhoEl = $('#prhRho'), dOut = $('#prhDOut'), rhoOut = $('#prhRhoOut');
+  const n = 32, k = 5, perms = 40;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function randn(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * v); }
+  function makePair(d, rho, seed) {
+    const r = mulberry32(seed);
+    const h = Array.from({ length: n }, () => Array.from({ length: k }, () => randn(r)));
+    const A = Array.from({ length: k }, () => Array.from({ length: d }, () => randn(r) / Math.sqrt(k)));
+    const B = Array.from({ length: k }, () => Array.from({ length: d }, () => randn(r) / Math.sqrt(k)));
+    const sq = Math.sqrt(rho), sn = Math.sqrt(1 - rho);
+    const X = [], Y = [];
+    for (let i = 0; i < n; i++) {
+      const xi = new Array(d), yi = new Array(d);
+      for (let j = 0; j < d; j++) {
+        let hx = 0, hy = 0; for (let t = 0; t < k; t++) { hx += h[i][t] * A[t][j]; hy += h[i][t] * B[t][j]; }
+        xi[j] = sq * hx + sn * randn(r); yi[j] = sq * hy + sn * randn(r);
+      }
+      X.push(xi); Y.push(yi);
+    }
+    return [X, Y];
+  }
+  function gram(X) {
+    const nn = X.length, d = X[0].length, mean = new Float64Array(d);
+    for (const row of X) for (let j = 0; j < d; j++) mean[j] += row[j];
+    for (let j = 0; j < d; j++) mean[j] /= nn;
+    const G = Array.from({ length: nn }, () => new Float64Array(nn));
+    for (let i = 0; i < nn; i++) for (let l = i; l < nn; l++) {
+      let s = 0; const xi = X[i], xl = X[l];
+      for (let j = 0; j < d; j++) s += (xi[j] - mean[j]) * (xl[j] - mean[j]);
+      G[i][l] = s; G[l][i] = s;
+    }
+    return G;
+  }
+  function gnorm(G) { let s = 0; for (const row of G) for (const v of row) s += v * v; return Math.sqrt(s); }
+  function ckaFromG(Gx, Gy, nx, ny, perm) {
+    const nn = Gx.length; let s = 0;
+    if (!perm) { for (let i = 0; i < nn; i++) { const gx = Gx[i], gy = Gy[i]; for (let j = 0; j < nn; j++) s += gx[j] * gy[j]; } }
+    else { for (let i = 0; i < nn; i++) { const gx = Gx[i], gy = Gy[perm[i]]; for (let j = 0; j < nn; j++) s += gx[j] * gy[perm[j]]; } }
+    return s / (nx * ny + 1e-12);
+  }
+  function sim(d, rho, seed) {
+    const [X, Y] = makePair(d, rho, seed), Gx = gram(X), Gy = gram(Y), nx = gnorm(Gx), ny = gnorm(Gy);
+    const raw = ckaFromG(Gx, Gy, nx, ny);
+    const rg = mulberry32((seed ^ 0x9e3779b9) >>> 0), perm = Array.from({ length: n }, (_, i) => i), vals = [];
+    for (let p = 0; p < perms; p++) {
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(rg() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+      vals.push(ckaFromG(Gx, Gy, nx, ny, perm.slice()));
+    }
+    vals.sort((a, b) => a - b);
+    const q95 = vals[Math.floor(.95 * (perms - 1))];
+    const cal = clamp((raw - q95) / Math.max(1e-6, 1 - q95), 0, 1);
+    return { raw, q95, cal };
+  }
+  const widths = [4, 8, 16, 32, 48, 64, 96, 128, 160, 192];
+  function setBar(idFill, idVal, v) { $('#' + idFill).style.width = (clamp(v, 0, 1) * 100).toFixed(1) + '%'; $('#' + idVal).textContent = fmt(v, 3); }
+  function render() {
+    const d = +dEl.value, rho = +rhoEl.value;
+    dOut.textContent = d; rhoOut.textContent = fmt(rho, 2);
+    const cur = sim(d, rho, 1337 + d);
+    setBar('prhRawFill', 'prhRawVal', cur.raw); setBar('prhNullFill', 'prhNullVal', cur.q95); setBar('prhCalFill', 'prhCalVal', cur.cal);
+    const pts = widths.map(w => ({ w, r: sim(w, rho, 1337 + w) }));
+    $('#prhCurve').innerHTML = xyPlotHTML([
+      { name: 'roh', color: '#f2c46d', x: pts.map(p => p.w), y: pts.map(p => p.r.raw) },
+      { name: 'Null q₉₅', color: '#63e6df', x: pts.map(p => p.w), y: pts.map(p => p.r.q95), dash: '5 4' },
+      { name: 'kalibriert', color: '#7ee2a8', x: pts.map(p => p.w), y: pts.map(p => p.r.cal) }
+    ], { h: 185, yMin: 0, yMax: 1.05, yTicks: [0, .25, .5, .75, 1], xTicks: [4, 32, 64, 128, 192].map(w => ({ x: w, label: String(w) })), markerX: d, xLabel: 'Modellbreite d', yLabel: 'CKA', aria: 'CKA gegen Breite' });
+    let note;
+    if (rho < .05) note = `Bei ρ = 0 (keine gemeinsame Struktur): rohes CKA = ${fmt(cur.raw, 2)}, Null q₉₅ = ${fmt(cur.q95, 2)}, kalibriert = ${fmt(cur.cal, 2)}. Der Rohwert steigt mit d — der Null steigt mit. Kalibriert bleibt nichts übrig.`;
+    else if (cur.cal > .45) note = `Bei ρ = ${fmt(rho, 2)}: rohes CKA = ${fmt(cur.raw, 2)}, Null q₉₅ = ${fmt(cur.q95, 2)}, kalibriert = ${fmt(cur.cal, 2)}. Echte Kopplung hebt sich jetzt vom größenbedingten Null ab — aber roh allein hätte man das nicht erkennen können.`;
+    else note = `Bei ρ = ${fmt(rho, 2)}: rohes CKA = ${fmt(cur.raw, 2)}, Null q₉₅ = ${fmt(cur.q95, 2)}, kalibriert = ${fmt(cur.cal, 2)}. Das Signal ist noch schwach relativ zum breitenbedingten Null; mehr Samples/Features, nicht nur mehr Breite, würden helfen.`;
+    $('#prhNote').textContent = note;
+  }
+  dEl.addEventListener('input', render); rhoEl.addEventListener('input', render); render();
+})();
+
+/* ---------- Myths ---------- */
+(function initMyths() {
+  const el = $('#myths'); if (!el) return;
+  const myths = [
+    { myth: '99 % Probe-Accuracy heißt: Das Modell hat ein Weltmodell.', reality: '<b>Nein.</b> Dekodierbar ≠ kausal genutzt ≠ robust. OthelloGPT hat starke Brett-Probes, erzeugt aber unter 10 % Zufalls-Detours nur 0,05 valide Spiele (vs. 0,97 beim echten Simulator). Unser 4×4-Tiny-Modell: 92,7 % Zell-Decode, aber 18,9 % exakte Rollouts.', src: 'Vafa et al. 2406.03689 · Li et al. 2210.13382' },
+    { myth: 'Hohes CKA bedeutet: gleiche Repräsentation, gleiche Realität.', reality: '<b>Nein.</b> CKA misst Kernel-Ähnlichkeit. Bei festem n steigt sie mit der Breite — selbst für unabhängige Zufallsfeatures. Kalibrierung, Procrustes/lineare Übersetzung und Stitching sind nötig, um Struktur von Skalenartefakt zu trennen.', src: 'Kornblith et al. 1905.00414 · Gröger et al. 2602.14486' },
+    { myth: 'Die Platonic Representation Hypothesis ist bewiesen.', reality: '<b>Nein.</b> PRH ist eine Konjektur. „Beweise“ gelten für ideale Toy-Modelle (EDLN) oder JEPA unter starken Annahmen (injektive Renderings, eindeutige Optima). Empirisch stützt die Literatur schwache relationale Konvergenz — nicht starke globale Identität.', src: 'Huh et al. 2405.07987 · Balestriero & LeCun 2610.39302 · 2507.01098' },
+    { myth: 'Morse-Maxima sind Index-2-Sättel. Betti-Zahlen sind Eigenschaften des Modells.', reality: '<b>Nein.</b> Auf einem kNN-Graph gibt es keine 2-Zellen; lokale Maxima sind Graph-Extrema, keine diskreten kritischen Zellen. Persistente Homologie beschreibt die endliche Stichprobe unter Metrik/Preprocessing; H1 explodiert mit Rauschen.', src: 'Grigsby et al. 2204.06062 · Brooks & Masden 2412.18005 · Naitzat et al. 2004.06093' },
+    { myth: 'Wenn zwei Modelle konvergieren, haben sie die Wirklichkeit entdeckt.', reality: '<b>Nicht zwingend.</b> Geteilte Internetdaten, Sprache, Tokenizer, Architektur, Ziele, Benchmarks, Breite/Tiefe und Hardware erzeugen Konvergenz. Struktureller Realismus braucht kausale oder messtechnische Anker; das Newman-Problem verbietet reine Form-Identifikation.', src: 'Worrall 1989 · Ladyman 1998 · Herbst et al. 2611.12869' },
+    { myth: 'Ein perfekter Next-Token-Prädiktor hat ein vollständiges Weltmodell.', reality: '<b>Nein.</b> Next-Token-Prediction ist ein „bad-view“-JEPA; Zustände können dekodierbar und trotzdem kaum genutzt sein („present but barely used“). Planung, OOD-Rollouts und kausale Interventionen sind eigene Gates.', src: 'Balestriero & LeCun 2610.39302 · Vafa et al. 2406.03689' }
+  ];
+  el.innerHTML = myths.map((m, i) => `<div class="flip-card reveal" style="--d:${(i % 3) * .07}s" role="button" tabindex="0" aria-pressed="false" aria-label="Mythos ${i + 1} umdrehen">
+    <div class="flip-inner">
+      <div class="flip-face flip-front"><span class="myth-label">Mythos ${String(i + 1).padStart(2, '0')}</span><h3>${m.myth}</h3><span class="flip-hint">Klicken zum Umdrehen</span></div>
+      <div class="flip-face flip-back"><span class="reality-label">Was die Evidenz sagt</span><p>${m.reality}</p><span class="src">${m.src}</span></div>
+    </div></div>`).join('');
+  el.querySelectorAll('.flip-card').forEach(card => {
+    const toggle = () => { card.classList.toggle('flipped'); card.setAttribute('aria-pressed', card.classList.contains('flipped') ? 'true' : 'false'); };
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+})();
+
+/* ---------- Literature explorer ---------- */
+const REFS = [
+  { t: 'The Platonic Representation Hypothesis', a: 'Huh, Cheung, Wang, Isola', y: 2024, id: '2405.07987', cat: 'PRH', take: 'Die PRH-Konjektur: Repräsentationen konvergieren über Architekturen und Modalitäten. Hauptmetrik ist <b>mutual k-NN</b>; kreuzmodale Absolutwerte sind niedrig.' },
+  { t: 'Revisiting the Platonic Representation Hypothesis: An Aristotelian View', a: 'Gröger et al.', y: 2026, id: '2602.14486', cat: 'PRH', take: 'CKA/RSA sind durch Breite/Tiefe und Layer-Maximierung konfundiert. Permutations-Kalibrierung lässt lokale Struktur übrig, globalen Spektraltrend weitgehend nicht.' },
+  { t: 'Where Does Alignment Emerge and What Does It Mean? A Closer Look at the Platonic Representation Hypothesis', a: 'Herbst et al.', y: 2026, id: '2611.12869', cat: 'PRH', take: 'Capability-Alignment-Trend bleibt bei neueren Modellen und sauberen Captions, kreuzmodal aber deutlich unter same-modality.' },
+  { t: 'All Strong Chess AIs Are Alike: Evidence for the Platonic Representation Hypothesis', a: 'Litman & Sejnowski', y: 2026, id: '2612.09309', cat: 'PRH', take: 'Kontrollierte Domäne: Schach-KIs mit verschiedenen Architekturen/Zielen konvergieren, stitch-en mit einer linearen Abbildung (CNN↔Transformer) und alignen sich im Training.' },
+  { t: 'Platonic Representation Hypothesis on World Models', a: 'Li et al.', y: 2026, id: '2608.23720', cat: 'PRH', take: 'DINO-Weltmodelle mit verschiedenen Encodern konvergieren unter gemeinsamem prädiktivem Ziel und stitch-en mit begrenztem Verlust — Weltmodelle, nicht LLMs.' },
+  { t: 'Proving and Improving the Platonic Representation Hypothesis with JEPAs', a: 'Balestriero & LeCun', y: 2026, id: '2610.39302', cat: 'PRH', take: 'Platonic Theorem für JEPAs unter starken Annahmen (injektive Renderings, gemeinsame Positiva, Populationsoptimum). Nächster-Token-Vorhersage ist ein bad-view-JEPA.' },
+  { t: 'Proof of a perfect platonic representation hypothesis', a: 'Theorie-Notiz', y: 2025, id: '2507.01098', cat: 'PRH', take: 'Perfekte PRH in einem embedded deep linear network — mit einer Liste von Bedingungen, unter denen das Ergebnis bricht (Weight Decay, Label-Transforms, Saddles u. a.).' },
+  { t: 'Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task', a: 'Li, Hopkins, Bau, Viégas, Pfister, Wattenberg', y: 2023, id: '2210.13382', cat: 'Weltmodelle', take: 'OthelloGPT: nichtlineare Tile-Probes ~1,7 % Fehler, Interventionen/latent saliency zeigen kausale Steuerbarkeit. Legalitätsfehler 0,01 % synthetisch vs. 5,17 % Championship.' },
+  { t: 'Emergent Linear Representations in World Models of Self-Supervised Sequence Models', a: 'Nanda, Lee, Wattenberg', y: 2023, id: '2309.00941', cat: 'Weltmodelle', take: 'Komplementäre lineare „mein Stein vs. Gegner“-Repräsentation; ~99 % lineare Probes; Vektoraddition editiert den Zustand.' },
+  { t: 'Measuring Progress in Dictionary Learning for Language Model Interpretability with Board Game Models', a: 'Karvonen et al.', y: 2024, id: '2408.00113', cat: 'Weltmodelle', take: '500+ SAEs auf Othello/Schach: lineare Probes rekonstruieren Brettzustände besser (0,99/0,98) als SAEs (0,95/0,85). SAEs sind Hypothesengeneratoren.' },
+  { t: 'Evaluating the World Model Implicit in a Generative Model', a: 'Vafa et al.', y: 2024, id: '2406.03689', cat: 'Weltmodelle', take: 'Myhill-Nerode-Test: OthelloGPT 0,00 Kompression, 0,05 valide Spiele unter 10 % Zufalls-Detours (vs. 0,97 Simulator). Das gelernte Brett ist brüchig.' },
+  { t: 'Language Models Represent Space and Time', a: 'Gurnee & Tegmark', y: 2023, id: '2310.02207', cat: 'Weltmodelle', take: 'Lineare Raum-/Zeitkarten in Llama-2 (Welt-R² 0,911; US 0,864; NYC 0,359); einzelne space/time neurons. Statische semantische Geometrie, kein dynamisches Weltmodell.' },
+  { t: 'The Geometry of Truth: Emergent Linear Structure in LLM Representations of True/False Datasets', a: 'Marks & Tegmark', y: 2023, id: '2310.06824', cat: 'Weltmodelle', take: 'Lineare Truth-Richtungen, Cross-Dataset-Transfer und kausale Mediation; spätere Arbeiten zeigen Kontextsensitivität und Oberflächen-/„likely“-Konfunde.' },
+  { t: 'The Linear Representation Hypothesis and the Geometry of Large Language Models', a: 'Park, Choe, Veitch', y: 2023, id: '2311.03658', cat: 'Alignment', take: 'Formale Geometrie linearer Repräsentationen, kausaler innerer Produktbegriff, Konzepte als Richtungen — und die Grenzen dieser Sicht.' },
+  { t: 'Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability', a: 'Geiger et al.', y: 2023, id: '2301.04709', cat: 'Kausalität', take: 'Vereinheitlicht Activation/Path Patching, Mediation, Scrubbing, Circuit-Analyse und Steering als Interchange-Interventionen über SCMs.' },
+  { t: 'Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations', a: 'Geiger et al.', y: 2023, id: '2303.02536', cat: 'Kausalität', take: 'Distributed Alignment Search (DAS): lernt orthogonale Subspace-Alignments per Gradient statt Brute-Force — für verteilte/überlappende Codes.' },
+  { t: 'Towards Best Practices of Activation Patching in Language Models: Metrics and Methods', a: 'Zhang & Nanda', y: 2023, id: '2309.16042', cat: 'Kausalität', take: 'Systematische Analyse von Patching-Metriken (Logit-Diff, KL, Accuracy) und Methoden (Noising/Denoising, Symmetrie); Robustheit hängt stark von Metrik/Wahl ab.' },
+  { t: 'Is Localizing Features with Subspace Patches Faithful?', a: 'Makelov et al.', y: 2023, id: '2311.17030', cat: 'Probing-Kritik', take: 'Subspace-Patching kann eine Interpretability-Illusion erzeugen: hohe IIA/Recovery muss nicht heißen, dass der gelernte Subspace der kausale Mechanismus ist.' },
+  { t: 'Similarity of Neural Network Representations Revisited', a: 'Kornblith, Norouzi, Lee, Hinton', y: 2019, id: '1905.00414', cat: 'Alignment', take: 'CKA: kernel-basierte Ähnlichkeit mit Invarianz gegen orthogonale Transformationen und Isotropie; Grundlage fast aller PRH-/Layer-Vergleiche.' },
+  { t: 'Understanding Image Representations by Measuring Their Equivariance and Equivalence', a: 'Lenc & Vedaldi', y: 2015, id: '1411.5908', cat: 'Alignment', take: 'Stitching/Equivariance als funktionaler statt nur statistischer Vergleich: Kann ein lineares Mapping Repräsentationen ersetzen? Früher Vorläufer von Modell-Stitching.' },
+  { t: 'Revisiting Model Stitching to Compare Neural Representations', a: 'Bansal, Nakkiran, Sridharan', y: 2021, id: '2106.07682', cat: 'Alignment', take: 'Stitching testet funktionale Kompatibilität; Lernen der Stitch-Schicht kann Ähnlichkeit überschätzen und ist kein Isometrie-Beweis.' },
+  { t: 'Designing and Interpreting Probes with Control Tasks', a: 'Hewitt & Liang', y: 2019, id: '1909.03368', cat: 'Probing-Kritik', take: 'Selectivity/Control Tasks: Hohe Probe-Accuracy kann aus Probe-Kapazität und Oberflächenstatistik kommen; Kontrolltasks und Selektivitätsmetriken nötig.' },
+  { t: 'Information-Theoretic Probing with Minimum Description Length', a: 'Voita & Titov', y: 2020, id: '2003.12298', cat: 'Probing-Kritik', take: 'MDL-Probing misst, wie viel Information eine Probe wirklich über die Aufgabe hinaus braucht — weniger anfällig für Probe-Kapazität.' },
+  { t: 'An Interpretability Illusion for BERT', a: 'Bolukbasi et al.', y: 2021, id: '2104.07143', cat: 'Probing-Kritik', take: 'Probes/Cluster-Interpretationen können systematisch täuschen, wenn sie Oberflächenkorrelate oder künstliche Trainingsartefakte ausnutzen.' },
+  { t: 'Topology of Deep Neural Networks', a: 'Naitzat, Zhitnikov, Lim', y: 2020, id: '2004.06093', cat: 'Topologie/Morse', take: 'Betti-Zahlen der Datenrepräsentation sinken mit der Tiefe (β₀→1, βₖ→0); ReLU schneller als tanh; tiefe Netze verteilen topologische Änderungen.' },
+  { t: 'Tracking Representation Dynamics in Large Language Models with Persistent Homology', a: 'Malhotra et al.', y: 2026, id: '2606.19542', cat: 'Topologie/Morse', take: 'PH der Aktivierungsräume über Alignment-Finetuning: frühe Reorganisation, Zielunterschiede v. a. in Magnitude; Topologieänderung unterhalb der Verhaltensrauschgrenze.' },
+  { t: 'The Shape of Adversarial Influence: Characterizing LLM Latent Spaces with Persistent Homology', a: 'Fay et al.', y: 2025, id: '2505.20435', cat: 'Topologie/Morse', take: 'Adversariale Eingaben führen zu topologischer Kompression der Latent Spaces; 41-Feature-Summaries, Subsamples und Kontrollen.' },
+  { t: 'Local and Global Topological Complexity Measures of ReLU Neural Network Functions', a: 'Grigsby, Lindsey, Masden', y: 2022, id: '2204.06062', cat: 'Topologie/Morse', take: 'Rigorose PL-Morse-Theorie für ReLU-Netze: kanonischer polytopaler Komplex, H-Komplexität, endliche Berechenbarkeit — analysiert die Eingabe-Ausgabe-Funktion.' },
+  { t: 'Combinatorial Regularity for Relatively Perfect Discrete Morse Gradient Vector Fields of ReLU Neural Networks', a: 'Brooks & Masden', y: 2024, id: '2412.18005', cat: 'Topologie/Morse', take: 'Konstruiert relativ perfekte diskrete Morse-Gradientenfelder auf dem ReLU-Komplex: ein kritisches Cell pro PL-kritischem Vertex. Nicht über gelernte Repräsentationen.' },
+  { t: 'Understanding Deep Learning using Topological Dynamical Systems, Index Theory, and Homology', a: 'Basener', y: 2022, id: '2208.12562', cat: 'Topologie/Morse', take: 'Empirischer Proof-of-Concept: Index-Theorie/Poincaré-Hopf für Klassifikator-Gradientenflüsse auf MNIST; qualitativ, nicht zertifiziert Morse-Smale.' },
+  { t: 'The Intrinsic Dimension of Data Representations', a: 'Ansuini, Laio, Macke, Zoccolan', y: 2019, id: '1905.12784', cat: 'Topologie/Morse', take: 'ID ≪ Breite, hunchback-Profil über Layer; ID sagt Accuracy vorher; PCA-Dimension ist um Größenordnungen größer und kein ID-Schätzer.' },
+  { t: "Estimating the intrinsic dimension of datasets by a minimal neighborhood information", a: "Facco, d'Errico, Rodriguez, Laio", y: 2018, id: '1803.06992', cat: 'Topologie/Morse', take: 'TwoNN-Schätzer aus dem Verhältnis des zweiten zum ersten Nachbarabstand; extrem datensparsam, aber instabil bei regulären Gittern/kleinen n.' },
+  { t: 'Progress Measures for Grokking via Mechanistic Interpretability', a: 'Nanda, Chan, Lieberum, Smith, Steinhardt', y: 2023, id: '2301.05217', cat: 'Lernen & Gruppen', take: 'Modulare Addition: Fourier-/Clock-Algorithmus entsteht allmählich; Grokking = Circuit-Bildung + Cleanup, nicht plötzliche Emergenz.' },
+  { t: 'Grokking Modular Arithmetic', a: 'Gromov', y: 2023, id: '2301.02679', cat: 'Lernen & Gruppen', take: 'Analytische Fourier-Feature-Lösung für modulare Arithmetik; zeigt, warum lineare/trigonometrische Codes in Z_p naturally auftauchen.' },
+  { t: 'The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks', a: 'Zhong, Liu, Tegmark, Andreas', y: 2023, id: '2306.17844', cat: 'Lernen & Gruppen', take: 'Grokking modularer Addition hat mehrere Algorithmen (Clock vs. Pizza); Mechanismus ist seed-/datenabhängig — ein Algo ist nicht „der“ Mechanismus.' },
+  { t: 'Homomorphism AutoEncoder — Learning Group Structured Representations from Observed Transitions', a: 'Keurti et al.', y: 2022, id: '2207.12067', cat: 'Lernen & Gruppen', take: 'Lernt Gruppen-wirkende Repräsentationen aus beobachteten Transitionen durch ein Homomorphismus-Autoencoder-Ziel; direkte Verbindung zu unserem formalen Kern.' },
+  { t: 'Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations', a: 'Locatello et al.', y: 2019, id: '1811.12359', cat: 'Lernen & Gruppen', take: 'Unüberwachte Disentanglement ist ohne Induktionsbias unmöglich; Identifizierbarkeit braucht Auxiliarinformation oder Strukturannahmen.' },
+  { t: 'Variational Autoencoders and Nonlinear ICA: A Unifying Framework', a: 'Khemakhem, Kingma, Monti, Hyvärinen', y: 2020, id: '1907.04809', cat: 'Lernen & Gruppen', take: 'Nichtlineare ICA wird mit Auxiliarvariablen bis auf Permutation/Skalierung identifizierbar — ohne sie im Allgemeinen nicht.' },
+  { t: 'On Linear Identifiability of Learned Representations', a: 'Roeder, Metz, Kingma', y: 2021, id: '2007.00810', cat: 'Lernen & Gruppen', take: 'Diskriminative Repräsentationen sind (unter Bedingungen) bis auf lineare Transformation identifizierbar; Gauge-Freiheit ist linear, nicht willkürlich.' },
+  { t: 'Toy Models of Superposition', a: 'Elhage et al.', y: 2022, id: '2209.10652', cat: 'Lernen & Gruppen', take: 'Netze kodieren mehr Features als Dimensionen durch Überlagerung; lineare Probes können dann täuschen, und Feature-Richtungen sind nicht orthogonal.' },
+  { t: 'In-context Learning and Induction Heads', a: 'Olsson et al.', y: 2022, id: '2209.11895', cat: 'Lernen & Gruppen', take: 'Induction Heads entstehen in einer Phase des Trainings und korrelieren mit einem scharfen ICL-Sprung; Beispiel für mechanistische Trainingsdynamik.' },
+  { t: 'LoRA: Low-Rank Adaptation of Large Language Models', a: 'Hu et al.', y: 2021, id: '2106.09685', cat: 'Lernen & Gruppen', take: 'Low-Rank-Adapter für effizientes Finetuning; in Plato Probe für HF-Snapshots und Finetune-Diffs genutzt.' },
+  { t: 'Relative Representations Enable Zero-Shot Latent Space Communication', a: 'Moschella et al.', y: 2022, id: '2209.15430', cat: 'Alignment', take: 'Anker-Ähnlichkeiten entfernen Isometrie-/Skalen-Nuisance und erlauben Zero-Shot-Stitching zwischen Repräsentationen.' },
+  { t: 'Harnessing the Universal Geometry of Embeddings', a: 'Jha et al.', y: 2025, id: '2505.12540', cat: 'Alignment', take: 'vec2vec: unüberwachte Übersetzung zwischen Text-Embedding-Räumen via adversariales/zyklus-konsistentes Training; hohe Cosine-Werte, aber kein Isometrie-Beweis.' }
+];
+(function initLit() {
+  const grid = $('#litGrid'); if (!grid) return;
+  const cats = ['Alle', 'PRH', 'Weltmodelle', 'Kausalität', 'Topologie/Morse', 'Lernen & Gruppen', 'Alignment', 'Probing-Kritik'];
+  const filters = $('#litFilters'), search = $('#litSearch'), countEl = $('#litCount'), moreBtn = $('#litMore');
+  let cat = 'Alle', q = '', shown = 12;
+  filters.innerHTML = cats.map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+  function filtered() {
+    const qq = q.trim().toLowerCase();
+    return REFS.filter(r => (cat === 'Alle' || r.cat === cat) && (!qq || [r.t, r.a, r.take, r.cat, r.id].join(' ').toLowerCase().includes(qq)));
+  }
+  function render() {
+    const list = filtered();
+    const slice = list.slice(0, shown);
+    grid.innerHTML = slice.map(r => `<article class="lit-card">
+      <div class="lc-top"><h4><a href="https://arxiv.org/abs/${r.id}" target="_blank" rel="noopener">${r.t}</a></h4><span class="tag">${r.cat}</span></div>
+      <div class="authors">${r.a} · ${r.y}</div>
+      <p class="take">${r.take}</p>
+      <div class="lc-foot"><a class="arx" href="https://arxiv.org/abs/${r.id}" target="_blank" rel="noopener">arXiv:${r.id} ↗</a><span class="arx" style="color:var(--dim)">${r.cat}</span></div>
+    </article>`).join('');
+    countEl.textContent = `${Math.min(shown, list.length)} von ${list.length} gefilterten Quellen · ${REFS.length} insgesamt`;
+    moreBtn.style.display = shown < list.length ? 'inline-flex' : 'none';
+    moreBtn.textContent = `Mehr anzeigen (${Math.max(0, list.length - shown)} weitere)`;
+  }
+  filters.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    filters.querySelectorAll('button').forEach(x => x.classList.remove('active')); b.classList.add('active'); cat = b.dataset.cat; shown = 12; render();
+  }));
+  search.addEventListener('input', () => { q = search.value; shown = 12; render(); });
+  moreBtn.addEventListener('click', () => { shown += 12; render(); });
+  render();
+})();
+
+/* ---------- Tool terminal ---------- */
+(function initTool() {
+  const code = $('#termCode'); if (!code) return;
+  const TERM = {
+    gui: 'cd /workspace\nchmod +x plato_probe.py\nuv run plato_probe.py',
+    selftest: 'uv run plato_probe.py --self-test\n# 6/6 Gruppen: Regeln, Mathe/TDA, Tiny-Pipeline, Finetune, Grid/ModAdd/Othello, UI',
+    hf: 'uv run plato_probe.py --test-hf\n# 3/3: Architektur-Parität (GPT-2/Pythia/Llama/Qwen2), tiny-random-gpt2, LoRA',
+    check: 'uv run plato_probe.py --check-gui --port 7861'
+  };
+  const tabs = $('#termTabs'), copy = $('#termCopy');
+  let cur = 'gui';
+  function render() { code.textContent = TERM[cur]; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.term === cur)); }
+  tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { cur = b.dataset.term; render(); }));
+  copy.addEventListener('click', async () => {
+    const txt = TERM[cur];
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+    copy.textContent = 'Kopiert ✓'; setTimeout(() => copy.textContent = 'Kopieren', 1500);
+  });
+  render();
+})();
+
+window.addEventListener('load', () => { scatterViews.forEach(v => v.draw && v.draw()); });
+
+</script>
+</body>
+</html>
