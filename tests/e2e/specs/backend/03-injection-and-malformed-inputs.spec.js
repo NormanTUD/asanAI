@@ -65,7 +65,7 @@ test.describe('Injektionen, Sonderzeichen und Malformed Inputs', () => {
 		}
 	});
 
-	test('XSS-Payloads in URL-Parametern werden im Browser nicht ausgeführt', async ({ page }) => {
+	test('XSS-Schutz: URL-Parameter-Payloads werden sicher blockiert', async ({ page }) => {
 		test.setTimeout(240000);
 		page.__asanaiAllowBrowserErrors = true;
 		page.on('dialog', (dialog) => { dialog.dismiss().catch(() => {}); });

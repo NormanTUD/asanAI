@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "tests/e2e/build-test-graph.mjs",
-  "sourceHash": "9963b023a1666098ce70b0e4ae788d54f46dd4a41ffffc4d14201f4ac3eaffeb",
+  "sourceHash": "6915272e9076198ecc6579b64be3881eda0447391fa862dd69b36e8c2382fdef",
   "summary": {
     "specs": 34,
     "tests": 146,
@@ -504,7 +504,7 @@
           "id": "backend/03-injection-and-malformed-inputs.spec.js:68",
           "file": "backend/03-injection-and-malformed-inputs.spec.js",
           "line": 68,
-          "title": "XSS-Payloads in URL-Parametern werden im Browser nicht ausgeführt",
+          "title": "XSS-Schutz: URL-Parameter-Payloads werden sicher blockiert",
           "resources": [
             {
               "id": "zip-temp",
