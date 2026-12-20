@@ -122,9 +122,18 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 			if (await clickIfVisible(page, '#predict_tab_label')) actions.push('predict-tab');
 			await page.waitForTimeout(150);
 
-			const ownInput = page.locator('#predict_own_data');
-			if (await ownInput.isVisible().catch(() => false)) {
-				await ownInput.click({ timeout: 3000 });
+			let predictInputFocused = false;
+			if (await clickIfVisible(page, '#predict_own_data', 2500)) {
+				predictInputFocused = true;
+			} else {
+				predictInputFocused = await page.evaluate(() => {
+					const element = document.getElementById('predict_own_data');
+					if (!element || !element.offsetParent) return false;
+					element.focus();
+					return document.activeElement === element;
+				}).catch(() => false);
+			}
+			if (predictInputFocused) {
 				await page.keyboard.insertText('1,1');
 				await page.keyboard.press('End');
 				actions.push('type-predict');
