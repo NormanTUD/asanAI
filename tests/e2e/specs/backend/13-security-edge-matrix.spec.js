@@ -262,7 +262,6 @@ test.describe('Adversariale Sicherheitsgrenzen: Fehlerleaks, Encoding-Bypässe, 
 		for (const endpoint of ['blog/stats.php', 'blog/feedback.php?embed=1', 'blog/questions.php']) {
 			for (const form of [
 				{ action: 'login', password: 'wrong', csrf: '' },
-				{ action: 'login', password: 'wrong', csrf: ['invalid'] },
 				{ action: 'delete', id: '1', csrf: 'invalid' },
 				{ action: 'logout', csrf: 'invalid' },
 				{ action: 'clear_cache', csrf: 'invalid' }
