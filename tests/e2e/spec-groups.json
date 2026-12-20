@@ -11,6 +11,7 @@
     "backend/11-security-fuzzing-boundaries.spec.js",
     "backend/12-security-static-audit-and-browser.spec.js",
     "backend/13-security-edge-matrix.spec.js",
+    "backend/14-security-safety-advanced.spec.js",
     "frontend/09-full-training-csv-deep.spec.js"
   ]
 }
