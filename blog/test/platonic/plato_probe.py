@@ -64,13 +64,14 @@ BUILTIN_HF = [
     "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
     "hf-internal-testing/tiny-random-gpt2",
 ]
-SYNTH_TASKS = ["cyclic", "grid", "modadd", "othello4"]
+SYNTH_TASKS = ["cyclic", "grid", "points3d", "modadd", "othello4"]
 WORLD_DATASETS = SYNTH_TASKS + ["geo", "time", "anchors"]
 HF_ONLY_DATASETS = {"geo", "time", "anchors"}
 
 TINY_PRESETS = {
     "cyclic": dict(n_layer=2, n_head=4, n_embd=64, block_size=64, steps=300, lr=3e-3, batch=32, n_train=600, seq_len=24, n=23, seed_data=1234),
     "grid": dict(n_layer=2, n_head=4, n_embd=64, block_size=64, steps=600, lr=3e-3, batch=32, n_train=1200, seq_len=16, width=4, height=4, seed_data=2345),
+    "points3d": dict(n_layer=3, n_head=4, n_embd=64, block_size=64, steps=1200, lr=3e-3, batch=32, n_train=1400, n_points=20, size=4, seed_data=2789),
     "modadd": dict(n_layer=2, n_head=4, n_embd=64, block_size=32, steps=2000, lr=2e-3, batch=64, n_train=1400, p=7, seed_data=3456),
     "othello4": dict(n_layer=3, n_head=4, n_embd=96, block_size=64, steps=1000, lr=1.5e-3, batch=32, n_train=1600, size=4, seq_len=48, seed_data=4567),
 }
@@ -266,6 +267,26 @@ def make_cyclic_item(n: int, seq_len: int, rng: random.Random) -> Item:
     return Item(" ".join(words), words, anns)
 
 
+def make_points3d_item(size: int, n_points: int, rng: random.Random) -> Item:
+    x, y, z = rng.randrange(size), rng.randrange(size), rng.randrange(size)
+    dirs = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    words: list[str] = []
+    anns: list[dict[str, Any] | None] = []
+    scale = max(1, size - 1)
+    for t in range(n_points):
+        words.extend([str(x), str(y), str(z)])
+        anns.extend([None, None, None])
+        anns[-1] = dict(vars={"x": x, "y": y, "z": z, "cell": (z * size + y) * size + x}, geom=np.array([x / scale, y / scale, z / scale], dtype=float), primary=(z * size + y) * size + x)
+        if t + 1 < n_points:
+            opts = []
+            for dx, dy, dz in dirs:
+                nx, ny, nz = x + dx, y + dy, z + dz
+                if 0 <= nx < size and 0 <= ny < size and 0 <= nz < size:
+                    opts.append((nx, ny, nz))
+            x, y, z = rng.choice(opts)
+    return Item(" ".join(words), words, anns)
+
+
 def make_modadd_item(p: int, a: int, b: int) -> Item:
     c = (a + b) % p
     words = [str(a), str(b), "=", str(c)]
@@ -361,6 +382,9 @@ def dataset_spec(name: str, params: dict[str, Any] | None = None) -> dict[str, A
         w, h = int(p.get("width", 4)), int(p.get("height", 4))
         vars_ = {"x": w, "y": h, "cell": w * h}
         return dict(mode="class", probe_vars=["x", "y", "cell"], var_sizes=vars_, primary_var="cell", geom_dim=2, alphabet=["start", "u", "d", "l", "r"], geometry="grid", continuous=False)
+    if name == "points3d":
+        size = int(p.get("size", 4))
+        return dict(mode="regression", probe_vars=[], var_sizes={}, primary_var=None, geom_dim=3, alphabet=[str(i) for i in range(size)], geometry="lattice3d", continuous=True, size=size, n_points=int(p.get("n_points", 20)))
     if name == "modadd":
         m = int(p.get("p", 7))
         return dict(mode="class", probe_vars=["a", "b", "c"], var_sizes={"a": m, "b": m, "c": m}, primary_var="c", geom_dim=6, alphabet=[str(i) for i in range(m)] + ["="], geometry="circle", continuous=False, p=m)
@@ -429,6 +453,11 @@ def build_world_items(name: str, params: dict[str, Any], n_items: int, seed: int
         w, h = int(params.get("width", 4)), int(params.get("height", 4))
         seq_len = int(params.get("seq_len", 16))
         items = [make_grid_item(w, h, seq_len, rng) for _ in range(n_items)]
+        return items, meta
+    if name == "points3d":
+        size = int(params.get("size", 4))
+        n_points = int(params.get("n_points", 20))
+        items = [make_points3d_item(size, n_points, rng) for _ in range(n_items)]
         return items, meta
     if name == "modadd":
         p = int(params.get("p", meta["p"]))
@@ -1997,7 +2026,7 @@ def homomorphism_report(adapter: BaseAdapter, prepared: Prepared, probes: list[d
                         expected = np.array([((aa + 1) % p + bb) % p for aa in range(p) for bb in range(p)])
                         report["equivariance_decode_acc"] = float(np.mean(pc == expected))
         report["group"] = f"Z_{p} x Z_{p} (modadd)"
-    elif name in ("geo", "time"):
+    elif name in ("geo", "time", "points3d"):
         report["r2"] = pr.get("geom_r2", float("nan"))
         report["mae"] = pr.get("metrics", {}).get("mae", float("nan"))
         if decoded_geom is not None:
@@ -2009,7 +2038,33 @@ def homomorphism_report(adapter: BaseAdapter, prepared: Prepared, probes: list[d
                 report["distance_spearman"] = float(spearmanr(Dx[iu], Dg[iu]).statistic)
             except Exception:
                 pass
-        report["world"] = "geographic coordinates (lat, lon)" if name == "geo" else "birth year"
+        report["world"] = "geographic coordinates (lat, lon)" if name == "geo" else ("birth year" if name == "time" else "synthetic 3D lattice coordinates (x,y,z)")
+        if name == "points3d":
+            size = int(prepared.meta["size"])
+            scale = max(1, size - 1)
+            trans = [(a, a + 1) for a in range(len(prepared.samples) - 1) if prepared.samples[a].item_idx == prepared.samples[a + 1].item_idx and prepared.samples[a + 1].word_idx - prepared.samples[a].word_idx == 3]
+            if decoded_geom is not None and trans:
+                pred = np.rint(np.clip(np.asarray(decoded_geom, dtype=float) * scale, 0, scale)).astype(int)
+                ok_next = []
+                neigh_ok = []
+                for i, j in trans:
+                    tgt = (int(prepared.var_labels["x"][j]), int(prepared.var_labels["y"][j]), int(prepared.var_labels["z"][j]))
+                    cur = tuple(int(v) for v in pred[i])
+                    nxt = tuple(int(v) for v in pred[j])
+                    ok_next.append(nxt == tgt)
+                    neigh_ok.append(sum(abs(cur[k] - nxt[k]) for k in range(3)) == 1)
+                report["transition_acc"] = float(np.mean(ok_next))
+                report["lattice_neighbor_acc"] = float(np.mean(neigh_ok))
+                report["n_transitions"] = int(len(trans))
+            if len(trans) >= 12:
+                Xi = X[[i for i, j in trans]]
+                Xj = X[[j for i, j in trans]]
+                ntr = max(1, int(len(Xi) * 0.8))
+                if len(Xi) > ntr + 1:
+                    W = fit_linear_operator(Xi[:ntr], Xj[:ntr], lam=lam)
+                    P = Xi[ntr:] @ W
+                    r2n, _ = r2_score_dims(Xj[ntr:], P)
+                    report["linear_next_r2"] = float(r2n)
     elif name == "anchors":
         report["category_acc"] = float(pr.get("metrics", {}).get("mean_acc", float("nan")))
         report["world"] = "semantic anchors (categories)"
@@ -2785,8 +2840,8 @@ def fig_world_scatter(prepared: Prepared, details: dict[str, Any], report: dict[
         return _fig_base_layout(fig, "Welt-Dekodierung")
     dec = np.asarray(dec, dtype=float)
     g = min(dec.shape[1], prepared.geom.shape[1])
-    names = ["lat", "lon"] if prepared.dataset == "geo" else (["year"] if prepared.dataset == "time" else [f"dim{j}" for j in range(g)])
-    g = min(g, 2)
+    names = ["lat", "lon"] if prepared.dataset == "geo" else (["year"] if prepared.dataset == "time" else (["x", "y", "z"] if prepared.dataset == "points3d" else [f"dim{j}" for j in range(g)]))
+    g = min(g, 3)
     fig = make_subplots(rows=1, cols=g, subplot_titles=[f"{names[j]}: wahr vs. dekodiert" for j in range(g)])
     hov = hover_for_samples(prepared)
     for j in range(g):
@@ -2857,7 +2912,9 @@ def render_world_summary(adapter: BaseAdapter, prepared: Prepared, probes: list[
         lines.append(f"**Decode (fit auf allen Samples, optimistisch):** Mittel = `{fmt_metric(float(np.mean(vals)))}`, min = `{fmt_metric(float(np.min(vals)))}`, max = `{fmt_metric(float(np.max(vals)))}`")
         lines.append("")
     ds = prepared.dataset
-    if ds in ("geo", "time"):
+    if ds == "points3d":
+        lines.append("**Lesart:** Das Tiny-Modell liest eine Textfolge von 3D-Punkten als Koordinaten-Tripel (`x y z x y z ...`) und muss die nächsten Koordinaten vorhersagen. Geprüft wird, ob (i) die 3D-Koordinaten am jeweils dritten Token linear dekodierbar sind, (ii) die Distanzgeometrie der Hidden States mit der echten 3D-Geometrie korreliert (Spearman/Procrustes), (iii) dekodierte aufeinanderfolgende Punkte gitterbenachbart sind und (iv) ein linearer Next-Punkt-Operator existiert. Das ist eine kontrollierte 3D-Welt mit exakter Ground Truth; die Keyword-/Template- und Kapazitätsprobleme von `geo` entfallen, die Frage der Übertragbarkeit auf reale LLMs bleibt.")
+    elif ds in ("geo", "time"):
         r2 = pr.get("geom_r2", float("nan"))
         if np.isfinite(r2) and r2 > 0.5:
             lines.append("**Lesart:** Die lineare Dekodierung erklärt einen substanziellen Teil der Varianz der physischen Koordinaten auf gehaltenen Entitäten. Das ist Evidenz für eine lineare interne Karte der Weltkoordinaten (E1) und, bei erhaltener Distanzgeometrie, für strukturelle Nähe (E3) — kein Beweis für Platonische Formen.")
@@ -2956,6 +3013,7 @@ uv run plato_probe.py --host 0.0.0.0 --port 7860 --share
 |---|---|---|---|---|
 | `cyclic` (Z_23) | Wert v; geom = (cos,sin) | v → v+1 mod 23 | Sanity-Test für Pipeline; exakte Gruppenstruktur | Sequenz ist bigram-löslich; letztes Token ≈ Zustand. Kein tiefes Weltmodell. |
 | `grid` (4×4) | Position (x,y) nach akkumulierten Zügen; Start fest | Zug u/d/l/r, beschränkt | Zustand muss über Historie integriert werden; Randabhängigkeit | Nächster Zug ist uniform über legale Züge; Verteilung lernt Position, aber nur schwach (Entropie). Kommutator nur im Inneren exakt. |
+| `points3d` (4×4×4) | 3D-Position (x,y,z) als Text-Tripel `x y z x y z ...`; annotiert am dritten Wert | 6-Nachbarschafts-Random-Walk im Würfel | Kontrollierte 3D-Geometrie mit exakter Ground Truth; Probe-tauglich für Rotations-/Distanz-/Procrustes-Tests | Die Eingabe sind reine Textzahlen, keine Objektnamen; das Tiny-Modell kann die Punktverteilung auswendig lernen. Für reale LLMs dieselbe Prozedur auf Text-Punktlisten anwenden. |
 | `modadd` (Z_7) | a, b, c=a+b mod 7 am „=“-Token | algebraische Relation, keine Sequenztransition | Algebraische Struktur; Shift-Operatoren; Fourier/Kreis-Geometrie; Grokking-Literatur | Kleine p; mehrere Algorithmen/Seeds (Clock vs. Pizza); 49 Paare reichen für lineare Operatoren nur knapp; p=7 leicht, p=113 teuer. |
 | `othello4` (4×4) | Brett (16 Zellen, 3 Werte) + Seite am Zug | Othello-Regel inkl. Flips/Pass | Echte zustandsabhängige legale Züge; Brett-Rollout; OthelloGPT-Tradition | 4×4 ist klein; Pass/Spielende; lineare Zellprobes vs. nichtlineare Darstellung; 8×8 ist CPU-teuer. |
 | `geo` (45 Städte) | (lat, lon) | statisch | Physische Weltkoordinaten; direkter „Reality-Anker“ auf HF-Modellen | Kleine Modelle (GPT-2/Pythia-70M) wissen oft zu wenig; Template- und Tokenisierungsabhängigkeit; nur statische Karte, keine Dynamik. |
@@ -3111,11 +3169,12 @@ INSPECT_EXAMPLES = {
     "English (HF)": "The city of Paris is located at coordinates",
     "cyclic (Tiny)": "0 1 2 3 4 5 6 7 8 9",
     "grid (Tiny)": "start u r d l u r d l u r d",
+    "points3d (Tiny)": "1 2 3 2 2 3 2 1 3 2 0 3",
     "modadd (Tiny)": "3 4 = 0",
     "othello4 (Tiny)": "b1 a2 d3 c4 b1 a2 d3",
 }
 
-TASK_TO_EXAMPLE = {"cyclic": "cyclic (Tiny)", "grid": "grid (Tiny)", "modadd": "modadd (Tiny)", "othello4": "othello4 (Tiny)"}
+TASK_TO_EXAMPLE = {"cyclic": "cyclic (Tiny)", "grid": "grid (Tiny)", "points3d": "points3d (Tiny)", "modadd": "modadd (Tiny)", "othello4": "othello4 (Tiny)"}
 
 
 def ensure_demo_model() -> str | None:
@@ -3176,7 +3235,7 @@ def build_ui():
             btn_refresh = gr.Button("Modellliste aktualisieren")
 
             with gr.Accordion("Neues Tiny-Modell trainieren (CPU-freundlich)", open=True):
-                gr.Markdown("Trainiert einen kleinen GPT von Grund auf auf einer synthetischen Welt und speichert ihn als lokalen Run. Empfohlene Steps: `cyclic` 300 · `grid` 600 · `modadd` 2000 · `othello4` 1000. Laufzeit auf CPU ca. 10 s–2 min.")
+                gr.Markdown("Trainiert einen kleinen GPT von Grund auf auf einer synthetischen Welt und speichert ihn als lokalen Run. Empfohlene Steps: `cyclic` 300 · `grid` 600 · `points3d` 1200 · `modadd` 2000 · `othello4` 1000. Laufzeit auf CPU ca. 10 s–2 min.")
                 with gr.Row():
                     train_task = gr.Dropdown(choices=SYNTH_TASKS, value="grid", label="Welt / Aufgabe")
                     train_steps = gr.Number(value=600, precision=0, label="Trainingssteps")
@@ -3461,7 +3520,7 @@ def build_ui():
                 hover = hover_for_samples(prepared)
                 colors = prepared.primary if cont else prepared.primary.astype(int)
                 fig_pca = fig_pca_scatter(pc["scores"], colors, hover, continuous_color=cont, title=f"PCA Layer {li} — EVR: {', '.join(f'{x:.2f}' for x in pc['ratios'])}", dims=dims, labels=None, color_label=prepared.meta.get("primary_var") or "Weltwert")
-                if prepared.dataset in ("geo", "time"):
+                if prepared.dataset in ("geo", "time", "points3d"):
                     fig_hom = fig_world_scatter(prepared, details, report)
                 else:
                     fig_hom = fig_hom_bar(report)
@@ -3623,6 +3682,18 @@ def run_self_tests() -> bool:
             assert it.words[2] == "=" and c == (a + b) % 7
             ann = it.anns[2]
             assert ann and ann["vars"]["c"] == c and ann["geom"].shape == (6,)
+        pit, _ = build_world_items("points3d", {"size": 4, "n_points": 5}, 4, 6)
+        for it in pit:
+            assert len(it.words) == 15 and len(it.anns) == 15
+            pts = [(int(it.words[i]), int(it.words[i + 1]), int(it.words[i + 2])) for i in range(0, 15, 3)]
+            assert all(0 <= c < 4 for p in pts for c in p)
+            for t in range(len(pts) - 1):
+                assert sum(abs(pts[t][k] - pts[t + 1][k]) for k in range(3)) == 1
+            for t in range(len(pts)):
+                ann = it.anns[t * 3 + 2]
+                assert ann is not None and ann["geom"].shape == (3,)
+                assert (ann["vars"]["x"], ann["vars"]["y"], ann["vars"]["z"]) == pts[t]
+                assert it.anns[t * 3:t * 3 + 2] == [None, None] and it.words[t * 3:t * 3 + 3] == [str(pts[t][0]), str(pts[t][1]), str(pts[t][2])]
         for nm, expected in [("geo", len(CITIES)), ("time", len(FIGURES)), ("anchors", sum(len(v) for v in ANCHORS.values()))]:
             its, meta = build_world_items(nm, {}, 1, 1)
             assert len(its) == expected and all(it.anns[-1] is not None for it in its)
@@ -3723,7 +3794,7 @@ def run_self_tests() -> bool:
         assert len(fig.data) == 2
 
     def t_other_tasks() -> None:
-        for task, n_items in [("grid", 6), ("modadd", 98), ("othello4", 8)]:
+        for task, n_items in [("grid", 6), ("points3d", 6), ("modadd", 98), ("othello4", 8)]:
             preset = dict(TINY_PRESETS[task])
             meta = dataset_spec(task, preset)
             tok = TinyTokenizer(meta["alphabet"])
@@ -3736,19 +3807,22 @@ def run_self_tests() -> bool:
             rep, _ = homomorphism_report(ad, prep, probes, 1, lam=1.0)
             if task == "grid":
                 assert np.isfinite(rep["transition_acc"])
+            elif task == "points3d":
+                assert np.isfinite(rep["r2"]) and np.isfinite(rep["transition_acc"]) and np.isfinite(rep["lattice_neighbor_acc"])
             elif task == "modadd":
                 assert len(prep.samples) == 98 and np.isfinite(rep["relation_acc"])
                 assert all(k in rep for k in ("group_law_residual_A2_vs_AA", "commutator_residual_A_B", "equivariance_decode_acc"))
             else:
                 assert np.isfinite(rep["rollout_cell_acc"]) and "rollout_exact_acc" in rep
-            crep, _ = run_causal_patch(ad, prep)
-            assert len(crep["recovery"]) == 3 and np.all(np.isfinite(crep["recovery"]))
+            if task != "points3d":
+                crep, _ = run_causal_patch(ad, prep)
+                assert len(crep["recovery"]) == 3 and np.all(np.isfinite(crep["recovery"]))
 
     def t_ui_build() -> None:
         demo = build_ui()
         assert demo is not None
 
-    test("Regeln & synthetische Datensätze (Othello/Grid/Cyclic/ModAdd/Geo/Time/Anchors)", t_rules)
+    test("Regeln & synthetische Datensätze (Othello/Grid/Points3D/Cyclic/ModAdd/Geo/Time/Anchors)", t_rules)
     test("Mathematik: Ridge, CKA, Procrustes, PCA, TwoNN, Rips, Morse", t_math)
     test("Tiny-Training, Serialisierung, Layer-Capture, Probes, Homomorphismus, Patching, Topologie, Trajektorie", t_tiny_pipeline)
     test("Weitertrainieren & Modellvergleich/Diff", t_finetune_compare)
