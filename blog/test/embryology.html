@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embryology of a Language Model — interaktiv erklärt</title>
+<style>
+:root{
+  --bg:#05060c; --bg2:#080b16; --ink:#e9eefb; --muted:#98a5c2;
+  --line:rgba(160,180,255,.14);
+  --glass:linear-gradient(180deg,rgba(18,23,44,.72),rgba(10,12,24,.62));
+  --violet:#b388ff; --cyan:#2dd4bf; --blue:#4f8cff; --orange:#ff9f43;
+  --green:#3ddc97; --red:#ff5c7a; --pink:#f472b6; --yellow:#ffd43b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-family:var(--sans); overflow-x:hidden;
+  background:
+    radial-gradient(1200px 800px at 12% -8%,rgba(93,63,211,.24),transparent 62%),
+    radial-gradient(1000px 700px at 92% 6%,rgba(6,182,212,.14),transparent 60%),
+    radial-gradient(900px 900px at 50% 108%,rgba(244,114,182,.08),transparent 62%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:.045; mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:rgba(129,140,248,.4);color:#fff}
+a{color:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+section{position:relative;scroll-margin-top:76px;padding:96px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;font-size:.7rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:#9db0da;margin-bottom:16px
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,#818cf8,#22d3ee)}
+h2{
+  font-family:var(--serif);font-weight:500;font-size:clamp(2rem,4.6vw,3.7rem);
+  line-height:1.02;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance;
+  background:linear-gradient(105deg,#fff 10%,#dfe6ff 42%,#9be7f5 72%,#f9c3e4 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{color:var(--muted);font-size:clamp(.98rem,1.2vw,1.1rem);line-height:1.65;max-width:760px;margin:0 0 38px}
+.lead b{color:#dbe4fa;font-weight:600}
+.glass{
+  background:var(--glass);border:1px solid var(--line);border-radius:28px;
+  box-shadow:0 34px 90px -28px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:80;transition:background .3s,border-color .3s,backdrop-filter .3s;
+  border-bottom:1px solid transparent
+}
+nav.scrolled{background:rgba(5,6,12,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(160,180,255,.1)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--serif);font-size:1.08rem;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:9px;color:#f1f4ff}
+.logo-mark{width:26px;height:26px;border-radius:9px;background:conic-gradient(from 210deg,#818cf8,#22d3ee,#f472b6,#818cf8);box-shadow:0 0 22px rgba(129,140,248,.5);position:relative}
+.logo-mark::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#080b16}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:.82rem;color:#a7b4d2}
+.nav-links a{text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{padding:8px 14px;border:1px solid rgba(160,180,255,.22);border-radius:999px;color:#dfe6ff!important;background:rgba(129,140,248,.08)}
+@media(max-width:880px){.nav-links a:not(.nav-cta){display:none}}
+
+/* HERO */
+.hero{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;padding:120px 0 70px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;width:100%}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;padding:7px 13px;border-radius:999px;margin-bottom:26px;
+  border:1px solid rgba(160,180,255,.2);background:rgba(129,140,248,.08);font-size:.74rem;color:#b8c4e4;letter-spacing:.02em
+}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 12px #3ddc97;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+h1{
+  font-family:var(--serif);font-weight:500;font-size:clamp(3rem,8.2vw,6.7rem);line-height:.92;
+  letter-spacing:-.04em;margin:0 0 22px;text-wrap:balance;
+  background:linear-gradient(105deg,#fff 6%,#d6ddff 34%,#7fe9f5 62%,#f9a8d4 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(110,120,255,.18));
+}
+.hero-sub{color:#a8b5d3;font-size:clamp(1rem,1.35vw,1.16rem);line-height:1.65;max-width:560px;margin:0 0 30px}
+.hero-sub b{color:#e6ecff;font-weight:600}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:34px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;padding:13px 21px;
+  font-size:.86rem;font-weight:700;text-decoration:none;border:1px solid transparent;transition:transform .25s,box-shadow .25s,filter .25s,background .25s
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,#a5b4fc,#67e8f9 55%,#f9a8d4);color:#05060c;box-shadow:0 14px 38px -10px rgba(103,232,249,.5)}
+.btn-primary:hover{filter:brightness(1.07);box-shadow:0 18px 46px -10px rgba(103,232,249,.65)}
+.btn-ghost{background:rgba(255,255,255,.035);border-color:rgba(160,180,255,.2);color:#dbe4fa}
+.btn-ghost:hover{background:rgba(255,255,255,.07)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(160,180,255,.12);font-size:.72rem;color:#9eaccc;font-family:var(--mono)}
+.hero-art{position:relative;display:grid;place-items:center;min-height:460px}
+.orb{
+  position:relative;width:min(450px,82vw);aspect-ratio:1;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 42% 36%,#111a38 0%,#080c1c 48%,#04050b 84%);
+  border:1px solid rgba(160,180,255,.16);
+  box-shadow:0 0 0 1px rgba(255,255,255,.03),0 40px 100px -30px rgba(40,60,200,.55),inset 0 0 90px rgba(90,110,255,.14);
+  animation:orbFloat 9s ease-in-out infinite
+}
+@keyframes orbFloat{50%{transform:translateY(-10px)}}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 60px rgba(4,5,11,.85);pointer-events:none}
+#heroCanvas{width:100%;height:100%;display:block}
+.orb-ring{position:absolute;width:min(510px,94vw);aspect-ratio:1;border-radius:50%;border:1px dashed rgba(160,180,255,.14);animation:spin 60s linear infinite;pointer-events:none}
+.orb-ring::before{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:#67e8f9;box-shadow:0 0 14px #67e8f9}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.4;pointer-events:none;z-index:-1}
+.hero-blob.b1{width:340px;height:340px;background:#4338ca;top:2%;right:-6%}
+.hero-blob.b2{width:240px;height:240px;background:#0e7490;bottom:4%;left:-4%}
+.scroll-cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7f8fb3;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-cue span{width:1px;height:34px;background:linear-gradient(#7f8fb3,transparent);animation:cue 2s infinite}
+@keyframes cue{50%{opacity:.3;transform:scaleY(.6)}}
+@media(max-width:920px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero-art{min-height:340px;order:-1}
+  .orb{width:min(310px,72vw)}
+  h1{font-size:clamp(2.7rem,12vw,4.4rem)}
+  .scroll-cue{display:none}
+}
+
+/* IDEA CARDS */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.idea-card{padding:26px;border-radius:22px;position:relative;overflow:hidden;transition:transform .35s,border-color .35s}
+.idea-card:hover{transform:translateY(-5px);border-color:rgba(160,180,255,.28)}
+.idea-card::before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(160,180,255,.42),transparent)}
+.idea-num{font-family:var(--serif);font-size:2.6rem;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(160,180,255,.35);margin-bottom:16px}
+.idea-card h3{font-size:1.08rem;margin:0 0 8px;letter-spacing:-.01em}
+.idea-card p{margin:0;color:var(--muted);font-size:.87rem;line-height:1.62}
+.idea-card p b{color:#e3e9fb;font-weight:600}
+.idea-icon{position:absolute;right:20px;top:22px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1rem;border:1px solid rgba(160,180,255,.16);background:rgba(255,255,255,.03)}
+@media(max-width:800px){.cards-3{grid-template-columns:1fr}}
+
+/* SUSCEPTIBILITY */
+.sus-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.sus-panel{padding:28px;border-radius:22px}
+.formula{
+  font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.5rem);text-align:center;padding:20px 12px;margin:14px 0 20px;
+  border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(160,180,255,.12);letter-spacing:.01em;color:#e8edff
+}
+.formula sub{font-size:.65em}
+.mode-switch{display:flex;gap:8px;margin-bottom:14px}
+.mode-btn{flex:1;padding:11px 12px;border-radius:14px;border:1px solid rgba(160,180,255,.16);background:rgba(255,255,255,.025);color:#9fadd0;font-size:.8rem;font-weight:700;transition:.25s;text-align:center}
+.mode-btn small{display:block;font-weight:500;font-size:.68rem;opacity:.75;margin-top:3px;font-family:var(--mono)}
+.mode-btn.active[data-mode="neg"]{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.55);color:#9ff5ea;box-shadow:0 0 28px -8px rgba(45,212,191,.5)}
+.mode-btn.active[data-mode="pos"]{background:rgba(255,92,122,.12);border-color:rgba(255,92,122,.55);color:#ffb3c1;box-shadow:0 0 28px -8px rgba(255,92,122,.45)}
+.mode-explain{min-height:86px;color:var(--muted);font-size:.86rem;line-height:1.62}
+.mode-explain b{color:#e6ecff}
+.mode-explain .hl-neg{color:#7ff0e4}.mode-explain .hl-pos{color:#ff9dae}
+.head-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 8px}
+.head-cell{aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(160,180,255,.1);display:grid;place-items:center;font-family:var(--mono);font-size:.55rem;color:#8293b7;position:relative;overflow:hidden;transition:.3s}
+.head-cell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,35%);background:linear-gradient(to top,var(--c),transparent);opacity:0;transition:.3s}
+.head-cell.lit::after{opacity:.95}
+.head-cell.lit{border-color:var(--c);color:#fff;box-shadow:inset 0 0 18px -6px var(--c)}
+.head-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:#7182a6;margin-bottom:2px}
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;font-size:.72rem;color:#8d9cbd}
+.flow-row .fchip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(160,180,255,.12)}
+.flow-row em{color:#637296;font-style:normal}
+@media(max-width:820px){.sus-grid{grid-template-columns:1fr}}
+
+/* SERPENT VIZ */
+.viz-shell{padding:14px;border-radius:30px}
+.viz-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 6px 12px}
+.stage-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:220px}
+.stage-pill{padding:8px 11px;border-radius:999px;border:1px solid rgba(160,180,255,.14);background:rgba(255,255,255,.025);color:#93a2c3;font-size:.7rem;font-weight:700;letter-spacing:.02em;transition:.25s;white-space:nowrap}
+.stage-pill span{font-family:var(--mono);font-weight:500;opacity:.65;margin-left:3px}
+.stage-pill:hover{color:#dfe6ff;border-color:rgba(160,180,255,.3)}
+.stage-pill.active{background:rgba(129,140,248,.18);border-color:rgba(129,140,248,.62);color:#fff;box-shadow:0 0 26px -8px rgba(129,140,248,.65)}
+.play-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid rgba(103,232,249,.32);background:rgba(103,232,249,.08);color:#c7f9ff;font-size:.72rem;font-weight:700;transition:.25s}
+.play-btn:hover{background:rgba(103,232,249,.16);transform:translateY(-1px)}
+.play-btn svg{width:11px;height:11px}
+.ghost-btn{padding:8px 12px;border-radius:999px;border:1px solid rgba(160,180,255,.14);background:rgba(255,255,255,.025);color:#8f9fc1;font-size:.72rem;font-weight:600;transition:.25s}
+.ghost-btn.active{color:#dfe6ff;border-color:rgba(160,180,255,.36);background:rgba(160,180,255,.08)}
+.canvas-wrap{
+  position:relative;height:clamp(440px,58vw,650px);border-radius:22px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#0c1228 0%,#060813 60%,#03040a 100%);
+  border:1px solid rgba(150,170,255,.12);cursor:crosshair;touch-action:pan-y
+}
+#serpentCanvas{width:100%;height:100%;display:block}
+.canvas-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px rgba(3,4,10,.72);border-radius:22px}
+.hud{position:absolute;z-index:5;padding:10px 13px;border-radius:14px;background:rgba(5,7,14,.58);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:.72rem;color:#b8c4e2}
+.hud-tl{top:16px;left:16px;max-width:min(310px,55%)}
+.hud-kicker{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#8193b8;margin-bottom:3px}
+.hud-step{font-family:var(--mono);font-size:1.05rem;color:#f0f4ff;font-weight:600}
+.hud-step small{font-family:var(--sans);font-size:.64rem;color:#8292b2;font-weight:500;margin-left:3px}
+.hud-stage{font-size:.72rem;color:#b3c0de;margin-top:2px;font-weight:600}
+.hud-note{font-size:.67rem;color:#8797b8;line-height:1.45;margin-top:4px}
+.hud-tr{top:16px;right:16px;text-align:right;min-width:142px}
+.hud-tr .hud-label{font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:#8193b8;display:flex;justify-content:flex-end;gap:6px}
+.hud-tr .hud-label em{font-style:normal;opacity:.6;letter-spacing:0;text-transform:none}
+.meter{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:7px 0 7px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9f43,#f472b6);border-radius:999px;box-shadow:0 0 12px rgba(255,159,67,.65);transition:width .2s}
+.hud-tr .hud-static{font-size:.62rem;color:#7d8daf;line-height:1.5}
+.hud-tr .hud-static b{color:#b9c7e6;font-weight:600}
+.canvas-hint{position:absolute;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);font-size:.62rem;color:#71819f;letter-spacing:.02em;background:rgba(5,7,14,.45);padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.05);white-space:nowrap;pointer-events:none}
+.tooltip{
+  position:absolute;z-index:30;min-width:250px;max-width:310px;padding:12px 14px;border-radius:16px;
+  background:rgba(7,10,20,.94);border:1px solid rgba(160,180,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.7);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none;opacity:0;transition:opacity .15s;
+  font-size:.75rem;color:#c9d4ee
+}
+.tooltip.show{opacity:1}
+.tt-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.tt-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tt-head b{font-size:.78rem;color:#f0f4ff;letter-spacing:.01em}
+.tt-ex{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:#8696b8;background:rgba(255,255,255,.045);padding:2px 7px;border-radius:999px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-seq{font-family:var(--mono);font-size:.78rem;color:#aebbd8;background:rgba(255,255,255,.035);border:1px solid rgba(160,180,255,.1);border-radius:9px;padding:8px 10px;line-height:1.5;word-break:break-word}
+.tt-seq mark{background:rgba(255,255,255,.06);border:1px solid currentColor;border-radius:5px;padding:0 4px;color:inherit;font-weight:700}
+.tt-sushead{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 5px;font-size:.63rem;color:#8797b8;text-transform:uppercase;letter-spacing:.08em}
+.tt-sushead span{text-transform:none;letter-spacing:0;font-size:.58rem;opacity:.65}
+.tt-sus{display:flex;gap:2px;height:46px;align-items:stretch}
+.sb{flex:1;position:relative;background:rgba(255,255,255,.04);border-radius:2px;min-width:5px}
+.sb::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.16)}
+.sb i{position:absolute;left:0;right:0;border-radius:2px}
+.sb i.pos{bottom:50%;background:linear-gradient(to top,rgba(255,92,122,.7),#ffb199)}
+.sb i.neg{top:50%;background:linear-gradient(to bottom,rgba(45,212,191,.7),#9ff5ea)}
+.tt-axis{display:flex;justify-content:space-between;font-size:.56rem;color:#7585a8;margin-top:4px}
+.tt-note{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);font-size:.66rem;color:#8fe3c5}
+.tt-sdot{width:6px;height:6px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97}
+.viz-bottom{padding:12px 4px 2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.legend-item{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;
+  border:1px solid rgba(160,180,255,.14);background:rgba(255,255,255,.025);color:#a6b4d2;
+  font-size:.7rem;font-weight:600;transition:.22s;opacity:.4
+}
+.legend-item.active{opacity:1;color:#dbe4fa;border-color:rgba(160,180,255,.24)}
+.legend-item:hover{transform:translateY(-1px);border-color:rgba(160,180,255,.4)}
+.lg-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.lg-ex{font-family:var(--mono);font-size:.6rem;color:#7e8eb0;font-weight:500}
+.timeline-row{display:flex;align-items:center;gap:14px}
+.timeline-label{font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;color:#8193b8;white-space:nowrap}
+.timeline-main{flex:1;min-width:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:0
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(129,140,248,.65),rgba(45,212,191,.65) 55%,rgba(255,159,67,.65))}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(129,140,248,.65),rgba(45,212,191,.65) 55%,rgba(255,159,67,.65))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;margin-top:-6px;background:#f4f7ff;border:2px solid #818cf8;box-shadow:0 0 18px rgba(129,140,248,.8),0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f4f7ff;border:2px solid #818cf8;box-shadow:0 0 18px rgba(129,140,248,.8)}
+.timeline-ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;color:#7585a8;margin-top:-2px;padding:0 2px}
+@media(max-width:700px){
+  .canvas-wrap{height:460px}
+  .hud-tr{display:none}
+  .canvas-hint{display:none}
+  .hud-tl{max-width:72%}
+  .viz-toolbar{gap:6px}
+  .play-btn,.ghost-btn{font-size:.68rem;padding:7px 10px}
+}
+
+/* CIRCUIT SVG */
+.circuit-svg{width:100%;height:auto;display:block;overflow:visible}
+.c-arrow{fill:none;stroke-width:2.6;stroke-linecap:round;opacity:.1;transition:opacity .35s,filter .35s}
+.c-arrow.orange{stroke:#ff9f43}
+.c-arrow.cyan{stroke:#67e8f9}
+.c-arrow.dashed{stroke-dasharray:6 7;animation:dashMove 1.6s linear infinite}
+@keyframes dashMove{to{stroke-dashoffset:-26}}
+.c-group.on .c-arrow{opacity:.95;filter:drop-shadow(0 0 7px rgba(255,159,67,.6))}
+.c-group.on .c-arrow.cyan{filter:drop-shadow(0 0 8px rgba(103,232,249,.7))}
+.tbox{fill:rgba(255,255,255,.045);stroke:rgba(160,180,255,.22);stroke-width:1.2;transition:.3s}
+.ttext{fill:#dfe6fa;font-family:var(--mono);font-size:15px;font-weight:600}
+.tbox.hl{stroke:#ff9f43;fill:rgba(255,159,67,.16);filter:drop-shadow(0 0 8px rgba(255,159,67,.45))}
+.tbox.hl2{stroke:#67e8f9;fill:rgba(103,232,249,.14);filter:drop-shadow(0 0 8px rgba(103,232,249,.4))}
+.tbox.target{stroke:#ff9f43;fill:rgba(255,159,67,.12)}
+
+/* SCATTER (PC2 Verdickung) */
+.scatter{position:relative;height:112px;border-radius:13px;background:radial-gradient(ellipse at 50% 50%,rgba(255,159,67,.08),rgba(255,255,255,.015) 70%);border:1px solid rgba(160,180,255,.1);overflow:hidden}
+.scatter i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ff9f43;opacity:.62;box-shadow:0 0 6px rgba(255,159,67,.55);transform:translate(-50%,-50%)}
+.scatter i::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:rgba(255,159,67,.12)}
+.scatter::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.07)}
+
+/* FIN STEPS */
+.fin-steps{display:flex;flex-direction:column;gap:0;position:relative}
+.fin-step{display:flex;gap:14px;padding:0 0 17px;position:relative}
+.fin-step:last-child{padding-bottom:0}
+.fin-step::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:1px;background:linear-gradient(rgba(61,220,151,.35),rgba(61,220,151,.06))}
+.fin-step:last-child::before{display:none}
+.fin-step>i{width:11px;height:11px;border-radius:50%;flex:none;margin-top:4px;background:#0a1410;border:2px solid #3ddc97;box-shadow:0 0 12px rgba(61,220,151,.6);z-index:1}
+.fin-step div{display:flex;flex-direction:column;gap:3px}
+.fin-step b{font-size:.72rem;letter-spacing:.05em;color:#bfe9d7;font-family:var(--mono);font-weight:600}
+.fin-step span{font-size:.8rem;color:var(--muted);line-height:1.55}
+.space-meter{height:16px;border-radius:999px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);overflow:hidden}
+.space-fill{height:100%;background:linear-gradient(90deg,#34d399,#0f766e 55%,#022c22);border-radius:999px;transition:width .16s;box-shadow:0 0 14px rgba(52,211,153,.3)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat-card{padding:22px 22px 20px;border-radius:20px;transition:transform .35s,border-color .35s}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(160,180,255,.28)}
+.stat-num{font-family:var(--serif);font-size:clamp(2rem,4vw,2.9rem);line-height:1;letter-spacing:-.02em;background:linear-gradient(120deg,#fff,#b9c8ff 50%,#7fe9f5);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+.stat-label{font-size:.74rem;color:#8d9cbd;line-height:1.5}
+@media(max-width:800px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.stat-grid{grid-template-columns:1fr}}
+
+/* FAZIT */
+.vs-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs-row div{padding:14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(160,180,255,.1);display:flex;flex-direction:column;gap:5px}
+.vs-row b{font-size:.8rem}
+.vs-row span{font-size:.74rem;color:#8d9cbd;line-height:1.55}
+.limit-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.limit-list li{position:relative;padding-left:18px;font-size:.8rem;line-height:1.55;color:#93a2c3}
+.limit-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#ff9f43;box-shadow:0 0 8px rgba(255,159,67,.5)}
+.limit-list b{color:#dbe4fa;font-weight:600}
+@media(max-width:520px){.vs-row{grid-template-columns:1fr}}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(160,180,255,.1);padding:46px 0 60px;background:rgba(4,5,11,.6)}
+.footer-in{display:flex;justify-content:space-between;gap:30px;align-items:flex-start}
+.footer-note{font-size:.76rem;color:#8b9abd;line-height:1.65;margin:0 0 6px;max-width:620px}
+.footer-note a{color:#c7d4f4;text-decoration:underline;text-decoration-color:rgba(160,180,255,.35);text-underline-offset:3px}
+.footer-links{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.footer-links .btn{padding:10px 15px;font-size:.76rem}
+@media(max-width:700px){.footer-in{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="logo-mark"></span> Embryology of a LM</a>
+    <div class="nav-links">
+      <a href="#idee">Idee</a>
+      <a href="#serpent">Serpent</a>
+      <a href="#induktion">Induktion</a>
+      <a href="#fin">Spacing Fin</a>
+      <a href="#fazit">Fazit</a>
+      <a class="nav-cta" href="https://arxiv.org/abs/2508.00331" target="_blank" rel="noopener">Paper ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-blob b1"></div>
+    <div class="hero-blob b2"></div>
+    <div class="hero-copy">
+      <div class="hero-badge"><i></i> arXiv:2508.00331 · 1. August 2025 · Timaeus</div>
+      <h1>Embryology<br>of a Language<br>Model</h1>
+      <p class="hero-sub">Ein winziges Sprachmodell wird trainiert — und entwickelt dabei einen <b>Körperbau</b>. Diese Seite zeigt dir in 5 Minuten, wie Forscher:innen dem Modell beim <b>Erwachsenwerden</b> zusehen: mit 16 Suszeptibilitäten pro Token, UMAP und einem „Regenbogenserpent“.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#serpent">■ Serpent starten</a>
+        <a class="btn btn-ghost" href="https://arxiv.org/abs/2508.00331" target="_blank" rel="noopener">Original-Paper lesen ↗</a>
+      </div>
+      <div class="hero-chips">
+        <span class="chip">3M Parameter</span>
+        <span class="chip">2 Layer · 16 Heads</span>
+        <span class="chip">49.900 Schritte</span>
+        <span class="chip">4 Seeds</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="orb-ring"></div>
+      <div class="orb"><canvas id="heroCanvas"></canvas></div>
+    </div>
+  </div>
+  <div class="scroll-cue">scrollen <span></span></div>
+</header>
+
+<main>
+
+<!-- IDEE -->
+<section id="idee">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Die Idee in 30 Sekunden</div>
+      <h2>Ein Modell als Embryo</h2>
+      <p class="lead">Entwicklungsbiologen schauen sich an, welche Gene in welchen Zellen aktiv sind — und sehen dadurch, wie ein Organismus entsteht. Genau das machen die Autor:innen mit einem Sprachmodell: <b>Tokens sind die Zellen</b>, <b>Suszeptibilitäten sind die Genprofile</b>.</p>
+    </div>
+    <div class="cards-3">
+      <article class="glass idea-card reveal">
+        <div class="idea-icon" style="color:#b388ff">◈</div>
+        <div class="idea-num">01</div>
+        <h3>Tokens = Zellen</h3>
+        <p>Jedes Token <b>y</b> in einem Kontext <b>x</b> ist ein Datenpunkt: „Welches Token kommt als Nächstes?“</p>
+      </article>
+      <article class="glass idea-card reveal" style="transition-delay:.08s">
+        <div class="idea-icon" style="color:#2dd4bf">≈</div>
+        <div class="idea-num">02</div>
+        <h3>16 Suszeptibilitäten = Genprofil</h3>
+        <p>Für jeden der <b>16 Attention-Heads</b> misst man: Wie reagiert der Loss, wenn man nur diesen Head ein bisschen stört? 16 Zahlen = ein Profil.</p>
+      </article>
+      <article class="glass idea-card reveal" style="transition-delay:.16s">
+        <div class="idea-icon" style="color:#ff9f43">✦</div>
+        <div class="idea-num">03</div>
+        <h3>UMAP = Embryo-Mikroskop</h3>
+        <p>Alle 16-dimensionalen Profile werden in <b>2D</b> projiziert. Über die Trainingszeit sieht man, wie ein <b>Körperbau</b> entsteht.</p>
+      </article>
+    </div>
+
+    <div class="sus-grid">
+      <div class="glass sus-panel reveal">
+        <div class="eyebrow" style="margin-bottom:8px">Suszeptibilität</div>
+        <div class="formula">χ<sub>xy</sub><sup>C</sup> = −Cov<sub>β</sub>[ φ<sub>C</sub> , ℓ<sub>xy</sub> − L ]</div>
+        <div class="mode-switch" role="group" aria-label="Bedeutung der Suszeptibilität">
+          <button class="mode-btn active" data-mode="neg" type="button">χ &lt; 0 · Ausdruck<small>Expression</small></button>
+          <button class="mode-btn" data-mode="pos" type="button">χ &gt; 0 · Unterdrückung<small>Suppression</small></button>
+        </div>
+        <div class="mode-explain" id="modeExplain"></div>
+        <div class="flow-row">
+          <span class="fchip">Token xy</span><em>→</em><span class="fchip">16 Suszeptibilitäten</span><em>→</em><span class="fchip">1 Punkt im Serpent</span>
+        </div>
+      </div>
+      <div class="glass sus-panel reveal" style="transition-delay:.08s">
+        <div class="head-labels"><span>Layer 0 · Heads 0:0 – 0:7</span><span>Layer 1 · 1:0 – 1:7</span></div>
+        <div class="head-grid" id="headGrid"></div>
+        <div style="display:flex;justify-content:space-between;font-size:.64rem;color:#7d8daf;margin-top:2px">
+          <span>negative Balken = Ausdruck</span><span>positive Balken = Unterdrückung</span>
+        </div>
+        <p style="color:var(--muted);font-size:.8rem;line-height:1.6;margin:14px 0 0">Die Grafik ist ein <b style="color:#dbe4fa">schematisches</b> Beispielprofil: Klick oben zwischen Ausdruck und Unterdrückung umschalten. Negative Werte leuchten türkis, positive rosa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERPENT -->
+<section id="serpent">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Die Hauptattraktion</div>
+      <h2>Der Regenbogenserpent</h2>
+      <p class="lead">Jeder Punkt ist ein Token in seinem Kontext, eingefärbt nach Muster. Scrubbe durch das Training, schalte Muster in der Legende an/aus und <b>fahre mit der Maus über die Punkte</b>, um Kontext und Suszeptibilitätsprofil zu sehen.</p>
+    </div>
+    <div class="glass viz-shell reveal">
+      <div class="viz-toolbar">
+        <div class="stage-pills" id="stagePills">
+          <button class="stage-pill active" data-stage="0" type="button">LM1 <span>· 900</span></button>
+          <button class="stage-pill" data-stage="1" type="button">LM3 <span>· 9k</span></button>
+          <button class="stage-pill" data-stage="2" type="button">LM4 <span>· 17,5k</span></button>
+          <button class="stage-pill" data-stage="3" type="button">LM5 <span>· 49,9k</span></button>
+        </div>
+        <button class="play-btn" id="playBtn" type="button">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l8 5-8 5z" fill="currentColor"/></svg>
+          <span>Entwicklung abspielen</span>
+        </button>
+        <button class="ghost-btn active" id="anatomyToggle" type="button">Anatomie</button>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="serpentCanvas"></canvas>
+        <div class="hud hud-tl">
+          <div class="hud-kicker">Checkpoint</div>
+          <div class="hud-step"><span id="hudStep">900</span><small>Schritte</small></div>
+          <div class="hud-stage" id="hudStage">LM1 · Bigramme</div>
+          <div class="hud-note" id="hudNote">Noch dünn und farblich durcheinander.</div>
+        </div>
+        <div class="hud hud-tr">
+          <div class="hud-label">Induktion <em>schematisch</em></div>
+          <div class="meter"><i id="indMeter"></i></div>
+          <div class="hud-static">PC1-Varianz<br><b>98,8% → 95,2%</b></div>
+        </div>
+        <div class="canvas-hint">Maus über den Serpent · Legende anklicken zum Filtern</div>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <div class="viz-bottom">
+        <div class="legend" id="legend"></div>
+        <div class="timeline-row">
+          <span class="timeline-label">Training</span>
+          <div class="timeline-main">
+            <input type="range" id="timeline" min="0" max="300" value="0" step="1" aria-label="Trainingsfortschritt">
+            <div class="timeline-ticks"><span>900</span><span>9.000</span><span>17.500</span><span>49.900</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="induktion">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Bekannt — aber jetzt sichtbar</div>
+      <h2>Induktion &amp; Verdickung</h2>
+      <p class="lead">Der Induktions-Schaltkreis ist ein bekannter Star der Mechanistic Interpretability: Er erkennt wiederholte Bigramme wie „the cat … the cat“ und sagt das zweite „cat“ voraus. Im Serpent sieht man ihn <b>dick werden</b>.</p>
+    </div>
+    <div class="cards-3" style="margin-bottom:16px">
+      <div class="glass idea-card reveal" style="grid-column:span 2;padding:26px">
+        <div class="eyebrow" style="margin-bottom:14px">Schaltkreis · klickbare Schritte</div>
+        <div class="step-chips" id="circuitSteps" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="stage-pill active" data-cstep="0" type="button">1 · Bigramm merken</button>
+          <button class="stage-pill" data-cstep="1" type="button">2 · „the“ matchen</button>
+          <button class="stage-pill" data-cstep="2" type="button">3 · „cat“ kopieren</button>
+        </div>
+        <div class="head-labels" style="margin-bottom:8px">
+          <span>Layer 0: <b style="color:#ffb27a">0:1 &amp; 0:4</b> (previous-token) · <b style="color:#ffb27a">0:5</b> (current-token)</span>
+          <span>Layer 1: <b style="color:#7fe9f5">1:6 &amp; 1:7</b> (induction)</span>
+        </div>
+        <svg class="circuit-svg" viewBox="0 0 640 250" role="img" aria-label="Induktions-Schaltkreis mit Tokens the cat sat on the cat">
+          <defs>
+            <marker id="headO" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#ff9f43"/></marker>
+            <marker id="headC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#67e8f9"/></marker>
+          </defs>
+          <!-- bigram arrows -->
+          <g class="c-group" data-group="bigram">
+            <path class="c-arrow orange" d="M104 166 C104 112 188 112 188 166" marker-end="url(#headO)"/>
+            <path class="c-arrow orange" d="M440 166 C440 112 524 112 524 166" marker-end="url(#headO)"/>
+          </g>
+          <!-- match arrow -->
+          <g class="c-group" data-group="match">
+            <path class="c-arrow orange" d="M440 150 C440 34 104 34 104 150" marker-end="url(#headO)"/>
+          </g>
+          <!-- copy arrow -->
+          <g class="c-group" data-group="copy">
+            <path class="c-arrow cyan dashed" d="M188 166 C258 68 454 68 524 166" marker-end="url(#headC)"/>
+          </g>
+          <!-- tokens -->
+          <g class="c-tokens">
+            <rect class="tbox" x="70" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="104" y="198" text-anchor="middle">the</text>
+            <rect class="tbox" x="154" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="188" y="198" text-anchor="middle">cat</text>
+            <rect class="tbox" x="238" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="272" y="198" text-anchor="middle">sat</text>
+            <rect class="tbox" x="322" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="356" y="198" text-anchor="middle">on</text>
+            <rect class="tbox" x="406" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="440" y="198" text-anchor="middle">the</text>
+            <rect class="tbox target" x="490" y="170" width="68" height="44" rx="11"/>
+            <text class="ttext" x="524" y="198" text-anchor="middle" style="fill:#ffb27a">cat</text>
+          </g>
+        </svg>
+        <div class="mode-explain" id="circuitExplain" style="min-height:58px;margin-top:8px"></div>
+      </div>
+      <div class="glass idea-card reveal" style="transition-delay:.08s;padding:26px">
+        <div class="eyebrow" style="margin-bottom:8px">Verdickung</div>
+        <h3 style="font-size:1rem;margin:0 0 4px">PC2-Streuung der Induktions-Tokens</h3>
+        <div style="display:flex;align-items:center;gap:10px;margin:16px 0 8px">
+          <div style="flex:1;text-align:center">
+            <div style="font-family:var(--serif);font-size:1.9rem;color:#ffb27a">2,3%</div>
+            <div style="font-size:.62rem;color:#8193b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Schritt 9.000</div>
+            <div class="scatter" id="scatterThin"></div>
+          </div>
+          <div style="font-size:1.2rem;color:#637296">→</div>
+          <div style="flex:1;text-align:center">
+            <div style="font-family:var(--serif);font-size:1.9rem;color:#ffd43b">6,4%</div>
+            <div style="font-size:.62rem;color:#8193b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Schritt 17.500</div>
+            <div class="scatter" id="scatterThick"></div>
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:.8rem;line-height:1.6;margin:12px 0 0">Zwischen LM3 und LM4 trennen sich Induktions-Tokens ventral von den anderen Mustern. Der Serpent wird <b style="color:#ffb27a">dick</b> — kein UMAP-Artefakt, sondern echte Struktur in den Suszeptibilitäten.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fin">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Der neue Fund</div>
+      <h2>Der Spacing Fin</h2>
+      <p class="lead">Die auffälligste <b>neue</b> Struktur: ein grüner Flossenstummel, der aus dem Bauch ragt. Er besteht aus Leerzeichen-Tokens — und je weiter außen ein Punkt liegt, desto mehr Leerzeichen stehen in seinem Kontext davor. <b>Bis zu 665.</b></p>
+    </div>
+    <div class="sus-grid">
+      <div class="glass sus-panel reveal" style="padding:18px">
+        <div class="fin-stage" id="finStage" style="position:relative;height:330px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#0c1228,#05060d 75%);border:1px solid rgba(150,170,255,.1)">
+          <canvas id="finCanvas" style="width:100%;height:100%;display:block"></canvas>
+          <div style="position:absolute;top:10px;left:12px;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#6f80a3;background:rgba(5,7,14,.5);padding:4px 8px;border-radius:999px">Fin · schematische Punktwolke</div>
+        </div>
+        <div style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:.72rem;color:#9fadd0;margin-bottom:4px">
+            <span>Mindestens <b id="spaceThreshold" style="color:#86efac;font-family:var(--mono)">0</b> Leerzeichen davor</span>
+            <span id="spaceCount" style="font-family:var(--mono);color:#7d8daf">0 / 0 Punkte</span>
+          </div>
+          <input type="range" id="spaceSlider" min="0" max="665" value="0" step="1" aria-label="Mindestanzahl Leerzeichen vor dem Token">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:.58rem;color:#6f80a3;margin-top:-2px"><span>0</span><span>665</span></div>
+          <div class="space-meter" style="margin-top:14px"><div class="space-fill" id="spaceFill" style="width:0%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.64rem;color:#7d8daf;margin-top:6px">
+            <span>Kontext endet mit <b id="spaceNum" style="color:#86efac">0</b> Leerzeichen</span>
+            <span style="font-family:var(--mono)">… ␣␣␣ <b style="color:#86efac;border:1px solid #3ddc97;border-radius:4px;padding:0 3px">␣</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="glass sus-panel reveal" style="transition-delay:.08s">
+        <div class="eyebrow" style="margin-bottom:10px">Entwicklung des Fins</div>
+        <div class="fin-steps">
+          <div class="fin-step"><i></i><div><b>LM1 · 900</b><span>Leerzeichen-Tokens liegen noch gleichmäßig entlang der ganzen Körperachse.</span></div></div>
+          <div class="fin-step"><i></i><div><b>LM3 · 9.000</b><span>Ein Cluster aus Leerzeichen löst sich vom Hauptkörper ab.</span></div></div>
+          <div class="fin-step"><i></i><div><b>LM4 · 17.500</b><span>Der Cluster ist wieder angeheftet — zuerst am hinteren Ende.</span></div></div>
+          <div class="fin-step"><i></i><div><b>LM5 · 49.900</b><span>Der Fin hängt zusätzlich am vorderen Ende. Außen: „Wüste“ aus hunderten Leerzeichen.</span></div></div>
+        </div>
+        <div style="margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(61,220,151,.06);border:1px solid rgba(61,220,151,.18);font-size:.8rem;line-height:1.6;color:#a9c9bd">
+          <b style="color:#9ff5da">Was heißt das?</b> Das Modell scheint Leerzeichen zu unterscheiden und zu <b style="color:#c7f9e9">zählen</b> — über viele Heads verteilt. Einen vollständigen mechanistischen Schaltkreis dafür haben die Autor:innen noch nicht.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zahlen">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Zahlen, die hängen bleiben</div>
+      <h2>Das Paper in Zahlen</h2>
+    </div>
+    <div class="stat-grid reveal">
+      <div class="glass stat-card"><div class="stat-num" data-count="3" data-decimals="0" data-suffix="M">3M</div><div class="stat-label">Parameter · 2 Layer · nur Attention</div></div>
+      <div class="glass stat-card"><div class="stat-num" data-count="16" data-decimals="0">16</div><div class="stat-label">Attention-Heads (2 × 8) = 16 Suszeptibilitäten</div></div>
+      <div class="glass stat-card"><div class="stat-num" data-count="5000" data-decimals="0">5.000</div><div class="stat-label">Tokens im Vokabular (verkürzter GPT-2 Tokenizer)</div></div>
+      <div class="glass stat-card"><div class="stat-num" data-count="49900" data-decimals="0">49.900</div><div class="stat-label">Trainingsschritte auf einem Pile-Subset</div></div>
+      <div class="glass stat-card"><div class="stat-num" data-count="95.2" data-decimals="1" data-suffix="%">95,2%</div><div class="stat-label">Varianz in PC1 am Ende (98,8% am Anfang)</div></div>
+      <div class="glass stat-card"><div class="stat-num" data-count="665" data-decimals="0">665</div><div class="stat-label">max. Leerzeichen vor einem Fin-Token</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="fazit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Fazit</div>
+      <h2>Drei Dinge mitnehmen</h2>
+    </div>
+    <div class="cards-3" style="margin-bottom:16px">
+      <div class="glass idea-card reveal"><div class="idea-icon" style="color:#b388ff">1</div><h3>Körperbau statt Zufall</h3><p>Training formt klare Achsen: <b>hinten↔vorne</b> = globaler Ausdruck/Unterdrückung, <b>oben↔unten</b> = Induktions-Schaltkreis.</p></div>
+      <div class="glass idea-card reveal" style="transition-delay:.08s"><div class="idea-icon" style="color:#3ddc97">2</div><h3>Neue Struktur gefunden</h3><p>Der <b>Spacing Fin</b> war vorher unbekannt. Suszeptibilitäts-Landkarten können also nicht nur Bekanntes bestätigen, sondern Neues entdecken.</p></div>
+      <div class="glass idea-card reveal" style="transition-delay:.16s"><div class="idea-icon" style="color:#f472b6">3</div><h3>Universeller Bauplan</h3><p>Alle <b>4 Seeds</b> entwickeln einen erstaunlich ähnlichen Körperbau — trotz anderer Heads und Initialisierungen.</p></div>
+    </div>
+    <div class="sus-grid">
+      <div class="glass sus-panel reveal">
+        <div class="eyebrow" style="margin-bottom:10px">Zwei Blickwinkel</div>
+        <div class="vs-row"><div><b style="color:#ffb27a">Schaltkreis-Jagd</b><span>„Welcher Head macht was?“ — gezielt, mechanistisch, lokal.</span></div><div><b style="color:#7fe9f5">Strukturelle Inferenz</b><span>„Welche Komponenten reagieren gemeinsam auf welche Muster?“ — global, ko-variationsbasiert, wie Genmodule in der Biologie.</span></div></div>
+        <p style="font-size:.78rem;color:#8797b8;line-height:1.6;margin:14px 0 0">Die Autor:innen sehen beide Methoden als <b style="color:#dbe4fa">komplementär</b>: Erst den Fin finden, dann mechanistisch sezieren.</p>
+      </div>
+      <div class="glass sus-panel reveal" style="transition-delay:.08s">
+        <div class="eyebrow" style="margin-bottom:10px">Ehrlich bleiben · Grenzen</div>
+        <ul class="limit-list">
+          <li>Nur <b>3M Parameter</b>, 2 Layer, attention-only — skaliert das auf große LLMs?</li>
+          <li><b>UMAP</b> verzerrt globale Distanzen; die „Anatomie“ ist eine Visualisierungshilfe, kein Beweis.</li>
+          <li>Die Prominenz des <b>Spacing Fin</b> hängt stark vom Tokenizer ab.</li>
+          <li>Der <b>Mechanismus</b> des Fin ist noch nicht erklärt.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <div>
+      <div class="logo" style="margin-bottom:8px"><span class="logo-mark"></span> Embryology of a Language Model</div>
+      <p class="footer-note">Basierend auf Wang, Baker, Gordon &amp; Murfet (2025), <a href="https://arxiv.org/abs/2508.00331" target="_blank" rel="noopener">arXiv:2508.00331</a> · CC BY 4.0.</p>
+      <p class="footer-note" style="opacity:.7">Die interaktive Visualisierung ist eine <b>schematische Rekonstruktion</b> der Paper-Befunde, keine echten UMAP-Daten. Tooltip-Vektoren und Punktwolken sind illustrativ.</p>
+    </div>
+    <div class="footer-links">
+      <a class="btn btn-ghost" href="https://arxiv.org/abs/2508.00331" target="_blank" rel="noopener">Abstract ↗</a>
+      <a class="btn btn-ghost" href="https://arxiv.org/html/2508.00331" target="_blank" rel="noopener">HTML-Version ↗</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const TAU = Math.PI*2;
+function mulberry32(a){
+  return function(){
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- patterns ---------- */
+const ORDER = ['word_start','word_part','word_end','induction','spacing','delimiter','formatting','numeric'];
+const PATTERN_INFO = {
+  word_start:{label:'Wortanfang', color:'#b388ff', ex:'␣The', weight:13, seq:'… ␣<mark>The</mark>'},
+  word_part:{label:'Wortteil', color:'#2dd4bf', ex:'␣Sne·d', weight:18, seq:'␣Sne<mark>d</mark> · ␣ta<mark>ble</mark>'},
+  word_end:{label:'Wortende', color:'#4f8cff', ex:'…nces␣', weight:24, seq:'␣differe<mark>nces␣</mark>'},
+  induction:{label:'Induction', color:'#ff9f43', ex:'the cat…the cat', weight:12, seq:'␣the␣cat … ␣the␣<mark>cat</mark>'},
+  spacing:{label:'Leerzeichen', color:'#3ddc97', ex:'␣ · ␣\\n', weight:12, seq:'… ␣<mark>␣</mark> · ␣<mark>\\n</mark>'},
+  delimiter:{label:'Delimiter', color:'#ff5c7a', ex:') · ];', weight:10, seq:'␣<mark>)</mark> · ␣<mark>];</mark>'},
+  formatting:{label:'Formatierung', color:'#f472b6', ex:'. · //', weight:6, seq:'␣<mark>.</mark> · ␣<mark>//</mark>'},
+  numeric:{label:'Numerisch', color:'#ffd43b', ex:'2024', weight:5, seq:'␣<mark>2024</mark> · ␣<mark>14</mark>'}
+};
+const TOTAL_W = ORDER.reduce((s,k)=>s+PATTERN_INFO[k].weight,0);
+const STEPS = [900, 9000, 17500, 49900];
+const STAGE_NAMES = ['LM1 · Bigramme','LM3 · Previous-Token','LM4 · Induktion','LM5 · Reifung'];
+const STAGE_NOTES = [
+  'Noch dünn und farblich durcheinander.',
+  'Farben sortieren sich; ein Leerzeichen-Cluster löst sich ab.',
+  'Induktion trennt sich ventral; der Serpent wird dick.',
+  'Fertiger Körperbau mit Spacing Fin.'
+];
+
+/* ---------- procedural serpent shape ---------- */
+const centerY = x => -0.015 + 0.07*Math.sin(2.4*x + 0.2);
+const bodyHalf = x => 0.20*Math.pow(Math.max(0.03, 1 - 0.82*x*x), 0.62) + 0.02;
+
+function finalFin(q,h){
+  const rootX = -0.55 + ((q+1)/2)*1.0;
+  const rootY = centerY(rootX) - bodyHalf(rootX)*0.82;
+  const maxD = 0.68*(1 - 0.68*q*q) + 0.08;
+  return {
+    x: rootX + 0.16*h*q*(1 - 0.25*Math.abs(q)),
+    y: rootY - h*maxD
+  };
+}
+function attachedFin(q,h){
+  const rootX = -0.86 + ((q+1)/2)*0.6;
+  const rootY = centerY(rootX) - bodyHalf(rootX)*0.8;
+  return {
+    x: rootX + 0.16*h*q,
+    y: rootY - h*(0.58*(1 - 0.55*q*q) + 0.08)
+  };
+}
+
+/* ---------- seeded points ---------- */
+const rng = mulberry32(20250801);
+const N = 2400;
+const points = [];
+
+function makeSus(pattern, fin, h){
+  const v = Array.from({length:16}, () => (rng()*2-1)*0.12);
+  const addAll = (a,j=0.12) => { for(let i=0;i<16;i++) v[i] += a + (rng()*2-1)*j; };
+  if(pattern === 'word_start') addAll(0.42, 0.16);
+  else if(pattern === 'delimiter') addAll(-0.32, 0.14);
+  else if(pattern === 'word_end'){
+    for(let i=0;i<8;i++) v[i] += -0.28 + (rng()*2-1)*0.12;
+    for(let i=8;i<16;i++) v[i] += -0.12 + (rng()*2-1)*0.25;
+  } else if(pattern === 'induction'){
+    addAll(0.20, 0.12);
+    v[1]  = -0.78 + (rng()*2-1)*0.08;
+    v[4]  = -0.72 + (rng()*2-1)*0.08;
+    v[5]  = -0.45 + (rng()*2-1)*0.08;
+    v[14] = -0.78 + (rng()*2-1)*0.07;
+    v[15] = -0.72 + (rng()*2-1)*0.08;
+  } else if(pattern === 'numeric'){
+    for(let i=0;i<8;i++) v[i] += -0.18 + (rng()*2-1)*0.1;
+    for(let i=8;i<16;i++) v[i] += 0.25 + (rng()*2-1)*0.12;
+  } else if(pattern === 'spacing'){
+    const t = fin ? h : 0;
+    for(let i=0;i<16;i++) v[i] += -0.30 + 0.15*(rng()*2-1);
+    v[2]  += 0.45*t;
+    v[6]  += 0.35*t;
+    v[10] -= 0.35*t;
+    v[12] -= 0.40*t;
+  } else if(pattern === 'formatting'){
+    for(let i=0;i<16;i++) v[i] += (i<8 ? 0.14 : -0.12) + (rng()*2-1)*0.16;
+  } else {
+    for(let i=0;i<8;i++) v[i] += -0.16 + (rng()*2-1)*0.12;
+    for(let i=8;i<16;i++) v[i] += 0.14 + (rng()*2-1)*0.12;
+  }
+  return v.map(x => clamp(x,-1,1));
+}
+
+for(let id=0; id<N; id++){
+  let r = rng()*TOTAL_W, pattern = ORDER[0];
+  for(const k of ORDER){ r -= PATTERN_INFO[k].weight; if(r <= 0){ pattern = k; break; } }
+  const info = PATTERN_INFO[pattern];
+  let fin = false, h = 0, s = 0;
+  let keys, color = info.color;
+
+  if(pattern === 'spacing' && rng() < 0.72){
+    fin = true;
+    h = Math.pow(rng(), 0.85);
+    s = Math.min(665, Math.round(665 * Math.pow(h, 1.45) * (0.72 + 0.28*rng())));
+    const q = rng()*2 - 1;
+    const f3 = finalFin(q,h);
+    const f2 = attachedFin(q,h);
+    const f1 = {
+      x: -0.46 + q*0.25 + h*0.04*q + (rng()*2-1)*0.03,
+      y: -0.58 - h*0.20 + q*0.03 + (rng()*2-1)*0.025
+    };
+    const ex = (rng()*2-1)*0.84;
+    const ey = centerY(ex)*0.15 + (rng()*2-1)*0.045;
+    keys = [{x:ex,y:ey}, f1, f2, f3];
+    color = `hsl(${162 - 10*h} ${85 - 24*h}% ${67 - 35*h}%)`;
+  } else {
+    let fx;
+    switch(pattern){
+      case 'word_start': fx = 0.50 + rng()*0.43; break;
+      case 'delimiter':  fx = -0.93 + rng()*0.36; break;
+      case 'numeric':    fx = -0.46 + rng()*0.88; break;
+      case 'induction':  fx = -0.10 + rng()*0.62; break;
+      case 'word_end':   fx = -0.62 + rng()*1.52; break;
+      case 'word_part':  fx = -0.55 + rng()*1.12; break;
+      case 'formatting': fx = 0.00 + rng()*0.90; break;
+      default:           fx = -0.82 + rng()*0.58; break; /* spacing ordinary */
+    }
+    const y0 = centerY(fx), H = bodyHalf(fx);
+    let fy;
+    switch(pattern){
+      case 'word_end':   fy = y0 + H*(0.38 + 0.45*rng()); break;
+      case 'induction':  fy = y0 - H*(0.30 + 0.60*rng()); break;
+      case 'numeric':    fy = y0 + 0.015 + (rng()-0.5)*0.06; break;
+      case 'word_start': fy = y0 + (rng()*2-1)*H*0.80; break;
+      case 'delimiter':  fy = y0 + (rng()*2-1)*H*0.78; break;
+      case 'spacing':    fy = y0 - H*(0.08 + 0.50*rng()); break;
+      default:           fy = y0 + (rng()*2-1)*H*0.55; break;
+    }
+    const ex = (rng()*2-1)*0.84;
+    const ey = centerY(ex)*0.15 + (rng()*2-1)*0.045;
+    const x1 = lerp(ex, fx, 0.22) + (rng()*2-1)*0.10;
+    const y1 = centerY(x1)*0.15 + (fy - centerY(fx))*0.30 + (rng()*2-1)*0.055;
+    const x2 = lerp(fx, ex, 0.06) + (rng()*2-1)*0.02;
+    const y2 = lerp(fy, centerY(fx), 0.04) + (rng()*2-1)*0.02;
+    keys = [{x:ex,y:ey}, {x:x1,y:y1}, {x:x2,y:y2}, {x:fx,y:fy}];
+  }
+
+  points.push({
+    id, pattern, keys, color, fin, h, s,
+    phase: rng()*TAU,
+    sus: makeSus(pattern, fin, h)
+  });
+}
+
+/* ---------- fin dataset + UI ---------- */
+const finPoints = [];
+(function(){
+  const frng = mulberry32(77123);
+  for(let i=0;i<260;i++){
+    const q = frng()*2-1;
+    const h = Math.pow(frng(), 0.88);
+    const s = Math.min(665, Math.round(665 * Math.pow(h, 1.5) * (0.7 + 0.3*frng())));
+    finPoints.push({q,h,s});
+  }
+  finPoints[0].h = 1;
+  finPoints[0].s = 665;
+})();
+const spaceSlider = $('#spaceSlider');
+function updateFinUI(){
+  const thr = +spaceSlider.value;
+  const count = finPoints.filter(p => p.s >= thr).length;
+  $('#spaceThreshold').textContent = thr;
+  $('#spaceCount').textContent = `${count} / ${finPoints.length} Punkte`;
+  $('#spaceNum').textContent = thr;
+  $('#spaceFill').style.width = (thr/665*100) + '%';
+  drawFin();
+}
+if(spaceSlider) spaceSlider.addEventListener('input', updateFinUI);
+
+/* ---------- susceptibility demo panel ---------- */
+const sampleSus = [0.22,-0.74,0.16,-0.28,0.62,-0.90,0.14,0.33, 0.40,-0.62,0.24,-0.18,0.68,-0.44,0.26,0.15];
+const headGrid = $('#headGrid');
+if(headGrid){
+  sampleSus.forEach((v,i)=>{
+    const layer = i < 8 ? 0 : 1;
+    const head = i % 8;
+    const cell = document.createElement('div');
+    cell.className = 'head-cell';
+    cell.dataset.val = v;
+    cell.innerHTML = `${layer}:${head}`;
+    cell.style.setProperty('--h', Math.round(Math.abs(v)*92) + '%');
+    cell.style.setProperty('--c', v < 0 ? '#2dd4bf' : '#ff5c7a');
+    headGrid.appendChild(cell);
+  });
+}
+const modeExplain = $('#modeExplain');
+const MODE_TEXT = {
+  neg: '<b><span class="hl-neg">χ &lt; 0 · Ausdruck.</span></b> Dieser Head hilft, das Token y wahrscheinlicher zu machen. Störungen, die den Gesamt-Loss senken, heben p(y|x). Negative Balken leuchten türkis.',
+  pos: '<b><span class="hl-pos">χ &gt; 0 · Unterdrückung.</span></b> Dieser Head hilft, y unwahrscheinlicher zu machen — oder stützt eine konkurrierende Fortsetzung. Positive Balken leuchten rosa.'
+};
+function setMode(mode){
+  $$('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  if(modeExplain) modeExplain.innerHTML = MODE_TEXT[mode];
+  $$('.head-cell').forEach(c => {
+    const v = +c.dataset.val;
+    c.classList.toggle('lit', mode === 'neg' ? v < 0 : v > 0);
+  });
+}
+$$('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+if(modeExplain) setMode('neg');
+
+/* ---------- induction circuit steps ---------- */
+const CIRCUIT_EXPLAIN = [
+  '<b style="color:#ffb27a">Schritt 1 — Bigramm merken.</b> Die Previous-Token-Heads <b>0:1 &amp; 0:4</b> merken sich, welches Token auf welches folgt; <b>0:5</b> merkt sich das aktuelle Token. So wird „the → cat“ als wiederholbares Muster abgelegt.',
+  '<b style="color:#7fe9f5">Schritt 2 — „the“ matchen.</b> Die Induktions-Heads <b>1:6 &amp; 1:7</b> in Layer 1 vergleichen das aktuelle „the“ mit dem früheren „the“ — sie erkennen: Diese Situation hatten wir schon.',
+  '<b style="color:#7fe9f5">Schritt 3 — „cat“ kopieren.</b> Der Induktions-Head kopiert, was nach dem ersten „the“ kam: <b>cat</b>. Genau das macht den Verdickungs-Effekt im Serpent sichtbar.'
+];
+const C_TOKEN_HL = [
+  [0,1,4],       // bigram
+  [0,4],         // match
+  [1,5]          // copy
+];
+const C_GROUP_ON = [
+  ['bigram'],
+  ['match'],
+  ['copy']
+];
+function setCircuitStep(step){
+  $$('#circuitSteps .stage-pill').forEach(b => b.classList.toggle('active', +b.dataset.cstep === step));
+  $$('.c-group').forEach(g => g.classList.toggle('on', C_GROUP_ON[step].includes(g.dataset.group)));
+  const boxes = $$('.circuit-svg .tbox');
+  boxes.forEach((b,i) => {
+    b.classList.remove('hl','hl2');
+    if(C_TOKEN_HL[step].includes(i)) b.classList.add(step === 2 && i === 2 ? 'hl' : (step === 1 ? 'hl2' : 'hl'));
+    if(step === 2 && i === 1) b.classList.add('hl2');
+  });
+  const ex = $('#circuitExplain');
+  if(ex) ex.innerHTML = CIRCUIT_EXPLAIN[step];
+}
+$$('#circuitSteps .stage-pill').forEach(b => b.addEventListener('click', () => setCircuitStep(+b.dataset.cstep)));
+if($('#circuitExplain')) setCircuitStep(0);
+
+/* ---------- PC2 scatter clouds ---------- */
+function fillScatter(el, sigma, seed){
+  if(!el) return;
+  const rnd = mulberry32(seed);
+  let html = '';
+  for(let i=0;i<165;i++){
+    const g = ((rnd()+rnd()+rnd()+rnd()-2)/0.57735);
+    const gx = ((rnd()+rnd()+rnd()+rnd()-2)/0.57735);
+    const y = clamp(50 + g*sigma, 6, 94);
+    const x = clamp(50 + gx*11, 7, 93);
+    html += `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"></i>`;
+  }
+  el.innerHTML = html;
+}
+fillScatter($('#scatterThin'), 7.5, 91);
+fillScatter($('#scatterThick'), 18.5, 92);
+
+/* ---------- reveal + counters + nav ---------- */
+const revealObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target); }
+  });
+}, {threshold:.12});
+$$('.reveal').forEach(el => revealObs.observe(el));
+
+const fmtNum = (v, dec) => dec > 0
+  ? v.toFixed(dec).replace('.', ',')
+  : Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const countObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    countObs.unobserve(el);
+    const target = +el.dataset.count;
+    const dec = +(el.dataset.decimals || 0);
+    const suffix = el.dataset.suffix || '';
+    const t0 = performance.now(), dur = 1300;
+    function tick(now){
+      const t = clamp((now-t0)/dur, 0, 1);
+      const ease = 1 - Math.pow(1-t, 3);
+      el.textContent = fmtNum(target*ease, dec) + suffix;
+      if(t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}, {threshold:.35});
+$$('.stat-num').forEach(el => countObs.observe(el));
+
+const navEl = $('#nav');
+function onScroll(){ if(navEl) navEl.classList.toggle('scrolled', window.scrollY > 20); }
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ---------- legend ---------- */
+const legendEl = $('#legend');
+const visible = {};
+ORDER.forEach(k => visible[k] = true);
+let hoverPattern = null, hoverPoint = null, lastTipId = -1;
+if(legendEl){
+  ORDER.forEach(key => {
+    const info = PATTERN_INFO[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'legend-item active';
+    btn.dataset.pattern = key;
+    btn.setAttribute('aria-pressed','true');
+    const dotBg = key === 'spacing' ? 'linear-gradient(135deg,#86efac,#065f46)' : info.color;
+    btn.innerHTML = `<span class="lg-dot" style="background:${dotBg};box-shadow:0 0 8px ${info.color}"></span><span class="lg-name">${info.label}</span><span class="lg-ex">${info.ex}</span>`;
+    btn.addEventListener('click', () => {
+      visible[key] = !visible[key];
+      btn.classList.toggle('active', visible[key]);
+      btn.setAttribute('aria-pressed', String(visible[key]));
+    });
+    btn.addEventListener('mouseenter', () => { hoverPattern = key; });
+    btn.addEventListener('mouseleave', () => { hoverPattern = null; });
+    legendEl.appendChild(btn);
+  });
+}
+
+/* ---------- serpent canvas ---------- */
+const serpentCanvas = $('#serpentCanvas');
+const sctx = serpentCanvas ? serpentCanvas.getContext('2d') : null;
+const canvasWrap = $('#canvasWrap');
+let SW = 0, SH = 0, sdpr = 1;
+
+function resizeSerpent(){
+  if(!serpentCanvas || !canvasWrap) return;
+  const rect = canvasWrap.getBoundingClientRect();
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  sdpr = Math.min(window.devicePixelRatio || 1, 2);
+  serpentCanvas.width = Math.round(w*sdpr);
+  serpentCanvas.height = Math.round(h*sdpr);
+  serpentCanvas.style.width = w + 'px';
+  serpentCanvas.style.height = h + 'px';
+  SW = w; SH = h;
+}
+
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function pointPos(p,u){
+  const k = Math.min(2, Math.floor(u));
+  const f = clamp(u - k, 0, 1);
+  const a = p.keys[k], b = p.keys[k+1];
+  return {x: a.x + (b.x-a.x)*f, y: a.y + (b.y-a.y)*f};
+}
+
+function drawAxesBehind(cx,cy){
+  if(!anatomyOn || !sctx) return;
+  sctx.save();
+  sctx.strokeStyle = 'rgba(150,170,255,.085)';
+  sctx.lineWidth = 1;
+  sctx.setLineDash([3,8]);
+  sctx.beginPath(); sctx.moveTo(44,cy); sctx.lineTo(SW-44,cy); sctx.stroke();
+  sctx.beginPath(); sctx.moveTo(cx,40); sctx.lineTo(cx,SH-34); sctx.stroke();
+  sctx.restore();
+}
+function drawAxesLabels(cx,cy){
+  if(!anatomyOn || !sctx) return;
+  sctx.save();
+  sctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
+  sctx.fillStyle = 'rgba(170,188,225,.52)';
+  sctx.textBaseline = 'middle';
+  sctx.textAlign = 'left'; sctx.fillText('P O S T E R I O R', 18, cy - 13);
+  sctx.textAlign = 'right'; sctx.fillText('A N T E R I O R', SW-18, cy - 13);
+  sctx.textAlign = 'center'; sctx.fillText('D O R S A L', cx, 22);
+  sctx.fillText('V E N T R A L', cx, SH - 16);
+  sctx.restore();
+}
+function drawFinCallout(u, mapX, mapY, now){
+  if(!anatomyOn || !sctx) return;
+  let text = null, tx = 0, ty = 0;
+  if(u > 0.55 && u < 1.55){ text = 'Leerzeichen-Cluster löst sich'; tx = mapX(-0.46); ty = mapY(-0.6); }
+  else if(u >= 1.55 && u < 2.55){ text = 'Fin heftet sich hinten an'; tx = mapX(-0.72); ty = mapY(-0.5); }
+  else if(u >= 2.55){ text = 'Spacing Fin · zählt Leerzeichen (bis 665)'; tx = mapX(0.0); ty = mapY(-0.7); }
+  if(!text) return;
+  const pulse = 2.5 + Math.sin(now*0.004)*1.0;
+  sctx.save();
+  sctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+  const tw = sctx.measureText(text).width;
+  const bw = tw + 28, bh = 30;
+  let bx = clamp(tx - bw/2, 16, Math.max(16, SW - bw - 16));
+  let by = ty - 56;
+  if(by < 54) by = ty + 34;
+  by = clamp(by, 54, Math.max(54, SH - bh - 14));
+  const nearX = clamp(tx, bx+14, bx+bw-14);
+  const nearY = ty < by ? by : by+bh;
+  sctx.strokeStyle = 'rgba(134,239,172,.5)';
+  sctx.lineWidth = 1;
+  sctx.setLineDash([3,4]);
+  sctx.beginPath(); sctx.moveTo(nearX, nearY); sctx.lineTo(tx, ty); sctx.stroke();
+  sctx.setLineDash([]);
+  sctx.fillStyle = 'rgba(134,239,172,.9)';
+  sctx.beginPath(); sctx.arc(tx,ty,pulse,0,TAU); sctx.fill();
+  sctx.fillStyle = 'rgba(134,239,172,.18)';
+  sctx.beginPath(); sctx.arc(tx,ty,pulse*2.1,0,TAU); sctx.fill();
+  roundRectPath(sctx,bx,by,bw,bh,10);
+  sctx.fillStyle = 'rgba(6,9,18,.84)'; sctx.fill();
+  sctx.strokeStyle = 'rgba(134,239,172,.32)'; sctx.stroke();
+  sctx.fillStyle = '#a7f3d0';
+  sctx.textAlign = 'left'; sctx.textBaseline = 'middle';
+  sctx.fillText(text, bx+14, by+bh/2+0.5);
+  sctx.restore();
+}
+
+function renderSerpent(now){
+  if(!sctx || !SW || !SH) return;
+  sctx.setTransform(sdpr,0,0,sdpr,0,0);
+  sctx.clearRect(0,0,SW,SH);
+  const cx = SW/2, cy = SH*0.48;
+  const scaleX = SW/2.35, scaleY = SH/2.05;
+  const mapX = x => cx + x*scaleX;
+  const mapY = y => cy - y*scaleY;
+
+  drawAxesBehind(cx,cy);
+
+  sctx.globalCompositeOperation = 'lighter';
+  for(const p of points){
+    if(!visible[p.pattern]){ p._vis = false; continue; }
+    const pos = pointPos(p, progress);
+    const sx = mapX(pos.x), sy = mapY(pos.y);
+    p._sx = sx; p._sy = sy; p._vis = true;
+    let r = p.fin ? 1.35 + (1-p.h)*0.4 : 1.65;
+    let alpha = 0.62 + 0.2*Math.sin(now*0.0014 + p.phase);
+    if(hoverPattern){
+      if(p.pattern === hoverPattern){ r *= 1.55; alpha = 0.95; }
+      else { alpha *= 0.12; r *= 0.85; }
+    }
+    if(hoverPoint === p){ r *= 1.9; alpha = 1; }
+    sctx.globalAlpha = alpha;
+    sctx.fillStyle = p.color;
+    sctx.beginPath(); sctx.arc(sx,sy,r,0,TAU); sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+  sctx.globalCompositeOperation = 'source-over';
+
+  if(hoverPoint && hoverPoint._vis){
+    const p = hoverPoint;
+    const rad = 7 + Math.sin(now*0.006)*1.2;
+    sctx.save();
+    sctx.strokeStyle = 'rgba(255,255,255,.9)';
+    sctx.lineWidth = 1.6;
+    sctx.beginPath(); sctx.arc(p._sx,p._sy,rad,0,TAU); sctx.stroke();
+    sctx.strokeStyle = p.color; sctx.lineWidth = 4; sctx.globalAlpha = .25;
+    sctx.beginPath(); sctx.arc(p._sx,p._sy,rad+2,0,TAU); sctx.stroke();
+    sctx.restore();
+  }
+
+  drawAxesLabels(cx,cy);
+  drawFinCallout(progress, mapX, mapY, now);
+}
+
+/* ---------- tooltip ---------- */
+const tooltipEl = $('#tooltip');
+function posTooltip(x,y){
+  if(!tooltipEl || !canvasWrap) return;
+  const w = tooltipEl.offsetWidth, h = tooltipEl.offsetHeight;
+  const W = canvasWrap.clientWidth, H = canvasWrap.clientHeight;
+  let left = x + 18, top = y + 18;
+  if(left + w > W - 10) left = x - w - 18;
+  if(top + h > H - 10) top = y - h - 18;
+  tooltipEl.style.left = clamp(left, 10, Math.max(10, W - w - 10)) + 'px';
+  tooltipEl.style.top = clamp(top, 10, Math.max(10, H - h - 10)) + 'px';
+}
+function tipHTML(p){
+  const info = PATTERN_INFO[p.pattern];
+  let seq = info.seq;
+  if(p.pattern === 'spacing' && p.fin){
+    const n = Math.min(p.s, 14);
+    seq = '… ' + '␣'.repeat(n) + (p.s > 14 ? '…' : '') + ` <mark style="border-color:${info.color};color:${info.color}">␣</mark>`;
+  }
+  const bars = p.sus.map(v => `<span class="sb"><i class="${v < 0 ? 'neg' : 'pos'}" style="height:${Math.max(4, Math.abs(v)*49)}%"></i></span>`).join('');
+  const note = p.fin ? `<div class="tt-note"><span class="tt-sdot"></span>${p.s} Leerzeichen davor · Tiefe ${Math.round(p.h*100)}%</div>` : '';
+  return `<div class="tt-head"><span class="tt-dot" style="background:${info.color};box-shadow:0 0 10px ${info.color}"></span><b>${info.label}</b><span class="tt-ex">${info.ex}</span></div>
+  <div class="tt-seq">${seq}</div>
+  <div class="tt-sushead">Suszeptibilität <span>16 Heads · schematisch</span></div>
+  <div class="tt-sus">${bars}</div>
+  <div class="tt-axis"><span>↑ Unterdrückung</span><span>Ausdruck ↓</span></div>${note}`;
+}
+function showTip(p, x, y){
+  if(!tooltipEl) return;
+  if(lastTipId !== p.id){ lastTipId = p.id; tooltipEl.innerHTML = tipHTML(p); }
+  tooltipEl.classList.add('show');
+  posTooltip(x,y);
+}
+function hideTip(){
+  if(tooltipEl) tooltipEl.classList.remove('show');
+  lastTipId = -1;
+}
+if(serpentCanvas){
+  serpentCanvas.addEventListener('pointermove', (e) => {
+    const rect = serpentCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bd = 17*17;
+    for(const p of points){
+      if(!p._vis) continue;
+      const dx = p._sx - mx, dy = p._sy - my, d = dx*dx + dy*dy;
+      if(d < bd){ bd = d; best = p; }
+    }
+    if(best){
+      hoverPoint = best;
+      const wr = canvasWrap.getBoundingClientRect();
+      showTip(best, e.clientX - wr.left, e.clientY - wr.top);
+    } else {
+      hoverPoint = null;
+      hideTip();
+    }
+  });
+  serpentCanvas.addEventListener('pointerleave', () => { hoverPoint = null; hideTip(); });
+}
+
+/* ---------- hero orb canvas ---------- */
+const heroCanvas = $('#heroCanvas');
+const hctx = heroCanvas ? heroCanvas.getContext('2d') : null;
+let HW = 0, HH = 0, hdpr = 1;
+function resizeHero(){
+  if(!heroCanvas) return;
+  const rect = heroCanvas.getBoundingClientRect();
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  hdpr = Math.min(window.devicePixelRatio || 1, 2);
+  heroCanvas.width = Math.round(w*hdpr);
+  heroCanvas.height = Math.round(h*hdpr);
+  HW = w; HH = h;
+}
+function drawHero(now){
+  if(!hctx || !HW || !HH) return;
+  hctx.setTransform(hdpr,0,0,hdpr,0,0);
+  hctx.clearRect(0,0,HW,HH);
+  const cx = HW/2, cy = HH*0.48;
+  const sx = HW/2.55, sy = HH/2.08;
+  const fx = Math.sin(now*0.00032)*4, fy = Math.cos(now*0.00027)*3;
+  hctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<points.length;i+=2){
+    const p = points[i];
+    const pos = p.keys[3];
+    const x = cx + fx + pos.x*sx, y = cy + fy - pos.y*sy;
+    const r = p.fin ? 1.15 : 1.45;
+    hctx.globalAlpha = 0.55 + 0.25*Math.sin(now*0.0015 + p.phase);
+    hctx.fillStyle = p.color;
+    hctx.beginPath(); hctx.arc(x,y,r,0,TAU); hctx.fill();
+  }
+  hctx.globalAlpha = 1;
+  hctx.globalCompositeOperation = 'source-over';
+}
+
+/* ---------- fin canvas ---------- */
+const finCanvas = $('#finCanvas');
+const fctx = finCanvas ? finCanvas.getContext('2d') : null;
+let FW = 0, FH = 0, fdpr = 1;
+function resizeFin(){
+  if(!finCanvas) return;
+  const rect = finCanvas.getBoundingClientRect();
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  fdpr = Math.min(window.devicePixelRatio || 1, 2);
+  finCanvas.width = Math.round(w*fdpr);
+  finCanvas.height = Math.round(h*fdpr);
+  FW = w; FH = h;
+  drawFin();
+}
+function finMap(x,y,pad){
+  const w = FW - 2*pad, h = FH - 2*pad;
+  return {
+    x: pad + (x + 0.72)/1.34*w,
+    y: pad + (0.32 - y)/1.27*h
+  };
+}
+function drawFin(){
+  if(!fctx || !FW || !FH) return;
+  fctx.setTransform(fdpr,0,0,fdpr,0,0);
+  fctx.clearRect(0,0,FW,FH);
+  const pad = 16;
+  fctx.save();
+  fctx.strokeStyle = 'rgba(160,180,255,.16)';
+  fctx.lineWidth = 14; fctx.lineCap = 'round';
+  fctx.shadowColor = 'rgba(120,140,255,.25)'; fctx.shadowBlur = 22;
+  fctx.beginPath();
+  for(let i=0;i<=40;i++){
+    const x = -0.72 + (i/40)*1.34;
+    const y = centerY(x) - bodyHalf(x)*0.8;
+    const m = finMap(x,y,pad);
+    if(i === 0) fctx.moveTo(m.x,m.y); else fctx.lineTo(m.x,m.y);
+  }
+  fctx.stroke();
+  fctx.restore();
+
+  const thr = spaceSlider ? +spaceSlider.value : 0;
+  fctx.save();
+  fctx.globalCompositeOperation = 'lighter';
+  for(const p of finPoints){
+    const f = finalFin(p.q,p.h);
+    const m = finMap(f.x,f.y,pad);
+    const on = p.s >= thr;
+    if(on){
+      const t = p.h;
+      fctx.fillStyle = `hsl(${160-8*t} ${85-25*t}% ${62-22*t}%)`;
+      fctx.globalAlpha = 0.92;
+      fctx.beginPath(); fctx.arc(m.x,m.y,2.4,0,TAU); fctx.fill();
+    } else {
+      fctx.fillStyle = '#1f6b57';
+      fctx.globalAlpha = 0.24;
+      fctx.beginPath(); fctx.arc(m.x,m.y,1.3,0,TAU); fctx.fill();
+    }
+  }
+  fctx.globalAlpha = 1;
+  fctx.globalCompositeOperation = 'source-over';
+  fctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
+  fctx.fillStyle = 'rgba(170,188,225,.42)';
+  fctx.textAlign = 'right'; fctx.textBaseline = 'middle';
+  const bm = finMap(-0.58, centerY(-0.58) - bodyHalf(-0.58)*0.8, pad);
+  fctx.fillText('Körper', bm.x - 14, bm.y - 18);
+  fctx.restore();
+}
+
+/* ---------- controls / state ---------- */
+const timeline = $('#timeline');
+const stagePills = $$('#stagePills .stage-pill');
+const anatomyBtn = $('#anatomyToggle');
+const playBtn = $('#playBtn');
+let progress = 0, target = 0;
+let playing = false, playStart = 0, playFrom = 0, playDur = 10500;
+let scrubbing = false;
+let anatomyOn = true;
+let lastHudStage = -1;
+let lastFrame = 0;
+
+function updatePlayBtn(){
+  if(!playBtn) return;
+  const label = playBtn.querySelector('span');
+  const icon = playBtn.querySelector('svg');
+  if(playing){
+    if(icon) icon.innerHTML = '<rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor"/>';
+    if(label) label.textContent = 'Pause';
+  } else {
+    if(icon) icon.innerHTML = '<path d="M2 1l8 5-8 5z" fill="currentColor"/>';
+    if(label) label.textContent = 'Entwicklung abspielen';
+  }
+}
+if(playBtn){
+  playBtn.addEventListener('click', () => {
+    if(playing){
+      playing = false;
+      target = progress;
+    } else {
+      if(progress > 2.95){
+        progress = 0; target = 0;
+        if(timeline) timeline.value = 0;
+      }
+      playFrom = progress;
+      playDur = 10500 * clamp((3 - playFrom)/3, 0.3, 1);
+      playStart = performance.now();
+      playing = true;
+    }
+    updatePlayBtn();
+  });
+}
+stagePills.forEach(btn => {
+  btn.addEventListener('click', () => {
+    playing = false;
+    updatePlayBtn();
+    target = +btn.dataset.stage;
+    if(timeline) timeline.value = Math.round(target*100);
+  });
+});
+if(timeline){
+  timeline.addEventListener('input', () => {
+    playing = false;
+    updatePlayBtn();
+    const v = clamp(+timeline.value/100, 0, 3);
+    progress = v; target = v;
+  });
+}
+if(anatomyBtn){
+  anatomyBtn.addEventListener('click', () => {
+    anatomyOn = !anatomyOn;
+    anatomyBtn.classList.toggle('active', anatomyOn);
+  });
+}
+
+function updateHud(){
+  const k = Math.min(2, Math.floor(progress));
+  const f = clamp(progress - k, 0, 1);
+  const step = Math.round(lerp(STEPS[k], STEPS[k+1], f));
+  const stepEl = $('#hudStep');
+  if(stepEl) stepEl.textContent = String(step).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const near = clamp(Math.round(progress), 0, 3);
+  if(near !== lastHudStage){
+    lastHudStage = near;
+    const st = $('#hudStage'), nt = $('#hudNote');
+    if(st) st.textContent = STAGE_NAMES[near];
+    if(nt) nt.textContent = STAGE_NOTES[near];
+  }
+  stagePills.forEach(b => b.classList.toggle('active', +b.dataset.stage === near));
+  const meter = $('#indMeter');
+  if(meter) meter.style.width = (clamp((progress - 0.55)/1.9, 0, 1)*100).toFixed(1) + '%';
+}
+
+/* ---------- init + animation loop ---------- */
+if(canvasWrap && window.ResizeObserver) new ResizeObserver(resizeSerpent).observe(canvasWrap);
+if(heroCanvas && window.ResizeObserver) new ResizeObserver(resizeHero).observe(heroCanvas);
+const finStage = $('#finStage');
+if(finStage && window.ResizeObserver) new ResizeObserver(resizeFin).observe(finStage);
+window.addEventListener('resize', () => { resizeSerpent(); resizeHero(); resizeFin(); });
+
+resizeSerpent();
+resizeHero();
+resizeFin();
+updateHud();
+updateFinUI();
+updatePlayBtn();
+
+function frame(now){
+  if(!lastFrame) lastFrame = now;
+  const dt = Math.min(500, Math.max(0, now - lastFrame));
+  lastFrame = now;
+  if(playing){
+    const t = clamp((now - playStart)/playDur, 0, 1);
+    const e = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+    progress = lerp(playFrom, 3, e);
+    target = progress;
+    if(t >= 1){
+      playing = false;
+      progress = 3; target = 3;
+      updatePlayBtn();
+    }
+    if(!scrubbing && timeline) timeline.value = Math.round(progress*100);
+  } else if(Math.abs(target - progress) > 0.0006){
+    const alpha = 1 - Math.exp(-dt/110);
+    progress += (target - progress)*alpha;
+    if(Math.abs(target - progress) < 0.001) progress = target;
+    if(!scrubbing && timeline) timeline.value = Math.round(progress*100);
+  }
+  updateHud();
+  renderSerpent(now);
+  drawHero(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
