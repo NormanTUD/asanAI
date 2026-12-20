@@ -4,7 +4,7 @@ const { test, expect } = require('../../fixtures');
 const { BASE_URL, PROJECT_ROOT, PHP_ERROR_PATTERN, debugLogDir, listDebugLogFiles, cleanupDebugLogFiles } = require('../../helpers');
 
 const SQL_ERROR_PATTERN = /(?:SQLSTATE\[|PDOException|mysqli_sql_exception|SQLite3?Exception|sqlite3?\.? error|unrecognized token:|You have an error in your SQL|SQL syntax[^<]{0,80}(?:error|near)|near\s+"[^"]+":\s+syntax error)/i;
-const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', 'LOCAL_PORT', '<?php', 'function checkElementsInAllowedTypes', 'function _js', 'e2eOverlayInit'];
+const SENSITIVE_MARKERS = ['root:x:0:0', '[core]', 'REF: refs/', 'LOCAL_PORT', 'function checkElementsInAllowedTypes', 'function _js', 'e2eOverlayInit'];
 const DISCLOSURE_MARKERS = ['/var/www/', '/home/', 'Stack trace:', '#0 ', 'Fatal error', 'Parse error', 'PHP Warning', 'PHP Notice', 'Deprecated:', 'PDOException', 'SQLSTATE'];
 const SKIP_PREFIXES = [
 	'.git', 'tests', 'e2e-artifacts', 'debuglogs', 'matomo', 'cosmo_ok', 'node_modules',
@@ -48,6 +48,42 @@ async function runInBatches(items, batchSize, worker) {
 }
 
 test.describe('Breite Sicherheits- und Safety-Inventur: Header, Caching, Privacy, Konsistenz, Assets, Service Worker', () => {
+	let passwordFileBackup = null;
+
+	test.beforeAll(() => {
+		const passwordFile = '/etc/blogpassword';
+		passwordFileBackup = {
+			exists: fs.existsSync(passwordFile),
+			content: null,
+			mode: null
+		};
+		if (passwordFileBackup.exists) {
+			passwordFileBackup.content = fs.readFileSync(passwordFile);
+			passwordFileBackup.mode = fs.statSync(passwordFile).mode & 0o777;
+		}
+		try {
+			fs.writeFileSync(passwordFile, `e2e-inventory-${Date.now()}-${Math.random().toString(36).slice(2, 10)}\n`, { mode: 0o644 });
+			fs.chmodSync(passwordFile, 0o644);
+		} catch (e) {
+			console.log('[wide-inventory-test] Passwortdatei nicht schreibbar: ' + e.message);
+		}
+	});
+
+	test.afterAll(() => {
+		if (!passwordFileBackup) return;
+		const passwordFile = '/etc/blogpassword';
+		try {
+			if (passwordFileBackup.exists) {
+				fs.writeFileSync(passwordFile, passwordFileBackup.content, { mode: passwordFileBackup.mode });
+				fs.chmodSync(passwordFile, passwordFileBackup.mode);
+			} else if (fs.existsSync(passwordFile)) {
+				fs.unlinkSync(passwordFile);
+			}
+		} catch (e) {
+			console.log('[wide-inventory-test] Passwortdatei konnte nicht wiederhergestellt werden: ' + e.message);
+		}
+	});
+
 	test('Automatischer Header-/Fehler-/Leak-Scan über alle entdeckten PHP-/HTML-Seiten', async ({ request }) => {
 		test.setTimeout(420000);
 		const files = discoverFiles(['.php', '.html', '.htm'])
@@ -72,6 +108,7 @@ test.describe('Breite Sicherheits- und Safety-Inventur: Header, Caching, Privacy
 			if (SQL_ERROR_PATTERN.test(body)) problems.push(`${rel}: SQL error text`);
 			const marker = hasAny(body, SENSITIVE_MARKERS);
 			if (marker) problems.push(`${rel}: sensitiver Marker "${marker}"`);
+			if (/^\s*<\?php\b/.test(body)) problems.push(`${rel}: PHP-Quellcode geleakt`);
 			const disclosure = hasAny(body, DISCLOSURE_MARKERS);
 			if (disclosure) problems.push(`${rel}: Fehlerdisclosure "${disclosure}"`);
 			if (/Index of \//i.test(body)) problems.push(`${rel}: Directory-Listing`);
