@@ -101,7 +101,11 @@
 			try {
 				// Store as plain text, never as .html: the report is only read by an
 				// admin behind basic auth, and serving it as text/plain rules out stored XSS.
-				$filename = uniqid() . '.txt';
+				try {
+					$filename = bin2hex(random_bytes(16)) . '.txt';
+				} catch (Throwable $e) {
+					$filename = hash('sha256', uniqid('', true) . getmypid() . mt_rand()) . '.txt';
+				}
 
 				$unallowed_tags = checkElementsInAllowedTypes($html_code);
 				if (count($unallowed_tags)) {

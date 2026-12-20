@@ -248,7 +248,7 @@ test.describe('Statische Sicherheitsprüfung und Client-Härtung', () => {
 
 		const api = read('api/save_error_log.php');
 		for (const fragment of [
-			"uniqid() . '.txt'",
+			"bin2hex(random_bytes(16)) . '.txt'",
 			'Content-Type: application/json',
 			'Cache-Control: no-store',
 			'checkElementsInAllowedTypes'
