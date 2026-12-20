@@ -469,6 +469,33 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   .reveal{opacity:1;transform:none}
 }
+
+.mini-stats.four{grid-template-columns:repeat(4,1fr)}
+.ring svg{width:100%;height:100%}
+.flip-card,.flip-inner{min-height:282px}
+@media (max-width:1020px){
+  .idea-grid,.evidence-grid,.dash-grid,.play-grid,.topo-layout,.prh-layout,.tool-grid{grid-template-columns:minmax(0,1fr)}
+  .idea-grid>*,.evidence-grid>*,.dash-grid>*,.play-grid>*,.topo-layout>*,.prh-layout>*,.tool-grid>*{min-width:0}
+}
+@media (max-width:720px){
+  .mini-stats.four{grid-template-columns:1fr 1fr}
+  .level-row{min-width:0;white-space:normal}
+  .level-list,.lvl-main{min-width:0}
+  .lvl-main span,.lvl-main b{white-space:normal;overflow-wrap:anywhere}
+  .term,.term-body{min-width:0}
+  .feature-grid,.next-grid,.myths,.lit-grid{grid-template-columns:minmax(0,1fr)}
+  .flip-card,.flip-inner{min-height:312px}
+}
+
+.claim-meter{min-width:0}
+.claim-meter > div:not(.ring){min-width:0;flex:1}
+.claim-text,.claim-head{overflow-wrap:anywhere}
+.evidence-panel{min-width:0}
+
+@media (max-width:1240px){
+  .nav-inner{gap:14px;padding:14px 20px}
+  .navlinks a{font-size:10px;padding:7px 7px;letter-spacing:.08em}
+}
 </style>
 </head>
 <body>
@@ -507,7 +534,7 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;
       <div class="hero-stats">
         <div class="stat"><b>10</b><span>Research-Reports</span></div>
         <div class="stat"><b>~400</b><span>verifizierte Quellen</span></div>
-        <div class="stat"><b>5</b><span>Welten im Tool</span></div>
+        <div class="stat"><b>7</b><span>Welten/Datensätze</span></div>
         <div class="stat"><b>E1–E8</b><span>Evidenzstufen</span></div>
       </div>
     </div>
@@ -762,7 +789,7 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;
       <div class="exp-head">
         <div>
           <div class="exp-title">ModAdd Z₇: Verhalten perfekt, Algebra wackelt.</div>
-          <div class="exp-meta" id="modMeta">Tiny GPT · 2 Layer · 2200 Steps · 98 Paare (a,b)</div>
+          <div class="exp-meta" id="modMeta">Tiny GPT · 2 Layer · 2200 Steps · 98 Samples (49 Paare ×2)</div>
         </div>
         <span class="tag green">Echte Messdaten</span>
       </div>
@@ -799,7 +826,7 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;
                 <div class="mod-line"><span>lineares Geometrie-R²</span><span id="modGeom">–</span></div>
               </div>
             </div>
-            <div class="callout warn"><b>Der wichtigste Kontrast dieser Seite:</b> Das Modell verhält sich auf allen 98 Paaren perfekt und die dekodierten Variablen erfüllen a+b≡c — aber die gelernten linearen Shift-Operatoren auf den Hidden States erfüllen die Gruppenrelationen nicht sauber (Residuen ≈ 0,7–0,8). Decodierbarkeit, Verhalten und Operator-Homomorphismus sind drei verschiedene Dinge.</div>
+            <div class="callout warn"><b>Der wichtigste Kontrast dieser Seite:</b> Das Modell verhält sich auf allen 98 Samples (49 Paare, doppelt) perfekt und die dekodierten Variablen erfüllen a+b≡c — aber die gelernten linearen Shift-Operatoren auf den Hidden States erfüllen die Gruppenrelationen nicht sauber (Residuen ≈ 0,7–0,8). Decodierbarkeit, Verhalten und Operator-Homomorphismus sind drei verschiedene Dinge.</div>
           </div>
           <div class="glass chart-card" style="padding:18px">
             <h4>Probier die Welt: a + b mod 7</h4>
@@ -884,7 +911,7 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding:70px 28px 46px;
             <input id="geoLayer" type="range" min="0" max="6" step="1" value="6">
             <output id="geoLayerOut">6</output>
           </div>
-          <div class="mini-stats" id="geoLayerStats" style="margin-top:12px;grid-template-columns:repeat(4,1fr)"></div>
+          <div class="mini-stats" id="geoLayerStats" class="mini-stats four" style="margin-top:12px"></div>
           <div class="callout warn">Nur 45 Städte, ca. 14 Teststädte, 512 Dimensionen: R² schwankt stark mit dem Test-Split. In einem früheren Lauf mit anderem Seed war der beste Wert <b>negativ</b> (max ≈ −0,10), im hier gezeigten Lauf <b>+0,56</b>. Ein einzelner Score ist kein PRH-Beweis.</div>
         </div>
         <div class="glass chart-card" style="padding:18px">
@@ -1616,7 +1643,7 @@ const scatterViews = [];
       out.textContent = li; evr.textContent = `EVR ${p.evr.map(x => fmt(x, 2)).join(' / ')}`;
     }
     slider.addEventListener('input', upd);
-    $('#modMeta').textContent = `Tiny GPT · ${M.stages} Residual-Stages · ${M.steps} Steps · p = 7 · ${M.n_samples} Samples`;
+    $('#modMeta').textContent = `Tiny GPT · ${M.stages} Residual-Stages · ${M.steps} Steps · p = 7 · ${M.n_samples} Samples (49 Paare ×2)`;
     const last = M.hom_layers[M.hom_layers.length - 1];
     $('#modNext').textContent = pct(last.model_next_acc); $('#modRel').textContent = pct(last.relation_acc);
     $('#modEqui').textContent = pct(last.equivariance_decode_acc); $('#modAcc').textContent = pct(last.test_mean_acc);

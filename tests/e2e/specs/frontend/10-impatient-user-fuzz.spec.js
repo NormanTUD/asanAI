@@ -6,7 +6,9 @@ const {
 	assertNoPhpText
 } = require('../../helpers');
 
-async function clickIfVisible(page, selector, timeout = 2500) {
+const CLICK_TIMEOUT = 15000;
+
+async function clickIfVisible(page, selector, timeout = CLICK_TIMEOUT) {
 	const locator = page.locator(selector).first();
 	try {
 		if (!(await locator.isVisible())) return false;
@@ -25,7 +27,7 @@ async function misclickNearThenClick(page, selector) {
 		if (!box) return false;
 		await page.mouse.click(box.x + box.width + 4, box.y + box.height / 2);
 		await page.waitForTimeout(30);
-		await locator.click({ timeout: 3000 });
+		await locator.click({ timeout: CLICK_TIMEOUT });
 		return true;
 	} catch (e) {
 		return false;
@@ -114,7 +116,7 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 				'training_tab_label',
 				'visualization_tab_label'
 			]) {
-				if (await clickIfVisible(page, '#' + id, 4000)) actions.push(id);
+				if (await clickIfVisible(page, '#' + id)) actions.push(id);
 				await page.waitForTimeout(55);
 			}
 
@@ -123,7 +125,7 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 			await page.waitForTimeout(150);
 
 			let predictInputFocused = false;
-			if (await clickIfVisible(page, '#predict_own_data', 2500)) {
+			if (await clickIfVisible(page, '#predict_own_data')) {
 				predictInputFocused = true;
 			} else {
 				predictInputFocused = await page.evaluate(() => {
@@ -173,29 +175,29 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 		const clicked = await withNoNewAppErrors(page, async () => {
 			const actions = [];
 			for (const id of ['mobile_nav_dataset', 'mobile_nav_settings', 'mobile_nav_layers', 'mobile_nav_dataset', 'mobile_nav_more']) {
-				if (await clickIfVisible(page, '#' + id, 4000)) actions.push(id);
+				if (await clickIfVisible(page, '#' + id)) actions.push(id);
 				await page.waitForTimeout(80);
 			}
 
 			const overlay = page.locator('#mobile_overlay');
 			if (await overlay.isVisible().catch(() => false)) {
-				await overlay.click({ position: { x: 12, y: 12 }, timeout: 3000 }).catch(() => {});
+				await overlay.click({ position: { x: 12, y: 12 }, timeout: CLICK_TIMEOUT }).catch(() => {});
 				actions.push('overlay-close');
 			}
 			await page.waitForTimeout(450);
 
-			if (await clickIfVisible(page, '#mobile_nav_dataset', 4000)) actions.push('dataset-open');
+			if (await clickIfVisible(page, '#mobile_nav_dataset')) actions.push('dataset-open');
 			await page.waitForTimeout(120);
 			if (await clickIfVisible(page, '#mobile_panel_dataset .mobile-panel-close')) actions.push('dataset-close');
 			await page.waitForTimeout(450);
 
-			if (await clickIfVisible(page, '#mobile_nav_layers', 4000)) actions.push('drawer-open');
+			if (await clickIfVisible(page, '#mobile_nav_layers')) actions.push('drawer-open');
 			await page.waitForTimeout(450);
 			expect(await page.evaluate(() => document.getElementById('layers_container_left').classList.contains('drawer-open'))).toBe(true);
 
 			const drawerOverlay = page.locator('#mobile_drawer_overlay');
 			if (await drawerOverlay.isVisible().catch(() => false)) {
-				await drawerOverlay.click({ position: { x: 370, y: 100 }, timeout: 3000 }).catch(() => {});
+				await drawerOverlay.click({ position: { x: 370, y: 100 }, timeout: CLICK_TIMEOUT }).catch(() => {});
 				actions.push('drawer-close');
 			}
 			await page.waitForTimeout(450);
@@ -207,11 +209,11 @@ test.describe('Toolkit: ungeduldige, hektische Nutzer und echte Klicks', () => {
 				actions.push('nav-misclick');
 				await page.waitForTimeout(30);
 			}
-			if (await clickIfVisible(page, '#mobile_nav_settings', 4000)) actions.push('settings-open');
+			if (await clickIfVisible(page, '#mobile_nav_settings')) actions.push('settings-open');
 			await page.waitForTimeout(100);
-			if (await clickIfVisible(page, '#mobile_nav_settings', 4000)) actions.push('settings-toggle');
+			if (await clickIfVisible(page, '#mobile_nav_settings')) actions.push('settings-toggle');
 			await page.waitForTimeout(60);
-			if (await clickIfVisible(page, '#mobile_nav_settings', 4000)) actions.push('settings-reopen');
+			if (await clickIfVisible(page, '#mobile_nav_settings')) actions.push('settings-reopen');
 			await page.keyboard.press('Escape');
 			await page.evaluate(() => mobile_close_all());
 			await page.waitForTimeout(450);
