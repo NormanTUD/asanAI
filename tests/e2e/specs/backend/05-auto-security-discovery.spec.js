@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('../../fixtures');
-const { PROJECT_ROOT, PHP_ERROR_PATTERN } = require('../../helpers');
+const { PROJECT_ROOT, PHP_ERROR_PATTERN, requestGetWithRetry } = require('../../helpers');
 
 const SKIP_PREFIXES = [
 	'.git', 'tests', 'e2e-artifacts', 'debuglogs', 'matomo', 'cosmo_ok', 'node_modules',
@@ -108,7 +108,7 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 		await runInBatches(files, 6, async (rel) => {
 			const url = urlForFile(rel);
 			try {
-				const response = await request.get(url, { failOnStatusCode: false, timeout: 20000 });
+				const response = await requestGetWithRetry(request, url, { failOnStatusCode: false, timeout: 20000 });
 				checked++;
 				const status = response.status();
 				const headers = response.headers();
@@ -152,7 +152,7 @@ test.describe('Automatischer Sicherheits-Scan: alle Seiten, Parameter, Dateien u
 
 		const checkResponse = async (rel, url, label, options = {}) => {
 			try {
-				const response = await request.get(url, { failOnStatusCode: false, timeout: 20000, ...options });
+				const response = await requestGetWithRetry(request, url, { failOnStatusCode: false, timeout: 20000, ...options });
 				requests++;
 				const status = response.status();
 				const headers = response.headers();

@@ -231,6 +231,25 @@ function cleanupDebugLogFiles(preexistingFiles) {
 	return removed;
 }
 
+function isTransientRequestError(error) {
+	const message = String(error && error.message ? error.message : error || '');
+	return /socket hang up|ECONNRESET|EPIPE|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN/i.test(message);
+}
+
+async function requestGetWithRetry(request, url, options = {}, attempts = 3) {
+	let lastError = null;
+	for (let attempt = 0; attempt < attempts; attempt++) {
+		try {
+			return await request.get(url, options);
+		} catch (error) {
+			lastError = error;
+			if (!isTransientRequestError(error) || attempt === attempts - 1) break;
+			await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+		}
+	}
+	throw lastError;
+}
+
 module.exports = {
 	BASE_URL,
 	PROJECT_ROOT,
@@ -253,5 +272,7 @@ module.exports = {
 	predictOwnData,
 	debugLogDir,
 	listDebugLogFiles,
-	cleanupDebugLogFiles
+	cleanupDebugLogFiles,
+	isTransientRequestError,
+	requestGetWithRetry
 };
