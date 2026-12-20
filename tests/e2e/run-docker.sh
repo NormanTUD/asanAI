@@ -14,7 +14,7 @@ KEEP_OPEN=0
 CHANGED=0
 CHANGED_BASE="${E2E_CHANGED_BASE:-}"
 COMPLETE="${E2E_COMPLETE:-0}"
-KEEP_GOING="${E2E_KEEP_GOING:-0}"
+KEEP_GOING="${E2E_KEEP_GOING:-1}"
 CI_MODE=0
 FORCE_BUILD=0
 PARALLEL=
@@ -40,7 +40,9 @@ Optionen:
   --complete                    Auch langsame/aufwändige Complete-Specs ausführen (Standard: nur schnelle Specs)
   --parallel[=N]                Lokal sicher parallelisieren (Standard N: min(4, CPU-Kerne))
   --jobs=N                      Alias für --parallel=N
-  --keep-going                  Nach Fehlern weiterlaufen und alle Fehler in failure-logs/ speichern
+  --keep-going                  Nach Fehlern weiterlaufen (Standard; alle Tests werden ausgeführt)
+  --fail-fast                   Beim ersten Fehler stoppen
+  --stop-on-failure             Alias für --fail-fast
   --continue_from_failed        Ab dem zuletzt gespeicherten Test fortsetzen
   --continue                     Alias für --continue_from_failed
   --resume                      Alias für --continue_from_failed
@@ -87,7 +89,8 @@ Wichtige Umgebungsvariablen:
   E2E_LOCK_TIMEOUT_MS=600000    Timeout für gemeinsame Ressourcen-Locks
   E2E_RESOURCE_LOCKS=0          Ressourcen-Locks deaktivieren (nur zum Debuggen)
   E2E_COMPLETE=1                Entspricht --complete
-  E2E_KEEP_GOING=1              Entspricht --keep-going
+  E2E_KEEP_GOING=0              Standard deaktivieren und beim ersten Fehler stoppen
+  E2E_FAIL_FAST=1               Entspricht --fail-fast / --stop-on-failure
   E2E_DEBUG_LOGS=1              Apache-/VNC-Logs bei Fehlern ausgeben
   E2E_VERBOSE_LOGS=1            Ausführlichere Testdiagnosen
   E2E_VERBOSE_CONSOLE=1         Zusätzliche Browser-Konsolenlogs
@@ -161,6 +164,7 @@ for arg in "$@"; do
 		--ci) CI_MODE=1 ;;
 		--complete|--complete-all) COMPLETE=1 ;;
 		--keep-going|--keep_going|--continue-on-failure|--continue_on_failure) KEEP_GOING=1 ;;
+		--fail-fast|--fail_fast|--stop-on-failure|--stop_on_failure) KEEP_GOING=0 ;;
 		--parallel) PARALLEL=auto ;;
 		--parallel=*) PARALLEL="${arg#*=}" ;;
 		--jobs=*) PARALLEL="${arg#*=}" ;;
@@ -261,6 +265,7 @@ RUN_ARGS=(
 	-v "$ROOT/tests/e2e/docker-entrypoint.sh:/usr/local/bin/asanai-e2e-entrypoint:ro"
 	-e "E2E_SCOPE=${SCOPE}"
 	-e "E2E_WORKERS=${WORKERS}"
+	-e "E2E_KEEP_GOING=${KEEP_GOING}"
 	-e E2E_XVFB=1
 )
 if [ "$CI_MODE" = "1" ]; then
@@ -282,7 +287,6 @@ if [ -t 0 ] && [ -t 1 ]; then
 	RUN_ARGS+=(-it)
 fi
 if [ "$COMPLETE" = "1" ]; then RUN_ARGS+=(-e E2E_COMPLETE=1); fi
-if [ "$KEEP_GOING" = "1" ]; then RUN_ARGS+=(-e E2E_KEEP_GOING=1); fi
 for variable in E2E_DEBUG_LOGS E2E_VERBOSE_LOGS E2E_VERBOSE_CONSOLE E2E_TRANSIENT_PROGRESS E2E_LOCK_TIMEOUT_MS E2E_LOCK_STALE_MS E2E_RESOURCE_LOCKS E2E_MAX_LOADING_TIME_SECONDS E2E_JS_COVERAGE_ALL E2E_TRACE E2E_VIDEO E2E_LIVE_SCREEN_INTERVAL_MS; do
 	if [ -n "${!variable:-}" ]; then RUN_ARGS+=(-e "$variable=${!variable}"); fi
 done

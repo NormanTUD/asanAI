@@ -93,7 +93,7 @@ start_control_server() {
 		sleep 0.2
 	done
 	if [ "${E2E_HEADED:-0}" != "1" ]; then
-		info "Live browser view: http://127.0.0.1:${E2E_HOST_CONTROL_PORT:-6081}/live?run=$(date +%s)"
+		echo "Live browser view: http://127.0.0.1:${E2E_HOST_CONTROL_PORT:-6081}/live?run=$(date +%s)"
 	fi
 }
 
