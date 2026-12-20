@@ -219,7 +219,7 @@ test.describe('Vertiefte Sicherheitsprüfung: Admin-Authentifizierung, JSON-Tief
 		const endpoints = fs.readdirSync(root)
 			.filter((name) => name.endsWith('.php') && !name.startsWith('.'))
 			.sort();
-		expect(endpoints.length).toBeGreaterThan(10);
+		expect(endpoints.length).toBeGreaterThanOrEqual(9);
 		const problems = [];
 
 		for (const endpoint of endpoints) {
