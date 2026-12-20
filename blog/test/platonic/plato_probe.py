@@ -71,7 +71,7 @@ HF_ONLY_DATASETS = {"geo", "time", "anchors"}
 TINY_PRESETS = {
     "cyclic": dict(n_layer=2, n_head=4, n_embd=64, block_size=64, steps=300, lr=3e-3, batch=32, n_train=600, seq_len=24, n=23, seed_data=1234),
     "grid": dict(n_layer=2, n_head=4, n_embd=64, block_size=64, steps=600, lr=3e-3, batch=32, n_train=1200, seq_len=16, width=4, height=4, seed_data=2345),
-    "points3d": dict(n_layer=3, n_head=4, n_embd=64, block_size=64, steps=1200, lr=3e-3, batch=32, n_train=1400, n_points=20, size=4, seed_data=2789),
+    "points3d": dict(n_layer=2, n_head=4, n_embd=64, block_size=64, steps=800, lr=3e-3, batch=32, n_train=1500, n_points=16, size=3, seed_data=2789),
     "modadd": dict(n_layer=2, n_head=4, n_embd=64, block_size=32, steps=2000, lr=2e-3, batch=64, n_train=1400, p=7, seed_data=3456),
     "othello4": dict(n_layer=3, n_head=4, n_embd=96, block_size=64, steps=1000, lr=1.5e-3, batch=32, n_train=1600, size=4, seq_len=48, seed_data=4567),
 }
@@ -384,7 +384,7 @@ def dataset_spec(name: str, params: dict[str, Any] | None = None) -> dict[str, A
         return dict(mode="class", probe_vars=["x", "y", "cell"], var_sizes=vars_, primary_var="cell", geom_dim=2, alphabet=["start", "u", "d", "l", "r"], geometry="grid", continuous=False)
     if name == "points3d":
         size = int(p.get("size", 4))
-        return dict(mode="regression", probe_vars=[], var_sizes={}, primary_var=None, geom_dim=3, alphabet=[str(i) for i in range(size)], geometry="lattice3d", continuous=True, size=size, n_points=int(p.get("n_points", 20)))
+        return dict(mode="regression", probe_vars=[], var_sizes={}, primary_var=None, geom_dim=3, alphabet=[str(i) for i in range(size)], geometry="lattice3d", continuous=True, size=size, n_points=int(p.get("n_points", 16)))
     if name == "modadd":
         m = int(p.get("p", 7))
         return dict(mode="class", probe_vars=["a", "b", "c"], var_sizes={"a": m, "b": m, "c": m}, primary_var="c", geom_dim=6, alphabet=[str(i) for i in range(m)] + ["="], geometry="circle", continuous=False, p=m)
@@ -456,7 +456,7 @@ def build_world_items(name: str, params: dict[str, Any], n_items: int, seed: int
         return items, meta
     if name == "points3d":
         size = int(params.get("size", 4))
-        n_points = int(params.get("n_points", 20))
+        n_points = int(params.get("n_points", 16))
         items = [make_points3d_item(size, n_points, rng) for _ in range(n_items)]
         return items, meta
     if name == "modadd":
@@ -3013,7 +3013,7 @@ uv run plato_probe.py --host 0.0.0.0 --port 7860 --share
 |---|---|---|---|---|
 | `cyclic` (Z_23) | Wert v; geom = (cos,sin) | v → v+1 mod 23 | Sanity-Test für Pipeline; exakte Gruppenstruktur | Sequenz ist bigram-löslich; letztes Token ≈ Zustand. Kein tiefes Weltmodell. |
 | `grid` (4×4) | Position (x,y) nach akkumulierten Zügen; Start fest | Zug u/d/l/r, beschränkt | Zustand muss über Historie integriert werden; Randabhängigkeit | Nächster Zug ist uniform über legale Züge; Verteilung lernt Position, aber nur schwach (Entropie). Kommutator nur im Inneren exakt. |
-| `points3d` (4×4×4) | 3D-Position (x,y,z) als Text-Tripel `x y z x y z ...`; annotiert am dritten Wert | 6-Nachbarschafts-Random-Walk im Würfel | Kontrollierte 3D-Geometrie mit exakter Ground Truth; Probe-tauglich für Rotations-/Distanz-/Procrustes-Tests | Die Eingabe sind reine Textzahlen, keine Objektnamen; das Tiny-Modell kann die Punktverteilung auswendig lernen. Für reale LLMs dieselbe Prozedur auf Text-Punktlisten anwenden. |
+| `points3d` (3×3×3) | 3D-Position (x,y,z) als Text-Tripel `x y z x y z ...`; annotiert am dritten Wert | 6-Nachbarschafts-Random-Walk im Würfel | Kontrollierte 3D-Geometrie mit exakter Ground Truth; Probe-tauglich für Rotations-/Distanz-/Procrustes-Tests | Die Eingabe sind reine Textzahlen, keine Objektnamen; das Tiny-Modell kann die Punktverteilung auswendig lernen. Für reale LLMs dieselbe Prozedur auf Text-Punktlisten anwenden. |
 | `modadd` (Z_7) | a, b, c=a+b mod 7 am „=“-Token | algebraische Relation, keine Sequenztransition | Algebraische Struktur; Shift-Operatoren; Fourier/Kreis-Geometrie; Grokking-Literatur | Kleine p; mehrere Algorithmen/Seeds (Clock vs. Pizza); 49 Paare reichen für lineare Operatoren nur knapp; p=7 leicht, p=113 teuer. |
 | `othello4` (4×4) | Brett (16 Zellen, 3 Werte) + Seite am Zug | Othello-Regel inkl. Flips/Pass | Echte zustandsabhängige legale Züge; Brett-Rollout; OthelloGPT-Tradition | 4×4 ist klein; Pass/Spielende; lineare Zellprobes vs. nichtlineare Darstellung; 8×8 ist CPU-teuer. |
 | `geo` (45 Städte) | (lat, lon) | statisch | Physische Weltkoordinaten; direkter „Reality-Anker“ auf HF-Modellen | Kleine Modelle (GPT-2/Pythia-70M) wissen oft zu wenig; Template- und Tokenisierungsabhängigkeit; nur statische Karte, keine Dynamik. |
@@ -3169,7 +3169,7 @@ INSPECT_EXAMPLES = {
     "English (HF)": "The city of Paris is located at coordinates",
     "cyclic (Tiny)": "0 1 2 3 4 5 6 7 8 9",
     "grid (Tiny)": "start u r d l u r d l u r d",
-    "points3d (Tiny)": "1 2 3 2 2 3 2 1 3 2 0 3",
+    "points3d (Tiny)": "1 2 2 2 2 2 2 1 2 2 0 2",
     "modadd (Tiny)": "3 4 = 0",
     "othello4 (Tiny)": "b1 a2 d3 c4 b1 a2 d3",
 }
@@ -3209,11 +3209,14 @@ def build_ui():
 
     ex_default = "English (HF)"
     inspect_text_default = INSPECT_EXAMPLES[ex_default]
+    default_world_dataset = "grid"
     if default_local and default_local.startswith("local:"):
         meta = _read_meta(runs_dir() / default_local.split(":", 1)[1]) or {}
         if meta.get("kind") == "tiny" and meta.get("task") in TASK_TO_EXAMPLE:
             ex_default = TASK_TO_EXAMPLE[meta["task"]]
             inspect_text_default = INSPECT_EXAMPLES[ex_default]
+        if meta.get("task") in WORLD_DATASETS:
+            default_world_dataset = meta["task"]
 
     MODEL_DROPDOWNS: list[Any] = []
 
@@ -3235,7 +3238,7 @@ def build_ui():
             btn_refresh = gr.Button("Modellliste aktualisieren")
 
             with gr.Accordion("Neues Tiny-Modell trainieren (CPU-freundlich)", open=True):
-                gr.Markdown("Trainiert einen kleinen GPT von Grund auf auf einer synthetischen Welt und speichert ihn als lokalen Run. Empfohlene Steps: `cyclic` 300 · `grid` 600 · `points3d` 1200 · `modadd` 2000 · `othello4` 1000. Laufzeit auf CPU ca. 10 s–2 min.")
+                gr.Markdown("Trainiert einen kleinen GPT von Grund auf auf einer synthetischen Welt und speichert ihn als lokalen Run. Empfohlene Steps: `cyclic` 300 · `grid` 600 · `points3d` 1000 · `modadd` 2000 · `othello4` 1000. Laufzeit auf CPU ca. 10 s–2 min.")
                 with gr.Row():
                     train_task = gr.Dropdown(choices=SYNTH_TASKS, value="grid", label="Welt / Aufgabe")
                     train_steps = gr.Number(value=600, precision=0, label="Trainingssteps")
@@ -3296,7 +3299,7 @@ def build_ui():
             gr.Markdown("Lineare Probes pro Layer, PCA gefärbt nach Weltvariable, Transitions-/Gruppen-/Rollout-Konsistenz und Kausal-Patching. Die Ground Truth kommt aus der gewählten synthetischen Welt bzw. bei `geo`/`time`/`anchors` aus eingebauten Listen. **E1 (dekodierbar) ist nicht E3 (Struktur) und nicht E2 (kausal).**")
             with gr.Row():
                 world_model = gr.Dropdown(choices=specs, value=default_local, label="Modell", allow_custom_value=True)
-                world_dataset = gr.Dropdown(choices=WORLD_DATASETS, value="grid", label="Welt / Datensatz")
+                world_dataset = gr.Dropdown(choices=WORLD_DATASETS, value=default_world_dataset, label="Welt / Datensatz")
                 world_nitems = gr.Number(value=48, precision=0, label="Anzahl Items (synthetisch)")
                 world_seed = gr.Number(value=7, precision=0, label="Datensatz-Seed")
             with gr.Row():
@@ -3320,7 +3323,7 @@ def build_ui():
             gr.Markdown("**Explorativ.** Persistente Homologie (Rips H0/H1), Betti-Kurven, Persistenzdiagramm, Merge-Barcode einer Skalarfunktion, Graph-Lower-Star-Morse (lokale Minima/Maxima, Merge-Sättel) und Geometrie (TwoNN, MLE, Participation Ratio, Effective/Stable Rank, Anisotropie) pro Layer. Ergebnisse hängen von Stichprobe, Metrik, Normalisierung, k und Layer ab.")
             with gr.Row():
                 topo_model = gr.Dropdown(choices=specs, value=default_local, label="Modell", allow_custom_value=True)
-                topo_dataset = gr.Dropdown(choices=WORLD_DATASETS, value="grid", label="Welt / Datensatz")
+                topo_dataset = gr.Dropdown(choices=WORLD_DATASETS, value=default_world_dataset, label="Welt / Datensatz")
                 topo_nitems = gr.Number(value=48, precision=0, label="Anzahl Items (synthetisch)")
                 topo_seed = gr.Number(value=7, precision=0, label="Datensatz-Seed")
             with gr.Row():
@@ -3355,7 +3358,7 @@ def build_ui():
             with gr.Row():
                 cmp_a = gr.Dropdown(choices=specs, value=default_local, label="Modell A (z. B. vor Finetune)", allow_custom_value=True)
                 cmp_b = gr.Dropdown(choices=specs, value=(default_hf if default_hf and default_hf != default_local else (second_spec or default_any)), label="Modell B (z. B. nach Finetune)", allow_custom_value=True)
-                cmp_dataset = gr.Dropdown(choices=WORLD_DATASETS, value="grid", label="Welt / Datensatz")
+                cmp_dataset = gr.Dropdown(choices=WORLD_DATASETS, value=default_world_dataset, label="Welt / Datensatz")
             with gr.Row():
                 cmp_nitems = gr.Number(value=48, precision=0, label="Anzahl Items (synthetisch)")
                 cmp_seed = gr.Number(value=7, precision=0, label="Seed")
@@ -3826,7 +3829,7 @@ def run_self_tests() -> bool:
     test("Mathematik: Ridge, CKA, Procrustes, PCA, TwoNN, Rips, Morse", t_math)
     test("Tiny-Training, Serialisierung, Layer-Capture, Probes, Homomorphismus, Patching, Topologie, Trajektorie", t_tiny_pipeline)
     test("Weitertrainieren & Modellvergleich/Diff", t_finetune_compare)
-    test("Code-Pfade für Grid, ModAdd, Othello mit Zufalls-Tiny-Adaptern", t_other_tasks)
+    test("Code-Pfade für Grid, Points3D, ModAdd, Othello mit Zufalls-Tiny-Adaptern", t_other_tasks)
     test("Gradio-UI baut fehlerfrei", t_ui_build)
 
     _clear_caches()

@@ -133,7 +133,7 @@ Welt \(\mathcal W=(S,A,T,O)\), Modell \(\mathcal M=(X,A,f,g)\), Decoder \(h:X\to
 
 | Feature | Forschungsbegründung / Quelle | Evidenzstufe |
 |---|---|---|
-| Tiny-GPT from scratch auf `cyclic`, `grid`, `modadd`, `othello4` | Kontrollierte Welten, Grokking-/Othello-/Toy-Model-Tradition; CPU-freundlich | Trainings-Gate für E1–E5 |
+| Tiny-GPT from scratch auf `cyclic`, `grid`, `points3d`, `modadd`, `othello4` | Kontrollierte Welten, Grokking-/Othello-/Toy-Model-Tradition; CPU-freundlich. `points3d`: 3D-Koordinaten als Text-Tripel, Procrustes-/Distanz-/Gitter-Nachbarschaftstests gegen exakte 3D-Ground-Truth (Demo `local:demo_points3d`: held-out R² 0,55, Procrustes 0,52, Distanz-Spearman 0,45) | Trainings-Gate für E1–E5 |
 | HF-Adapter für GPT-2, Pythia/GPT-NeoX, Llama/SmolLM2, Qwen2.5; Hooks + finale Norm + Logit Lens | Vermeidung der `hidden_states[-1]`-Post-Norm-Falle; Architektur-Mapping verifiziert (Abschnitt 8 des Tooling-Reports) | E1, Diagnose |
 | Layer-Inspektion: PCA pro Layer, globale PC1 Token×Layer, Token-Trajektorie, Logit-Lens, Top-1-Tabelle | Repräsentationsgeometrie, Mechanistik-Sichtbarkeit, Tuned-/Logit-Lens-Literatur | E1/explorativ |
 | Ridge-Probes (held-out, item-/trajektorienbasiert) auf Klassifikation/Regression | Hewitt & Liang, Voita & Titov, Belinkov; Ridge als linearer Standard | E1 |
