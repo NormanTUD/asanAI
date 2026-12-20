@@ -104,7 +104,8 @@ test.describe('Adversariale Sicherheitsgrenzen: Fehlerleaks, Encoding-Bypässe, 
 		const problems = [];
 
 		for (const rel of bypassPaths) {
-			const response = await request.get(`${root}${rel}`, { failOnStatusCode: false, timeout: 15000 });
+			const target = rel.startsWith('/') ? `${root}${rel}` : `${root}/${rel}`;
+			const response = await request.get(target, { failOnStatusCode: false, timeout: 15000 });
 			const body = await response.text().catch(() => '');
 			if (response.status() === 200) problems.push(`${rel}: HTTP 200 (Bypass)`);
 			if (response.status() >= 500) problems.push(`${rel}: HTTP ${response.status()}`);
