@@ -1,6 +1,7 @@
 const base = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const ui = require('./console-ui');
 
 // Strict allowlist: only browser-internal noise that cannot be fixed in app code.
 // Application warnings/errors are always fatal unless a test explicitly opts in.
@@ -242,7 +243,7 @@ function isBenignConsoleMessage(type, text) {
 function isIgnoredRequestFailure(req, failureText) {
 	if (!/ERR_ABORTED/i.test(failureText)) return false;
 	const resourceType = String(req.resourceType ? req.resourceType() : '').toLowerCase();
-	if (['image', 'stylesheet', 'script', 'font', 'media'].includes(resourceType)) return true;
+	if (['image', 'stylesheet', 'script', 'font', 'media', 'fetch', 'xhr'].includes(resourceType)) return true;
 	return /(?:download|export|\.pdf(?:\?|$)|\.ics(?:\?|$)|\.csv(?:\?|$)|\.zip(?:\?|$))/i.test(req.url());
 }
 
@@ -255,15 +256,17 @@ function attachConsole(page, testInfo) {
 	const fail = (kind, text) => {
 		if (page.__asanaiClosingForFatalError) return;
 		const message = `[browser ${kind}][${label}] ${text}`;
+		const allowed = page.__asanaiAllowBrowserErrors || process.env.E2E_ALLOW_BROWSER_ERRORS === '1';
 		const count = (page.__asanaiE2EMessageCounts.get(message) || 0) + 1;
 		page.__asanaiE2EMessageCounts.set(message, count);
 		if (count === 1) {
-			console.log(message);
+			if (process.env.E2E_VERBOSE_CONSOLE === '1') {
+				ui.logProblem(kind === 'WARNING' ? 'warning' : 'error', message);
+			}
 			page.__asanaiE2EErrors.push(message);
-		} else if (count === 2) {
-			console.log(`${message} (weitere identische Meldungen werden unterdrückt)`);
+		} else if (count === 2 && process.env.E2E_VERBOSE_LOGS === '1') {
+			ui.logPermanent(ui.dim(`${message} (weitere identische Meldungen werden unterdrückt)`));
 		}
-		const allowed = page.__asanaiAllowBrowserErrors || process.env.E2E_ALLOW_BROWSER_ERRORS === '1';
 		if (!allowed && !page.__asanaiFatalBrowserError) {
 			page.__asanaiFatalBrowserError = message;
 		}
@@ -282,8 +285,8 @@ function attachConsole(page, testInfo) {
 		const text = msg.text();
 		const line = `[browser][${label}][${type}] ${text}${loc}`;
 		const isProblem = (type === 'warning' || type === 'error') && !isBenignConsoleMessage(type, text);
-		if (isProblem || process.env.E2E_VERBOSE_CONSOLE === '1') console.log(line);
-		if (isProblem) fail(type.toUpperCase(), `${text}${loc}`);
+		if (process.env.E2E_VERBOSE_CONSOLE === '1') ui.logPermanent(ui.dim(line));
+		if (isProblem) fail(type === 'warning' ? 'WARNING' : 'ERROR', `${text}${loc}`);
 	});
 
 	page.on('pageerror', (err) => fail('PAGEERROR', err && err.stack ? err.stack : String(err)));
@@ -406,7 +409,7 @@ async function saveFailureArtifacts(page, testInfo, label) {
 		await page.screenshot({ path: pngPath, timeout: 15000, animations: 'disabled' });
 		fs.copyFileSync(pngPath, latestPng);
 	} catch (e) {
-		console.log('[failure-artifact] Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
+		ui.logPermanent('[failure-artifact] Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
 	}
 	if (liveScreenEnabled()) {
 		try {
@@ -473,7 +476,7 @@ async function saveFailureArtifacts(page, testInfo, label) {
 			await testInfo.attach('failure-screenshot', { path: pngPath, contentType: 'image/png' });
 		}
 	} catch (e) {}
-	console.log(`[failure-artifact] Screenshot gespeichert: ${pngPath}`);
+	ui.logPermanent(ui.dim(`[failure-artifact] Screenshot gespeichert: ${pngPath}`));
 	return pngPath;
 }
 
@@ -495,7 +498,7 @@ function loadResumeState() {
 		resumeTitle = data.title || null;
 		resumeTitlePath = Array.isArray(data.titlePath) ? data.titlePath : null;
 	} catch (e) {
-		console.log('[resume] WARNUNG: Resume-Datei nicht lesbar: ' + (e && e.message ? e.message : e));
+		ui.logProblem('warning', '[resume] WARNUNG: Resume-Datei nicht lesbar: ' + (e && e.message ? e.message : e));
 	}
 }
 

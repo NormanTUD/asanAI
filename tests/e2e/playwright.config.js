@@ -20,7 +20,6 @@ module.exports = defineConfig({
 	maxFailures: process.env.E2E_KEEP_GOING === '1' ? 0 : 1,
 	globalSetup: require.resolve('./global-setup.js'),
 	reporter: [
-		['list'],
 		[progressReporter, { file: process.env.E2E_PROGRESS_FILE || '' }],
 		['html', { outputFolder: process.env.E2E_HTML_REPORT || 'playwright-report', open: 'never' }],
 		['json', { outputFile: process.env.E2E_JSON_REPORT || 'playwright-report.json' }]

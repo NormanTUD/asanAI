@@ -1,5 +1,8 @@
 const fs = require('fs');
 const path = require('path');
+const ui = require('./console-ui');
+
+const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
 class ProgressReporter {
 
@@ -73,6 +76,105 @@ class ProgressReporter {
 		this.recent = [];
 		this.slowest = [];
 		this.tickTimer = null;
+		this.specOrder = [];
+		this.spinnerIndex = 0;
+		this.lastProgressWrite = 0;
+		this.hadError = false;
+	}
+
+	formatDuration(ms) {
+		const totalSeconds = Math.max(0, Math.round(Number(ms || 0) / 1000));
+		const hours = Math.floor(totalSeconds / 3600);
+		const minutes = Math.floor((totalSeconds % 3600) / 60);
+		const seconds = totalSeconds % 60;
+		const pad = (value) => String(value).padStart(2, '0');
+		return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+	}
+
+	currentSpecOrdinal() {
+		const index = this.specOrder.indexOf(this.currentFile);
+		return index >= 0 ? index + 1 : 0;
+	}
+
+	buildProgressLine() {
+		const now = Date.now();
+		const total = Math.max(0, this.total);
+		const completed = Math.min(total, this.completed);
+		const ratio = total > 0 ? Math.min(1, completed / total) : 0;
+		const elapsed = Math.max(0, now - this.startedMs);
+		const remaining = Math.max(0, total - completed);
+		const average = completed > 0 ? elapsed / completed : 0;
+		const eta = completed > 0 && remaining > 0 ? Math.round(average * remaining) : (remaining === 0 ? 0 : null);
+		const columns = Math.max(40, Number(process.stdout.columns) || 120);
+		const barWidth = columns >= 130 ? 26 : columns >= 100 ? 20 : columns >= 70 ? 14 : 10;
+		const filled = Math.round(ratio * barWidth);
+		let bar = '';
+		for (let index = 0; index < filled; index++) bar += ui.barCell(index, barWidth);
+		if (filled > 0 && ui.useColor) bar += ui.reset();
+		if (filled < barWidth) bar += ui.dim('░'.repeat(barWidth - filled));
+		const failedTotal = this.counts.failed + this.counts.timedOut + this.counts.interrupted + this.counts.other;
+		const counts = [
+			ui.green(`✓ ${this.counts.passed}`),
+			failedTotal > 0 ? ui.red(`✘ ${failedTotal}`) : ui.dim('✘ 0')
+		];
+		if (this.counts.skipped > 0) counts.push(ui.dim(`↷ ${this.counts.skipped}`));
+		const spinner = SPINNER[this.spinnerIndex % SPINNER.length];
+		const specOrdinal = this.currentSpecOrdinal();
+		const specLabel = specOrdinal > 0 ? `Spec ${specOrdinal}/${this.specOrder.length}` : `Specs ${this.specOrder.length}`;
+		const current = this.current
+			? `${this.currentFile}${this.currentLine ? ':' + this.currentLine : ''} › ${this.current}`
+			: 'Bereit…';
+		const etaLabel = eta !== null ? ` · ETA ${this.formatDuration(eta)}` : '';
+		return `${ui.cyan(spinner)} ${ui.dim('[')}${bar}${ui.dim(']')} ${ui.bold(`${completed}/${total}`)} ${ui.dim(`${Math.round(ratio * 100)}%`)} · ${counts.join(' ')} · ${ui.dim(specLabel)} · ${ui.dim(`⏱ ${this.formatDuration(elapsed)}${etaLabel}`)} · ${ui.dim(current)}`;
+	}
+
+	renderProgress() {
+		ui.drawProgress(this.buildProgressLine());
+	}
+
+	formatFailure(entry) {
+		const lines = [];
+		lines.push(`${ui.red(ui.bold('✘ Test fehlgeschlagen'))} ${ui.dim(`${entry.specFile}:${entry.line}`)} · ${ui.bold(entry.title)}`);
+		lines.push(ui.dim(`  ${entry.status} · ${(entry.durationMs / 1000).toFixed(2)}s · ${entry.time}`));
+		const errorLines = String(entry.error || '(keine Fehlermeldung verfügbar)')
+			.split(/\r?\n/)
+			.map((line) => line.replace(/\s+$/, ''));
+		while (errorLines.length && !errorLines[0].trim()) errorLines.shift();
+		while (errorLines.length && !errorLines[errorLines.length - 1].trim()) errorLines.pop();
+		const visible = errorLines.slice(0, 14);
+		for (const rawLine of visible) {
+			const line = rawLine.length > 240 ? rawLine.slice(0, 239) + '…' : rawLine;
+			lines.push(`  ${ui.red('│')} ${line}`);
+		}
+		if (errorLines.length > visible.length) {
+			lines.push(ui.dim(`  … ${errorLines.length - visible.length} weitere Zeilen in der Logdatei`));
+		}
+		lines.push(ui.dim(`  Log: ${entry.logFile}`));
+		return lines.join('\n');
+	}
+
+	formatSummary() {
+		const failedTotal = this.counts.failed + this.counts.timedOut + this.counts.interrupted + this.counts.other;
+		const notRun = Math.max(0, this.total - this.completed);
+		const ok = failedTotal === 0 && this.status === 'passed' && !this.hadError;
+		const headline = ok ? ui.green(ui.bold('✔ E2E bestanden')) : ui.red(ui.bold('✘ E2E fehlgeschlagen'));
+		const pieces = [];
+		if (this.counts.passed > 0) pieces.push(ui.green(`✓ ${this.counts.passed} bestanden`));
+		if (failedTotal > 0) pieces.push(ui.red(`✘ ${failedTotal} fehlgeschlagen`));
+		if (this.counts.skipped > 0) pieces.push(ui.dim(`↷ ${this.counts.skipped} übersprungen`));
+		if (notRun > 0) pieces.push(ui.dim(`◌ ${notRun} nicht gelaufen`));
+		const duration = this.formatDuration(Date.now() - this.startedMs);
+		return `${headline}  ${pieces.join(' · ')}${pieces.length ? '  ·  ' : ''}${ui.dim(duration)}`;
+	}
+
+	slowWarning() {
+		const slow = Object.values(this.specStats)
+			.filter((spec) => spec.durationMs >= 30000)
+			.sort((a, b) => b.durationMs - a.durationMs)
+			.slice(0, 3);
+		if (!slow.length) return '';
+		const label = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}m` : `${Math.round(ms / 1000)}s`);
+		return ui.yellow(`⚠ Langsame Specs: ${slow.map((spec) => `${spec.file} (${label(spec.durationMs)})`).join(', ')}`);
 	}
 
 	write(extra = {}) {
@@ -133,9 +235,17 @@ class ProgressReporter {
 
 	startTick() {
 		this.stopTick();
+		this.lastProgressWrite = Date.now();
 		this.tickTimer = setInterval(() => {
-			if (this.current) this.write();
-		}, 1000);
+			if (!this.current) return;
+			this.spinnerIndex++;
+			this.renderProgress();
+			const now = Date.now();
+			if (now - this.lastProgressWrite >= 1000) {
+				this.lastProgressWrite = now;
+				this.write();
+			}
+		}, 120);
 		if (this.tickTimer && typeof this.tickTimer.unref === 'function') this.tickTimer.unref();
 	}
 
@@ -202,15 +312,18 @@ class ProgressReporter {
 			this.writeFailureSummary();
 		} catch (e) {}
 		this.specStats = {};
+		this.specOrder = [];
 		for (const t of this.tests) {
 			const file = this.specFileOf(t);
 			if (!file) continue;
 			if (!this.specStats[file]) {
 				this.specStats[file] = { file, total: 0, completed: 0, passed: 0, failed: 0, skipped: 0, timedOut: 0, interrupted: 0, durationMs: 0, current: '' };
+				this.specOrder.push(file);
 			}
 			this.specStats[file].total++;
 		}
 		this.status = 'running';
+		ui.start();
 		this.write();
 	}
 
@@ -232,6 +345,7 @@ class ProgressReporter {
 		const resumeFile = process.env.E2E_RESUME_FILE || this.resumeFile;
 		if (!fs.existsSync(resumeFile)) this.writeResume(test, 'running');
 		this.write();
+		this.renderProgress();
 		this.startTick();
 	}
 
@@ -324,11 +438,15 @@ class ProgressReporter {
 			};
 		}
 		this.writeFailureSummary();
-		console.log(`[failure-log] ${entry.logFile} — ${entry.specFile}:${entry.line} › ${entry.title}`);
+		if (process.env.E2E_VERBOSE_LOGS === '1') {
+			ui.logPermanent(`[failure-log] ${entry.logFile} — ${entry.specFile}:${entry.line} › ${entry.title}`);
+		}
+		return entry;
 	}
 
 	onTestEnd(test, result) {
 		this.stopTick();
+		ui.clearProgress();
 		this.completed++;
 		const status = String((result && result.status) || 'failed');
 		if (status === 'passed') this.counts.passed++;
@@ -338,8 +456,9 @@ class ProgressReporter {
 		else if (status === 'failed') this.counts.failed++;
 		else this.counts.other++;
 		const summary = this.summaryOf(test, result);
+		let failureEntry = null;
 		if (status !== 'passed' && status !== 'skipped') {
-			this.registerFailure(test, result, summary, status);
+			failureEntry = this.registerFailure(test, result, summary, status);
 		}
 		this.last = summary;
 		const file = summary.specFile;
@@ -366,7 +485,9 @@ class ProgressReporter {
 			};
 			fs.mkdirSync(path.dirname(this.timingsFile), { recursive: true });
 			fs.appendFileSync(this.timingsFile, JSON.stringify(timing) + '\n');
-			console.log(`[timing] ${(summary.durationMs / 1000).toFixed(2)}s ${status} ${summary.specFile}${summary.line ? ':' + summary.line : ''} › ${summary.title}`);
+			if (process.env.E2E_VERBOSE_LOGS === '1') {
+				ui.logPermanent(`[timing] ${(summary.durationMs / 1000).toFixed(2)}s ${status} ${summary.specFile}${summary.line ? ':' + summary.line : ''} › ${summary.title}`);
+			}
 		} catch (e) {}
 		this.recent.unshift({ ...summary, steps: undefined, error: undefined });
 		if (this.recent.length > 25) this.recent.length = 25;
@@ -379,8 +500,10 @@ class ProgressReporter {
 			const next = this.currentIndex >= 0 ? this.tests[this.currentIndex + 1] : null;
 			if (next) {
 				this.writeResume(next, 'pending');
-				const nextMeta = this.testMeta(next);
-				console.log(`[resume] Fortschritt gespeichert: weiter bei ${nextMeta.specFile || '?'} › ${nextMeta.title || '?'}`);
+				if (process.env.E2E_VERBOSE_LOGS === '1') {
+					const nextMeta = this.testMeta(next);
+					ui.logPermanent(`[resume] Fortschritt gespeichert: weiter bei ${nextMeta.specFile || '?'} › ${nextMeta.title || '?'}`);
+				}
 			}
 		}
 		this.current = null;
@@ -390,10 +513,12 @@ class ProgressReporter {
 		this.currentStartedAt = null;
 		this.currentStartedMs = null;
 		this.write();
+		if (failureEntry) ui.logPermanent(this.formatFailure(failureEntry));
 	}
 
 	onEnd(result) {
 		this.stopTick();
+		ui.stop();
 		this.status = result && result.status ? result.status : 'finished';
 		this.current = null;
 		this.currentStartedAt = null;
@@ -409,6 +534,24 @@ class ProgressReporter {
 			}
 		}
 		this.write({ done: true, finishedAt: new Date().toISOString() });
+		ui.logPermanent('');
+		ui.logPermanent(this.formatSummary());
+		const slowWarning = this.slowWarning();
+		if (slowWarning) ui.logPermanent(slowWarning);
+	}
+
+	onError(error) {
+		this.hadError = true;
+		this.stopTick();
+		ui.stop();
+		const message = error && error.message ? error.message : String(error || 'Unbekannter Fehler');
+		const stack = error && error.stack ? String(error.stack) : '';
+		const lines = [ui.red(ui.bold('✘ E2E interner Fehler'))];
+		lines.push(`  ${message}`);
+		if (stack && !stack.includes(message)) {
+			for (const line of stack.split(/\r?\n/).slice(0, 10)) lines.push(`  ${ui.red('│')} ${line}`);
+		}
+		ui.logPermanent(lines.join('\n'));
 	}
 }
 

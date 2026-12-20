@@ -28,6 +28,7 @@ chmod 666 /var/log/asanai_visitors.log /var/log/asanai_referrers.log || true
 printf 'post_max_size=32M\nupload_max_filesize=16M\n' > /usr/local/etc/php/conf.d/zz-e2e-uploads.ini
 chmod -R a+rwX /var/www/html/e2e-artifacts /var/www/html/debuglogs
 
+if [ -t 1 ]; then export E2E_CONSOLE_TTY=1; fi
 export ASANAI_E2E_MODE=1
 export ASANAI_E2E_COVERAGE_DIR=/var/www/html/e2e-artifacts/php-coverage
 export E2E_JS_COVERAGE_DIR=/var/www/html/e2e-artifacts/js-coverage

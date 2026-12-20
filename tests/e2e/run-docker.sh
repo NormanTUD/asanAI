@@ -80,6 +80,7 @@ Wichtige Umgebungsvariablen:
   E2E_DEBUG_LOGS=1              Apache-/VNC-Logs bei Fehlern ausgeben
   E2E_VERBOSE_LOGS=1            Ausführlichere Testdiagnosen
   E2E_VERBOSE_CONSOLE=1         Zusätzliche Browser-Konsolenlogs
+  E2E_TRANSIENT_PROGRESS=0      Einzeilige Live-Fortschrittsanzeige deaktivieren
   E2E_MAX_LOADING_TIME_SECONDS  Erlaubte Boot-Zeit im Browser (Standard: 120)
   E2E_NO_SOUND=1                Kein Sound bei Erfolg/Fehlschlag
 
@@ -247,7 +248,7 @@ if [ -t 0 ] && [ -t 1 ]; then
 fi
 if [ "$COMPLETE" = "1" ]; then RUN_ARGS+=(-e E2E_COMPLETE=1); fi
 if [ "$KEEP_GOING" = "1" ]; then RUN_ARGS+=(-e E2E_KEEP_GOING=1); fi
-for variable in E2E_DEBUG_LOGS E2E_VERBOSE_LOGS E2E_VERBOSE_CONSOLE E2E_MAX_LOADING_TIME_SECONDS E2E_JS_COVERAGE_ALL E2E_TRACE E2E_VIDEO E2E_LIVE_SCREEN_INTERVAL_MS; do
+for variable in E2E_DEBUG_LOGS E2E_VERBOSE_LOGS E2E_VERBOSE_CONSOLE E2E_TRANSIENT_PROGRESS E2E_MAX_LOADING_TIME_SECONDS E2E_JS_COVERAGE_ALL E2E_TRACE E2E_VIDEO E2E_LIVE_SCREEN_INTERVAL_MS; do
 	if [ -n "${!variable:-}" ]; then RUN_ARGS+=(-e "$variable=${!variable}"); fi
 done
 if [ "$HEADED" = "1" ] || [ "$LIVE" = "1" ]; then
