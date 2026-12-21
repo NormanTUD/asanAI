@@ -325,3 +325,17 @@ Der Nutzer hat präzisiert: Das Thema ist **nicht Qualia**, sondern **mentale/we
 - **Erster Satz:** Der frühere Einstieg „Die Welt ist zu groß…“ ist entfernt (das waren Notizen, keine Folie). Start ist jetzt neutral: „Zwei Bilder: eine Straße und eine Katze zwischen Steinen.“
 - **Text-Overlay:** Neu geschrieben mit Mental-Model-Abschnitt (Wikipedia, Craik, Johnson-Laird, Forrester), Homomorphismus/Isomorphismus, Newman, HoTT als Strukturbrille, Bildlizenzen; ohne Qualia-Rahmung.
 - **Tests:** 26 Folien ohne JS-Fehler; Slide 0: 0 sichtbare Boxen, Slide 1: 3, ab Slide 2: 7; Default `auto=false`; Info-Overlay öffnet/schließt; kein Overflow bei 1440×900 und 390×844.
+
+---
+
+## 11. Fokus: Struktur an sich (Namen raus aus der Präsentation)
+
+Der Nutzer hat weiter präzisiert: Die Präsentation soll **nicht mehr direkt um Newman, HoTT usw. gehen, sondern um die Struktur an sich**. Die Seite wurde entsprechend umbenannt und umgebaut:
+
+- Sichtbare Captions und das Info-Overlay nennen keine historischen Namen/Theorie-Labels mehr (kein „Newman“, keine „R-Eigenschaft“, kein „HoTT/Univalenz“-Jargon, kein `5!`). Interne Slide-IDs wurden auf `mapping`, `shuffle`, `fix`, `transform` umbenannt.
+- Der Fokus liegt auf: **Welt → Rauspicken → mentales Modell (reduzierte Karte) → Homomorphismus (Vereinfachung, viele→eins) → Oberbegriffe/Beziehungen → Isomorphismus (perfekte eins-zu-eins-Kopie) → freie Zuordnung/Tauschen → Festlegen durch Merkmal → Karte ≠ Gebiet → Räume (3D-Baum, Sattel, Poincaré, Netz) → Verwandlung → innen → Aktivierung → Rückkopplung → Fazit.**
+- **Start:** kein „Welt ist zu groß“-Satz mehr; Start ist neutral („Zwei Bilder…“).
+- **Kein Autoplay default:** `auto=false`; Pfeiltasten/Buttons; Play optional.
+- **Boxen erscheinen, wenn angesprochen:** 0 → 3 → 7 sichtbare Boxen auf Folie 0/1/2; vorher hidden, keine Linien.
+- **Verbindungen exakt:** Suture-Endpunkte folgen der projizierten 3D-Knotenposition exakt (Rotation, Layout, Poincaré/Sattel/Netz); nur beim Tauschen der Zuordnung kurze Gleitbewegung, dann exakt.
+- **Info-Overlay:** Mental-Model-Abschnitt (Wikipedia/Craik/Johnson-Laird/Forrester), Karte≠Gebiet (Korzybski), Homomorphismus/Isomorphismus, Struktur/Formen/Pfade, Bildlizenzen — ohne die früheren Theorie-Namen.

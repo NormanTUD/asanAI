@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die innere Welt — Präsentation</title>
-<meta name="description" content="Eine beinahe textlose Präsentation: Welt → Unterscheidung → Struktur → Raum → Pfad. Newman, Spencer-Brown, HoTT — visuell, in 3D, im Kopf.">
+<meta name="description" content="Eine beinahe textlose Präsentation über mentale Modelle: Welt → Unterscheidung → Struktur → Raum → Pfad. Abbildung, Reduktion und die Warnung, Modell und Welt zu verwechseln.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -309,7 +309,7 @@ button{font:inherit;color:inherit}
     </div>
     <div class="ctl">
       <span class="ctl-label">Verwandlung</span>
-      <input type="range" id="homotopy-slider" min="0" max="1" step="0.001" value="0" aria-label="Homotopie-Regler">
+      <input type="range" id="homotopy-slider" min="0" max="1" step="0.001" value="0" aria-label="Verwandlungs-Regler">
       <span class="mono-val" id="homotopy-val">0.00</span>
     </div>
     <div class="ctl">
@@ -353,27 +353,24 @@ button{font:inherit;color:inherit}
         </ul>
       </div>
     </div>
-    <div class="note vi"><b>Homomorphismus vs. Isomorphismus.</b> Eine Abbildung \(f:X\to Y\) ist ein Homomorphismus, wenn sie relevante Relationen erhält: \(xRx' \Rightarrow f(x)R'f(x')\). Sie muss nicht injektiv sein – mehrere Dinge dürfen auf denselben Begriff fallen. Ein Isomorphismus ist bijektiv und erhält und reflektiert alle Relationen; dann sind Strukturen ununterscheidbar. Newmans Einsicht: Eine Strukturbehauptung kann durch fast jede Bijektion erfüllt werden; die Struktur allein fixiert nicht, welches Weltding welche Rolle spielt.</div>
+    <div class="note vi"><b>Homomorphismus vs. Isomorphismus.</b> Eine Abbildung \(f:X\to Y\) ist ein Homomorphismus, wenn sie relevante Relationen erhält: \(xRx' \Rightarrow f(x)R'f(x')\). Sie muss nicht injektiv sein – mehrere Dinge dürfen auf denselben Begriff fallen. Ein Isomorphismus ist bijektiv und erhält und reflektiert alle Relationen; dann sind Strukturen ununterscheidbar. Eine Struktur ist ein Muster von Beziehungen: Sie kann auf verschiedene Elemente passen, und erst ein Merkmal legt fest, welches Element welche Rolle spielt.</div>
     <div class="grid g2">
       <div class="card">
-        <div class="eyebrow">Newman 1928</div>
-        <h3>Struktur und willkürliche Zuordnung</h3>
-        <p>Ist \(|C|=|D|\), definiert jede Bijektion \(f:C\to D\) eine Relation \(R=f^*R_W\) auf \(C\), sodass \((C,R)\cong(D,R_W)\). Die Relation ist „fiktiv“: definierbar, aber nicht durch die Welt ausgezeichnet. Die einzige Invariante ist die Mächtigkeit – bis ein Anker (eine R-Eigenschaft) die Zuordnung festhält.</p>
+        <div class="eyebrow">Struktur</div>
+        <h3>Muster, Rollen, Zuordnung</h3>
+        <p>Eine Struktur ist ein Muster von Beziehungen: Welche Dinge hängen wie zusammen? Dasselbe Muster kann auf verschiedene Elemente passen; die Zuordnung kann wechseln, während die Struktur gleich bleibt. Erst ein wiedererkennbares Merkmal legt fest, welches Ding welche Rolle spielt.</p>
         <ul class="source-list">
-          <li>Newman, M. H. A. (1928). Mr. Russell's 'Causal Theory of Perception'. <em>Mind</em> 37(146), 137–148.</li>
-          <li>Kleiner, J. (2026). The Newman problem of consciousness science. <em>Philosophy and the Mind Sciences</em> 6.</li>
-          <li>Chalmers, D. J. (2018). Structuralism as a Response to Skepticism. <em>Journal of Philosophy</em> 115(12).</li>
+          <li>Struktur = Menge von Elementen + Relationen zwischen ihnen.</li>
+          <li>Homomorphismus = strukturerhaltende Abbildung; Isomorphismus = bijektive, relationenerhaltende Abbildung.</li>
         </ul>
       </div>
       <div class="card">
-        <div class="eyebrow">HoTT als Strukturbrille</div>
-        <h3>Formen, die sich ineinander verwandeln</h3>
-        <p>Homotopy Type Theory liest Typen als Räume, Beweise als Pfade und Äquivalenzen als Identitäten (Univalenz). Für diese Präsentation ist das eine Linse: Strukturen sind keine starren Dinge, sondern Räume möglicher Umformungen. Eine kanonische, peer-reviewte „HoTT-Theorie des Bewusstseins“ ließ sich nicht verifizieren; die Seite nutzt HoTT als Formsprache, nicht als empirische Theorie.</p>
+        <div class="eyebrow">Formen und Pfade</div>
+        <h3>Strukturen sind beweglich</h3>
+        <p>Strukturen sind keine starren Dinge: Man kann sie als Räume lesen und stufenlos ineinander überführen. Was sich ineinander überführen lässt, ist im Kern dieselbe Form – nur die Darstellung ändert sich.</p>
         <ul class="source-list">
-          <li>The Univalent Foundations Program (2013). <em>Homotopy Type Theory</em>.</li>
-          <li>Corfield, D. (2017). Expressing 'the structure of' in homotopy type theory. <em>Synthese</em>.</li>
-          <li>Ladyman, J. &amp; Presnell, S. (2019). Universes and Univalence in Homotopy Type Theory.</li>
-          <li>Tsuchiya, N. &amp; Saigo, H. (2021). A relational approach to consciousness. <em>Neuroscience of Consciousness</em>.</li>
+          <li>Verwandlung = stetige Umformung einer Struktur in eine andere.</li>
+          <li>Dieselbe Form kann als Baum, als gekrümmte Fläche, als Poincaré-Disk oder als Netz erscheinen.</li>
         </ul>
       </div>
     </div>
@@ -486,15 +483,15 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: 'ontology', dur: 6.0, caption: 'Jetzt zählen auch Beziehungen: Katze sitzt auf Stein, Flasche steht neben Hydrant.' },
     { id: 'sein', dur: 6.0, caption: 'Das ganze Bild wird zu einem Geflecht von Beziehungen.' },
     { id: 'isomorphism', dur: 6.0, caption: 'Isomorphismus: Nur eine perfekte eins-zu-eins-Kopie wäre die Welt selbst.' },
-    { id: 'newman', dur: 6.0, caption: 'Die Ordnung bleibt – die Zuordnung zu den Dingen ist frei wählbar.' },
-    { id: 'fictive', dur: 6.5, caption: 'Newman: Die Struktur allein sagt nicht, welches Ding welche Rolle spielt.' },
-    { id: 'anchor', dur: 5.5, caption: 'Erst ein Merkmal, das du wiedererkennst, legt fest, welches Ding welcher Knoten ist.' },
+    { id: 'mapping', dur: 6.0, caption: 'Die Ordnung bleibt – die Zuordnung zu den Dingen ist frei wählbar.' },
+    { id: 'shuffle', dur: 6.5, caption: 'Dieselbe Struktur kann immer wieder anders auf die Dinge zeigen.' },
+    { id: 'fix', dur: 5.5, caption: 'Ein wiedererkennbares Merkmal legt fest, welches Ding zu welchem Knoten gehört.' },
     { id: 'territory', dur: 6.0, caption: 'Verwechsle die Karte nicht mit dem Gebiet: Das Modell ist nicht die Welt.' },
     { id: 'linear', dur: 5.0, caption: 'Innen wird die Ordnung klarer und ruhiger.' },
     { id: 'curved', dur: 5.0, caption: 'Dieselbe Ordnung auf einer gekrümmten Fläche.' },
     { id: 'poincare', dur: 5.5, caption: 'In gekrümmten Räumen passen große Ordnungen leichter hinein.' },
     { id: 'network', dur: 5.5, caption: 'Alles, was Struktur hat, lässt sich als Netz zeigen.' },
-    { id: 'hott', dur: 9.0, caption: 'Formen können sich stufenlos ineinander verwandeln – wie ein Pfad.' },
+    { id: 'transform', dur: 9.0, caption: 'Formen können sich stufenlos ineinander verwandeln – wie ein Pfad.' },
     { id: 'univalence', dur: 6.0, caption: 'Zwei Formen, die sich ineinander überführen lassen, sind im Grunde dieselbe.' },
     { id: 'inside', dur: 6.0, caption: 'Alles davon passiert nur im Kopf.' },
     { id: 'activation', dur: 6.0, caption: 'Im Kopf entsteht ein Muster aus Aktivierung – wie ein Modell, das die Welt nachbaut.' },
@@ -752,7 +749,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function applySlide() {
     const id = slideId();
     const prevId = state.slide > 0 ? SLIDES[state.slide - 1].id : '';
-    const keepMapping = (id === 'anchor' && (prevId === 'newman' || prevId === 'fictive'));
+    const keepMapping = (id === 'fix' && (prevId === 'mapping' || prevId === 'shuffle'));
     state.anchor = false;
     state.shuffled = false;
     state.homotopy = 0;
@@ -789,16 +786,16 @@ document.addEventListener("DOMContentLoaded", function () {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.9;
       state.focusObjects = ['person', 'cat', 'bottle', 'hydrant', 'stopsign'];
       state.focusNodes = ['Mensch', 'Katze', 'Flasche', 'Hydrant', 'Stoppschild'];
-    } else if (id === 'newman') {
+    } else if (id === 'mapping') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
       shuffleSceneA();
-    } else if (id === 'fictive') {
+    } else if (id === 'shuffle') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
       shuffleSceneA();
       state.lastShuffle = performance.now();
-    } else if (id === 'anchor') {
+    } else if (id === 'fix') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
-      if (prevId !== 'newman' && prevId !== 'fictive') shuffleSceneA();
+      if (prevId !== 'mapping' && prevId !== 'shuffle') shuffleSceneA();
       state.anchor = true;
       SCENES.A.objects.forEach(o => { if (o.id === 'cat') state.mapping[o.id] = 'Katze'; });
     } else if (id === 'territory') {
@@ -811,7 +808,7 @@ document.addEventListener("DOMContentLoaded", function () {
       state.edgeMode = 'both'; state.layout = 'poincare'; state.showLabels = false; state.linkAlpha = 0.2;
     } else if (id === 'network') {
       state.edgeMode = 'both'; state.layout = 'network'; state.showLabels = false; state.linkAlpha = 0.18;
-    } else if (id === 'hott') {
+    } else if (id === 'transform') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0.18;
     } else if (id === 'univalence') {
       state.edgeMode = 'both'; state.layout = 'network'; state.homotopy = 1; state.showLabels = false; state.linkAlpha = 0.12;
@@ -911,7 +908,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ------------------------------------------------------------ Newman
+  // ------------------------------------------------------------ Zuordnung / Tauschen
   function sceneAObjects() { return SCENES.A.objects; }
   function shuffleSceneA() {
     const objs = sceneAObjects();
@@ -1117,7 +1114,7 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         let show = state.edgeMode === 'ontology' || state.edgeMode === 'both';
         if (id === 'taxonomy' || id === 'flower') show = false;
-        if (id === 'hott') target = base * 0.85 * smooth(state.homotopy);
+        if (id === 'transform') target = base * 0.85 * smooth(state.homotopy);
         else if (show) target = base * 0.85;
       }
       edgeState[key].alpha += (target - edgeState[key].alpha) * 0.12;
@@ -1178,7 +1175,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // 3D field
     if (state.homotopy <= 0.001 && state.layout === 'curved' && id !== 'world' && id !== 'pick') drawSaddleMesh(ctx);
     else if (state.homotopy <= 0.001 && state.layout === 'poincare' && id !== 'world' && id !== 'pick') drawPoincareField(ctx);
-    else if (id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'newman' && id !== 'anchor') drawSphereField(ctx, time);
+    else if (id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'mapping' && id !== 'fix') drawSphereField(ctx, time);
 
     // seed before anything is picked out
     if (id === 'overwhelm' || id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') {
@@ -1423,7 +1420,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const id = slideId();
     const age = (now - state.slideStart) / 1000;
     const dur = SLIDES[state.slide].dur;
-    if (id === 'hott' && !state.homotopyManual) {
+    if (id === 'transform' && !state.homotopyManual) {
       const t = smooth(clamp((age - 0.8) / Math.max(1, dur - 2.0), 0, 1));
       state.homotopy = t;
       dom.homotopySlider.value = String(t);
@@ -1434,7 +1431,7 @@ document.addEventListener("DOMContentLoaded", function () {
         setSlide(state.slide + 1, { fromAuto: true });
       }
     }
-    if (id === 'fictive' && !state.infoOpen && now - state.lastShuffle > 1500) {
+    if (id === 'shuffle' && !state.infoOpen && now - state.lastShuffle > 1500) {
       shuffleSceneA();
       state.lastShuffle = now;
     }
@@ -1500,13 +1497,13 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   dom.shuffleBtn.addEventListener('click', () => {
     pauseAuto();
-    if (slideId() !== 'newman') setSlide(6);
+    if (slideId() !== 'mapping') setSlide(SLIDES.findIndex(x => x.id === 'mapping'));
     shuffleSceneA();
     updateHoverHint();
   });
   dom.anchorBtn.addEventListener('click', () => {
     pauseAuto();
-    if (slideId() !== 'anchor' && slideId() !== 'newman') setSlide(7);
+    if (slideId() !== 'fix' && slideId() !== 'mapping') setSlide(SLIDES.findIndex(x => x.id === 'fix'));
     toggleAnchor();
   });
 
