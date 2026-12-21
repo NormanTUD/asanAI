@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Die innere Welt — Newman, Spencer-Brown, HoTT und der Kopf</title>
-<meta name="description" content="Ein interaktives Observatorium: Wie aus der realen Welt ein inneres Modell wird — mit Spencer-Browns Unterscheidung, Newmans willkürlichen Isomorphismen, Taxonomie und Ontologie, Poincaré-Räumen und HoTT.">
+<title>Die innere Welt — Präsentation</title>
+<meta name="description" content="Eine beinahe textlose Präsentation: Welt → Unterscheidung → Struktur → Raum → Pfad. Newman, Spencer-Brown, HoTT — visuell, in 3D, im Kopf.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>/* ============================================================
-   Die innere Welt — Observatorium
+   Die innere Welt — Presentation Deck
    ============================================================ */
 :root{
   --bg:#05040a; --bg2:#0b0916; --ink:#f7f1e8; --muted:#b9b0cc; --dim:#817896;
@@ -18,25 +18,28 @@
   --cyan:#72e3f2; --mint:#8ff0c2; --blue:#7fa9ff; --rose:#ff6c9e;
   --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
   --glass:rgba(16,14,30,.68); --glass2:rgba(9,8,18,.86);
-  --maxw:1260px; --r:26px;
+  --r:24px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 html{scroll-behavior:smooth}
 body{
   background:var(--bg); color:var(--ink);
   font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:16px; line-height:1.66; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  height:100dvh; overflow:hidden;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
 }
 body::before{
   content:""; position:fixed; inset:0; z-index:-3; pointer-events:none;
   background:
-    radial-gradient(1100px 720px at 86% -8%,rgba(114,227,242,.13),transparent 62%),
-    radial-gradient(900px 720px at -10% 34%,rgba(179,147,255,.11),transparent 65%),
-    radial-gradient(1000px 760px at 52% 112%,rgba(246,197,111,.07),transparent 66%),
+    radial-gradient(1100px 720px at 86% -8%,rgba(114,227,242,.12),transparent 62%),
+    radial-gradient(900px 720px at -10% 34%,rgba(179,147,255,.10),transparent 65%),
+    radial-gradient(1000px 760px at 52% 112%,rgba(246,197,111,.065),transparent 66%),
     linear-gradient(180deg,#06050c 0%,#05040a 55%,#070611 100%);
 }
 body::after{
-  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.035;
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.03;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
 ::selection{background:rgba(246,197,111,.28);color:#fff}
@@ -45,373 +48,268 @@ a:hover{color:var(--cyan)}
 strong{color:#fff;font-weight:700}
 em{font-style:italic}
 code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:var(--gold)}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,3.4vw,40px)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
 
-/* ---------- hero ---------- */
-.hero{position:relative;min-height:min(78vh,760px);display:flex;align-items:center;padding:clamp(64px,9vw,120px) 0 60px;overflow:hidden}
-.hero::before{
-  content:""; position:absolute; right:-6vw; top:8%; width:min(62vw,780px); aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(circle at 42% 42%,rgba(114,227,242,.14),transparent 58%),
-             radial-gradient(circle at 68% 62%,rgba(179,147,255,.12),transparent 56%);
-  filter:blur(6px); pointer-events:none;
+/* topbar */
+.topbar{
+  position:relative; z-index:30; display:flex; align-items:center; gap:14px;
+  padding:9px clamp(14px,2vw,28px); border-bottom:1px solid var(--line);
+  background:rgba(5,4,10,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  min-height:48px;
 }
-.hero::after{
-  content:""; position:absolute; right:6%; top:22%; width:min(40vw,500px); aspect-ratio:1; border-radius:50%;
-  border:1px solid rgba(255,255,255,.06); pointer-events:none;
-  box-shadow:0 0 0 44px rgba(255,255,255,.014),0 0 0 88px rgba(255,255,255,.008);
+.brand{display:flex; align-items:center; gap:9px; font-family:"Instrument Serif",Georgia,serif; font-size:20px; letter-spacing:.01em; white-space:nowrap}
+.brand i{display:block;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.topbar .spacer{flex:1}
+.slide-dots{display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:46vw; padding:2px 0}
+.slide-dots::-webkit-scrollbar{display:none}
+.dot{width:20px;height:4px;border-radius:99px;border:0;background:rgba(255,255,255,.16);cursor:pointer;padding:0;transition:background .2s,width .2s}
+.dot:hover{background:rgba(255,255,255,.4)}
+.dot.on{background:var(--cyan);width:34px;box-shadow:0 0 12px rgba(114,227,242,.45)}
+.counter{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--dim);white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:6px}
+.iconbtn{font-size:12px;font-weight:700;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .2s,color .2s,border .2s;white-space:nowrap}
+.iconbtn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.iconbtn.solid{background:var(--gold);color:#17120a;border-color:var(--gold)}
+.iconbtn.solid:hover{background:#ffd991}
+.iconbtn.on{background:rgba(114,227,242,.16);border-color:rgba(114,227,242,.6);color:#dffcff}
+
+/* deck */
+.deck{
+  position:relative; min-height:0; overflow:hidden; display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(10px,1.8vw,26px);
+  padding:clamp(10px,1.6vw,22px) clamp(14px,2vw,30px);
 }
-.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(246,197,111,.3);background:rgba(246,197,111,.055);padding:7px 13px;border-radius:999px;margin-bottom:24px}
-.kicker i{display:block;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
-h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;font-size:clamp(50px,9vw,118px);line-height:.94;letter-spacing:-.02em;max-width:1050px;position:relative;z-index:2}
-h1 em{font-style:italic;color:var(--cyan);text-shadow:0 0 42px rgba(114,227,242,.25)}
-.lede{position:relative;z-index:2;max-width:780px;margin-top:26px;font-size:clamp(17px,2vw,20.5px);color:#ddd6ea}
-.hero-note{position:relative;z-index:2;max-width:760px;margin-top:16px;color:var(--muted);font-size:14.5px}
-.hero-actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:700;color:#17120a;background:var(--gold);border:0;border-radius:999px;padding:12px 18px;cursor:pointer;transition:transform .2s,background .2s}
-.btn:hover{background:#ffd991;transform:translateY(-1px)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.btn.ghost:hover{background:rgba(255,255,255,.06)}
-.hero-stats{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:36px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.hero-stats b{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:28px;font-weight:400;letter-spacing:0;color:var(--cyan);line-height:1;margin-bottom:4px}
-
-/* ---------- nav ---------- */
-nav.toc{position:sticky;top:0;z-index:60;background:rgba(5,4,10,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
-nav.toc .wrap::-webkit-scrollbar{display:none}
-nav.toc a{white-space:nowrap;font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:9px;border:1px solid transparent}
-nav.toc a:hover{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line)}
-
-main{padding-bottom:40px}
-section{padding:clamp(44px,6vw,82px) 0;border-top:1px solid var(--line)}
-section:first-child{border-top:0}
-.sec-head{margin-bottom:26px;max-width:980px}
-.sec-num{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;font-size:clamp(32px,4.6vw,56px);line-height:1.04;letter-spacing:-.012em}
-h2 em{font-style:italic;color:var(--cyan)}
-h3{font-size:19px;line-height:1.28;margin-bottom:4px;color:#fff}
-p{margin-top:12px;color:#d5cee2}
-.muted{color:var(--muted)} .small{font-size:14px}
-.lead{font-size:17.5px;color:#ddd6ea;max-width:980px}
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.card{border:1px solid var(--line);background:var(--glass);border-radius:22px;padding:22px}
-.card h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px}
-.card p{font-size:14.6px}
-.eyebrow{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
-.note{border-left:3px solid var(--gold);background:rgba(246,197,111,.055);padding:14px 16px;border-radius:0 14px 14px 0;margin-top:18px;color:#e5deef;font-size:14.6px}
-.note.cy{border-color:var(--cyan);background:rgba(114,227,242,.055)}
-.note.vi{border-color:var(--violet);background:rgba(179,147,255,.055)}
-.note.mi{border-color:var(--mint);background:rgba(143,240,194,.055)}
-.note.co{border-color:var(--coral);background:rgba(255,138,116,.055)}
-
-/* ---------- observatory ---------- */
-#observatory{padding-top:clamp(28px,4vw,58px)}
-.obs-stage{
-  position:relative; height:clamp(640px,78vh,830px); border:1px solid var(--line); border-radius:36px;
+.deck::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
   background:
-    radial-gradient(700px 500px at 78% 44%,rgba(114,227,242,.075),transparent 62%),
-    radial-gradient(620px 520px at 22% 48%,rgba(246,197,111,.055),transparent 60%),
-    linear-gradient(180deg,rgba(14,12,27,.88),rgba(5,4,11,.94));
-  box-shadow:0 40px 120px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
-  overflow:hidden; display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
-  gap:clamp(14px,2.4vw,30px); padding:clamp(18px,2.4vw,32px);
+    radial-gradient(620px 460px at 76% 48%,rgba(114,227,242,.085),transparent 64%),
+    radial-gradient(560px 480px at 20% 48%,rgba(246,197,111,.05),transparent 62%);
 }
-.obs-stage::before{
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:1; opacity:.55;
-  background:
-    radial-gradient(600px 280px at 20% 12%,rgba(255,255,255,.045),transparent 60%),
-    radial-gradient(500px 400px at 85% 80%,rgba(179,147,255,.05),transparent 60%);
+.deck::after{
+  content:""; position:absolute; left:50%; top:6%; bottom:6%; width:1px; z-index:1; pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.12),transparent);
 }
-.obs-stage::after{
-  content:""; position:absolute; left:50%; top:8%; bottom:8%; width:1px; pointer-events:none; z-index:1;
-  background:linear-gradient(180deg,transparent,rgba(255,255,255,.1),transparent);
-}
-.stage-tag{position:absolute; z-index:6; top:18px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
-.stage-tag.left{left:24px} .stage-tag.right{right:24px;text-align:right}
-.world-panel{position:relative; z-index:4; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:12px}
-.world-frame{position:relative; width:100%; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 24px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(246,197,111,.08); transition:box-shadow .4s,filter .4s}
-.world-frame.dim{filter:saturate(.65) brightness(.78)}
-.world-frame{transition:box-shadow .4s,filter .4s,opacity .22s}
-.world-frame.switching{opacity:.42}
-.world-frame.whole{box-shadow:0 0 0 1px rgba(246,197,111,.32),0 0 82px rgba(179,147,255,.18),0 24px 70px rgba(0,0,0,.5)}
-.world-frame img{width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; filter:saturate(.95) contrast(1.04) brightness(.93)}
-.world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 48%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.06),rgba(5,4,10,.26))}
+.world-area{position:relative; z-index:3; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.2vw,16px); align-items:center}
+.world-card{min-width:0; min-height:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px}
+.world-frame{position:relative; width:100%; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(246,197,111,.07)}
+.world-frame img{width:100%; height:auto; display:block; filter:saturate(.95) contrast(1.04) brightness(.93); user-select:none; -webkit-user-drag:none}
+.world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 50%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.05),rgba(5,4,10,.22))}
 .world-boxes{position:absolute; inset:0; z-index:3}
-.wbox{position:absolute; border:1.4px solid var(--boxc,var(--gold)); border-radius:10px; background:rgba(6,5,13,.12); box-shadow:0 0 0 1px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.08); cursor:pointer; transition:background .25s, box-shadow .25s, opacity .4s, transform .25s; transform-origin:center}
-.wbox:hover{background:rgba(255,255,255,.06); box-shadow:0 0 26px color-mix(in srgb,var(--boxc,var(--gold)) 38%,transparent)}
-.wbox.selected{background:rgba(246,197,111,.09); box-shadow:0 0 0 2px rgba(255,255,255,.18), 0 0 40px color-mix(in srgb,var(--boxc,var(--gold)) 55%,transparent); animation:pickPulse 2.4s ease-in-out infinite}
-.wbox.user{border-style:dashed; background:rgba(179,147,255,.08)}
-.wbox.hidden{opacity:0; pointer-events:none}
-.wbox .wlabel{position:absolute; left:6px; top:6px; z-index:4; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; line-height:1; letter-spacing:.02em; padding:5px 8px; border-radius:999px; color:#fff; background:rgba(5,4,10,.78); border:1px solid color-mix(in srgb,var(--boxc,var(--gold)) 55%,transparent); backdrop-filter:blur(8px); white-space:nowrap; pointer-events:none; text-shadow:0 1px 3px #000}
-.wbox.outside .wlabel{left:calc(100% + 8px); top:50%; transform:translateY(-50%)}
-.wbox.outside.left .wlabel{left:auto; right:calc(100% + 8px)}
-.wbox.tiny{border-radius:50%; min-width:8px; min-height:8px}
-.wbox.tiny .wlabel{font-size:10px}
+.wbox{position:absolute; border:1.2px solid var(--boxc,var(--gold)); border-radius:9px; background:rgba(6,5,13,.08); box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.07); cursor:pointer; transition:background .25s,box-shadow .25s,opacity .3s; transform-origin:center}
+.wbox:hover{background:rgba(255,255,255,.07); box-shadow:0 0 22px color-mix(in srgb,var(--boxc,var(--gold)) 45%,transparent)}
+.wbox.selected{background:rgba(246,197,111,.075); box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 28px color-mix(in srgb,var(--boxc,var(--gold)) 48%,transparent)}
+.wbox:not(.selected){opacity:.42}
+.wbox .wlabel{position:absolute; left:5px; top:5px; z-index:4; display:inline-flex; align-items:center; gap:4px; font-size:9.5px; line-height:1; letter-spacing:.015em; padding:4px 7px; border-radius:999px; color:#fff; background:rgba(5,4,10,.78); border:1px solid color-mix(in srgb,var(--boxc,var(--gold)) 55%,transparent); backdrop-filter:blur(8px); white-space:nowrap; pointer-events:none; text-shadow:0 1px 3px #000}
+.wbox.outside .wlabel{left:calc(100% + 6px); top:50%; transform:translateY(-50%)}
+.wbox.tiny{border-radius:50%; min-width:7px; min-height:7px}
 .wbox.selected .wlabel{background:rgba(246,197,111,.95); color:#17120a; text-shadow:none; border-color:var(--gold)}
-.scene-tabs{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
-.scene-tab{font:inherit; font-size:11.5px; padding:6px 11px; border-radius:999px; border:1px solid var(--line2); background:transparent; color:var(--muted); cursor:pointer}
-.scene-tab.on{background:rgba(114,227,242,.14); border-color:rgba(114,227,242,.6); color:#dffcff}
-.scene-meta{font-size:11px; color:var(--dim); line-height:1.45; margin-top:2px}
-.scene-meta a{color:var(--muted); text-decoration:underline; text-decoration-color:rgba(255,255,255,.2); text-underline-offset:2px}
+.world-tag{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); white-space:nowrap}
+.world-tag b{color:var(--muted);font-weight:600}
 
-.head-panel{position:relative; z-index:4; min-width:0; height:100%; display:flex; align-items:center; justify-content:center}
-.head-inner{position:relative; width:100%; height:100%; min-width:0}
-.head-inner::before{content:""; position:absolute; inset:8% 12%; border-radius:50%; background:radial-gradient(circle at 50% 42%,rgba(114,227,242,.1),rgba(179,147,255,.045) 45%,transparent 70%); filter:blur(10px); pointer-events:none}
-.head-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
-.head-svg .head-fill{fill:rgba(179,147,255,.025)}
-.head-svg .head-glow{fill:none; stroke:rgba(114,227,242,.16); stroke-width:10; filter:blur(10px)}
-.head-svg .head-line{fill:none; stroke:url(#headGrad); stroke-width:1.15; opacity:.9}
-.head-svg .head-innerline{fill:none; stroke:rgba(255,255,255,.07); stroke-width:1}
-#mind-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:2; cursor:default}
+/* head / mental space */
+.head-area{position:relative; z-index:3; min-height:0; display:flex; align-items:center; justify-content:center}
+.head-inner{position:relative; width:100%; height:100%; min-width:0; min-height:0}
+.head-inner::before{content:""; position:absolute; inset:3% 4%; border-radius:50%; background:radial-gradient(circle at 50% 45%,rgba(114,227,242,.11),rgba(179,147,255,.05) 46%,transparent 72%); filter:blur(10px); pointer-events:none; animation:innerPulse 9s ease-in-out infinite}
+.head-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; animation:headBreathe 14s ease-in-out infinite; transform-origin:50% 48%}
+.head-svg .head-fill{fill:rgba(179,147,255,.022)}
+.head-svg .head-glow{fill:none; stroke:rgba(114,227,242,.14); stroke-width:11; filter:blur(11px)}
+.head-svg .head-line{fill:none; stroke:url(#headGrad); stroke-width:1.1; opacity:.9}
+.head-svg .head-innerline{fill:none; stroke:rgba(255,255,255,.06); stroke-width:1}
+#mind-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:2; cursor:grab}
+#mind-canvas.dragging{cursor:grabbing}
+.head-label{position:absolute; z-index:6; left:3%; top:2%; font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
+.head-hint{position:absolute; z-index:7; left:50%; bottom:2%; transform:translate(-50%,6px); max-width:min(92%,520px); text-align:center; font-size:11.5px; color:var(--muted); background:rgba(5,4,11,.72); border:1px solid var(--line); border-radius:999px; padding:6px 12px; backdrop-filter:blur(10px); transition:opacity .25s, transform .25s; opacity:0; pointer-events:none}
+.head-hint.on{opacity:.95; transform:translate(-50%,0)}
 #suture-canvas{position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none}
-.head-label{position:absolute; z-index:6; left:0; top:0; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
-.head-hint{position:absolute; z-index:7; left:50%; bottom:0; transform:translateX(-50%); max-width:min(92%,520px); text-align:center; font-size:12px; color:var(--muted); background:rgba(5,4,11,.66); border:1px solid var(--line); border-radius:999px; padding:7px 13px; backdrop-filter:blur(10px); transition:opacity .3s, transform .3s; opacity:.9; pointer-events:none}
-.head-hint strong{color:#fff}
 
-/* draw mode */
-.world-frame.draw-mode{cursor:crosshair; box-shadow:0 0 0 2px rgba(179,147,255,.45), 0 0 50px rgba(179,147,255,.16)}
-.draw-layer{position:absolute; inset:0; z-index:6; cursor:crosshair}
-.draw-rect{position:absolute; border:1.6px dashed var(--violet); background:rgba(179,147,255,.12); border-radius:8px; pointer-events:none}
-.draw-form{display:none; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; padding:12px 14px; border:1px solid var(--line2); border-radius:16px; background:var(--glass)}
-.draw-form.on{display:flex}
-.draw-form label{display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim)}
-.draw-form input{font:inherit; font-size:13.5px; color:var(--ink); background:rgba(5,4,10,.85); border:1px solid var(--line2); border-radius:10px; padding:8px 10px; width:160px}
-
-/* chapter caption */
-.obs-caption{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; margin-top:16px; padding:18px 22px; border:1px solid var(--line); border-radius:22px; background:linear-gradient(180deg,rgba(16,14,30,.72),rgba(7,6,14,.86))}
-.chapter-num{font-family:"Instrument Serif",Georgia,serif; font-size:54px; line-height:.85; color:var(--cyan); min-width:84px; text-align:center; text-shadow:0 0 30px rgba(114,227,242,.2)}
-.chapter-body h3{font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:25px; margin:0 0 4px}
-.chapter-body p{margin:0; font-size:14.5px; color:#d5cee2; max-width:980px}
-.chapter-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px}
-.chip{display:inline-flex; align-items:center; gap:6px; font-size:10.5px; letter-spacing:.04em; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:rgba(255,255,255,.025)}
-.chip b{color:var(--ink);font-weight:600}
-
-/* controls */
-.obs-controls{display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; align-items:center}
-.control-group{display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid var(--line); border-radius:999px; background:rgba(12,10,24,.58); flex-wrap:wrap}
-.control-label{font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--dim); padding-left:3px}
-.seg{font:inherit; font-size:11.5px; padding:6px 9px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--muted); cursor:pointer; transition:background .2s,color .2s,border .2s}
+/* bottom */
+.bottombar{position:relative; z-index:30; border-top:1px solid var(--line); background:rgba(5,4,10,.74); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:8px clamp(14px,2vw,28px) 11px; display:flex; flex-direction:column; gap:7px}
+.caption{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif; font-weight:400; font-size:clamp(17px,1.65vw,26px); line-height:1.18; letter-spacing:.005em; color:#f7f1e8; text-align:center; min-height:1.2em; text-wrap:balance}
+.caption em{color:var(--cyan)}
+.dock{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:7px 11px}
+.ctl{display:inline-flex; align-items:center; gap:5px; padding:4px 7px; border:1px solid var(--line); border-radius:999px; background:rgba(12,10,24,.58)}
+.ctl-label{font-size:8.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--dim); padding-left:3px}
+.seg{font-size:10.5px; padding:5px 8px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--muted); cursor:pointer; transition:background .2s,color .2s}
 .seg:hover{color:#fff;background:rgba(255,255,255,.055)}
 .seg.on{background:var(--cyan); color:#061016; font-weight:700}
-.control-group button.act{font:inherit; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:999px; border:1px solid rgba(246,197,111,.32); background:rgba(246,197,111,.1); color:var(--gold); cursor:pointer}
-.control-group button.act:hover{background:rgba(246,197,111,.2)}
-.control-group button.act.on{background:var(--gold); color:#17120a}
-.control-group input[type=range]{width:120px; accent-color:var(--cyan)}
-.mono-val{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--cyan); min-width:34px; text-align:right}
-.chapter-btns{display:flex; flex-wrap:wrap; gap:5px}
-.chbtn{width:28px; height:28px; border-radius:50%; border:1px solid var(--line2); background:transparent; color:var(--muted); font:inherit; font-size:11px; font-weight:700; cursor:pointer}
-.chbtn:hover{border-color:rgba(255,255,255,.4);color:#fff}
-.chbtn.on{background:var(--cyan); border-color:var(--cyan); color:#061016}
-.obs-legend{display:flex; flex-wrap:wrap; gap:14px 22px; margin-top:14px; font-size:11px; color:var(--dim)}
-.obs-legend span{display:inline-flex; align-items:center; gap:7px}
-.swatch{display:inline-block; width:20px; height:2px; border-radius:2px; background:var(--cyan)}
-.swatch.dash{background:repeating-linear-gradient(90deg,var(--gold) 0 4px,transparent 4px 8px)}
-.swatch.dot{width:10px;height:10px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet)}
+.act{font-size:10.5px; font-weight:700; padding:5px 9px; border-radius:999px; border:1px solid rgba(246,197,111,.3); background:rgba(246,197,111,.09); color:var(--gold); cursor:pointer}
+.act:hover{background:rgba(246,197,111,.18)}
+.act.on{background:var(--gold); color:#17120a}
+.ctl input[type=range]{width:96px; accent-color:var(--cyan)}
+.mono-val{font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--cyan); min-width:28px; text-align:right}
 
-/* below content */
-.scroll-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px}
-.source-list{list-style:none; display:grid; gap:10px; margin-top:14px}
-.source-list li{font-size:13.2px; color:#cfc8de; padding-left:18px; position:relative}
-.source-list li::before{content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--cyan); opacity:.75}
-.source-list a{color:var(--muted); text-decoration:underline; text-decoration-color:rgba(255,255,255,.18); text-underline-offset:2px}
-.source-list a:hover{color:var(--cyan)}
-.caveat{border:1px solid rgba(255,138,116,.25); background:rgba(255,138,116,.045); border-radius:18px; padding:18px 20px; margin-top:18px}
-.caveat b{color:var(--coral)}
-footer{border-top:1px solid var(--line); padding:34px 0 60px; color:var(--dim); font-size:12.5px}
-.footer-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:24px}
-footer b{color:var(--muted)}
+/* info overlay */
+.info-panel{position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:24px; background:rgba(3,2,8,.72); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px)}
+.info-panel[hidden]{display:none}
+.info-sheet{width:min(940px,94vw); height:min(88dvh,920px); overflow:auto; border:1px solid var(--line2); border-radius:28px; background:linear-gradient(180deg,rgba(18,16,31,.97),rgba(7,6,14,.99)); box-shadow:0 40px 140px rgba(0,0,0,.7); padding:clamp(20px,3vw,38px); position:relative}
+.info-close{position:sticky; top:0; float:right; margin:-6px -6px 0 12px; font-size:12px; font-weight:700; color:var(--ink); background:rgba(255,255,255,.08); border:1px solid var(--line2); border-radius:999px; padding:7px 12px; cursor:pointer}
+.info-sheet h2{font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:clamp(30px,4vw,48px); line-height:1.04; margin-bottom:10px}
+.info-sheet h2 em{color:var(--cyan)}
+.info-sheet h3{font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:25px; margin:16px 0 4px}
+.info-sheet h4{font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); margin:18px 0 6px}
+.info-sheet p{font-size:14.2px; color:#d5cee2; margin-top:9px}
+.info-sheet ul{list-style:none; display:grid; gap:7px; margin-top:9px}
+.info-sheet li{font-size:13px; color:#cfc8de; padding-left:16px; position:relative}
+.info-sheet li::before{content:""; position:absolute; left:2px; top:.62em; width:5px; height:5px; border-radius:50%; background:var(--cyan); opacity:.75}
+.info-sheet a{color:var(--muted); text-decoration:underline; text-decoration-color:rgba(255,255,255,.2); text-underline-offset:2px}
+.info-sheet a:hover{color:var(--cyan)}
+.info-sheet .note{border-left:3px solid var(--gold); background:rgba(246,197,111,.055); padding:12px 14px; border-radius:0 12px 12px 0; margin-top:14px; font-size:13.5px; color:#e5deef}
+.info-sheet .note.cy{border-color:var(--cyan);background:rgba(114,227,242,.055)}
+.info-sheet .note.co{border-color:var(--coral);background:rgba(255,138,116,.055)}
+.info-sheet .note.mi{border-color:var(--mint);background:rgba(143,240,194,.055)}
+.info-sheet .note.vi{border-color:var(--violet);background:rgba(179,147,255,.055)}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.info-card{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:16px;padding:15px}
+.info-card h4{margin-top:0}
+.info-card p{font-size:13px}
 
 /* math */
 .math{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 .math .katex{font-size:1.02em;color:inherit}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 
-@keyframes pickPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 34px color-mix(in srgb,var(--boxc,var(--gold)) 42%,transparent)}50%{box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 62px color-mix(in srgb,var(--boxc,var(--gold)) 70%,transparent)}}
-@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes headBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}
+@keyframes innerPulse{0%,100%{opacity:.72}50%{opacity:1}}
 
-/* responsive */
-@media(max-width:980px){
-  .obs-stage{grid-template-columns:1fr; height:auto; min-height:0; padding:20px; gap:18px}
-  .obs-stage::after{display:none}
-  .world-panel{order:1}
-  .head-panel{order:2; height:560px}
-  .head-inner{height:560px}
-  .world-frame{max-width:620px; margin:0 auto}
-  .stage-tag.right{display:none}
-  .head-label{left:6px}
+@media(max-width:900px){
+  body{grid-template-rows:auto minmax(0,1fr) auto}
+  .deck{grid-template-columns:1fr; grid-template-rows:minmax(0,.95fr) minmax(0,1.05fr); gap:6px; padding:8px 12px}
+  .deck::after{display:none}
+  .world-area{gap:8px}
+  .head-label{left:6px;top:4px}
+  .slide-dots{max-width:32vw}
+  .brand{font-size:17px}
 }
-@media(max-width:620px){
-  .obs-caption{grid-template-columns:1fr;gap:8px}
-  .chapter-num{text-align:left;font-size:40px}
-  .obs-controls{gap:7px}
-  .control-group{padding:5px 8px}
-  .head-panel,.head-inner{height:480px}
-  .hero{min-height:auto;padding-top:78px}
-  .footer-grid{grid-template-columns:1fr}
+@media(max-width:600px){
+  .brand{font-size:15px}
+  .slide-dots{display:none}
+  .counter{display:block}
+  .topbar{gap:8px;padding:8px 12px}
+  .world-frame{border-radius:12px}
+  .wbox .wlabel{font-size:8px;padding:3px 5px}
+  .world-tag{font-size:8px}
+  .caption{font-size:16px}
+  .dock{gap:5px 7px}
+  .ctl{padding:3px 5px}
+  .seg,.act{font-size:9.5px;padding:4px 7px}
+  .ctl input[type=range]{width:70px}
+  .head-hint{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 
-/* extra atmosphere */
-.hero::before{animation:auraPulse 18s ease-in-out infinite}
-.head-svg{animation:headBreathe 13s ease-in-out infinite;transform-origin:50% 44%}
-.head-inner::before{animation:innerPulse 9s ease-in-out infinite}
-@keyframes auraPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
-@keyframes headBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-@keyframes innerPulse{0%,100%{opacity:.7}50%{opacity:1}}
-
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
-
-.obs-stage::before{animation:stageAura 24s ease-in-out infinite}
-@keyframes stageAura{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.8;transform:scale(1.025)}}
+/* extracted long-text sections inside info sheet */
+.info-sheet .sec-head{margin-bottom:20px;max-width:820px}
+.info-sheet .sec-num{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.info-sheet .lead{font-size:15.5px;color:#ddd6ea;max-width:820px}
+.info-sheet .grid{display:grid;gap:12px}
+.info-sheet .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.info-sheet .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.info-sheet .card{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:16px;padding:16px}
+.info-sheet .card h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:22px;margin-bottom:4px}
+.info-sheet .card p{font-size:13.2px}
+.info-sheet .eyebrow{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.info-sheet .small{font-size:12.5px;color:var(--muted)}
+.info-sheet .muted{color:var(--muted)}
+.info-sheet .source-list{list-style:none;display:grid;gap:7px;margin-top:10px}
+.info-sheet .source-list li{font-size:12.6px;color:#cfc8de;padding-left:16px;position:relative}
+.info-sheet .source-list li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:.75}
+.info-sheet .chapter-meta{display:none}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="kicker"><i></i> Ein interaktives Observatorium</div>
-    <h1>Die <em>innere</em><br>Welt.</h1>
-    <p class="lede">Die Welt da draußen ist zu groß, zu interconnected, zu viel. Im Kopf wird daraus eine Struktur, die man fassen kann: ein Rauspicken, ein Name, eine Linie, eine Taxonomie, eine Ontologie — und die Frage, warum diese Zuordnung niemals selbstverständlich ist.</p>
-    <p class="hero-note">Nur ein Kopf, ein Feld aus Aktivierung, eine reale Szene — und ein Graph, der sich bewegt, wenn du hinsiehst.</p>
-    <div class="hero-actions">
-      <a class="btn" href="#observatory">Das Observatorium öffnen</a>
-      <a class="btn ghost" href="#notizen">Die Ideen dahinter</a>
-    </div>
-    <div class="hero-stats">
-      <span><b>1928</b>Newman</span>
-      <span><b>1969</b>Spencer-Brown</span>
-      <span><b>2013</b>HoTT</span>
-      <span><b>1</b>Kopf als Kontur</span>
-    </div>
+<header class="topbar">
+  <div class="brand"><i></i> Die innere Welt</div>
+  <div class="spacer"></div>
+  <div class="slide-dots" id="slide-dots" aria-label="Folien"></div>
+  <div class="counter" id="slide-counter">01 / 14</div>
+  <div class="top-actions">
+    <button class="iconbtn" id="prev-btn" aria-label="Zurück">←</button>
+    <button class="iconbtn solid" id="auto-btn" aria-label="Autoplay umschalten">Pause</button>
+    <button class="iconbtn" id="next-btn" aria-label="Weiter">→</button>
+    <button class="iconbtn" id="info-btn" aria-label="Text und Quellen">Text</button>
   </div>
 </header>
 
-<nav class="toc" aria-label="Inhalt">
-  <div class="wrap">
-    <a href="#observatory">00 Observatorium</a>
-    <a href="#kapitel">Kapitel</a>
-    <a href="#notizen">01 Ideen</a>
-    <a href="#hott">02 HoTT</a>
-    <a href="#quellen">03 Quellen &amp; Lizenzen</a>
-  </div>
-</nav>
-
-<main class="wrap">
-
-<section id="observatory">
-  <div class="sec-head">
-    <div class="sec-num">00 / Das Observatorium</div>
-    <h2>Links die Welt. <em>Rechts</em> der Kopf.</h2>
-    <p class="lead">Klicke durch die Kapitel oder lass es laufen. Die Kästchen links sind Detektionen einer realen Szene; rechts entsteht ein Graph, der nicht Abbild ist, sondern Auswahl: eine Taxonomie, eine Ontologie, eine bewegbare Struktur. Die gestrichelten Linien dazwischen sind die Setzung — und der Ort, an dem das Newman-Problem sichtbar wird.</p>
-  </div>
-
-  <div class="obs-stage" id="stage">
-    <div class="stage-tag left">WELT · Detektionen</div>
-    <div class="stage-tag right">KOPF · innen</div>
-
-    <div class="world-panel">
-      <div class="world-frame" id="world-frame">
-        <img id="scene-img" src="innere_welt_street.jpg" alt="Reale Szene mit Mensch, Katze und Objekten">
-        <div class="world-boxes" id="world-boxes"></div>
-        <div class="draw-layer" id="draw-layer" hidden></div>
+<main class="deck" id="deck">
+  <section class="world-area" id="world-area">
+    <div class="world-card">
+      <div class="world-frame" id="frame-A">
+        <img id="img-A" src="innere_welt_street.jpg" alt="Reale Szene mit Mensch, Katze und Objekten">
+        <div class="world-boxes" id="boxes-A"></div>
       </div>
-      <div class="scene-tabs" role="group" aria-label="Weltfenster">
-        <button class="scene-tab on" data-scene="A">Szene A · Straße</button>
-        <button class="scene-tab" data-scene="B">Szene B · Katze zwischen Steinen</button>
+      <div class="world-tag"><b>A</b> · Straße</div>
+    </div>
+    <div class="world-card">
+      <div class="world-frame" id="frame-B">
+        <img id="img-B" src="innere_welt_cat_rocks.jpg" alt="Katze zwischen Steinen">
+        <div class="world-boxes" id="boxes-B"></div>
       </div>
-      <div class="scene-meta" id="scene-meta"></div>
+      <div class="world-tag"><b>B</b> · Katze zwischen Steinen</div>
     </div>
+  </section>
 
-    <div class="head-panel" id="head-panel">
-      <div class="head-inner" id="head-inner">
-        <svg class="head-svg" viewBox="0 0 600 760" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#72e3f2" stop-opacity=".85"/>
-              <stop offset=".52" stop-color="#b393ff" stop-opacity=".75"/>
-              <stop offset="1" stop-color="#f6c56f" stop-opacity=".7"/>
-            </linearGradient>
-          </defs>
-          <path class="head-fill" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
-          <path class="head-glow" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
-          <path class="head-line" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
-          <path class="head-innerline" d="M160 288 C160 175 215 108 300 92 C385 108 440 175 440 288"/>
-        </svg>
-        <canvas id="mind-canvas" role="img" aria-label="Innerer Graph: Taxonomie und Ontologie als bewegtes Aktivierungsmuster"></canvas>
-        <div class="head-label">KOPF · angedeutet</div>
-        <div class="head-hint" id="head-hint">Die innere Struktur beginnt zu atmen.</div>
-      </div>
+  <section class="head-area" id="head-panel">
+    <div class="head-inner" id="head-inner">
+      <svg class="head-svg" viewBox="0 0 600 760" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#72e3f2" stop-opacity=".9"/>
+            <stop offset=".52" stop-color="#b393ff" stop-opacity=".78"/>
+            <stop offset="1" stop-color="#f6c56f" stop-opacity=".72"/>
+          </linearGradient>
+        </defs>
+        <path class="head-fill" d="M300 50 C175 50 65 155 65 285 C65 390 120 470 195 520 C155 565 120 635 112 720 L488 720 C480 635 445 565 405 520 C480 470 535 390 535 285 C535 155 425 50 300 50 Z"/>
+        <path class="head-glow" d="M300 50 C175 50 65 155 65 285 C65 390 120 470 195 520 C155 565 120 635 112 720 L488 720 C480 635 445 565 405 520 C480 470 535 390 535 285 C535 155 425 50 300 50 Z"/>
+        <path class="head-line" d="M300 50 C175 50 65 155 65 285 C65 390 120 470 195 520 C155 565 120 635 112 720 L488 720 C480 635 445 565 405 520 C480 470 535 390 535 285 C535 155 425 50 300 50 Z"/>
+        <path class="head-innerline" d="M140 288 C140 168 205 98 300 82 C395 98 460 168 460 288"/>
+      </svg>
+      <canvas id="mind-canvas" role="img" aria-label="Mentaler Raum in 3D innerhalb der Kopfkontur"></canvas>
+      <div class="head-label">KOPF · innen</div>
+      <div class="head-hint" id="head-hint"></div>
     </div>
+  </section>
 
-    <canvas id="suture-canvas" aria-hidden="true"></canvas>
-  </div>
+  <canvas id="suture-canvas" aria-hidden="true"></canvas>
+</main>
 
-  <div class="obs-caption">
-    <div class="chapter-num" id="chapter-num">00</div>
-    <div class="chapter-body">
-      <h3 id="chapter-title">Die Welt ist zu viel</h3>
-      <p id="chapter-text">Links die reale Szene. Rechts nur die Andeutung eines Kopfes. Noch ist nichts isoliert, nichts benannt, nichts verbunden.</p>
-      <div class="chapter-meta" id="chapter-meta"></div>
-    </div>
-  </div>
-
-  <div class="obs-controls" id="obs-controls">
-    <div class="control-group">
-      <span class="control-label">Kapitel</span>
-      <div class="chapter-btns" id="chapter-btns"></div>
-    </div>
-    <div class="control-group">
-      <button class="act" id="prev-btn" aria-label="Vorheriges Kapitel">←</button>
-      <button class="act" id="next-btn" aria-label="Nächstes Kapitel">→</button>
-      <button class="act" id="auto-btn">Autoplay</button>
-      <button class="act" id="reset-btn">Reset</button>
-    </div>
-    <div class="control-group">
-      <span class="control-label">Kanten</span>
+<footer class="bottombar">
+  <div class="caption" id="caption"></div>
+  <div class="dock">
+    <div class="ctl">
+      <span class="ctl-label">Kanten</span>
       <button class="seg on" data-edges="taxonomy">Taxonomie</button>
       <button class="seg" data-edges="ontology">Ontologie</button>
       <button class="seg" data-edges="both">Beides</button>
     </div>
-    <div class="control-group">
-      <span class="control-label">Raum</span>
-      <button class="seg on" data-layout="linear">gerade</button>
-      <button class="seg" data-layout="curved">gekrümmt</button>
+    <div class="ctl">
+      <span class="ctl-label">Raum</span>
+      <button class="seg on" data-layout="linear">3D-Baum</button>
+      <button class="seg" data-layout="curved">Sattel</button>
       <button class="seg" data-layout="poincare">Poincaré</button>
     </div>
-    <div class="control-group">
-      <span class="control-label">Newman</span>
-      <button class="act" id="shuffle-btn">Permutieren</button>
-      <button class="act" id="anchor-btn">Anker</button>
-    </div>
-    <div class="control-group">
-      <span class="control-label">Homotopie</span>
+    <div class="ctl">
+      <span class="ctl-label">Homotopie</span>
       <input type="range" id="homotopy-slider" min="0" max="1" step="0.001" value="0" aria-label="Homotopie-Regler">
       <span class="mono-val" id="homotopy-val">0.00</span>
     </div>
-    <div class="control-group">
-      <button class="act" id="draw-btn">Eigene Unterscheidung</button>
+    <div class="ctl">
+      <button class="act" id="shuffle-btn">Permutieren</button>
+      <button class="act" id="anchor-btn">Anker</button>
     </div>
   </div>
+</footer>
 
-  <div class="draw-form" id="draw-form">
-    <label>Name <input type="text" id="draw-name" value="Stein" maxlength="40"></label>
-    <button class="act" id="draw-add">Hinzufügen</button>
-    <button class="act" id="draw-cancel">Abbrechen</button>
-    <span class="small muted">Ziehe zuerst einen Rahmen im Weltfenster auf.</span>
-  </div>
-
-  <div class="obs-legend">
-    <span><i class="swatch"></i> Taxonomie (is-a)</span>
-    <span><i class="swatch dash"></i> Ontologie (neben / sitzt-auf)</span>
-    <span><i class="swatch dot"></i> Typ / Rolle im Kopf</span>
-    <span>gestrichelte Linie außen = Zuordnung Welt → Rolle</span>
-  </div>
-</section>
-
-<section id="kapitel">
+<aside class="info-panel" id="info-panel" hidden>
+  <div class="info-sheet" role="dialog" aria-modal="true" aria-label="Ideen, Quellen und Grenzen">
+    <button class="info-close" id="info-close">Schließen</button>
+    <div class="sec-num">Der ganze Text</div>
+    <h2>Was hier <em>wirklich</em> steht.</h2>
+    <p class="lead">Die Präsentation ist die kurze Form. Hier drinnen steht die lange: Ideen, Research, Quellen, Bildlizenzen und die Grenzen des Bildes.</p>
+    <section id="kapitel">
   <div class="sec-head">
     <div class="sec-num">01 / Was passiert</div>
     <h2>Der Weg in <em>sieben</em> Bewegungen.</h2>
@@ -435,7 +333,6 @@ footer b{color:var(--muted)}
     </div>
   </div>
 </section>
-
 <section id="notizen">
   <div class="sec-head">
     <div class="sec-num">02 / Die Ideen dahinter</div>
@@ -468,7 +365,6 @@ footer b{color:var(--muted)}
   <div class="note mi"><b>Fast alles ist ein Graph.</b> Taxonomie = Baum; Ontologie = gerichteter Graph mit Kantenlabels; Zustandsmaschine = gerichteter Graph; Datenpipeline = DAG; Wissensgraph = Graph mit Typen; soziale/neuronale Netzwerke = gewichtete Graphen; Poincaré-Einbettung = Graph mit hyperbolischer Metrik. Die Animation zeigt nur einen kleinen Ausschnitt dieses Raums möglicher Strukturen.</div>
   <div class="note co"><b>Zwei Präzisierungen.</b> (1) Die Ontologie-Kanten sind <em>Typrelationen</em> („Katze — sitzt auf — Stein“ als beobachtetes Muster), keine Allaussagen über jede Katze. (2) Der „Anker“ im Newman-Kapitel ist eine didaktische Analogie zur Kleiner’schen R-Eigenschaft: Kleiner definiert R-Eigenschaften über Erhaltungsprofile unter Variationen, nicht über ein einzelnes Merkmal wie Schnurrhaare.</div>
 </section>
-
 <section id="hott">
   <div class="sec-head">
     <div class="sec-num">03 / HoTT</div>
@@ -499,7 +395,6 @@ footer b{color:var(--muted)}
   </div>
   <div class="caveat"><b>Caveat.</b> Die Loop-Hypothese des Nutzers („LLMs haben keine Qualia, weil die Loops zu sich selbst zurück fehlen“) ist eine Intuition, kein Ergebnis. Rekurrenz ist in der Recurrent Processing Theory ein relevanter Faktor, aber nicht hinreichend. Die Seite zeigt einen Loop-Indikator als Bild; sie behauptet weder, dass Rekurrenz Bewusstsein erzeugt, noch dass ein bestimmtes Modell Qualia hat.</div>
 </section>
-
 <section id="quellen">
   <div class="sec-head">
     <div class="sec-num">04 / Quellen &amp; Lizenzen</div>
@@ -543,23 +438,8 @@ footer b{color:var(--muted)}
     </div>
   </div>
 </section>
-
-</main>
-
-<footer>
-  <div class="wrap footer-grid">
-    <div>
-      <b>Die innere Welt — ein interaktives Observatorium</b><br>
-      Gebaut als Annäherung an eine visuelle Intuition: Welt → Unterscheidung → Kopf → Struktur → Newman → Raum → HoTT. Nur eine Kontur und ein Graph, der atmet.
-      <p style="margin-top:10px">Formeln via KaTeX (CDN). Interaktionen laufen im Browser, ohne Framework. Bilder und Detektionen sind vorbereitet und quellenmarkiert.</p>
-    </div>
-    <div>
-      <b>Lesetipp</b><br>
-      Wenn du nur zwei Minuten hast: <a href="#observatory">Observatorium</a> öffnen, <a href="#observatory">Autoplay</a> drücken, dann bei Kapitel 5 auf „Permutieren“ klicken. Wenn du die Theorie willst: <a href="#notizen">Ideen</a> und <a href="#hott">HoTT</a>.
-      <p style="margin-top:10px" class="small">Stand: Dezember 2026 · Deutsch · Recherche in <a href="innere_welt_findings.md">innere_welt_findings.md</a>.</p>
-    </div>
   </div>
-</footer>
+</aside>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -588,13 +468,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const TAU = Math.PI * 2;
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const BRANCH = {
-    life: '#8ff0c2',
-    craft: '#f6c56f',
-    nature: '#b393ff',
-    neutral: '#f7f1e8',
-    custom: '#ff6c9e'
-  };
+  const BRANCH = { life: '#8ff0c2', craft: '#f6c56f', nature: '#b393ff', neutral: '#f7f1e8', custom: '#ff6c9e' };
 
   // ------------------------------------------------------------ data
   const NODES = [
@@ -630,9 +504,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const SCENES = {
     A: {
-      img: 'innere_welt_street.jpg',
-      name: 'Szene A · Straße',
-      meta: 'COCO val2017 #375493 · CC BY-SA 2.0 · Annotationen: person, cat, bottle, fire hydrant, stop sign',
+      id: 'A', frameId: 'frame-A', boxesId: 'boxes-A',
       objects: [
         { id: 'person', label: 'Mensch', node: 'Mensch', branch: 'life', bbox: { x: 0.394, y: 0.052, w: 0.202, h: 0.935 }, pos: 'inside' },
         { id: 'cat', label: 'Katze', node: 'Katze', branch: 'life', bbox: { x: 0.255, y: 0.548, w: 0.141, h: 0.204 }, pos: 'inside' },
@@ -642,133 +514,136 @@ document.addEventListener("DOMContentLoaded", function () {
       ]
     },
     B: {
-      img: 'innere_welt_cat_rocks.jpg',
-      name: 'Szene B · Katze zwischen Steinen',
-      meta: 'Wikimedia Commons: Cat among the rocks.jpg · CC0 · Joselodos · Cat-Box: COCO-SSD; Stein/Fels: manueller Aspekt',
+      id: 'B', frameId: 'frame-B', boxesId: 'boxes-B',
       objects: [
         { id: 'catB', label: 'Katze', node: 'Katze', branch: 'life', bbox: { x: 0.142, y: 0.106, w: 0.555, h: 0.544 }, pos: 'inside' },
-        { id: 'rock', label: 'Stein / Fels', node: 'Stein', branch: 'nature', bbox: { x: 0.03, y: 0.62, w: 0.94, h: 0.35 }, pos: 'inside', manual: true }
+        { id: 'rock', label: 'Stein / Fels', node: 'Stein', branch: 'nature', bbox: { x: 0.03, y: 0.62, w: 0.94, h: 0.35 }, pos: 'inside' }
       ]
     }
   };
 
-  const CHAPTERS = [
-    { n: '00', title: 'Die Welt ist zu viel', dur: 5.5, text: 'Links die reale Szene: Mensch, Katze, Flasche, Hydrant, Stoppschild. Rechts nur die Kontur eines Kopfes. Noch ist nichts isoliert, nichts benannt, nichts verbunden. Die Welt ist zu groß, zu interconnected — also fängt der Kopf an, einen Schnitt zu ziehen.' },
-    { n: '01', title: 'Eine Unterscheidung ziehen', dur: 5.0, text: 'Ein Rahmen um die Katze, ein Name: „Katze“. Im Geist von Spencer-Brown: Das ist das — und darum ist es etwas anderes. Aus dem Kontinuum wird ein Aspekt isoliert.' },
-    { n: '02', title: 'Die Linie ins Innere', dur: 4.5, text: 'Das Objekt bekommt einen Knoten im Kopf. Noch ist es nur ein Name, eine einzelne Linie. Die Struktur beginnt als Zeichnung, nicht als Abbild.' },
-    { n: '03', title: 'Taxonomie wächst', dur: 12.0, text: 'Säugetier, Tier, Lebewesen, Artefakt, Objekt — Kategorien erscheinen gestaffelt. „Lebewesen“ taucht erst nach etwa zehn Sekunden im Hintergrund auf, nachdem die verbindenden Bäume gemalt sind. „Blume → Pflanze“ ist ein Beispiel aus einem anderen Kontext.' },
-    { n: '04', title: 'Ontologie: das Bild als Ganzes', dur: 6.5, text: 'Neben is-a treten Relationen: Katze sitzt auf Stein, Flasche neben Hydrant, Katze neben Mensch. Das Modell ist kein Baum mehr, sondern ein Geflecht. Das Bild als Ganzes wird zum Sein.' },
-    { n: '05', title: 'Newman: die Zuordnung ist frei', dur: 7.0, text: 'Die innere Struktur bleibt; die Linien zwischen Weltobjekten und Rollen werden permutiert. 5! = 120 Bijektionen. Erst ein Anker (R-Eigenschaft) bindet eine Rolle an ein Merkmal.' },
-    { n: '06', title: 'Räumlichkeit', dur: 7.5, text: 'Derselbe Graph, andere Metrik: gerade, auf einer gekrümmten Fläche, im Poincaré-Disk. Hyperbolische Räume halten tiefe Taxonomien platzsparend auseinander.' },
-    { n: '07', title: 'HoTT: Strukturen sind Räume', dur: 10.0, text: 'Der Homotopie-Regler morpht die Taxonomie in ein Netzwerk. Ein Pfad zwischen zwei Typen ist ein Beweis ihrer Gleichheit; Univalenz: äquivalente Strukturen sind identisch. (HoTT als Linse, nicht als fertige Bewusstseinstheorie.)' },
-    { n: '08', title: 'Aktivierung, Loop, Kopf', dur: 6.5, text: 'Die Struktur atmet als Aktivierungsmuster. Ein Loop-Indikator zeigt Rückkopplung — die Loop-Hypothese ist eine Intuition, kein Beweis. Ein Kopf, ein Graph — kein Qualia-Beweis für LLMs.' }
+  const SLIDES = [
+    { id: 'world', dur: 5.5, caption: 'Zwei Weltfenster, alle Detektionen — Mensch, Katze, Flasche, Hydrant, Stoppschild und Steine.' },
+    { id: 'pick', dur: 5.0, caption: 'Jede Unterscheidung beginnt mit einem Rahmen: Das ist das — und darum ist es etwas anderes.' },
+    { id: 'links', dur: 5.5, caption: 'Jedes Objekt bekommt eine Linie ins Innere — und die Katze in beiden Szenen trifft denselben Knoten.' },
+    { id: 'taxonomy', dur: 12.0, caption: 'Kategorien wachsen: Säugetier, Tier, Lebewesen — „Lebewesen“ erscheint erst nach zehn Sekunden.' },
+    { id: 'flower', dur: 6.0, caption: 'Ein Beispiel aus anderem Kontext: Blume → Rose/Tulpe → Pflanze → Lebewesen.' },
+    { id: 'ontology', dur: 6.0, caption: 'Neben Oberbegriffen entstehen Relationen: Katze sitzt auf Stein, Flasche neben Hydrant.' },
+    { id: 'newman', dur: 6.0, caption: 'Die Struktur bleibt — die Zuordnung der Weltobjekte zu den fünf Rollen ist frei (5! = 120).' },
+    { id: 'anchor', dur: 5.5, caption: 'Erst ein Anker bindet eine Rolle an ein Merkmal — im Sinne einer R-Eigenschaft.' },
+    { id: 'linear', dur: 5.0, caption: 'Derselbe Graph, in 3D als Baum geordnet.' },
+    { id: 'curved', dur: 5.0, caption: 'Derselbe Graph auf einer gekrümmten Fläche.' },
+    { id: 'poincare', dur: 5.5, caption: 'Im Poincaré-Disk werden tiefe Taxonomien zu Geodäten am Rand.' },
+    { id: 'hott', dur: 9.0, caption: 'Ein Pfad zwischen Strukturen: HoTT liest Typen als Räume, Identität als Pfad.' },
+    { id: 'activation', dur: 6.0, caption: 'Aktivierung und Rückkopplung: die Loop-Hypothese ist ein Bild, kein Beweis.' },
+    { id: 'final', dur: 6.0, caption: 'Welt → Unterscheidung → Struktur → Raum → Pfad: eine bewegliche Auswahl.' }
   ];
 
-  // ------------------------------------------------------------ state
   const state = {
-    chapter: 0,
-    chapterStart: performance.now(),
-    auto: false,
-    scene: 'A',
-    selectedObject: null,
+    slide: 0,
+    slideStart: performance.now(),
+    auto: true,
+    infoOpen: false,
+    selected: new Set(),
     hoverObject: null,
     hoverNode: null,
     selectedNode: null,
     edgeMode: 'taxonomy',
     layout: 'linear',
     homotopy: 0,
+    homotopyManual: false,
     mapping: {},
     anchor: false,
-    drawMode: false,
-    pendingBox: null,
-    customCount: 0,
     shuffled: false,
-    lastTime: performance.now()
+    showLabels: false,
+    linkAlpha: 0,
+    rotY: 0.12,
+    rotX: -0.28,
+    ry: 0.12,
+    rx: -0.28,
+    dragging: null
   };
 
-  function resetMappingForScene(sceneId) {
-    const sc = SCENES[sceneId];
-    sc.objects.forEach(o => { state.mapping[o.id] = o.node; });
+  const leafTypes = ['Mensch', 'Katze', 'Flasche', 'Hydrant', 'Stoppschild', 'Stein'];
+  function resetAllMapping() {
+    ['A', 'B'].forEach(sid => SCENES[sid].objects.forEach(o => { state.mapping[o.id] = o.node; }));
   }
-  function resetActiveMapping() { resetMappingForScene(state.scene); }
-  Object.keys(SCENES).forEach(resetMappingForScene);
+  function resetSceneMapping(sid) {
+    SCENES[sid].objects.forEach(o => { state.mapping[o.id] = o.node; });
+  }
+  resetAllMapping();
+  ['A', 'B'].forEach(sid => SCENES[sid].objects.forEach(o => state.selected.add(o.id)));
 
   // ------------------------------------------------------------ DOM
   const dom = {
-    stage: $('stage'), worldFrame: $('world-frame'), sceneImg: $('scene-img'),
-    worldBoxes: $('world-boxes'), drawLayer: $('draw-layer'),
-    sceneMeta: $('scene-meta'), sceneTabs: Array.from(document.querySelectorAll('.scene-tab')),
-    headInner: $('head-inner'), mindCanvas: $('mind-canvas'), sutureCanvas: $('suture-canvas'),
-    headHint: $('head-hint'),
-    chapterNum: $('chapter-num'), chapterTitle: $('chapter-title'), chapterText: $('chapter-text'), chapterMeta: $('chapter-meta'),
-    chapterBtns: $('chapter-btns'), prevBtn: $('prev-btn'), nextBtn: $('next-btn'), autoBtn: $('auto-btn'), resetBtn: $('reset-btn'),
+    deck: $('deck'), slideDots: $('slide-dots'), slideCounter: $('slide-counter'),
+    prevBtn: $('prev-btn'), nextBtn: $('next-btn'), autoBtn: $('auto-btn'), infoBtn: $('info-btn'),
+    caption: $('caption'),
+    frameA: $('frame-A'), frameB: $('frame-B'), boxesA: $('boxes-A'), boxesB: $('boxes-B'),
+    imgA: $('img-A'), imgB: $('img-B'),
+    headArea: $('head-panel'), headInner: $('head-inner'), mindCanvas: $('mind-canvas'), sutureCanvas: $('suture-canvas'), headHint: $('head-hint'),
     edgeBtns: Array.from(document.querySelectorAll('[data-edges]')),
     layoutBtns: Array.from(document.querySelectorAll('[data-layout]')),
-    shuffleBtn: $('shuffle-btn'), anchorBtn: $('anchor-btn'),
     homotopySlider: $('homotopy-slider'), homotopyVal: $('homotopy-val'),
-    drawBtn: $('draw-btn'), drawForm: $('draw-form'), drawName: $('draw-name'), drawAdd: $('draw-add'), drawCancel: $('draw-cancel')
+    shuffleBtn: $('shuffle-btn'), anchorBtn: $('anchor-btn'),
+    infoPanel: $('info-panel'), infoClose: $('info-close')
   };
-
   const mindCtx = dom.mindCanvas.getContext('2d');
   const sutureCtx = dom.sutureCanvas.getContext('2d');
+
   let DPR = 1;
-  let rects = { stage: null, world: null, head: null };
+  let rects = { deck: null, A: null, B: null, head: null };
   let headW = 1, headH = 1, headR = 1, headCX = 0, headCY = 0;
   let mindW = 1, mindH = 1;
 
   function updateRects() {
-    const s = dom.stage.getBoundingClientRect();
-    const w = dom.worldFrame.getBoundingClientRect();
+    const d = dom.deck.getBoundingClientRect();
+    const a = dom.frameA.getBoundingClientRect();
+    const b = dom.frameB.getBoundingClientRect();
     const h = dom.headInner.getBoundingClientRect();
     rects = {
-      stage: { w: s.width, h: s.height },
-      world: { left: w.left - s.left, top: w.top - s.top, w: w.width, h: w.height },
-      head: { left: h.left - s.left, top: h.top - s.top, w: h.width, h: h.height }
+      deck: { w: d.width, h: d.height },
+      A: { left: a.left - d.left, top: a.top - d.top, w: a.width, h: a.height },
+      B: { left: b.left - d.left, top: b.top - d.top, w: b.width, h: b.height },
+      head: { left: h.left - d.left, top: h.top - d.top, w: h.width, h: h.height }
     };
     headW = Math.max(1, h.width);
     headH = Math.max(1, h.height);
-    headR = Math.min(headW, headH) * 0.385;
+    headR = Math.min(headW, headH) * 0.39;
     headCX = headW * 0.5;
-    headCY = headH * 0.445;
+    headCY = headH * 0.48;
   }
 
   function resizeCanvases() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     updateRects();
-    const mw = Math.max(1, dom.headInner.clientWidth);
-    const mh = Math.max(1, dom.headInner.clientHeight);
+    const mw = Math.max(1, dom.headInner.clientWidth), mh = Math.max(1, dom.headInner.clientHeight);
     mindW = mw; mindH = mh;
     dom.mindCanvas.width = Math.round(mw * DPR);
     dom.mindCanvas.height = Math.round(mh * DPR);
     mindCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const sw = Math.max(1, dom.stage.clientWidth);
-    const sh = Math.max(1, dom.stage.clientHeight);
+    const sw = Math.max(1, dom.deck.clientWidth), sh = Math.max(1, dom.deck.clientHeight);
     dom.sutureCanvas.width = Math.round(sw * DPR);
     dom.sutureCanvas.height = Math.round(sh * DPR);
     sutureCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
-  // ------------------------------------------------------------ tree / layouts
+  // ------------------------------------------------------------ tree / 3D layouts
   function childrenMap() {
     const map = {};
     NODES.forEach(n => { map[n.id] = []; });
     NODES.forEach(n => { if (n.parent && map[n.parent]) map[n.parent].push(n.id); });
     return map;
   }
-  function taxEdges() {
-    return NODES.filter(n => n.parent).map(n => ({ source: n.parent, target: n.id, kind: 'taxonomy' }));
-  }
+  function taxEdges() { return NODES.filter(n => n.parent).map(n => ({ source: n.parent, target: n.id, kind: 'taxonomy' })); }
   function allEdges() { return taxEdges().concat(ONTO_EDGES); }
   function nodeById(id) { return NODES.find(n => n.id === id); }
   function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
 
-  function computeRadialPositions(mode) {
+  function computeRadialAngles() {
     const children = childrenMap();
     const leaves = [];
-    function dfs(id) {
-      const ch = children[id] || [];
-      if (!ch.length) leaves.push(id); else ch.forEach(dfs);
-    }
+    function dfs(id) { const ch = children[id] || []; if (!ch.length) leaves.push(id); else ch.forEach(dfs); }
     dfs('Objekt');
     const leafIndex = {};
     leaves.forEach((id, i) => { leafIndex[id] = i; });
@@ -777,528 +652,329 @@ document.addEventListener("DOMContentLoaded", function () {
       const ch = children[id] || [];
       if (!ch.length) {
         const a = -Math.PI / 2 + TAU * (leafIndex[id] + 0.5) / Math.max(1, leaves.length);
-        angles[id] = a;
-        return [Math.cos(a), Math.sin(a)];
+        angles[id] = a; return [Math.cos(a), Math.sin(a)];
       }
       let sx = 0, sy = 0;
       ch.forEach(c => { const v = calc(c); sx += v[0]; sy += v[1]; });
       const a = Math.atan2(sy, sx);
-      angles[id] = a;
-      return [Math.cos(a), Math.sin(a)];
+      angles[id] = a; return [Math.cos(a), Math.sin(a)];
     }
     calc('Objekt');
-    const pos = {};
+    return { leaves, angles };
+  }
+
+  function computeLayouts() {
+    const { angles } = computeRadialAngles();
+    const tree = {}, disk = {}, saddle = {}, poincare = {}, network = {};
     NODES.forEach(n => {
       const a = angles[n.id] || 0;
       const d = n.depth || 0;
-      const r = mode === 'poincare' ? Math.tanh(d * 0.42) : d * 0.225;
-      pos[n.id] = { x: r * Math.cos(a), y: r * Math.sin(a) };
+      const rt = d * 0.155;
+      tree[n.id] = {
+        x: rt * Math.cos(a),
+        y: rt * Math.sin(a) * 0.9,
+        z: -0.62 + d * 0.28
+      };
+      const rd = d * 0.205;
+      disk[n.id] = { x: rd * Math.cos(a), y: rd * Math.sin(a), z: 0 };
+      const X = disk[n.id].x * 0.92, Y = disk[n.id].y * 0.92;
+      saddle[n.id] = { x: X, y: Y, z: 0.55 * (X * X - Y * Y * 0.9) };
+      const rp = Math.tanh(d * 0.42) * 0.86;
+      poincare[n.id] = { x: rp * Math.cos(a), y: rp * Math.sin(a), z: 0 };
     });
-    return pos;
-  }
-
-  function computeNetworkPositions(linear) {
-    const pos = {};
+    // 3D network: force layout in 2D, then lift into a shallow volume
     let seed = 7;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const pos = {};
     NODES.forEach(n => {
-      const p = linear[n.id] || { x: 0, y: 0 };
-      pos[n.id] = { x: p.x * 0.55 + (rnd() - 0.5) * 0.18, y: p.y * 0.55 + (rnd() - 0.5) * 0.18 };
+      const p = tree[n.id] || { x: 0, y: 0, z: 0 };
+      pos[n.id] = { x: p.x * 0.7 + (rnd() - 0.5) * 0.18, y: p.y * 0.7 + (rnd() - 0.5) * 0.18 };
     });
-    const edges = allEdges();
-    const ids = NODES.map(n => n.id);
+    const edges = allEdges(), ids = NODES.map(n => n.id);
     for (let iter = 0; iter < 360; iter++) {
       const fx = {}, fy = {};
       ids.forEach(id => { fx[id] = 0; fy[id] = 0; });
-      for (let i = 0; i < ids.length; i++) {
-        for (let j = i + 1; j < ids.length; j++) {
-          const a = ids[i], b = ids[j];
-          let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y;
-          let d2 = dx * dx + dy * dy + 0.01;
-          let f = 0.018 / d2;
-          fx[a] -= dx * f; fy[a] -= dy * f;
-          fx[b] += dx * f; fy[b] += dy * f;
-        }
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const a = ids[i], b = ids[j];
+        let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y;
+        const d2 = dx * dx + dy * dy + 0.01, f = 0.018 / d2;
+        fx[a] -= dx * f; fy[a] -= dy * f; fx[b] += dx * f; fy[b] += dy * f;
       }
-      const rest = 0.48;
       edges.forEach(e => {
         const a = e.source, b = e.target;
         if (!pos[a] || !pos[b]) return;
         let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y;
-        const d = Math.sqrt(dx * dx + dy * dy) + 1e-4;
-        const f = (d - rest) * 0.028;
+        const d = Math.sqrt(dx * dx + dy * dy) + 1e-4, f = (d - 0.48) * 0.028;
         dx /= d; dy /= d;
-        fx[a] += dx * f; fy[a] += dy * f;
-        fx[b] -= dx * f; fy[b] -= dy * f;
+        fx[a] += dx * f; fy[a] += dy * f; fx[b] -= dx * f; fy[b] -= dy * f;
       });
       ids.forEach(id => {
-        fx[id] -= pos[id].x * 0.011;
-        fy[id] -= pos[id].y * 0.011;
-        pos[id].x += clamp(fx[id], -0.03, 0.03);
-        pos[id].y += clamp(fy[id], -0.03, 0.03);
+        fx[id] -= pos[id].x * 0.011; fy[id] -= pos[id].y * 0.011;
+        pos[id].x += clamp(fx[id], -0.03, 0.03); pos[id].y += clamp(fy[id], -0.03, 0.03);
       });
     }
     let maxR = 0.001;
     ids.forEach(id => { maxR = Math.max(maxR, Math.hypot(pos[id].x, pos[id].y)); });
-    const scale = Math.min(0.94 / maxR, 1.15);
-    ids.forEach(id => { pos[id].x *= scale; pos[id].y *= scale; });
-    return pos;
+    const scale = Math.min(0.78 / maxR, 1.1);
+    ids.forEach(id => {
+      const x = pos[id].x * scale, y = pos[id].y * scale;
+      network[id] = { x, y, z: 0.16 * Math.sin(x * 3.2 + y * 2.6) };
+    });
+    return { tree, disk, saddle, poincare, network };
   }
 
-  let layoutLinear = {}, layoutPoincare = {}, layoutNetwork = {};
-  function rebuildLayouts() {
-    layoutLinear = computeRadialPositions('linear');
-    layoutPoincare = computeRadialPositions('poincare');
-    layoutNetwork = computeNetworkPositions(layoutLinear);
-  }
-
+  let L = { tree: {}, disk: {}, saddle: {}, poincare: {}, network: {} };
   const nodeState = {};
-  function syncNodeState() {
+  function rebuildAll() {
+    L = computeLayouts();
     NODES.forEach(n => {
       if (!nodeState[n.id]) {
-        const p = layoutLinear[n.id] || { x: 0, y: 0 };
-        nodeState[n.id] = { id: n.id, gx: p.x, gy: p.y, alpha: 0, pulse: Math.random() * TAU };
+        const p = L.tree[n.id] || { x: 0, y: 0, z: 0 };
+        nodeState[n.id] = { id: n.id, x: p.x, y: p.y, z: p.z, alpha: 0, pulse: Math.random() * TAU, sx: 0, sy: 0, pz: 0, ps: 1 };
       }
     });
   }
 
-  // ------------------------------------------------------------ node visibility / targets
-  function nodeVisibleTarget(node, age) {
-    const ch = state.chapter;
-    if (ch < 2) return 0;
-    if (ch === 2) {
-      const sel = activeScene().objects.find(o => o.id === state.selectedObject);
-      const nodeId = sel ? (state.mapping[sel.id] || sel.node) : 'Katze';
-      return node.id === nodeId ? 1 : 0;
+  // ------------------------------------------------------------ projection
+  function project3D(p, ry, rx) {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = p.x * cy + p.z * sy;
+    const z1 = -p.x * sy + p.z * cy;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const y2 = p.y * cx - z1 * sx;
+    const z2 = p.y * sx + z1 * cx;
+    const f = 2.9;
+    const s = f / (f + z2 * 0.62);
+    return { x: x1 * s, y: y2 * s, z: z2, s };
+  }
+
+  function targetForNode(node) {
+    const id = node.id;
+    if (state.homotopy > 0.001) {
+      const a = L.tree[id] || { x: 0, y: 0, z: 0 }, b = L.network[id] || a;
+      const t = smooth(state.homotopy);
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) };
     }
-    if (ch === 3) {
-      const reveal = node.reveal == null ? 0 : node.reveal;
-      const a = smooth((age - reveal) / 0.8);
+    if (state.layout === 'poincare') return L.poincare[id] || { x: 0, y: 0, z: 0 };
+    if (state.layout === 'curved') return L.saddle[id] || { x: 0, y: 0, z: 0 };
+    return L.tree[id] || { x: 0, y: 0, z: 0 };
+  }
+
+  // ------------------------------------------------------------ slides
+  function slideId() { return SLIDES[state.slide].id; }
+  function slideIndexById(id) { return SLIDES.findIndex(s => s.id === id); }
+
+  function nodeVisibleTarget(node, age) {
+    const id = slideId();
+    if (id === 'world' || id === 'pick') return 0;
+    if (id === 'links') return leafTypes.includes(node.id) ? 1 : 0;
+    if (id === 'taxonomy') {
+      const a = smooth((age - (node.reveal || 0)) / 0.8);
       return a * (node.ghost ? 0.62 : 1);
     }
+    if (id === 'flower') return node.ghost ? 0.95 : 0.55;
     return node.ghost ? 0.72 : 1;
   }
 
-  function activeScene() { return SCENES[state.scene]; }
-  function activeObjects() { return activeScene().objects; }
-
-  function curvedProject(x, y, z, ry, rx) {
-    const cy = Math.cos(ry), sy = Math.sin(ry);
-    const x1 = x * cy + z * sy;
-    const z1 = -x * sy + z * cy;
-    const cx = Math.cos(rx), sx = Math.sin(rx);
-    const y2 = y * cx - z1 * sx;
-    const z2 = y * sx + z1 * cx;
-    const f = 2.7;
-    const s = f / (f + z2 * 0.58);
-    return { x: x1 * s * 0.95, y: y2 * s * 0.95 };
-  }
-
-  function targetForNode(node, now) {
-    const id = node.id;
-    if (state.homotopy > 0.001) {
-      const a = layoutLinear[id] || { x: 0, y: 0 };
-      const b = layoutNetwork[id] || a;
-      const t = smooth(state.homotopy);
-      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) };
-    }
-    if (state.layout === 'poincare') return layoutPoincare[id] || { x: 0, y: 0 };
-    if (state.layout === 'curved') {
-      const p = layoutLinear[id] || { x: 0, y: 0 };
-      const X = p.x * 1.05, Y = p.y * 1.05;
-      const Z = 0.55 * (X * X - Y * Y * 0.9);
-      const t = now * 0.001;
-      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
-      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
-      return curvedProject(X, Y, Z, ry, rx);
-    }
-    return layoutLinear[id] || { x: 0, y: 0 };
-  }
-
-  // ------------------------------------------------------------ scene rendering / boxes
-  function renderScene() {
-    const sc = activeScene();
-    if (dom.sceneImg.getAttribute('src') !== sc.img) {
-      dom.sceneImg.src = sc.img;
-      dom.sceneImg.alt = sc.name;
-    }
-    dom.sceneTabs.forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
-    dom.sceneMeta.textContent = sc.meta;
-    dom.worldBoxes.innerHTML = '';
-    sc.objects.forEach(o => {
-      const b = document.createElement('div');
-      b.className = 'wbox' + (o.pos === 'outside' ? ' outside' : '') + (o.tiny ? ' tiny' : '') + (o.manual ? ' user' : '');
-      b.dataset.id = o.id;
-      b.style.left = (o.bbox.x * 100) + '%';
-      b.style.top = (o.bbox.y * 100) + '%';
-      b.style.width = (o.bbox.w * 100) + '%';
-      b.style.height = (o.bbox.h * 100) + '%';
-      b.style.setProperty('--boxc', BRANCH[o.branch] || BRANCH.gold);
-      const lab = document.createElement('span');
-      lab.className = 'wlabel';
-      lab.textContent = o.label;
-      b.appendChild(lab);
-      b.addEventListener('pointerenter', () => { state.hoverObject = o.id; });
-      b.addEventListener('pointerleave', () => { if (state.hoverObject === o.id) state.hoverObject = null; });
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const keepId = o.id;
-        state.selectedObject = keepId;
-        if (state.chapter === 0) { setChapter(1, { keepDefaults: true }); state.selectedObject = keepId; }
-        else if (state.chapter === 1) { setChapter(2, { keepDefaults: true }); state.selectedObject = keepId; }
-        syncBoxSelection();
-        updateChapterMeta();
-        updateHints();
-      });
-      dom.worldBoxes.appendChild(b);
-    });
-    syncBoxSelection();
-    setTimeout(updateRects, 20);
-    updateRects();
-  }
-
-  function syncBoxSelection() {
-    Array.from(dom.worldBoxes.querySelectorAll('.wbox')).forEach(b => {
-      const o = activeObjects().find(x => x.id === b.dataset.id);
-      b.classList.toggle('selected', b.dataset.id === state.selectedObject);
-      b.classList.toggle('hidden', false);
-    });
-  }
-
-  function setScene(id, opts) {
-    if (!SCENES[id]) return;
-    state.scene = id;
-    state.selectedObject = null;
+  function applySlide() {
+    const id = slideId();
+    state.anchor = false;
     state.shuffled = false;
-    cancelDraw();
-    resetMappingForScene(id);
-    dom.worldFrame.classList.add('switching');
-    setTimeout(() => dom.worldFrame.classList.remove('switching'), 220);
-    renderScene();
-    syncControls();
-    updateHints();
-  }
-
-  // ------------------------------------------------------------ chapters
-  function applyChapterDefaults() {
-    const c = state.chapter;
-    if (c === 0) {
-      state.scene = 'A'; state.selectedObject = null; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; state.anchor = false; resetActiveMapping();
-    } else if (c === 1) {
-      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 2) {
-      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 3) {
-      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 4) {
-      state.selectedObject = null; state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 5) {
-      state.scene = 'A'; state.selectedObject = null; state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; state.anchor = false; state.shuffled = false; resetActiveMapping();
-    } else if (c === 6) {
-      state.edgeMode = 'both'; state.layout = 'curved'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 7) {
-      state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
-    } else if (c === 8) {
-      state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    state.homotopy = 0;
+    state.homotopyManual = false;
+    state.selectedNode = null;
+    state.edgeMode = 'both';
+    state.layout = 'linear';
+    state.showLabels = false;
+    state.linkAlpha = 0.34;
+    resetAllMapping();
+    if (id === 'world' || id === 'pick') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0;
+    } else if (id === 'links') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.75;
+    } else if (id === 'taxonomy') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.4;
+    } else if (id === 'flower') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.34;
+    } else if (id === 'ontology') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.4;
+    } else if (id === 'newman') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
+      shuffleSceneA();
+    } else if (id === 'anchor') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
+      const prev = state.slide > 0 ? SLIDES[state.slide - 1].id : '';
+      if (prev !== 'newman') shuffleSceneA();
+      state.anchor = true;
+      SCENES.A.objects.forEach(o => { if (o.id === 'cat') state.mapping[o.id] = 'Katze'; });
+    } else if (id === 'linear') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0.22;
+    } else if (id === 'curved') {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.2;
+    } else if (id === 'poincare') {
+      state.edgeMode = 'both'; state.layout = 'poincare'; state.showLabels = false; state.linkAlpha = 0.2;
+    } else if (id === 'hott') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0.18;
+    } else if (id === 'activation') {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.16;
+    } else if (id === 'final') {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.22;
     }
   }
 
-  function setChapter(i, opts) {
+  function setSlide(i, opts) {
     opts = opts || {};
-    const n = clamp(i, 0, CHAPTERS.length - 1);
-    state.chapter = n;
-    cancelDraw();
-    state.chapterStart = performance.now();
-    if (!opts.keepDefaults) applyChapterDefaults();
-    const ch = CHAPTERS[n];
-    dom.worldFrame.classList.toggle('whole', n === 4);
-    dom.chapterNum.textContent = ch.n;
-    dom.chapterTitle.textContent = ch.title;
-    dom.chapterText.textContent = ch.text;
-    renderScene();
+    const n = (i + SLIDES.length) % SLIDES.length;
+    state.slide = n;
+    state.slideStart = performance.now();
+    applySlide();
+    const sl = SLIDES[n];
+    dom.caption.textContent = sl.caption;
+    dom.slideCounter.textContent = String(n + 1).padStart(2, '0') + ' / ' + String(SLIDES.length).padStart(2, '0');
+    dom.slideDots.querySelectorAll('.dot').forEach((b, k) => b.classList.toggle('on', k === n));
+    dom.autoBtn.textContent = state.auto ? 'Pause' : 'Play';
     syncControls();
-    updateChapterMeta();
-    updateHints();
-  }
-
-  function updateChapterMeta() {
-    const chips = [];
-    chips.push('Szene ' + state.scene);
-    chips.push(state.edgeMode === 'taxonomy' ? 'Taxonomie' : state.edgeMode === 'ontology' ? 'Ontologie' : 'Taxonomie + Ontologie');
-    chips.push('Raum: ' + (state.layout === 'linear' ? 'gerade' : state.layout === 'curved' ? 'gekrümmt' : 'Poincaré'));
-    if (state.chapter === 5) { const n = activeObjects().length; chips.push((state.anchor ? 'Anker aktiv' : 'ohne Anker') + ' · ' + n + '! = ' + factorial(n) + ' Bijektionen' + (state.shuffled ? ' · permutiert' : '')); }
-    if (state.homotopy > 0.001) chips.push('Homotopie t = ' + state.homotopy.toFixed(2));
-    if (state.chapter === 8) chips.push('Loop-Hypothese (spekulativ)');
-    dom.chapterMeta.innerHTML = chips.map(c => '<span class="chip">' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('');
+    syncWorldBoxes();
+    updateHoverHint();
+    if (opts.fromAuto) { /* no extra */ }
   }
 
   function syncControls() {
-    dom.chapterBtns.querySelectorAll('.chbtn').forEach(b => b.classList.toggle('on', Number(b.dataset.ch) === state.chapter));
-    dom.sceneTabs.forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
     dom.edgeBtns.forEach(b => b.classList.toggle('on', b.dataset.edges === state.edgeMode));
     dom.layoutBtns.forEach(b => b.classList.toggle('on', b.dataset.layout === state.layout));
-    dom.autoBtn.classList.toggle('on', state.auto);
-    dom.autoBtn.textContent = state.auto ? 'Pause' : 'Autoplay';
+    dom.autoBtn.textContent = state.auto ? 'Pause' : 'Play';
     dom.anchorBtn.classList.toggle('on', state.anchor);
-    dom.drawBtn.classList.toggle('on', state.drawMode);
-    dom.drawForm.classList.toggle('on', !!state.pendingBox && state.drawMode);
     dom.homotopySlider.value = String(state.homotopy);
     dom.homotopyVal.textContent = state.homotopy.toFixed(2);
   }
 
-  function updateHints() {
-    let text = 'Der Kopf ist nur eine Kontur. Innen: ein Graph, der sich wie ein Aktivierungsmuster bewegt.';
-    if (state.hoverNode) {
-      const n = nodeById(state.hoverNode);
-      const parent = n && n.parent ? ' · Eltern: ' + n.parent : '';
-      text = 'Knoten: ' + (n ? n.label : state.hoverNode) + parent + (n && n.ghost ? ' · Beispiel (nicht in dieser Szene)' : '');
-    } else if (state.chapter === 1) {
-      const sel = activeObjects().find(o => o.id === state.selectedObject);
-      const name = sel ? sel.label : 'Katze';
-      text = 'Rauspicken: ' + name + '. Rahmen + Name — die Welt wird geteilt in „' + name + '“ und „nicht ' + name + '“.';
-    } else if (state.chapter === 2) {
-      const sel = activeObjects().find(o => o.id === state.selectedObject);
-      const name = sel ? sel.label : 'Katze';
-      text = name + ' → ' + name + '. Eine einzelne Linie ins Innere. Die Struktur beginnt.';
-    } else if (state.chapter === 3) {
-      const age = (performance.now() - state.chapterStart) / 1000;
-      const left = Math.max(0, Math.ceil(10 - age));
-      text = left > 0 ? 'Taxonomie wächst … „Lebewesen“ erscheint in ca. ' + left + ' s.' : 'Taxonomie vollständig: Lebewesen, Tier, Säugetier, Katze — bis hinunter zu den Artefakten.';
-    } else if (state.chapter === 5) {
-      const n = activeObjects().length;
-      const anchor = state.anchor ? 'Anker: Katze ↔ Katze (Merkmal: Fell/Schnurrhaare) — im Sinne einer R-Eigenschaft.' : (state.shuffled ? 'Permutiert: ' : 'Ohne Anker: ') + n + '! = ' + factorial(n) + ' Bijektionen zwischen Weltobjekten und Rollen.';
-      text = anchor;
-    } else if (state.chapter === 6) {
-      text = state.layout === 'poincare' ? 'Poincaré-Disk: tiefe Knoten wandern an den Rand; Geodäten werden zu Kreisbögen.' : state.layout === 'curved' ? 'Gekrümmte Fläche: derselbe Graph auf einem Sattel, langsam gedreht.' : 'Gerader Raum: radialer Baum mit euklidischen Abständen.';
-    } else if (state.chapter === 7) {
-      text = 'Homotopie t = ' + state.homotopy.toFixed(2) + ' · Pfad von der Taxonomie ins Netzwerk.';
-    } else if (state.chapter === 8) {
-      text = 'Aktivierung · Loop-Indikator: Rückkopplung (spekulative Loop-Hypothese, kein Qualia-Beweis).';
-    }
-    if (dom.headHint.textContent !== text) dom.headHint.textContent = text;
+  function pauseAuto() {
+    if (state.auto) { state.auto = false; syncControls(); }
+  }
+
+  // ------------------------------------------------------------ world boxes (both scenes)
+  function renderWorld() {
+    ['A', 'B'].forEach(sid => {
+      const sc = SCENES[sid];
+      const host = sid === 'A' ? dom.boxesA : dom.boxesB;
+      host.innerHTML = '';
+      sc.objects.forEach(o => {
+        const b = document.createElement('div');
+        b.className = 'wbox' + (o.pos === 'outside' ? ' outside' : '') + (o.tiny ? ' tiny' : '');
+        b.dataset.id = o.id;
+        b.dataset.scene = sid;
+        b.style.left = (o.bbox.x * 100) + '%';
+        b.style.top = (o.bbox.y * 100) + '%';
+        b.style.width = (o.bbox.w * 100) + '%';
+        b.style.height = (o.bbox.h * 100) + '%';
+        b.style.setProperty('--boxc', BRANCH[o.branch] || BRANCH.gold);
+        const lab = document.createElement('span');
+        lab.className = 'wlabel';
+        lab.textContent = o.label;
+        b.appendChild(lab);
+        b.addEventListener('pointerenter', () => {
+          state.hoverObject = o.id;
+          state.hoverNode = state.mapping[o.id] || o.node;
+          updateHoverHint();
+        });
+        b.addEventListener('pointerleave', () => {
+          if (state.hoverObject === o.id) { state.hoverObject = null; state.hoverNode = null; updateHoverHint(); }
+        });
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.selected.has(o.id)) state.selected.delete(o.id); else state.selected.add(o.id);
+          syncWorldBoxes();
+          updateHoverHint();
+        });
+        host.appendChild(b);
+      });
+    });
+    syncWorldBoxes();
+    setTimeout(updateRects, 20);
+  }
+
+  function syncWorldBoxes() {
+    document.querySelectorAll('.wbox').forEach(b => b.classList.toggle('selected', state.selected.has(b.dataset.id)));
   }
 
   // ------------------------------------------------------------ Newman
-  function anchorId() { return state.scene === 'A' ? 'cat' : 'catB'; }
-  function shuffleActive() {
-    const objs = activeObjects();
-    const anchorObj = state.anchor ? anchorId() : null;
-    const fixed = anchorObj ? objs.find(o => o.id === anchorObj) : null;
-    const rest = objs.filter(o => !fixed || o.id !== fixed.id);
-    const roles = rest.map(o => o.node);
+  function sceneAObjects() { return SCENES.A.objects; }
+  function shuffleSceneA() {
+    const objs = sceneAObjects();
+    const roles = objs.map(o => o.node);
     for (let i = roles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [roles[i], roles[j]] = [roles[j], roles[i]];
     }
-    rest.forEach((o, i) => { state.mapping[o.id] = roles[i]; });
-    if (fixed) state.mapping[fixed.id] = fixed.node;
+    objs.forEach((o, i) => { state.mapping[o.id] = roles[i]; });
     state.shuffled = true;
-    syncBoxSelection();
-    updateChapterMeta();
-    updateHints();
   }
   function toggleAnchor() {
     state.anchor = !state.anchor;
     if (state.anchor) {
-      const id = anchorId();
-      const o = activeObjects().find(x => x.id === id);
-      if (o) state.mapping[o.id] = o.node;
+      SCENES.A.objects.forEach(o => { if (o.id === 'cat') state.mapping[o.id] = 'Katze'; });
+      SCENES.B.objects.forEach(o => { if (o.id === 'catB') state.mapping[o.id] = 'Katze'; });
     }
     syncControls();
-    updateChapterMeta();
-    updateHints();
+    updateHoverHint();
   }
 
-  // ------------------------------------------------------------ chapter buttons
-  CHAPTERS.forEach((ch, i) => {
-    const b = document.createElement('button');
-    b.className = 'chbtn';
-    b.dataset.ch = String(i);
-    b.textContent = ch.n;
-    b.title = ch.title;
-    b.addEventListener('click', () => setChapter(i));
-    dom.chapterBtns.appendChild(b);
-  });
-
-  // ------------------------------------------------------------ events
-  dom.prevBtn.addEventListener('click', () => setChapter(state.chapter - 1));
-  dom.nextBtn.addEventListener('click', () => setChapter(state.chapter + 1));
-  dom.autoBtn.addEventListener('click', () => {
-    state.auto = !state.auto;
-    if (state.auto && state.chapter >= CHAPTERS.length - 1) setChapter(0);
-    state.chapterStart = performance.now();
-    syncControls();
-  });
-  dom.resetBtn.addEventListener('click', () => {
-    state.auto = false; state.homotopy = 0; state.anchor = false; state.drawMode = false; state.pendingBox = null;
-    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = ''; dom.worldFrame.classList.remove('draw-mode');
-    setChapter(0);
-  });
-  dom.sceneTabs.forEach(b => b.addEventListener('click', () => { setScene(b.dataset.scene); }));
-  dom.edgeBtns.forEach(b => b.addEventListener('click', () => {
-    const mode = b.dataset.edges;
-    if (mode !== 'taxonomy' && state.chapter < 4) setChapter(4, { keepDefaults: true });
-    state.edgeMode = mode;
-    syncControls(); updateChapterMeta(); updateHints();
-  }));
-  dom.layoutBtns.forEach(b => b.addEventListener('click', () => {
-    const layout = b.dataset.layout;
-    if (state.chapter < 6) setChapter(6);
-    state.layout = layout;
-    if (layout !== 'linear') state.homotopy = 0;
-    syncControls(); updateChapterMeta(); updateHints();
-  }));
-  dom.shuffleBtn.addEventListener('click', () => {
-    if (state.chapter !== 5) setChapter(5);
-    shuffleActive();
-  });
-  dom.anchorBtn.addEventListener('click', () => {
-    if (state.chapter !== 5) setChapter(5);
-    toggleAnchor();
-  });
-  dom.homotopySlider.addEventListener('input', () => {
-    const val = clamp(Number(dom.homotopySlider.value), 0, 1);
-    if (state.auto) { state.auto = false; syncControls(); }
-    if (state.chapter < 7) setChapter(7, { keepDefaults: true });
-    state.layout = 'linear';
-    state.edgeMode = 'both';
-    state.homotopy = val;
-    dom.homotopySlider.value = String(val);
-    syncControls(); updateChapterMeta(); updateHints();
-  });
-  dom.drawBtn.addEventListener('click', () => {
-    state.drawMode = !state.drawMode;
-    if (state.drawMode) {
-      dom.drawLayer.hidden = false;
-      dom.worldFrame.classList.add('draw-mode');
-      state.pendingBox = null;
-      dom.drawLayer.innerHTML = '';
-    } else {
-      state.drawMode = false; state.pendingBox = null;
-      dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
-      dom.worldFrame.classList.remove('draw-mode');
-    }
-    syncControls();
-  });
-  dom.drawCancel.addEventListener('click', () => {
-    state.drawMode = false; state.pendingBox = null;
-    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
-    dom.worldFrame.classList.remove('draw-mode');
-    syncControls();
-  });
-
-  // draw distinction
-  let drawing = null;
-  dom.drawLayer.addEventListener('pointerdown', (e) => {
-    if (!state.drawMode) return;
-    const r = dom.drawLayer.getBoundingClientRect();
-    const x = clamp((e.clientX - r.left) / r.width, 0, 1);
-    const y = clamp((e.clientY - r.top) / r.height, 0, 1);
-    drawing = { x0: x, y0: y, x1: x, y1: y, rect: document.createElement('div') };
-    drawing.rect.className = 'draw-rect';
-    dom.drawLayer.appendChild(drawing.rect);
-    updateDrawRect();
-    try { dom.drawLayer.setPointerCapture(e.pointerId); } catch (_) {}
-  });
-  dom.drawLayer.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
-    const r = dom.drawLayer.getBoundingClientRect();
-    drawing.x1 = clamp((e.clientX - r.left) / r.width, 0, 1);
-    drawing.y1 = clamp((e.clientY - r.top) / r.height, 0, 1);
-    updateDrawRect();
-  });
-  function cancelDraw() {
-    state.drawMode = false; state.pendingBox = null;
-    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
-    dom.worldFrame.classList.remove('draw-mode');
-    if (dom.drawForm) dom.drawForm.classList.remove('on');
+  // ------------------------------------------------------------ 3D render
+  function updateNodeStates(now, age) {
+    const t = now * 0.001;
+    state.ry = state.rotY + (REDUCED ? 0 : t * 0.10);
+    state.rx = state.rotX + (REDUCED ? 0 : 0.05 * Math.sin(t * 0.2));
+    NODES.forEach(n => {
+      const ns = nodeState[n.id];
+      const target = targetForNode(n);
+      const ta = nodeVisibleTarget(n, age);
+      const k = state.homotopy > 0.001 ? 0.15 : 0.13;
+      ns.x += (target.x - ns.x) * k;
+      ns.y += (target.y - ns.y) * k;
+      ns.z += (target.z - ns.z) * k;
+      ns.alpha += (ta - ns.alpha) * 0.12;
+      if (ns.alpha < 0.005) ns.alpha = 0;
+    });
+    NODES.forEach(n => {
+      const ns = nodeState[n.id];
+      const pr = project3D(ns, state.ry, state.rx);
+      ns.sx = headCX + pr.x * headR;
+      ns.sy = headCY + pr.y * headR;
+      ns.pz = pr.z;
+      ns.ps = pr.s;
+    });
   }
 
-  function updateDrawRect() {
-    if (!drawing) return;
-    const x = Math.min(drawing.x0, drawing.x1), y = Math.min(drawing.y0, drawing.y1);
-    const w = Math.abs(drawing.x1 - drawing.x0), h = Math.abs(drawing.y1 - drawing.y0);
-    drawing.rect.style.left = (x * 100) + '%';
-    drawing.rect.style.top = (y * 100) + '%';
-    drawing.rect.style.width = (w * 100) + '%';
-    drawing.rect.style.height = (h * 100) + '%';
-  }
-  dom.drawLayer.addEventListener('pointerup', (e) => {
-    if (!drawing) return;
-    const x = Math.min(drawing.x0, drawing.x1), y = Math.min(drawing.y0, drawing.y1);
-    const w = Math.abs(drawing.x1 - drawing.x0), h = Math.abs(drawing.y1 - drawing.y0);
-    drawing = null;
-    if (w < 0.025 || h < 0.025) {
-      dom.drawLayer.innerHTML = '';
-      return;
-    }
-    state.pendingBox = { x, y, w, h };
-    syncControls();
-  });
+  function nodeScreen(ns) { return { x: ns.sx, y: ns.sy }; }
 
-  dom.drawAdd.addEventListener('click', () => {
-    if (!state.pendingBox) return;
-    const name = (dom.drawName.value || 'Eigene Unterscheidung').trim();
-    let node = NODES.find(n => n.label.toLowerCase() === name.toLowerCase());
-    if (!node) {
-      state.customCount += 1;
-      const id = 'custom_' + state.customCount;
-      node = { id, label: name, parent: 'Objekt', depth: 1, branch: 'custom', kind: 'type', reveal: 0 };
-      NODES.push(node);
-      rebuildLayouts();
-      syncNodeState();
-    }
-    const id = 'user_' + (state.scene) + '_' + Date.now();
-    activeScene().objects.push({ id, label: name, node: node.id, branch: node.branch || 'custom', bbox: state.pendingBox, pos: 'inside', manual: true });
-    state.mapping[id] = node.id;
-    state.selectedObject = id;
-    state.pendingBox = null;
-    state.drawMode = false;
-    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
-    dom.worldFrame.classList.remove('draw-mode');
-    if (state.chapter < 3) setChapter(3, { keepDefaults: true });
-    else { renderScene(); syncControls(); updateChapterMeta(); updateHints(); }
-  });
-
-  // ------------------------------------------------------------ canvas geometry helpers
-  function nodeScreen(nodeState) {
-    return { x: headCX + nodeState.gx * headR, y: headCY + nodeState.gy * headR };
+  function projectPoint(p) {
+    const pr = project3D(p, state.ry, state.rx);
+    return { x: headCX + pr.x * headR, y: headCY + pr.y * headR, z: pr.z, s: pr.s };
   }
 
   function geodesicPoints(p, q, steps) {
-    steps = steps || 22;
+    steps = steps || 20;
     const eps = 1e-4;
     const rp = Math.hypot(p.x, p.y), rq = Math.hypot(q.x, q.y);
-    if (rp < eps || rq < eps) {
-      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
-    }
+    const straight = () => Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps), z: 0 }));
+    if (rp < eps || rq < eps) return straight();
     const det = p.x * q.y - p.y * q.x;
-    if (Math.abs(det) < 1e-5) {
-      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
-    }
-    const rhs1 = -(p.x * p.x + p.y * p.y + 1);
-    const rhs2 = -(q.x * q.x + q.y * q.y + 1);
-    const A = (rhs1 * q.y - p.y * rhs2) / det;
-    const B = (p.x * rhs2 - rhs1 * q.x) / det;
-    const cx = -A / 2, cy = -B / 2;
-    const rad2 = cx * cx + cy * cy - 1;
-    if (rad2 <= 0) {
-      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
-    }
+    if (Math.abs(det) < 1e-5) return straight();
+    const rhs1 = -(p.x * p.x + p.y * p.y + 1), rhs2 = -(q.x * q.x + q.y * q.y + 1);
+    const A = (rhs1 * q.y - p.y * rhs2) / det, B = (p.x * rhs2 - rhs1 * q.x) / det;
+    const cx = -A / 2, cy = -B / 2, rad2 = cx * cx + cy * cy - 1;
+    if (rad2 <= 0) return straight();
     const R = Math.sqrt(rad2);
-    const a1 = Math.atan2(p.y - cy, p.x - cx);
-    const a2 = Math.atan2(q.y - cy, q.x - cx);
+    const a1 = Math.atan2(p.y - cy, p.x - cx), a2 = Math.atan2(q.y - cy, q.x - cx);
     let d = a2 - a1;
     while (d > Math.PI) d -= TAU;
     while (d < -Math.PI) d += TAU;
     function sample(delta) {
-      const pts = [];
-      let maxR = 0;
+      const pts = []; let maxR = 0;
       for (let i = 0; i <= steps; i++) {
         const a = a1 + delta * (i / steps);
-        const pt = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
-        maxR = Math.max(maxR, Math.hypot(pt.x, pt.y));
-        pts.push(pt);
+        const pt = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), z: 0 };
+        maxR = Math.max(maxR, Math.hypot(pt.x, pt.y)); pts.push(pt);
       }
       return { pts, maxR };
     }
@@ -1311,31 +987,103 @@ document.addEventListener("DOMContentLoaded", function () {
     return s.pts;
   }
 
-  function edgePathPoints(aState, bState, now) {
-    const layout = state.layout;
-    if (state.homotopy > 0.001 || layout === 'linear') {
-      return null; // use quadratic in screen space
-    }
-    if (layout === 'poincare') {
-      return geodesicPoints({ x: aState.gx, y: aState.gy }, { x: bState.gx, y: bState.gy }, 22);
-    }
-    if (layout === 'curved') {
-      const a = layoutLinear[aState.id] || { x: 0, y: 0 };
-      const b = layoutLinear[bState.id] || { x: 0, y: 0 };
-      const t = now * 0.001;
-      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
-      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
-      const pts = [];
-      for (let i = 0; i <= 14; i++) {
-        const u = i / 14;
-        const X = lerp(a.x, b.x, u) * 1.05;
-        const Y = lerp(a.y, b.y, u) * 1.05;
-        const Z = 0.55 * (X * X - Y * Y * 0.9);
-        pts.push(curvedProject(X, Y, Z, ry, rx));
+  function drawSphereField(ctx, time) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    const radius = 0.80;
+    const rings = [
+      { plane: 'xy' }, { plane: 'xz' }, { plane: 'yz' }
+    ];
+    rings.forEach((r, idx) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = TAU * i / 64;
+        let p;
+        if (r.plane === 'xy') p = { x: radius * Math.cos(a), y: radius * Math.sin(a), z: 0 };
+        else if (r.plane === 'xz') p = { x: radius * Math.cos(a), y: 0, z: radius * Math.sin(a) };
+        else p = { x: 0, y: radius * Math.cos(a), z: radius * Math.sin(a) };
+        const q = projectPoint(p);
+        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
       }
-      return pts;
+      ctx.strokeStyle = idx === 0 ? 'rgba(114,227,242,.10)' : idx === 1 ? 'rgba(179,147,255,.09)' : 'rgba(246,197,111,.07)';
+      ctx.stroke();
+    });
+    for (let k = 1; k <= 3; k++) {
+      const rr = radius * (0.35 + k * 0.18);
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = TAU * i / 48;
+        const p = { x: rr * Math.cos(a), y: rr * Math.sin(a), z: 0 };
+        const q = projectPoint(p);
+        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.035)';
+      ctx.stroke();
     }
-    return null;
+    ctx.restore();
+  }
+
+  function drawSaddleMesh(ctx) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const u = -1 + 2 * i / (N - 1);
+      for (let dir = 0; dir < 2; dir++) {
+        ctx.beginPath();
+        for (let j = 0; j < N; j++) {
+          const uu = dir === 0 ? u : -1 + 2 * j / (N - 1);
+          const vv = dir === 0 ? -1 + 2 * j / (N - 1) : u;
+          const X = uu * 0.86, Y = vv * 0.86, Z = 0.55 * (X * X - Y * Y * 0.9);
+          const q = projectPoint({ x: X, y: Y, z: Z });
+          if (j === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+        }
+        ctx.strokeStyle = 'rgba(114,227,242,.10)';
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPoincareField(ctx) {
+    ctx.save();
+    ctx.lineWidth = 1.1;
+    const radius = 0.88;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const a = TAU * i / 80;
+      const q = projectPoint({ x: radius * Math.cos(a), y: radius * Math.sin(a), z: 0 });
+      if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    }
+    ctx.strokeStyle = 'rgba(114,227,242,.20)';
+    ctx.shadowColor = 'rgba(114,227,242,.35)'; ctx.shadowBlur = 16;
+    ctx.stroke(); ctx.shadowBlur = 0;
+    for (let k = 1; k <= 3; k++) {
+      const rr = radius * (0.25 + k * 0.2);
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = TAU * i / 60;
+        const q = projectPoint({ x: rr * Math.cos(a), y: rr * Math.sin(a), z: 0 });
+        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.045)';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function edgePoints3D(A, B, edge, now) {
+    const layout = state.layout;
+    if (state.homotopy <= 0.001 && layout === 'poincare') {
+      return geodesicPoints({ x: A.x, y: A.y, z: 0 }, { x: B.x, y: B.y, z: 0 }, 20).map(p => projectPoint(p));
+    }
+    const steps = 8;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      pts.push(projectPoint({ x: lerp(A.x, B.x, u), y: lerp(A.y, B.y, u), z: lerp(A.z, B.z, u) }));
+    }
+    return pts;
   }
 
   function drawMind(now) {
@@ -1343,11 +1091,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const w = mindW, h = mindH;
     ctx.clearRect(0, 0, w, h);
     const time = now * 0.001;
-    const age = (now - state.chapterStart) / 1000;
+    const id = slideId();
+    const age = (now - state.slideStart) / 1000;
 
     // ambient activation field
     ctx.save();
-    const particleCount = state.chapter === 8 ? 44 : 26;
+    const particleCount = id === 'activation' ? 54 : 30;
     for (let i = 0; i < particleCount; i++) {
       const seed = i * 12.9898;
       const bx = (Math.sin(seed) * 0.5 + 0.5) * w;
@@ -1356,95 +1105,32 @@ document.addEventListener("DOMContentLoaded", function () {
       const px = bx + Math.sin(time * 0.4 + i) * drift;
       const py = by + Math.cos(time * 0.33 + i * 1.3) * drift;
       ctx.beginPath();
-      ctx.arc(px, py, 0.8 + (i % 3) * 0.5, 0, TAU);
-      ctx.fillStyle = i % 4 === 0 ? 'rgba(246,197,111,.16)' : 'rgba(114,227,242,.13)';
+      ctx.arc(px, py, 0.7 + (i % 3) * 0.45, 0, TAU);
+      ctx.fillStyle = i % 4 === 0 ? 'rgba(246,197,111,.15)' : 'rgba(114,227,242,.12)';
       ctx.fill();
     }
     ctx.restore();
 
-    // empty-head seed: a quiet orbital core before anything is picked out
-    if (state.chapter < 2) {
+    // 3D field
+    if (state.homotopy <= 0.001 && state.layout === 'curved' && id !== 'world' && id !== 'pick') drawSaddleMesh(ctx);
+    else if (state.homotopy <= 0.001 && state.layout === 'poincare' && id !== 'world' && id !== 'pick') drawPoincareField(ctx);
+    else if (id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'newman' && id !== 'anchor') drawSphereField(ctx, time);
+
+    // seed before anything is picked out
+    if (id === 'world' || id === 'pick') {
       ctx.save();
       ctx.translate(headCX, headCY);
       for (let i = 0; i < 3; i++) {
         ctx.beginPath();
         ctx.ellipse(0, 0, headR * (0.20 + i * 0.11), headR * (0.12 + i * 0.075), (REDUCED ? 0 : time * (i % 2 ? -0.08 : 0.12)) + i * 0.7, 0, TAU);
-        ctx.strokeStyle = 'rgba(114,227,242,' + (0.14 - i * 0.035) + ')';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(114,227,242,' + (0.13 - i * 0.03) + ')';
+        ctx.lineWidth = 1; ctx.stroke();
       }
       const pulse = REDUCED ? 0 : Math.sin(time * 1.4) * 2;
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 38 + pulse);
-      g.addColorStop(0, 'rgba(246,197,111,.5)');
-      g.addColorStop(0.35, 'rgba(114,227,242,.16)');
-      g.addColorStop(1, 'rgba(114,227,242,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, 38 + pulse, 0, TAU);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.2, 0, TAU);
-      ctx.fillStyle = 'rgba(246,197,111,.9)';
-      ctx.shadowColor = 'rgba(246,197,111,.8)';
-      ctx.shadowBlur = 18;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // curved mesh
-    if (state.homotopy <= 0.001 && state.layout === 'curved') {
-      const t = now * 0.001;
-      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
-      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
-      ctx.save();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(114,227,242,.11)';
-      const N = 9;
-      for (let i = 0; i < N; i++) {
-        const u = -1 + 2 * i / (N - 1);
-        ctx.beginPath();
-        for (let j = 0; j < N; j++) {
-          const v = -1 + 2 * j / (N - 1);
-          const X = u * 0.94, Y = v * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
-          const p = curvedProject(X, Y, Z, ry, rx);
-          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
-          if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-        }
-        ctx.stroke();
-        ctx.beginPath();
-        for (let j = 0; j < N; j++) {
-          const uu = -1 + 2 * j / (N - 1);
-          const vv = -1 + 2 * i / (N - 1);
-          const X = uu * 0.94, Y = vv * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
-          const p = curvedProject(X, Y, Z, ry, rx);
-          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
-          if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // poincare boundary
-    if (state.homotopy <= 0.001 && state.layout === 'poincare') {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(headCX, headCY, headR, 0, TAU);
-      ctx.strokeStyle = 'rgba(114,227,242,.18)';
-      ctx.lineWidth = 1.2;
-      ctx.shadowColor = 'rgba(114,227,242,.35)';
-      ctx.shadowBlur = 18;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255,255,255,.045)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 24; i++) {
-        const a = TAU * i / 24;
-        ctx.beginPath();
-        ctx.moveTo(headCX + Math.cos(a) * headR * 0.16, headCY + Math.sin(a) * headR * 0.16);
-        ctx.lineTo(headCX + Math.cos(a) * headR * 0.97, headCY + Math.sin(a) * headR * 0.97);
-        ctx.stroke();
-      }
+      g.addColorStop(0, 'rgba(246,197,111,.5)'); g.addColorStop(0.35, 'rgba(114,227,242,.16)'); g.addColorStop(1, 'rgba(114,227,242,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 38 + pulse, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 3.1, 0, TAU); ctx.fillStyle = 'rgba(246,197,111,.9)'; ctx.shadowColor = 'rgba(246,197,111,.8)'; ctx.shadowBlur = 16; ctx.fill();
       ctx.restore();
     }
 
@@ -1453,373 +1139,362 @@ document.addEventListener("DOMContentLoaded", function () {
     edges.forEach((e, idx) => {
       const A = nodeState[e.source], B = nodeState[e.target];
       if (!A || !B) return;
-      const alphaBase = Math.min(A.alpha, B.alpha);
-      if (alphaBase < 0.02) return;
-      let show = false, alpha = alphaBase;
+      const base = Math.min(A.alpha, B.alpha);
+      if (base < 0.02) return;
+      let show = false, alpha = base;
       if (e.kind === 'taxonomy') {
-        show = state.edgeMode === 'taxonomy' || state.edgeMode === 'both' || state.chapter === 3 || state.chapter === 2;
-        alpha *= 0.88;
+        show = state.edgeMode === 'taxonomy' || state.edgeMode === 'both';
+        alpha *= 0.86;
       } else {
         show = state.edgeMode === 'ontology' || state.edgeMode === 'both';
-        if (state.chapter === 3) show = false;
-        if (state.chapter === 7) alpha *= smooth(state.homotopy);
-        alpha *= 0.9;
+        if (id === 'taxonomy' || id === 'flower') show = false;
+        if (id === 'hott') alpha *= smooth(state.homotopy);
+        alpha *= 0.85;
       }
       if (!show) return;
-      const sa = nodeScreen(A), sb = nodeScreen(B);
+      const pts = edgePoints3D(A, B, e, now);
       ctx.save();
       ctx.globalAlpha = alpha;
       if (e.kind === 'taxonomy') {
-        ctx.strokeStyle = 'rgba(114,227,242,.55)';
-        ctx.lineWidth = 1.15;
-        ctx.shadowColor = 'rgba(114,227,242,.35)';
-        ctx.shadowBlur = 7;
+        ctx.strokeStyle = 'rgba(114,227,242,.58)';
+        ctx.lineWidth = 1.1;
+        ctx.shadowColor = 'rgba(114,227,242,.35)'; ctx.shadowBlur = 6;
       } else {
-        ctx.strokeStyle = 'rgba(246,197,111,.7)';
-        ctx.lineWidth = 1.25;
-        ctx.setLineDash([5, 4]);
-        ctx.lineDashOffset = REDUCED ? 0 : -time * 18;
-        ctx.shadowColor = 'rgba(246,197,111,.35)';
-        ctx.shadowBlur = 8;
+        ctx.strokeStyle = 'rgba(246,197,111,.72)';
+        ctx.lineWidth = 1.15; ctx.setLineDash([5, 4]); ctx.lineDashOffset = REDUCED ? 0 : -time * 18;
+        ctx.shadowColor = 'rgba(246,197,111,.35)'; ctx.shadowBlur = 7;
       }
-      const pts = edgePathPoints(A, B, now);
-      if (pts) {
-        ctx.beginPath();
-        pts.forEach((p, i) => {
-          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
-          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-        });
-        ctx.stroke();
-      } else {
-        const dx = sb.x - sa.x, dy = sb.y - sa.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const bend = Math.min(22, len * 0.16) * (idx % 2 === 0 ? 1 : -1);
-        const nx = -dy / len, ny = dx / len;
-        const mx = (sa.x + sb.x) / 2 + nx * bend;
-        const my = (sa.y + sb.y) / 2 + ny * bend;
-        ctx.beginPath();
-        ctx.moveTo(sa.x, sa.y);
-        ctx.quadraticCurveTo(mx, my, sb.x, sb.y);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      ctx.shadowBlur = 0;
-      // flow particle
+      ctx.beginPath();
+      pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.shadowBlur = 0;
       if (!REDUCED) {
-        const speed = e.kind === 'taxonomy' ? 0.08 : 0.12;
+        const speed = e.kind === 'taxonomy' ? 0.09 : 0.13;
         const t = ((time * speed + idx * 0.17) % 1 + 1) % 1;
-        let px, py;
-        if (pts) {
-          const f = t * (pts.length - 1);
-          const i0 = Math.floor(f), i1 = Math.min(pts.length - 1, i0 + 1);
-          const p = { x: lerp(pts[i0].x, pts[i1].x, f - i0), y: lerp(pts[i0].y, pts[i1].y, f - i0) };
-          px = headCX + p.x * headR; py = headCY + p.y * headR;
-        } else {
-          const dx2 = sb.x - sa.x, dy2 = sb.y - sa.y;
-          const len2 = Math.hypot(dx2, dy2) || 1;
-          const bend2 = Math.min(22, len2 * 0.16) * (idx % 2 === 0 ? 1 : -1);
-          const nx2 = -dy2 / len2, ny2 = dx2 / len2;
-          const mx2 = (sa.x + sb.x) / 2 + nx2 * bend2;
-          const my2 = (sa.y + sb.y) / 2 + ny2 * bend2;
-          px = (1 - t) * (1 - t) * sa.x + 2 * (1 - t) * t * mx2 + t * t * sb.x;
-          py = (1 - t) * (1 - t) * sa.y + 2 * (1 - t) * t * my2 + t * t * sb.y;
-        }
-        ctx.beginPath();
-        ctx.arc(px, py, 1.7, 0, TAU);
+        const f = t * (pts.length - 1), i0 = Math.floor(f), i1 = Math.min(pts.length - 1, i0 + 1);
+        const p = { x: lerp(pts[i0].x, pts[i1].x, f - i0), y: lerp(pts[i0].y, pts[i1].y, f - i0) };
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, TAU);
         ctx.fillStyle = e.kind === 'taxonomy' ? 'rgba(180,250,255,.75)' : 'rgba(255,230,170,.8)';
-        ctx.shadowColor = ctx.fillStyle;
-        ctx.shadowBlur = 10;
-        ctx.fill();
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10; ctx.fill();
       }
       ctx.restore();
     });
 
-    // loops in chapter 8
-    if (state.chapter === 8) {
+    // loops on activation slide
+    if (id === 'activation') {
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,108,158,.8)';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([3, 4]);
-      ctx.lineDashOffset = REDUCED ? 0 : -time * 26;
-      ['Objekt', 'Katze', 'Mensch'].forEach(id => {
-        const ns = nodeState[id];
+      ctx.strokeStyle = 'rgba(255,108,158,.8)'; ctx.lineWidth = 1.3;
+      ctx.setLineDash([3, 4]); ctx.lineDashOffset = REDUCED ? 0 : -time * 26;
+      ['Objekt', 'Katze', 'Mensch'].forEach(nid => {
+        const ns = nodeState[nid];
         if (!ns || ns.alpha < 0.4) return;
         const p = nodeScreen(ns);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 25, -0.4, Math.PI * 1.55);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 24, -0.4, Math.PI * 1.55); ctx.stroke();
         ctx.setLineDash([]);
         const a = -0.4 + Math.PI * 1.55;
-        const ex = p.x + Math.cos(a) * 25, ey = p.y + Math.sin(a) * 25;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 2.2, 0, TAU);
-        ctx.fillStyle = 'rgba(255,108,158,.9)';
-        ctx.shadowColor = 'rgba(255,108,158,.7)';
-        ctx.shadowBlur = 10;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 24, p.y + Math.sin(a) * 24, 2, 0, TAU);
+        ctx.fillStyle = 'rgba(255,108,158,.9)'; ctx.shadowColor = 'rgba(255,108,158,.7)'; ctx.shadowBlur = 10; ctx.fill();
+        ctx.shadowBlur = 0; ctx.setLineDash([3, 4]);
       });
       ctx.restore();
     }
 
-    // nodes
-    NODES.forEach((n, i) => {
+    // nodes sorted by depth
+    const visible = NODES.filter(n => nodeState[n.id] && nodeState[n.id].alpha >= 0.01)
+      .sort((a, b) => nodeState[a.id].pz - nodeState[b.id].pz);
+    visible.forEach((n, idx) => {
       const ns = nodeState[n.id];
-      if (!ns || ns.alpha < 0.01) return;
       const p = nodeScreen(ns);
       const color = BRANCH[n.branch] || BRANCH.neutral;
       const alpha = ns.alpha;
       const hover = state.hoverNode === n.id;
       const selected = state.selectedNode === n.id;
-      const baseR = n.kind === 'root' ? 15 : n.kind === 'category' ? 11 : 8;
-      const pulse = REDUCED ? 0 : Math.sin(time * 1.5 + ns.pulse) * 0.9;
+      const depth = clamp(0.72 + 0.28 * ns.ps, 0.6, 1.12);
+      const baseR = (n.kind === 'root' ? 14 : n.kind === 'category' ? 10 : 7.5) * depth;
+      const pulse = REDUCED ? 0 : Math.sin(time * 1.5 + ns.pulse) * 0.8;
       const rad = (baseR + pulse) * (hover ? 1.25 : 1) * (n.ghost ? 0.86 : 1);
       ctx.save();
       ctx.globalAlpha = alpha * (n.ghost ? 0.8 : 1);
-      // halo
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 4.2);
-      g.addColorStop(0, color + 'cc');
-      g.addColorStop(0.28, color + '55');
-      g.addColorStop(1, color + '00');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, rad * 4.2, 0, TAU);
-      ctx.fill();
+      g.addColorStop(0, color + 'cc'); g.addColorStop(0.28, color + '55'); g.addColorStop(1, color + '00');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad * 4.2, 0, TAU); ctx.fill();
       if (hover || selected) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rad + 6, 0, TAU);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = alpha * (selected ? 0.55 : 0.32);
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 4]);
-        ctx.lineDashOffset = REDUCED ? 0 : time * 12;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad + 6, 0, TAU);
+        ctx.strokeStyle = color; ctx.globalAlpha = alpha * (selected ? 0.55 : 0.32);
+        ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.lineDashOffset = REDUCED ? 0 : time * 12; ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = alpha;
       }
-      // main orb
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, rad, 0, TAU);
-      ctx.fillStyle = 'rgba(6,5,13,.78)';
-      ctx.fill();
-      ctx.lineWidth = n.kind === 'root' ? 2.1 : 1.5;
-      ctx.strokeStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = hover || selected ? 24 : 12;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      // inner dot
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, n.kind === 'type' ? 2.2 : 2.8, 0, TAU);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, TAU);
+      ctx.fillStyle = 'rgba(6,5,13,.78)'; ctx.fill();
+      ctx.lineWidth = n.kind === 'root' ? 2 : 1.4; ctx.strokeStyle = color;
+      ctx.shadowColor = color; ctx.shadowBlur = hover || selected ? 24 : 12; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, n.kind === 'type' ? 2.1 : 2.7, 0, TAU);
+      ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.9; ctx.fill();
       ctx.restore();
-
-      // label
-      if (alpha > 0.28) {
-        drawNodeLabel(ctx, n, p, color, alpha, n.ghost);
-      }
+      if (state.showLabels || hover || selected) drawNodeLabel(ctx, n, p, color, alpha, n.ghost);
     });
-
-    // chapter 5 highlight roles
-    if (state.chapter === 5) {
-      // readout of bijections
-      ctx.save();
-      ctx.globalAlpha = 0.9;
-      ctx.font = '600 11px JetBrains Mono, monospace';
-      ctx.fillStyle = 'rgba(246,197,111,.9)';
-      ctx.textAlign = 'left';
-      const nRoles = activeObjects().length;
-      ctx.fillText('|Rollen| = ' + nRoles + '   |Bijektionen| = ' + factorial(nRoles), 16, h - 20);
-      ctx.restore();
-    }
   }
 
   function drawNodeLabel(ctx, n, p, color, alpha, ghost) {
     const text = n.label;
     ctx.save();
-    ctx.font = (n.kind === 'root' ? '700 12px ' : n.kind === 'category' ? '600 11px ' : '500 10.5px ') + 'Manrope, system-ui, sans-serif';
+    ctx.font = (n.kind === 'root' ? '700 11.5px ' : n.kind === 'category' ? '600 10.5px ' : '500 10px ') + 'Manrope, system-ui, sans-serif';
     const tw = ctx.measureText(text).width;
-    const padX = 6, padY = 3, hgt = 17;
-    const above = n.parent ? (nodeState[n.id].gy < 0) : false;
-    const x = p.x - tw / 2 - padX;
-    const y = above ? p.y - 24 - hgt : p.y + 17;
+    const padX = 5.5, padY = 2.5, hgt = 16;
+    const above = n.parent ? (nodeState[n.id].sy < headCY) : false;
+    const x = p.x - tw / 2 - padX, y = above ? p.y - 22 - hgt : p.y + 15;
     ctx.globalAlpha = alpha * (ghost ? 0.72 : 0.95);
-    ctx.fillStyle = 'rgba(5,4,11,.74)';
-    ctx.strokeStyle = color + '55';
-    ctx.lineWidth = 0.8;
-    roundRect(ctx, x, y, tw + padX * 2, hgt, 6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = ghost ? 'rgba(220,212,235,.8)' : '#f8f3ff';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(5,4,11,.76)'; ctx.strokeStyle = color + '55'; ctx.lineWidth = 0.8;
+    roundRect(ctx, x, y, tw + padX * 2, hgt, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ghost ? 'rgba(220,212,235,.82)' : '#f8f3ff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(text, x + padX, y + hgt / 2 + 0.5);
     ctx.restore();
   }
-
   function roundRect(ctx, x, y, w, h, r) {
     const rr = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rr, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rr);
-    ctx.arcTo(x + w, y + h, x, y + h, rr);
-    ctx.arcTo(x, y + h, x, y, rr);
-    ctx.arcTo(x, y, x + w, y, rr);
-    ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
   }
 
-  // ------------------------------------------------------------ suture lines
+  // ------------------------------------------------------------ sutures
   function drawSutures(now) {
     const ctx = sutureCtx;
-    const sw = dom.stage.clientWidth, sh = dom.stage.clientHeight;
+    const sw = dom.deck.clientWidth, sh = dom.deck.clientHeight;
     ctx.clearRect(0, 0, sw, sh);
-    if (state.chapter < 2) return;
-    const sc = activeScene();
-    const age = (now - state.chapterStart) / 1000;
-    sc.objects.forEach((o, idx) => {
-      const nodeId = state.mapping[o.id] || o.node;
-      const ns = nodeState[nodeId];
-      if (!ns || ns.alpha < 0.06) return;
-      if (!rects.world || !rects.head) return;
-      const bx = rects.world.left + (o.bbox.x + o.bbox.w / 2) * rects.world.w;
-      const by = rects.world.top + (o.bbox.y + o.bbox.h / 2) * rects.world.h;
-      const nx = rects.head.left + headCX + ns.gx * headR;
-      const ny = rects.head.top + headCY + ns.gy * headR;
-      const destNode = nodeById(nodeId);
-      const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
-      const selected = state.selectedObject === o.id || state.hoverObject === o.id;
-      const dim = state.chapter === 3 ? 0.35 + 0.65 * smooth(age / 10) : 1;
-      let alpha = (selected ? 0.92 : 0.42) * ns.alpha * dim;
-      if (state.chapter === 5) alpha = Math.max(alpha, 0.68);
-      const mx1 = bx + (nx - bx) * 0.42;
-      const my1 = by;
-      const mx2 = nx - (nx - bx) * 0.38;
-      const my2 = ny;
-      ctx.save();
-      const grad = ctx.createLinearGradient(bx, by, nx, ny);
-      grad.addColorStop(0, 'rgba(255,255,255,.42)');
-      grad.addColorStop(0.45, color + (selected ? 'ee' : '88'));
-      grad.addColorStop(1, color + (selected ? 'ff' : 'cc'));
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = selected ? 2.2 : 1.25;
-      ctx.globalAlpha = alpha;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = selected ? 18 : 7;
-      ctx.setLineDash([5, 6]);
-      ctx.lineDashOffset = REDUCED ? 0 : -now * 0.02;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.bezierCurveTo(mx1, my1, mx2, my2, nx, ny);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.shadowBlur = 0;
-      if (!REDUCED) {
-        const t = ((now * 0.00012 + idx * 0.19) % 1 + 1) % 1;
-        const u = 1 - t;
-        const px = u * u * u * bx + 3 * u * u * t * mx1 + 3 * u * t * t * mx2 + t * t * t * nx;
-        const py = u * u * u * by + 3 * u * u * t * my1 + 3 * u * t * t * my2 + t * t * t * ny;
-        ctx.beginPath();
-        ctx.arc(px, py, selected ? 2.6 : 1.8, 0, TAU);
-        ctx.fillStyle = color;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
-        ctx.globalAlpha = alpha * 0.95;
-        ctx.fill();
-      }
-      ctx.restore();
+    const id = slideId();
+    if (id === 'world' || id === 'pick') return;
+    if (!rects.A || !rects.B || !rects.head) return;
+    const alphaMul = state.linkAlpha || 0.34;
+    const age = (now - state.slideStart) / 1000;
+    ['A', 'B'].forEach(sid => {
+      const sc = SCENES[sid];
+      const wr = rects[sid];
+      sc.objects.forEach((o, idx) => {
+        if (!state.selected.has(o.id)) return;
+        const nodeId = state.mapping[o.id] || o.node;
+        const ns = nodeState[nodeId];
+        if (!ns || ns.alpha < 0.06) return;
+        const bx = wr.left + (o.bbox.x + o.bbox.w / 2) * wr.w;
+        const by = wr.top + (o.bbox.y + o.bbox.h / 2) * wr.h;
+        const nx = rects.head.left + ns.sx;
+        const ny = rects.head.top + ns.sy;
+        const destNode = nodeById(nodeId);
+        const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
+        const hover = state.hoverObject === o.id;
+        const dim = id === 'taxonomy' ? 0.3 + 0.7 * smooth(age / 10) : 1;
+        let alpha = (hover ? 0.85 : 0.5) * ns.alpha * alphaMul * dim;
+        if (hover) alpha = Math.min(0.95, alpha * 2.2);
+        const mx1 = bx + (nx - bx) * 0.42, my1 = by;
+        const mx2 = nx - (nx - bx) * 0.38, my2 = ny;
+        ctx.save();
+        const grad = ctx.createLinearGradient(bx, by, nx, ny);
+        grad.addColorStop(0, 'rgba(255,255,255,.40)');
+        grad.addColorStop(0.45, color + (hover ? 'ee' : '77'));
+        grad.addColorStop(1, color + (hover ? 'ff' : 'cc'));
+        ctx.strokeStyle = grad; ctx.lineWidth = hover ? 1.8 : 1.05; ctx.globalAlpha = alpha;
+        ctx.shadowColor = color; ctx.shadowBlur = hover ? 16 : 6;
+        ctx.setLineDash([4.5, 5.5]); ctx.lineDashOffset = REDUCED ? 0 : -now * 0.02;
+        ctx.beginPath(); ctx.moveTo(bx, by);
+        ctx.bezierCurveTo(mx1, my1, mx2, my2, nx, ny); ctx.stroke();
+        ctx.setLineDash([]); ctx.shadowBlur = 0;
+        if (!REDUCED) {
+          const t = ((now * 0.00012 + idx * 0.19 + (sid === 'B' ? 0.37 : 0)) % 1 + 1) % 1;
+          const u = 1 - t;
+          const px = u * u * u * bx + 3 * u * u * t * mx1 + 3 * u * t * t * mx2 + t * t * t * nx;
+          const py = u * u * u * by + 3 * u * u * t * my1 + 3 * u * t * t * my2 + t * t * t * ny;
+          ctx.beginPath(); ctx.arc(px, py, hover ? 2.2 : 1.5, 0, TAU);
+          ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 10; ctx.globalAlpha = alpha * 0.95; ctx.fill();
+        }
+        ctx.restore();
+      });
     });
+  }
+
+  // ------------------------------------------------------------ hover hint (only hover)
+  function updateHoverHint() {
+    if (!dom.headHint) return;
+    if (state.hoverNode) {
+      const n = nodeById(state.hoverNode);
+      const parent = n && n.parent ? ' · Eltern: ' + n.parent : '';
+      dom.headHint.textContent = 'Knoten: ' + (n ? n.label : state.hoverNode) + parent + (n && n.ghost ? ' · Beispiel' : '');
+      dom.headHint.classList.add('on');
+    } else if (state.hoverObject) {
+      const o = [...SCENES.A.objects, ...SCENES.B.objects].find(x => x.id === state.hoverObject);
+      dom.headHint.textContent = o ? o.label : '';
+      dom.headHint.classList.toggle('on', !!o);
+    } else {
+      dom.headHint.classList.remove('on');
+      dom.headHint.textContent = '';
+    }
   }
 
   // ------------------------------------------------------------ frame loop
   function tick(now) {
-    state.lastTime = now;
-    const age = (now - state.chapterStart) / 1000;
-    // autoplay
-    if (state.auto) {
-      const dur = CHAPTERS[state.chapter].dur;
-      if (state.chapter === 7) {
-        const t = smooth(clamp((age - 1.2) / (dur - 2.4), 0, 1));
+    const id = slideId();
+    const age = (now - state.slideStart) / 1000;
+    const dur = SLIDES[state.slide].dur;
+    if (state.auto && !state.infoOpen) {
+      if (id === 'hott' && !state.homotopyManual) {
+        const t = smooth(clamp((age - 0.8) / Math.max(1, dur - 2.0), 0, 1));
         state.homotopy = t;
         dom.homotopySlider.value = String(t);
         dom.homotopyVal.textContent = t.toFixed(2);
-        updateChapterMeta();
       }
       if (age > dur) {
-        if (state.chapter < CHAPTERS.length - 1) setChapter(state.chapter + 1);
-        else { state.auto = false; syncControls(); }
+        setSlide(state.slide + 1, { fromAuto: true });
       }
     }
-    // update node states
-    NODES.forEach(n => {
-      const ns = nodeState[n.id];
-      const targetAlpha = nodeVisibleTarget(n, age);
-      const target = targetForNode(n, now);
-      const k = state.homotopy > 0.001 ? 0.16 : state.layout === 'curved' ? 0.22 : 0.14;
-      ns.gx += (target.x - ns.gx) * k;
-      ns.gy += (target.y - ns.gy) * k;
-      ns.alpha += (targetAlpha - ns.alpha) * 0.12;
-      if (ns.alpha < 0.005) ns.alpha = 0;
-    });
+    updateNodeStates(now, age);
     drawMind(now);
     drawSutures(now);
-    if (state.chapter === 3 || state.chapter === 5 || state.chapter === 7) updateHints();
     requestAnimationFrame(tick);
   }
 
-  // ------------------------------------------------------------ mind hover / click
+  // ------------------------------------------------------------ controls
+  dom.slideDots.innerHTML = '';
+  SLIDES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot'; b.type = 'button'; b.title = s.id; b.setAttribute('aria-label', 'Folie ' + (i + 1));
+    b.addEventListener('click', () => { pauseAuto(); setSlide(i); });
+    dom.slideDots.appendChild(b);
+  });
+
+  dom.prevBtn.addEventListener('click', () => { setSlide(state.slide - 1); });
+  dom.nextBtn.addEventListener('click', () => { setSlide(state.slide + 1); });
+  dom.autoBtn.addEventListener('click', () => {
+    state.auto = !state.auto;
+    state.slideStart = performance.now();
+    syncControls();
+  });
+  dom.infoBtn.addEventListener('click', () => {
+    state.infoOpen = true;
+    dom.infoPanel.hidden = false;
+    dom.infoClose.focus();
+  });
+  dom.infoClose.addEventListener('click', () => {
+    state.infoOpen = false;
+    dom.infoPanel.hidden = true;
+    state.slideStart = performance.now();
+    dom.infoBtn.focus();
+  });
+  dom.infoPanel.addEventListener('click', (e) => {
+    if (e.target === dom.infoPanel) {
+      state.infoOpen = false; dom.infoPanel.hidden = true; state.slideStart = performance.now();
+    }
+  });
+
+  dom.edgeBtns.forEach(b => b.addEventListener('click', () => {
+    pauseAuto();
+    state.edgeMode = b.dataset.edges;
+    syncControls();
+  }));
+  dom.layoutBtns.forEach(b => b.addEventListener('click', () => {
+    pauseAuto();
+    state.layout = b.dataset.layout;
+    if (state.layout !== 'linear') state.homotopy = 0;
+    syncControls();
+  }));
+  dom.homotopySlider.addEventListener('input', () => {
+    pauseAuto();
+    state.homotopy = clamp(Number(dom.homotopySlider.value), 0, 1);
+    state.homotopyManual = true;
+    dom.homotopyVal.textContent = state.homotopy.toFixed(2);
+  });
+  dom.shuffleBtn.addEventListener('click', () => {
+    pauseAuto();
+    if (slideId() !== 'newman') setSlide(6);
+    shuffleSceneA();
+    updateHoverHint();
+  });
+  dom.anchorBtn.addEventListener('click', () => {
+    pauseAuto();
+    if (slideId() !== 'anchor' && slideId() !== 'newman') setSlide(7);
+    toggleAnchor();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.infoOpen) {
+      state.infoOpen = false; dom.infoPanel.hidden = true; state.slideStart = performance.now(); return;
+    }
+    if (e.key === 'i' || e.key === 'I') {
+      if (state.infoOpen) { state.infoOpen = false; dom.infoPanel.hidden = true; state.slideStart = performance.now(); }
+      else { state.infoOpen = true; dom.infoPanel.hidden = false; dom.infoClose.focus(); }
+      return;
+    }
+    if (state.infoOpen) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setSlide(state.slide + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setSlide(state.slide - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); setSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); setSlide(SLIDES.length - 1); }
+    else if (e.key === ' ') { e.preventDefault(); state.auto = !state.auto; state.slideStart = performance.now(); syncControls(); }
+  });
+
+  // ------------------------------------------------------------ mind hover / click / drag
+  dom.mindCanvas.addEventListener('pointerdown', (e) => {
+    dom.mindCanvas.setPointerCapture(e.pointerId);
+    state.dragging = { x: e.clientX, y: e.clientY, moved: 0, ry: state.rotY, rx: state.rotX };
+    dom.mindCanvas.classList.add('dragging');
+  });
   dom.mindCanvas.addEventListener('pointermove', (e) => {
     const r = dom.mindCanvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    let best = null, bestD = 26;
+    if (state.dragging) {
+      const dx = e.clientX - state.dragging.x, dy = e.clientY - state.dragging.y;
+      state.dragging.moved = Math.max(state.dragging.moved, Math.hypot(dx, dy));
+      state.rotY = state.dragging.ry + dx * 0.008;
+      state.rotX = clamp(state.dragging.rx + dy * 0.006, -0.9, 0.9);
+      return;
+    }
+    let best = null, bestD = 24;
     NODES.forEach(n => {
       const ns = nodeState[n.id];
       if (!ns || ns.alpha < 0.1) return;
-      const p = nodeScreen(ns);
-      const d = Math.hypot(p.x - x, p.y - y);
+      const d = Math.hypot(ns.sx - x, ns.sy - y);
       if (d < bestD) { bestD = d; best = n.id; }
     });
     if (state.hoverNode !== best) {
       state.hoverNode = best;
-      dom.mindCanvas.style.cursor = best ? 'pointer' : 'default';
-      updateHints();
+      dom.mindCanvas.style.cursor = best ? 'pointer' : 'grab';
+      updateHoverHint();
+    }
+  });
+  dom.mindCanvas.addEventListener('pointerup', (e) => {
+    const moved = state.dragging ? state.dragging.moved : 0;
+    state.dragging = null;
+    dom.mindCanvas.classList.remove('dragging');
+    if (moved < 5 && state.hoverNode) {
+      state.selectedNode = state.selectedNode === state.hoverNode ? null : state.hoverNode;
+      updateHoverHint();
     }
   });
   dom.mindCanvas.addEventListener('pointerleave', () => {
-    if (state.hoverNode) { state.hoverNode = null; updateHints(); }
-  });
-  dom.mindCanvas.addEventListener('click', () => {
-    if (state.hoverNode) {
-      state.selectedNode = state.selectedNode === state.hoverNode ? null : state.hoverNode;
-      updateHints();
-    }
+    if (state.dragging) { state.dragging = null; dom.mindCanvas.classList.remove('dragging'); }
+    state.hoverNode = null;
+    updateHoverHint();
   });
 
   // ------------------------------------------------------------ init
   function init() {
-    rebuildLayouts();
-    syncNodeState();
-    setChapter(0);
-    renderScene();
-    syncControls();
+    rebuildAll();
+    renderWorld();
     updateRects();
     resizeCanvases();
+    setSlide(0);
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => { updateRects(); resizeCanvases(); });
-      ro.observe(dom.stage);
+      ro.observe(dom.deck);
       ro.observe(dom.headInner);
     }
     window.addEventListener('resize', () => { updateRects(); resizeCanvases(); });
-    dom.sceneImg.addEventListener('load', () => { setTimeout(() => { updateRects(); resizeCanvases(); }, 30); });
+    dom.imgA.addEventListener('load', () => setTimeout(() => { updateRects(); resizeCanvases(); }, 30));
+    dom.imgB.addEventListener('load', () => setTimeout(() => { updateRects(); resizeCanvases(); }, 30));
     requestAnimationFrame(tick);
   }
 
   init();
 
-  // Small debug hook for headless tests; harmless in production.
-  window.__iw = { state, tick, setChapter, setScene, renderScene, shuffleActive, toggleAnchor, rebuildLayouts, nodeState, NODES, SCENES, CHAPTERS };
+  window.__iw = { state, SLIDES, NODES, SCENES, nodeState, setSlide, shuffleSceneA, toggleAnchor, tick, L };
 })();
 </script>
 </body>
