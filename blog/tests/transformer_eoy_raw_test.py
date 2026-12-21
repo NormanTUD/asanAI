@@ -362,7 +362,21 @@ def page_checks(page, base_url: str) -> None:
         first_card.locator(".tm-layer-preview").click()
         page.wait_for_timeout(350)
     first_sub = first_card.locator(".tm-layer-eoy-subbox")
-    first_sub.locator("summary").click()
+    if first_sub.get_attribute("open") is None:
+        first_sub.locator("summary").click()
+    page.wait_for_timeout(550)
+    opened_details = page.evaluate("""() => {
+        const card = document.querySelector('.tm-layer-card[data-layer-idx="0"]');
+        const subs = Array.from(card.querySelectorAll('.tm-layer-subbox'));
+        return {count: subs.length, open: subs.filter(s => s.open).length,
+                kinds: subs.map(s => s.getAttribute('data-sub'))};
+    }""")
+    check("clicking a layer reveals all its visualizations",
+          opened_details["count"] >= 5 and opened_details["open"] == opened_details["count"]
+          and "attention" in opened_details["kinds"] and "ffn" in opened_details["kinds"]
+          and "migration" in opened_details["kinds"] and "residual-eoy" in opened_details["kinds"],
+          str(opened_details))
+    scroll_selector(page, '.tm-layer-card[data-layer-idx="0"] .tm-layer-eoy-canvas', "center")
     page.wait_for_timeout(550)
     layer_pixels = canvas_pixels(page, '.tm-layer-card[data-layer-idx="0"] .tm-layer-eoy-canvas')
     check("layer EOY canvas renders real residuals",
@@ -687,7 +701,7 @@ def page_checks(page, base_url: str) -> None:
     sub1 = card1.locator(".tm-layer-eoy-subbox")
     if sub1.get_attribute("open") is None:
         sub1.locator("summary").click()
-        page.wait_for_timeout(500)
+    page.wait_for_timeout(550)
     scroll_selector(page, '.tm-layer-card[data-layer-idx="1"] .tm-layer-eoy-canvas', "center")
     lpt = canvas_point(page, '.tm-layer-card[data-layer-idx="1"] .tm-layer-eoy-canvas', 3, fixed_layer=2)
     page.mouse.click(lpt["x"], lpt["y"])

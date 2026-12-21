@@ -2426,6 +2426,7 @@
 			var migration = stack.querySelector('.tm-layer-subbox[data-sub="migration"]');
 			if (migration && migration.nextSibling) stack.insertBefore(details, migration.nextSibling);
 			else stack.appendChild(details);
+			if (card.classList.contains('is-open')) details.open = true;
 			(function (layerIdx, det) {
 				det.addEventListener("toggle", function () {
 					if (!det.open) return;

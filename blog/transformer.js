@@ -8973,7 +8973,7 @@ function setLayerCardsOpen(container, open) {
 		if (head) head.setAttribute('aria-expanded', String(open));
 		if (preview) preview.setAttribute('aria-expanded', String(open));
 		card.classList.toggle('is-open', open);
-		if (!open) card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) { sub.open = false; });
+		card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) { sub.open = !!open; });
 	});
 	updateLayerCollapseAllLabel(container);
 }
@@ -9172,12 +9172,18 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 	</div>`;
 	card.appendChild(body);
 
+	function openCardSubboxes() {
+		card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) {
+			if (!sub.open) sub.open = true;
+		});
+	}
 	function toggleCard() {
 		const open = body.hidden;
 		body.hidden = !open;
 		head.setAttribute('aria-expanded', String(open));
 		preview.setAttribute('aria-expanded', String(open));
 		card.classList.toggle('is-open', open);
+		if (open) openCardSubboxes();
 		updateLayerCollapseAllLabel(container);
 	}
 	head.addEventListener('click', toggleCard);
@@ -9261,6 +9267,9 @@ function openUnifiedLayer(layerIdx) {
 	if (body) body.hidden = false;
 	if (head) head.setAttribute('aria-expanded', 'true');
 	card.classList.add('is-open');
+	card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) {
+		if (!sub.open) sub.open = true;
+	});
 	updateLayerCollapseAllLabel(card.closest('#ffn-equations-container') || document);
 }
 

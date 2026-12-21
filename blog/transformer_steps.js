@@ -3814,6 +3814,8 @@
 			"<p class='tm-logit-note'>" + note + "</p><div class='tm-logit-lens'>" + head + lastRow + "</div>" + others + sweep + "</div></details>";
 		typesetMathIn(host);
 		var logitDetails = host.querySelector(".tm-logit-subbox");
+		var logitCard = host.closest(".tm-layer-card");
+		if (logitDetails && logitCard && logitCard.classList.contains("is-open")) logitDetails.open = true;
 		if (logitDetails && !logitDetails._tmSpinWired) {
 			logitDetails._tmSpinWired = true;
 			logitDetails.addEventListener("toggle", function () {
