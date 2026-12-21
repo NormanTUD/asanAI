@@ -411,14 +411,14 @@ footer b{color:var(--muted)}
   </div>
   <div class="grid g3">
     <div class="card">
-      <div class="eyebrow">Spencer-Brown</div>
+      <div class="eyebrow">Spencer-Brown (1969)</div>
       <h3>Eine Unterscheidung ziehen</h3>
       <p>„We cannot make an indication without drawing a distinction.“ Ein Rahmen um die Katze, ein Name — und schon ist die Welt in „Katze“ und „nicht Katze“ geteilt. Die innere Welt beginnt nicht mit einem Abbild, sondern mit einem Schnitt.</p>
     </div>
     <div class="card">
       <div class="eyebrow">Newman 1928</div>
       <h3>Die Zuordnung ist frei</h3>
-      <p>Eine Struktur \(W=(D,R_W)\) und eine Menge \(C\) mit \(|C|=|D|\): Jede Bijektion \(f:C\to D\) definiert eine passende Relation \(R=f^*R_W\). Die Struktur sagt nur, dass es genug Elemente gibt — nicht, welches Weltobjekt welche Rolle spielt. Erst ein Anker (eine R-Eigenschaft) bindet.</p>
+      <p>Eine Struktur \(W=(D,R_W)\) und eine Menge \(C\) mit \(|C|=|D|\): Jede Bijektion \(f:C\to D\) definiert eine passende Relation \(R=f^*R_W\). Die Struktur sagt nur, dass es genug Elemente gibt — nicht, welches Weltobjekt welche Rolle spielt. Erst ein Anker (im Sinne einer R-Eigenschaft) bindet.</p>
     </div>
     <div class="card">
       <div class="eyebrow">Kopf, nicht Gehirn</div>
@@ -471,6 +471,7 @@ footer b{color:var(--muted)}
       <h3>Was der Regler tut</h3>
       <p>Bei \(t=0\) siehst du die Taxonomie als radialen Baum. Bei \(t=1\) ein relationales Netzwerk aus Taxonomie- und Ontologiekanten. Dazwischen interpoliert die Seite Knotenpositionen und Kantengewichte. Das ist keine Formalisierung von HoTT — es ist eine Metapher für „Homotopie als stetiger Weg zwischen Strukturen“.</p>
       <p class="small muted">Formal: \(A\simeq B\) ist ein Typ; ein Term davon ist ein Pfad \(A=_U B\) (Univalenz). Die Seite zeigt den Pfad als Bewegung.</p>
+      <div class="note cy"><b>„Gedanken als Typen“.</b> Am nächsten kommt der Nutzer-Intuition die <em>Types-as-Concepts</em>-Lesart (Ladyman &amp; Presnell) und Corfields „Vertical Unity of Concepts“: Begriffe sind Typen, die vertikal über Ebenen verbunden sind. Ein Gedanke ist dann kein Abbild, sondern ein Typ mit Pfaden und Umformungen — genau das, was der Regler sichtbar macht.</div>
     </div>
     <div class="card">
       <div class="eyebrow">Quellenlage</div>
@@ -483,7 +484,7 @@ footer b{color:var(--muted)}
       </ul>
     </div>
   </div>
-  <div class="caveat"><b>Caveat.</b> Die Loop-Hypothese des Nutzers („LLMs haben keine Qualia, weil die Loops zu sich selbst zurück fehlen“) ist eine Intuition, kein Ergebnis. Die Seite zeigt einen Loop-Indikator als Bild; sie behauptet weder, dass Rekurrenz Bewusstsein erzeugt, noch dass ein bestimmtes Modell Qualia hat.</div>
+  <div class="caveat"><b>Caveat.</b> Die Loop-Hypothese des Nutzers („LLMs haben keine Qualia, weil die Loops zu sich selbst zurück fehlen“) ist eine Intuition, kein Ergebnis. Rekurrenz ist in der Recurrent Processing Theory ein relevanter Faktor, aber nicht hinreichend. Die Seite zeigt einen Loop-Indikator als Bild; sie behauptet weder, dass Rekurrenz Bewusstsein erzeugt, noch dass ein bestimmtes Modell Qualia hat.</div>
 </section>
 
 <section id="quellen">
@@ -923,10 +924,12 @@ document.addEventListener("DOMContentLoaded", function () {
       b.appendChild(lab);
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        state.selectedObject = o.id;
-        if (state.chapter === 0) setChapter(1, { keepScene: true });
-        else if (state.chapter === 1) setChapter(2, { keepScene: true });
-        else syncBoxSelection();
+        const keepId = o.id;
+        state.selectedObject = keepId;
+        if (state.chapter === 0) { setChapter(1, { keepDefaults: true }); state.selectedObject = keepId; }
+        else if (state.chapter === 1) { setChapter(2, { keepDefaults: true }); state.selectedObject = keepId; }
+        syncBoxSelection();
+        updateChapterMeta();
         updateHints();
       });
       dom.worldBoxes.appendChild(b);
@@ -1027,16 +1030,20 @@ document.addEventListener("DOMContentLoaded", function () {
       const parent = n && n.parent ? ' · Eltern: ' + n.parent : '';
       text = 'Knoten: ' + (n ? n.label : state.hoverNode) + parent + (n && n.ghost ? ' · Beispiel (nicht in dieser Szene)' : '');
     } else if (state.chapter === 1) {
-      text = 'Rauspicken: Katze. Rahmen + Name — die Welt wird geteilt in „Katze“ und „nicht Katze“.';
+      const sel = activeObjects().find(o => o.id === state.selectedObject);
+      const name = sel ? sel.label : 'Katze';
+      text = 'Rauspicken: ' + name + '. Rahmen + Name — die Welt wird geteilt in „' + name + '“ und „nicht ' + name + '“.';
     } else if (state.chapter === 2) {
-      text = 'Katze → Katze. Eine einzelne Linie ins Innere. Die Struktur beginnt.';
+      const sel = activeObjects().find(o => o.id === state.selectedObject);
+      const name = sel ? sel.label : 'Katze';
+      text = name + ' → ' + name + '. Eine einzelne Linie ins Innere. Die Struktur beginnt.';
     } else if (state.chapter === 3) {
       const age = (performance.now() - state.chapterStart) / 1000;
       const left = Math.max(0, Math.ceil(10 - age));
       text = left > 0 ? 'Taxonomie wächst … „Lebewesen“ erscheint in ca. ' + left + ' s.' : 'Taxonomie vollständig: Lebewesen, Tier, Säugetier, Katze — bis hinunter zu den Artefakten.';
     } else if (state.chapter === 5) {
       const n = activeObjects().length;
-      const anchor = state.anchor ? 'Anker: Katze ↔ Katze (Fell, Schnurrhaare) — R-Eigenschaft aktiv.' : (state.shuffled ? 'Permutiert: ' : 'Ohne Anker: ') + n + '! = ' + factorial(n) + ' Bijektionen zwischen Weltobjekten und Rollen.';
+      const anchor = state.anchor ? 'Anker: Katze ↔ Katze (Merkmal: Fell/Schnurrhaare) — im Sinne einer R-Eigenschaft.' : (state.shuffled ? 'Permutiert: ' : 'Ohne Anker: ') + n + '! = ' + factorial(n) + ' Bijektionen zwischen Weltobjekten und Rollen.';
       text = anchor;
     } else if (state.chapter === 6) {
       text = state.layout === 'poincare' ? 'Poincaré-Disk: tiefe Knoten wandern an den Rand; Geodäten werden zu Kreisbögen.' : state.layout === 'curved' ? 'Gekrümmte Fläche: derselbe Graph auf einem Sattel, langsam gedreht.' : 'Gerader Raum: radialer Baum mit euklidischen Abständen.';
