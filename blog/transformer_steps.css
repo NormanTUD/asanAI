@@ -180,9 +180,6 @@
 	transform: rotate(180deg);
 }
 
-.tm-layer-card:not(.is-open) .tm-layer-preview {
-	display: none;
-}
 .tm-layer-preview {
 	padding: 0 18px 12px;
 	cursor: pointer;

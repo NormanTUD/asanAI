@@ -353,13 +353,13 @@ def page_checks(page, base_url: str) -> None:
             summary: card.querySelector('.tm-layer-sub').textContent
         };
     }""")
-    check("layer cards start compact with a one-line summary",
-          compact["bodyHidden"] and compact["previewHidden"]
+    check("layer cards keep the signal preview and summary visible",
+          compact["bodyHidden"] and not compact["previewHidden"]
           and "attention" in compact["summary"].lower() and "residual" in compact["summary"].lower(),
           str(compact))
     head = first_card.locator(".tm-layer-head")
     if first_card.locator(".tm-layer-body").get_attribute("hidden") is not None:
-        head.click()
+        first_card.locator(".tm-layer-preview").click()
         page.wait_for_timeout(350)
     first_sub = first_card.locator(".tm-layer-eoy-subbox")
     first_sub.locator("summary").click()
