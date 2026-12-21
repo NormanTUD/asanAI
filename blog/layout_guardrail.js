@@ -180,6 +180,9 @@
 				var ch = kids[i];
 				record(ch);
 				if (PRUNE[ch.localName]) continue;
+				// Exempt boxes/scrollers absorb everything inside them; do not
+				// descend into large lesson widgets just to discard every child.
+				if (ch.matches && ch.matches(EXEMPT)) continue;
 				walk(ch);
 			}
 		})(c);
@@ -513,22 +516,9 @@
 	};
 
 	var timer = null;
-	var idleHandle = 0;
-	function runScheduledCheck() {
-		idleHandle = 0;
-		check();
-	}
 	function schedule(delay) {
 		if (timer) clearTimeout(timer);
-		timer = setTimeout(function () {
-			timer = null;
-			if (typeof window.requestIdleCallback === 'function') {
-				if (idleHandle) window.cancelIdleCallback(idleHandle);
-				idleHandle = window.requestIdleCallback(runScheduledCheck, { timeout: 1500 });
-			} else {
-				check();
-			}
-		}, (delay == null) ? 220 : delay);
+		timer = setTimeout(check, (delay == null) ? 220 : delay);
 	}
 
 	// A lesson can drive a heavy interactive loop (e.g. transformer
@@ -580,7 +570,7 @@
 		var rz;
 		window.addEventListener('resize', function () {
 			clearTimeout(rz);
-			rz = setTimeout(function () { schedule(0); }, 200);
+			rz = setTimeout(check, 200);
 		});
 
 		window.addEventListener('load', function () { schedule(300); });

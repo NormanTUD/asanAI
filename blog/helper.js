@@ -627,23 +627,20 @@ function revealContent() {
         section.setAttribute('data-revealed', '1');
     }
 
-    sections.forEach((section, i) => {
-        const delay = i * perSection;
+    // Decide motion from the DOM without getComputedStyle: reading computed
+    // styles here forced a full layout of the whole lesson on the main thread
+    // before the first paint. Sections with glossary/citation content animate
+    // opacity only, as before.
+    const revealItems = Array.from(sections).map((section, i) => {
         const isHeading = section.tagName === 'H1' || section.tagName === 'H2';
-
-        // Motion (transform + blur) is reserved for non-heading blocks,
-        // and only when the element is in a clean state.
         let withMotion = !isHeading;
-        if (withMotion) {
-            const cs = getComputedStyle(section);
-            if (cs.transform !== 'none' || cs.filter !== 'none') withMotion = false;
-            // Opacity-only for blocks that hold glossary terms / citations /
-            // footnote refs: start.js reverts inline transform/filter on those
-            // content ancestors (tooltips are portaled to <body>), so the motion
-            // would only be stripped and logged. Same selector as that guardrail.
-            if (section.querySelector('.glossary-term, a.cite-stealth, a[data-target^="bib-"], sup.footnote-ref a')) withMotion = false;
+        if (withMotion && section.querySelector('.glossary-term, a.cite-stealth, a[data-target^="bib-"], sup.footnote-ref a')) {
+            withMotion = false;
         }
+        return { section, withMotion, delay: i * perSection };
+    });
 
+    revealItems.forEach(({ section, withMotion, delay }) => {
         section.style.opacity = '0';
         if (withMotion) {
             section.style.transform = 'translateY(10px)';
@@ -3509,7 +3506,7 @@ const cssVar = (name) => window.__MN_DARK.themeVar(name);
 		}
 		pending.forEach(function (el) {
 			try {
-				if (el.isConnected && el.offsetParent !== null) Plotly.Plots.resize(el);
+				if (el.isConnected && el._plotlyLastW > 0 && el._plotlyLastH > 0) Plotly.Plots.resize(el);
 			} catch (e) { /* disposed chart */ }
 		});
 		pending.clear();
@@ -3519,7 +3516,16 @@ const cssVar = (name) => window.__MN_DARK.themeVar(name);
 		if (!raf) raf = requestAnimationFrame(flush);
 	};
 	var ro = new ResizeObserver(function (entries) {
-		for (var i = 0; i < entries.length; i++) queue(entries[i].target);
+		for (var i = 0; i < entries.length; i++) {
+			var el = entries[i].target;
+			var r = entries[i].contentRect;
+			var w = Math.round(r.width), h = Math.round(r.height);
+			var first = el._plotlyLastW == null;
+			el._plotlyLastW = w;
+			el._plotlyLastH = h;
+			// The initial observation just records the already-rendered size.
+			if (!first && w > 0 && h > 0) queue(el);
+		}
 	});
 	var observeAll = function (root) {
 		var nodes = (root || document).querySelectorAll('.js-plotly-plot');

@@ -217,7 +217,6 @@ function _captureRemovedMath(target, removedNodes) {
 }
 
 function _handleMathMutations(mutationsList, syncRoots) {
-	let needsGlobal = false;
 	for (const mutation of mutationsList) {
 		if (mutation.type !== 'characterData' && mutation.type !== 'childList') continue;
 		let target = mutation.target.nodeType === 1
@@ -225,23 +224,8 @@ function _handleMathMutations(mutationsList, syncRoots) {
 			: mutation.target.parentElement;
 		if (!target) continue;
 		// Scanning document.body / documentElement text on every loader insertion
-		// is the dominant startup cost. Only ask for a global pass when a new
-		// node actually contains math delimiters.
-		if (target === document.body || target === document.documentElement) {
-			if (mutation.type === 'childList' && mutation.addedNodes && mutation.addedNodes.length) {
-				for (const node of mutation.addedNodes) {
-					if (node.nodeType === 1) {
-						const tag = node.tagName;
-						if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'CANVAS' || tag === 'SVG') continue;
-						if (node.textContent && node.textContent.indexOf('$') !== -1) { needsGlobal = true; break; }
-					} else if (node.nodeType === 3 && node.nodeValue && node.nodeValue.indexOf('$') !== -1) {
-						needsGlobal = true;
-						break;
-					}
-				}
-			}
-			continue;
-		}
+		// is the dominant startup cost. The full render pass already covers them.
+		if (target === document.body || target === document.documentElement) continue;
 		if (mutation.type === 'characterData') {
 			const value = mutation.target.nodeValue;
 			if (!value || value.indexOf('$') === -1) continue;
@@ -265,9 +249,7 @@ function _handleMathMutations(mutationsList, syncRoots) {
 			_scheduleMathRoot(target);
 		}
 	}
-	return needsGlobal;
 }
-
 function _prefersReducedMotion() {
 	return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
@@ -361,7 +343,8 @@ function observeAndRenderMath(targetNode = document.body) {
 	};
 
 	const callback = function(mutationsList) {
-		if (_handleMathMutations(mutationsList, null)) schedule();
+		_handleMathMutations(mutationsList, null);
+		schedule();
 	};
 
 	const observer = new MutationObserver(callback);
@@ -456,18 +439,25 @@ function _hasOverflowingScrollerAbove(el) {
 
 function ensureDisplayMathScrollable(root) {
 	const scope = root && root.querySelectorAll ? root : document;
-	const maths = scope.querySelectorAll('math.tml-display:not([data-math-scroll-ready]), math[display="block"]:not([data-math-scroll-ready])');
+	const maths = scope.querySelectorAll('math.tml-display, math[display="block"]');
+	const pending = [];
+	// Read all measurements first; writing styles inside the loop forced a
+	// fresh layout for every following equation.
 	for (const m of maths) {
+		if (m.dataset.mathScrollReady === '1') continue;
 		if (!m.isConnected) continue;
 		if (m.closest('.lp-overlay')) continue;
 		if (m.clientWidth === 0) continue;
-		if (m.scrollWidth <= m.clientWidth + 1) continue;
-
+		const scrollWidth = m.scrollWidth;
+		if (scrollWidth <= m.clientWidth + 1) continue;
+		pending.push({ m: m, width: scrollWidth, needsScroller: !_hasOverflowingScrollerAbove(m) });
+	}
+	for (const item of pending) {
+		const m = item.m;
 		m.style.maxWidth = 'none';
 		m.style.overflow = 'visible';
-		m.style.width = (Math.ceil(m.scrollWidth) + 2) + 'px';
-
-		if (!_hasOverflowingScrollerAbove(m)) {
+		m.style.width = (Math.ceil(item.width) + 2) + 'px';
+		if (item.needsScroller) {
 			const scroller = document.createElement('div');
 			scroller.className = 'math-scroll';
 			m.parentNode.insertBefore(scroller, m);
@@ -1344,14 +1334,15 @@ function render_temml(root) {
 		'p:not([data-math-rendered]), span:not([data-math-rendered]), ' +
 		'div:not([data-math-rendered]), li:not([data-math-rendered])'
 	);
-	if (root && root.nodeType === 1 && root.matches &&
-		root.matches('p, span, div, li') && root.textContent.includes('$') && !pendingSet.has(root)) {
-		processMathElement(root);
-	}
 	for (let ei = elements.length - 1; ei >= 0; ei--) {
 		const el = elements[ei];
 		if (pendingSet.has(el)) continue;
 		processMathElement(el);
+	}
+	// The root is processed last, after its descendants removed their $ delimiters.
+	if (root && root.nodeType === 1 && root.matches &&
+		root.matches('p, span, div, li') && root.textContent.includes('$') && !pendingSet.has(root)) {
+		processMathElement(root);
 	}
 
 
@@ -1862,6 +1853,11 @@ function initGlossary() {
 			NodeFilter.SHOW_TEXT,
 			{
 				acceptNode: function(node) {
+					// Cheap text prefilter first: most text nodes contain no term.
+					var value = node.nodeValue || '';
+					pattern.lastIndex = 0;
+					if (!pattern.test(value)) return NodeFilter.FILTER_REJECT;
+					pattern.lastIndex = 0;
 					// Skip code blocks, pre, math, script, style
 					var parent = node.parentElement;
 					if (!parent) return NodeFilter.FILTER_REJECT;
@@ -1893,9 +1889,6 @@ function initGlossary() {
 					if (parent.closest('h1, h2, h3, h4, h5, h6')) return NodeFilter.FILTER_REJECT;
 					// Skip if inside math element or already has glossary-term
 					if (parent.closest('math') || parent.closest('.glossary-term')) return NodeFilter.FILTER_REJECT;
-					// Only process if text contains potential matches
-					if (!pattern.test(node.textContent)) return NodeFilter.FILTER_REJECT;
-					pattern.lastIndex = 0;
 					return NodeFilter.FILTER_ACCEPT;
 				}
 			},
@@ -2576,6 +2569,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 function sendHeight() {
+	if (!window.parent || window.parent === window) return;
 	var body = document.body,
 		html = document.documentElement;
 
@@ -2587,12 +2581,10 @@ function sendHeight() {
 		html.offsetHeight
 	);
 
-	if (window.parent && window.parent !== window) {
-		window.parent.postMessage({
-			type: 'height',
-			val: height
-		}, '*');
-	}
+	window.parent.postMessage({
+		type: 'height',
+		val: height
+	}, '*');
 }
 
 /* ════════════════════════════════════════════════════════════════

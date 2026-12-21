@@ -464,9 +464,31 @@
 	}
 
 	/** Keep the RAG chat launcher and its panel clear of the sticky bar. */
-	function positionChatWidgets() {
-		const height = (barEl && barEl.style.display !== 'none') ? barEl.offsetHeight : 0;
+	var lastBarHeight = -1;
+	var barHeightObserver = null;
+	function applyBarHeight(height) {
+		if (height === lastBarHeight) return;
+		lastBarHeight = height;
 		document.documentElement.style.setProperty('--tlab-sticky-bar-height', height + 'px');
+	}
+	function observeBarHeight() {
+		if (!barEl || barHeightObserver || typeof ResizeObserver !== 'function') return;
+		barHeightObserver = new ResizeObserver(function (entries) {
+			const entry = entries[0];
+			if (!entry) return;
+			const box = entry.borderBoxSize && entry.borderBoxSize[0];
+			const height = (barEl.style.display === 'none') ? 0 : (box ? box.blockSize : entry.contentRect.height);
+			applyBarHeight(height);
+		});
+		barHeightObserver.observe(barEl);
+	}
+	function positionChatWidgets() {
+		if (typeof ResizeObserver === 'function' && barEl) {
+			observeBarHeight();
+			return;
+		}
+		const height = (barEl && barEl.style.display !== 'none') ? barEl.offsetHeight : 0;
+		applyBarHeight(height);
 	}
 
 	/** Slide the bar into view */
@@ -652,7 +674,12 @@
 	};
 
 	// ---- Initialize ----
-	window.addEventListener('resize', positionChatWidgets);
+	window.addEventListener('resize', function () {
+		if (typeof ResizeObserver !== 'function') {
+			lastBarHeight = -1;
+			positionChatWidgets();
+		}
+	});
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', initSiteObserver);

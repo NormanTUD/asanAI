@@ -277,6 +277,7 @@ function load_base_js ($defer = false) {
 	js("pwa", null, $defer);
 ?>
 	<script>
+		window.__mnSharedShell = true;
 		const labelMap = <?php echo json_encode(get_ai_course_labels()); ?>;
 		// Wrappers (not bare references): when load_base_js(true) defers the
 		// base scripts, sendHeight/loader_fn do not exist yet at registration.
@@ -314,6 +315,7 @@ function load_base_js ($defer = false) {
 				}
 				await bibtexify();
 				renderMarkdown();
+				if (typeof render_temml === "function") render_temml();
 				if (window.BlogSidenotes && BlogSidenotes.finalize) {
 					BlogSidenotes.finalize();
 				}
