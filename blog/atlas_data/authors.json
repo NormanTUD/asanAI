@@ -49659,7 +49659,8 @@
   ],
   "cited_in": [
    "coherent_difference",
-   "philosophy"
+   "philosophy",
+   "untold_history_i"
   ]
  },
  {
@@ -56334,7 +56335,8 @@
    "nagarjuna150mmk"
   ],
   "cited_in": [
-   "coherent_difference"
+   "coherent_difference",
+   "untold_history_i"
   ]
  },
  {
@@ -73822,7 +73824,7 @@
   "city": "",
   "year": 2026.0,
   "conf": 0,
-  "works": 404,
+  "works": 408,
   "keys": [
    "math_paper_folding_wiki",
    "beloch_fold_wiki",
@@ -74096,6 +74098,10 @@
    "magnetosphere_wiki",
    "atmosphere_wiki",
    "goe_wiki",
+   "einsof_wiki",
+   "qlippoth_wiki",
+   "ibnarabi_wiki",
+   "nasadiya_wiki",
    "paleontology_history_wiki",
    "continental_drift_wiki",
    "chicxulub_wiki",

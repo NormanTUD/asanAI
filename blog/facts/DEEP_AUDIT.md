@@ -2,8 +2,8 @@
 
 - lessons: 100
 - claims: 7390
-- statements: 17531
-- relations: 52865
+- statements: 17532
+- relations: 52868
 - uncovered years: 72
 - uncovered quantities: 11
 - uncited specific claims: 312
@@ -110,7 +110,7 @@
 | traininglab | 15 | 7 | 67 | 0 | 0 |
 | transformer | 37 | 361 | 1167 | 2 | 2 |
 | unexpected_capabilities | 40 | 274 | 578 | 4 | 1 |
-| untold_history_i | 520 | 458 | 1503 | 3 | 0 |
+| untold_history_i | 520 | 459 | 1506 | 3 | 0 |
 | untold_history_ii | 672 | 643 | 2025 | 6 | 0 |
 | untold_history_iii | 1639 | 922 | 3559 | 1 | 0 |
 | vectorsearch | 31 | 149 | 588 | 0 | 0 |
