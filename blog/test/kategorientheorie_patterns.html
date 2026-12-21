@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kategorientheorie im Code — Die Patterns hinter den Konstrukten</title>
+<meta name="description" content="Kategorientheorie verständlich mit Diagrammen, Code und Live-Laboren: Komposition, Produkt, Coproduct, Funktor, natürliche Transformation, Monade, Monoid, Pullback, Adjunction, Yoneda und Dualität — an praktischen Programmierbeispielen erklärt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>/* ============================================================
+   Kategorientheorie im Code — Design
+   ============================================================ */
+:root{
+  --bg:#07060d; --bg2:#0d0b17; --ink:#f7f1e8; --muted:#b8b0c9; --dim:#837c97;
+  --gold:#f6c56f; --amber:#ffad5c; --coral:#ff8a74; --violet:#b393ff;
+  --cyan:#72e3f2; --mint:#8ff0c2; --blue:#7fa9ff;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --card:rgba(18,16,31,.74); --card2:rgba(11,10,20,.86);
+  --maxw:1180px; --r:22px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.66; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 86% -5%,rgba(114,227,242,.12),transparent 62%),
+    radial-gradient(820px 680px at -8% 28%,rgba(246,197,111,.08),transparent 65%),
+    radial-gradient(1000px 700px at 55% 110%,rgba(179,147,255,.08),transparent 66%),
+    linear-gradient(180deg,#08070f 0%,#07060d 52%,#080711 100%);
+}
+::selection{background:rgba(246,197,111,.28);color:#fff}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--gold)}
+strong{color:#fff;font-weight:700}
+em{font-style:italic}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:var(--gold)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{padding:clamp(64px,10vw,128px) 0 44px}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);border:1px solid rgba(246,197,111,.3);
+  background:rgba(246,197,111,.06);padding:7px 13px;border-radius:999px;margin-bottom:26px;
+}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:block}
+h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;
+  font-size:clamp(46px,8.2vw,104px);line-height:.98;letter-spacing:-.015em;max-width:1000px}
+h1 em{font-style:italic;color:var(--cyan)}
+.lede{max-width:840px;margin-top:26px;font-size:clamp(17px,2vw,20px);color:#d9d2e6}
+.hero-note{max-width:840px;margin-top:18px;color:var(--muted);font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:36px;max-width:920px}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:15px 16px}
+.stat b{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:30px;font-weight:400;line-height:1;color:var(--cyan)}
+.stat span{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(7,6,13,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{white-space:nowrap;font-size:13px;color:var(--muted);padding:7px 11px;border-radius:9px;border:1px solid transparent}
+nav.toc a:hover{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line)}
+main{padding-bottom:80px}
+section{padding:clamp(44px,6vw,78px) 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.sec-head{margin-bottom:28px;max-width:900px}
+.sec-num{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;
+  font-size:clamp(30px,4.4vw,52px);line-height:1.06;letter-spacing:-.01em}
+h2 em{font-style:italic;color:var(--cyan)}
+h3{font-size:19px;line-height:1.28;margin-bottom:4px;color:#fff}
+p{margin-top:12px;color:#d6cfe3}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.lead{font-size:17.5px;color:#ddd6ea;max-width:900px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.box{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:22px}
+.box h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:25px}
+.box p{font-size:14.8px}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.note{border-left:3px solid var(--gold);background:rgba(246,197,111,.06);padding:14px 16px;border-radius:0 14px 14px 0;margin-top:18px;color:#e5deef;font-size:14.8px}
+.note.cy{border-color:var(--cyan);background:rgba(114,227,242,.06)}
+.note.vi{border-color:var(--violet);background:rgba(179,147,255,.06)}
+.note.co{border-color:var(--coral);background:rgba(255,138,116,.06)}
+.note.mi{border-color:var(--mint);background:rgba(143,240,194,.06)}
+.note b{color:#fff}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}
+@media(max-width:860px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+ul.clean{list-style:none;display:grid;gap:10px;margin-top:14px}
+ul.clean li{position:relative;padding-left:20px;color:#d6cfe3;font-size:15px}
+ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--cyan);opacity:.85}
+ul.clean li b{color:#fff}
+/* code */
+pre.code{
+  margin:14px 0 0;padding:16px 18px;border-radius:15px;border:1px solid var(--line);
+  background:rgba(4,3,9,.82);overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12.8px;line-height:1.7;color:#e7e0f3;tab-size:2;
+}
+pre.code code{font:inherit;color:inherit}
+pre.code .c{color:var(--dim)}
+pre.code .k{color:var(--violet)}
+pre.code .s{color:var(--mint)}
+pre.code .n{color:var(--gold)}
+pre.code .f{color:var(--cyan)}
+/* diagrams */
+.diagram{margin:20px 0;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,16,31,.84),rgba(9,8,16,.92));border-radius:var(--r);overflow:hidden}
+.diagram-head{padding:16px 20px 0}
+.diagram-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.diagram h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:25px;margin-top:4px;color:#fff}
+.diagram-body{padding:8px 14px 0;overflow-x:auto}
+.diagram svg{width:100%;height:auto;min-width:560px;display:block}
+.diagram figcaption{padding:0 20px 18px;font-size:13.4px;color:var(--muted)}
+.diagram-math{padding:0 20px;overflow-x:auto}
+/* pattern header */
+.pattern-head{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-bottom:24px}
+.pattern-num{font-family:"Instrument Serif",Georgia,serif;font-size:56px;line-height:.9;color:var(--cyan);opacity:.9}
+.pattern-head h2{margin:0}
+.pattern-oneliner{margin-top:10px;font-size:16px;color:#dcd5e9;max-width:900px}
+.recognize{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.pill{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.03)}
+/* labs */
+.lab{
+  margin-top:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,16,31,.88),rgba(8,7,15,.94));
+  border-radius:20px;overflow:hidden;
+}
+.lab-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.lab-head b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.lab-head span{font-size:11px;color:var(--dim)}
+.lab-body{padding:16px 18px 18px}
+.lab-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.lab label{display:grid;gap:5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.lab input[type=text],.lab input[type=number],.lab select{
+  font:inherit;font-size:13.5px;color:var(--ink);background:rgba(5,4,10,.85);
+  border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-width:80px;
+}
+.lab input[type=text]:focus,.lab input[type=number]:focus,.lab select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.lab button{
+  font:inherit;font-size:13px;font-weight:700;color:#17120a;background:var(--gold);border:0;border-radius:10px;
+  padding:9px 14px;cursor:pointer;
+}
+.lab button:hover{background:#ffd98f}
+.lab button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.lab button.ghost:hover{background:rgba(255,255,255,.06)}
+.lab-out{margin-top:14px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);font-size:13.5px;color:#d8d1e6;min-height:44px}
+.lab-out .outrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+.lab-out .arrow{color:var(--dim)}
+.lab-out code{color:var(--mint)}
+.lab-out .ok{color:var(--mint);font-weight:700}
+.lab-out .bad{color:var(--coral);font-weight:700}
+.lab-out .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.chipval{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:#f4eefe}
+.lab .checks{display:flex;flex-wrap:wrap;gap:10px 14px;margin:6px 0 12px}
+.lab .checks label{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:0;text-transform:none;color:#d6cfe3}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.tabbtn{font:inherit;font-size:12.5px;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer}
+.tabbtn.on{background:var(--cyan);color:#061016;border-color:var(--cyan);font-weight:700}
+.tabpane[hidden]{display:none!important}
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.6px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;background:#0c0a15}
+tr:last-child td{border-bottom:0}
+td.yr{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--cyan);white-space:nowrap}
+td .tt{color:var(--muted)}
+table.min{min-width:820px}
+/* dual */
+.dual-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dual-pane[hidden]{display:none!important}
+/* glossary */
+.gloss-fam{border:1px solid var(--line);background:var(--card);border-radius:18px;margin-top:12px;overflow:hidden}
+.gloss-fam summary{cursor:pointer;list-style:none;padding:16px 18px;font-size:15px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.gloss-fam summary::-webkit-details-marker{display:none}
+.gloss-fam summary::after{content:"+";color:var(--cyan);font-size:20px;line-height:1}
+.gloss-fam[open] summary::after{content:"–"}
+.gloss-fam[open] summary{border-bottom:1px solid var(--line)}
+dl.gloss{padding:6px 18px 14px}
+dl.gloss dt{padding-top:12px;font-size:14px;color:#fff;font-weight:700}
+dl.gloss dt span{font-weight:400;font-size:11px;color:var(--dim);margin-left:8px}
+dl.gloss dd{font-size:13.6px;color:#cfc8de;margin:2px 0 0;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+dl.gloss dd:last-child{border-bottom:0}
+/* bottom */
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:12.5px}
+footer b{color:var(--muted)}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+@media(max-width:760px){.footer-grid{grid-template-columns:1fr}.pattern-head{grid-template-columns:1fr}.pattern-num{font-size:40px}}
+/* math */
+.math{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.math .katex{font-size:1.02em;color:inherit}
+.math .katex-display{margin:.55em 0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@media(max-width:640px){
+  .diagram svg{min-width:0}
+}
+
+/* responsive robustness */
+.two > *, .grid > *, .diagram, .box, .lab, .lab-body, .lab-out { min-width: 0; }
+pre.code { max-width: 100%; }
+.lab-row > * { min-width: 0; max-width: 100%; }
+.lab input[type=text], .lab input[type=number], .lab select { max-width: 100%; }
+@media(max-width:640px){
+  .lab-row{flex-direction:column;align-items:stretch}
+  .lab-row label{width:100%}
+  .lab-row button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><i></i> Kategorientheorie für Programmierer:innen</div>
+    <h1>Die Patterns<br><em>hinter</em> den Konstrukten.</h1>
+    <p class="lede">Objekte, Pfeile, Komposition — und plötzlich taucht dieselbe Struktur überall auf: in Typen, Datenbank-JOINs, Promises, Middleware, parallelen Berechnungen. Diese Seite erklärt die Konstrukte an dem, was sie im Code tun.</p>
+    <p class="hero-note">Keine Abstraktion um der Abstraktion willen. Jedes Kapitel hat: ein Pattern, ein Diagramm, Code, ein Live-Labor und die Frage, woran du es im eigenen Code erkennst.</p>
+    <div class="stats">
+      <div class="stat"><b>7</b><span>Patterns</span></div>
+      <div class="stat"><b>13</b><span>Diagramme</span></div>
+      <div class="stat"><b>9</b><span>Live-Labore</span></div>
+      <div class="stat"><b>1</b><span>Trick: Pfeile umdrehen</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <div class="wrap">
+    <a href="#grammatik">0 Grammatik</a>
+    <a href="#komposition">1 Komposition</a>
+    <a href="#universal">2 Produkt / Coproduct</a>
+    <a href="#funktor">3 Funktor / Natürlichkeit</a>
+    <a href="#monade">4 Monade</a>
+    <a href="#monoid">5 Monoid</a>
+    <a href="#pullback">6 Pullback / Pushout</a>
+    <a href="#perspektive">7 Adjunction / Yoneda</a>
+    <a href="#dual">8 Dualität</a>
+    <a href="#erkennung">9 Erkennung</a>
+    <a href="#glossar">10 Glossar</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 0 GRAMMATIK ================= -->
+<section id="grammatik">
+  <div class="sec-head">
+    <div class="sec-num">00 / Die Grammatik</div>
+    <h2>Drei Dinge, dann <em>kommt der Rest</em>.</h2>
+    <p class="lead">Eine Kategorie ist keine Datenstruktur und keine Bibliothek. Sie ist eine <em>Sicht</em> auf dein Problem: Du suchst Objekte, Pfeile zwischen ihnen und eine Verkettung, die Gesetze befolgt. Sobald das steht, kannst du alle Konstrukte dieser Seite darauf anwenden.</p>
+  </div>
+  
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Übersicht · 7 Etappen</div>
+        <h3>Die Route durch die Patterns</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Die sieben Patterns als Route" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-ladder-72e3f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#72e3f2"/></marker><marker id="ah-ladder-7fa9ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#7fa9ff"/></marker><marker id="ah-ladder-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker><marker id="ah-ladder-b393ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#b393ff"/></marker><marker id="ah-ladder-b8b0c9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#b8b0c9"/></marker><marker id="ah-ladder-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker><marker id="ah-ladder-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="30" y="40" width="200" height="64" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="130.0" y="68.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">1 · Komposition</text><text x="130.0" y="86.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">Pfeile verketten</text><rect x="290" y="40" width="200" height="64" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="390.0" y="68.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">2 · Universalität</text><text x="390.0" y="86.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">Produkt / Coproduct</text><rect x="550" y="40" width="200" height="64" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="650.0" y="68.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">3 · Funktor</text><text x="650.0" y="86.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">map / Natürlichkeit</text><rect x="810" y="40" width="200" height="64" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="910.0" y="68.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">4 · Monade</text><text x="910.0" y="86.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">flatMap / Kleisli</text><rect x="150" y="210" width="200" height="64" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="250.0" y="238.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">5 · Monoid</text><text x="250.0" y="256.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">reduce / combine</text><rect x="410" y="210" width="200" height="64" rx="14" fill="#0d0b17" stroke="#ff8a74" stroke-width="1.35"/><text x="510.0" y="238.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">6 · Limit</text><text x="510.0" y="256.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">Pullback / Pushout</text><rect x="670" y="210" width="200" height="64" rx="14" fill="#0d0b17" stroke="#72e3f2" stroke-width="1.35"/><text x="770.0" y="238.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">7 · Perspektive</text><text x="770.0" y="256.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" fill="#b8b0c9">Adjunction / Yoneda</text><polyline points="230,72 290,72" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/><polyline points="490,72 550,72" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/><polyline points="750,72 810,72" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/><polyline points="910,104 910,160 250,160 250,210" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/><text x="580" y="152" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">weiter</text><polyline points="350,242 410,242" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/><polyline points="610,242 670,242" fill="none" stroke="#b8b0c9" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ladder-b8b0c9)"/></svg></div>
+      
+      <figcaption>Erst Pfeile verketten (1), dann das universelle Verhalten von Produkten und Coprodukten (2), dann Container und natürliche Übersetzungen (3), dann Effekte (4), dann Kombinieren (5), dann Beziehungen (6), dann die Perspektive der Adjunction/Yoneda (7). Dualität (8) ist der Trick, der jedes Diagramm auch rückwärts lesbar macht.</figcaption>
+    </figure>
+  <div class="grid g3">
+    <div class="box">
+      <div class="eyebrow">1 · Objekte</div>
+      <h3>Typen, Mengen, Zustände</h3>
+      <p>Was sind die „Dinge“? In der Programmierung meist Typen: <code>number</code>, <code>string</code>, <code>User</code>, <code>Promise&lt;Order&gt;</code>. In Datenbanken Tabellen, in Zustandsmaschinen Zustände.</p>
+    </div>
+    <div class="box">
+      <div class="eyebrow">2 · Pfeile</div>
+      <h3>Funktionen, Prozesse, Übergänge</h3>
+      <p>Ein Pfeil <code>A → B</code> ist etwas, das ein A zu einem B macht: eine reine Funktion, ein Prozess, ein Interface, ein Datenbank-Join. Wichtig: Pfeile kennen <em>Quelle</em> und <em>Ziel</em>.</p>
+    </div>
+    <div class="box">
+      <div class="eyebrow">3 · Komposition</div>
+      <h3>Pfeile verketten</h3>
+      <p>Wenn <code>A → B</code> und <code>B → C</code> existieren, gibt es <code>A → C</code>. Und es gibt für jedes Objekt einen Neutralpfeil <code>id</code>. Mehr verlangt eine Kategorie nicht.</p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:16px">
+    <div class="box">
+      <div class="eyebrow">Die gesamte Definition</div>
+      <h3>Kategorien sind Monoide mit Typen</h3>
+      <pre class="code"><code>const id = x => x
+const compose = (g, f) => x => g(f(x))
+
+compose(id, f) === f          // Linksneutral
+compose(f, id) === f          // Rechtsneutral
+compose(h, compose(g, f))     // Assoziativität:
+  === compose(compose(h, g), f)</code></pre>
+      <p class="small muted" style="margin-top:10px">Die Pfeile müssen typmäßig passen: <code>f: A → B</code>, <code>g: B → C</code>. <code>compose</code> nimmt erst den zweiten Pfeil, dann den ersten — deswegen heißt es von rechts nach links.</p>
+    </div>
+    <div class="box">
+      <div class="eyebrow">Das Pattern</div>
+      <h3>„Was kann ich verketten?“</h3>
+      <p>Die wichtigste Frage der ganzen Seite: <strong>Welche Dinge lassen sich zu Pfeilen verketten, und was ist ihre neutrale Identität?</strong> Sobald du das beantworten kannst, hast du eine Kategorie — und alle folgenden Patterns sind nur Spezialfälle dieser einen Idee.</p>
+      <div class="recognize">
+        <span class="pill">Funktionen</span><span class="pill">Pipelines</span><span class="pill">Middleware</span><span class="pill">SQL-Views</span><span class="pill">Zustandsübergänge</span><span class="pill">Monaden</span>
+      </div>
+      <div class="note cy"><b>Merksatz.</b> Kategorientheorie fragt nicht „Wie ist es implementiert?“, sondern „Wie verhält es sich zu allen anderen Objekten?“</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 1 KOMPOSITION ================= -->
+<section id="komposition">
+  <div class="pattern-head">
+    <div class="pattern-num">01</div>
+    <div>
+      <div class="sec-num">Pattern 1</div>
+      <h2>Komposition — <em>alles ist Pipeline</em></h2>
+      <p class="pattern-oneliner">Zwei Pfeile hintereinander ergeben einen neuen Pfeil. Die Klammerung ist egal. Das ist die grundlegendste Form von „Programmstruktur“.</p>
+      <div class="recognize"><span class="pill">pipe</span><span class="pill">compose</span><span class="pill">then</span><span class="pill">Middleware</span><span class="pill">Unix-Pipes</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Die Idee</div>
+      <h3>Output ist Input</h3>
+      <p>Ein Pfeil <code>f: A → B</code> macht aus einem A ein B. Ein Pfeil <code>g: B → C</code> macht aus einem B ein C. Also gibt es einen Pfeil <code>g ∘ f: A → C</code>.</p>
+      <p>In Code ist das oft <code>g(f(x))</code> — oder, lesbarer, eine Pipeline von links nach rechts:</p>
+      <pre class="code"><code>const pipe = (...fs) => x =>
+  fs.reduce((acc, f) => f(acc), x)
+
+const trim   = s => s.trim()
+const parse  = s => Number(s)
+const double = n => n * 2
+
+pipe(trim, parse, double)(" 21 ")   // 42</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> Unix-Pipes, Redux-Middleware, <code>array.map</code>-Ketten, <code>then</code>/<code>andThen</code>, Express-Middleware, SQL-Views, funktionale Pipelines in Ramda/Lodash.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 1</div>
+        <h3>Komposition ist ein Dreieck</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kommutierendes Dreieck der Komposition" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-tri-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker><marker id="ah-tri-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker></defs><rect x="40" y="70" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="110.0" y="103.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="330" y="70" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="400.0" y="103.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="620" y="70" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="690.0" y="103.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">C</text><polyline points="180,98 330,98" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-tri-f6c56f)"/><text x="255" y="86" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="470,98 620,98" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-tri-f6c56f)"/><text x="545" y="86" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="110,126 110,190 690,190 690,126" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-tri-8ff0c2)"/><text x="400" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g ∘ f</text><text x="410" y="228" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">Der direkte Pfeil ist die Komposition.</text></svg></div>
+      <div class="math diagram-math">\[ h = g\circ f,\qquad h(x)=g(f(x)) \]</div>
+      <figcaption>Erst f, dann g — oder gleich der direkte Pfeil g ∘ f. Das Diagramm kommutiert, weil Komposition genau so definiert ist.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-pipe">
+    <div class="lab-head"><b>Pipeline-Labor</b><span>Wähle drei Pfeile und sieh die Verkettung</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>Eingabe <input type="text" id="pipe-in" value=" 21 "></label>
+      </div>
+      <div class="lab-row">
+        <label>Schritt 1 <select id="pipe-f1">
+          <option value="trim">trim()</option><option value="parse">Number()</option><option value="double">x * 2</option><option value="inc">x + 1</option><option value="toStr">String()</option><option value="exclaim">x + "!"</option><option value="upper">toUpperCase()</option>
+        </select></label>
+        <label>Schritt 2 <select id="pipe-f2">
+          <option value="trim">trim()</option><option value="parse" selected>Number()</option><option value="double">x * 2</option><option value="inc">x + 1</option><option value="toStr">String()</option><option value="exclaim">x + "!"</option><option value="upper">toUpperCase()</option>
+        </select></label>
+        <label>Schritt 3 <select id="pipe-f3">
+          <option value="trim">trim()</option><option value="parse">Number()</option><option value="double" selected>x * 2</option><option value="inc">x + 1</option><option value="toStr">String()</option><option value="exclaim">x + "!"</option><option value="upper">toUpperCase()</option>
+        </select></label>
+        <button id="pipe-run">Pipeline ausführen</button>
+      </div>
+      <div class="lab-out" id="pipe-out"></div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du Komposition erkennst:</b> Du schreibst <code>g(f(x))</code>, <code>pipe(f, g)</code> oder <code>x.then(f).then(g)</code>; die Ausgabe des einen ist die Eingabe des nächsten. Der Typ-Check ist der eigentliche Inhalt: <code>A → B</code> und <code>B → C</code> passen, <code>A → B</code> und <code>C → D</code> nicht.</div>
+</section>
+
+<!-- ================= 2 UNIVERSAL ================= -->
+<section id="universal">
+  <div class="pattern-head">
+    <div class="pattern-num">02</div>
+    <div>
+      <div class="sec-num">Pattern 2</div>
+      <h2>Universalität — <em>der beste Vermittler</em></h2>
+      <p class="pattern-oneliner">Ein Objekt ist nicht durch seine Felder definiert, sondern dadurch, dass es für jede kompatible Situation <em>genau einen</em> kanonischen Vermittler gibt. Produkt, Coproduct und Funktionstyp sind die drei Grundfälle.</p>
+      <div class="recognize"><span class="pill">Tupel / Record</span><span class="pill">Either / Result</span><span class="pill">Currying</span><span class="pill">„genau einmal“</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Produkt · AND</div>
+      <h3>Ein Paar ist ein Interface</h3>
+      <p>Ein Produkt <code>A × B</code> hat zwei Projektionen <code>π₁: A×B → A</code> und <code>π₂: A×B → B</code>. Seine Universalität: Wenn du aus einem <code>X</code> sowohl ein <code>A</code> als auch ein <code>B</code> machen kannst, gibt es <em>genau einen</em> Pfeil <code>X → A×B</code>, der beides tut.</p>
+      <pre class="code"><code>// Produkt = Paar + Projektionen
+const pair = (f, g) => x => [f(x), g(x)]
+const fst = ([a, b]) => a
+const snd = ([a, b]) => b
+
+const fx = x => x + 1
+const gx = x => x % 2 === 0
+
+pair(fx, gx)(4)   // [5, true]
+fst([5, true])    // 5 = fx(4)
+snd([5, true])    // true = gx(4)</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> Tupel, Records, JSON-Objekte, Datenbankzeilen, <code>[a, b]</code>, <code>{ id, name }</code>, <code>Promise.all</code> (paralleles Kombinieren).</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 2</div>
+        <h3>Produkt = AND (Tupel / Record)</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 840 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Universelle Eigenschaft des Produkts" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-prod-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker><marker id="ah-prod-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="330" y="50" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="420.0" y="74.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A × B</text><text x="420.0" y="92.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Paar / Record</text><rect x="40" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="110.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="650" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="720.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="330" y="260" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="420.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><polyline points="400,106 110,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod-f6c56f)"/><text x="235" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₁</text><polyline points="440,106 720,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod-f6c56f)"/><text x="600" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₂</text><polyline points="330,288 180,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod-ff8a74)"/><text x="255" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="510,288 650,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod-ff8a74)"/><text x="580" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="420,260 420,106" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah-prod-ff8a74)"/><text x="438" y="182" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">⟨f,g⟩</text><text x="420" y="360" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">genau ein Pfeil X → A × B</text></svg></div>
+      <div class="math diagram-math">\[ \pi_1\circ\langle f,g\rangle=f,\qquad \pi_2\circ\langle f,g\rangle=g \]</div>
+      <figcaption>Für jedes X mit Pfeilen f nach A und g nach B gibt es genau einen Pfeil ⟨f,g⟩ nach A×B, der mit den Projektionen kommutiert.</figcaption>
+    </figure>
+  </div>
+
+  <div class="two" style="margin-top:16px">
+    <div class="box">
+      <div class="eyebrow">Coproduct · OR</div>
+      <h3>Either ist ein Interface</h3>
+      <p>Ein Coproduct <code>A + B</code> hat zwei Injektionen <code>ι₁: A → A+B</code> und <code>ι₂: B → A+B</code>. Die Universalität ist dual: Wenn du ein A und ein B jeweils zu einem X machen kannst, gibt es <em>genau ein</em> <code>A+B → X</code> — das ist <code>match</code> / <code>case</code> / <code>switch</code>.</p>
+      <pre class="code"><code>// Coproduct = Tag + Fallunterscheidung
+const Left  = value => ({ tag: 'Left',  value })
+const Right = value => ({ tag: 'Right', value })
+
+const match = (e, f, g) =>
+  e.tag === 'Left' ? f(e.value) : g(e.value)
+
+match(Left(4),  n => n * 10, s => s.length)  // 40
+match(Right("hi"), n => n * 10, s => s.length) // 2</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> <code>Either&lt;Error, User&gt;</code>, Rust <code>Result&lt;T, E&gt;</code>, TypeScript-Unions, <code>case class</code> in Scala, Event-Typen, API-Fehler + Erfolg.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 2</div>
+        <h3>Coproduct = OR (Either / Union)</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 840 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Universelle Eigenschaft des Coprodukts" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-coprod-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker><marker id="ah-coprod-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="330" y="50" width="180" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="420.0" y="74.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A + B</text><text x="420.0" y="92.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Either / Union</text><rect x="40" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="110.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="650" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="720.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="330" y="260" width="180" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="420.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><polyline points="110,260 400,106" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod-8ff0c2)"/><text x="235" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">ι₁</text><polyline points="720,260 440,106" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod-8ff0c2)"/><text x="600" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">ι₂</text><polyline points="180,288 330,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod-ff8a74)"/><text x="255" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="650,288 510,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod-ff8a74)"/><text x="580" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="420,106 420,260" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah-coprod-ff8a74)"/><text x="438" y="182" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">[f,g]</text><text x="420" y="360" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">genau ein Pfeil A + B → X</text></svg></div>
+      <div class="math diagram-math">\[ [f,g]\circ\iota_1=f,\qquad [f,g]\circ\iota_2=g \]</div>
+      <figcaption>Für jedes X mit f: A→X und g: B→X gibt es genau einen Pfeil [f,g], der die beiden Injektionen kommutieren lässt. In Code: match / case.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note cy" style="margin-top:16px"><b>Exponential = Funktionstyp.</b> Ein Pfeil <code>A × B → C</code> entspricht genau einem Pfeil <code>A → (B → C)</code>: <em>Currying</em>. Der Funktionstyp <code>C^B</code> ist das „Objekt der B→C-Funktionen“. Im Code:
+      <pre class="code" style="margin-top:10px"><code>const curry   = f => a => b => f(a, b)
+const uncurry = g => (a, b) => g(a)(b)
+
+curry((a, b) => a + b)(2)(3)   // 5</code></pre>
+      <p class="small muted" style="margin-top:8px">Dieselbe Idee kommt als Adjunction in Pattern 7 zurück — dort in voller Allgemeinheit.</p>
+    </div>
+
+  <div class="lab" id="lab-univ">
+    <div class="lab-head"><b>Universalitäts-Labor</b><span>Produkt oder Coproduct — der Vermittler</span></div>
+    <div class="lab-body">
+      <div class="tabs">
+        <button class="tabbtn on" data-tab="prod">Produkt (AND)</button>
+        <button class="tabbtn" data-tab="coprod">Coproduct (OR)</button>
+      </div>
+      <div class="tabpane" data-tab="prod">
+        <div class="lab-row">
+          <label>x <input type="number" id="prod-in" value="4"></label>
+          <label>f(x) <select id="prod-f"><option value="inc">x + 1</option><option value="double">x * 2</option><option value="square">x * x</option><option value="negate">-x</option><option value="toString">String(x)</option><option value="isEven">x % 2 === 0</option></select></label>
+          <label>g(x) <select id="prod-g"><option value="double">x * 2</option><option value="inc">x + 1</option><option value="square">x * x</option><option value="abs">Math.abs(x)</option><option value="toString">String(x)</option><option value="isOdd">x % 2 !== 0</option></select></label>
+          <button id="prod-run">⟨f,g⟩ anwenden</button>
+        </div>
+        <div class="lab-out" id="prod-out"></div>
+      </div>
+      <div class="tabpane" data-tab="coprod" hidden>
+        <div class="lab-row">
+          <label>Tag <select id="cop-tag"><option value="Left">Left (Zahl)</option><option value="Right">Right (String)</option></select></label>
+          <label>Wert <input type="text" id="cop-val" value="4"></label>
+          <button id="cop-run">match anwenden</button>
+        </div>
+        <div class="lab-out" id="cop-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du Universalität erkennst:</b> Du hast eine Konstruktion, die durch Pfeile <em>hinein</em> oder <em>heraus</em> beschrieben wird — und die entscheidende Eigenschaft ist „für jedes X gibt es genau einen Pfeil“. Nicht die Felder, sondern die Projektionen/Injektionen und diese Eindeutigkeit machen das Produkt/Coproduct aus.</div>
+</section>
+
+<!-- ================= 3 FUNKTOR / NATUERLICHKEIT ================= -->
+<section id="funktor">
+  <div class="pattern-head">
+    <div class="pattern-num">03</div>
+    <div>
+      <div class="sec-num">Pattern 3</div>
+      <h2>Funktor &amp; Natürlichkeit — <em>Container mit Gesetz</em></h2>
+      <p class="pattern-oneliner">Ein Funktor nimmt Objekte und Pfeile mit: aus <code>A → B</code> wird <code>F A → F B</code>, und Komposition bleibt erhalten. Eine natürliche Transformation ist eine Übersetzung zwischen zwei solchen Containern, die mit <code>map</code> vertauscht.</p>
+      <div class="recognize"><span class="pill">map</span><span class="pill">then</span><span class="pill">Option / List / Promise</span><span class="pill">polymorph</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Funktor</div>
+      <h3>Container, der die Funktion mitnimmt</h3>
+      <p>Ein Funktor ist eine Abbildung <code>F</code> von einer Kategorie in eine andere — in der Programmierung meist von Typen zu Typen: <code>Array&lt;T&gt;</code>, <code>Option&lt;T&gt;</code>, <code>Promise&lt;T&gt;</code>. Zu jedem Pfeil <code>f: A → B</code> gibt es <code>F(f): F A → F B</code>, in Code: <code>map</code> / <code>then</code>.</p>
+      <pre class="code"><code>// Funktor = map + zwei Gesetze
+map(id, container)  === container
+map(g ∘ f, c)       === map(g, map(f, c))
+
+[1, 2, 3].map(x => x + 1)   // [2, 3, 4]
+Some(2).map(x => x + 1)     // Some(3)
+Promise.resolve(2).then(x => x + 1) // Promise(3)</code></pre>
+      <p class="small muted" style="margin-top:10px">Der Container darf die <em>Struktur</em> (Anzahl, Reihenfolge, Erfolg/Fehler) nicht verändern — nur die Werte darin. Genau das sagen die Funktor-Gesetze.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 3</div>
+        <h3>Natürlichkeit = das Quadrat kommutiert</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Natürlichkeitsquadrat" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-nat-72e3f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#72e3f2"/></marker><marker id="ah-nat-b393ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#b393ff"/></marker><marker id="ah-nat-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker></defs><rect x="80" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="160.0" y="93.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">F A</text><rect x="460" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="540.0" y="93.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">F B</text><rect x="80" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#72e3f2" stroke-width="1.35"/><text x="160.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">G A</text><rect x="460" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#72e3f2" stroke-width="1.35"/><text x="540.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">G B</text><polyline points="240,88 460,88" fill="none" stroke="#b393ff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-nat-b393ff)"/><text x="350" y="76" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b393ff" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">F f</text><polyline points="240,288 460,288" fill="none" stroke="#72e3f2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-nat-72e3f2)"/><text x="350" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#72e3f2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">G f</text><polyline points="160,116 160,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-nat-f6c56f)"/><text x="175" y="193" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">α_A</text><polyline points="540,116 540,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-nat-f6c56f)"/><text x="555" y="193" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">α_B</text><text x="380" y="360" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="500" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">G f ∘ α_A = α_B ∘ F f</text></svg></div>
+      <div class="math diagram-math">\[ G(f)\circ\alpha_A = \alpha_B\circ F(f) \qquad \text{für alle } f:A\to B \]</div>
+      <figcaption>α ist eine Transformation zwischen zwei Funktoren. Sie ist natürlich, wenn es egal ist, ob du erst innerhalb von F abbildest und dann übersetzt — oder erst übersetzt und dann in G abbildest.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-functor">
+    <div class="lab-head"><b>Funktor-Labor</b><span>Container wählen, mappen, Gesetze prüfen</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>Container <select id="fun-box">
+          <option value="Box">Box</option><option value="Array">Array</option><option value="OptionSome">Option: Some</option><option value="OptionNone">Option: None</option>
+        </select></label>
+        <label>Wert <input type="number" id="fun-in" value="3"></label>
+        <label>Funktion <select id="fun-f">
+          <option value="inc">x + 1</option><option value="double">x * 2</option><option value="square">x * x</option><option value="toString">String(x)</option><option value="isEven">x % 2 === 0</option>
+        </select></label>
+        <button id="fun-run">map</button>
+      </div>
+      <div class="lab-out" id="fun-out"></div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:18px">
+    <div class="box">
+      <div class="eyebrow">Natürliche Transformation</div>
+      <h3>Übersetzen, ohne die Richtung zu verlieren</h3>
+      <p>Eine natürliche Transformation <code>α: F ⇒ G</code> ist eine Familie von Pfeilen <code>α_A: F A → G A</code>, für jeden Typ <code>A</code> — so, dass das Natürlichkeitsquadrat kommutiert. Sie darf intern nichts über <code>A</code> wissen; sie arbeitet nur mit der Struktur des Containers.</p>
+      <pre class="code"><code>// Option → Array: aus 0/1 Element wird eine Liste
+const toArray = o => o.tag === 'None' ? [] : [o.value]
+
+// Natürlichkeit: egal ob erst mappen oder erst übersetzen
+toArray(option.map(f))
+  === toArray(option).map(f)</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Natürlich:</b> <code>toArray</code>, <code>length</code>, <code>reverse</code>, <code>flatten</code>. <b>Nicht natürlich:</b> <code>sum</code> (hängt von den Werten ab), <code>sort</code> (braucht eine Ordnung), <code>first</code> (nicht total).</p>
+    </div>
+    <div class="box">
+      <div class="eyebrow">Natürlichkeits-Labor</div>
+      <h3>Beide Wege müssen gleich sein</h3>
+      <p>Wir nehmen <code>F = Option</code>, <code>G = Array</code> und <code>α = toArray</code>. Wähle einen Option-Wert und eine Funktion <code>f</code>; das Labor rechnet beide Wege im Quadrat.</p>
+      <div class="lab" style="margin-top:14px">
+        <div class="lab-head"><b>Natürlichkeits-Labor</b><span>Option → Array</span></div>
+        <div class="lab-body">
+          <div class="lab-row">
+            <label>Option <select id="nat-tag"><option value="Some">Some</option><option value="None">None</option></select></label>
+            <label>Wert <input type="number" id="nat-in" value="4"></label>
+            <label>f <select id="nat-f">
+              <option value="inc">x + 1</option><option value="double">x * 2</option><option value="toString">String(x)</option><option value="isEven">x % 2 === 0</option>
+            </select></label>
+            <button id="nat-run">beide Wege</button>
+          </div>
+          <div class="lab-out" id="nat-out"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du Natürlichkeit erkennst:</b> Die Funktion hat den Typ „für alle <code>T</code>: <code>F&lt;T&gt; → G&lt;T&gt;</code>“ und benutzt <code>T</code> nicht. Sie ist eine generische Übersetzung zwischen Containern. Wenn du sie mit <code>map</code> verschieben kannst, ist sie natürlich.</div>
+</section>
+
+<!-- ================= 4 MONADE ================= -->
+<section id="monade">
+  <div class="pattern-head">
+    <div class="pattern-num">04</div>
+    <div>
+      <div class="sec-num">Pattern 4</div>
+      <h2>Effekt-Komposition — <em>Monaden</em></h2>
+      <p class="pattern-oneliner">Ein Effekt ist ein Kontext um einen Wert: <code>Option</code>, <code>Result</code>, <code>Promise</code>. <code>flatMap</code> ist die Komposition von Pfeilen, die selbst einen Kontext zurückgeben.</p>
+      <div class="recognize"><span class="pill">flatMap</span><span class="pill">then</span><span class="pill">andThen</span><span class="pill">null / Result / async</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Die Idee</div>
+      <h3>Funktionen, die einen Effekt haben</h3>
+      <p>Eine normale Funktion ist <code>A → B</code>. Eine effektvolle Funktion ist <code>A → M B</code>: Sie kann scheitern (<code>Option</code>), asynchron sein (<code>Promise</code>), mehrere Werte liefern (<code>Array</code>), oder Zustand tragen. Diese Pfeile lassen sich nicht mehr mit normaler Komposition verketten — <code>f</code> liefert ja ein <code>M B</code>, <code>g</code> will ein <code>B</code>.</p>
+      <p><code>bind</code> (auch <code>flatMap</code>, <code>then</code>, <code>&gt;=&gt;</code>) ist die Lösung: Es packt den Wert aus, gibt ihn an die nächste Funktion und flacht den Container wieder ab.</p>
+      <pre class="code"><code>const Some = value => ({ tag: 'Some', value })
+const None = { tag: 'None' }
+const bind = (m, f) => m.tag === 'None' ? None : f(m.value)
+
+const safeRecip = x => x === 0 ? None : Some(1 / x)
+const safeSqrt  = x => x &lt; 0  ? None : Some(Math.sqrt(x))
+
+bind(safeRecip(4), safeSqrt)  // Some(0.5)
+bind(safeRecip(0), safeSqrt)  // None</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Monadengesetze:</b> <code>bind(Some(x), f) = f(x)</code> (links neutral), <code>bind(m, Some) = m</code> (rechts neutral), und die Reihenfolge der Bindungen darf nicht matter (Assoziativität).</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 4</div>
+        <h3>Kleisli: Effekt-Funktionen komponieren</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kleisli-Komposition" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-kleisli-72e3f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#72e3f2"/></marker><marker id="ah-kleisli-7fa9ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#7fa9ff"/></marker><marker id="ah-kleisli-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker></defs><rect x="50" y="90" width="150" height="56" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="125.0" y="123.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="355" y="90" width="150" height="56" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="430.0" y="123.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="660" y="90" width="150" height="56" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="735.0" y="123.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">C</text><polyline points="200,118 355,118" fill="none" stroke="#72e3f2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-kleisli-72e3f2)"/><text x="277" y="106" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#72e3f2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f : A → M B</text><polyline points="505,118 660,118" fill="none" stroke="#72e3f2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-kleisli-72e3f2)"/><text x="582" y="106" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#72e3f2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g : B → M C</text><polyline points="125,146 125,220 735,220 735,146" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah-kleisli-8ff0c2)"/><text x="430" y="238" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g &gt;=&gt; f : A → M C</text></svg></div>
+      <div class="math diagram-math">\[ (g\circ_K f)(x) = \mathrm{bind}(f(x), g) \]</div>
+      <figcaption>Pfeile in der Kleisli-Kategorie sind keine reinen Funktionen A→B, sondern Effekt-Funktionen A→M B. Ihre Komposition ist bind / flatMap / then.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-monad">
+    <div class="lab-head"><b>Kleisli-Labor</b><span>Eine Kette aus Effekt-Funktionen; None stoppt</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>Startwert x <input type="number" id="mon-in" value="4"></label>
+        <button id="mon-run">Kette ausführen</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="mon-add" checked> addOne: x → Some(x+1)</label>
+        <label><input type="checkbox" id="mon-sqrt" checked> safeSqrt: x → Some(√x) oder None</label>
+        <label><input type="checkbox" id="mon-log" checked> safeLog: x → Some(ln x) oder None</label>
+        <label><input type="checkbox" id="mon-recip" checked> safeRecip: x → Some(1/x) oder None</label>
+      </div>
+      <div class="lab-out" id="mon-out"></div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du eine Monade erkennst:</b> Du hast Funktionen der Form <code>A → M B</code> und willst sie verketten. Beim Verketten taucht <code>flatMap</code>/<code>bind</code>/<code>then</code> auf, und der Container wird nicht doppelt verschachtelt (<code>M(M B)</code> → <code>M B</code>). Genau dann bist du in der Kleisli-Kategorie.</div>
+</section>
+
+<!-- ================= 5 MONOID ================= -->
+<section id="monoid">
+  <div class="pattern-head">
+    <div class="pattern-num">05</div>
+    <div>
+      <div class="sec-num">Pattern 5</div>
+      <h2>Kombinieren — <em>Monoide &amp; parallele Produkte</em></h2>
+      <p class="pattern-oneliner">Zwei Dinge desselben Typs zu einem machen, mit einem neutralen Element, assoziativ — das ist ein Monoid. Es ist die Algebra hinter <code>reduce</code>, <code>concat</code> und vielen Formen von parallelem Kombinieren.</p>
+      <div class="recognize"><span class="pill">reduce</span><span class="pill">concat</span><span class="pill">empty</span><span class="pill">Promise.all</span><span class="pill">zip</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Die Idee</div>
+      <h3>Ein Operator, ein Neutrales, ein Gesetz</h3>
+      <p>Ein Monoid <code>(M, ⊙, e)</code> besteht aus einer Menge, einer binären Operation und einem neutralen Element. Die einzige echte Bedingung ist: Die Klammerung darf egal sein.</p>
+      <pre class="code"><code>const sum = { empty: 0,  combine: (a, b) => a + b }
+const str = { empty: "", combine: (a, b) => a + b }
+const arr = { empty: [], combine: (a, b) => a.concat(b) }
+
+const fold = (m, xs) => xs.reduce(m.combine, m.empty)
+
+fold(sum, [1, 2, 3])     // 6
+fold(str, ["a", "b"])    // "ab"
+fold(arr, [[1], [2, 3]]) // [1, 2, 3]</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> <code>reduce</code>/<code>fold</code>, Strings, Zahlen, Listen, Sets, <code>Object.assign</code>, <code>combineReducers</code>, Verknüpfung von Funktionen (Endomorphismen-Monoid).</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 5</div>
+        <h3>Monoid = Assoziativität + neutrales Element</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Assoziativität im Monoid" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-monoid-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker><marker id="ah-monoid-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker></defs><rect x="290" y="40" width="220" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="400.0" y="64.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">M × M × M</text><text x="400.0" y="82.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">drei Werte</text><rect x="60" y="230" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="150.0" y="254.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">M</text><text x="150.0" y="272.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">(a ⊙ b) ⊙ c</text><rect x="560" y="230" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="650.0" y="254.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">M</text><text x="650.0" y="272.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">a ⊙ (b ⊙ c)</text><polyline points="350,96 150,230" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-monoid-f6c56f)"/><text x="225" y="165" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">μ∘(μ×id)</text><polyline points="450,96 650,230" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-monoid-f6c56f)"/><text x="585" y="165" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">μ∘(id×μ)</text><text x="400" y="260" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">=</text><text x="400" y="318" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">beide Wege liefern dasselbe</text></svg></div>
+      <div class="math diagram-math">\[ \mu\circ(\mu\times\mathrm{id}) = \mu\circ(\mathrm{id}\times\mu) \]</div>
+      <figcaption>Die Reihenfolge der Klammerung darf keinen Unterschied machen. Zusammen mit einem neutralen Element e ist das die gesamte Definition eines Monoids.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-monoid">
+    <div class="lab-head"><b>Monoid-Labor</b><span>Assoziativität und neutrales Element prüfen</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>Monoid <select id="monoid-kind">
+          <option value="string">String</option><option value="sum" selected>Summe</option><option value="array">Array</option><option value="max">Max</option>
+        </select></label>
+        <label>a <input type="text" id="monoid-a" value="3"></label>
+        <label>b <input type="text" id="monoid-b" value="7"></label>
+        <label>c <input type="text" id="monoid-c" value="5"></label>
+        <button id="monoid-run">kombinieren</button>
+      </div>
+      <div class="lab-out" id="monoid-out"></div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Monoidal = auch parallel.</b> Wenn du zusätzlich zwei unabhängige Dinge zu einem Paar kombinieren kannst, sprichst du von einer monoidalen Struktur. Im Code taucht das als <code>zip</code>, <code>Promise.all</code> oder <code>Applicative</code> auf: Zwei Effekte werden unabhängig kombiniert, ohne dass der eine auf das Ergebnis des anderen wartet. <code>then</code> ist sequenziell (Monade), <code>Promise.all</code> ist eher parallel/monoidal.</div>
+</section>
+
+<!-- ================= 6 PULLBACK ================= -->
+<section id="pullback">
+  <div class="pattern-head">
+    <div class="pattern-num">06</div>
+    <div>
+      <div class="sec-num">Pattern 6</div>
+      <h2>Beziehungen — <em>Pullback, Pushout, Limits</em></h2>
+      <p class="pattern-oneliner">Ein Limit fügt Pfeile zu einem Diagramm zusammen, sodass alle Wege kommutieren. Ein Pullback ist der Fall „zwei Pfeile in dasselbe Ziel“; ein Pushout ist der duale Fall „zwei Pfeile aus derselben Quelle“.</p>
+      <div class="recognize"><span class="pill">SQL JOIN</span><span class="pill">zip</span><span class="pill">filter / where</span><span class="pill">Merge</span><span class="pill">Union</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Pullback · gemeinsame Bedingung</div>
+      <h3>Der JOIN ist ein Pullback</h3>
+      <p>Gegeben <code>f: X → A</code> und <code>g: Y → A</code>. Der Pullback <code>P = X ×_A Y</code> ist das Objekt der Paare <code>(x, y)</code>, für die <code>f(x) = g(y)</code> gilt. Die Projektionen <code>π₁</code>, <code>π₂</code> liefern die Teile zurück.</p>
+      <pre class="code"><code>const pullback = (xs, ys, f, g) =>
+  xs.flatMap(x =>
+    ys.filter(y => f(x) === g(y))
+      .map(y => [x, y]))
+
+// SQL: SELECT * FROM users JOIN orders
+//      ON users.id = orders.user_id
+pullback(users, orders, u => u.id, o => o.userId)</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> SQL-JOINs, Fremdschlüssel, das Matching zweier Datenströme, <code>zip</code> mit gleichem Schlüssel, Schnittmengen von Constraints, Typ-Interfaces mit gemeinsamen Feldern.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 6</div>
+        <h3>Pullback = gemeinsame Bedingung</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pullback-Quadrat" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-pull-b393ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#b393ff"/></marker></defs><rect x="80" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="160.0" y="84.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">P</text><text x="160.0" y="102.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Pullback</text><rect x="460" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="540.0" y="93.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Y</text><rect x="80" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="160.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><rect x="460" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#b393ff" stroke-width="1.35"/><text x="540.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><polyline points="240,88 460,88" fill="none" stroke="#b393ff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-pull-b393ff)"/><text x="350" y="76" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b393ff" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₂</text><polyline points="160,116 160,260" fill="none" stroke="#b393ff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-pull-b393ff)"/><text x="175" y="190" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b393ff" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₁</text><polyline points="540,116 540,260" fill="none" stroke="#b393ff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-pull-b393ff)"/><text x="555" y="190" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b393ff" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="240,288 460,288" fill="none" stroke="#b393ff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-pull-b393ff)"/><text x="350" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#b393ff" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><text x="380" y="180" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f ∘ π₁ = g ∘ π₂</text></svg></div>
+      <div class="math diagram-math">\[ P = X\times_A Y = \{(x,y)\mid f(x)=g(y)\} \]</div>
+      <figcaption>P ist das Objekt der Paare (x,y), deren Bilder unter f und g gleich sind. In Datenbanken: JOIN. In Typen: die Schnittmenge der Bedingungen.</figcaption>
+    </figure>
+  </div>
+
+  <div class="two" style="margin-top:16px">
+    <div class="box">
+      <div class="eyebrow">Pushout · Zusammenkleben</div>
+      <h3>Merge entlang eines gemeinsamen Randes</h3>
+      <p>Dual zum Pullback: Gegeben <code>f: A → X</code> und <code>g: A → Y</code>. Der Pushout <code>Q = X ⊔_A Y</code> klebt X und Y entlang A zusammen. Die Bilder der gemeinsamen Elemente werden identifiziert.</p>
+      <pre class="code"><code>// X = {1,2,3}, Y = {2,3,4}, A = {2,3}
+// Pushout entlang A: 1,2,3,4
+const pushout = (X, Y) =>
+  new Set([...X, ...Y])   // wenn A = X ∩ Y</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> Merge von Records mit gemeinsamem Schlüssel, Vereinigung von Modulen über ein gemeinsames Interface, Graph-Gluing, <code>Object.assign</code> auf kompatible Objekte, Versions-Merge (Analogie).</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 6</div>
+        <h3>Pushout = Zusammenkleben</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pushout-Quadrat" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-push-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="80" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#ff8a74" stroke-width="1.35"/><text x="160.0" y="93.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="460" y="60" width="160" height="56" rx="14" fill="#0d0b17" stroke="#ff8a74" stroke-width="1.35"/><text x="540.0" y="93.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><rect x="80" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#ff8a74" stroke-width="1.35"/><text x="160.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Y</text><rect x="460" y="260" width="160" height="56" rx="14" fill="#0d0b17" stroke="#ff8a74" stroke-width="1.35"/><text x="540.0" y="284.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Q</text><text x="540.0" y="302.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Pushout</text><polyline points="240,88 460,88" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-push-ff8a74)"/><text x="350" y="76" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="160,116 160,260" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-push-ff8a74)"/><text x="175" y="190" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="540,116 540,260" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-push-ff8a74)"/><text x="555" y="190" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">i₁</text><polyline points="240,288 460,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-push-ff8a74)"/><text x="350" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">i₂</text><text x="380" y="180" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">i₁ ∘ f = i₂ ∘ g</text></svg></div>
+      <div class="math diagram-math">\[ Q = X\sqcup_A Y \]</div>
+      <figcaption>Q klebt X und Y entlang des gemeinsamen Randes A zusammen. In Code: Merging, Vereinigung, Zusammenführen zweier Module über eine gemeinsame Schnittstelle.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-pullback">
+    <div class="lab-head"><b>Join / Merge-Labor</b><span>Pullback berechnen oder Pushout kleben</span></div>
+    <div class="lab-body">
+      <div class="tabs">
+        <button class="tabbtn on" data-tab="pull">Pullback (JOIN)</button>
+        <button class="tabbtn" data-tab="push">Pushout (Merge)</button>
+      </div>
+      <div class="tabpane" data-tab="pull">
+        <div class="lab-row">
+          <label>Join-Bedingung <select id="pull-key">
+            <option value="id-userId">users.id = orders.userId</option>
+            <option value="id-id">users.id = orders.id</option>
+            <option value="name-userId">users.name = orders.userId</option>
+          </select></label>
+          <button id="pull-run">Pullback berechnen</button>
+        </div>
+        <div class="lab-out" id="pull-out"></div>
+      </div>
+      <div class="tabpane" data-tab="push" hidden>
+        <div class="lab-row">
+          <button id="push-run">Pushout berechnen</button>
+        </div>
+        <div class="lab-out" id="push-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du Limits erkennst:</b> Du hast mehrere Pfeile, die ein Muster bilden (zwei in ein Ziel, ein Kegel, ein Span), und suchst das Objekt, das alle Wege kommutieren lässt. <code>filter</code>/<code>where</code> ist ein Equalizer (Gleichung <code>f(x) = g(x)</code>); <code>Unit</code>/<code>void</code> ist terminal, <code>Void</code>/<code>never</code> ist initial; ein Tupel ist ein Produkt, ein <code>Either</code> ein Coproduct.</div>
+</section>
+
+<!-- ================= 7 PERSPEKTIVE ================= -->
+<section id="perspektive">
+  <div class="pattern-head">
+    <div class="pattern-num">07</div>
+    <div>
+      <div class="sec-num">Pattern 7</div>
+      <h2>Perspektive — <em>Adjunction &amp; Yoneda</em></h2>
+      <p class="pattern-oneliner">Zwei Funktoren sind adjungiert, wenn man zwischen ihren Hom-Mengen umklappen kann — das ist Currying in allgemein. Yoneda sagt: Ein Objekt ist bestimmt durch die Art, wie alle anderen auf es zeigen.</p>
+      <div class="recognize"><span class="pill">curry / uncurry</span><span class="pill">free ⊣ forgetful</span><span class="pill">CPS</span><span class="pill">forall r.</span></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Adjunction · curry ⊣ eval</div>
+      <h3>Argumente umklappen</h3>
+      <p>Eine Adjunction <code>L ⊣ R</code> zwischen Funktoren ist eine natürliche Bijektion <code>Hom(L A, B) ≅ Hom(A, R B)</code>. Der bekannteste Fall: <code>A × B → C</code> ist dasselbe wie <code>A → (B → C)</code>. Das ist keine Spielerei — es ist die formale Erklärung, warum Currying funktioniert.</p>
+      <pre class="code"><code>const curry   = f => a => b => f(a, b)
+const uncurry = g => (a, b) => g(a)(b)
+
+const add = (a, b) => a + b
+curry(add)(2)(3)        // 5
+uncurry(curry(add))(2, 3) // 5</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Weitere Adjunction:</b> <code>Free ⊣ Forgetful</code>. <code>Array</code> ist das freie Monoid über einem Typ; <code>reduce</code> ist der universelle Pfeil aus diesem freien Monoid in ein beliebiges Monoid. Deshalb funktioniert <code>reduce</code> für <em>jedes</em> Monoid.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 7</div>
+        <h3>Adjunction = Umklappen von Argumenten</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 820 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Adjunction als Hom-Bijektion" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-adj-72e3f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#72e3f2"/></marker><marker id="ah-adj-7fa9ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#7fa9ff"/></marker></defs><rect x="60" y="80" width="290" height="70" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="205.0" y="111.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Hom(A × B, C)</text><text x="205.0" y="129.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Funktionen von zwei Argumenten</text><rect x="470" y="80" width="290" height="70" rx="14" fill="#0d0b17" stroke="#7fa9ff" stroke-width="1.35"/><text x="615.0" y="111.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Hom(A, C^B)</text><text x="615.0" y="129.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Funktionen, die Funktionen liefern</text><polyline points="350,104 470,104" fill="none" stroke="#72e3f2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-adj-72e3f2)"/><text x="410" y="92" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#72e3f2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">curry</text><polyline points="470,128 350,128" fill="none" stroke="#72e3f2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-adj-72e3f2)"/><text x="410" y="148" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#72e3f2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">uncurry</text><text x="410" y="118" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">≅</text></svg></div>
+      <div class="math diagram-math">\[ \mathbf{Hom}(A\times B, C) \cong \mathbf{Hom}(A, C^B) \]</div>
+      <figcaption>Eine Adjunction ist eine natürliche Bijektion zwischen Hom-Mengen. Der bekannteste Programmierfall ist Currying: ein Paar von Argumenten wird zu einer Funktion, die eine Funktion zurückgibt.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-adj">
+    <div class="lab-head"><b>Curry-Labor</b><span>curry(f)(a)(b) = f(a,b) = uncurry(curry(f))(a,b)</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>a <input type="number" id="adj-a" value="2"></label>
+        <label>b <input type="number" id="adj-b" value="3"></label>
+        <label>f(a, b) <select id="adj-f">
+          <option value="add">add(a, b) = a + b</option>
+          <option value="mul">mul(a, b) = a * b</option>
+          <option value="max">max(a, b)</option>
+          <option value="pow">pow(a, b)</option>
+        </select></label>
+        <button id="adj-run">curry / uncurry</button>
+      </div>
+      <div class="lab-out" id="adj-out"></div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:18px">
+    <div class="box">
+      <div class="eyebrow">Yoneda · du bist deine Beziehungen</div>
+      <h3>Ein Wert steckt in seinen Fortsetzungen</h3>
+      <p>Yoneda sagt: <code>A</code> ist isomorph zu der Menge aller „Fortsetzungen“ <code>∀r. (A → r) → r</code>. Anschaulich: Jemand, der dir für jeden möglichen Ergebnis-Typ <code>r</code> eine Funktion gibt, die aus einem <code>A</code> ein <code>r</code> macht, hat eigentlich nur ein <code>A</code> — du kannst es herausziehen, indem du die Fortsetzung mit <code>id</code> fütterst.</p>
+      <pre class="code"><code>const yoneda   = a => f => f(a)
+const unYoneda = y => y(id)
+
+unYoneda(yoneda(42)) === 42   // true
+yoneda(42)(x => x + 1)        // 43 = f(42)</code></pre>
+      <p class="small muted" style="margin-top:10px"><b>Wo es auftaucht:</b> Continuation-Passing Style (CPS), <code>forall r. (A → r) → r</code> in Typsystemen, <code>Promise</code>-Konstruktoren (ein <code>resolve</code> ist eine Fortsetzung), das Ende des „Objects are their relationships“-Arguments.</p>
+    </div>
+    
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 7</div>
+        <h3>Yoneda: Du bist deine Beziehungen</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yoneda-Isomorphie" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-yon-72e3f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#72e3f2"/></marker><marker id="ah-yon-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker></defs><rect x="60" y="90" width="200" height="70" rx="14" fill="#0d0b17" stroke="#72e3f2" stroke-width="1.35"/><text x="160.0" y="121.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><text x="160.0" y="139.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">ein Wert</text><rect x="430" y="90" width="300" height="70" rx="14" fill="#0d0b17" stroke="#72e3f2" stroke-width="1.35"/><text x="580.0" y="121.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">∀r. (A → r) → r</text><text x="580.0" y="139.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Fortsetzungen</text><polyline points="260,112 430,112" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-yon-8ff0c2)"/><text x="345" y="100" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">yoneda</text><polyline points="430,142 260,142" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-yon-8ff0c2)"/><text x="345" y="164" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">unYoneda = y ⇒ y(id)</text><text x="345" y="130" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">≅</text></svg></div>
+      <div class="math diagram-math">\[ A \cong \forall r.\,(A\to r)\to r \]</div>
+      <figcaption>Ein Wert A ist isomorph dazu, wie alle möglichen Fortsetzungen von A aussehen. Du bekommst A zurück, indem du die Fortsetzung mit id fütterst.</figcaption>
+    </figure>
+  </div>
+
+  <div class="lab" id="lab-yoneda">
+    <div class="lab-head"><b>Yoneda-Labor</b><span>Ein A und seine Fortsetzungen</span></div>
+    <div class="lab-body">
+      <div class="lab-row">
+        <label>a <input type="number" id="yon-a" value="42"></label>
+        <label>f <select id="yon-f">
+          <option value="inc">x + 1</option><option value="double">x * 2</option><option value="square">x * x</option><option value="toString">String(x)</option><option value="isEven">x % 2 === 0</option>
+        </select></label>
+        <button id="yon-run">Yoneda</button>
+      </div>
+      <div class="lab-out" id="yon-out"></div>
+    </div>
+  </div>
+
+  <div class="note mi"><b>Woran du Perspektive erkennst:</b> Funktionen, die Funktionen zurückgeben (Currying, Konfigurations-Injektion, Middleware-Factories) sind Adjunction; Typen der Form <code>forall r. (A → r) → r</code> sind Yoneda/CPS. In beiden Fällen wird ein „Objekt“ durch die Pfeile beschrieben, die es mit allen anderen verbinden.</div>
+</section>
+
+<!-- ================= 8 DUALITAET ================= -->
+<section id="dual">
+  <div class="sec-head">
+    <div class="sec-num">08 / Der eine Trick</div>
+    <h2>Dualität — <em>dreh die Pfeile um</em>.</h2>
+    <p class="lead">Jedes kategorientheoretische Konzept hat ein duales: Du drehst alle Pfeile um und liest das Diagramm rückwärts. Aus Produkt wird Coproduct, aus Pullback Pushout, aus Terminal Initial. Das ist kein Zufall — es ist der Grund, warum die Konstrukte so sparsam und symmetrisch sind.</p>
+  </div>
+  <div class="dual-tools">
+    <button id="dual-btn" class="ghost">Pfeile umdrehen: Produkt ↔ Coproduct</button>
+  </div>
+  <div id="dual-prod">
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 2</div>
+        <h3>Produkt = AND (Tupel / Record)</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 840 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Universelle Eigenschaft des Produkts" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-prod2-f6c56f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#f6c56f"/></marker><marker id="ah-prod2-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="330" y="50" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="420.0" y="74.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A × B</text><text x="420.0" y="92.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Paar / Record</text><rect x="40" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="110.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="650" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="720.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="330" y="260" width="180" height="56" rx="14" fill="#0d0b17" stroke="#f6c56f" stroke-width="1.35"/><text x="420.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><polyline points="400,106 110,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod2-f6c56f)"/><text x="235" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₁</text><polyline points="440,106 720,260" fill="none" stroke="#f6c56f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod2-f6c56f)"/><text x="600" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#f6c56f" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">π₂</text><polyline points="330,288 180,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod2-ff8a74)"/><text x="255" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="510,288 650,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-prod2-ff8a74)"/><text x="580" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="420,260 420,106" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah-prod2-ff8a74)"/><text x="438" y="182" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">⟨f,g⟩</text><text x="420" y="360" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">genau ein Pfeil X → A × B</text></svg></div>
+      <div class="math diagram-math">\[ \pi_1\circ\langle f,g\rangle=f,\qquad \pi_2\circ\langle f,g\rangle=g \]</div>
+      <figcaption>Für jedes X mit Pfeilen f nach A und g nach B gibt es genau einen Pfeil ⟨f,g⟩ nach A×B, der mit den Projektionen kommutiert.</figcaption>
+    </figure></div>
+  <div id="dual-coprod" hidden>
+    <figure class="diagram">
+      <div class="diagram-head">
+        <div class="diagram-kicker">Kommutierendes Diagramm · Pattern 2</div>
+        <h3>Coproduct = OR (Either / Union)</h3>
+      </div>
+      <div class="diagram-body"><svg viewBox="0 0 840 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Universelle Eigenschaft des Coprodukts" preserveAspectRatio="xMidYMid meet"><defs><marker id="ah-coprod2-8ff0c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#8ff0c2"/></marker><marker id="ah-coprod2-ff8a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ff8a74"/></marker></defs><rect x="330" y="50" width="180" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="420.0" y="74.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A + B</text><text x="420.0" y="92.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" fill="#b8b0c9">Either / Union</text><rect x="40" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="110.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">A</text><rect x="650" y="260" width="140" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="720.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">B</text><rect x="330" y="260" width="180" height="56" rx="14" fill="#0d0b17" stroke="#8ff0c2" stroke-width="1.35"/><text x="420.0" y="293.0" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">X</text><polyline points="110,260 400,106" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod2-8ff0c2)"/><text x="235" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">ι₁</text><polyline points="720,260 440,106" fill="none" stroke="#8ff0c2" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod2-8ff0c2)"/><text x="600" y="178" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#8ff0c2" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">ι₂</text><polyline points="180,288 330,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod2-ff8a74)"/><text x="255" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">f</text><polyline points="650,288 510,288" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-coprod2-ff8a74)"/><text x="580" y="276" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">g</text><polyline points="420,106 420,260" fill="none" stroke="#ff8a74" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah-coprod2-ff8a74)"/><text x="438" y="182" text-anchor="start" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#ff8a74" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">[f,g]</text><text x="420" y="360" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#b8b0c9" paint-order="stroke" stroke="#07060d" stroke-width="4.5" stroke-linejoin="round">genau ein Pfeil A + B → X</text></svg></div>
+      <div class="math diagram-math">\[ [f,g]\circ\iota_1=f,\qquad [f,g]\circ\iota_2=g \]</div>
+      <figcaption>Für jedes X mit f: A→X und g: B→X gibt es genau einen Pfeil [f,g], der die beiden Injektionen kommutieren lässt. In Code: match / case.</figcaption>
+    </figure></div>
+
+  <div class="table-wrap" style="margin-top:18px">
+    <table class="min">
+      <thead><tr><th>Konstrukt</th><th>Dual</th><th>Code</th></tr></thead>
+      <tbody>
+        <tr><td>Produkt <code>A × B</code></td><td>Coproduct <code>A + B</code></td><td><code>pair / record</code> ↔ <code>Either / match</code></td></tr>
+        <tr><td>Pullback <code>X ×_A Y</code></td><td>Pushout <code>X ⊔_A Y</code></td><td><code>JOIN</code> ↔ <code>Merge / Union</code></td></tr>
+        <tr><td>Limit</td><td>Colimit</td><td><code>constraint / join</code> ↔ <code>glue / quotient</code></td></tr>
+        <tr><td>Terminal <code>1</code></td><td>Initial <code>0</code></td><td><code>Unit / void</code> ↔ <code>Void / never</code></td></tr>
+        <tr><td>Monade</td><td>Comonade</td><td><code>flatMap</code> ↔ <code>extract / cobind</code></td></tr>
+        <tr><td>Adjunction <code>L ⊣ R</code></td><td>Adjunction <code>R^op ⊣ L^op</code></td><td><code>curry</code> ↔ <code>uncurry</code> (im Dual)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 9 ERKENNUNG ================= -->
+<section id="erkennung">
+  <div class="sec-head">
+    <div class="sec-num">09 / Cheatsheet</div>
+    <h2>Woran du das Pattern <em>im Code erkennst</em>.</h2>
+    <p class="lead">Die Tabelle ist die Kurzfassung der ganzen Seite: linke Spalte ist das, was du im Code siehst; rechte Spalte ist das kategorientheoretische Konstrukt. Wenn du nur eine Sache mitnimmst, dann diese Zuordnung.</p>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:18px">
+    <div class="box" style="padding:17px">
+      <div class="eyebrow" style="color:var(--gold)">1 · Komposition</div>
+      <p style="margin-top:0"><strong>Passt der Output zum Input?</strong> Dann kannst du verketten. Frage immer: Was ist hier <code>id</code>, und ist die Verkettung assoziativ?</p>
+    </div>
+    <div class="box" style="padding:17px">
+      <div class="eyebrow" style="color:var(--mint)">2 · Universalität</div>
+      <p style="margin-top:0"><strong>Gibt es genau einen Vermittler?</strong> Produkte, Coprodukte, Funktionstypen und Limits sind nicht durch Felder, sondern durch diese Eindeutigkeit definiert.</p>
+    </div>
+    <div class="box" style="padding:17px">
+      <div class="eyebrow" style="color:var(--violet)">3 · Natürlichkeit</div>
+      <p style="margin-top:0"><strong>Vertauscht es mit <code>map</code>?</strong> Eine Übersetzung zwischen Containern ist natürlich, wenn sie für jeden Typ funktioniert und nicht in den Typ hineinschaut.</p>
+    </div>
+    <div class="box" style="padding:17px">
+      <div class="eyebrow" style="color:var(--coral)">4 · Dualität</div>
+      <p style="margin-top:0"><strong>Was ist der duale Fall?</strong> Dreh alle Pfeile um: Produkt ↔ Coproduct, Pullback ↔ Pushout, Monade ↔ Comonade.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="min">
+      <thead><tr><th>Im Code siehst du …</th><th>Pattern</th><th>Konstrukt</th></tr></thead>
+      <tbody>
+        <tr><td><code>g(f(x))</code>, <code>pipe(f, g)</code>, <code>x.then(f).then(g)</code></td><td>Pfeile verketten</td><td>Komposition</td></tr>
+        <tr><td><code>[a, b]</code>, <code>{ id, name }</code>, <code>Promise.all</code></td><td>Zwei Dinge <em>und</em></td><td>Produkt <code>A × B</code></td></tr>
+        <tr><td><code>Either&lt;E, T&gt;</code>, <code>Result&lt;T, E&gt;</code>, <code>A | B</code>, <code>match</code></td><td>Zwei Dinge <em>oder</em></td><td>Coproduct <code>A + B</code></td></tr>
+        <tr><td><code>curry</code>, <code>a =&gt; b =&gt; f(a, b)</code>, Funktionen, die Funktionen zurückgeben</td><td>Argumente umklappen</td><td>Exponential / Adjunction</td></tr>
+        <tr><td><code>.map()</code>, <code>.then()</code>, <code>map(f, c)</code></td><td>Container mit Gesetz</td><td>Funktor</td></tr>
+        <tr><td>generische Transformation <code>F&lt;T&gt; → G&lt;T&gt;</code>, die <code>T</code> nicht anfasst</td><td>Übersetzen, das mit <code>map</code> vertauscht</td><td>Natürliche Transformation</td></tr>
+        <tr><td><code>flatMap</code>, <code>bind</code>, <code>then</code>, <code>andThen</code> für <code>A → M B</code></td><td>Effekt-Funktionen verketten</td><td>Monade / Kleisli</td></tr>
+        <tr><td><code>reduce</code>, <code>concat</code>, <code>empty</code>, <code>combine</code></td><td>Kombinieren mit neutralem Element</td><td>Monoid</td></tr>
+        <tr><td><code>Promise.all</code>, <code>zip</code>, <code>&lt;*&gt;</code></td><td>Unabhängige Effekte kombinieren</td><td>Monoidal / Applicative</td></tr>
+        <tr><td>SQL <code>JOIN</code>, Matching nach Schlüssel, <code>filter</code>/<code>where</code></td><td>Gemeinsame Bedingung</td><td>Pullback / Equalizer</td></tr>
+        <tr><td><code>merge</code>, <code>union</code>, Zusammenkleben über gemeinsamen Rand</td><td>Gluing</td><td>Pushout / Colimit</td></tr>
+        <tr><td><code>forall r. (A → r) → r</code>, CPS, <code>resolve</code>-Fortsetzungen</td><td>Ein Wert in seinen Beziehungen</td><td>Yoneda</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 10 GLOSSAR ================= -->
+<section id="glossar">
+  <div class="sec-head">
+    <div class="sec-num">10 / Glossar</div>
+    <h2>Die Begriffe <em>in einem Satz</em>.</h2>
+    <p class="lead">Schnellreferenz für die zweite Runde. Aufklappen, scannen, zurück in den Code.</p>
+  </div>
+  <details class="gloss-fam" open>
+    <summary>Grundbegriffe <span class="pill">14</span></summary>
+    <dl class="gloss">
+      <dt>Kategorie</dt><dd>Objekte + Pfeile + assoziative Komposition + Identitätspfeile.</dd>
+      <dt>Objekt</dt><dd>Ein Typ, eine Menge, ein Zustand — das, worüber Pfeile sprechen.</dd>
+      <dt>Pfeil / Morphismus</dt><dd>Eine strukturverträgliche Abbildung <code>A → B</code>: Funktion, Prozess, Interface.</dd>
+      <dt>Komposition</dt><dd><code>g ∘ f</code>: erst <code>f</code>, dann <code>g</code>; assoziativ.</dd>
+      <dt>Identität</dt><dd><code>id_A: A → A</code>; neutral für Komposition.</dd>
+      <dt>Isomorphismus</dt><dd>Pfeil mit beidseitigem Inversen; „bis auf Umbenennung dasselbe“.</dd>
+      <dt>Initial / Terminal</dt><dd>Initial: genau ein Pfeil <em>heraus</em> (<code>never</code>/<code>Void</code>). Terminal: genau ein Pfeil <em>hinein</em> (<code>Unit</code>/<code>void</code>).</dd>
+      <dt>Produkt <code>A × B</code></dt><dd>Paar/Record mit Projektionen; Universalität: genau ein Vermittler <code>X → A×B</code>.</dd>
+      <dt>Coproduct <code>A + B</code></dt><dd>Either/Union mit Injektionen; Universalität: genau ein <code>match</code> <code>A+B → X</code>.</dd>
+      <dt>Exponential <code>C^B</code></dt><dd>Der Typ der Funktionen <code>B → C</code>; <code>Hom(A×B,C) ≅ Hom(A,C^B)</code>.</dd>
+      <dt>Funktor</dt><dd>Abbildung zwischen Kategorien: Objekte → Objekte, Pfeile → Pfeile, erhält Komposition und <code>id</code>; im Code <code>map</code>/<code>then</code>.</dd>
+      <dt>Natürliche Transformation</dt><dd>Familie <code>α_A: F A → G A</code>, die mit jedem <code>map</code> kommutiert: <code>G(f)∘α_A = α_B∘F(f)</code>.</dd>
+      <dt>Monade</dt><dd>Endofunktor <code>M</code> mit <code>unit: A → M A</code> und <code>join: M(M A) → M A</code>; im Code <code>flatMap</code>.</dd>
+      <dt>Kleisli-Kategorie</dt><dd>Objekte wie gehabt, Pfeile <code>A → M B</code>; Komposition über <code>bind</code>.</dd>
+    </dl>
+  </details>
+  <details class="gloss-fam">
+    <summary>Limits, Monoide, Perspektive <span class="pill">12</span></summary>
+    <dl class="gloss">
+      <dt>Monoid <code>(M, ⊙, e)</code></dt><dd>Assoziative binäre Operation mit neutralem Element; Code: <code>reduce</code>/<code>concat</code>/<code>empty</code>.</dd>
+      <dt>Monoidal</dt><dd>Kategorie mit einem „Tensor“ zum Kombinieren; Code: Tupel, <code>zip</code>, <code>Promise.all</code>.</dd>
+      <dt>Pullback <code>X ×_A Y</code></dt><dd>Paare <code>(x,y)</code> mit <code>f(x)=g(y)</code>; Code: JOIN, Matching.</dd>
+      <dt>Pushout <code>X ⊔_A Y</code></dt><dd>X und Y entlang A kleben; Code: Merge, Union.</dd>
+      <dt>Equalizer</dt><dd>Objekt der <code>x</code> mit <code>f(x)=g(x)</code>; Code: <code>filter</code>/<code>where</code>.</dd>
+      <dt>Limit</dt><dd>Universelles Objekt über einem Diagramm: alle Wege kommutieren; Produkt, Equalizer, Pullback sind Limiten.</dd>
+      <dt>Colimit</dt><dd>Duales: universelles Objekt unter einem Diagramm; Coproduct, Coequalizer, Pushout.</dd>
+      <dt>Endofunktor</dt><dd>Funktor einer Kategorie in sich selbst; <code>Array</code>, <code>Option</code>, <code>Promise</code> als Typkonstruktoren.</dd>
+      <dt>Adjunction <code>L ⊣ R</code></dt><dd>Natürliche Bijektion <code>Hom(L A, B) ≅ Hom(A, R B)</code>; Currying ist der Parade-Fall.</dd>
+      <dt>Freier Funktor / Free ⊣ Forgetful</dt><dd><code>Array</code> als freies Monoid; <code>reduce</code> ist der universelle Pfeil in ein beliebiges Monoid.</dd>
+      <dt>Yoneda</dt><dd><code>A ≅ ∀r. (A → r) → r</code>; ein Objekt ist bestimmt durch alle Pfeile aus ihm heraus.</dd>
+      <dt>Dualität</dt><dd>Pfeile umdrehen: Produkt ↔ Coproduct, Pullback ↔ Pushout, Monade ↔ Comonade.</dd>
+    </dl>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <b>Kategorientheorie im Code — Die Patterns hinter den Konstrukten</b><br>
+      Eine praktische Einführung: jedes Konstrukt mit kommutierendem Diagramm, Code und Live-Labor. Die Diagramme sind Lesehilfen; sie ersetzen keine Formalisierung, sondern zeigen die universelle Eigenschaft.
+      <p style="margin-top:10px">Formeln via KaTeX (CDN). Interaktionen laufen komplett im Browser, ohne Netzwerk und ohne Bibliothek. Verwandte Seite: <a href="bewusstsein_second_stage.html">bewusstsein_second_stage.html</a>.</p>
+    </div>
+    <div>
+      <b>Lese-Tipp</b><br>
+      Wenn du nur fünf Minuten hast: <a href="#erkennung">09 Cheatsheet</a> lesen, dann <a href="#komposition">1</a> und <a href="#monade">4</a> öffnen. Wenn du ein Konstrukt im Code siehst, aber den Namen nicht kennst: Cheatsheet → Glossar → Pattern.
+      <p style="margin-top:10px" class="small">Stand: Dezember 2026 · Deutsch · eine HTML-Datei.</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof renderMathInElement !== "function") return;
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false},
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false,
+    ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+  });
+});
+</script>
+<script>(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number') return Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : String(v);
+    if (typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) return '[' + v.map(fmt).join(', ') + ']';
+    if (typeof v === 'object' && v.tag) return v.tag === 'None' ? 'None' : v.tag + '(' + fmt(v.value) + ')';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  function chip(v) { return el('span', 'chipval', v); }
+  function arrow() { return el('span', 'arrow', '→'); }
+  function ok(flag) { return el('span', flag ? 'ok' : 'bad', flag ? '✓' : '✗'); }
+
+  function row(parent, parts) {
+    const r = el('div', 'outrow');
+    parts.forEach(p => r.appendChild(typeof p === 'string' ? el('span', '', p) : p));
+    parent.appendChild(r);
+    return r;
+  }
+
+  function line(parent, text) {
+    parent.appendChild(el('div', '', text));
+  }
+
+  function empty(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  // ------------------------------------------------------------ tabs
+  document.querySelectorAll('.tabs').forEach(function (tabs) {
+    const panes = tabs.parentElement.querySelectorAll('.tabpane');
+    tabs.querySelectorAll('.tabbtn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tabs.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const target = btn.getAttribute('data-tab');
+        panes.forEach(p => { p.hidden = p.getAttribute('data-tab') !== target; });
+      });
+    });
+  });
+
+  // ------------------------------------------------------------ 1. Pipeline
+  const PIPE = {
+    trim: { label: 'trim()', fn: s => s.trim() },
+    parse: { label: 'Number()', fn: s => Number(s) },
+    double: { label: 'x * 2', fn: x => x * 2 },
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    toStr: { label: 'String()', fn: x => String(x) },
+    exclaim: { label: 'x + "!"', fn: x => String(x) + '!' },
+    upper: { label: 'toUpperCase()', fn: s => String(s).toUpperCase() }
+  };
+
+  function runPipe() {
+    const input = $('pipe-in').value;
+    const keys = ['pipe-f1', 'pipe-f2', 'pipe-f3'].map(id => $(id).value);
+    let v = input;
+    const steps = [{ label: 'input', value: input }];
+    keys.forEach(k => { v = PIPE[k].fn(v); steps.push({ label: PIPE[k].label, value: v }); });
+    const out = $('pipe-out');
+    empty(out);
+    line(out, 'pipe(' + keys.map(k => PIPE[k].label).join(', ') + ')(' + JSON.stringify(input) + ')');
+    const r = el('div', 'outrow');
+    steps.forEach((s, i) => {
+      if (i) r.appendChild(arrow());
+      r.appendChild(chip(fmt(s.value)));
+    });
+    out.appendChild(r);
+    const d = el('div', 'small muted');
+    d.style.marginTop = '6px';
+    d.textContent = 'Zwischenschritte: ' + steps.map(s => s.label + ' = ' + fmt(s.value)).join('  ·  ');
+    out.appendChild(d);
+  }
+
+  // ------------------------------------------------------------ 2. Product / Coproduct
+  const PROD_F = {
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    double: { label: 'x * 2', fn: x => x * 2 },
+    square: { label: 'x * x', fn: x => x * x },
+    negate: { label: '-x', fn: x => -x },
+    toString: { label: 'String(x)', fn: x => String(x) },
+    isEven: { label: 'x % 2 === 0', fn: x => x % 2 === 0 }
+  };
+  const PROD_G = {
+    double: { label: 'x * 2', fn: x => x * 2 },
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    square: { label: 'x * x', fn: x => x * x },
+    abs: { label: 'Math.abs(x)', fn: x => Math.abs(x) },
+    toString: { label: 'String(x)', fn: x => String(x) },
+    isOdd: { label: 'x % 2 !== 0', fn: x => x % 2 !== 0 }
+  };
+
+  function runProd() {
+    const x = Number($('prod-in').value);
+    const f = PROD_F[$('prod-f').value];
+    const g = PROD_G[$('prod-g').value];
+    const fx = f.fn(x), gx = g.fn(x);
+    const pair = [fx, gx];
+    const out = $('prod-out');
+    empty(out);
+    line(out, 'pair = (f, g) => x => [f(x), g(x)]');
+    const r1 = row(out, ['x = ', chip(fmt(x)), '  f(x) = ', chip(fmt(fx)), '  g(x) = ', chip(fmt(gx))]);
+    const r2 = row(out, ['⟨f, g⟩(x) = ', chip(fmt(pair))]);
+    const r3 = row(out, ['π₁ = ', chip(fmt(pair[0])), ' = f(x) ', ok(pair[0] === fx), '   π₂ = ', chip(fmt(pair[1])), ' = g(x) ', ok(pair[1] === gx)]);
+    void r1; void r2; void r3;
+  }
+
+  function runCoprod() {
+    const tag = $('cop-tag').value;
+    const raw = $('cop-val').value;
+    const out = $('cop-out');
+    empty(out);
+    const fmatch = () => {
+      if (tag === 'Left') {
+        const n = Number(raw);
+        return { tag: 'Left', value: n, result: n * 10, code: 'f(n) = n * 10' };
+      }
+      const s = String(raw);
+      return { tag: 'Right', value: s, result: s.length, code: 'g(s) = s.length' };
+    };
+    const r = fmatch();
+    line(out, 'match(e, f, g) = e.tag === "Left" ? f(e.value) : g(e.value)');
+    row(out, ['e = ', chip(r.tag + '(' + fmt(r.value) + ')')]);
+    row(out, ['match(e, f, g) = ', chip(fmt(r.result)), '   (' + r.code + ')']);
+  }
+
+  // ------------------------------------------------------------ 3. Functor
+  const FUN_F = {
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    double: { label: 'x * 2', fn: x => x * 2 },
+    square: { label: 'x * x', fn: x => x * x },
+    toString: { label: 'String(x)', fn: x => String(x) },
+    isEven: { label: 'x % 2 === 0', fn: x => x % 2 === 0 }
+  };
+  const Box = v => ({ kind: 'Box', tag: 'Box', value: v });
+  const Arr = v => ({ kind: 'Array', tag: 'Array', value: v });
+  const Some = v => ({ kind: 'Option', tag: 'Some', value: v });
+  const None = { kind: 'Option', tag: 'None', value: null };
+
+  function mapContainer(c, f) {
+    if (c.kind === 'Box') return Box(f(c.value));
+    if (c.kind === 'Array') return Arr(c.value.map(f));
+    if (c.kind === 'Option') return c.tag === 'None' ? None : Some(f(c.value));
+    return c;
+  }
+  function showContainer(c) {
+    if (c.kind === 'Box') return 'Box(' + fmt(c.value) + ')';
+    if (c.kind === 'Array') return '[' + c.value.map(fmt).join(', ') + ']';
+    if (c.kind === 'Option') return c.tag === 'None' ? 'None' : 'Some(' + fmt(c.value) + ')';
+    return fmt(c);
+  }
+  function eqContainer(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  function runFunctor() {
+    const kind = $('fun-box').value;
+    const x = Number($('fun-in').value);
+    const f = FUN_F[$('fun-f').value].fn;
+    let c;
+    if (kind === 'Box') c = Box(x);
+    else if (kind === 'Array') c = Arr([x, x + 1, x + 2]);
+    else if (kind === 'OptionSome') c = Some(x);
+    else c = None;
+    const mapped = mapContainer(c, f);
+    const out = $('fun-out');
+    empty(out);
+    line(out, 'map(f, container)');
+    row(out, ['Container: ', chip(showContainer(c))]);
+    row(out, ['f = ', chip(FUN_F[$('fun-f').value].label), '  →  map(f, c) = ', chip(showContainer(mapped))]);
+    const id = x => x;
+    const lawId = eqContainer(mapContainer(c, id), c);
+    const lawComp = eqContainer(mapContainer(c, x => f(f(x))), mapContainer(mapContainer(c, f), f));
+    row(out, ['Funktor-Gesetz 1: map(id) = id ', ok(lawId)]);
+    row(out, ['Funktor-Gesetz 2: map(f∘f) = map(f)∘map(f) ', ok(lawComp)]);
+  }
+
+  // ------------------------------------------------------------ 3b. Naturality
+  const NAT_F = {
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    double: { label: 'x * 2', fn: x => x * 2 },
+    toString: { label: 'String(x)', fn: x => String(x) },
+    isEven: { label: 'x % 2 === 0', fn: x => x % 2 === 0 }
+  };
+  function mapOption(o, f) { return o.tag === 'None' ? None : Some(f(o.value)); }
+  function toArray(o) { return o.tag === 'None' ? [] : [o.value]; }
+
+  function runNat() {
+    const tag = $('nat-tag').value;
+    const x = Number($('nat-in').value);
+    const f = NAT_F[$('nat-f').value].fn;
+    const o = tag === 'Some' ? Some(x) : None;
+    const path1 = toArray(mapOption(o, f));
+    const path2 = toArray(o).map(f);
+    const out = $('nat-out');
+    empty(out);
+    line(out, 'toArray(option.map(f))   ===   toArray(option).map(f)');
+    row(out, ['α_A: ', chip('Option → Array'), '   f: ', chip(NAT_F[$('nat-f').value].label)]);
+    row(out, ['Weg 1: map → toArray = ', chip(fmt(path1))]);
+    row(out, ['Weg 2: toArray → map = ', chip(fmt(path2))]);
+    row(out, ['natürlich? ', ok(JSON.stringify(path1) === JSON.stringify(path2))]);
+  }
+
+  // ------------------------------------------------------------ 4. Monad
+  function bindOpt(m, f) { return m.tag === 'None' ? None : f(m.value); }
+  const MON_STEPS = {
+    'mon-add': { label: 'addOne', fn: x => Some(x + 1) },
+    'mon-sqrt': { label: 'safeSqrt', fn: x => x < 0 ? None : Some(Math.sqrt(x)) },
+    'mon-log': { label: 'safeLog', fn: x => x <= 0 ? None : Some(Math.log(x)) },
+    'mon-recip': { label: 'safeRecip', fn: x => x === 0 ? None : Some(1 / x) }
+  };
+
+  function runMonad() {
+    const x = Number($('mon-in').value);
+    let cur = Some(x);
+    const trail = [{ label: 'start', opt: cur }];
+    const chosen = Object.keys(MON_STEPS).filter(id => $(id) && $(id).checked);
+    let stopped = false;
+    chosen.forEach(id => {
+      if (stopped) { trail.push({ label: MON_STEPS[id].label, opt: None, skipped: true }); return; }
+      cur = bindOpt(cur, MON_STEPS[id].fn);
+      trail.push({ label: MON_STEPS[id].label, opt: cur });
+      if (cur.tag === 'None') stopped = true;
+    });
+    const out = $('mon-out');
+    empty(out);
+    line(out, 'bind(m, f) = m.tag === "None" ? None : f(m.value)');
+    const r = el('div', 'outrow');
+    trail.forEach((t, i) => {
+      if (i) r.appendChild(arrow());
+      const node = chip(t.opt.tag === 'None' ? 'None' : 'Some(' + fmt(t.opt.value) + ')');
+      if (t.skipped) node.textContent = '∅ (übersprungen)';
+      r.appendChild(node);
+    });
+    out.appendChild(r);
+    const d = el('div', 'small muted');
+    d.style.marginTop = '6px';
+    d.textContent = 'Stationen: ' + trail.map(t => t.label + ' → ' + (t.opt.tag === 'None' ? 'None' : 'Some(' + fmt(t.opt.value) + ')')).join('  ·  ');
+    out.appendChild(d);
+    const final = trail[trail.length - 1].opt;
+    row(out, ['Ergebnis: ', chip(final.tag === 'None' ? 'None' : 'Some(' + fmt(final.value) + ')')]);
+  }
+
+  // ------------------------------------------------------------ 5. Monoid
+  const MONOIDS = {
+    string: {
+      label: 'String (Konkatenation)', parse: s => String(s), combine: (a, b) => a + b, empty: '',
+      show: v => JSON.stringify(v), defaults: ['foo', 'bar', 'baz']
+    },
+    sum: {
+      label: 'Summe (Zahlen)', parse: s => Number(s), combine: (a, b) => a + b, empty: 0,
+      show: v => fmt(v), defaults: ['3', '7', '5']
+    },
+    array: {
+      label: 'Array (Konkatenation)', parse: s => s.split(',').map(x => x.trim()).filter(x => x.length),
+      combine: (a, b) => a.concat(b), empty: [], show: v => fmt(v), defaults: ['1,2', '3', '4']
+    },
+    max: {
+      label: 'Max (Zahlen)', parse: s => Number(s), combine: (a, b) => Math.max(a, b), empty: -Infinity,
+      show: v => fmt(v), defaults: ['3', '7', '5']
+    }
+  };
+  function same(a, b) { return Array.isArray(a) ? JSON.stringify(a) === JSON.stringify(b) : Object.is(a, b); }
+
+  function setMonoidDefaults() {
+    const m = MONOIDS[$('monoid-kind').value];
+    $('monoid-a').value = m.defaults[0];
+    $('monoid-b').value = m.defaults[1];
+    $('monoid-c').value = m.defaults[2];
+  }
+  function runMonoid() {
+    const m = MONOIDS[$('monoid-kind').value];
+    const a = m.parse($('monoid-a').value), b = m.parse($('monoid-b').value), c = m.parse($('monoid-c').value);
+    const ab = m.combine(a, b), bc = m.combine(b, c);
+    const left = m.combine(ab, c), right = m.combine(a, bc);
+    const out = $('monoid-out');
+    empty(out);
+    line(out, 'reduce(combine, empty, [a, b, c])');
+    row(out, ['empty = ', chip(m.show(m.empty)), '   a = ', chip(m.show(a)), '   b = ', chip(m.show(b)), '   c = ', chip(m.show(c))]);
+    row(out, ['combine(a, b) = ', chip(m.show(ab))]);
+    row(out, ['(a ⊙ b) ⊙ c = ', chip(m.show(left)), '   a ⊙ (b ⊙ c) = ', chip(m.show(right)), '   assoziativ? ', ok(same(left, right))]);
+    row(out, ['e ⊙ a = ', chip(m.show(m.combine(m.empty, a))), '   a ⊙ e = ', chip(m.show(m.combine(a, m.empty))), '   neutral? ', ok(same(m.combine(m.empty, a), a) && same(m.combine(a, m.empty), a))]);
+    row(out, ['fold = ', chip(m.show([a, b, c].reduce(m.combine, m.empty)))]);
+  }
+
+  // ------------------------------------------------------------ 6. Pullback / Pushout
+  const USERS = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }, { id: 3, name: 'Linus' }];
+  const ORDERS = [{ id: 101, userId: 1, total: 50 }, { id: 102, userId: 2, total: 70 }, { id: 103, userId: 2, total: 20 }];
+
+  function runPull() {
+    const key = $('pull-key').value;
+    let f, g, label;
+    if (key === 'id-userId') { f = u => u.id; g = o => o.userId; label = 'users.id = orders.userId'; }
+    else if (key === 'id-id') { f = u => u.id; g = o => o.id; label = 'users.id = orders.id'; }
+    else { f = u => u.name; g = o => o.userId; label = 'users.name = orders.userId'; }
+    const pairs = [];
+    USERS.forEach(u => ORDERS.forEach(o => { if (f(u) === g(o)) pairs.push([u, o]); }));
+    const out = $('pull-out');
+    empty(out);
+    line(out, 'pullback(users, orders, f, g)  —  ' + label);
+    if (!pairs.length) {
+      row(out, ['Keine kompatiblen Paare. ', el('span', 'bad', '0 Treffer')]);
+    } else {
+      pairs.forEach(([u, o]) => {
+        row(out, [chip(u.name + ' (id ' + u.id + ')'), el('span', '', '↔'), chip('Order ' + o.id + ' (user ' + o.userId + ', total ' + o.total + ')')]);
+      });
+      row(out, [el('span', 'ok', pairs.length + ' kompatible Paare')]);
+    }
+  }
+
+  function runPush() {
+    const A = [1, 2, 3], B = [2, 3, 4], C = [2, 3];
+    const Q = Array.from(new Set([...A, ...B])).sort((a, b) => a - b);
+    const out = $('push-out');
+    empty(out);
+    line(out, 'pushout(X, Y, A)  —  X ∪ Y entlang A');
+    row(out, ['X = ', chip(fmt(A)), '   Y = ', chip(fmt(B)), '   A = ', chip(fmt(C)), '   Q = ', chip(fmt(Q))]);
+    row(out, ['i₁ ∘ f = i₂ ∘ g? ', el('span', 'ok', '✓  (2,3 werden identifiziert)')]);
+  }
+
+  // ------------------------------------------------------------ 7. Adjunction / Yoneda
+  const ADJ_F = {
+    add: { label: 'add(a, b) = a + b', fn: (a, b) => a + b },
+    mul: { label: 'mul(a, b) = a * b', fn: (a, b) => a * b },
+    max: { label: 'max(a, b)', fn: (a, b) => Math.max(a, b) },
+    pow: { label: 'pow(a, b)', fn: (a, b) => Math.pow(a, b) }
+  };
+  const curry = f => a => b => f(a, b);
+  const uncurry = g => (a, b) => g(a)(b);
+  const id = x => x;
+
+  function runAdj() {
+    const a = Number($('adj-a').value), b = Number($('adj-b').value);
+    const f = ADJ_F[$('adj-f').value].fn;
+    const cf = curry(f);
+    const out = $('adj-out');
+    empty(out);
+    line(out, 'curry(f)(a)(b)  ===  f(a, b)  ===  uncurry(curry(f))(a, b)');
+    row(out, ['f(a, b) = ', chip(fmt(f(a, b)))]);
+    row(out, ['curry(f)(a)(b) = ', chip(fmt(cf(a)(b)))]);
+    row(out, ['uncurry(curry(f))(a, b) = ', chip(fmt(uncurry(cf)(a, b)))]);
+    row(out, ['Bijektion? ', ok(f(a, b) === cf(a)(b) && cf(a)(b) === uncurry(cf)(a, b))]);
+  }
+
+  const YON_F = {
+    inc: { label: 'x + 1', fn: x => x + 1 },
+    double: { label: 'x * 2', fn: x => x * 2 },
+    square: { label: 'x * x', fn: x => x * x },
+    toString: { label: 'String(x)', fn: x => String(x) },
+    isEven: { label: 'x % 2 === 0', fn: x => x % 2 === 0 }
+  };
+  const yoneda = a => f => f(a);
+  const unYoneda = y => y(id);
+
+  function runYon() {
+    const a = Number($('yon-a').value);
+    const f = YON_F[$('yon-f').value].fn;
+    const out = $('yon-out');
+    empty(out);
+    line(out, 'yoneda(a)(f) = f(a)   ·   unYoneda(yoneda(a)) = yoneda(a)(id) = a');
+    row(out, ['a = ', chip(fmt(a)), '   f = ', chip(YON_F[$('yon-f').value].label)]);
+    row(out, ['yoneda(a)(f) = ', chip(fmt(yoneda(a)(f))), '   f(a) = ', chip(fmt(f(a))), ' ', ok(yoneda(a)(f) === f(a))]);
+    row(out, ['yoneda(a)(id) = ', chip(fmt(yoneda(a)(id))), '   unYoneda(...) = ', chip(fmt(unYoneda(yoneda(a)))), ' ', ok(yoneda(a)(id) === a)]);
+  }
+
+  // ------------------------------------------------------------ dual toggle
+  const dualBtn = $('dual-btn');
+  if (dualBtn) {
+    dualBtn.addEventListener('click', function () {
+      const p = $('dual-prod'), c = $('dual-coprod');
+      const showCoprod = p.hidden;
+      p.hidden = !showCoprod;
+      c.hidden = showCoprod;
+      dualBtn.textContent = showCoprod ? 'Pfeile umdrehen: zurück zum Produkt' : 'Pfeile umdrehen: Produkt ↔ Coproduct';
+    });
+  }
+
+  // ------------------------------------------------------------ wire up
+  const bind = (id, ev, fn) => { const n = $(id); if (n) n.addEventListener(ev, fn); };
+
+  bind('pipe-run', 'click', runPipe);
+  bind('pipe-in', 'input', runPipe);
+  ['pipe-f1', 'pipe-f2', 'pipe-f3'].forEach(id => bind(id, 'change', runPipe));
+
+  bind('prod-run', 'click', runProd);
+  ['prod-in', 'prod-f', 'prod-g'].forEach(id => bind(id, 'change', runProd));
+  bind('cop-run', 'click', runCoprod);
+  ['cop-tag', 'cop-val'].forEach(id => bind(id, 'change', runCoprod));
+
+  bind('fun-run', 'click', runFunctor);
+  ['fun-box', 'fun-in', 'fun-f'].forEach(id => bind(id, 'change', runFunctor));
+
+  bind('nat-run', 'click', runNat);
+  ['nat-tag', 'nat-in', 'nat-f'].forEach(id => bind(id, 'change', runNat));
+
+  bind('mon-run', 'click', runMonad);
+  ['mon-in', 'mon-add', 'mon-sqrt', 'mon-log', 'mon-recip'].forEach(id => bind(id, 'change', runMonad));
+
+  bind('monoid-run', 'click', runMonoid);
+  ['monoid-kind', 'monoid-a', 'monoid-b', 'monoid-c'].forEach(id => bind(id, 'change', runMonoid));
+  bind('monoid-kind', 'change', function () { setMonoidDefaults(); runMonoid(); });
+
+  bind('pull-run', 'click', runPull);
+  bind('pull-key', 'change', runPull);
+  bind('push-run', 'click', runPush);
+
+  bind('adj-run', 'click', runAdj);
+  ['adj-a', 'adj-b', 'adj-f'].forEach(id => bind(id, 'change', runAdj));
+  bind('yon-run', 'click', runYon);
+  ['yon-a', 'yon-f'].forEach(id => bind(id, 'change', runYon));
+
+  // initial run
+  const runs = [runPipe, runProd, runCoprod, runFunctor, runNat, runMonad, runMonoid, runPull, runPush, runAdj, runYon];
+  runs.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+})();
+</script>
+</body>
+</html>

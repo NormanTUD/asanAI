@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die innere Welt — Newman, Spencer-Brown, HoTT und der Kopf</title>
+<meta name="description" content="Ein interaktives Observatorium: Wie aus der realen Welt ein inneres Modell wird — mit Spencer-Browns Unterscheidung, Newmans willkürlichen Isomorphismen, Taxonomie und Ontologie, Poincaré-Räumen und HoTT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>/* ============================================================
+   Die innere Welt — Observatorium
+   ============================================================ */
+:root{
+  --bg:#05040a; --bg2:#0b0916; --ink:#f7f1e8; --muted:#b9b0cc; --dim:#817896;
+  --gold:#f6c56f; --amber:#ffad5c; --coral:#ff8a74; --violet:#b393ff;
+  --cyan:#72e3f2; --mint:#8ff0c2; --blue:#7fa9ff; --rose:#ff6c9e;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --glass:rgba(16,14,30,.68); --glass2:rgba(9,8,18,.86);
+  --maxw:1260px; --r:26px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.66; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-3; pointer-events:none;
+  background:
+    radial-gradient(1100px 720px at 86% -8%,rgba(114,227,242,.13),transparent 62%),
+    radial-gradient(900px 720px at -10% 34%,rgba(179,147,255,.11),transparent 65%),
+    radial-gradient(1000px 760px at 52% 112%,rgba(246,197,111,.07),transparent 66%),
+    linear-gradient(180deg,#06050c 0%,#05040a 55%,#070611 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+::selection{background:rgba(246,197,111,.28);color:#fff}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--cyan)}
+strong{color:#fff;font-weight:700}
+em{font-style:italic}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:var(--gold)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,3.4vw,40px)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(78vh,760px);display:flex;align-items:center;padding:clamp(64px,9vw,120px) 0 60px;overflow:hidden}
+.hero::before{
+  content:""; position:absolute; right:-6vw; top:8%; width:min(62vw,780px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 42% 42%,rgba(114,227,242,.14),transparent 58%),
+             radial-gradient(circle at 68% 62%,rgba(179,147,255,.12),transparent 56%);
+  filter:blur(6px); pointer-events:none;
+}
+.hero::after{
+  content:""; position:absolute; right:6%; top:22%; width:min(40vw,500px); aspect-ratio:1; border-radius:50%;
+  border:1px solid rgba(255,255,255,.06); pointer-events:none;
+  box-shadow:0 0 0 44px rgba(255,255,255,.014),0 0 0 88px rgba(255,255,255,.008);
+}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(246,197,111,.3);background:rgba(246,197,111,.055);padding:7px 13px;border-radius:999px;margin-bottom:24px}
+.kicker i{display:block;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;font-size:clamp(50px,9vw,118px);line-height:.94;letter-spacing:-.02em;max-width:1050px;position:relative;z-index:2}
+h1 em{font-style:italic;color:var(--cyan);text-shadow:0 0 42px rgba(114,227,242,.25)}
+.lede{position:relative;z-index:2;max-width:780px;margin-top:26px;font-size:clamp(17px,2vw,20.5px);color:#ddd6ea}
+.hero-note{position:relative;z-index:2;max-width:760px;margin-top:16px;color:var(--muted);font-size:14.5px}
+.hero-actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:700;color:#17120a;background:var(--gold);border:0;border-radius:999px;padding:12px 18px;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{background:#ffd991;transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn.ghost:hover{background:rgba(255,255,255,.06)}
+.hero-stats{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:36px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.hero-stats b{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:28px;font-weight:400;letter-spacing:0;color:var(--cyan);line-height:1;margin-bottom:4px}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;z-index:60;background:rgba(5,4,10,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{white-space:nowrap;font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:9px;border:1px solid transparent}
+nav.toc a:hover{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line)}
+
+main{padding-bottom:40px}
+section{padding:clamp(44px,6vw,82px) 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.sec-head{margin-bottom:26px;max-width:980px}
+.sec-num{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;font-size:clamp(32px,4.6vw,56px);line-height:1.04;letter-spacing:-.012em}
+h2 em{font-style:italic;color:var(--cyan)}
+h3{font-size:19px;line-height:1.28;margin-bottom:4px;color:#fff}
+p{margin-top:12px;color:#d5cee2}
+.muted{color:var(--muted)} .small{font-size:14px}
+.lead{font-size:17.5px;color:#ddd6ea;max-width:980px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{border:1px solid var(--line);background:var(--glass);border-radius:22px;padding:22px}
+.card h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px}
+.card p{font-size:14.6px}
+.eyebrow{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.note{border-left:3px solid var(--gold);background:rgba(246,197,111,.055);padding:14px 16px;border-radius:0 14px 14px 0;margin-top:18px;color:#e5deef;font-size:14.6px}
+.note.cy{border-color:var(--cyan);background:rgba(114,227,242,.055)}
+.note.vi{border-color:var(--violet);background:rgba(179,147,255,.055)}
+.note.mi{border-color:var(--mint);background:rgba(143,240,194,.055)}
+.note.co{border-color:var(--coral);background:rgba(255,138,116,.055)}
+
+/* ---------- observatory ---------- */
+#observatory{padding-top:clamp(28px,4vw,58px)}
+.obs-stage{
+  position:relative; height:clamp(640px,78vh,830px); border:1px solid var(--line); border-radius:36px;
+  background:
+    radial-gradient(700px 500px at 78% 44%,rgba(114,227,242,.075),transparent 62%),
+    radial-gradient(620px 520px at 22% 48%,rgba(246,197,111,.055),transparent 60%),
+    linear-gradient(180deg,rgba(14,12,27,.88),rgba(5,4,11,.94));
+  box-shadow:0 40px 120px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+  overflow:hidden; display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:clamp(14px,2.4vw,30px); padding:clamp(18px,2.4vw,32px);
+}
+.obs-stage::before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:1; opacity:.55;
+  background:
+    radial-gradient(600px 280px at 20% 12%,rgba(255,255,255,.045),transparent 60%),
+    radial-gradient(500px 400px at 85% 80%,rgba(179,147,255,.05),transparent 60%);
+}
+.obs-stage::after{
+  content:""; position:absolute; left:50%; top:8%; bottom:8%; width:1px; pointer-events:none; z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.1),transparent);
+}
+.stage-tag{position:absolute; z-index:6; top:18px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
+.stage-tag.left{left:24px} .stage-tag.right{right:24px;text-align:right}
+.world-panel{position:relative; z-index:4; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:12px}
+.world-frame{position:relative; width:100%; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 24px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(246,197,111,.08); transition:box-shadow .4s,filter .4s}
+.world-frame.dim{filter:saturate(.65) brightness(.78)}
+.world-frame img{width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; filter:saturate(.95) contrast(1.04) brightness(.93)}
+.world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 48%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.06),rgba(5,4,10,.26))}
+.world-boxes{position:absolute; inset:0; z-index:3}
+.wbox{position:absolute; border:1.4px solid var(--boxc,var(--gold)); border-radius:10px; background:rgba(6,5,13,.12); box-shadow:0 0 0 1px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.08); cursor:pointer; transition:background .25s, box-shadow .25s, opacity .4s, transform .25s; transform-origin:center}
+.wbox:hover{background:rgba(255,255,255,.06); box-shadow:0 0 26px color-mix(in srgb,var(--boxc,var(--gold)) 38%,transparent)}
+.wbox.selected{background:rgba(246,197,111,.09); box-shadow:0 0 0 2px rgba(255,255,255,.18), 0 0 40px color-mix(in srgb,var(--boxc,var(--gold)) 55%,transparent); animation:pickPulse 2.4s ease-in-out infinite}
+.wbox.user{border-style:dashed; background:rgba(179,147,255,.08)}
+.wbox.hidden{opacity:0; pointer-events:none}
+.wbox .wlabel{position:absolute; left:6px; top:6px; z-index:4; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; line-height:1; letter-spacing:.02em; padding:5px 8px; border-radius:999px; color:#fff; background:rgba(5,4,10,.78); border:1px solid color-mix(in srgb,var(--boxc,var(--gold)) 55%,transparent); backdrop-filter:blur(8px); white-space:nowrap; pointer-events:none; text-shadow:0 1px 3px #000}
+.wbox.outside .wlabel{left:calc(100% + 8px); top:50%; transform:translateY(-50%)}
+.wbox.outside.left .wlabel{left:auto; right:calc(100% + 8px)}
+.wbox.tiny{border-radius:50%; min-width:8px; min-height:8px}
+.wbox.tiny .wlabel{font-size:10px}
+.wbox.selected .wlabel{background:rgba(246,197,111,.95); color:#17120a; text-shadow:none; border-color:var(--gold)}
+.scene-tabs{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.scene-tab{font:inherit; font-size:11.5px; padding:6px 11px; border-radius:999px; border:1px solid var(--line2); background:transparent; color:var(--muted); cursor:pointer}
+.scene-tab.on{background:rgba(114,227,242,.14); border-color:rgba(114,227,242,.6); color:#dffcff}
+.scene-meta{font-size:11px; color:var(--dim); line-height:1.45; margin-top:2px}
+.scene-meta a{color:var(--muted); text-decoration:underline; text-decoration-color:rgba(255,255,255,.2); text-underline-offset:2px}
+
+.head-panel{position:relative; z-index:4; min-width:0; height:100%; display:flex; align-items:center; justify-content:center}
+.head-inner{position:relative; width:100%; height:100%; min-width:0}
+.head-inner::before{content:""; position:absolute; inset:8% 12%; border-radius:50%; background:radial-gradient(circle at 50% 42%,rgba(114,227,242,.1),rgba(179,147,255,.045) 45%,transparent 70%); filter:blur(10px); pointer-events:none}
+.head-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.head-svg .head-fill{fill:rgba(179,147,255,.025)}
+.head-svg .head-glow{fill:none; stroke:rgba(114,227,242,.16); stroke-width:10; filter:blur(10px)}
+.head-svg .head-line{fill:none; stroke:url(#headGrad); stroke-width:1.15; opacity:.9}
+.head-svg .head-innerline{fill:none; stroke:rgba(255,255,255,.07); stroke-width:1}
+#mind-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:2; cursor:default}
+#suture-canvas{position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none}
+.head-label{position:absolute; z-index:6; left:0; top:0; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
+.head-hint{position:absolute; z-index:7; left:50%; bottom:0; transform:translateX(-50%); max-width:min(92%,520px); text-align:center; font-size:12px; color:var(--muted); background:rgba(5,4,11,.66); border:1px solid var(--line); border-radius:999px; padding:7px 13px; backdrop-filter:blur(10px); transition:opacity .3s, transform .3s; opacity:.9; pointer-events:none}
+.head-hint strong{color:#fff}
+
+/* draw mode */
+.world-frame.draw-mode{cursor:crosshair; box-shadow:0 0 0 2px rgba(179,147,255,.45), 0 0 50px rgba(179,147,255,.16)}
+.draw-layer{position:absolute; inset:0; z-index:6; cursor:crosshair}
+.draw-rect{position:absolute; border:1.6px dashed var(--violet); background:rgba(179,147,255,.12); border-radius:8px; pointer-events:none}
+.draw-form{display:none; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; padding:12px 14px; border:1px solid var(--line2); border-radius:16px; background:var(--glass)}
+.draw-form.on{display:flex}
+.draw-form label{display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim)}
+.draw-form input{font:inherit; font-size:13.5px; color:var(--ink); background:rgba(5,4,10,.85); border:1px solid var(--line2); border-radius:10px; padding:8px 10px; width:160px}
+
+/* chapter caption */
+.obs-caption{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; margin-top:16px; padding:18px 22px; border:1px solid var(--line); border-radius:22px; background:linear-gradient(180deg,rgba(16,14,30,.72),rgba(7,6,14,.86))}
+.chapter-num{font-family:"Instrument Serif",Georgia,serif; font-size:54px; line-height:.85; color:var(--cyan); min-width:84px; text-align:center; text-shadow:0 0 30px rgba(114,227,242,.2)}
+.chapter-body h3{font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:25px; margin:0 0 4px}
+.chapter-body p{margin:0; font-size:14.5px; color:#d5cee2; max-width:980px}
+.chapter-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px}
+.chip{display:inline-flex; align-items:center; gap:6px; font-size:10.5px; letter-spacing:.04em; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:rgba(255,255,255,.025)}
+.chip b{color:var(--ink);font-weight:600}
+
+/* controls */
+.obs-controls{display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; align-items:center}
+.control-group{display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid var(--line); border-radius:999px; background:rgba(12,10,24,.58); flex-wrap:wrap}
+.control-label{font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--dim); padding-left:3px}
+.seg{font:inherit; font-size:11.5px; padding:6px 9px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--muted); cursor:pointer; transition:background .2s,color .2s,border .2s}
+.seg:hover{color:#fff;background:rgba(255,255,255,.055)}
+.seg.on{background:var(--cyan); color:#061016; font-weight:700}
+.control-group button.act{font:inherit; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:999px; border:1px solid rgba(246,197,111,.32); background:rgba(246,197,111,.1); color:var(--gold); cursor:pointer}
+.control-group button.act:hover{background:rgba(246,197,111,.2)}
+.control-group button.act.on{background:var(--gold); color:#17120a}
+.control-group input[type=range]{width:120px; accent-color:var(--cyan)}
+.mono-val{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--cyan); min-width:34px; text-align:right}
+.chapter-btns{display:flex; flex-wrap:wrap; gap:5px}
+.chbtn{width:28px; height:28px; border-radius:50%; border:1px solid var(--line2); background:transparent; color:var(--muted); font:inherit; font-size:11px; font-weight:700; cursor:pointer}
+.chbtn:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.chbtn.on{background:var(--cyan); border-color:var(--cyan); color:#061016}
+.obs-legend{display:flex; flex-wrap:wrap; gap:14px 22px; margin-top:14px; font-size:11px; color:var(--dim)}
+.obs-legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{display:inline-block; width:20px; height:2px; border-radius:2px; background:var(--cyan)}
+.swatch.dash{background:repeating-linear-gradient(90deg,var(--gold) 0 4px,transparent 4px 8px)}
+.swatch.dot{width:10px;height:10px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet)}
+
+/* below content */
+.scroll-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px}
+.source-list{list-style:none; display:grid; gap:10px; margin-top:14px}
+.source-list li{font-size:13.2px; color:#cfc8de; padding-left:18px; position:relative}
+.source-list li::before{content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--cyan); opacity:.75}
+.source-list a{color:var(--muted); text-decoration:underline; text-decoration-color:rgba(255,255,255,.18); text-underline-offset:2px}
+.source-list a:hover{color:var(--cyan)}
+.caveat{border:1px solid rgba(255,138,116,.25); background:rgba(255,138,116,.045); border-radius:18px; padding:18px 20px; margin-top:18px}
+.caveat b{color:var(--coral)}
+footer{border-top:1px solid var(--line); padding:34px 0 60px; color:var(--dim); font-size:12.5px}
+.footer-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:24px}
+footer b{color:var(--muted)}
+
+/* math */
+.math{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.math .katex{font-size:1.02em;color:inherit}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@keyframes pickPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 34px color-mix(in srgb,var(--boxc,var(--gold)) 42%,transparent)}50%{box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 62px color-mix(in srgb,var(--boxc,var(--gold)) 70%,transparent)}}
+@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* responsive */
+@media(max-width:980px){
+  .obs-stage{grid-template-columns:1fr; height:auto; min-height:0; padding:20px; gap:18px}
+  .obs-stage::after{display:none}
+  .world-panel{order:1}
+  .head-panel{order:2; height:560px}
+  .head-inner{height:560px}
+  .world-frame{max-width:620px; margin:0 auto}
+  .stage-tag.right{display:none}
+  .head-label{left:6px}
+}
+@media(max-width:620px){
+  .obs-caption{grid-template-columns:1fr;gap:8px}
+  .chapter-num{text-align:left;font-size:40px}
+  .obs-controls{gap:7px}
+  .control-group{padding:5px 8px}
+  .head-panel,.head-inner{height:480px}
+  .hero{min-height:auto;padding-top:78px}
+  .footer-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* extra atmosphere */
+.hero::before{animation:auraPulse 18s ease-in-out infinite}
+.head-svg{animation:headBreathe 13s ease-in-out infinite;transform-origin:50% 44%}
+.head-inner::before{animation:innerPulse 9s ease-in-out infinite}
+@keyframes auraPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes headBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@keyframes innerPulse{0%,100%{opacity:.7}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><i></i> Ein interaktives Observatorium</div>
+    <h1>Die <em>innere</em><br>Welt.</h1>
+    <p class="lede">Die Welt da draußen ist zu groß, zu interconnected, zu viel. Im Kopf wird daraus eine Struktur, die man fassen kann: ein Rauspicken, ein Name, eine Linie, eine Taxonomie, eine Ontologie — und die Frage, warum diese Zuordnung niemals selbstverständlich ist.</p>
+    <p class="hero-note">Kein Gehirn, kein Gore. Nur ein Kopf, ein Feld aus Aktivierung, eine reale Szene — und ein Graph, der sich bewegt, wenn du hinsiehst.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#observatory">Das Observatorium öffnen</a>
+      <a class="btn ghost" href="#notizen">Die Ideen dahinter</a>
+    </div>
+    <div class="hero-stats">
+      <span><b>1928</b>Newman</span>
+      <span><b>1969</b>Spencer-Brown</span>
+      <span><b>2013</b>HoTT</span>
+      <span><b>1</b>Kopf, kein Gehirn</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <div class="wrap">
+    <a href="#observatory">00 Observatorium</a>
+    <a href="#kapitel">Kapitel</a>
+    <a href="#notizen">01 Ideen</a>
+    <a href="#hott">02 HoTT</a>
+    <a href="#quellen">03 Quellen &amp; Lizenzen</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="observatory">
+  <div class="sec-head">
+    <div class="sec-num">00 / Das Observatorium</div>
+    <h2>Links die Welt. <em>Rechts</em> der Kopf.</h2>
+    <p class="lead">Klicke durch die Kapitel oder lass es laufen. Die Kästchen links sind Detektionen einer realen Szene; rechts entsteht ein Graph, der nicht Abbild ist, sondern Auswahl: eine Taxonomie, eine Ontologie, eine bewegbare Struktur. Die gestrichelten Linien dazwischen sind die Setzung — und der Ort, an dem das Newman-Problem sichtbar wird.</p>
+  </div>
+
+  <div class="obs-stage" id="stage">
+    <div class="stage-tag left">WELT · Detektionen</div>
+    <div class="stage-tag right">KOPF · innen</div>
+
+    <div class="world-panel">
+      <div class="world-frame" id="world-frame">
+        <img id="scene-img" src="innere_welt_street.jpg" alt="Reale Szene mit Mensch, Katze und Objekten">
+        <div class="world-boxes" id="world-boxes"></div>
+        <div class="draw-layer" id="draw-layer" hidden></div>
+      </div>
+      <div class="scene-tabs" role="group" aria-label="Weltfenster">
+        <button class="scene-tab on" data-scene="A">Szene A · Straße</button>
+        <button class="scene-tab" data-scene="B">Szene B · Katze zwischen Steinen</button>
+      </div>
+      <div class="scene-meta" id="scene-meta"></div>
+    </div>
+
+    <div class="head-panel" id="head-panel">
+      <div class="head-inner" id="head-inner">
+        <svg class="head-svg" viewBox="0 0 600 760" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#72e3f2" stop-opacity=".85"/>
+              <stop offset=".52" stop-color="#b393ff" stop-opacity=".75"/>
+              <stop offset="1" stop-color="#f6c56f" stop-opacity=".7"/>
+            </linearGradient>
+          </defs>
+          <path class="head-fill" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
+          <path class="head-glow" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
+          <path class="head-line" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
+          <path class="head-innerline" d="M160 288 C160 175 215 108 300 92 C385 108 440 175 440 288"/>
+        </svg>
+        <canvas id="mind-canvas"></canvas>
+        <div class="head-label">KOPF · angedeutet</div>
+        <div class="head-hint" id="head-hint">Die innere Struktur beginnt zu atmen.</div>
+      </div>
+    </div>
+
+    <canvas id="suture-canvas"></canvas>
+  </div>
+
+  <div class="obs-caption">
+    <div class="chapter-num" id="chapter-num">00</div>
+    <div class="chapter-body">
+      <h3 id="chapter-title">Die Welt ist zu viel</h3>
+      <p id="chapter-text">Links die reale Szene. Rechts nur die Andeutung eines Kopfes. Noch ist nichts isoliert, nichts benannt, nichts verbunden.</p>
+      <div class="chapter-meta" id="chapter-meta"></div>
+    </div>
+  </div>
+
+  <div class="obs-controls" id="obs-controls">
+    <div class="control-group">
+      <span class="control-label">Kapitel</span>
+      <div class="chapter-btns" id="chapter-btns"></div>
+    </div>
+    <div class="control-group">
+      <button class="act" id="prev-btn" aria-label="Vorheriges Kapitel">←</button>
+      <button class="act" id="next-btn" aria-label="Nächstes Kapitel">→</button>
+      <button class="act" id="auto-btn">Autoplay</button>
+      <button class="act" id="reset-btn">Reset</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Kanten</span>
+      <button class="seg on" data-edges="taxonomy">Taxonomie</button>
+      <button class="seg" data-edges="ontology">Ontologie</button>
+      <button class="seg" data-edges="both">Beides</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Raum</span>
+      <button class="seg on" data-layout="linear">gerade</button>
+      <button class="seg" data-layout="curved">gekrümmt</button>
+      <button class="seg" data-layout="poincare">Poincaré</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Newman</span>
+      <button class="act" id="shuffle-btn">Permutieren</button>
+      <button class="act" id="anchor-btn">Anker</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Homotopie</span>
+      <input type="range" id="homotopy-slider" min="0" max="1" step="0.001" value="0" aria-label="Homotopie-Regler">
+      <span class="mono-val" id="homotopy-val">0.00</span>
+    </div>
+    <div class="control-group">
+      <button class="act" id="draw-btn">Eigene Unterscheidung</button>
+    </div>
+  </div>
+
+  <div class="draw-form" id="draw-form">
+    <label>Name <input type="text" id="draw-name" value="Stein" maxlength="40"></label>
+    <button class="act" id="draw-add">Hinzufügen</button>
+    <button class="act" id="draw-cancel">Abbrechen</button>
+    <span class="small muted">Ziehe zuerst einen Rahmen im Weltfenster auf.</span>
+  </div>
+
+  <div class="obs-legend">
+    <span><i class="swatch"></i> Taxonomie (is-a)</span>
+    <span><i class="swatch dash"></i> Ontologie (neben / sitzt-auf)</span>
+    <span><i class="swatch dot"></i> Typ / Rolle im Kopf</span>
+    <span>gestrichelte Linie außen = Zuordnung Welt → Rolle</span>
+  </div>
+</section>
+
+<section id="kapitel">
+  <div class="sec-head">
+    <div class="sec-num">01 / Was passiert</div>
+    <h2>Der Weg in <em>sieben</em> Bewegungen.</h2>
+    <p class="lead">Die Erzählung ist absichtlich langsam an einer Stelle: Die Taxonomie wächst nicht sofort. „Lebewesen“ erscheint erst, wenn die verbindenden Bäume gemalt sind — etwa nach zehn Sekunden.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="eyebrow">Spencer-Brown</div>
+      <h3>Eine Unterscheidung ziehen</h3>
+      <p>„We cannot make an indication without drawing a distinction.“ Ein Rahmen um die Katze, ein Name — und schon ist die Welt in „Katze“ und „nicht Katze“ geteilt. Die innere Welt beginnt nicht mit einem Abbild, sondern mit einem Schnitt.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Newman 1928</div>
+      <h3>Die Zuordnung ist frei</h3>
+      <p>Eine Struktur \(W=(D,R_W)\) und eine Menge \(C\) mit \(|C|=|D|\): Jede Bijektion \(f:C\to D\) definiert eine passende Relation \(R=f^*R_W\). Die Struktur sagt nur, dass es genug Elemente gibt — nicht, welches Weltobjekt welche Rolle spielt. Erst ein Anker (eine R-Eigenschaft) bindet.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Kopf, nicht Gehirn</div>
+      <h3>Aktivierung ohne Anatomie</h3>
+      <p>Der Kopf bleibt eine Kontur. Was innen schwebt, ist ein Graph aus Punkten, Kanten und Attraktoren — eine Metapher für Aktivierungsmuster, nicht für Hirnregionen. Kein Blut, keine Schnitte, keine Organe.</p>
+    </div>
+  </div>
+</section>
+
+<section id="notizen">
+  <div class="sec-head">
+    <div class="sec-num">02 / Die Ideen dahinter</div>
+    <h2>Was die Animation <em>behauptet</em> — und was nicht.</h2>
+    <p class="lead">Die Seite ist kein Beweis. Sie ist eine visuelle Rekonstruktion von vier Ideen, die zusammengenommen erklären, warum das innere Bild so klar wirkt und gleichzeitig so fragil ist.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="eyebrow">1 · Struktur</div>
+      <h3>Taxonomie und Ontologie</h3>
+      <p>Taxonomie ist der Baum der Oberbegriffe: Katze → Säugetier → Tier → Lebewesen. Ontologie ist das Geflecht der Relationen: Katze sitzt auf Stein, Flasche steht neben Hydrant, Katze neben Mensch. Der Umschalter zeigt, dass beides verschiedene Organisationen desselben Materials sind.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">2 · Referenz</div>
+      <h3>Das Rosetta-Stein-Problem</h3>
+      <p>Selbst wenn die Struktur feststeht, bleibt offen, welcher Knoten welcher erlebten Qualität entspricht. Newman zeigt die radikale Version: Die Strukturbehauptung ist erfüllbar, sobald die Mächtigkeit stimmt. Die Linien zwischen Welt und Kopf sind der Ort, an dem Referenz passiert — oder fehlt.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">3 · Raum</div>
+      <h3>Krümmung und Poincaré</h3>
+      <p>Derselbe Graph kann gerade, auf einer gekrümmten Fläche oder im Poincaré-Disk liegen. Hyperbolische Räume werden nach außen „unendlich“; tiefe Taxonomien passen dort mit wenig Verzerrung hinein. Die Metrik ändert sich, die Knoten bleiben.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">4 · Bewegung</div>
+      <h3>Strukturen als Pfade</h3>
+      <p>Im Geist der Homotopy Type Theory: Typen sind Räume, Identitäten sind Pfade, äquivalente Strukturen sind identisch (Univalenz). Der Homotopie-Regler morpht die Taxonomie in ein Netzwerk — als Bild dafür, dass Struktur nicht starr ist, sondern ein Raum möglicher Umformungen.</p>
+    </div>
+  </div>
+  <div class="note vi"><b>Ehrlich bleiben.</b> Eine kanonische, peer-reviewte „HoTT-Theorie des Bewusstseins“, die Gedanken buchstäblich als Homotopie-Typen beschreibt, konnten wir nicht verifizieren. Die Seite nutzt HoTT als <em>formale Linse</em> — nicht als etablierte Bewusstseinstheorie. Die stärksten echten Anschlüsse: Corfield zu Struktur und Begriffen, Thomas/Tsementzis/Angere zum Strukturalismus, Tsuchiya &amp; Saigo zur Yoneda-Beziehung, Prentner zur Topologie phänomenaler Räume, Manin zu neuronalen Codes und Homotopie-Typen.</div>
+</section>
+
+<section id="hott">
+  <div class="sec-head">
+    <div class="sec-num">03 / HoTT</div>
+    <h2>Typen sind <em>Räume</em>. Identität ist ein <em>Pfad</em>.</h2>
+    <p class="lead">HoTT liest Typen als Räume, Terme als Punkte und Identitätsbeweise als Pfade. Zwei Strukturen sind äquivalent, wenn es eine Bijektion gibt, die alle Relationen erhält — und Univalenz macht daraus eine Identität im Universum der Typen. Für die Animation heißt das: Der Graph ist nicht ein starres Bild, sondern ein Raum, in dem man von einer Organisation zur anderen gehen kann.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="eyebrow">Der visuelle Übersetzer</div>
+      <h3>Was der Regler tut</h3>
+      <p>Bei \(t=0\) siehst du die Taxonomie als radialen Baum. Bei \(t=1\) ein relationales Netzwerk aus Taxonomie- und Ontologiekanten. Dazwischen interpoliert die Seite Knotenpositionen und Kantengewichte. Das ist keine Formalisierung von HoTT — es ist eine Metapher für „Homotopie als stetiger Weg zwischen Strukturen“.</p>
+      <p class="small muted">Formal: \(A\simeq B\) ist ein Typ; ein Term davon ist ein Pfad \(A=_U B\) (Univalenz). Die Seite zeigt den Pfad als Bewegung.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Quellenlage</div>
+      <h3>Was wir gefunden haben</h3>
+      <ul class="source-list">
+        <li>HoTT-Buch (2013): Typen als Räume, Identitätstypen als Pfade, Univalenz.</li>
+        <li>Corfield (2017): „Expressing the structure of“ in HoTT; (2017) „Vertical Unity of Concepts“; (2020) *Modal HoTT*.</li>
+        <li>Thomas (2014), Tsementzis (2016), Angere (2017), Ladyman &amp; Presnell (2019): Strukturalismus, Identität, „Types-as-Concepts“.</li>
+        <li>Tsuchiya &amp; Saigo (2021): Yoneda und Bewusstsein; Prentner (2019): topologische phänomenale Räume; Manin (2015): neuronale Codes und Homotopie-Typen.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="caveat"><b>Caveat.</b> Die Loop-Hypothese des Nutzers („LLMs haben keine Qualia, weil die Loops zu sich selbst zurück fehlen“) ist eine Intuition, kein Ergebnis. Die Seite zeigt einen Loop-Indikator als Bild; sie behauptet weder, dass Rekurrenz Bewusstsein erzeugt, noch dass ein bestimmtes Modell Qualia hat.</div>
+</section>
+
+<section id="quellen">
+  <div class="sec-head">
+    <div class="sec-num">04 / Quellen &amp; Lizenzen</div>
+    <h2>Was hier <em>wirklich</em> steht.</h2>
+    <p class="lead">Die Seite arbeitet mit vorberechneten Detektionen, zwei freien Bildern und einer Handvoll Theorie. Alles Weitere ist Interpretation — und als solche markiert.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="eyebrow">Bild A · Weltfenster</div>
+      <h3>Straße mit Mensch und Katze</h3>
+      <p>COCO val2017, Bild-ID 375493, Datei <code>000000375493.jpg</code>. Lizenz: CC BY-SA 2.0 (COCO-Lizenz-ID 5). Annotationen: person, cat, bottle, fire hydrant, stop sign. Quelle: <a href="http://images.cocodataset.org/val2017/000000375493.jpg">images.cocodataset.org</a>; Flickr: <a href="http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg">farm1.staticflickr.com</a>.</p>
+      <p class="small muted">Die Boxen sind COCO-Ground-Truth, kein Live-YOLO. Die Katzenboxen wurden zu einer Katze zusammengefasst; ein Randfragment bleibt unberücksichtigt.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Bild B · Weltfenster</div>
+      <h3>Katze zwischen Steinen</h3>
+      <p>Wikimedia Commons, <code>File:Cat among the rocks.jpg</code>, CC0, Autor: Joselodos. Die Cat-Box stammt aus einem COCO-SSD-Lauf (TensorFlow.js, <code>lite_mobilenet_v2</code>) auf einem 800px-Thumbnail; die Fels-/Stein-Region ist ein manuell gesetzter Aspekt.</p>
+      <p class="small muted">„Stein“ ist keine COCO-Klasse. Genau das macht die Seite sichtbar: Der Detektor hat ein endliches, willkürliches Vokabular — der Mensch kann dennoch einen Rahmen ziehen und „Stein“ sagen.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <div class="eyebrow">Theorie</div>
+      <h3>Die wichtigsten Papiere</h3>
+      <ul class="source-list">
+        <li>Newman (1928), *Mind* 37: Mr. Russell's 'Causal Theory of Perception'.</li>
+        <li>Kleiner (2026), *Philosophy and the Mind Sciences* 6: The Newman problem of consciousness science.</li>
+        <li>Kleiner &amp; Ludwig (2024), *Synthese*: What is a mathematical structure of conscious experience?</li>
+        <li>Chalmers (2003), The Content and Epistemology of Phenomenal Belief; (2018) Structuralism as a Response to Skepticism.</li>
+        <li>Spencer-Brown (1969), *Laws of Form*.</li>
+        <li>HoTT-Buch (2013); Corfield (2017/2020); Thomas (2014); Tsementzis (2016); Angere (2017); Ladyman &amp; Presnell (2019).</li>
+        <li>Tsuchiya &amp; Saigo (2021); Prentner (2019); Manin (2015); Nickel &amp; Kiela (2017).</li>
+        <li>Redmon et al. (2016) YOLO; Lin et al. (2014) COCO.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Was diese Seite nicht ist</div>
+      <h3>Grenzen</h3>
+      <p>Keine neurologische Simulation, keine Diagnose, kein Beweis für oder gegen Qualia. Die innere Welt ist eine <em>visuelle These</em>: dass Struktur, Auswahl und Referenz die interessanten Probleme sind — nicht die Frage, ob ein Graph „aussieht wie ein Gehirn“.</p>
+      <p>Die ausführliche Recherche, der Nutzertext und die Bildentscheidungen stehen in <a href="innere_welt_findings.md">innere_welt_findings.md</a>. Verwandte Seiten: <a href="bewusstsein_second_stage.html">bewusstsein_second_stage.html</a> und <a href="kategorientheorie_patterns.html">kategorientheorie_patterns.html</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <b>Die innere Welt — ein interaktives Observatorium</b><br>
+      Gebaut als Annäherung an eine visuelle Intuition: Welt → Unterscheidung → Kopf → Struktur → Newman → Raum → HoTT. Kein Gehirn, kein Gore, nur eine Kontur und ein Graph, der atmet.
+      <p style="margin-top:10px">Formeln via KaTeX (CDN). Interaktionen laufen im Browser, ohne Framework. Bilder und Detektionen sind vorbereitet und quellenmarkiert.</p>
+    </div>
+    <div>
+      <b>Lesetipp</b><br>
+      Wenn du nur zwei Minuten hast: <a href="#observatory">Observatorium</a> öffnen, <a href="#observatory">Autoplay</a> drücken, dann bei Kapitel 5 auf „Permutieren“ klicken. Wenn du die Theorie willst: <a href="#notizen">Ideen</a> und <a href="#hott">HoTT</a>.
+      <p style="margin-top:10px" class="small">Stand: Dezember 2026 · Deutsch · Recherche in <a href="innere_welt_findings.md">innere_welt_findings.md</a>.</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof renderMathInElement !== "function") return;
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false},
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false,
+    ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+  });
+});
+</script>
+<script>(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const TAU = Math.PI * 2;
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const BRANCH = {
+    life: '#8ff0c2',
+    craft: '#f6c56f',
+    nature: '#b393ff',
+    neutral: '#f7f1e8',
+    custom: '#ff6c9e'
+  };
+
+  // ------------------------------------------------------------ data
+  const NODES = [
+    { id: 'Objekt', label: 'Objekt', parent: null, depth: 0, branch: 'neutral', kind: 'root', reveal: 10.0 },
+    { id: 'Lebewesen', label: 'Lebewesen', parent: 'Objekt', depth: 1, branch: 'life', kind: 'category', reveal: 10.0 },
+    { id: 'Pflanze', label: 'Pflanze', parent: 'Lebewesen', depth: 2, branch: 'life', kind: 'category', ghost: true, reveal: 7.6 },
+    { id: 'Blume', label: 'Blume', parent: 'Pflanze', depth: 3, branch: 'life', kind: 'type', ghost: true, reveal: 7.6 },
+    { id: 'Tier', label: 'Tier', parent: 'Lebewesen', depth: 2, branch: 'life', kind: 'category', reveal: 3.6 },
+    { id: 'Säugetier', label: 'Säugetier', parent: 'Tier', depth: 3, branch: 'life', kind: 'category', reveal: 1.6 },
+    { id: 'Katze', label: 'Katze', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 0.0 },
+    { id: 'Mensch', label: 'Mensch', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 1.8 },
+    { id: 'Artefakt', label: 'Artefakt', parent: 'Objekt', depth: 1, branch: 'craft', kind: 'category', reveal: 5.6 },
+    { id: 'Gefäß', label: 'Gefäß', parent: 'Artefakt', depth: 2, branch: 'craft', kind: 'category', reveal: 3.9 },
+    { id: 'Flasche', label: 'Flasche', parent: 'Gefäß', depth: 3, branch: 'craft', kind: 'type', reveal: 2.0 },
+    { id: 'Gerät', label: 'Gerät', parent: 'Artefakt', depth: 2, branch: 'craft', kind: 'category', reveal: 3.9 },
+    { id: 'Hydrant', label: 'Hydrant', parent: 'Gerät', depth: 3, branch: 'craft', kind: 'type', reveal: 2.4 },
+    { id: 'Zeichen', label: 'Zeichen', parent: 'Artefakt', depth: 2, branch: 'craft', kind: 'category', reveal: 3.9 },
+    { id: 'Stoppschild', label: 'Stoppschild', parent: 'Zeichen', depth: 3, branch: 'craft', kind: 'type', reveal: 2.8 },
+    { id: 'Naturding', label: 'Naturding', parent: 'Objekt', depth: 1, branch: 'nature', kind: 'category', reveal: 5.6 },
+    { id: 'Fels', label: 'Fels', parent: 'Naturding', depth: 2, branch: 'nature', kind: 'category', reveal: 3.9 },
+    { id: 'Stein', label: 'Stein', parent: 'Fels', depth: 3, branch: 'nature', kind: 'type', reveal: 3.2 }
+  ];
+
+  const ONTO_EDGES = [
+    { source: 'Katze', target: 'Stein', label: 'sitzt auf', kind: 'ontology' },
+    { source: 'Katze', target: 'Mensch', label: 'neben', kind: 'ontology' },
+    { source: 'Flasche', target: 'Hydrant', label: 'neben', kind: 'ontology' }
+  ];
+
+  const SCENES = {
+    A: {
+      img: 'innere_welt_street.jpg',
+      name: 'Szene A · Straße',
+      meta: 'COCO val2017 #375493 · CC BY-SA 2.0 · Annotationen: person, cat, bottle, fire hydrant, stop sign',
+      objects: [
+        { id: 'person', label: 'Mensch', node: 'Mensch', branch: 'life', bbox: { x: 0.394, y: 0.052, w: 0.202, h: 0.935 }, pos: 'inside' },
+        { id: 'cat', label: 'Katze', node: 'Katze', branch: 'life', bbox: { x: 0.255, y: 0.548, w: 0.141, h: 0.204 }, pos: 'inside' },
+        { id: 'bottle', label: 'Flasche', node: 'Flasche', branch: 'craft', bbox: { x: 0.530, y: 0.504, w: 0.048, h: 0.029 }, pos: 'outside' },
+        { id: 'hydrant', label: 'Hydrant', node: 'Hydrant', branch: 'craft', bbox: { x: 0.533, y: 0.606, w: 0.131, h: 0.329 }, pos: 'inside' },
+        { id: 'stopsign', label: 'Stoppschild', node: 'Stoppschild', branch: 'craft', bbox: { x: 0.650, y: 0.208, w: 0.011, h: 0.015 }, pos: 'outside', tiny: true }
+      ]
+    },
+    B: {
+      img: 'innere_welt_cat_rocks.jpg',
+      name: 'Szene B · Katze zwischen Steinen',
+      meta: 'Wikimedia Commons: Cat among the rocks.jpg · CC0 · Joselodos · Cat-Box: COCO-SSD; Stein/Fels: manueller Aspekt',
+      objects: [
+        { id: 'catB', label: 'Katze', node: 'Katze', branch: 'life', bbox: { x: 0.142, y: 0.106, w: 0.555, h: 0.544 }, pos: 'inside' },
+        { id: 'rock', label: 'Stein / Fels', node: 'Stein', branch: 'nature', bbox: { x: 0.03, y: 0.62, w: 0.94, h: 0.35 }, pos: 'inside', manual: true }
+      ]
+    }
+  };
+
+  const CHAPTERS = [
+    { n: '00', title: 'Die Welt ist zu viel', dur: 5.5, text: 'Links die reale Szene: Mensch, Katze, Flasche, Hydrant, Stoppschild. Rechts nur die Kontur eines Kopfes. Noch ist nichts isoliert, nichts benannt, nichts verbunden. Die Welt ist zu groß, zu interconnected — also fängt der Kopf an, einen Schnitt zu ziehen.' },
+    { n: '01', title: 'Eine Unterscheidung ziehen', dur: 5.0, text: 'Ein Rahmen um die Katze, ein Name: „Katze“. Im Geist von Spencer-Brown: Das ist das — und darum ist es etwas anderes. Aus dem Kontinuum wird ein Aspekt isoliert.' },
+    { n: '02', title: 'Die Linie ins Innere', dur: 4.5, text: 'Das Objekt bekommt einen Knoten im Kopf. Noch ist es nur ein Name, eine einzelne Linie. Die Struktur beginnt als Zeichnung, nicht als Abbild.' },
+    { n: '03', title: 'Taxonomie wächst', dur: 12.0, text: 'Säugetier, Tier, Lebewesen, Artefakt, Objekt — Kategorien erscheinen gestaffelt. „Lebewesen“ taucht erst nach etwa zehn Sekunden im Hintergrund auf, nachdem die verbindenden Bäume gemalt sind. „Blume → Pflanze“ ist ein Beispiel aus einem anderen Kontext.' },
+    { n: '04', title: 'Ontologie: das Bild als Ganzes', dur: 6.5, text: 'Neben is-a treten Relationen: Katze sitzt auf Stein, Flasche neben Hydrant, Katze neben Mensch. Das Modell ist kein Baum mehr, sondern ein Geflecht. Das Bild als Ganzes wird zum Sein.' },
+    { n: '05', title: 'Newman: die Zuordnung ist frei', dur: 7.0, text: 'Die innere Struktur bleibt; die Linien zwischen Weltobjekten und Rollen werden permutiert. 5! = 120 Bijektionen. Erst ein Anker (R-Eigenschaft) bindet eine Rolle an ein Merkmal.' },
+    { n: '06', title: 'Räumlichkeit', dur: 7.5, text: 'Derselbe Graph, andere Metrik: gerade, auf einer gekrümmten Fläche, im Poincaré-Disk. Hyperbolische Räume halten tiefe Taxonomien platzsparend auseinander.' },
+    { n: '07', title: 'HoTT: Strukturen sind Räume', dur: 10.0, text: 'Der Homotopie-Regler morpht die Taxonomie in ein Netzwerk. Ein Pfad zwischen zwei Typen ist ein Beweis ihrer Gleichheit; Univalenz: äquivalente Strukturen sind identisch. (HoTT als Linse, nicht als fertige Bewusstseinstheorie.)' },
+    { n: '08', title: 'Aktivierung, Loop, Kopf', dur: 6.5, text: 'Die Struktur atmet als Aktivierungsmuster. Ein Loop-Indikator zeigt Rückkopplung — die Loop-Hypothese ist eine Intuition, kein Beweis. Kein Gehirn, nur ein Kopf. Kein Qualia-Beweis für LLMs.' }
+  ];
+
+  // ------------------------------------------------------------ state
+  const state = {
+    chapter: 0,
+    chapterStart: performance.now(),
+    auto: false,
+    scene: 'A',
+    selectedObject: null,
+    hoverNode: null,
+    selectedNode: null,
+    edgeMode: 'taxonomy',
+    layout: 'linear',
+    homotopy: 0,
+    mapping: {},
+    anchor: false,
+    drawMode: false,
+    pendingBox: null,
+    customCount: 0,
+    loop: false,
+    shuffled: false,
+    lastTime: performance.now()
+  };
+
+  function resetMappingForScene(sceneId) {
+    const sc = SCENES[sceneId];
+    sc.objects.forEach(o => { state.mapping[o.id] = o.node; });
+  }
+  function resetActiveMapping() { resetMappingForScene(state.scene); }
+  Object.keys(SCENES).forEach(resetMappingForScene);
+
+  // ------------------------------------------------------------ DOM
+  const dom = {
+    stage: $('stage'), worldFrame: $('world-frame'), sceneImg: $('scene-img'),
+    worldBoxes: $('world-boxes'), drawLayer: $('draw-layer'),
+    sceneMeta: $('scene-meta'), sceneTabs: Array.from(document.querySelectorAll('.scene-tab')),
+    headInner: $('head-inner'), mindCanvas: $('mind-canvas'), sutureCanvas: $('suture-canvas'),
+    headHint: $('head-hint'),
+    chapterNum: $('chapter-num'), chapterTitle: $('chapter-title'), chapterText: $('chapter-text'), chapterMeta: $('chapter-meta'),
+    chapterBtns: $('chapter-btns'), prevBtn: $('prev-btn'), nextBtn: $('next-btn'), autoBtn: $('auto-btn'), resetBtn: $('reset-btn'),
+    edgeBtns: Array.from(document.querySelectorAll('[data-edges]')),
+    layoutBtns: Array.from(document.querySelectorAll('[data-layout]')),
+    shuffleBtn: $('shuffle-btn'), anchorBtn: $('anchor-btn'),
+    homotopySlider: $('homotopy-slider'), homotopyVal: $('homotopy-val'),
+    drawBtn: $('draw-btn'), drawForm: $('draw-form'), drawName: $('draw-name'), drawAdd: $('draw-add'), drawCancel: $('draw-cancel')
+  };
+
+  const mindCtx = dom.mindCanvas.getContext('2d');
+  const sutureCtx = dom.sutureCanvas.getContext('2d');
+  let DPR = 1;
+  let rects = { stage: null, world: null, head: null };
+  let headW = 1, headH = 1, headR = 1, headCX = 0, headCY = 0;
+  let mindW = 1, mindH = 1;
+
+  function updateRects() {
+    const s = dom.stage.getBoundingClientRect();
+    const w = dom.worldFrame.getBoundingClientRect();
+    const h = dom.headInner.getBoundingClientRect();
+    rects = {
+      stage: { w: s.width, h: s.height },
+      world: { left: w.left - s.left, top: w.top - s.top, w: w.width, h: w.height },
+      head: { left: h.left - s.left, top: h.top - s.top, w: h.width, h: h.height }
+    };
+    headW = Math.max(1, h.width);
+    headH = Math.max(1, h.height);
+    headR = Math.min(headW, headH) * 0.385;
+    headCX = headW * 0.5;
+    headCY = headH * 0.445;
+  }
+
+  function resizeCanvases() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    updateRects();
+    const mw = Math.max(1, dom.headInner.clientWidth);
+    const mh = Math.max(1, dom.headInner.clientHeight);
+    mindW = mw; mindH = mh;
+    dom.mindCanvas.width = Math.round(mw * DPR);
+    dom.mindCanvas.height = Math.round(mh * DPR);
+    mindCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const sw = Math.max(1, dom.stage.clientWidth);
+    const sh = Math.max(1, dom.stage.clientHeight);
+    dom.sutureCanvas.width = Math.round(sw * DPR);
+    dom.sutureCanvas.height = Math.round(sh * DPR);
+    sutureCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // ------------------------------------------------------------ tree / layouts
+  function childrenMap() {
+    const map = {};
+    NODES.forEach(n => { map[n.id] = []; });
+    NODES.forEach(n => { if (n.parent && map[n.parent]) map[n.parent].push(n.id); });
+    return map;
+  }
+  function taxEdges() {
+    return NODES.filter(n => n.parent).map(n => ({ source: n.parent, target: n.id, kind: 'taxonomy' }));
+  }
+  function allEdges() { return taxEdges().concat(ONTO_EDGES); }
+  function nodeById(id) { return NODES.find(n => n.id === id); }
+  function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+
+  function computeRadialPositions(mode) {
+    const children = childrenMap();
+    const leaves = [];
+    function dfs(id) {
+      const ch = children[id] || [];
+      if (!ch.length) leaves.push(id); else ch.forEach(dfs);
+    }
+    dfs('Objekt');
+    const leafIndex = {};
+    leaves.forEach((id, i) => { leafIndex[id] = i; });
+    const angles = {};
+    function calc(id) {
+      const ch = children[id] || [];
+      if (!ch.length) {
+        const a = -Math.PI / 2 + TAU * (leafIndex[id] + 0.5) / Math.max(1, leaves.length);
+        angles[id] = a;
+        return [Math.cos(a), Math.sin(a)];
+      }
+      let sx = 0, sy = 0;
+      ch.forEach(c => { const v = calc(c); sx += v[0]; sy += v[1]; });
+      const a = Math.atan2(sy, sx);
+      angles[id] = a;
+      return [Math.cos(a), Math.sin(a)];
+    }
+    calc('Objekt');
+    const pos = {};
+    NODES.forEach(n => {
+      const a = angles[n.id] || 0;
+      const d = n.depth || 0;
+      const r = mode === 'poincare' ? Math.tanh(d * 0.42) : d * 0.225;
+      pos[n.id] = { x: r * Math.cos(a), y: r * Math.sin(a) };
+    });
+    return pos;
+  }
+
+  function computeNetworkPositions(linear) {
+    const pos = {};
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    NODES.forEach(n => {
+      const p = linear[n.id] || { x: 0, y: 0 };
+      pos[n.id] = { x: p.x * 0.55 + (rnd() - 0.5) * 0.18, y: p.y * 0.55 + (rnd() - 0.5) * 0.18 };
+    });
+    const edges = allEdges();
+    const ids = NODES.map(n => n.id);
+    for (let iter = 0; iter < 360; iter++) {
+      const fx = {}, fy = {};
+      ids.forEach(id => { fx[id] = 0; fy[id] = 0; });
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const a = ids[i], b = ids[j];
+          let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y;
+          let d2 = dx * dx + dy * dy + 0.01;
+          let f = 0.018 / d2;
+          fx[a] -= dx * f; fy[a] -= dy * f;
+          fx[b] += dx * f; fy[b] += dy * f;
+        }
+      }
+      const rest = 0.48;
+      edges.forEach(e => {
+        const a = e.source, b = e.target;
+        if (!pos[a] || !pos[b]) return;
+        let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y;
+        const d = Math.sqrt(dx * dx + dy * dy) + 1e-4;
+        const f = (d - rest) * 0.028;
+        dx /= d; dy /= d;
+        fx[a] += dx * f; fy[a] += dy * f;
+        fx[b] -= dx * f; fy[b] -= dy * f;
+      });
+      ids.forEach(id => {
+        fx[id] -= pos[id].x * 0.011;
+        fy[id] -= pos[id].y * 0.011;
+        pos[id].x += clamp(fx[id], -0.03, 0.03);
+        pos[id].y += clamp(fy[id], -0.03, 0.03);
+      });
+    }
+    let maxR = 0.001;
+    ids.forEach(id => { maxR = Math.max(maxR, Math.hypot(pos[id].x, pos[id].y)); });
+    const scale = Math.min(0.94 / maxR, 1.15);
+    ids.forEach(id => { pos[id].x *= scale; pos[id].y *= scale; });
+    return pos;
+  }
+
+  let layoutLinear = {}, layoutPoincare = {}, layoutNetwork = {};
+  function rebuildLayouts() {
+    layoutLinear = computeRadialPositions('linear');
+    layoutPoincare = computeRadialPositions('poincare');
+    layoutNetwork = computeNetworkPositions(layoutLinear);
+    layoutLinear = computeRadialPositions('linear');
+  }
+
+  const nodeState = {};
+  function syncNodeState() {
+    NODES.forEach(n => {
+      if (!nodeState[n.id]) {
+        const p = layoutLinear[n.id] || { x: 0, y: 0 };
+        nodeState[n.id] = { id: n.id, gx: p.x, gy: p.y, alpha: 0, pulse: Math.random() * TAU };
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ node visibility / targets
+  function nodeVisibleTarget(node, age) {
+    const ch = state.chapter;
+    if (ch < 2) return 0;
+    if (ch === 2) {
+      const sel = activeScene().objects.find(o => o.id === state.selectedObject);
+      const nodeId = sel ? (state.mapping[sel.id] || sel.node) : 'Katze';
+      return node.id === nodeId ? 1 : 0;
+    }
+    if (ch === 3) {
+      const reveal = node.reveal == null ? 0 : node.reveal;
+      const a = smooth((age - reveal) / 0.8);
+      return a * (node.ghost ? 0.62 : 1);
+    }
+    return node.ghost ? 0.72 : 1;
+  }
+
+  function activeScene() { return SCENES[state.scene]; }
+  function activeObjects() { return activeScene().objects; }
+
+  function curvedProject(x, y, z, ry, rx) {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const y2 = y * cx - z1 * sx;
+    const z2 = y * sx + z1 * cx;
+    const f = 2.7;
+    const s = f / (f + z2 * 0.58);
+    return { x: x1 * s * 0.95, y: y2 * s * 0.95 };
+  }
+
+  function targetForNode(node, now) {
+    const id = node.id;
+    if (state.homotopy > 0.001) {
+      const a = layoutLinear[id] || { x: 0, y: 0 };
+      const b = layoutNetwork[id] || a;
+      const t = smooth(state.homotopy);
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) };
+    }
+    if (state.layout === 'poincare') return layoutPoincare[id] || { x: 0, y: 0 };
+    if (state.layout === 'curved') {
+      const p = layoutLinear[id] || { x: 0, y: 0 };
+      const X = p.x * 1.05, Y = p.y * 1.05;
+      const Z = 0.55 * (X * X - Y * Y * 0.9);
+      const t = now * 0.001;
+      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
+      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
+      return curvedProject(X, Y, Z, ry, rx);
+    }
+    return layoutLinear[id] || { x: 0, y: 0 };
+  }
+
+  // ------------------------------------------------------------ scene rendering / boxes
+  function renderScene() {
+    const sc = activeScene();
+    if (dom.sceneImg.getAttribute('src') !== sc.img) {
+      dom.sceneImg.src = sc.img;
+      dom.sceneImg.alt = sc.name;
+    }
+    dom.sceneTabs.forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
+    dom.sceneMeta.textContent = sc.meta;
+    dom.worldBoxes.innerHTML = '';
+    sc.objects.forEach(o => {
+      const b = document.createElement('div');
+      b.className = 'wbox' + (o.pos === 'outside' ? ' outside' : '') + (o.tiny ? ' tiny' : '') + (o.manual ? ' user' : '');
+      b.dataset.id = o.id;
+      b.style.left = (o.bbox.x * 100) + '%';
+      b.style.top = (o.bbox.y * 100) + '%';
+      b.style.width = (o.bbox.w * 100) + '%';
+      b.style.height = (o.bbox.h * 100) + '%';
+      b.style.setProperty('--boxc', BRANCH[o.branch] || BRANCH.gold);
+      const lab = document.createElement('span');
+      lab.className = 'wlabel';
+      lab.textContent = o.label;
+      b.appendChild(lab);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.selectedObject = o.id;
+        if (state.chapter === 0) setChapter(1, { keepScene: true });
+        else if (state.chapter === 1) setChapter(2, { keepScene: true });
+        else syncBoxSelection();
+        updateHints();
+      });
+      dom.worldBoxes.appendChild(b);
+    });
+    syncBoxSelection();
+    setTimeout(updateRects, 20);
+    updateRects();
+  }
+
+  function syncBoxSelection() {
+    Array.from(dom.worldBoxes.querySelectorAll('.wbox')).forEach(b => {
+      const o = activeObjects().find(x => x.id === b.dataset.id);
+      const nodeId = state.mapping[b.dataset.id] || (o && o.node);
+      b.classList.toggle('selected', b.dataset.id === state.selectedObject);
+      b.classList.toggle('hidden', false);
+    });
+  }
+
+  function setScene(id, opts) {
+    if (!SCENES[id]) return;
+    state.scene = id;
+    state.selectedObject = null;
+    resetMappingForScene(id);
+    renderScene();
+    syncControls();
+    updateHints();
+  }
+
+  // ------------------------------------------------------------ chapters
+  function applyChapterDefaults() {
+    const c = state.chapter;
+    if (c === 0) {
+      state.scene = 'A'; state.selectedObject = null; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; state.anchor = false; resetActiveMapping();
+    } else if (c === 1) {
+      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 2) {
+      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 3) {
+      state.scene = 'A'; state.selectedObject = 'cat'; state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 4) {
+      state.selectedObject = null; state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 5) {
+      state.scene = 'A'; state.selectedObject = null; state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; state.anchor = false; state.shuffled = false; resetActiveMapping();
+    } else if (c === 6) {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 7) {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    } else if (c === 8) {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.homotopy = 0; resetActiveMapping();
+    }
+  }
+
+  function setChapter(i, opts) {
+    opts = opts || {};
+    const n = clamp(i, 0, CHAPTERS.length - 1);
+    state.chapter = n;
+    state.chapterStart = performance.now();
+    if (!opts.keepDefaults) applyChapterDefaults();
+    const ch = CHAPTERS[n];
+    dom.chapterNum.textContent = ch.n;
+    dom.chapterTitle.textContent = ch.title;
+    dom.chapterText.textContent = ch.text;
+    renderScene();
+    syncControls();
+    updateChapterMeta();
+    updateHints();
+  }
+
+  function updateChapterMeta() {
+    const chips = [];
+    chips.push('Szene ' + state.scene);
+    chips.push(state.edgeMode === 'taxonomy' ? 'Taxonomie' : state.edgeMode === 'ontology' ? 'Ontologie' : 'Taxonomie + Ontologie');
+    chips.push('Raum: ' + (state.layout === 'linear' ? 'gerade' : state.layout === 'curved' ? 'gekrümmt' : 'Poincaré'));
+    if (state.chapter === 5) { const n = activeObjects().length; chips.push((state.anchor ? 'Anker aktiv' : 'ohne Anker') + ' · ' + n + '! = ' + factorial(n) + ' Bijektionen' + (state.shuffled ? ' · permutiert' : '')); }
+    if (state.homotopy > 0.001) chips.push('Homotopie t = ' + state.homotopy.toFixed(2));
+    if (state.chapter === 8) chips.push('Loop-Hypothese (spekulativ)');
+    dom.chapterMeta.innerHTML = chips.map(c => '<span class="chip">' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('');
+  }
+
+  function syncControls() {
+    dom.chapterBtns.querySelectorAll('.chbtn').forEach(b => b.classList.toggle('on', Number(b.dataset.ch) === state.chapter));
+    dom.sceneTabs.forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
+    dom.edgeBtns.forEach(b => b.classList.toggle('on', b.dataset.edges === state.edgeMode));
+    dom.layoutBtns.forEach(b => b.classList.toggle('on', b.dataset.layout === state.layout));
+    dom.autoBtn.classList.toggle('on', state.auto);
+    dom.autoBtn.textContent = state.auto ? 'Pause' : 'Autoplay';
+    dom.anchorBtn.classList.toggle('on', state.anchor);
+    dom.drawBtn.classList.toggle('on', state.drawMode);
+    dom.drawForm.classList.toggle('on', !!state.pendingBox && state.drawMode);
+    dom.homotopySlider.value = String(state.homotopy);
+    dom.homotopyVal.textContent = state.homotopy.toFixed(2);
+  }
+
+  function updateHints() {
+    let text = 'Der Kopf ist nur eine Kontur. Innen: ein Graph, der sich wie ein Aktivierungsmuster bewegt.';
+    if (state.hoverNode) {
+      const n = nodeById(state.hoverNode);
+      const parent = n && n.parent ? ' · Eltern: ' + n.parent : '';
+      text = 'Knoten: ' + (n ? n.label : state.hoverNode) + parent + (n && n.ghost ? ' · Beispiel (nicht in dieser Szene)' : '');
+    } else if (state.chapter === 1) {
+      text = 'Rauspicken: Katze. Rahmen + Name — die Welt wird geteilt in „Katze“ und „nicht Katze“.';
+    } else if (state.chapter === 2) {
+      text = 'Katze → Katze. Eine einzelne Linie ins Innere. Die Struktur beginnt.';
+    } else if (state.chapter === 3) {
+      const age = (performance.now() - state.chapterStart) / 1000;
+      const left = Math.max(0, Math.ceil(10 - age));
+      text = left > 0 ? 'Taxonomie wächst … „Lebewesen“ erscheint in ca. ' + left + ' s.' : 'Taxonomie vollständig: Lebewesen, Tier, Säugetier, Katze — bis hinunter zu den Artefakten.';
+    } else if (state.chapter === 5) {
+      const n = activeObjects().length;
+      const anchor = state.anchor ? 'Anker: Katze ↔ Katze (Fell, Schnurrhaare) — R-Eigenschaft aktiv.' : (state.shuffled ? 'Permutiert: ' : 'Ohne Anker: ') + n + '! = ' + factorial(n) + ' Bijektionen zwischen Weltobjekten und Rollen.';
+      text = anchor;
+    } else if (state.chapter === 6) {
+      text = state.layout === 'poincare' ? 'Poincaré-Disk: tiefe Knoten wandern an den Rand; Geodäten werden zu Kreisbögen.' : state.layout === 'curved' ? 'Gekrümmte Fläche: derselbe Graph auf einem Sattel, langsam gedreht.' : 'Gerader Raum: radialer Baum mit euklidischen Abständen.';
+    } else if (state.chapter === 7) {
+      text = 'Homotopie t = ' + state.homotopy.toFixed(2) + ' · Pfad von der Taxonomie ins Netzwerk.';
+    } else if (state.chapter === 8) {
+      text = 'Aktivierung · Loop-Indikator: Rückkopplung (spekulative Loop-Hypothese, kein Qualia-Beweis).';
+    }
+    if (dom.headHint.textContent !== text) dom.headHint.textContent = text;
+  }
+
+  // ------------------------------------------------------------ Newman
+  function anchorId() { return state.scene === 'A' ? 'cat' : 'catB'; }
+  function shuffleActive() {
+    const objs = activeObjects();
+    const anchorObj = state.anchor ? anchorId() : null;
+    const fixed = anchorObj ? objs.find(o => o.id === anchorObj) : null;
+    const rest = objs.filter(o => !fixed || o.id !== fixed.id);
+    const roles = rest.map(o => o.node);
+    for (let i = roles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [roles[i], roles[j]] = [roles[j], roles[i]];
+    }
+    rest.forEach((o, i) => { state.mapping[o.id] = roles[i]; });
+    if (fixed) state.mapping[fixed.id] = fixed.node;
+    state.shuffled = true;
+    syncBoxSelection();
+    updateChapterMeta();
+    updateHints();
+  }
+  function toggleAnchor() {
+    state.anchor = !state.anchor;
+    if (state.anchor) {
+      const id = anchorId();
+      const o = activeObjects().find(x => x.id === id);
+      if (o) state.mapping[o.id] = o.node;
+    }
+    syncControls();
+    updateChapterMeta();
+    updateHints();
+  }
+
+  // ------------------------------------------------------------ chapter buttons
+  CHAPTERS.forEach((ch, i) => {
+    const b = document.createElement('button');
+    b.className = 'chbtn';
+    b.dataset.ch = String(i);
+    b.textContent = ch.n;
+    b.title = ch.title;
+    b.addEventListener('click', () => setChapter(i));
+    dom.chapterBtns.appendChild(b);
+  });
+
+  // ------------------------------------------------------------ events
+  dom.prevBtn.addEventListener('click', () => setChapter(state.chapter - 1));
+  dom.nextBtn.addEventListener('click', () => setChapter(state.chapter + 1));
+  dom.autoBtn.addEventListener('click', () => {
+    state.auto = !state.auto;
+    if (state.auto && state.chapter >= CHAPTERS.length - 1) setChapter(0);
+    state.chapterStart = performance.now();
+    syncControls();
+  });
+  dom.resetBtn.addEventListener('click', () => {
+    state.auto = false; state.homotopy = 0; state.anchor = false; state.drawMode = false; state.pendingBox = null;
+    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = ''; dom.worldFrame.classList.remove('draw-mode');
+    setChapter(0);
+  });
+  dom.sceneTabs.forEach(b => b.addEventListener('click', () => { setScene(b.dataset.scene); }));
+  dom.edgeBtns.forEach(b => b.addEventListener('click', () => {
+    const mode = b.dataset.edges;
+    if (mode !== 'taxonomy' && state.chapter < 4) setChapter(4, { keepDefaults: true });
+    state.edgeMode = mode;
+    syncControls(); updateChapterMeta(); updateHints();
+  }));
+  dom.layoutBtns.forEach(b => b.addEventListener('click', () => {
+    const layout = b.dataset.layout;
+    if (state.chapter < 6) setChapter(6);
+    state.layout = layout;
+    if (layout !== 'linear') state.homotopy = 0;
+    syncControls(); updateChapterMeta(); updateHints();
+  }));
+  dom.shuffleBtn.addEventListener('click', () => {
+    if (state.chapter !== 5) setChapter(5);
+    shuffleActive();
+  });
+  dom.anchorBtn.addEventListener('click', () => {
+    if (state.chapter !== 5) setChapter(5);
+    toggleAnchor();
+  });
+  dom.homotopySlider.addEventListener('input', () => {
+    const val = clamp(Number(dom.homotopySlider.value), 0, 1);
+    if (state.auto) { state.auto = false; syncControls(); }
+    if (state.chapter < 7) setChapter(7, { keepDefaults: true });
+    state.layout = 'linear';
+    state.edgeMode = 'both';
+    state.homotopy = val;
+    dom.homotopySlider.value = String(val);
+    syncControls(); updateChapterMeta(); updateHints();
+  });
+  dom.drawBtn.addEventListener('click', () => {
+    state.drawMode = !state.drawMode;
+    if (state.drawMode) {
+      dom.drawLayer.hidden = false;
+      dom.worldFrame.classList.add('draw-mode');
+      state.pendingBox = null;
+      dom.drawLayer.innerHTML = '';
+    } else {
+      state.drawMode = false; state.pendingBox = null;
+      dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
+      dom.worldFrame.classList.remove('draw-mode');
+    }
+    syncControls();
+  });
+  dom.drawCancel.addEventListener('click', () => {
+    state.drawMode = false; state.pendingBox = null;
+    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
+    dom.worldFrame.classList.remove('draw-mode');
+    syncControls();
+  });
+
+  // draw distinction
+  let drawing = null;
+  dom.drawLayer.addEventListener('pointerdown', (e) => {
+    if (!state.drawMode) return;
+    const r = dom.drawLayer.getBoundingClientRect();
+    const x = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const y = clamp((e.clientY - r.top) / r.height, 0, 1);
+    drawing = { x0: x, y0: y, x1: x, y1: y, rect: document.createElement('div') };
+    drawing.rect.className = 'draw-rect';
+    dom.drawLayer.appendChild(drawing.rect);
+    updateDrawRect();
+    try { dom.drawLayer.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  dom.drawLayer.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const r = dom.drawLayer.getBoundingClientRect();
+    drawing.x1 = clamp((e.clientX - r.left) / r.width, 0, 1);
+    drawing.y1 = clamp((e.clientY - r.top) / r.height, 0, 1);
+    updateDrawRect();
+  });
+  function updateDrawRect() {
+    if (!drawing) return;
+    const x = Math.min(drawing.x0, drawing.x1), y = Math.min(drawing.y0, drawing.y1);
+    const w = Math.abs(drawing.x1 - drawing.x0), h = Math.abs(drawing.y1 - drawing.y0);
+    drawing.rect.style.left = (x * 100) + '%';
+    drawing.rect.style.top = (y * 100) + '%';
+    drawing.rect.style.width = (w * 100) + '%';
+    drawing.rect.style.height = (h * 100) + '%';
+  }
+  dom.drawLayer.addEventListener('pointerup', (e) => {
+    if (!drawing) return;
+    const x = Math.min(drawing.x0, drawing.x1), y = Math.min(drawing.y0, drawing.y1);
+    const w = Math.abs(drawing.x1 - drawing.x0), h = Math.abs(drawing.y1 - drawing.y0);
+    drawing = null;
+    if (w < 0.025 || h < 0.025) {
+      dom.drawLayer.innerHTML = '';
+      return;
+    }
+    state.pendingBox = { x, y, w, h };
+    syncControls();
+  });
+
+  dom.drawAdd.addEventListener('click', () => {
+    if (!state.pendingBox) return;
+    const name = (dom.drawName.value || 'Eigene Unterscheidung').trim();
+    let node = NODES.find(n => n.label.toLowerCase() === name.toLowerCase());
+    if (!node) {
+      state.customCount += 1;
+      const id = 'custom_' + state.customCount;
+      node = { id, label: name, parent: 'Objekt', depth: 1, branch: 'custom', kind: 'type', reveal: 0 };
+      NODES.push(node);
+      rebuildLayouts();
+      syncNodeState();
+    }
+    const id = 'user_' + (state.scene) + '_' + Date.now();
+    activeScene().objects.push({ id, label: name, node: node.id, branch: node.branch || 'custom', bbox: state.pendingBox, pos: 'inside', manual: true });
+    state.mapping[id] = node.id;
+    state.selectedObject = id;
+    state.pendingBox = null;
+    state.drawMode = false;
+    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
+    dom.worldFrame.classList.remove('draw-mode');
+    if (state.chapter < 3) setChapter(3, { keepDefaults: true });
+    else { renderScene(); syncControls(); updateChapterMeta(); updateHints(); }
+  });
+
+  // ------------------------------------------------------------ canvas geometry helpers
+  function nodeScreen(nodeState) {
+    return { x: headCX + nodeState.gx * headR, y: headCY + nodeState.gy * headR };
+  }
+
+  function geodesicPoints(p, q, steps) {
+    steps = steps || 22;
+    const eps = 1e-4;
+    const rp = Math.hypot(p.x, p.y), rq = Math.hypot(q.x, q.y);
+    if (rp < eps || rq < eps) {
+      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
+    }
+    const det = p.x * q.y - p.y * q.x;
+    if (Math.abs(det) < 1e-5) {
+      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
+    }
+    const rhs1 = -(p.x * p.x + p.y * p.y + 1);
+    const rhs2 = -(q.x * q.x + q.y * q.y + 1);
+    const A = (rhs1 * q.y - p.y * rhs2) / det;
+    const B = (p.x * rhs2 - rhs1 * q.x) / det;
+    const cx = -A / 2, cy = -B / 2;
+    const rad2 = cx * cx + cy * cy - 1;
+    if (rad2 <= 0) {
+      return Array.from({ length: steps + 1 }, (_, i) => ({ x: lerp(p.x, q.x, i / steps), y: lerp(p.y, q.y, i / steps) }));
+    }
+    const R = Math.sqrt(rad2);
+    const a1 = Math.atan2(p.y - cy, p.x - cx);
+    const a2 = Math.atan2(q.y - cy, q.x - cx);
+    let d = a2 - a1;
+    while (d > Math.PI) d -= TAU;
+    while (d < -Math.PI) d += TAU;
+    function sample(delta) {
+      const pts = [];
+      let maxR = 0;
+      for (let i = 0; i <= steps; i++) {
+        const a = a1 + delta * (i / steps);
+        const pt = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+        maxR = Math.max(maxR, Math.hypot(pt.x, pt.y));
+        pts.push(pt);
+      }
+      return { pts, maxR };
+    }
+    let s = sample(d);
+    if (s.maxR > 1.02) {
+      const d2 = d > 0 ? d - TAU : d + TAU;
+      const s2 = sample(d2);
+      if (s2.maxR < s.maxR) s = s2;
+    }
+    return s.pts;
+  }
+
+  function edgePathPoints(aState, bState, now) {
+    const layout = state.layout;
+    if (state.homotopy > 0.001 || layout === 'linear') {
+      return null; // use quadratic in screen space
+    }
+    if (layout === 'poincare') {
+      return geodesicPoints({ x: aState.gx, y: aState.gy }, { x: bState.gx, y: bState.gy }, 22);
+    }
+    if (layout === 'curved') {
+      const a = layoutLinear[aState.id] || { x: 0, y: 0 };
+      const b = layoutLinear[bState.id] || { x: 0, y: 0 };
+      const t = now * 0.001;
+      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
+      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const X = lerp(a.x, b.x, u) * 1.05;
+        const Y = lerp(a.y, b.y, u) * 1.05;
+        const Z = 0.55 * (X * X - Y * Y * 0.9);
+        pts.push(curvedProject(X, Y, Z, ry, rx));
+      }
+      return pts;
+    }
+    return null;
+  }
+
+  function drawMind(now) {
+    const ctx = mindCtx;
+    const w = mindW, h = mindH;
+    ctx.clearRect(0, 0, w, h);
+    const time = now * 0.001;
+    const age = (now - state.chapterStart) / 1000;
+
+    // ambient activation field
+    ctx.save();
+    const particleCount = state.chapter === 8 ? 44 : 26;
+    for (let i = 0; i < particleCount; i++) {
+      const seed = i * 12.9898;
+      const bx = (Math.sin(seed) * 0.5 + 0.5) * w;
+      const by = (Math.cos(seed * 1.7) * 0.5 + 0.5) * h;
+      const drift = REDUCED ? 0 : 4 + (i % 5) * 2;
+      const px = bx + Math.sin(time * 0.4 + i) * drift;
+      const py = by + Math.cos(time * 0.33 + i * 1.3) * drift;
+      ctx.beginPath();
+      ctx.arc(px, py, 0.8 + (i % 3) * 0.5, 0, TAU);
+      ctx.fillStyle = i % 4 === 0 ? 'rgba(246,197,111,.16)' : 'rgba(114,227,242,.13)';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // curved mesh
+    if (state.homotopy <= 0.001 && state.layout === 'curved') {
+      const t = now * 0.001;
+      const ry = 0.36 + (REDUCED ? 0 : 0.12 * Math.sin(t * 0.24));
+      const rx = -0.33 + (REDUCED ? 0 : 0.08 * Math.sin(t * 0.17));
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(114,227,242,.11)';
+      const N = 9;
+      for (let i = 0; i < N; i++) {
+        const u = -1 + 2 * i / (N - 1);
+        ctx.beginPath();
+        for (let j = 0; j < N; j++) {
+          const v = -1 + 2 * j / (N - 1);
+          const X = u * 0.94, Y = v * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
+          const p = curvedProject(X, Y, Z, ry, rx);
+          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
+          if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        for (let j = 0; j < N; j++) {
+          const v = -1 + 2 * i / (N - 1);
+          const X = u * 0.94, Y = v * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
+          const p = curvedProject(X, Y, Z, ry, rx);
+          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
+          if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // poincare boundary
+    if (state.homotopy <= 0.001 && state.layout === 'poincare') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(headCX, headCY, headR, 0, TAU);
+      ctx.strokeStyle = 'rgba(114,227,242,.18)';
+      ctx.lineWidth = 1.2;
+      ctx.shadowColor = 'rgba(114,227,242,.35)';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.045)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 24; i++) {
+        const a = TAU * i / 24;
+        ctx.beginPath();
+        ctx.moveTo(headCX + Math.cos(a) * headR * 0.16, headCY + Math.sin(a) * headR * 0.16);
+        ctx.lineTo(headCX + Math.cos(a) * headR * 0.97, headCY + Math.sin(a) * headR * 0.97);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // edges
+    const edges = allEdges();
+    edges.forEach((e, idx) => {
+      const A = nodeState[e.source], B = nodeState[e.target];
+      if (!A || !B) return;
+      const alphaBase = Math.min(A.alpha, B.alpha);
+      if (alphaBase < 0.02) return;
+      let show = false, alpha = alphaBase;
+      if (e.kind === 'taxonomy') {
+        show = state.edgeMode === 'taxonomy' || state.edgeMode === 'both' || state.chapter === 3 || state.chapter === 2;
+        alpha *= 0.88;
+      } else {
+        show = state.edgeMode === 'ontology' || state.edgeMode === 'both';
+        if (state.chapter === 3) show = false;
+        if (state.chapter === 7) alpha *= smooth(state.homotopy);
+        alpha *= 0.9;
+      }
+      if (!show) return;
+      const sa = nodeScreen(A), sb = nodeScreen(B);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (e.kind === 'taxonomy') {
+        ctx.strokeStyle = 'rgba(114,227,242,.55)';
+        ctx.lineWidth = 1.15;
+        ctx.shadowColor = 'rgba(114,227,242,.35)';
+        ctx.shadowBlur = 7;
+      } else {
+        ctx.strokeStyle = 'rgba(246,197,111,.7)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([5, 4]);
+        ctx.lineDashOffset = REDUCED ? 0 : -time * 18;
+        ctx.shadowColor = 'rgba(246,197,111,.35)';
+        ctx.shadowBlur = 8;
+      }
+      const pts = edgePathPoints(A, B, now);
+      if (pts) {
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      } else {
+        const dx = sb.x - sa.x, dy = sb.y - sa.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const bend = Math.min(22, len * 0.16) * (idx % 2 === 0 ? 1 : -1);
+        const nx = -dy / len, ny = dx / len;
+        const mx = (sa.x + sb.x) / 2 + nx * bend;
+        const my = (sa.y + sb.y) / 2 + ny * bend;
+        ctx.beginPath();
+        ctx.moveTo(sa.x, sa.y);
+        ctx.quadraticCurveTo(mx, my, sb.x, sb.y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      // flow particle
+      if (!REDUCED) {
+        const speed = e.kind === 'taxonomy' ? 0.08 : 0.12;
+        const t = ((time * speed + idx * 0.17) % 1 + 1) % 1;
+        let px, py;
+        if (pts) {
+          const f = t * (pts.length - 1);
+          const i0 = Math.floor(f), i1 = Math.min(pts.length - 1, i0 + 1);
+          const p = { x: lerp(pts[i0].x, pts[i1].x, f - i0), y: lerp(pts[i0].y, pts[i1].y, f - i0) };
+          px = headCX + p.x * headR; py = headCY + p.y * headR;
+        } else {
+          const dx2 = sb.x - sa.x, dy2 = sb.y - sa.y;
+          const len2 = Math.hypot(dx2, dy2) || 1;
+          const bend2 = Math.min(22, len2 * 0.16) * (idx % 2 === 0 ? 1 : -1);
+          const nx2 = -dy2 / len2, ny2 = dx2 / len2;
+          const mx2 = (sa.x + sb.x) / 2 + nx2 * bend2;
+          const my2 = (sa.y + sb.y) / 2 + ny2 * bend2;
+          px = (1 - t) * (1 - t) * sa.x + 2 * (1 - t) * t * mx2 + t * t * sb.x;
+          py = (1 - t) * (1 - t) * sa.y + 2 * (1 - t) * t * my2 + t * t * sb.y;
+        }
+        ctx.beginPath();
+        ctx.arc(px, py, 1.7, 0, TAU);
+        ctx.fillStyle = e.kind === 'taxonomy' ? 'rgba(180,250,255,.75)' : 'rgba(255,230,170,.8)';
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // loops in chapter 8
+    if (state.chapter === 8) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,108,158,.8)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 4]);
+      ctx.lineDashOffset = REDUCED ? 0 : -time * 26;
+      ['Objekt', 'Katze', 'Mensch'].forEach(id => {
+        const ns = nodeState[id];
+        if (!ns || ns.alpha < 0.4) return;
+        const p = nodeScreen(ns);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 25, -0.4, Math.PI * 1.55);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const a = -0.4 + Math.PI * 1.55;
+        const ex = p.x + Math.cos(a) * 25, ey = p.y + Math.sin(a) * 25;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 2.2, 0, TAU);
+        ctx.fillStyle = 'rgba(255,108,158,.9)';
+        ctx.shadowColor = 'rgba(255,108,158,.7)';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.setLineDash([3, 4]);
+      });
+      ctx.restore();
+    }
+
+    // nodes
+    NODES.forEach((n, i) => {
+      const ns = nodeState[n.id];
+      if (!ns || ns.alpha < 0.01) return;
+      const p = nodeScreen(ns);
+      const color = BRANCH[n.branch] || BRANCH.neutral;
+      const alpha = ns.alpha;
+      const hover = state.hoverNode === n.id;
+      const selected = state.selectedNode === n.id;
+      const baseR = n.kind === 'root' ? 15 : n.kind === 'category' ? 11 : 8;
+      const pulse = REDUCED ? 0 : Math.sin(time * 1.5 + ns.pulse) * 0.9;
+      const rad = (baseR + pulse) * (hover ? 1.25 : 1) * (n.ghost ? 0.86 : 1);
+      ctx.save();
+      ctx.globalAlpha = alpha * (n.ghost ? 0.8 : 1);
+      // halo
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 4.2);
+      g.addColorStop(0, color + 'cc');
+      g.addColorStop(0.28, color + '55');
+      g.addColorStop(1, color + '00');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, rad * 4.2, 0, TAU);
+      ctx.fill();
+      // main orb
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, rad, 0, TAU);
+      ctx.fillStyle = 'rgba(6,5,13,.78)';
+      ctx.fill();
+      ctx.lineWidth = n.kind === 'root' ? 2.1 : 1.5;
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = hover || selected ? 24 : 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // inner dot
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, n.kind === 'type' ? 2.2 : 2.8, 0, TAU);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.fill();
+      ctx.restore();
+
+      // label
+      if (alpha > 0.28) {
+        drawNodeLabel(ctx, n, p, color, alpha, n.ghost);
+      }
+    });
+
+    // chapter 5 highlight roles
+    if (state.chapter === 5) {
+      // readout of bijections
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(246,197,111,.9)';
+      ctx.textAlign = 'left';
+      const nRoles = activeObjects().length;
+      ctx.fillText('|Rollen| = ' + nRoles + '   |Bijektionen| = ' + factorial(nRoles), 16, h - 20);
+      ctx.restore();
+    }
+  }
+
+  function drawNodeLabel(ctx, n, p, color, alpha, ghost) {
+    const text = n.label;
+    ctx.save();
+    ctx.font = (n.kind === 'root' ? '700 12px ' : n.kind === 'category' ? '600 11px ' : '500 10.5px ') + 'Manrope, system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const padX = 6, padY = 3, hgt = 17;
+    const above = n.parent ? (nodeState[n.id].gy < 0) : false;
+    const x = p.x - tw / 2 - padX;
+    const y = above ? p.y - 24 - hgt : p.y + 17;
+    ctx.globalAlpha = alpha * (ghost ? 0.72 : 0.95);
+    ctx.fillStyle = 'rgba(5,4,11,.74)';
+    ctx.strokeStyle = color + '55';
+    ctx.lineWidth = 0.8;
+    roundRect(ctx, x, y, tw + padX * 2, hgt, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ghost ? 'rgba(220,212,235,.8)' : '#f8f3ff';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + padX, y + hgt / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  // ------------------------------------------------------------ suture lines
+  function drawSutures(now) {
+    const ctx = sutureCtx;
+    const sw = dom.stage.clientWidth, sh = dom.stage.clientHeight;
+    ctx.clearRect(0, 0, sw, sh);
+    if (state.chapter < 2) return;
+    const sc = activeScene();
+    const age = (now - state.chapterStart) / 1000;
+    sc.objects.forEach((o, idx) => {
+      const nodeId = state.mapping[o.id] || o.node;
+      const ns = nodeState[nodeId];
+      if (!ns || ns.alpha < 0.06) return;
+      if (!rects.world || !rects.head) return;
+      const bx = rects.world.left + (o.bbox.x + o.bbox.w / 2) * rects.world.w;
+      const by = rects.world.top + (o.bbox.y + o.bbox.h / 2) * rects.world.h;
+      const nx = rects.head.left + headCX + ns.gx * headR;
+      const ny = rects.head.top + headCY + ns.gy * headR;
+      const destNode = nodeById(nodeId);
+      const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
+      const selected = state.selectedObject === o.id;
+      const dim = state.chapter === 3 ? 0.35 + 0.65 * smooth(age / 10) : 1;
+      let alpha = (selected ? 0.92 : 0.42) * ns.alpha * dim;
+      if (state.chapter === 5) alpha = Math.max(alpha, 0.68);
+      const mx1 = bx + (nx - bx) * 0.42;
+      const my1 = by;
+      const mx2 = nx - (nx - bx) * 0.38;
+      const my2 = ny;
+      ctx.save();
+      const grad = ctx.createLinearGradient(bx, by, nx, ny);
+      grad.addColorStop(0, 'rgba(255,255,255,.42)');
+      grad.addColorStop(0.45, color + (selected ? 'ee' : '88'));
+      grad.addColorStop(1, color + (selected ? 'ff' : 'cc'));
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = selected ? 2.2 : 1.25;
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = selected ? 18 : 7;
+      ctx.setLineDash([5, 6]);
+      ctx.lineDashOffset = REDUCED ? 0 : -now * 0.02;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.bezierCurveTo(mx1, my1, mx2, my2, nx, ny);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      if (!REDUCED) {
+        const t = ((now * 0.00012 + idx * 0.19) % 1 + 1) % 1;
+        const u = 1 - t;
+        const px = u * u * u * bx + 3 * u * u * t * mx1 + 3 * u * t * t * mx2 + t * t * t * nx;
+        const py = u * u * u * by + 3 * u * u * t * my1 + 3 * u * t * t * my2 + t * t * t * ny;
+        ctx.beginPath();
+        ctx.arc(px, py, selected ? 2.6 : 1.8, 0, TAU);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = alpha * 0.95;
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  // ------------------------------------------------------------ frame loop
+  function tick(now) {
+    state.lastTime = now;
+    const age = (now - state.chapterStart) / 1000;
+    // autoplay
+    if (state.auto) {
+      const dur = CHAPTERS[state.chapter].dur;
+      if (state.chapter === 7) {
+        const t = smooth(clamp((age - 1.2) / (dur - 2.4), 0, 1));
+        state.homotopy = t;
+        dom.homotopySlider.value = String(t);
+        dom.homotopyVal.textContent = t.toFixed(2);
+        updateChapterMeta();
+      }
+      if (age > dur) {
+        if (state.chapter < CHAPTERS.length - 1) setChapter(state.chapter + 1);
+        else { state.auto = false; syncControls(); }
+      }
+    }
+    // update node states
+    NODES.forEach(n => {
+      const ns = nodeState[n.id];
+      const targetAlpha = nodeVisibleTarget(n, age);
+      const target = targetForNode(n, now);
+      const k = state.homotopy > 0.001 ? 0.16 : state.layout === 'curved' ? 0.22 : 0.14;
+      ns.gx += (target.x - ns.gx) * k;
+      ns.gy += (target.y - ns.gy) * k;
+      ns.alpha += (targetAlpha - ns.alpha) * 0.12;
+      if (ns.alpha < 0.005) ns.alpha = 0;
+    });
+    drawMind(now);
+    drawSutures(now);
+    if (state.chapter === 3 || state.chapter === 5 || state.chapter === 7) updateHints();
+    requestAnimationFrame(tick);
+  }
+
+  // ------------------------------------------------------------ mind hover / click
+  dom.mindCanvas.addEventListener('pointermove', (e) => {
+    const r = dom.mindCanvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bestD = 26;
+    NODES.forEach(n => {
+      const ns = nodeState[n.id];
+      if (!ns || ns.alpha < 0.1) return;
+      const p = nodeScreen(ns);
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < bestD) { bestD = d; best = n.id; }
+    });
+    if (state.hoverNode !== best) {
+      state.hoverNode = best;
+      dom.mindCanvas.style.cursor = best ? 'pointer' : 'default';
+      updateHints();
+    }
+  });
+  dom.mindCanvas.addEventListener('pointerleave', () => {
+    if (state.hoverNode) { state.hoverNode = null; updateHints(); }
+  });
+  dom.mindCanvas.addEventListener('click', () => {
+    if (state.hoverNode) {
+      state.selectedNode = state.selectedNode === state.hoverNode ? null : state.hoverNode;
+      updateHints();
+    }
+  });
+
+  // ------------------------------------------------------------ init
+  function init() {
+    rebuildLayouts();
+    syncNodeState();
+    setChapter(0);
+    renderScene();
+    syncControls();
+    updateRects();
+    resizeCanvases();
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { updateRects(); resizeCanvases(); });
+      ro.observe(dom.stage);
+      ro.observe(dom.headInner);
+    }
+    window.addEventListener('resize', () => { updateRects(); resizeCanvases(); });
+    dom.sceneImg.addEventListener('load', () => { setTimeout(() => { updateRects(); resizeCanvases(); }, 30); });
+    requestAnimationFrame(tick);
+  }
+
+  init();
+
+  // Small debug hook for headless tests; harmless in production.
+  window.__iw = { state, tick, setChapter, setScene, renderScene, shuffleActive, toggleAnchor, rebuildLayouts, nodeState, NODES, SCENES, CHAPTERS };
+})();
+</script>
+</body>
+</html>

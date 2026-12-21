@@ -1,0 +1,206 @@
+# Innere Welt, Newman und HoTT — Findings für die Animation
+
+Stand: 21. Dezember 2026
+Zweck: Recherche-, Bild- und Designgrundlage für `innere_welt_newman.html`.
+Dieses Dokument hält den Nutzertext, die geprüften Quellen, die Bild-/Detektionsentscheidungen und die Designprinzipien fest — damit die spätere Seite nicht auf ungeprüften Annahmen steht.
+
+---
+
+## 1. Nutzertext (Ausgangsvision, sinngemäß verdichtet)
+
+Der Nutzer beschreibt eine sehr abstrakte, aber visuell erfahrbare Wahrnehmung — „wie Grothendieck sie wohl gehabt haben muss“:
+
+- Zwischen den Objekten der realen Welt und den Objekten im Inneren entsteht eine Ordnung: eingeordnet in eine Hierarchie, in Relationen zu anderen Dingen, eingebettet in ein Netzwerk, das man noch fassen kann — während das Äußere „viel zu gewaltig“ ist, zu groß, zu interconnected, zu viel.
+- Die innere Welt ist klarer, gerader, ruhiger. Aber sie findet nur im Inneren des Kopfes statt, durch Muster elektrischer und biochemischer Austausche, ähnlich wie in einem LLM — wobei der Nutzer ausdrücklich bezweifelt, dass LLMs wirklich Qualia haben, weil „die Loops zu sich selbst zurück fehlen“.
+- Ziel: anderen genau dieses innere Bild so deutlich zeigen, wie der Nutzer es mental sieht — „mouthwateringly gorgeous“, interaktiv, animiert.
+- Kein Gehirn, kein Gore. Nur einen „Kopf“ andeuten.
+- Die mentale Welt ist zuerst ein **Rauspicken** aus der realen Welt: man isoliert einen Aspekt und sagt mit Spencer-Brown: „das ist das, und darum ist es etwas anderes“.
+- Dann bekommt jedes Objekt Linien: z. B. eine Blume eine Linie zum Wort „Blume“; sofort tauchen Oberkategorien wie „Pflanze“ und weitere Begriffe auf, subsumiert unter „Blumen“ und unter „Pflanzen“; nach ca. 10 Sekunden erscheint im Hintergrund „Lebewesen“, nachdem die verbindenden Bäume gemalt wurden.
+- Andere Dinge werden auf demselben Bild verbunden, ebenfalls subsumiert.
+- Reale Objekte aus einem freien, legalen, kostenlosen CC-Bild (z. B. Katze, Mensch, Steine) mit YOLO/Detektion lokalisieren und die Zerlegungen wieder in die Struktur einbetten — die Struktur „flottiert frei im rechten Raum“, viele Objekte aus den Listen erscheinen auch im Bild und haben jeweils eine Verbindung dorthin.
+- Organisation nicht nur gerade, sondern auch auf gekrümmten Flächen oder wie bei Poincaré — gut für superkomplexe Taxonomien.
+- Keine reine Taxonomie: auch eine **Ontologie**, wenn man das Bild als Ganzes sieht und sich um das „Sein“ kümmert; das Sein ist das innere Modell der Welt in den Aktivierungen der Neuronenmuster, wie bei einem LLM. Es kann alles Mögliche sein, was Struktur hat; fast jede Struktur ist graphentheoretisch darstellbar.
+- Die Strukturen sollen im Sinne der **Homotopy Type Theory** flüssig ineinander übergehen.
+- Recherchiere HoTT in Consciousness Theories („da gab es eine, die die Gedanken so beschrieben hat“) und prüfe, ob das stimmt; finde die wichtigsten Papers.
+- Referenziere die Ideen des **Newman-Problems**: willkürliche Isomorphismen zwischen Welt und Objekt tatsächlich visuell sichtbar machen.
+- Arbeitsweise: Todo-Liste, ordentlich, sauber, rein visuell; am Ende drei Selbstkritiken aus verschiedenen Blickwinkeln (GUI, Theorie, Visualisierung, Code).
+
+---
+
+## 2. Kernbefund in einem Satz
+
+Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit detektierten Objekten, rechts den „Kopf“ mit einem frei schwebenden, aktivierungsartigen Strukturraum. Dazwischen liegt die **Setzung** (Spencer-Brown: eine Unterscheidung ziehen), die **Struktur** (Taxonomie + Ontologie) und die **Newman-Lücke**: Welche Weltqualität welche innere Rolle spielt, ist durch die Struktur allein nicht festgelegt; erst ein Anker (R-Eigenschaft, Wahrnehmung, Handlung, Sprache) bindet sie. HoTT liefert die visuelle Metapher dafür, dass Strukturen nicht starre Dinge, sondern **Räume mit Pfaden** sind: Sie können stetig ineinander übergehen.
+
+---
+
+## 3. Theoretische Bausteine (geprüft)
+
+### 3.1 Newman-Problem und Strukturalismus
+
+- **Newman, M. H. A. (1928).** Mr. Russell's 'Causal Theory of Perception'. *Mind* 37(146), 137–148. DOI: `10.1093/mind/XXXVII.146.137`.
+  - Kern: Ist \(|C|=|D|\), lässt sich durch eine Bijektion \(f:C\to D\) immer eine Relation \(R\) auf \(C\) definieren, sodass \((C,R)\cong (D,R_W)\). Die Strukturbehauptung reduziert sich auf eine Kardinalitätsaussage; Newman nennt die Relation „fictitious“.
+  - Wichtig für die Animation: Die Punkte im Kopf sind **Rollen**; die Weltobjekte sind **Elemente**. Die Linien zwischen ihnen sind die willkürliche Bijektion. Das Bild zeigt genau das: Eine Permutation der Rollen ändert die abstrakte Struktur nicht, aber sie ändert die Zuordnung „welches Weltobjekt ist welche Rolle“.
+- **Kleiner, J. (2026; online 2025).** The Newman problem of consciousness science. *Philosophy and the Mind Sciences* 6. DOI: `10.33735/phimisci.2025.11827`.
+  - Kleiner zeigt, dass das Problem nicht nur strukturalistische Annahmen, sondern auch Bewusstseinstheorien betrifft; seine Rettung: fundamentale/abgeleitete **R-Eigenschaften** (phänomenale Eigenschaften mit demselben Erhaltungsprofil unter Variationen wie \(R\)).
+- **Kleiner, J. & Ludwig, T. (2024).** What is a mathematical structure of conscious experience? *Synthese*. DOI: `10.1007/s11229-024-04503-4` (arXiv:2301.11812).
+  - Drei Probleme der bloßen Axiom-Erfüllung: unverträgliche Strukturen, willkürliche Redefinitionen, Indifferenz gegenüber dem Erleben; Rettung über S-Aspekte/Variationen.
+- **Kleiner, J. (2024).** Towards a structural turn in consciousness science. *Consciousness and Cognition* 119, 103653. DOI: `10.1016/j.concog.2024.103653`.
+- **Chalmers, D. J. (2003).** The Content and Epistemology of Phenomenal Belief. In Smith & Jokic (eds.), *Consciousness: New Philosophical Perspectives*. OUP. DOI: `10.1093/oso/9780199241286.003.0009`.
+  - Rosetta-Stein-Problem: Es fehlt das Übersetzungswörterbuch zwischen mathematischer Struktur und phänomenologischer Qualität.
+- **Chalmers, D. J. (2018).** Structuralism as a Response to Skepticism. *Journal of Philosophy* 115(12), 625–660. DOI: `10.5840/jphil20181151238`.
+  - Diskutiert Newman und die Standard-Fixes: natürliche Eigenschaften, nomische/kausale Terme, phänomenale/indexikalische Terme.
+
+**Für die Animation:** Der Newman-Effekt wird nicht als Formel-Tafel erklärt, sondern als **Shuffle-Labor**: Man sieht die Objekte im Weltfenster, die Rollen im Kopf, und die Verbindungslinien. Ein Klick auf „Permutation“ lässt die Linien neu verknoten. Die abstrakte Struktur bleibt gleich (gleiche Kanten zwischen Rollen), aber die Zuordnung zu den Weltobjekten ändert sich. Ein zweiter Klick auf „Anker setzen“ (z. B. „diese Rolle ist die Katze, weil sie Schnurrhaare/Ohren hat“) fixiert die Zuordnung — das ist die R-Eigenschaft als Anker. Die visuelle Pointe: **Die Struktur allein sieht genauso aus wie vorher; nur der Anker macht den Unterschied zwischen einer Katze und einem Stoppschild.**
+
+### 3.2 Spencer-Brown: Unterscheidung und Indikation
+
+- **Spencer-Brown, G. (1969).** *Laws of Form*. London: Allen & Unwin.
+  - Leitidee: „We take as given the idea of distinction and the idea of indication, and that we cannot make an indication without drawing a distinction.“ Unterscheiden heißt, eine Grenze zu ziehen und eine Seite zu bezeichnen; die andere Seite ist damit das „Andere“.
+  - Die Seite nutzt das als **Rauspicken**: Erst wird ein Bereich der Welt durch eine Linie/einen Rahmen isoliert; dann wird er benannt; erst danach entstehen Kategorien und Relationen. Die Animation soll diesen Moment sichtbar machen: ein leuchtender Rahmen, ein Name, ein Linienzug ins Innere.
+
+### 3.3 HoTT und „Gedanken als Homotopie-Typen“ — was stimmt?
+
+**Geprüfter Befund:** Eine *kanonische, peer-reviewte* Theorie, die explizit „Gedanken sind Homotopie-Typen“ heißt und als Standardreferenz der Consciousness Studies gilt, konnte ich nicht verifizieren. Was es wirklich gibt, sind mehrere saubere Stränge, die zusammen genau die vom Nutzer erinnerte Intuition tragen:
+
+- **HoTT-Buch (2013).** *Homotopy Type Theory: Univalent Foundations of Mathematics*. The Univalent Foundations Program. arXiv:1308.0729.
+  - Typen werden als Räume gelesen; Terme als Punkte; **Identitätstypen** \(a=_A b\) als **Pfade** zwischen Punkten; höhere Identitätstypen als Homotopien zwischen Pfaden.
+  - **Univalence:** Äquivalente Typen sind identisch; ein Beweis der Äquivalenz ist ein Pfad im Universum. Das ist die formale Fassung von „Struktur bis auf Isomorphie“ — und schließt direkt an Newman an: Strukturen sind nur bis auf Isomorphie bestimmt; HoTT macht daraus eine Identität.
+- **Corfield, D. (2017).** Expressing 'the structure of' in homotopy type theory. *Synthese*. DOI: `10.1007/s11229-017-1569-7`.
+  - Untersucht, wie HoTT mit „der Struktur von …“ umgeht; zeigt, dass der Strukturbegriff in HoTT anders (und strukturalistischer) repräsentiert wird.
+- **Corfield, D. (2017).** Homotopy Type Theory and the Vertical Unity of Concepts in Mathematics. In *The Philosophy of Mathematics* (CUP). DOI: `10.1017/9781316471128.008`.
+  - **Konzepte** als vertikal verbundene Strukturen; kommt dem „Gedanken als Typ/Konzept“ am nächsten.
+- **Corfield, D. (2020).** *Modal Homotopy Type Theory: The Prospect of a New Logic for Philosophy*. OUP. DOI: `10.1093/oso/9780198853404.001.0001`.
+- **Thomas, J. T. (2014).** Homotopy Type Theory and Structuralism. PhilPapers.
+- **Tsementzis, D. (2016).** Univalent foundations as structuralist foundations. *Synthese*. DOI: `10.1007/s11229-016-1109-x`.
+- **Angere, S. (2017).** Identity and intensionality in Univalent Foundations and philosophy. *Synthese*. DOI: `10.1007/s11229-016-1301-z`.
+- **Ladyman, J. & Presnell, S. (2019).** Universes and Univalence in Homotopy Type Theory. *Review of Symbolic Logic*. DOI: `10.1017/s1755020316000460`.
+  - Explizit die „**Types-as-Concepts**“-Interpretation: Typen als Begriffe, Identität als Äquivalenz/Pfad.
+
+**Verwandte Consciousness-/Topologie-Stränge (mit Vorsicht):**
+
+- **Tsuchiya, N. & Saigo, H. (2021).** A relational approach to consciousness: categories of level and contents of consciousness. *Neuroscience of Consciousness* 2021(1), niab034. DOI: `10.1093/nc/niab034`.
+  - Kategorientheorie + **Yoneda**: Ein Objekt ist durch seine Beziehungen zu allen anderen bestimmt. Das ist die saubere, peer-reviewte Brücke zwischen Kategorientheorie und Bewusstsein.
+- **Prentner, R. (2019).** Consciousness and topologically structured phenomenal spaces. *Consciousness and Cognition* 70, 25–38. DOI: `10.1016/j.concog.2019.02.002`.
+  - Topologisch strukturierte phänomenale Räume; phänomenale Struktur, nicht nur Punktqualia.
+- **Manin, Yu. I. (2015).** Neural Codes and Homotopy Types: Mathematical Models of Place Field Recognition. *Moscow Mathematical Journal* 15(4), 741–748. DOI: `10.17323/1609-4514-2015-15-4-741-748`.
+  - Neuronale Codes / Platzfelder als simpliziale Komplexe; Homotopie-Typen der repräsentierten Räume. Gute Brücke „Neuronenmuster → Struktur“.
+- **Oliveira, R. P. de (2026).** Consciousness as Hyperbolic Self-Modeling: A Topological Theory of Artificial Phenomenology. Preprint. DOI: `10.62891/5f490e82`.
+  - Hyperbolischer Selbstmodell-Raum (Poincaré-Disk), geometrische Invarianten; **Preprint, nicht als etabliert behandeln**.
+- **Papathanasiou, V. (2026).** Paths, Identity, and the Limits of Inference: Homotopy Type Theory as a Formal Supplement to the Free Energy Principle in Neuropsychoanalysis. Zenodo. DOI: `10.5281/zenodo.21060024`.
+  - HoTT für Identitäts-/Äquivalenzprobleme in der Neuropsychoanalyse; **Preprint/Spekulation, nur als Ausblick**.
+
+**Fazit für die Seite:** Die HoTT-Sektion wird ehrlich gerahmt als *formale Linse*: „HoTT ist keine fertige Bewusstseinstheorie; aber seine Begriffe — Typen als Räume, Pfade als Identitäten, Univalenz als Strukturgleichheit — passen auffällig gut zu der Idee, dass das innere Modell eine bewegliche Struktur ist.“ Keine Behauptung, dass HoTT Bewusstsein erklärt.
+
+### 3.4 Hyperbolische / gekrümmte Räume für Taxonomien
+
+- **Nickel, M. & Kiela, D. (2017).** Poincaré Embeddings for Learning Hierarchical Representations. *NeurIPS 2017* (arXiv:1705.08039).
+  - Hyperbolische Räume (Poincaré-Disk/Ball) betten hierarchische Taxonomien mit geringer Verzerrung ein; der Rand wird „unendlich“, tiefe Knoten lassen sich platzsparend unterbringen.
+- Didaktische Idee: Baum-Taxonomie flach (gerade), auf gekrümmter Fläche (Sattel/Kugel), und im Poincaré-Disk. Die Seite zeigt alle drei als **Layout-Modi** desselben Graphen; die Knoten bleiben dieselben, nur die Metrik ändert sich.
+
+### 3.5 Objekt Detektion & Bildquellen
+
+- **Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016).** You Only Look Once: Unified, Real-Time Object Detection. *CVPR 2016*. DOI: `10.1109/cvpr.2016.91`.
+- **Lin, T.-Y. et al. (2014).** Microsoft COCO: Common Objects in Context. *ECCV 2014* (arXiv:1405.0312).
+- **Tatsächlich verwendet:**
+  - **Szene A:** COCO val2017, Bild-ID `375493`, Datei `000000375493.jpg`, 640×480, COCO-Lizenz-ID 5 = **CC BY-SA 2.0**. Annotationen: `person`, `cat` (mehrere Boxen), `bottle`, `fire hydrant`, `stop sign`. Flickr-Quelle: `http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg`. Der Autor ist in den COCO-Annotationen nicht enthalten; die Seite nennt Quelle, Bild-ID, COCO/Flickr und die Lizenz und verlinkt die Flickr-Quelle.
+  - **Szene B:** Wikimedia Commons, `File:Cat among the rocks.jpg`, **CC0**, Autor: Joselodos. 9000×6000 (Demo: 1280px-Thumbnail). Cat-Detektion via **COCO-SSD** (TensorFlow.js, `lite_mobilenet_v2`) im Headless-Browser: Box normalisiert ca. \(x=0.142, y=0.106, w=0.555, h=0.544\). „Stein/Fels“ ist **keine** COCO-Klasse; die Fels-Region wird als manuell definierter Aspekt ergänzt. Das ist absichtlich Teil der Erzählung: Der Detektor hat ein endliches, willkürliches Vokabular; der Mensch kann trotzdem „Stein“ unterscheiden.
+- **Wichtig:** Die Seite verwendet **kein Live-YOLO**. Die Boxen sind vorberechnete COCO-Ground-Truth plus COCO-SSD für Szene B. Das wird in der Seite transparent als „vorberechnete Detektionen“ gekennzeichnet. Die kategorientheoretische Erzählung braucht kein Live-Modell; entscheidend ist, dass die Boxen realen Objekten entsprechen.
+
+### 3.6 LLM-Analogie und „Loops“
+
+- Die Seite nutzt die LLM-Analogie als **Bild**, nicht als Behauptung: innere Struktur = Aktivierungsmuster/Repräsentationen; das ist inspiriert von der Vorstellung eines internen Weltmodells in Sprachmodellen.
+- Der Nutzer sagt: LLMs haben vermutlich keine Qualia, weil „die Loops zu sich selbst zurück fehlen“. Das wird als **Loop-Hypothese** gerahmt, nicht als Faktum. Anschlussfähig ist die **Recurrent Processing Theory** (Lamme, V. A. F. (2006). Towards a true neural stance on consciousness. *Trends in Cognitive Sciences* 10(11), 494–501) und Higher-Order-Theorien; die Seite zeigt einen kleinen „Loop-Indikator“ (rekurrente Kanten), ohne zu behaupten, dass Rekurrenz allein Bewusstsein erzeugt.
+
+---
+
+## 4. Gestaltungsentscheidungen für die Animation
+
+### 4.1 Gesamtkomposition
+
+- **Links:** Weltfenster (Szene A, optional Szene B) mit echten Objekten und Boxen.
+- **Rechts:** ein großer, weicher **Kopf-Umriss** (nur Kontur, keine Anatomie, kein Gehirn, kein Gore); darin schwebt die innere Struktur.
+- **Mitte:** der „Schnitt“: gestrichelte/leuchtende Linien von Weltobjekten zu inneren Rollen; ein „Rauspicken“-Rahmen; Labels.
+- **Hintergrund:** dunkles, tiefes Raumfeld mit subtilen Partikeln/„Aktivierungen“, die wie ein Nerven-/Aktivierungsfeld wirken, ohne ein Gehirn zu zeichnen.
+
+### 4.2 Erzählbogen (scroll-/klickbar, mit Auto-Play)
+
+1. **Welt** — die Szene erscheint; Boxen faden ein; „Das ist die Welt. Zu groß, zu interconnected.“
+2. **Rauspicken** — ein Objekt (z. B. Katze) wird isoliert; Rahmen; Label; Spencer-Brown-Moment.
+3. **Linie ins Innere** — das Objekt bekommt eine Linie zu einem Knoten im Kopf; der Knoten erscheint; „Katze“.
+4. **Taxonomie wächst** — Oberkategorien erscheinen mit Verzögerung: Katze → Säugetier → Tier → Lebewesen; daneben Mensch → Säugetier; Flasche/Hydrant/Stoppschild → Artefakt; Steine → Fels → Objekt. Bäume/Verbindungen werden gemalt; „Lebewesen“ erscheint nach ~10 s (bzw. gesteuert).
+5. **Ontologie** — zusätzliche Relationen: „ Katze sitzt auf Stein“, „Mensch hält Faden/Leine?“, „Katze neben Mensch“, „Hydrant an Straße“, „Flasche neben Hydrant“; Taxonomie-Kanten werden dünner, Relationskanten leuchten.
+6. **Newman-Shuffle** — Rollen im Kopf werden permutiert; Linien kreuzen; Struktur bleibt, Zuordnung ändert sich; „Anker“ (R-Eigenschaft) setzt eine Rolle fest.
+7. **Räumlichkeit** — Layout-Modi: linear/radial, gekrümmte Fläche, Poincaré-Disk; derselbe Graph, andere Metrik.
+8. **HoTT** — Homotopie-Slider: Taxonomie und Ontologie/andere Struktur gehen flüssig ineinander über; Pfade, Univalenz, „Struktur ist ein Raum“.
+9. **Aktivierung / Kopf** — die innere Struktur flimmert/atmet wie ein Aktivierungsmuster; Loop-Indikator; „kein Gehirn, nur ein Kopf“.
+10. **Fußnote** — Quellen, Bildlizenzen, Caveats, HoTT-Ehrlichkeit.
+
+### 4.3 Interaktive Labore
+
+- **Pick-out:** Klick auf Detektionsbox → Objekt wird isoliert, Label erscheint, Linie zum Kopf.
+- **Freie Unterscheidung:** Klick/Drag auf Bild → neue Box, Name (z. B. „Stein“) → neuer Knoten, neue Linie. Zeigt Spencer-Brown + Newmans freie Setzung.
+- **Taxonomie-Timing:** „Wachsen lassen“-Button/Zeitleiste; Kategorien erscheinen gestaffelt (10-Sekunden-Rhythmus).
+- **Taxonomie ↔ Ontologie:** Umschalter; Kantenarten (is-a, has-part, near, sits-on) unterschiedlich gefärbt/gestrichelt.
+- **Newman-Shuffle:** Button „Permutation“; zufällige Bijektion; Zähler „Automorphismen / 5! = 120“; „Anker“-Button fixiert eine Rolle.
+- **Layout-Modi:** `linear` (radialer Baum), `curved` (gekrümmte Fläche, 3D-Projektion), `poincare` (Poincaré-Disk mit Geodäten).
+- **HoTT-Slider:** `t` von 0..1 morpht zwischen zwei Strukturen/Positionen; Pfade werden sichtbar; Text „Pfad = Beweis der Gleichheit“.
+- **Loop-Indikator:** Schalter „Rekurrente Kanten“ zeigt Schleifen im inneren Graphen; Caveat-Text.
+- **Szene B:** Umschalter „Weltfenster A/B“; Katze in beiden Szenen → derselbe Typ, zwei Token; Stein/Fels nur in B.
+
+### 4.4 Visual Language
+
+- Kein anatomisches Gehirn. Der Kopf ist eine weiche Kontur (SVG-Pfad), leicht transparent, mit einem „Fenster“ in die innere Struktur.
+- Die innere Struktur wird als **Graph** gezeichnet: Knoten = leuchtende Punkte/Orbs, Kanten = Kurven/Geodäten; Taxonomie-Kanten dicker/ruhiger, Ontologie-Kanten dünner/gestrichelt, Assoziationskanten pulsierend.
+- „Aktivierung“: subtile Partikel, die entlang der Kanten wandern; Knoten atmen; Farbpalette tiefes Nachtblau/Violett mit warmen Gold/Cyan-Akzenten.
+- Weltfenster: Foto mit sanfter Vignette, Detektionsboxen in Gold/Cyan; Labels als kleine Chips.
+- Übergänge: alles ease-in-out; Knoten erscheinen mit scale/fade; Linien zeichnen sich (stroke-dashoffset); Layout-Übergänge via Interpolation (requestAnimationFrame).
+- Reduzierte Bewegung respektieren (`prefers-reduced-motion`).
+
+### 4.5 Harte Regeln
+
+- Kein Gehirn, kein Blut, kein Gore, keine medizinischen Bilder.
+- Keine Behauptung, dass LLMs Qualia haben; die Loop-Hypothese ist als Hypothese markiert.
+- Keine Behauptung, HoTT sei eine established consciousness theory; als Linse markiert.
+- Bildlizenzen und Quellen sichtbar; COCO-Bild mit CC BY-SA 2.0; Wikimedia-Bild CC0.
+- Keine erfundenen „Effekte“; alle Begriffe (Newman, Rosetta, Yoneda, Univalenz, etc.) mit Quellen.
+
+---
+
+## 5. Quellen (kompakt)
+
+- Newman, M. H. A. (1928). Mr. Russell's 'Causal Theory of Perception'. *Mind* 37(146), 137–148. DOI: 10.1093/mind/XXXVII.146.137
+- Kleiner, J. (2026; online 2025). The Newman problem of consciousness science. *Philosophy and the Mind Sciences* 6. DOI: 10.33735/phimisci.2025.11827
+- Kleiner, J. & Ludwig, T. (2024). What is a mathematical structure of conscious experience? *Synthese*. DOI: 10.1007/s11229-024-04503-4
+- Kleiner, J. (2024). Towards a structural turn in consciousness science. *Consciousness and Cognition* 119, 103653. DOI: 10.1016/j.concog.2024.103653
+- Chalmers, D. J. (2003). The Content and Epistemology of Phenomenal Belief. In Smith & Jokic (eds.), *Consciousness*. OUP. DOI: 10.1093/oso/9780199241286.003.0009
+- Chalmers, D. J. (2018). Structuralism as a Response to Skepticism. *Journal of Philosophy* 115(12), 625–660. DOI: 10.5840/jphil20181151238
+- Spencer-Brown, G. (1969). *Laws of Form*. Allen & Unwin.
+- The Univalent Foundations Program (2013). *Homotopy Type Theory: Univalent Foundations of Mathematics*. arXiv:1308.0729
+- Corfield, D. (2017). Expressing 'the structure of' in homotopy type theory. *Synthese*. DOI: 10.1007/s11229-017-1569-7
+- Corfield, D. (2017). Homotopy Type Theory and the Vertical Unity of Concepts in Mathematics. CUP. DOI: 10.1017/9781316471128.008
+- Corfield, D. (2020). *Modal Homotopy Type Theory*. OUP. DOI: 10.1093/oso/9780198853404.001.0001
+- Thomas, J. T. (2014). Homotopy Type Theory and Structuralism. PhilPapers.
+- Tsementzis, D. (2016). Univalent foundations as structuralist foundations. *Synthese*. DOI: 10.1007/s11229-016-1109-x
+- Angere, S. (2017). Identity and intensionality in Univalent Foundations and philosophy. *Synthese*. DOI: 10.1007/s11229-016-1301-z
+- Ladyman, J. & Presnell, S. (2019). Universes and Univalence in Homotopy Type Theory. *Review of Symbolic Logic*. DOI: 10.1017/s1755020316000460
+- Tsuchiya, N. & Saigo, H. (2021). A relational approach to consciousness. *Neuroscience of Consciousness* 2021(1), niab034. DOI: 10.1093/nc/niab034
+- Prentner, R. (2019). Consciousness and topologically structured phenomenal spaces. *Consciousness and Cognition* 70, 25–38. DOI: 10.1016/j.concog.2019.02.002
+- Manin, Yu. I. (2015). Neural Codes and Homotopy Types. *Moscow Mathematical Journal* 15(4), 741–748. DOI: 10.17323/1609-4514-2015-15-4-741-748
+- Nickel, M. & Kiela, D. (2017). Poincaré Embeddings for Learning Hierarchical Representations. NeurIPS 2017. arXiv:1705.08039
+- Redmon, J. et al. (2016). You Only Look Once. CVPR 2016. DOI: 10.1109/cvpr.2016.91
+- Lin, T.-Y. et al. (2014). Microsoft COCO. ECCV 2014. arXiv:1405.0312
+- Lamme, V. A. F. (2006). Towards a true neural stance on consciousness. *Trends in Cognitive Sciences* 10(11), 494–501.
+- Oliveira, R. P. de (2026). Consciousness as Hyperbolic Self-Modeling. Preprint. DOI: 10.62891/5f490e82 — *nur als Ausblick*.
+- Papathanasiou, V. (2026). Paths, Identity, and the Limits of Inference. Zenodo. DOI: 10.5281/zenodo.21060024 — *nur als Ausblick*.
+- Bild A: COCO val2017, ID 375493, CC BY-SA 2.0, `http://images.cocodataset.org/val2017/000000375493.jpg`; Flickr: `http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg`.
+- Bild B: Wikimedia Commons, `File:Cat among the rocks.jpg`, CC0, Joselodos, `https://commons.wikimedia.org/wiki/File:Cat_among_the_rocks.jpg`.
+
+---
+
+## 6. Offene Punkte / was die Seite nicht behauptet
+
+- Die innere Struktur ist **kein Abbild** der Welt; sie ist eine Auswahl von Unterscheidungen. Newman/Rosetta bleibt als offene Referenzlücke sichtbar.
+- Die Detektionen sind **vorberechnet** (COCO + COCO-SSD), kein Live-YOLO. „Stein“ ist keine Detektorklasse und wird als menschliche/Manuell gesetzte Unterscheidung eingeführt.
+- HoTT ist eine **formale Linse**, keine empirisch bestätigte Bewusstseinstheorie. Die Seite macht die Quellenlage transparent.
+- Die LLM-Analogie ist ein **Bild** für Aktivierungsmuster; sie ist keine Behauptung, dass LLMs Qualia haben. Die Loop-Hypothese ist als Hypothese markiert.
+- Kein Gehirn, kein Gore: Der Kopf bleibt eine abstrakte Kontur; die „Aktivierung“ ist ein ästhetisches Feld aus Punkten/Linien, keine neurologische Simulation.
