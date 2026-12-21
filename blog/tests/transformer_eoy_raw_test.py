@@ -344,6 +344,19 @@ def page_checks(page, base_url: str) -> None:
     check("every layer card gets the EOY residual stream view",
           sub_count == snap["layers"], f"{sub_count} vs {snap['layers']}")
     first_card = page.locator('.tm-layer-card[data-layer-idx="0"]')
+    compact = page.evaluate("""() => {
+        const card = document.querySelector('.tm-layer-card[data-layer-idx="0"]');
+        const preview = card.querySelector('.tm-layer-preview');
+        return {
+            bodyHidden: card.querySelector('.tm-layer-body').hidden,
+            previewHidden: getComputedStyle(preview).display === 'none',
+            summary: card.querySelector('.tm-layer-sub').textContent
+        };
+    }""")
+    check("layer cards start compact with a one-line summary",
+          compact["bodyHidden"] and compact["previewHidden"]
+          and "attention" in compact["summary"].lower() and "residual" in compact["summary"].lower(),
+          str(compact))
     head = first_card.locator(".tm-layer-head")
     if first_card.locator(".tm-layer-body").get_attribute("hidden") is not None:
         head.click()
@@ -525,6 +538,15 @@ def page_checks(page, base_url: str) -> None:
     open_residual_overview(page)
     page.wait_for_timeout(350)
     page.evaluate("() => document.getElementById('tm-residual-music').scrollIntoView({block: 'start', behavior: 'instant'})")
+    page.wait_for_timeout(150)
+    analysis = page.evaluate("""() => {
+        const det = document.getElementById('tm-residual-analysis');
+        return {exists: !!det, open: !!(det && det.open), summary: det && det.querySelector('summary') ? det.querySelector('summary').textContent : ''};
+    }""")
+    check("advanced residual analysis starts collapsed",
+          analysis["exists"] and not analysis["open"] and "analyse" in analysis["summary"].lower(),
+          str(analysis))
+    page.locator("#tm-residual-analysis > summary").click()
     page.wait_for_timeout(150)
     resmat = page.evaluate("""() => {
         const T = window.TMRawLab;

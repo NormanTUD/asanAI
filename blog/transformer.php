@@ -247,17 +247,20 @@ The sample below is the sentence in the training box, live. Change the text and 
 					</div>
 					<canvas id="tm-residual-eoy-canvas" class="tm-residual-eoy-canvas" aria-label="Residual stream: token rows by dimension columns, previous layer faint, current layer coloured, gold update lines"></canvas>
 					<div class="tm-residual-eoy-hover" id="tm-residual-eoy-hover" aria-live="polite"></div>
-					<div class="tm-residual-eoy-meta">
-						<div class="tm-residual-eoy-strip">
-							<span class="tm-residual-eoy-label">Layer profile (max |value|, click a layer)</span>
-							<div id="tm-residual-layer-profile" class="tm-residual-layer-profile"></div>
+					<details class="tm-residual-analysis" id="tm-residual-analysis">
+						<summary>Analyse · layer profile, logit lens &amp; readout</summary>
+						<div class="tm-residual-eoy-meta">
+							<div class="tm-residual-eoy-strip">
+								<span class="tm-residual-eoy-label">Layer profile (max |value|, click a layer)</span>
+								<div id="tm-residual-layer-profile" class="tm-residual-layer-profile"></div>
+							</div>
+							<div class="tm-residual-eoy-strip">
+								<span class="tm-residual-eoy-label">Logit lens per layer (selected token, click a layer)</span>
+								<div id="tm-residual-lens" class="tm-residual-lens"></div>
+							</div>
 						</div>
-						<div class="tm-residual-eoy-strip">
-							<span class="tm-residual-eoy-label">Logit lens per layer (selected token, click a layer)</span>
-							<div id="tm-residual-lens" class="tm-residual-lens"></div>
-						</div>
-					</div>
-					<div id="tm-residual-eoy-readout" class="tm-residual-eoy-readout"></div>
+						<div id="tm-residual-eoy-readout" class="tm-residual-eoy-readout"></div>
+					</details>
 				</div>
 				</div>
 			</section>

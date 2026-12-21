@@ -9017,7 +9017,7 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 	head.type = 'button';
 	head.className = 'tm-layer-head';
 	head.setAttribute('aria-expanded', 'false');
-	head.innerHTML = `<span class="tm-layer-num">Layer ${layerIndex + 1}</span><span class="tm-layer-sub">Signal</span><span class="tm-layer-chevron" aria-hidden="true">⌄</span>`;
+	head.innerHTML = `<span class="tm-layer-num">Layer ${layerIndex + 1}</span><span class="tm-layer-sub">${isDe ? 'Signal · Attention · FFN · Residual' : 'Signal · attention · FFN · residual'}</span><span class="tm-layer-chevron" aria-hidden="true">⌄</span>`;
 	card.appendChild(head);
 
 	const preview = document.createElement('div');
