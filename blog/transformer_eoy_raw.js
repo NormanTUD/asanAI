@@ -462,28 +462,25 @@
 		return String(index);
 	}
 
-	/* 2D logit cells: token i wins where w_i·x >= w_j·x. The same
-	   half-plane clipper is used for the model's actual decision regions
-	   in the selected pair of dimensions. */
-	function computeLogitCells2D(seeds, bounds, dimX, dimY) {
+	/* 2D Voronoi cells of the embeddings: every point belongs to the
+	   nearest anchor in the selected pair of dimensions. */
+	function computeVoronoiCells2D(seeds, bounds) {
 		var B = normalizeBounds(bounds);
 		if (!B || !seeds || !seeds.length) return [];
-		dimX = dimX || 0;
-		dimY = dimY == null ? 1 : dimY;
 		var start = [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]];
 		var anchors = seeds.map(function (seed) { return seedCoords(seed); });
 		var cells = [];
 		for (var i = 0; i < anchors.length; i++) {
-			var vi = anchors[i];
-			var xi = vi[dimX] || 0, yi = vi[dimY] || 0;
+			var xi = anchors[i][0] || 0, yi = anchors[i][1] || 0;
 			var poly = start.map(function (c) { return c.slice(); });
 			for (var j = 0; j < anchors.length && poly.length >= 3; j++) {
 				if (i === j) continue;
-				var vj = anchors[j];
-				var a = (vj[dimX] || 0) - xi;
-				var b = (vj[dimY] || 0) - yi;
+				var xj = anchors[j][0] || 0, yj = anchors[j][1] || 0;
+				var a = xj - xi;
+				var b = yj - yi;
 				if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) continue;
-				poly = clipPolygon(poly, a, b, 0);
+				var c = (xj * xj + yj * yj - xi * xi - yi * yi) / 2;
+				poly = clipPolygon(poly, a, b, c);
 			}
 			cells.push({
 				index: i,
@@ -496,8 +493,8 @@
 		return cells;
 	}
 
-	function computeVoronoiCells(seeds, bounds, dimX, dimY) {
-		return computeLogitCells2D(seeds, bounds, dimX, dimY);
+	function computeVoronoiCells(seeds, bounds) {
+		return computeVoronoiCells2D(seeds, bounds);
 	}
 
 	function computeLogitScores(point, anchors, temperature) {
@@ -642,15 +639,20 @@
 		viewDims: 0,
 		dimX: 0,
 		dimY: 1,
+		dimZ: 2,
 		lastModelD: 0,
 		rawBusy: null,
+		_raw3dToken: 0,
+		_raw3dReady: false,
+		_raw3dShowLoading: false,
 		showTrails: true,
 		showLabels: true,
 		hover: null,
 		source: "both",
 		diffOnly: false,
-		projectionMode: "logit2d",
+		projectionMode: "voronoi2d",
 		bubbles: null,
+		_bubbleKey: "",
 		residualHover: null,
 		residualMeta: null,
 		residualDisplays: {},
@@ -738,6 +740,54 @@
 		return boundsForPoints(pts, 2, "pair|" + ix + "|" + iy);
 	}
 
+	function boundsForTriple(data, ix, iy, iz) {
+		var pts = [];
+		for (var a = 0; a < data.anchors.length; a++) {
+			pts.push([data.anchors[a].full[ix] || 0, data.anchors[a].full[iy] || 0, data.anchors[a].full[iz] || 0]);
+		}
+		for (var t = 0; t < data.paths.length; t++) {
+			for (var l = 0; l < data.paths[t].length; l++) {
+				pts.push([data.paths[t][l][ix] || 0, data.paths[t][l][iy] || 0, data.paths[t][l][iz] || 0]);
+			}
+		}
+		return boundsForPoints(pts, 3, "triple|" + ix + "|" + iy + "|" + iz);
+	}
+
+	function projectedAnchors(data, ix, iy, iz) {
+		var dims = iz == null ? [ix, iy] : [ix, iy, iz];
+		return data.anchors.map(function (a) {
+			return {
+				word: a.word,
+				label: a.label,
+				hue: a.hue,
+				full: dims.map(function (k) { return a.full[k] || 0; })
+			};
+		});
+	}
+
+	function projectedPaths(data, ix, iy, iz) {
+		var dims = iz == null ? [ix, iy] : [ix, iy, iz];
+		return data.paths.map(function (path) {
+			return path.map(function (p) {
+				return dims.map(function (k) { return p[k] || 0; });
+			});
+		});
+	}
+
+	function normalizeProjectionDims(data) {
+		if (!data || data.d < 2) return;
+		var d = data.d;
+		state.dimX = clamp(state.dimX, 0, d - 1);
+		state.dimY = clamp(state.dimY, 0, d - 1);
+		state.dimZ = clamp(state.dimZ, 0, d - 1);
+		if (state.dimY === state.dimX) state.dimY = (state.dimX + 1) % d;
+		if (state.viewDims === 3 && d >= 3 && (state.dimZ === state.dimX || state.dimZ === state.dimY)) {
+			for (var k = 0; k < d; k++) {
+				if (k !== state.dimX && k !== state.dimY) { state.dimZ = k; break; }
+			}
+		}
+	}
+
 	function ensureSelected(data) {
 		if (state.selectedToken == null || state.selectedToken >= data.tokens.length || state.selectedToken < 0) {
 			state.selectedToken = Math.max(0, data.tokens.length - 1);
@@ -815,13 +865,16 @@
 			var hp = state.hover.point;
 			var ix = state.hover.ix != null ? state.hover.ix : clamp(state.dimX, 0, data.d - 1);
 			var iy = state.hover.iy != null ? state.hover.iy : clamp(state.dimY, 0, data.d - 1);
-			var projected = data.anchors.map(function (a) {
-				return { word: a.word, full: [a.full[ix] || 0, a.full[iy] || 0] };
+			var nearest = null, nearestDist = Infinity;
+			data.anchors.forEach(function (a) {
+				var dx = (a.full[ix] || 0) - hp[0];
+				var dy = (a.full[iy] || 0) - hp[1];
+				var dist = Math.sqrt(dx * dx + dy * dy);
+				if (dist < nearestDist) { nearestDist = dist; nearest = a; }
 			});
-			var htop = computeLogitScores(hp, projected, data.temperature).slice(0, 3);
 			html += '<div class="tm-raw-hover-card" id="tm-raw-hover-readout">';
 			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Zeiger" : "pointer") + '</span><code>d' + ix + '=' + formatCoord(hp[0]) + ', d' + iy + '=' + formatCoord(hp[1]) + '</code></div>';
-			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Logit-Zelle" : "logit cell") + '</span><b>' + esc(display(htop[0] ? htop[0].word : "")) + '</b><small>' + Math.round((htop[0] ? htop[0].prob : 0) * 100) + '%</small></div>';
+			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Nächster Anker" : "nearest anchor") + '</span><b>' + esc(display(nearest ? nearest.word : "")) + '</b><small>Δ ' + formatCoord(nearestDist) + '</small></div>';
 			html += '</div>';
 		}
 		host.innerHTML = html;
@@ -839,20 +892,23 @@
 			: (DE() ? " · untrainiert" : " · untrained");
 		var ix = clamp(state.dimX, 0, Math.max(0, dims - 1));
 		var iy = clamp(state.dimY, 0, Math.max(0, dims - 1));
+		var iz = clamp(state.dimZ, 0, Math.max(0, dims - 1));
 		if (view === 2) {
-			if (badge) badge.textContent = DE() ? "2D-Voronoi · Logit-Zellen" : "2D Voronoi · logit cells";
-			if (title) title.textContent = DE() ? "Voronoi-Zellen der Modell-Logits" : "Voronoi cells of the model logits";
+			if (badge) badge.textContent = DE() ? "2D-Voronoi · Embeddings" : "2D Voronoi · embeddings";
+			if (title) title.textContent = DE() ? "Voronoi-Zellen der Embeddings" : "Voronoi cells of the embeddings";
 			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d" + ix + " × d" + iy + " · " + layerName(layer) + epochLabel;
 		} else {
 			if (badge) badge.textContent = DE() ? "3D-Voronoi · Blasen" : "3D Voronoi · bubbles";
 			if (title) title.textContent = DE() ? "3D-Voronoi-Blasen der Embeddings" : "3D Voronoi bubbles of the embeddings";
-			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d0 × d1 × d2 · " + layerName(layer) + epochLabel;
+			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d" + ix + " × d" + iy + " × d" + iz + " · " + layerName(layer) + epochLabel;
 		}
 	}
 
 	function renderRaw2D(data) {
 		var canvas = byId("tm-raw-canvas-2d");
 		if (!canvas) return;
+		state._raw3dToken = (state._raw3dToken || 0) + 1;
+		hide3DLoading();
 		if (!state.platforms.main2d) {
 			state.platforms.main2d = setupCanvas(canvas, function (ctx, w, h) {
 				var d = state.data;
@@ -872,7 +928,7 @@
 				var seeds = d.anchors.map(function (a, i) {
 					return { word: a.word, full: [A[i][0], A[i][1]], hue: a.hue };
 				});
-				var cells = computeVoronoiCells(seeds, bounds);
+				var cells = computeVoronoiCells2D(seeds, bounds);
 				state.cells = cells;
 				ctx.clearRect(0, 0, w, h);
 				var map = paintCells(ctx, w, h, cells, bounds, pal, {
@@ -971,23 +1027,57 @@
 		state.platforms.main2d.request();
 	}
 
+	function show3DLoading(text) {
+		var el = byId("tm-raw-3d-loading");
+		var label = byId("tm-raw-3d-loading-text");
+		if (label) label.textContent = text || (DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…");
+		if (el) el.hidden = false;
+	}
+
+	function hide3DLoading() {
+		var el = byId("tm-raw-3d-loading");
+		if (el) el.hidden = true;
+	}
+
 	function renderRaw3D(data) {
 		var host = byId("tm-raw-plot-3d");
 		if (!host) return;
+		var d = data.d;
+		var ix = clamp(state.dimX, 0, d - 1);
+		var iy = clamp(state.dimY, 0, d - 1);
+		var iz = clamp(state.dimZ, 0, d - 1);
+		if (iy === ix) iy = (ix + 1) % d;
+		if (d >= 3 && (iz === ix || iz === iy)) {
+			for (var k = 0; k < d; k++) {
+				if (k !== ix && k !== iy) { iz = k; break; }
+			}
+		}
+		state.dimX = ix; state.dimY = iy; state.dimZ = iz;
+		var showLoading = !state._raw3dReady || state._raw3dShowLoading;
+		state._raw3dShowLoading = false;
+		var token = ++state._raw3dToken;
+		var busyText = DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…";
+		if (showLoading) show3DLoading(busyText);
 		if (!window.Plotly || typeof window.Plotly.react !== "function") {
 			setTimeout(function () { scheduleRefresh(true); }, 350);
 			return;
 		}
 		var pal = palette();
-		var bounds = boundsFor(data, 3);
-		var traceAnchors = data.anchors.map(function (a) { return [a.full[0] || 0, a.full[1] || 0, a.full[2] || 0]; });
-		var tracePaths = data.paths.map(function (path) {
-			return path.map(function (v) { return [v[0] || 0, v[1] || 0, v[2] || 0]; });
-		});
-		var bubbleCells = state.bubbles && state._bubbleData === data ? state.bubbles : computeVoronoiCells3D(data.anchors, bounds);
+		var bounds = boundsForTriple(data, ix, iy, iz);
+		var projAnchors = projectedAnchors(data, ix, iy, iz);
+		var tracePaths = projectedPaths(data, ix, iy, iz);
+		var traceAnchors = projAnchors.map(function (a) { return a.full; });
+		var bubbleKey = [data.version || 0, d, ix, iy, iz, projAnchors.length].join("|");
+		var bubbleCells = state._bubbleKey === bubbleKey && state.bubbles
+			? state.bubbles
+			: computeVoronoiCells3D(projAnchors, bounds);
 		state.bubbles = bubbleCells;
+		state._bubbleKey = bubbleKey;
 		state._bubbleData = data;
-		state.projectionMode = "logit3d";
+		state.projectionMode = "voronoi3d";
+		function coordText(p) {
+			return "d" + ix + "=" + formatCoord(p[0]) + " · d" + iy + "=" + formatCoord(p[1]) + " · d" + iz + "=" + formatCoord(p[2]);
+		}
 		var traces = [];
 		bubbleCells.forEach(function (cell) {
 			if (cell.empty || !cell.faces.length) return;
@@ -1016,17 +1106,17 @@
 			x: traceAnchors.map(function (p) { return p[0]; }),
 			y: traceAnchors.map(function (p) { return p[1]; }),
 			z: traceAnchors.map(function (p) { return p[2]; }),
-			text: data.anchors.map(function (a) { return state.showLabels ? a.label : ""; }),
+			text: projAnchors.map(function (a) { return state.showLabels ? a.label : ""; }),
 			textposition: "top center",
 			textfont: { size: 9, color: pal.ink },
 			marker: {
 				size: 4.5,
-				color: data.anchors.map(function (a) { return "hsl(" + a.hue.toFixed(1) + ", 62%, " + (pal.dark ? "62%" : "44%") + ")"; }),
+				color: projAnchors.map(function (a) { return "hsl(" + a.hue.toFixed(1) + ", 62%, " + (pal.dark ? "62%" : "44%") + ")"; }),
 				line: { color: pal.paper, width: 1 },
 				opacity: 0.9
 			},
-			hovertemplate: data.anchors.map(function (a, ai) {
-				return "<b>" + esc(a.label) + "</b><br>raw [" + traceAnchors[ai].map(formatCoord).join(", ") + "]<extra></extra>";
+			hovertemplate: projAnchors.map(function (a, ai) {
+				return "<b>" + esc(a.label) + "</b><br>" + coordText(traceAnchors[ai]) + "<extra></extra>";
 			}),
 			showlegend: false
 		});
@@ -1056,7 +1146,7 @@
 			curText.push(state.showLabels || ti === state.selectedToken ? display(data.tokens[ti]) : "");
 			var top = computeLogitScores(raw, data.anchors, data.temperature)[0];
 			curHover.push("<b>" + esc(display(data.tokens[ti])) + "</b> · " + esc(layerName(state.layer)) +
-				"<br>raw [" + raw.slice(0, 3).map(formatCoord).join(", ") + "]" +
+				"<br>" + coordText(p) +
 				"<br>top logit: " + esc(display(top ? top.word : "")) + " (" + Math.round((top ? top.prob : 0) * 100) + "%)");
 		}
 		traces.push({
@@ -1102,17 +1192,35 @@
 			scene: {
 				aspectmode: "cube",
 				dragmode: "turntable",
-				xaxis: { title: { text: "Dim 0" }, range: [bounds.min[0], bounds.max[0]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
-				yaxis: { title: { text: "Dim 1" }, range: [bounds.min[1], bounds.max[1]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
-				zaxis: { title: { text: "Dim 2" }, range: [bounds.min[2], bounds.max[2]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				xaxis: { title: { text: "Dim " + ix + " (d" + ix + ")" }, range: [bounds.min[0], bounds.max[0]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				yaxis: { title: { text: "Dim " + iy + " (d" + iy + ")" }, range: [bounds.min[1], bounds.max[1]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				zaxis: { title: { text: "Dim " + iz + " (d" + iz + ")" }, range: [bounds.min[2], bounds.max[2]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
 				camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
 			}
 		};
 		var config = { responsive: true, displayModeBar: false };
+		var finished = false;
+		function finish3D() {
+			if (finished || token !== state._raw3dToken) return;
+			finished = true;
+			state._raw3dReady = true;
+			hide3DLoading();
+			if (!window.isTraining && state.viewDims === 3) hideRawBusySoon(120);
+		}
+		var result = null;
 		try {
-			if (typeof window.tmPlotlyReactSafe === "function") window.tmPlotlyReactSafe(host, traces, layout, config);
-			else window.Plotly.react(host, traces, layout, config);
-		} catch (e) { /* keep the panels alive if WebGL is unavailable */ }
+			result = typeof window.tmPlotlyReactSafe === "function"
+				? window.tmPlotlyReactSafe(host, traces, layout, config)
+				: window.Plotly.react(host, traces, layout, config);
+		} catch (e) {
+			finish3D();
+		}
+		if (result && typeof result.then === "function") {
+			result.then(function () { requestAnimationFrame(finish3D); }, finish3D);
+		} else if (!finished) {
+			requestAnimationFrame(function () { requestAnimationFrame(finish3D); });
+		}
+		setTimeout(finish3D, 5000);
 		if (typeof host.on === "function" && !host._tmRawClickBound) {
 			host._tmRawClickBound = true;
 			host.on("plotly_click", function (ev) {
@@ -1129,18 +1237,29 @@
 		var canvas2d = byId("tm-raw-canvas-2d");
 		var plot3d = byId("tm-raw-plot-3d");
 		var dimSelect = byId("tm-raw-dimselect");
+		var zLabel = byId("tm-raw-dim-z-label");
 		var legend = byId("tm-raw-legend");
 		var view = state.viewDims || (data.d >= 3 ? 3 : 2);
+		var show3dDims = view === 3 && data.d > 3;
+		var hint = byId("tm-raw-view-hint");
+		if (hint) {
+			hint.textContent = view === 2
+				? (DE() ? "Zeiger zeigt den nächsten Anker; Token anklicken zum Auswählen." : "Hover to read the nearest anchor; click a token to select it.")
+				: (DE() ? "Ziehen dreht, Scrollen zoomt; Token anklicken zum Auswählen." : "Drag to rotate, scroll to zoom; click a token to select it.");
+		}
 		if (grid) grid.hidden = false;
 		if (view === 2) {
 			if (canvas2d) canvas2d.hidden = false;
 			if (plot3d) plot3d.hidden = true;
 			if (dimSelect) dimSelect.hidden = false;
+			if (zLabel) zLabel.hidden = true;
 			if (legend) legend.hidden = false;
+			hide3DLoading();
 		} else {
 			if (canvas2d) canvas2d.hidden = true;
 			if (plot3d) plot3d.hidden = false;
-			if (dimSelect) dimSelect.hidden = true;
+			if (dimSelect) dimSelect.hidden = !show3dDims;
+			if (zLabel) zLabel.hidden = !show3dDims;
 			if (legend) legend.hidden = true;
 		}
 	}
@@ -1160,22 +1279,23 @@
 	function populateDimSelects(data) {
 		var xSel = byId("tm-raw-dim-x");
 		var ySel = byId("tm-raw-dim-y");
+		var zSel = byId("tm-raw-dim-z");
 		if (!xSel || !ySel || !data) return;
-		var ix = clamp(state.dimX, 0, data.d - 1);
-		var iy = clamp(state.dimY, 0, data.d - 1);
-		if (iy === ix && data.d > 1) iy = (ix + 1) % data.d;
-		state.dimX = ix; state.dimY = iy;
-		function fill(sel, value) {
+		normalizeProjectionDims(data);
+		var ix = state.dimX, iy = state.dimY, iz = state.dimZ;
+		function fill(sel, value, disabled) {
+			if (!sel) return;
 			if (sel.options.length !== data.d) {
 				var html = "";
 				for (var d = 0; d < data.d; d++) html += '<option value="' + d + '">d' + d + '</option>';
 				sel.innerHTML = html;
 			}
 			sel.value = String(value);
-			sel.disabled = data.d <= 2;
+			sel.disabled = !!disabled;
 		}
-		fill(xSel, ix);
-		fill(ySel, iy);
+		fill(xSel, ix, data.d <= 2);
+		fill(ySel, iy, data.d <= 2);
+		fill(zSel, iz, data.d <= 3);
 	}
 
 	function updateMusicProgress() {
@@ -1289,7 +1409,7 @@
 		syncLayerControl();
 		renderSpaceHeader(state.data);
 		updateReadout(state.data);
-		if (state.data.d === 2) renderRaw2D(state.data);
+		if (state.viewDims === 2) renderRaw2D(state.data);
 		else renderRaw3D(state.data);
 		var range = byId("tm-residual-layer-range");
 		var out = byId("tm-residual-layer-out");
@@ -1321,12 +1441,13 @@
 
 	function refreshRawAfterViewChange() {
 		var data = state.data;
-		if (!data || data.d < 2 || data.d > 3) return;
+		if (!data || data.d < 2) return;
 		if (!styleVisible(state.node)) {
 			state.node.setAttribute("data-raw-dirty", "1");
 			return;
 		}
-		state.projectionMode = state.viewDims === 2 ? "logit2d" : "logit3d";
+		normalizeProjectionDims(data);
+		state.projectionMode = state.viewDims === 2 ? "voronoi2d" : "voronoi3d";
 		populateDimSelects(data);
 		renderRawDimButtons(data);
 		renderGridMode(data);
@@ -1352,13 +1473,21 @@
 				if ((target !== 2 && target !== 3) || !data || data.d < target) return;
 				if (state.viewDims === target) return;
 				state.viewDims = target;
+				normalizeProjectionDims(data);
 				renderRawDimButtons(data);
+				if (target === 3) {
+					state._raw3dShowLoading = true;
+					show3DLoading(DE() ? "Baue 3D-Voronoi-Blasen in d" + state.dimX + " × d" + state.dimY + " × d" + state.dimZ + "…" : "Building 3D Voronoi bubbles in d" + state.dimX + " × d" + state.dimY + " × d" + state.dimZ + "…");
+				} else {
+					state._raw3dToken = (state._raw3dToken || 0) + 1;
+					hide3DLoading();
+				}
 				showRawBusy(target === 2
 					? (DE() ? "Berechne 2D-Voronoi in d" + state.dimX + " × d" + state.dimY + "…" : "Computing 2D Voronoi in d" + state.dimX + " × d" + state.dimY + "…")
 					: (DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…"));
 				requestAnimationFrame(function () {
 					refreshRawAfterViewChange();
-					hideRawBusySoon(220);
+					if (target === 2) hideRawBusySoon(220);
 				});
 			});
 		});
@@ -1444,41 +1573,52 @@
 		}
 		var xSel = byId("tm-raw-dim-x");
 		var ySel = byId("tm-raw-dim-y");
-		function onDimSelect() {
+		var zSel = byId("tm-raw-dim-z");
+		function applyDimChange(axis, rawValue) {
 			var data = state.data;
-			if (!data || data.d < 2 || !xSel || !ySel) return;
-			var nx = parseInt(xSel.value, 10);
-			var ny = parseInt(ySel.value, 10);
-			if (!isFinite(nx)) nx = 0;
-			if (!isFinite(ny)) ny = 1;
-			nx = clamp(nx, 0, data.d - 1);
-			ny = clamp(ny, 0, data.d - 1);
-			if (ny === nx) {
-				if (nx + 1 < data.d) ny = nx + 1;
-				else ny = Math.max(0, nx - 1);
+			if (!data || data.d < 2) return;
+			var value = parseInt(rawValue, 10);
+			if (!isFinite(value)) value = 0;
+			value = clamp(value, 0, data.d - 1);
+			var key = "dim" + axis.toUpperCase();
+			var previous = state[key];
+			state[key] = value;
+			["x", "y", "z"].forEach(function (other) {
+				if (other === axis) return;
+				var otherKey = "dim" + other.toUpperCase();
+				if (state[otherKey] === value) state[otherKey] = previous;
+			});
+			normalizeProjectionDims(data);
+			populateDimSelects(data);
+			renderSpaceHeader(data);
+			if (state.viewDims === 2) {
+				state.raw2dDisplay = null;
+				showRawBusy(DE() ? "Berechne 2D-Voronoi in d" + state.dimX + " × d" + state.dimY + "…" : "Computing 2D Voronoi in d" + state.dimX + " × d" + state.dimY + "…");
+			} else {
+				state._raw3dShowLoading = true;
+				show3DLoading(DE() ? "Baue 3D-Voronoi-Blasen in d" + state.dimX + " × d" + state.dimY + " × d" + state.dimZ + "…" : "Building 3D Voronoi bubbles in d" + state.dimX + " × d" + state.dimY + " × d" + state.dimZ + "…");
+				showRawBusy(DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…");
 			}
-			state.dimX = nx;
-			state.dimY = ny;
-			state.raw2dDisplay = null;
-			showRawBusy(DE() ? "Berechne 2D-Voronoi in d" + nx + " × d" + ny + "…" : "Computing 2D Voronoi in d" + nx + " × d" + ny + "…");
 			requestAnimationFrame(function () {
-				if (!state.data) { hideRawBusy(); return; }
+				if (!state.data) { hide3DLoading(); hideRawBusy(); return; }
 				populateDimSelects(state.data);
 				renderSpaceHeader(state.data);
-				updateRaw2DDisplay(state.data);
-				renderRaw2D(state.data);
-				updateReadout(state.data);
-				hideRawBusySoon(220);
+				if (state.viewDims === 2) {
+					updateRaw2DDisplay(state.data);
+					renderRaw2D(state.data);
+					updateReadout(state.data);
+					hideRawBusySoon(220);
+				} else {
+					renderRaw3D(state.data);
+				}
 			});
 		}
-		if (xSel && !xSel._tmRawBound) {
-			xSel._tmRawBound = true;
-			xSel.addEventListener("change", onDimSelect);
-		}
-		if (ySel && !ySel._tmRawBound) {
-			ySel._tmRawBound = true;
-			ySel.addEventListener("change", onDimSelect);
-		}
+		[[xSel, "x"], [ySel, "y"], [zSel, "z"]].forEach(function (pair) {
+			var sel = pair[0], axis = pair[1];
+			if (!sel || sel._tmRawBound) return;
+			sel._tmRawBound = true;
+			sel.addEventListener("change", function () { applyDimChange(axis, sel.value); });
+		});
 		var playBtn = byId("tm-music-play");
 		if (playBtn && !playBtn._tmRawBound) {
 			playBtn._tmRawBound = true;
@@ -2869,27 +3009,34 @@
 		var modelChanged = state.lastModelD !== dims;
 		if (modelChanged) {
 			state.lastModelD = dims;
-			state.viewDims = dims === 2 ? 2 : dims === 3 ? 3 : 0;
+			state.viewDims = dims === 2 ? 2 : 3;
 			state.dimX = 0;
 			state.dimY = 1;
+			state.dimZ = 2;
 			state.raw2dDisplay = null;
 			state.cells = null;
 			state.bubbles = null;
+			state._bubbleKey = "";
 			state._raw3dCache = null;
 			state._bubbleData = null;
+			state._raw3dReady = false;
+			state._raw3dShowLoading = true;
+			state._raw3dToken = (state._raw3dToken || 0) + 1;
 			state.boundsCache = {};
+			hide3DLoading();
 		}
-		if (dims > 3) {
+		if (dims < 2) {
 			state.node.hidden = true;
 			state.node.removeAttribute("data-raw-ready");
 			clearTimeout(state._rawBusyTimer);
+			state._raw3dToken = (state._raw3dToken || 0) + 1;
+			hide3DLoading();
 			hideRawBusy();
 		} else {
 			state.node.hidden = false;
 			if (!state.viewDims) state.viewDims = dims === 2 ? 2 : 3;
-			if (state.viewDims > dims) state.viewDims = dims;
-			if (state.dimX >= dims) state.dimX = 0;
-			if (state.dimY >= dims || state.dimY === state.dimX) state.dimY = (state.dimX + 1) % dims;
+			if (state.viewDims > dims) state.viewDims = dims === 2 ? 2 : 3;
+			normalizeProjectionDims(data);
 			if (styleVisible(state.node)) {
 				var busyText = window.isTraining
 					? (DE() ? "Training · aktualisiere Voronoi…" : "Training · updating Voronoi…")
@@ -2897,7 +3044,7 @@
 						? (DE() ? "Berechne 2D-Voronoi in d" + state.dimX + " × d" + state.dimY + "…" : "Computing 2D Voronoi in d" + state.dimX + " × d" + state.dimY + "…")
 						: (DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…"));
 				showRawBusy(busyText);
-				state.projectionMode = state.viewDims === 2 ? "logit2d" : "logit3d";
+				state.projectionMode = state.viewDims === 2 ? "voronoi2d" : "voronoi3d";
 				populateDimSelects(data);
 				renderRawDimButtons(data);
 				renderGridMode(data);
@@ -2912,7 +3059,7 @@
 				updateReadout(data);
 				state.node.removeAttribute("data-raw-dirty");
 				state.node.setAttribute("data-raw-ready", "1");
-				if (!window.isTraining) hideRawBusySoon(180);
+				if (!window.isTraining && state.viewDims === 2) hideRawBusySoon(180);
 			} else {
 				state.node.setAttribute("data-raw-dirty", "1");
 			}
@@ -3150,7 +3297,9 @@
 				viewDims: state.viewDims,
 				dimX: state.dimX,
 				dimY: state.dimY,
+				dimZ: state.dimZ,
 				rawHidden: !!state.node && state.node.hidden,
+				loading3d: (function () { var el = byId("tm-raw-3d-loading"); return !!(el && !el.hidden); })(),
 				source: state.source,
 				diffOnly: state.diffOnly,
 				projection: state.projectionMode,

@@ -884,3 +884,40 @@ html #contents .tm-hyper-body .md p {
 	text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
 	white-space: pre;
 }
+
+/* Compact in-page jump bar above the step grid. */
+.tm-jump-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 10px 0 14px;
+	padding: 8px 10px;
+	border: 1px solid var(--mn-border, #cbd5e1);
+	border-radius: 8px;
+	background: var(--mn-bg-subtle, #f8fafc);
+	font-size: 0.78rem;
+}
+.tm-jump-nav-label {
+	font: 700 0.68rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--mn-text-muted, #64748b);
+	margin-right: 2px;
+}
+.tm-jump-nav a {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 7px;
+	border: 1px solid var(--mn-border, #cbd5e1);
+	border-radius: 999px;
+	background: var(--mn-surface, #ffffff);
+	color: var(--mn-text, #0f172a);
+	font-weight: 600;
+	text-decoration: none;
+}
+.tm-jump-nav a:hover,
+.tm-jump-nav a:focus-visible {
+	border-color: var(--mn-accent, #1275ac);
+	color: var(--mn-accent, #1275ac);
+}

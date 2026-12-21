@@ -204,7 +204,11 @@ def page_checks(page, base_url: str) -> None:
             playInHead: !!(play && actions && actions.contains(play)),
             spinner: !!document.getElementById('tm-raw-busy'),
             busyText: !!document.getElementById('tm-raw-busy-text'),
-            hasRegionToggle: !!document.getElementById('tm-raw-region-toggle')
+            hasRegionToggle: !!document.getElementById('tm-raw-region-toggle'),
+            jumpLinks: document.querySelectorAll('.tm-jump-nav a').length,
+            rawHelp: !!document.querySelector('.tm-raw-help summary'),
+            sideHint: document.querySelector('.tm-raw-side-hint') ? document.querySelector('.tm-raw-side-hint').textContent : '',
+            loading3dHidden: document.getElementById('tm-raw-3d-loading').hidden
         };
     }""")
     check("raw space lives at the end of the 5 · Unembedding block",
@@ -219,6 +223,9 @@ def page_checks(page, base_url: str) -> None:
     check("spinner/status exists and nearest-neighbour toggle is gone",
           placement["spinner"] and placement["busyText"] and not placement["hasRegionToggle"],
           str(placement))
+    check("page offers compact jump links and the raw panel explains its controls",
+          placement["jumpLinks"] >= 4 and placement["rawHelp"] and len(placement["sideHint"]) > 10
+          and placement["loading3dHidden"], str(placement)[:240])
     order = page.evaluate("""() => {
         const box = document.getElementById('tm-transformer-body');
         const traj = document.getElementById('transformer-trajectory-full-path-wrapper') || document.getElementById('transformer-trajectory-full-path');
@@ -239,7 +246,7 @@ def page_checks(page, base_url: str) -> None:
 
     snap = page.evaluate("() => window.TMRawLab.debugSnapshot()")
     check("default d_model=3 shows raw 3D Voronoi bubbles",
-          snap["d_model"] == 3 and snap["viewDims"] == 3 and snap["projection"] == "logit3d"
+          snap["d_model"] == 3 and snap["viewDims"] == 3 and snap["projection"] == "voronoi3d"
           and snap["layers"] >= 1, str(snap)[:180])
     three = page.evaluate("""() => {
         const host = document.getElementById('tm-raw-plot-3d');
@@ -257,6 +264,8 @@ def page_checks(page, base_url: str) -> None:
             legendHidden: document.getElementById('tm-raw-legend').hidden,
             c2Hidden: document.getElementById('tm-raw-canvas-2d').hidden,
             btn3Active: document.querySelector('[data-raw-set-dim="3"]').classList.contains('is-active'),
+            viewHint: document.getElementById('tm-raw-view-hint').textContent,
+            loadingHidden: document.getElementById('tm-raw-3d-loading').hidden,
             overflow: host.scrollWidth - host.clientWidth
         };
     }""")
@@ -268,7 +277,8 @@ def page_checks(page, base_url: str) -> None:
     check("3D bubbles are labelled Voronoi bubbles and keep the 2D-only controls hidden",
           "bubbles" in three["title"].lower() and "logit" not in three["title"].lower()
           and three["dimSelectHidden"] and three["legendHidden"] and three["c2Hidden"]
-          and three["btn3Active"] and three["overflow"] <= 1, str(three)[:220])
+          and three["btn3Active"] and three["loadingHidden"]
+          and "rotate" in three["viewHint"].lower() and three["overflow"] <= 1, str(three)[:220])
     check("3D anchor coordinates are the raw model coordinates",
           three["raw"] is not None and three["space"] is not None
           and all(abs(float(three["raw"][i]) - float(three["space"][i])) < 1e-6 for i in range(3)),
@@ -282,6 +292,8 @@ def page_checks(page, base_url: str) -> None:
         const T = window.TMRawLab;
         const bounds2 = {min: [-4, -4], max: [6, 4]};
         const cells2 = T.computeVoronoiCells([{word: 'a', full: [1, 0]}, {word: 'b', full: [0, 1]}], bounds2);
+        const euclid = T.computeVoronoiCells([{word: 'a', full: [0, 0]}, {word: 'b', full: [4, 0]}], bounds2);
+        const euclidA = inside(euclid[0], 1, 0), euclidB = inside(euclid[0], 3, 0);
         const bounds3 = {min: [-4, -4, -4], max: [6, 4, 4], dims: 3};
         const bubbles = T.computeVoronoiCells3D([{word: 'a', full: [0, 0, 0]}, {word: 'b', full: [2, 0, 0]}], bounds3);
         function inside(cell, x, y) {
@@ -308,15 +320,17 @@ def page_checks(page, base_url: str) -> None:
             count2: cells2.length,
             aHasA: inside(cells2[0], 2, 0), aHasB: inside(cells2[0], 0, 2),
             bHasB: inside(cells2[1], 0, 2),
+            euclidA, euclidB,
             bubbleCount: bubbles.length,
             bubbleAFaces: bubbles[0].faces.length, bubbleBFaces: bubbles[1].faces.length,
             maxXa, minXb,
             ms
         };
     }""")
-    check("2D logit clipper builds the x>=y model cell",
+    check("2D Voronoi clipper builds embedding-centered Euclidean cells",
           geometry["count2"] == 2 and geometry["aHasA"] and not geometry["aHasB"]
-          and geometry["bHasB"], str(geometry))
+          and geometry["bHasB"] and geometry["euclidA"] and not geometry["euclidB"],
+          str(geometry))
     check("3D Voronoi clipper builds the x=1 bubble with polyhedra",
           geometry["bubbleCount"] == 2 and geometry["bubbleAFaces"] >= 5
           and geometry["bubbleBFaces"] >= 5
@@ -400,8 +414,8 @@ def page_checks(page, base_url: str) -> None:
           and model_after["lastD"] == model_before["lastD"]
           and model_after["anchors"] == model_before["anchors"], str(model_before)[:120])
     snap2 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    check("2D view is the model-logit Voronoi (not nearest neighbour)",
-          snap2["d_model"] == 3 and snap2["viewDims"] == 2 and snap2["projection"] == "logit2d"
+    check("2D view is the embedding Voronoi in the chosen dimensions",
+          snap2["d_model"] == 3 and snap2["viewDims"] == 2 and snap2["projection"] == "voronoi2d"
           and len(snap2["cells"] or []) == len(snap2["anchors"]) and len(snap2["anchors"]) > 0,
           str(snap2)[:180])
     canvas2 = canvas_pixels(page, "#tm-raw-canvas-2d")
@@ -433,16 +447,22 @@ def page_checks(page, base_url: str) -> None:
     page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5)
     page.wait_for_timeout(300)
     hover = page.locator("#tm-raw-readout").inner_text()
-    check("pointer readout names the real logit cell and state update",
-          "LOGIT CELL" in hover.upper() and "POINTER" in hover.upper()
+    check("pointer readout names the nearest embedding and state update",
+          "NEAREST ANCHOR" in hover.upper() and "POINTER" in hover.upper()
           and "RAW" in hover.upper() and "UPDATE ΔH" in hover.upper(), hover[:240])
-    # Back to 3D quickly, still without changing the model.
-    page.locator('#tm-raw-lab [data-raw-set-dim="3"]').first.click()
-    page.wait_for_function("() => window.TMRawLab.debugSnapshot().viewDims === 3", timeout=30000)
-    page.wait_for_timeout(350)
+    # Back to 3D quickly, still without changing the model; spinner covers loading.
+    loading3d = page.evaluate("""() => {
+        document.querySelector('#tm-raw-lab [data-raw-set-dim="3"]').click();
+        const l = document.getElementById('tm-raw-3d-loading');
+        return {hidden: l.hidden, text: document.getElementById('tm-raw-3d-loading-text').textContent};
+    }""")
+    check("the 3D Voronoi bubble plot shows its loading spinner until ready",
+          (not loading3d["hidden"]) and len(loading3d["text"]) > 5, str(loading3d))
+    page.wait_for_function("() => window.TMRawLab.debugSnapshot().viewDims === 3 && !window.TMRawLab.debugSnapshot().loading3d", timeout=30000)
+    page.wait_for_timeout(200)
     check("switching back to 3D is quick and keeps the model",
           page.evaluate("() => ({dim:document.getElementById('transformer-dimension-model').value, view:window.TMRawLab.debugSnapshot().viewDims, proj:window.TMRawLab.debugSnapshot().projection})")
-          == {"dim": "3", "view": 3, "proj": "logit3d"})
+          == {"dim": "3", "view": 3, "proj": "voronoi3d"})
 
     # ── training changes the live embeddings and Voronoi cells ───
     page.locator('#tm-raw-lab [data-raw-set-dim="2"]').first.click()
@@ -496,7 +516,7 @@ def page_checks(page, base_url: str) -> None:
         cells: (window.TMRawLab.debugSnapshot().cells || []).length,
         anchors: window.TMRawLab.debugSnapshot().anchors.length
     })""")
-    check("d_model=2 shows 2D logit Voronoi and disables 3D",
+    check("d_model=2 shows 2D embedding Voronoi and disables 3D",
           d2["view"] == 2 and d2["selectDisabled"] and d2["options"] == 2
           and d2["btn3Disabled"] and not d2["hidden"]
           and d2["cells"] == d2["anchors"], str(d2))
@@ -662,46 +682,77 @@ def page_checks(page, base_url: str) -> None:
     page.locator("#tm-music-stop").click()
     page.wait_for_timeout(200)
 
-    # ── d_model > 3: raw Voronoi space is hidden, residual still works ──
+    # ── d_model > 3: raw Voronoi stays visible with selectable 3D axes ──
     set_config(page, 4, 1)
     page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 4", timeout=120000)
-    page.wait_for_timeout(850)
+    page.wait_for_function("() => !window.TMRawLab.debugSnapshot().loading3d", timeout=30000)
+    page.wait_for_timeout(650)
     scroll_raw(page)
     snap4 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    hidden4 = page.evaluate("""() => {
+    four = page.evaluate("""() => {
         const lab = document.getElementById('tm-raw-lab');
         const p3 = document.getElementById('tm-raw-plot-3d');
         return {
             hidden: lab.hidden,
             rects: lab.getClientRects().length,
             p3: p3.layout ? (p3.layout.title ? p3.layout.title.text : '') : '',
+            dimSelectHidden: document.getElementById('tm-raw-dimselect').hidden,
+            zLabelHidden: document.getElementById('tm-raw-dim-z-label').hidden,
+            zOptions: document.getElementById('tm-raw-dim-z').options.length,
             subboxes: window.TMRawLab.debugSnapshot().layerEoySubboxes,
             music: !!window.TMRawLab.buildMusicPayload(0, {source: 'both', layerMs: 250})
         };
     }""")
-    check("d_model=4 hides the raw Voronoi space completely (no PCA fallback)",
-          snap4["d_model"] == 4 and snap4["rawHidden"] is True
-          and hidden4["hidden"] and hidden4["rects"] == 0
-          and "pca" not in hidden4["p3"].lower(),
-          str(hidden4)[:220])
+    check("d_model=4 shows the raw Voronoi space with selectable 3D dimensions",
+          snap4["d_model"] == 4 and snap4["viewDims"] == 3 and snap4["rawHidden"] is False
+          and (not four["hidden"]) and four["rects"] > 0
+          and (not four["dimSelectHidden"]) and (not four["zLabelHidden"])
+          and four["zOptions"] == 4 and "pca" not in four["p3"].lower(),
+          str(four)[:220])
     check("4D still keeps layer EOY canvases and residual music",
-          hidden4["subboxes"] == snap4["layers"] and hidden4["music"]
+          four["subboxes"] == snap4["layers"] and four["music"]
           and page.locator("#tm-residual-eoy-canvas").count() == 1)
+    page.evaluate("""() => {
+        const z = document.getElementById('tm-raw-dim-z');
+        z.value = '3'; z.dispatchEvent(new Event('change', {bubbles: true}));
+    }""")
+    page.wait_for_function("() => window.TMRawLab.debugSnapshot().dimZ === 3 && !window.TMRawLab.debugSnapshot().loading3d", timeout=30000)
+    dims4 = page.evaluate("""() => {
+        const host = document.getElementById('tm-raw-plot-3d');
+        const axes = host.layout && host.layout.scene ? host.layout.scene : {};
+        return {
+            snap: window.TMRawLab.debugSnapshot(),
+            xt: axes.xaxis && axes.xaxis.title ? axes.xaxis.title.text : '',
+            yt: axes.yaxis && axes.yaxis.title ? axes.yaxis.title.text : '',
+            zt: axes.zaxis && axes.zaxis.title ? axes.zaxis.title.text : ''
+        };
+    }""")
+    check("3D view can choose which model dimensions to display",
+          dims4["snap"]["dimX"] == 0 and dims4["snap"]["dimY"] == 1 and dims4["snap"]["dimZ"] == 3
+          and "d3" in dims4["zt"].lower() and "d0" in dims4["xt"].lower(),
+          str(dims4)[:220])
 
     set_config(page, 10, 1)
     page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 10", timeout=120000)
-    page.wait_for_timeout(850)
+    page.wait_for_function("() => !window.TMRawLab.debugSnapshot().loading3d", timeout=30000)
+    page.wait_for_timeout(650)
     scroll_raw(page)
     snap10 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    hidden10 = page.evaluate("""() => ({
+    ten = page.evaluate("""() => ({
         hidden: document.getElementById('tm-raw-lab').hidden,
         rects: document.getElementById('tm-raw-lab').getClientRects().length,
+        dimSelectHidden: document.getElementById('tm-raw-dimselect').hidden,
+        xOptions: document.getElementById('tm-raw-dim-x').options.length,
+        yOptions: document.getElementById('tm-raw-dim-y').options.length,
+        zOptions: document.getElementById('tm-raw-dim-z').options.length,
         musicOverflow: document.getElementById('tm-residual-music').scrollWidth - document.getElementById('tm-residual-music').clientWidth
     })""")
-    check("d_model=10 keeps the raw Voronoi space hidden and the column clean",
-          snap10["d_model"] == 10 and snap10["rawHidden"] is True
-          and hidden10["hidden"] and hidden10["rects"] == 0 and hidden10["musicOverflow"] <= 1,
-          str(hidden10)[:220])
+    check("d_model=10 keeps the raw Voronoi visible with all axis choices and the column clean",
+          snap10["d_model"] == 10 and snap10["rawHidden"] is False
+          and (not ten["hidden"]) and ten["rects"] > 0 and (not ten["dimSelectHidden"])
+          and ten["xOptions"] == 10 and ten["yOptions"] == 10 and ten["zOptions"] == 10
+          and ten["musicOverflow"] <= 1,
+          str(ten)[:220])
 
     # Narrow viewport and dark theme keep the layout clean and alive.
     page.set_viewport_size({"width": 1024, "height": 900})

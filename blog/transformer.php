@@ -90,6 +90,14 @@ Change the corpus, press **Train Model**, and watch the loss. Everything below u
 The steps below are the steps from the intuition chapter, now driven by the real numbers of the live model on this page. Read the heading, then look at the picture. The layer cards repeat the attention, feed-forward and residual steps for every layer, with the full formulas one level deeper.
 </div>
 
+<nav class="tm-jump-nav" aria-label="On this page">
+	<span class="tm-jump-nav-label">Jump to</span>
+	<a href="#transformer-train-card">Training</a>
+	<a href="#transformer-step-visuals">Seven steps</a>
+	<a href="#ffn-equations-container">Layer cards</a>
+	<a href="#param-breakdown-end">Parameters</a>
+</nav>
+
 <div class="md">
 ## How to read the colors
 
@@ -218,15 +226,23 @@ The sample below is the sentence in the training box, live. Change the text and 
 						</div>
 					</div>
 					<div class="tm-residual-eoy-controls">
-						<div class="tm-residual-sources" role="group" aria-label="Residual stream source">
-							<button type="button" class="tm-residual-source-btn is-active" data-residual-source="both" aria-pressed="true">Residual</button>
-							<button type="button" class="tm-residual-source-btn" data-residual-source="attn" aria-pressed="false">Attention</button>
-							<button type="button" class="tm-residual-source-btn" data-residual-source="ffn" aria-pressed="false">FFN</button>
-						</div>
-						<label class="tm-residual-range">Layer <input type="range" id="tm-residual-layer-range" min="0" max="4" value="4"> <output id="tm-residual-layer-out">4</output></label>
-						<label class="tm-raw-toggle"><input type="checkbox" id="tm-residual-diff"> only differences</label>
-						<label class="tm-residual-speed">Speed <select id="tm-music-speed"><option value="150">150 ms</option><option value="250">250 ms</option><option value="400" selected>400 ms</option><option value="700">700 ms</option></select></label>
-						<span class="tm-residual-audio-hint" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung." aria-label="Spielerei: audio is a didactic sonification">♪</span>
+						<span class="tm-residual-control-group">
+							<span class="tm-residual-control-label">Signal</span>
+							<div class="tm-residual-sources" role="group" aria-label="Residual stream source">
+								<button type="button" class="tm-residual-source-btn is-active" data-residual-source="both" aria-pressed="true">Residual</button>
+								<button type="button" class="tm-residual-source-btn" data-residual-source="attn" aria-pressed="false">Attention</button>
+								<button type="button" class="tm-residual-source-btn" data-residual-source="ffn" aria-pressed="false">FFN</button>
+							</div>
+						</span>
+						<span class="tm-residual-control-group">
+							<label class="tm-residual-range">Layer <input type="range" id="tm-residual-layer-range" min="0" max="4" value="4" aria-label="Residual layer"> <output id="tm-residual-layer-out">4</output></label>
+						</span>
+						<span class="tm-residual-control-group">
+							<span class="tm-residual-control-label">Options</span>
+							<label class="tm-raw-toggle"><input type="checkbox" id="tm-residual-diff"> only differences</label>
+							<label class="tm-residual-speed">Speed <select id="tm-music-speed" aria-label="Playback speed"><option value="150">150 ms</option><option value="250">250 ms</option><option value="400" selected>400 ms</option><option value="700">700 ms</option></select></label>
+							<span class="tm-residual-audio-hint" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung." aria-label="Spielerei: audio is a didactic sonification">♪</span>
+						</span>
 						<span class="tm-raw-music-readout" id="tm-music-readout"></span>
 					</div>
 					<canvas id="tm-residual-eoy-canvas" class="tm-residual-eoy-canvas" aria-label="Residual stream: token rows by dimension columns, previous layer faint, current layer coloured, gold update lines"></canvas>
@@ -271,15 +287,20 @@ The sample below is the sentence in the training box, live. Change the text and 
 					<div class="tm-raw-top">
 						<div class="tm-raw-head-copy">
 							<b class="tm-raw-heading">Raw space: Voronoi in 2D and 3D</b>
-							<p class="tm-raw-lead">The embeddings and states are the live model's own vectors. The 2D view builds the model's logit Voronoi cells in the two chosen dimensions; the 3D view builds 3D Voronoi bubbles. Above <span class="tm-inline-math" data-tex="d_{\text{model}}=3" data-tex-display="false"></span> this raw space is hidden. Training moves all of it.</p>
+							<p class="tm-raw-lead">The embeddings and hidden states are the model's own vectors. Pick a view and its axes; training moves the cells live.</p>
 							<div class="tm-raw-top-meta">
 								<span class="tm-raw-badge" id="tm-raw-mode-badge">raw view</span>
 								<span class="tm-raw-busy" id="tm-raw-busy" hidden role="status" aria-live="polite"><i class="tm-raw-spinner" aria-hidden="true"></i><span id="tm-raw-busy-text"></span></span>
 							</div>
+							<details class="tm-raw-help">
+								<summary>What the two views show</summary>
+								<p>Each cell belongs to the nearest token embedding in the chosen dimensions. 2D shows the selected pair; 3D shows three selected axes, so widths above three remain raw rather than PCA.</p>
+							</details>
 						</div>
 						<div class="tm-raw-actions">
-							<button type="button" class="tm-raw-switch" data-raw-set-dim="2">2D Voronoi</button>
-							<button type="button" class="tm-raw-switch" data-raw-set-dim="3">3D bubbles</button>
+							<span class="tm-raw-action-label">View</span>
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="2" aria-label="Show 2D Voronoi cells of the embeddings">2D cells</button>
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="3" aria-label="Show 3D Voronoi bubbles of the embeddings">3D bubbles</button>
 						</div>
 					</div>
 					<div class="tm-raw-grid" id="tm-raw-grid">
@@ -288,20 +309,36 @@ The sample below is the sentence in the training box, live. Change the text and 
 								<b id="tm-raw-title">Raw space</b>
 								<span id="tm-raw-space-label"></span>
 							</div>
-							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live model logits, with token trajectories overlaid"></canvas>
-							<div id="tm-raw-plot-3d" class="tm-raw-plotly" hidden></div>
+							<div class="tm-raw-view-hint" id="tm-raw-view-hint"></div>
+							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live embeddings, with token trajectories overlaid"></canvas>
+							<div class="tm-raw-plot-wrap" id="tm-raw-plot-wrap">
+								<div id="tm-raw-plot-3d" class="tm-raw-plotly" hidden></div>
+								<div id="tm-raw-3d-loading" class="tm-raw-plot-loading" hidden role="status" aria-live="polite">
+									<i class="tm-raw-spinner tm-raw-spinner--lg" aria-hidden="true"></i>
+									<span id="tm-raw-3d-loading-text">Building 3D Voronoi bubbles…</span>
+								</div>
+							</div>
 							<div class="tm-raw-controls">
-								<label>Layer <input type="range" id="tm-raw-layer" min="0" max="4" value="4"> <output id="tm-raw-layer-out">4</output></label>
-								<span class="tm-raw-dimselect" id="tm-raw-dimselect" hidden>
-									<label>Dim X <select id="tm-raw-dim-x"></select></label>
-									<label>Dim Y <select id="tm-raw-dim-y"></select></label>
+								<span class="tm-raw-control-group">
+									<span class="tm-raw-control-label">Layer</span>
+									<label class="tm-raw-layer-control"><input type="range" id="tm-raw-layer" min="0" max="4" value="4" aria-label="Layer"> <output id="tm-raw-layer-out">4</output></label>
 								</span>
-								<label><input type="checkbox" id="tm-raw-trails" checked> trajectories</label>
-								<label><input type="checkbox" id="tm-raw-labels" checked> labels</label>
+								<span class="tm-raw-dimselect" id="tm-raw-dimselect" hidden>
+									<span class="tm-raw-control-label">Axes</span>
+									<label>X <select id="tm-raw-dim-x" aria-label="Horizontal dimension"></select></label>
+									<label>Y <select id="tm-raw-dim-y" aria-label="Vertical dimension"></select></label>
+									<label id="tm-raw-dim-z-label" hidden>Z <select id="tm-raw-dim-z" aria-label="Depth dimension"></select></label>
+								</span>
+								<span class="tm-raw-control-group">
+									<span class="tm-raw-control-label">Show</span>
+									<label class="tm-raw-toggle"><input type="checkbox" id="tm-raw-trails" checked> trajectories</label>
+									<label class="tm-raw-toggle"><input type="checkbox" id="tm-raw-labels" checked> labels</label>
+								</span>
 							</div>
 						</div>
 						<aside class="tm-raw-panel tm-raw-side">
-							<div class="tm-raw-side-head">Pointer and state readout</div>
+							<div class="tm-raw-side-head">Inspect a token</div>
+							<div class="tm-raw-side-hint">Hover the plot or click a token to update the readout.</div>
 							<div id="tm-raw-readout" class="tm-raw-readout"></div>
 							<div id="tm-raw-legend" class="tm-raw-legend"></div>
 						</aside>

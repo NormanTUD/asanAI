@@ -202,6 +202,30 @@
 	background: var(--raw-paper);
 }
 .tm-raw-plotly[hidden] { display: none; }
+.tm-raw-plot-wrap {
+	position: relative;
+	width: 100%;
+}
+.tm-raw-plot-loading {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	border: 1px solid var(--raw-border);
+	background: color-mix(in srgb, var(--raw-paper) 88%, transparent);
+	color: var(--raw-ink);
+	font: 600 0.8rem/1.3 "Open Sans", system-ui, sans-serif;
+	z-index: 2;
+	pointer-events: none;
+}
+.tm-raw-plot-loading[hidden] { display: none; }
+.tm-raw-spinner--lg {
+	width: 22px;
+	height: 22px;
+	border-width: 3px;
+}
 
 .tm-raw-controls {
 	display: flex;
@@ -763,4 +787,70 @@
 	.tm-raw-stop {
 		transition: none;
 	}
+}
+
+.tm-raw-action-label,
+.tm-raw-control-label {
+	font: 700 0.68rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--raw-muted);
+}
+.tm-raw-control-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 9px;
+	padding-right: 12px;
+	border-right: 1px solid var(--raw-border);
+}
+.tm-raw-control-group:last-of-type { border-right: 0; padding-right: 0; }
+.tm-raw-control-group .tm-raw-control-label { margin-right: 1px; }
+.tm-raw-layer-control {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.tm-raw-help {
+	max-width: 78ch;
+	font-size: 0.75rem;
+	line-height: 1.45;
+	color: var(--raw-muted);
+}
+.tm-raw-help summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--raw-muted);
+}
+.tm-raw-help p { margin: 5px 0 0; }
+.tm-raw-view-hint {
+	margin: -2px 0 7px;
+	font-size: 0.73rem;
+	line-height: 1.35;
+	color: var(--raw-muted);
+}
+.tm-raw-side-hint {
+	margin-top: -5px;
+	font-size: 0.73rem;
+	line-height: 1.35;
+	color: var(--raw-muted);
+}
+.tm-residual-control-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+}
+.tm-residual-control-label {
+	font: 700 0.68rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--raw-muted);
+}
+@media (max-width: 760px) {
+	.tm-raw-control-group {
+		padding-right: 0;
+		border-right: 0;
+	}
+	.tm-raw-view-hint { margin-top: 0; }
 }
