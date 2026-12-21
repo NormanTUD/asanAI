@@ -18,10 +18,15 @@ allowlist), unrendered math, horizontal overflow, missing prose, a wrong
 next/back state at the boundaries, and wrong button placement (back left,
 forward right).
 
+Without --pages or --all, only pages affected by files changed since HEAD
+are tested; an unchanged eoy tree exits immediately. Shared runtime files
+select every page.
+
 Run from the repository root:
     uv run blog/tests/eoy_pages_test.py
     uv run blog/tests/eoy_pages_test.py --langs en
     uv run blog/tests/eoy_pages_test.py --pages 2.php 24.php
+    uv run blog/tests/eoy_pages_test.py --all
 """
 
 import argparse
@@ -68,6 +73,114 @@ def discovered_pages(only=None):
         wanted = set(only)
         pages = [p for p in pages if p in wanted]
     return pages
+
+
+EOY_SHARED_PARENT_FILES = {
+    "manifold_scenes.js",
+    "temml.min.js",
+    "Temml-Local.min.css",
+}
+EOY_IGNORED_DIRS = {
+    "backlog",
+    "gpt2test",
+    "new_texts",
+    "test",
+    "test2",
+    "test3",
+    "test4",
+    "test5",
+    "todo",
+    "tools",
+}
+EOY_IGNORED_FILES = {"_new.json"}
+
+
+def _is_ignored_eoy_path(path):
+    name = path.name
+    if path.suffix.lower() in (".md", ".txt", ".pdf"):
+        return True
+    if name.startswith(("todo", "_tmp")) or name in EOY_IGNORED_FILES:
+        return True
+    return any(part in EOY_IGNORED_DIRS for part in path.parts[:-1])
+
+
+def git_changed_paths():
+    try:
+        top = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=BLOG,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if top.returncode != 0:
+            return None
+        root = Path(top.stdout.strip()).resolve()
+        tracked = subprocess.run(
+            ["git", "diff", "--name-only", "-z", "HEAD", "--"],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "-z", "--"],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+    except (FileNotFoundError, OSError):
+        return None
+    if tracked.returncode != 0 or untracked.returncode != 0:
+        return None
+    names = tracked.stdout.split("\0") + untracked.stdout.split("\0")
+    return [root / name for name in names if name]
+
+
+def _absolute_changed_path(raw):
+    path = Path(raw)
+    if path.is_absolute():
+        return path.resolve()
+    try:
+        blog_rel = BLOG.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        blog_rel = None
+    if blog_rel is not None and path.parts[:len(blog_rel.parts)] == blog_rel.parts:
+        return (ROOT / path).resolve()
+    return (BLOG.resolve() / path).resolve()
+
+
+def pages_for_changed_paths(paths):
+    all_pages = discovered_pages()
+    eoy_dir = EOY.resolve()
+    blog_dir = BLOG.resolve()
+    selected = set()
+    shared = False
+    for raw in paths:
+        path = _absolute_changed_path(raw)
+        if path.parent == blog_dir and path.name in EOY_SHARED_PARENT_FILES:
+            shared = True
+            continue
+        try:
+            rel = path.relative_to(eoy_dir)
+        except ValueError:
+            continue
+        if _is_ignored_eoy_path(rel):
+            continue
+        if len(rel.parts) == 1:
+            name = rel.name
+            if name == "index.php":
+                selected.add("index.php")
+                continue
+            if name.endswith(".php") and name[:-4].isdigit():
+                if 1 <= int(name[:-4]) <= 31:
+                    selected.add(name)
+                continue
+        shared = True
+    if shared:
+        return all_pages
+    return [page for page in all_pages if page in selected]
 
 
 def make_driver():
@@ -408,11 +521,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--langs", default="en,de", help="comma-separated en,de")
     parser.add_argument("--pages", nargs="*", help="only these page files, e.g. 2.php 24.php")
+    parser.add_argument("--all", action="store_true", help="test every page even without relevant changes")
     parser.add_argument("--settle", type=float, default=1.6, help="seconds after each page load")
     args = parser.parse_args()
 
     langs = [x.strip() for x in args.langs.split(",") if x.strip() in ("en", "de")]
-    pages = discovered_pages(args.pages)
+    if args.pages or args.all:
+        pages = discovered_pages(args.pages)
+    else:
+        changed = git_changed_paths()
+        if changed is None:
+            pages = discovered_pages()
+        else:
+            pages = pages_for_changed_paths(changed)
+            if not pages:
+                print("eoy pages: no relevant changes; skipping (use --all to force)")
+                return 0
     if not pages:
         print("No eoy pages found")
         return 1
