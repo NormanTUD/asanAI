@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Stage — Die Probleme hinter den Theorien des Bewusstseins</title>
+<meta name="description" content="Eine Landkarte der metatheoretischen Probleme der Bewusstseinswissenschaft: Newman-Problem, Rosetta-Stein, Hard Problem, Unfolding, Combination, Meta-Problem und mehr — mit Papierkanon, Glossar und Lesepfad.">
+<style>
+:root{
+  --bg:#07060d; --bg2:#0d0b17; --ink:#f7f1e8; --muted:#b8b0c9; --dim:#837c97;
+  --gold:#f6c56f; --amber:#ffad5c; --coral:#ff8a74; --violet:#b393ff;
+  --cyan:#72e3f2; --mint:#8ff0c2; --blue:#7fa9ff;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --card:rgba(18,16,31,.74); --card2:rgba(11,10,20,.86);
+  --maxw:1180px; --r:22px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.66; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 86% -5%,rgba(179,147,255,.16),transparent 62%),
+    radial-gradient(800px 680px at -8% 26%,rgba(255,122,103,.08),transparent 65%),
+    radial-gradient(1000px 700px at 55% 108%,rgba(114,227,242,.07),transparent 66%),
+    linear-gradient(180deg,#08070f 0%,#07060d 52%,#080711 100%);
+}
+::selection{background:rgba(246,197,111,.28);color:#fff}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--gold)}
+strong{color:#fff;font-weight:700}
+em{font-style:italic}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:var(--gold)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{padding:clamp(64px,10vw,132px) 0 44px;position:relative}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);border:1px solid rgba(246,197,111,.3);
+  background:rgba(246,197,111,.06);padding:7px 13px;border-radius:999px;margin-bottom:26px;
+}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:block}
+h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;
+  font-size:clamp(46px,8.4vw,104px);line-height:.98;letter-spacing:-.015em;max-width:1000px}
+h1 em{font-style:italic;color:var(--gold)}
+.lede{max-width:820px;margin-top:26px;font-size:clamp(17px,2vw,20px);color:#d9d2e6}
+.hero-note{max-width:820px;margin-top:18px;color:var(--muted);font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:36px;max-width:900px}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:15px 16px}
+.stat b{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:30px;font-weight:400;line-height:1;color:var(--gold)}
+.stat span{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(7,6,13,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{white-space:nowrap;font-size:13px;color:var(--muted);padding:7px 11px;border-radius:9px;border:1px solid transparent}
+nav.toc a:hover{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line)}
+main{padding-bottom:80px}
+section{padding:clamp(44px,6vw,76px) 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.sec-head{margin-bottom:28px;max-width:900px}
+.sec-num{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;
+  font-size:clamp(30px,4.4vw,52px);line-height:1.06;letter-spacing:-.01em}
+h2 em{font-style:italic;color:var(--gold)}
+h3{font-size:19px;line-height:1.28;margin-bottom:4px;color:#fff}
+p{margin-top:12px;color:#d6cfe3}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.lead{font-size:17.5px;color:#ddd6ea;max-width:860px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.box{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:22px}
+.box h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px;letter-spacing:.005em}
+.box p{font-size:14.8px}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.formula{
+  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13.5px;line-height:1.85;color:#e9e2f5;background:rgba(5,4,10,.72);
+  border:1px solid var(--line2);border-radius:18px;padding:20px 22px;overflow-x:auto;
+  white-space:pre;margin:18px 0
+}
+.formula .c{color:var(--dim)}
+.formula .g{color:var(--gold)}
+.formula .m{color:var(--mint)}
+.note{border-left:3px solid var(--gold);background:rgba(246,197,111,.06);padding:14px 16px;border-radius:0 14px 14px 0;margin-top:18px;color:#e5deef;font-size:14.8px}
+.note.cy{border-color:var(--cyan);background:rgba(114,227,242,.06)}
+.note.vi{border-color:var(--violet);background:rgba(179,147,255,.06)}
+.note.co{border-color:var(--coral);background:rgba(255,138,116,.06)}
+.note b{color:#fff}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}
+@media(max-width:840px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+ul.clean{list-style:none;display:grid;gap:10px;margin-top:14px}
+ul.clean li{position:relative;padding-left:20px;color:#d6cfe3;font-size:15px}
+ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.8}
+ul.clean li b{color:#fff}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:14px;margin-top:16px}
+ol.steps li{counter-increment:s;position:relative;padding:16px 18px 16px 58px;border:1px solid var(--line);background:var(--card);border-radius:16px}
+ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:17px;top:15px;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold)}
+ol.steps li b{display:block;color:#fff;margin-bottom:2px}
+.axis{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:22px}
+.axis::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.axis .q{font-family:"Instrument Serif",Georgia,serif;font-size:23px;line-height:1.16;margin:6px 0 8px;color:#fff}
+.axis .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.axis p{font-size:14.6px;margin-top:8px}
+.axis .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.03)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 26px}
+.filter{border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit}
+.filter:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.filter.on{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:700}
+.fam-block{margin-top:34px}
+.fam-block[hidden]{display:none!important}
+.fam-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.fam-title h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:30px}
+.fam-title .sub{font-size:13px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.problem{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:19px 19px 17px}
+.problem::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent);opacity:.9}
+.problem .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.problem .badge{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:3px 7px;border-radius:999px}
+.problem .yr{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--dim)}
+.problem h3{font-size:19px;line-height:1.25;margin-bottom:2px}
+.problem .src{font-size:11.5px;color:var(--dim);margin-top:0}
+.problem .kern{font-size:14.3px;margin-top:10px;color:#ddd6ea}
+.problem .row{font-size:12.8px;margin-top:9px;color:var(--muted);line-height:1.5}
+.problem .row b{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:1px}
+.problem .row.nb{color:#cfc6e2;border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.6px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;position:sticky;top:0;background:#0c0a15}
+tr:last-child td{border-bottom:0}
+td.yr{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--gold);white-space:nowrap}
+td.who{color:#fff;white-space:nowrap}
+td .tt{color:var(--muted)}
+table.matrix{min-width:980px}
+table.matrix td:first-child{color:#fff;font-weight:700}
+.badge{display:inline-block;font-size:10.5px;padding:3px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.gloss-fam{border:1px solid var(--line);background:var(--card);border-radius:18px;margin-top:12px;overflow:hidden}
+.gloss-fam summary{cursor:pointer;list-style:none;padding:16px 18px;font-size:15px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.gloss-fam summary::-webkit-details-marker{display:none}
+.gloss-fam summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+.gloss-fam[open] summary::after{content:"–"}
+.gloss-fam[open] summary{border-bottom:1px solid var(--line)}
+dl.gloss{display:grid;grid-template-columns:1fr;gap:0;padding:6px 18px 14px}
+dl.gloss dt{padding-top:12px;font-size:14px;color:#fff;font-weight:700}
+dl.gloss dt span{font-weight:400;font-size:11px;color:var(--dim);margin-left:8px}
+dl.gloss dd{font-size:13.6px;color:#cfc8de;margin:2px 0 0;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+dl.gloss dd:last-child{border-bottom:0}
+.path{display:grid;gap:14px;margin-top:20px}
+.stage{display:grid;grid-template-columns:56px 1fr;gap:16px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px}
+.stage .n{font-family:"Instrument Serif",Georgia,serif;font-size:38px;line-height:1;color:var(--gold)}
+.stage h3{font-size:20px;margin-bottom:2px}
+.stage .goal{font-size:13px;color:var(--muted);margin-top:0}
+.stage ul{margin-top:10px}
+.stage li{font-size:13.6px;margin-top:4px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:18px}
+.q{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 17px}
+.q b{display:block;color:#fff;font-size:14.5px;margin-bottom:4px}
+.q b i{font-style:normal;color:var(--gold);font-family:"JetBrains Mono",monospace;font-size:12px;margin-right:6px}
+.q p{font-size:13.4px;margin-top:0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:12.5px}
+footer b{color:var(--muted)}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+@media(max-width:760px){.footer-grid{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.stage .n{font-size:28px}}
+.smallcaps{font-variant:small-caps;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><i></i> Second Stage · Die Meta-Ebene der Bewusstseinswissenschaft</div>
+    <h1>Die Probleme<br><em>hinter</em> den Theorien.</h1>
+    <p class="lede">Du kennst IIT, GWT, HOT und Predictive Processing — das ist die erste Stufe. Die zweite Stufe fragt nicht mehr, welche Theorie Recht hat, sondern: Was müsste überhaupt passieren, damit eine dieser Theorien etwas Bestimmtes über Erleben sagt? Das Newman-Problem ist der Eingang in ein ganzes Feld solcher Fragen.</p>
+    <p class="hero-note">Begleitkarte zur Newman-Aufbereitung <a href="newman_problem_bewusstsein.html">newman_problem_bewusstsein.html</a>. Basis: Kleiner (2026; online 2025), <em>The Newman problem of consciousness science</em>, Philosophy and the Mind Sciences 6. Die Karte ist kein Theorie-Ersatz — sie ist ein Koordinatensystem für die Probleme, die jede Theorie erbt.</p>
+    <div class="stats">
+      <div class="stat"><b>6</b><span>Problemachsen</span></div>
+      <div class="stat"><b>53</b><span>Problemkarten</span></div>
+      <div class="stat"><b>60</b><span>Schlüsselarbeiten</span></div>
+      <div class="stat"><b>1</b><span>Kernfrage: Struktur ohne Anker</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <div class="wrap">
+    <a href="#newman">00 Newman-Kern</a>
+    <a href="#achsen">01 Sechs Achsen</a>
+    <a href="#luecken">02 Die Lücken</a>
+    <a href="#familien">03 Problemfelder</a>
+    <a href="#theorien">04 Theorien im Raster</a>
+    <a href="#kanon">05 Kanon</a>
+    <a href="#glossar">06 Glossar</a>
+    <a href="#pfad">07 Lesepfad</a>
+    <a href="#pruefstand">08 Prüfstand</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 00 NEWMAN ================= -->
+<section id="newman">
+  <div class="sec-head">
+    <div class="sec-num">00 / Der Kern</div>
+    <h2>Newman in <em>fünf Schritten</em>.</h2>
+    <p class="lead">Bevor wir die Landkarte ausbreiten, der saubere Schnitt: Was genau besagt das Newman-Problem — und was nicht? Die Unterscheidung entscheidet später, welche Theorie welches Problem hat.</p>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="eyebrow">Die dünne Strukturbehauptung</div>
+      <h3>E = (C, R)</h3>
+      <p><strong>C</strong> ist die Domäne: die phänomenalen Eigenschaften, Qualitäten, Aspekte. <strong>R</strong> ist eine Relation auf C — „ähnlicher als“, „zwischen“, „verschieden“. <strong>E</strong> ist das mathematische Gebilde aus beidem. Die These: Die Struktur des bewussten Erlebens ist E.</p>
+      <p>Was heißt es, dass diese These <em>wahr</em> ist? Welche phänomenalen Eigenschaften müssen existieren, damit ein mathematisches Muster wirklich eine Struktur <em>des Erlebens</em> ist — und nicht bloß ein Raster, das man beliebig darüberlegt?</p>
+      <div class="note"><b>Die entscheidende Frage:</b> Ist die Zuordnung von Qualitäten zu Rollen Teil der Behauptung — oder ein nachträgliches Rätsel?</div>
+    </div>
+    <div class="box">
+      <div class="eyebrow">Die formale Situation</div>
+      <pre class="formula"><span class="c"># Strukturbehauptung (dünn)</span>
+∃R :  (C, R) ≅ W
+
+<span class="c"># Newmans Satz</span>
+|C| = |W|  <span class="g">⇒</span>  ∃R : (C, R) ≅ W
+
+<span class="c"># Beweisidee</span>
+f : C → W  bijektiv
+R(c₁,…,cₙ)  <span class="g">⟺</span>  R_W(f(c₁),…,f(cₙ))
+⇒ f ist Isomorphismus (C,R) → W
+
+<span class="c"># Variation und Erhaltung</span>
+v : A(e) → A(e′)
+v erhält R  <span class="g">⟺</span>  R(b₁,…,bₙ) ⇔ R(vb₁,…,vbₙ)
+p ist R-Eigenschaft  <span class="g">⟺</span>  ∀v: (v erhält R ⇔ v erhält p)</pre>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li><b>Die Behauptung.</b> Erleben hat eine Struktur E = (C,R). C sind die Qualitäten; R ist eine Relation; E ist ein mathematisches Gebilde.</li>
+    <li><b>Newman 1928.</b> Ist |C| = |W|, dann gibt es eine Bijektion f: C → W. Definiere R durch Zurückziehen von R_W via f. Dann ist (C,R) isomorph zu W. Die Relation ist <em>definierbar</em> — aber nicht durch die Erfahrung ausgezeichnet. Newman nennt sie „fiktiv“.</li>
+    <li><b>Die Trivialisierung.</b> Für jedes Muster W und jede Menge C richtiger Größe existiert ein passendes R. Welche Qualität welchen Knoten spielt, sagt die Behauptung nicht. Jede Permutation liefert wieder ein passendes R. Übrig bleibt die Kardinalität |C| = |W|.</li>
+    <li><b>Die Rosetta-Frage.</b> Selbst wenn die Struktur reichhaltig und feststeht, braucht man ein Übersetzungswörterbuch zwischen mathematischer und phänomenologischer Sprache. Newman zeigt: Die dünne Existenzbehauptung liefert nicht einmal dieses Wörterbuch.</li>
+    <li><b>Kleiners Gegenzug.</b> Nicht „irgendeine Relation R“, sondern eine Relation R <em>zusammen mit einer höherstufigen phänomenalen Eigenschaft p</em>, die unter allen Variationen genau dasselbe Erhaltungsprofil hat wie R. Die Struktur wird an der Phänomenologie vermessbar.</li>
+  </ol>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="box">
+      <div class="eyebrow">Was Newman nicht sagt</div>
+      <ul class="clean">
+        <li><b>Nicht:</b> Struktur sei illusorisch oder unbrauchbar.</li>
+        <li><b>Nicht:</b> jede Strukturbehauptung sei leer; nur die dünne Lesart C1+C2.</li>
+        <li><b>Nicht:</b> die isomorphe Einbettung sei falsch — sie ist zu billig.</li>
+        <li><b>Nicht:</b> das Hard Problem sei gelöst; die Rettung setzt Phänomenalität voraus.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="eyebrow">Die Kleiner-Rettung</div>
+      <p><strong>R-Eigenschaft:</strong> Eine höherstufige phänomenale Eigenschaft p ist R-Eigenschaft, wenn für alle zulässigen Variationen v gilt: v erhält R genau dann, wenn v erhält p.</p>
+      <p>Keine neue metaphysische Primitiv „natürliche Relation“: Die Bindung entsteht durch die <em>Invarianzen der Phänomenologie</em>. Welche Variationen zulässig sind und welche p sie überstehen, ist eine empirische Frage.</p>
+    </div>
+    <div class="box">
+      <div class="eyebrow">Drei offene Baustellen</div>
+      <ul class="clean">
+        <li><b>Rigidität:</b> Ist Aut(R) trivial, was leistet die R-Eigenschaft dann? Grenze oder Feature?</li>
+        <li><b>Empirie:</b> Welche p erhalten welche Variationen? Sprache und Intuition sind nur Proxys.</li>
+        <li><b>Reichweite:</b> Gilt der Trick nur für Bewusstsein — oder löst er das allgemeine Newman-Problem?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note co" style="margin-top:20px">
+    <b>Merksatz.</b> Newman ist nicht das Hard Problem. Das Hard Problem fragt vertikal: Warum ist eine Struktur überhaupt erlebt? Newman fragt horizontal: Warum ist <em>diese</em> Struktur die Struktur <em>dieses</em> Erlebens? Die Rettung durch R-Eigenschaften beantwortet die horizontale Frage — nicht die vertikale.
+  </div>
+</section>
+
+<!-- ================= 01 ACHSEN ================= -->
+<section id="achsen">
+  <div class="sec-head">
+    <div class="sec-num">01 / Der Problemraum</div>
+    <h2>Sechs Achsen, <em>eine</em> Landkarte.</h2>
+    <p class="lead">Jede Achse ist theorie-unabhängig. Ein Fortschritt auf Achse 4 löst kein Problem auf Achse 1. Die meisten Scheindebatten entstehen, wenn man Achsen verwechselt — etwa das Hard Problem mit dem Newman-Problem oder die Unfolding-Debatte mit dem Kombinationsproblem.</p>
+  </div>
+  <div class="grid g2">
+        <article class="axis" style="--accent:#f6c56f">
+          <div class="lab">Achse · Referenz · Rolle ↔ Element</div>
+          <div class="q">Welche Qualität ist welcher Knoten?</div>
+          <p>Wie wird eine mathematische Rolle mit einer bestimmten erlebten Qualität verheiratet? Hier sitzt das Newman-Problem.</p>
+          <div class="tags"><span class="tag">Newman-Problem</span><span class="tag">Rosetta-Stein-Problem</span><span class="tag">Permutation/Automorphism</span><span class="tag">Ostension</span><span class="tag">starre Struktur</span><span class="tag">Inkommensurabilität</span></div>
+        </article>
+
+        <article class="axis" style="--accent:#ff8a74">
+          <div class="lab">Achse · Erklärung · Struktur ↔ Erleben</div>
+          <div class="q">Warum fühlt sich Struktur wie etwas an?</div>
+          <p>Warum ist die Struktur überhaupt erlebt? Die Erklärungs- und Modalitätslücke zwischen Prozess und Phänomenalität.</p>
+          <div class="tags"><span class="tag">Hard Problem</span><span class="tag">Explanatory Gap</span><span class="tag">Knowledge/Zombie</span><span class="tag">Grain Problem</span><span class="tag">Transparenz</span><span class="tag">Meta-Problem</span></div>
+        </article>
+
+        <article class="axis" style="--accent:#8ff0c2">
+          <div class="lab">Achse · Komposition · Teil ↔ Ganzes</div>
+          <div class="q">Wie kommt das Viele zum Einen — und wo hört das Eine auf?</div>
+          <p>Wie werden viele lokale Strukturen zu einer einheitlichen Erfahrung, einem Subjekt, einem System?</p>
+          <div class="tags"><span class="tag">Combination</span><span class="tag">Binding</span><span class="tag">Unity/PPU</span><span class="tag">Boundary</span><span class="tag">Problem of the Many</span><span class="tag">Markov-Blanketten</span></div>
+        </article>
+
+        <article class="axis" style="--accent:#72e3f2">
+          <div class="lab">Achse · Bestätigung · Theorie ↔ Daten</div>
+          <div class="q">Was würde die Theorie falsifizieren?</div>
+          <p>Wie kann man Strukturaussagen testen, wenn der Zugang nur über Report, Verhalten und Hirnzustände läuft?</p>
+          <div class="tags"><span class="tag">Unfolding</span><span class="tag">Falsifikation</span><span class="tag">Unterbestimmung</span><span class="tag">Koordination</span><span class="tag">NCC</span><span class="tag">Report/Overflow</span></div>
+        </article>
+
+        <article class="axis" style="--accent:#b393ff">
+          <div class="lab">Achse · Metaphysik · Geist ↔ Welt</div>
+          <div class="q">Was tut Erleben — und wie kann es das?</div>
+          <p>Wie passt Erleben in die kausale und naturgesetzliche Ordnung — und was folgt daraus für Struktur?</p>
+          <div class="tags"><span class="tag">Causal Closure</span><span class="tag">Exclusion</span><span class="tag">Interaction</span><span class="tag">Pairing</span><span class="tag">Emergenz</span><span class="tag">Russellian Monism</span></div>
+        </article>
+
+        <article class="axis" style="--accent:#7fa9ff">
+          <div class="lab">Achse · Reflexion · Theorie ↔ Theorie</div>
+          <div class="q">Warum kommt die Theorie selbst vor?</div>
+          <p>Warum machen wir phänomenale Urteile, was folgt für andere Minds, KI und die eigene Theorie?</p>
+          <div class="tags"><span class="tag">Meta-Problem</span><span class="tag">Other Minds</span><span class="tag">KI/LLM</span><span class="tag">Chinese Room</span><span class="tag">Symbol Grounding</span><span class="tag">Kriterium</span></div>
+        </article></div>
+  <div class="note" style="margin-top:18px"><b>Orthogonalität.</b> IIT kann auf Achse 4 (Bestätigung) angreifbar sein und auf Achse 1 (Referenz) ein eigenes Newman-Problem haben. GWT kann auf Achse 4 stark sein und auf Achse 2 (Erklärung) blind bleiben. Panpsychismus kann Achse 2 verschieben und auf Achse 3 (Kombination) scheitern. Die Achsen sind keine Rangliste — sie sind Diagnoseinstrumente.</div>
+</section>
+
+<!-- ================= 02 LUECKEN ================= -->
+<section id="luecken">
+  <div class="sec-head">
+    <div class="sec-num">02 / Die Lücken</div>
+    <h2>Fünf Lücken und eine <em>Rückkopplung</em>.</h2>
+    <p class="lead">Man kann die Lücken als Richtungen lesen: Jede zeigt von einem Pol zum anderen. Wer eine Theorie liest, sollte sagen können, welche Lücke sie schließt — und welche sie nur verschiebt.</p>
+  </div>
+  <div class="grid g3">
+    <div class="box" style="border-color:rgba(246,197,111,.35)">
+      <div class="eyebrow" style="color:var(--gold)">Horizontale Lücke</div>
+      <h3>Struktur ↔ Qualität</h3>
+      <p>Welche Qualität ist welcher Knoten? Die Zuordnung ist frei, wenn nur die Existenz von R behauptet wird.</p>
+      <p class="small muted">Newman · Rosetta · Permutation · Ostension</p>
+    </div>
+    <div class="box" style="border-color:rgba(255,138,116,.35)">
+      <div class="eyebrow" style="color:var(--coral)">Vertikale Lücke</div>
+      <h3>Struktur ↔ Erleben</h3>
+      <p>Warum ist die Struktur überhaupt erlebt? Warum fühlt sich der Prozess wie etwas an?</p>
+      <p class="small muted">Hard Problem · Explanatory Gap · Knowledge · Zombie</p>
+    </div>
+    <div class="box" style="border-color:rgba(143,240,194,.35)">
+      <div class="eyebrow" style="color:var(--mint)">Tiefe Lücke</div>
+      <h3>Teil ↔ Ganzes</h3>
+      <p>Wie werden viele lokale Strukturen zu einer Erfahrung, einem Subjekt, einem System?</p>
+      <p class="small muted">Combination · Binding · Unity · Boundary</p>
+    </div>
+    <div class="box" style="border-color:rgba(114,227,242,.35)">
+      <div class="eyebrow" style="color:var(--cyan)">Diagonale Lücke</div>
+      <h3>Theorie ↔ Daten</h3>
+      <p>Wie erreicht die Theorie das Erleben, wenn nur Report, Verhalten und Hirnzustände messbar sind?</p>
+      <p class="small muted">Unfolding · Falsifikation · Koordination · NCC</p>
+    </div>
+    <div class="box" style="border-color:rgba(179,147,255,.35)">
+      <div class="eyebrow" style="color:var(--violet)">Äußere Lücke</div>
+      <h3>Erleben ↔ Kausalität</h3>
+      <p>Was tut Erleben in der Welt — und wie kann es das, ohne von der physischen Kausalität ausgeschlossen zu werden?</p>
+      <p class="small muted">Exclusion · Closure · Interaction · Pairing</p>
+    </div>
+    <div class="box" style="border-color:rgba(127,169,255,.35)">
+      <div class="eyebrow" style="color:var(--blue)">Rückkopplung</div>
+      <h3>Theorie ↔ Theorie</h3>
+      <p>Warum glaubt die Theorie, dass es ein Problem gibt? Was sagt sie über ihre eigenen Urteile?</p>
+      <p class="small muted">Meta-Problem · Illusionismus · Paradox der Urteile</p>
+    </div>
+  </div>
+  <div class="note vi" style="margin-top:18px"><b>Die Pointe.</b> Die horizontale Lücke (Newman) und die vertikale Lücke (Hard Problem) sind nicht dasselbe. Eine Theorie kann die eine schließen und die andere offen lassen. Genau darin liegt der „Second Stage“-Gewinn: Man hört auf, Theorien danach zu sortieren, ob sie „das Bewusstsein erklären“, und beginnt zu fragen, <em>welche Lücke</em> sie mit <em>welchem Preis</em> schließen.</div>
+</section>
+
+<!-- ================= 03 FAMILIEN ================= -->
+<section id="familien">
+  <div class="sec-head">
+    <div class="sec-num">03 / Die Problemfelder</div>
+    <h2>53 Probleme, <em>sechs</em> Familien.</h2>
+    <p class="lead">Jede Karte hat denselben Aufbau: Kern, logische Form, Antworten/Reaktionen, Newman-Bezug. Die Karten sind keine Aufsätze — sie sind Einstiegspunkte mit Richtungsanzeigern. Filtere nach Achse oder lies eine Familie am Stück.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter nach Problemfamilie">
+    <button class="filter on" data-filter="all">Alle 53</button>
+    <button class="filter" data-filter="referenz">Referenz</button><button class="filter" data-filter="erklaerung">Erklärung</button><button class="filter" data-filter="komposition">Komposition</button><button class="filter" data-filter="bestaetigung">Bestätigung</button><button class="filter" data-filter="metaphysik">Metaphysik</button><button class="filter" data-filter="meta">Reflexion</button>
+  </div>
+  
+        <div class="fam-block" data-family="referenz" style="--accent:#f6c56f">
+          <div class="fam-title"><h3>Referenz</h3><span class="sub">Rolle ↔ Element · 8 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">1928</span></div>
+            <h3>Newman-Problem</h3>
+            <p class="src">M. H. A. Newman; Kleiner (2026)</p>
+            <p class="kern">Eine Strukturbehauptung, die nur die Existenz einer Relation R auf der Domäne C behauptet, ist bei |C| = |W| für jede Zuordnung erfüllbar. Sie sagt nur noch, dass genügend Elemente vorhanden sind — nicht, welche Qualität welche Rolle spielt.</p>
+            <div class="row"><b>Logische Form</b>|C| = |W| ⇒ ∃R : (C,R) ≅ W</div>
+            <div class="row"><b>Antworten / Reaktionen</b>R-Eigenschaften (Kleiner); natürliche Eigenschaften (Lewis); nomische/kausale Zusatzbedingungen; phänomenale Ausdrücke im Ramsey-Satz; ontischer Strukturenrealismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Der Ursprung. Alles andere auf dieser Karte ist eine Antwort auf diesen Satz.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">2003</span></div>
+            <h3>Rosetta-Stein-Problem</h3>
+            <p class="src">Chalmers, The Content and Epistemology of Phenomenal Belief</p>
+            <p class="kern">Selbst wenn die Struktur reichhaltig und feststeht, bleibt offen, welcher Knoten oder welche Relation welcher erlebten Qualität entspricht. Es fehlt das Übersetzungswörterbuch zwischen mathematischer und phänomenologischer Sprache.</p>
+            <div class="row"><b>Logische Form</b>gesucht f: Qualitäten → Struktur; mehrere f sind mit allen strukturellen Fakten kompatibel</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Ostension/Sprachgemeinschaft (nur beim Menschen); R-Eigenschaften/Invarianzen; Alignment via optimal transport; repräsentationalistische Semantik.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die epistemische Zwillingsfrage: Newman zeigt, dass die Existenzbehauptung nicht einmal ein f festlegt.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">1929–2006</span></div>
+            <h3>Ramsey-Trivialität</h3>
+            <p class="src">Ramsey; Lewis (1970); Ketland (2004); Melia &amp; Saatsi (2006)</p>
+            <p class="kern">Die Ramsey-Sentence-Methode ersetzt theoretische Terme durch Existenzquantoren. Ein rein struktureller Ramsey-Satz wird dann von jedem Modell der richtigen Größe erfüllt; der theoretische Gehalt verdampft.</p>
+            <div class="row"><b>Logische Form</b>T ↦ ∃X φ(X); reine Struktursprache ist permutationsinvariant</div>
+            <div class="row"><b>Antworten / Reaktionen</b>natürliche Eigenschaften (Lewis 1983/84); nomische/kausale Terme; Beobachtungs- und phänomenale Terme (Chalmers); nicht-Ramsifizierende Konstanten.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die wissenschaftstheoretische Mutter des Newman-Problems.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">2023</span></div>
+            <h3>Permutations- / Automorphismen-Argument</h3>
+            <p class="src">Barrett, Manchak &amp; Weatherall; Wilhelm (2021)</p>
+            <p class="kern">Jede Permutation, die eine Struktur erhält, ist eine Umbenennung ohne strukturellen Unterschied. Die Automorphismengruppe misst, wie viel Struktur übrig bleibt; bei voller Symmetrie bleibt nur die Kardinalität.</p>
+            <div class="row"><b>Logische Form</b>Aut(W) = {π | π erhält alle R}; größere Aut ⇒ weniger ausgezeichnete Rollen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Struktur nur bis auf Isomorphie; Automorphismen-Kriterien; aber Automorphismen allein reichen nicht, um „Menge an Struktur“ zu vergleichen (Barrett et al. 2023).</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die gruppentheoretische Form desselben Arguments.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">1953/1960</span></div>
+            <h3>Ostensions- / Ankerproblem</h3>
+            <p class="src">Wittgenstein; Quine; Newman-Diskussion</p>
+            <p class="kern">Um „diese Farbe“ mit einem mathematischen Knoten zu verheiraten, braucht man eine öffentliche Zeigehandlung oder Sprachgemeinschaft. Bei Tieren, Säuglingen, LLMs oder fremden Minds fehlt dieser gemeinsame Boden.</p>
+            <div class="row"><b>Logische Form</b>Referenzfixierung braucht einen externen Anker (Ostension, Indexikalität, Kausalgeschichte); ohne Anker ist f unterbestimmt</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Zeigen/Sprache; Kalibrierung; Kausaltheorie der Referenz; Alignment; repräsentationale Semantik.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Erklärt, warum Newman bei nicht-menschlichen Systemen besonders hart trifft.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">2026</span></div>
+            <h3>Starres-Struktur-Problem</h3>
+            <p class="src">Kleiner, The Newman Problem of Consciousness Science</p>
+            <p class="kern">Hat eine Relation bereits eine triviale Automorphismengruppe, wird die R-Eigenschaft-Bedingung extrem scharf: Fast jede Variation müsste p brechen. Ob der Formalismus dann noch eine nicht-triviale Bindung liefert, ist offen.</p>
+            <div class="row"><b>Logische Form</b>Aut(R) = {id} ⇒ „v erhält R“ nur für id; p müsste von genau id erhalten werden</div>
+            <div class="row"><b>Antworten / Reaktionen</b>offen; möglicherweise zusätzliche Struktur/andere p; „Grenze oder Feature?“</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die innere Grenze der Kleiner-Rettung.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">2024</span></div>
+            <h3>MDC-Probleme: Unverträglichkeit, Willkür, Indifferenz</h3>
+            <p class="src">Kleiner &amp; Ludwig, What is a Mathematical Structure of Conscious Experience?</p>
+            <p class="kern">Drei Probleme zeigen, dass „S erfüllt die Axiome und ist auf einer Menge von Aspekten definiert“ nicht reicht: (1) unverträgliche Strukturen (diskrete und nicht-diskrete Topologie) passen zur selben Domäne; (2) Strukturen lassen sich beliebig umdefinieren; (3) die Bedingung ist gleichgültig gegen die Details des Erlebens.</p>
+            <div class="row"><b>Logische Form</b>MDC notwendig, nicht hinreichend: Unverträglichkeit, Willkür, Indifferenz</div>
+            <div class="row"><b>Antworten / Reaktionen</b>S-Aspekt/R-Eigenschaft (Invarianz unter Variationen); Einführung von „was in der Erfahrung der Struktur entspricht“.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Der Schritt von „welche Axiome?“ zu „welche Variationen?“.</div>
+          </article>
+          <article class="problem" data-family="referenz" style="--accent:#f6c56f">
+            <div class="top"><span class="badge">Referenz</span><span class="yr">2025</span></div>
+            <h3>Inkommensurabilitätsproblem</h3>
+            <p class="src">M. Á. Sebastián, Philosophy and the Mind Sciences</p>
+            <p class="kern">Phänomenaler Strukturalismus ist holistisch: Qualitäten werden durch ihre Stellung im ganzen Gefüge individuiert. Dann ist unklar, ob zwei Subjekte oder zwei Zeitpunkte überhaupt dieselbe Qualität erleben können — besonders dramatisch bei Schmerz.</p>
+            <div class="row"><b>Logische Form</b>Qualität = Rolle im Gesamtgefüge; verschiedene Gefüge ⇒ keine gemeinsame Qualität</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Repräsentationalismus; partielle Isomorphien; Alignment/optimal transport; Common-Core-Strukturen.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die holistische Kehrseite der Rosetta-Frage.</div>
+          </article></div>
+        </div>
+
+        <div class="fam-block" data-family="erklaerung" style="--accent:#ff8a74">
+          <div class="fam-title"><h3>Erklärung</h3><span class="sub">Struktur ↔ Erleben · 11 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1995</span></div>
+            <h3>Hard Problem</h3>
+            <p class="src">Chalmers, Facing Up to the Problem of Consciousness</p>
+            <p class="kern">Die leichten Probleme fragen nach Funktionen (Unterscheidung, Integration, Report, Aufmerksamkeit). Das harte Problem fragt, warum diese Prozesse überhaupt mit Erleben einhergehen — warum es ist, wie es ist.</p>
+            <div class="row"><b>Logische Form</b>vollständige funktionale/physische Beschreibung ⇒ warum überhaupt Erleben?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Dualismus; Panpsychismus; Illusionismus; Mysterianismus; Predictive Processing (Real Problem); Strukturalismus (Verschiebung, nicht Lösung).</div>
+            <div class="row nb"><b>Newman-Bezug</b>Newman ist nicht das Hard Problem: Er setzt Phänomenalität voraus und fragt nach der Zuordnung.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1983</span></div>
+            <h3>Explanatory Gap</h3>
+            <p class="src">Levine, Materialism and Qualia</p>
+            <p class="kern">Selbst wenn „Schmerz = C-Faser-Feuerung“ wahr ist, verstehen wir nicht, warum es sich wie Schmerz anfühlt. Die Lücke ist epistemisch/erklärend — nicht automatisch ontologisch.</p>
+            <div class="row"><b>Logische Form</b>physikalische Beschreibung + Identität ⇒ keine Erklärung der Qualität</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Phänomenale Begriff-Strategie; „new knowledge, old fact“; Mysterianismus; Dualismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Erklärungsseite der Struktur-Qualität-Lücke.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1982/1986</span></div>
+            <h3>Knowledge Argument / Mary's Room</h3>
+            <p class="src">Jackson, Epiphenomenal Qualia; What Mary Didn't Know</p>
+            <p class="kern">Mary kennt alle physikalischen Fakten, sieht aber nie Rot. Als sie Rot sieht, lernt sie etwas. Also gibt es nicht-physikalische Fakten — oder mindestens einen epistemischen Rest.</p>
+            <div class="row"><b>Logische Form</b>kennt alle physikalischen Fakten + lernt etwas ⇒ Physikalismus unvollständig</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Ability Hypothesis (Lewis/Nemirow); Acquaintance (Conee); Phenomenal Concept Strategy (Loar/Papineau/Stoljar/Balog); „new knowledge, old fact“.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Auch wenn alle Strukturen bekannt sind, fehlt die Kenntnis der Qualität — parallel zur fehlenden Zuordnung.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1996</span></div>
+            <h3>Zombie Argument</h3>
+            <p class="src">Chalmers, The Conscious Mind; Kripke (1980)</p>
+            <p class="kern">Ein Zombie ist physisch/funktional identisch mit dir, aber ohne Erleben. Wenn das denkbar ist, ist es (nach Chalmers) metaphysisch möglich; dann ist Physikalismus falsch.</p>
+            <div class="row"><b>Logische Form</b>denkbarer Zombie ⇒ möglicher Zombie ⇒ Physikalismus falsch</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Kritik der Denkbarkeit→Möglichkeit-Brücke (Yablo 1993); phänomenale Begriffe; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Gegenstück auf der Modalitätsebene: nicht „welche Rolle?“, sondern „warum überhaupt eine Rolle mit Erleben?“.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1963/2014</span></div>
+            <h3>Grain Problem</h3>
+            <p class="src">Sellars; Chalmers (1996); Coleman (2012/2014)</p>
+            <p class="kern">Zwei Versionen: (a) Physik beschreibt die Welt feinkörnig/strukturell, Erleben hat eine andere Körnung; (b) im Panpsychismus haben Mikro-Erfahrungen eine Körnung, die nicht zur ganzheitlichen Makro-Erfahrung passen will.</p>
+            <div class="row"><b>Logische Form</b>Makro-Qualitäten aus Mikro-Qualitäten ⇒ Körnung geht verloren oder verschiebt sich</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Emergenz; repräsentationale/strukturelle Reduktion; Kosmopsychismus; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Körnungsfrage ist eine Strukturfrage: Welche Auflösung ist die phänomenologisch relevante?</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1927–2006</span></div>
+            <h3>Transparenz / Revelation / Humility</h3>
+            <p class="src">Harman; Tye; Strawson; Russell; McGinn</p>
+            <p class="kern">Drei Thesen über den epistemischen Zugang: Transparenz — Introspektion zeigt nur repräsentationale/relationale Eigenschaften; Revelation — wir kennen die Natur der Erfahrung vollständig; Humility — die intrinsische Natur des Physischen ist uns unbekannt.</p>
+            <div class="row"><b>Logische Form</b>Was wir von der Erfahrung wissen, entscheidet, ob Struktur alles ist oder ein intrinsisches Residuum bleibt</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Transparenz + Russellian Monism; Strukturalismus; Panpsychismus; Mysterianismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Gilt Transparenz, ist Struktur alles, was wir haben — Newman wird zentral. Gilt Revelation, kann Struktur die Qualität nicht erschöpfen.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1956</span></div>
+            <h3>Mythos des Gegebenen</h3>
+            <p class="src">Sellars, Empiricism and the Philosophy of Mind</p>
+            <p class="kern">Es gibt keine theoriefreien „rohen“ phänomenalen Daten als Fundament; Beobachtung ist begrifflich/theoretisch vermittelt. Strukturtheorien, die „die Phänomenologie“ als Datenquelle nehmen, müssen erklären, wie sie ihre Daten gewinnen.</p>
+            <div class="row"><b>Logische Form</b>kein nicht-begrifflicher Given ⇒ „phenomenal data“ sind bereits interpretiert</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Phänomenologie als Methode; Operationalisierung; Konstruktivismus/Illusionismus; Mikro-Phänomenologie.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Datenquelle C ist selbst nicht unschuldig; die Domäne des Newman-Theorems ist nicht einfach gegeben.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">2016/2018</span></div>
+            <h3>Meta-Problem &amp; Illusionismus</h3>
+            <p class="src">Chalmers (2018); Frankish (2016)</p>
+            <p class="kern">Meta-Problem: Warum glauben wir, ein Hard Problem zu haben? Illusionismus: Phänomenalität ist eine kognitive Illusion; die Aufgabe ist das Illusionsproblem — warum scheint es uns so?</p>
+            <div class="row"><b>Logische Form</b>phänomenale Urteile erklären, ohne phänomenales Bewusstsein vorauszusetzen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Illusionismus (Frankish); Realismus (Chalmers: Meta-Problemlösung löst Hard Problem nicht); Dualismus; Panpsychismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Unter Illusionismus wird die Strukturbehauptung zur Repräsentationsbehauptung; Newman bleibt als Referenzproblem für „welche Repräsentation welchen Inhalt?“.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">1996/2003</span></div>
+            <h3>Paradox der phänomenalen Urteile</h3>
+            <p class="src">Chalmers, The Conscious Mind; The Content and Epistemology of Phenomenal Belief</p>
+            <p class="kern">Wenn Erleben keine kausale Rolle spielt (Epiphänomenalismus), wie können unsere Urteile über Erleben zuverlässig sein? Die Urteile sind physische Ereignisse und müssten durch physische Ursachen bestimmt sein, nicht durch das Erleben.</p>
+            <div class="row"><b>Logische Form</b>Epiphänomenalismus + Zuverlässigkeit phänomenaler Urteile ⇒ Spannung/Widerspruch</div>
+            <div class="row"><b>Antworten / Reaktionen</b>nicht-reduktiver Physikalismus; Interaktionismus; Panpsychismus; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die erkenntnistheoretische Rückkopplung: Ist die Struktur nicht an Erleben gekettet, kann auch das Urteil über sie nicht daran gekettet sein.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">2022</span></div>
+            <h3>Real Problem</h3>
+            <p class="src">Seth, Being You</p>
+            <p class="kern">Seth verschiebt die Agenda: nicht „warum überhaupt Erleben?“, sondern „warum dieser spezifische Inhalt, diese Perspektive, dieses Selbst?“. Das ist eine Erklärung der Inhalte/Struktur des Erlebens, nicht seiner Existenz.</p>
+            <div class="row"><b>Logische Form</b>spezifischen Inhalt/Format des Erlebens via Predictive Processing/Körperregulation erklären</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Predictive Processing (Beast Machine); Kritik: löst das Hard Problem nicht; Dualismus/Panpsychismus bleiben.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Das Real Problem ist die inhaltliche Schwester des Newman-Problems: Es fragt nach der Bestimmung der konkreten Struktur, nicht nach ihrer bloßen Existenz.</div>
+          </article>
+          <article class="problem" data-family="erklaerung" style="--accent:#ff8a74">
+            <div class="top"><span class="badge">Erklärung</span><span class="yr">2013</span></div>
+            <h3>Hard Problem of Content</h3>
+            <p class="src">Hutto &amp; Myin, Radicalizing Enactivism</p>
+            <p class="kern">Naturalistische Theorien setzen oft „Content“ voraus, statt ihn zu erklären. Hutto &amp; Myin: Grundlegende Kognition ist contentless; Repräsentation entsteht erst durch soziale/verkörperte Praxis.</p>
+            <div class="row"><b>Logische Form</b>intentionalen Content naturalisieren, ohne Content vorauszusetzen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Radikaler Enaktivismus; repräsentationale Theorien; Teleosemantik; Strukturalismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Auch die „Bedeutung“ der Struktur — welche Relation was bedeutet — ist ein Content-Problem.</div>
+          </article></div>
+        </div>
+
+        <div class="fam-block" data-family="komposition" style="--accent:#8ff0c2">
+          <div class="fam-title"><h3>Komposition</h3><span class="sub">Teil ↔ Ganzes · 10 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1995–2017</span></div>
+            <h3>Combination Problem</h3>
+            <p class="src">Seager (1995); Chalmers (2016); Goff (2017)</p>
+            <p class="kern">Wie werden viele Mikro-Erfahrungen zu einer einheitlichen Makro-Erfahrung? Unterprobleme: Subjekt-Summierung (viele Subjekte → ein Subjekt), Qualitäten-Kombination, Struktur-Kombination.</p>
+            <div class="row"><b>Logische Form</b>micro-experiences + Relationen ⇒ macro-experience? Es fehlt ein Brückenprinzip</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Panpsychismus mit Kombinationsgesetzen; Panprotopsychismus; Emergenz; Kosmopsychismus; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Struktur-Kombination ist die Frage, welche Relationen die Teile zusammenhalten; Newman zeigt, dass bloße Existenz einer Relation nichts zusammenhält.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">2015/2016</span></div>
+            <h3>Phenomenal Bonding / Decombination</h3>
+            <p class="src">Goff (2016); Shani (2015)</p>
+            <p class="kern">Phenomenal Bonding: Welche Relation verbindet Mikro-Erfahrungen zu einem Ganzen? Decombination: Wenn das Ganze (Kosmos) primär ist, wie differenziert es sich in viele Subjekte?</p>
+            <div class="row"><b>Logische Form</b>Bonding-Relation muss phänomenal sein, nicht bloß kausal/strukturell; Dekombination ist das Umkehrproblem</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Goffs phenomenal bonding; Kosmopsychismus; Präsenz-Monismus; Emergenz.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Bonding-Relation ist eine Struktur, die nicht „fiktiv“ sein darf; sie muss erlebt werden.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1995–2001</span></div>
+            <h3>Binding Problem</h3>
+            <p class="src">Treisman (1996); Engel &amp; Singer (2001); von der Malsburg (1995)</p>
+            <p class="kern">Wie werden verteilte Merkmale (Farbe, Form, Bewegung) zu einem Objekt/Erlebnis gebunden? Empirische Kandidaten: Aufmerksamkeit, Synchronie, Reentry.</p>
+            <div class="row"><b>Logische Form</b>feature maps + Bindungsrelation ⇒ unified object; „binding by synchrony“</div>
+            <div class="row"><b>Antworten / Reaktionen</b>temporale Bindung (Gamma); Aufmerksamkeit; rekursive Verarbeitung; Predictive Processing.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Ein Bindungsproblem ist ein Strukturproblem: Welche Relation macht aus Teilen ein Ganzes — und woran erkennt man sie?</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">2003/2018</span></div>
+            <h3>Unity of Consciousness / PPU</h3>
+            <p class="src">Bayne &amp; Chalmers (2003); Bayne (2010); Wiese (2018)</p>
+            <p class="kern">Bewusstsein ist typischerweise einheitlich: viele Inhalte, ein Subjekt, eine Zeit. Was ist die Einheitsrelation — synchron, diachron, subjektiv? PPU: das Problem der phänomenalen Einheit.</p>
+            <div class="row"><b>Logische Form</b>Einheitsrelation U auf Erfahrungen; was macht eine Menge von Erfahrungen zu einer Erfahrung?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>subsumptive unity; single-state conception; phenomenal bonding; self-model; Illusion.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Einheit ist die Struktur, die nicht aus der Summe der Teile folgt.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1990–2022</span></div>
+            <h3>Boundary Problem</h3>
+            <p class="src">IIT-Exklusion; Bruineberg et al. (2022); Clark &amp; Chalmers (1998)</p>
+            <p class="kern">Wo endet ein bewusstes System — Gehirn, Körper, Werkzeug, Menge? Theorien brauchen ein Kriterium für die Grenze des Systems/Subjekts.</p>
+            <div class="row"><b>Logische Form</b>Welche Sammlung von Zuständen/Prozessen zählt als das bewusste System?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>IIT-Exklusionspostulat/maximaler Komplex; Markov-Blanketten (Kritik: Bruineberg et al. 2022); funktionale Abgrenzung; extended mind.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Domäne C des Newman-Theorems muss selbst bestimmt werden; die Grenze ist Teil der Strukturbehauptung.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1980/1993</span></div>
+            <h3>Problem of the Many</h3>
+            <p class="src">Unger (1980); Lewis (1993)</p>
+            <p class="kern">Fast jeder Alltagsgegenstand ist aus vielen überlappenden Ansammlungen von Mikroteilen. Welche ist der Gegenstand? Auf Subjekte übertragen: viele Kandidaten für das Subjekt/die Erfahrung; welche ist die richtige?</p>
+            <div class="row"><b>Logische Form</b>viele Kandidaten erfüllen die Kriterien; kein eindeutiges Subjekt</div>
+            <div class="row"><b>Antworten / Reaktionen</b>mereologischer Nihilismus; „almost one“ (Lewis); Kontextualismus; Panpsychismus-Kritik.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Domäne ist nicht eindeutig; damit ist auch die Struktur nicht eindeutig.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1997–2003</span></div>
+            <h3>Selbst / Minimales Subjekt</h3>
+            <p class="src">Metzinger (2003); Dennett (1991); Strawson (1997); Parfit (1984)</p>
+            <p class="kern">Ist das Selbst eine Substanz, ein Modell, eine Illusion, ein minimales Subjekt? Für Strukturtheorien: Was ist der Träger der Einheit?</p>
+            <div class="row"><b>Logische Form</b>self-model vs. minimal subject vs. narrative self vs. no-self</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Selbstmodell-Theorie (Metzinger); Illusionismus; minimales Selbst (Strawson); Narrativ (Dennett); Bundle-Theorie (Parfit/Hume).</div>
+            <div class="row nb"><b>Newman-Bezug</b>Das Subjekt ist der Anker, der die Struktur „erlebt“; ohne Subjektbegriff bleibt offen, wessen Struktur es ist.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">1890–2000</span></div>
+            <h3>Temporal Unity / Specious Present</h3>
+            <p class="src">James (1890); Husserl; Dainton (2000)</p>
+            <p class="kern">Erleben ist zeitlich ausgedehnt und einheitlich: Das „Jetzt“ umfasst einen kurzen Horizont. Wie ist die Einheit über die Zeit möglich?</p>
+            <div class="row"><b>Logische Form</b>Retention/primal impression/protention; overlap model; cinematic view vs. specious present</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Phänomenologie (Husserl); Extensionalismus (Dainton); Diskontinuität (Dennett); Predictive Processing.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Zeitliche Struktur ist ein Teil von R; zeitliche Verschiebungen testen R-Eigenschaften.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">2013/2022</span></div>
+            <h3>Markov-Blanketten-Grenze</h3>
+            <p class="src">Friston (2013); Bruineberg et al. (2022)</p>
+            <p class="kern">Die FEP nutzt Markov-Blanketten, um Systeme von ihrer Umwelt abzugrenzen. Kritik: Blanketten sind mathematische Konstrukte/Coarse-Grainings, keine ontologischen Grenzen.</p>
+            <div class="row"><b>Logische Form</b>Markov blanket = conditional independence boundary; keine eindeutige physische Grenze</div>
+            <div class="row"><b>Antworten / Reaktionen</b>epistemische/pragmatische Lesart; Prozess-Ontologie; Verhaltensgrenzen; FEP-Realismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Auch die „natürliche“ Grenze des Systems ist eine Strukturfrage.</div>
+          </article>
+          <article class="problem" data-family="komposition" style="--accent:#8ff0c2">
+            <div class="top"><span class="badge">Komposition</span><span class="yr">–</span></div>
+            <h3>Bewusst/Unbewusst-Grenze</h3>
+            <p class="src">Blindsight, Subliminalität, Anästhesie, Träume</p>
+            <p class="kern">Wo hört unbewusste Verarbeitung auf, wo beginnt Erleben? Die Grenze ist empirisch umstritten und theorieabhängig.</p>
+            <div class="row"><b>Logische Form</b>Kriterium für die Zuschreibung von Erfahrung zu einem Zustand/Prozess</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Report/No-Report; globale Verfügbarkeit; höhere Ordnung; Predictive Processing.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Domäne C — was überhaupt ein Erlebnis ist — ist nicht vorgegeben.</div>
+          </article></div>
+        </div>
+
+        <div class="fam-block" data-family="bestaetigung" style="--accent:#72e3f2">
+          <div class="fam-title"><h3>Bestätigung</h3><span class="sub">Theorie ↔ Daten · 10 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2019</span></div>
+            <h3>Unfolding Argument</h3>
+            <p class="src">Doerig et al.; Herzog et al. (2022)</p>
+            <p class="kern">Jedes rekurrente Netz lässt sich in ein Feedforward-Netz „entfalten“, das dieselbe Input-Output-Funktion hat. Wenn eine Theorie Bewusstsein an kausale Struktur knüpft, ist sie entweder falsch oder empirisch nicht unterscheidbar: Verhalten ist identisch.</p>
+            <div class="row"><b>Logische Form</b>∀ rekurrent R ∃ feedforward F mit gleicher I/O; kausale Struktur verschieden, Verhalten identisch</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Kleiner 2020 (Hirnzustände messen, nicht nur Verhalten); Usher 2021; Herzog et al. 2022 (erste Person rettet nicht); Doerig et al. 2019.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Das Bestätigungs-Pendant: Ist die Strukturzuordnung frei, ist auch die Vorhersage nicht testbar.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2021</span></div>
+            <h3>Falsifikationsproblem / Hard Question</h3>
+            <p class="src">Kleiner &amp; Hoel, Falsification and Consciousness</p>
+            <p class="kern">Um eine Theorie zu testen, vergleicht man ihre Vorhersage (aus internen Observablen) mit einer inferierten Erfahrung (aus Report/Verhalten). Sind Inferenz und Vorhersage unabhängig, ist jede minimal informative Theorie automatisch falsifiziert.</p>
+            <div class="row"><b>Logische Form</b>prediction P(theory, internal) vs. inference I(report/behavior); Unabhängigkeit ⇒ automatische Falsifikation</div>
+            <div class="row"><b>Antworten / Reaktionen</b>theory-laden inference; „theory-first“; konservative Kriterien; Brückenprinzipien; Michels Unterbestimmung.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Dieselbe Zirkularität: Die Daten, die C identifizieren, sind selbst strukturell/theorieabhängig.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2019</span></div>
+            <h3>Unterbestimmung</h3>
+            <p class="src">Michel, Consciousness Science Underdetermined</p>
+            <p class="kern">Die Geschichte der Bewusstseinswissenschaft ist eine Geschichte endloser Debatten; die Daten unterbestimmen die Theorien. Das ist kein temporäres Defizit, sondern ein struktureller Zug.</p>
+            <div class="row"><b>Logische Form</b>mehrere Theorien passen auf alle Daten; kein entscheidendes Experiment</div>
+            <div class="row"><b>Antworten / Reaktionen</b>theoriefreie Messungen?; Kalibrierung; Formalisierung; neue Datentypen.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Unterbestimmung ist die epistemische Version der Permutationsfreiheit.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">1860/2019</span></div>
+            <h3>Problem der Koordination / Messproblem</h3>
+            <p class="src">Fechner; Michel (2019), The Mismeasure of Consciousness</p>
+            <p class="kern">Wie weiß man, dass ein Messverfahren (z. B. Perceptual Awareness Scale) das misst, was es messen soll? Die Skala der Physik und die Skala des Erlebens müssen koordiniert werden; ohne Theorie ist die Zuordnung willkürlich.</p>
+            <div class="row"><b>Logische Form</b>Messverfahren M → phänomenale Größe m; was rechtfertigt die Abbildung?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Psychophysik; Operationalisierung; Kalibrierung; repräsentationale Messmodelle.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Domäne C wird durch Messverfahren konstituiert; deren Koordination ist ein Newman-Problem im Kleinen.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2021</span></div>
+            <h3>Kalibrierung</h3>
+            <p class="src">Michel, Calibration in Consciousness Science</p>
+            <p class="kern">Selbst wenn man misst, muss man wissen, ob verschiedene Subjekte/Zeitpunkte dieselbe Skala verwenden. Kalibrierung ist die Voraussetzung für Vergleichbarkeit.</p>
+            <div class="row"><b>Logische Form</b>inter-subjektive/inter-temporale Vergleichbarkeit von Skalen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>within-subject designs; sensorische Metriken; Alignment; Common-Core.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Ohne Kalibrierung bleibt die Zuordnung von Qualitäten zu Rollen zwischen Subjekten unterbestimmt.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">1990/2000/2025</span></div>
+            <h3>NCC / Matching Problem</h3>
+            <p class="src">Crick &amp; Koch (1990); Chalmers (2000); Kleiner (2025)</p>
+            <p class="kern">Ein neurales Korrelat ist nicht dasselbe wie eine Erklärung. Chalmers: Wir brauchen eine „matching relation“ zwischen neuralen Zuständen und Erlebnissen; die NCC-Forschung findet Korrelationen, aber nicht die Brücke.</p>
+            <div class="row"><b>Logische Form</b>NCC: N ↔ E; Erklärung braucht eine prinzipielle Abbildung N → E, nicht nur Korrelation</div>
+            <div class="row"><b>Antworten / Reaktionen</b>strukturelle Ähnlichkeit (Fink et al. 2021); Co-Activation Analysis (Kleiner 2025); interventionelle Ansätze; Predictive Processing.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die NCC-Suche ist die Suche nach dem Anker; ohne Struktur/Qualität-Brücke bleibt sie korrelativ.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2007/2015</span></div>
+            <h3>Report / No-Report / Overflow</h3>
+            <p class="src">Block (2007); Tsuchiya et al. (2015)</p>
+            <p class="kern">Report ist ein Proxy für Erleben, aber Report braucht Aufmerksamkeit, Arbeitsgedächtnis, Sprache. No-Report-Paradigmen versuchen, den Report zu umgehen. Block: Phänomenales Bewusstsein könnte reicher sein als Zugriff/Report (Overflow).</p>
+            <div class="row"><b>Logische Form</b>E → Report braucht Access; No-Report entkoppelt; die Inferenz bleibt theoriegeladen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>No-Report (Binocular Rivalry, MIB); Markierungsverfahren; „report as gold standard“; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Der Report ist die öffentliche Struktur, die wir mit C verheiraten; die Zuordnung Report↔Erleben ist selbst ein Rosetta-Problem.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">2008</span></div>
+            <h3>Refrigerator Light Illusion</h3>
+            <p class="src">Tye, Consciousness Revisited</p>
+            <p class="kern">Die Metapher: Bewusstsein könnte wie eine Kühlschrankleuchte sein — nur an, wenn man nachsieht. Change Blindness zeigt, dass unser Gefühl von Reichtum ein Reporter-Artefakt sein könnte.</p>
+            <div class="row"><b>Logische Form</b>scheinbarer Reichtum ≠ tatsächlich repräsentierter Reichtum; geprüfte vs. ungeprüfte Inhalte</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Overflow (Block); Illusionismus; No-Report; „rich phenomenology“ (Chalmers).</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Daten „was erlebt wird“ hängen vom Abfragen ab; C ist nicht theoriefrei.</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">1988/1996</span></div>
+            <h3>Implementierungs- / Rock-Problem</h3>
+            <p class="src">Putnam (1988); Chalmers (1996), Does a Rock Implement Every Finite-State Automaton?</p>
+            <p class="kern">Jedes physische System implementiert unter irgendeiner Abbildung jeden endlichen Automaten („trivial implementation“). Chalmers: Für kombinatorische Automaten braucht man eine kausale Struktur; dennoch bleibt das Implementierungsproblem: Was macht eine Implementierung die richtige?</p>
+            <div class="row"><b>Logische Form</b>physisches System + Abbildung ⇒ implementiert M; Trivialität ohne kausale/kombinatorische Zusatzbedingungen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>kausale Struktur; kombinatorische Zustände; „implementation is cheap“; Substratabhängigkeit.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Implementierungsfrage ist ein Isomorphismus-Problem: Welche Struktur des Systems zählt?</div>
+          </article>
+          <article class="problem" data-family="bestaetigung" style="--accent:#72e3f2">
+            <div class="top"><span class="badge">Bestätigung</span><span class="yr">1967/2024</span></div>
+            <h3>Multiple Realisierbarkeit / Substrat</h3>
+            <p class="src">Putnam (1967); Fodor (1974); Chalmers (1996); Kleiner &amp; Ludwig (2024)</p>
+            <p class="kern">Funktionalismus: derselbe mentale Zustand kann in verschiedenem Substrat realisiert sein. Fading/Dancing Qualia: gradueller Neuronenersatz; wenn Qualia verblassen oder tanzen, sind Reports funktional unverändert. No-go: unter „dynamical relevance“ können KI-Chips nicht bewusst sein.</p>
+            <div class="row"><b>Logische Form</b>gleiche Funktion, anderes Substrat ⇒ gleiches Erleben? oder substratspezifische Bedingungen</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Funktionalismus (multiple realizability); Substratabhängigkeit (no-go); Emergenz; Panpsychismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Wenn die Struktur allein zählt, ist das Substrat egal; wenn nicht, braucht man eine zusätzliche Bedingung — genau die Rolle von R-Eigenschaften.</div>
+          </article></div>
+        </div>
+
+        <div class="fam-block" data-family="metaphysik" style="--accent:#b393ff">
+          <div class="fam-title"><h3>Metaphysik</h3><span class="sub">Geist ↔ Welt · 8 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">1989/1998</span></div>
+            <h3>Causal Closure / Exclusion</h3>
+            <p class="src">Kim; Papineau (2002)</p>
+            <p class="kern">Das Physische ist kausal geschlossen. Wenn mentale Eigenschaften nicht physisch sind, können sie keine zusätzlichen Ursachen sein; wenn sie physisch sind, droht Reduktion. Das Ausschlussproblem: physische Ursachen „überholen“ mentale.</p>
+            <div class="row"><b>Logische Form</b>physical closure + distinctness ⇒ mental causation excluded (oder Overdetermination)</div>
+            <div class="row"><b>Antworten / Reaktionen</b>non-reduktiver Physikalismus; Supervenienz; Interventionismus; Panpsychismus/Russellian Monism; Epiphänomenalismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Wenn Erleben keine kausale Rolle hat, kann es auch keine Struktur „erklären“; die Struktur bleibt epiphänomenal.</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">1641/1949</span></div>
+            <h3>Interaction Problem</h3>
+            <p class="src">Descartes; Ryle (1949)</p>
+            <p class="kern">Wenn Geist und Körper verschiedene Substanzen/Naturen sind, wie können sie kausal interagieren? Die Interaktion scheint kausale Geschlossenheit und Energieerhaltung zu verletzen.</p>
+            <div class="row"><b>Logische Form</b>non-physical mind → physical effect ohne physische Ursache</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Occasionalismus; prästabilierte Harmonie; Emergenz; Dualismus-Attributtheorie; Panpsychismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die metaphysische Rückseite der Erkenntnislücke.</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">2003/2005</span></div>
+            <h3>Pairing Problem</h3>
+            <p class="src">Lowe (2003); Kim (2005)</p>
+            <p class="kern">Selbst wenn Interaktion möglich ist: Was paart genau diesen mentalen Zustand mit genau diesem physischen Zustand? Bei Substanzdualismus fehlt ein Prinzip der Zuordnung.</p>
+            <div class="row"><b>Logische Form</b>mental event m ↔ physical event p; was begründet die Paarung?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>kausale Relationen; raumzeitliche Kontinuität; Emergenz; Monismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Wieder ein Zuordnungsproblem: Welches Element zu welchem — nur auf der metaphysischen Ebene.</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">1959/1999</span></div>
+            <h3>Nomological Danglers / Emergenz-Dilemma</h3>
+            <p class="src">Smart (1959); Kim (1999); Chalmers (2006)</p>
+            <p class="kern">Irreduzible mentale Gesetze wären „nomologische Danglers“ — weder aus physikalischen Gesetzen ableitbar noch integriert. Starke Emergenz: neue kausale Kräfte; entweder brute oder reduzierbar.</p>
+            <div class="row"><b>Logische Form</b>emergent properties with new causal powers ⇒ entweder unerklärlich oder reduzierbar</div>
+            <div class="row"><b>Antworten / Reaktionen</b>schwache Emergenz; nicht-reduktiver Physikalismus; Panpsychismus; Dualismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Strukturbehauptung braucht eine Brücke; ohne sie bleibt sie ein Dangler.</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">1927/2011</span></div>
+            <h3>Intrinsic Nature / Russellian Monism</h3>
+            <p class="src">Russell (1927); Brüntrup (2011); Strawson (2006)</p>
+            <p class="kern">Physik beschreibt nur Struktur/Relationen; die intrinsische Natur der physikalischen Dinge ist unbekannt. Wenn Erleben die einzige intrinsische Natur ist, die wir kennen, könnte es die intrinsische Seite der Materie sein.</p>
+            <div class="row"><b>Logische Form</b>Physik = Struktur; intrinsische Naturen unbekannt; Erfahrung = bekannte intrinsische Natur ⇒ Panprotopsychismus</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Panpsychismus; Panprotopsychismus; neutraler Monismus; Strukturenrealismus; Kritik: „intrinsic nature“ unverständlich.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Russell-Linie ist die kosmologische Version des Newman-Themas: Was jenseits der Struktur ist, wissen wir nicht.</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">2015/2017</span></div>
+            <h3>Hard Problem of Panpsychism</h3>
+            <p class="src">Chalmers (2015); Goff (2017)</p>
+            <p class="kern">Auch wenn Mikro-Erfahrungen fundamental sind: Warum kombinieren sie sich zu unserer Erfahrung? Das Hard Problem wird nicht gelöst, sondern nach unten verschoben.</p>
+            <div class="row"><b>Logische Form</b>micro-experience + composition ⇒ macro-experience?; weiterhin keine Brücke</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Kombinationsgesetze; Panprotopsychismus; Kosmopsychismus; Emergenz.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die Kombination ist das Gegenstück zum Newman-Problem: Welche Relation macht aus vielen Strukturen eine?</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">2015/2019</span></div>
+            <h3>Priority Monism / Decombination</h3>
+            <p class="src">Shani (2015); Goff (2017); Kastrup (2019)</p>
+            <p class="kern">Wenn das Ganze (Kosmos) primär ist, ist das Problem nicht Kombination, sondern Dekombination: Wie entstehen Many aus One?</p>
+            <div class="row"><b>Logische Form</b>One cosmic subject → many finite subjects; welches Prinzip der Differenzierung?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Kosmopsychismus; analytischer Idealismus; Dissoziation; Emergenz.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Auch die Differenzierung ist eine Strukturfrage: Welche Relation individuiert die Teile?</div>
+          </article>
+          <article class="problem" data-family="metaphysik" style="--accent:#b393ff">
+            <div class="top"><span class="badge">Metaphysik</span><span class="yr">1874/1982</span></div>
+            <h3>Epiphänomenalismus</h3>
+            <p class="src">Huxley; Jackson (1982); Chalmers (1996)</p>
+            <p class="kern">Erleben könnte ein Nebenprodukt sein. Dann ist unklar, wie unsere Urteile über Erleben zustande kommen; sie wären physisch determiniert und müssten nicht mit dem Erleben korrespondieren.</p>
+            <div class="row"><b>Logische Form</b>epiphenomenalism + reliability ⇒ Paradox</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Interaktionismus; nicht-reduktiver Physikalismus; Panpsychismus; Illusionismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Ohne kausale Rolle ist die „Struktur des Erlebens“ von der Struktur der Urteile entkoppelt — ein Newman-Problem der Erkenntnis.</div>
+          </article></div>
+        </div>
+
+        <div class="fam-block" data-family="meta" style="--accent:#7fa9ff">
+          <div class="fam-title"><h3>Reflexion</h3><span class="sub">Theorie ↔ Theorie · 6 Probleme</span></div>
+          <div class="cards">
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">1865/1948</span></div>
+            <h3>Other Minds</h3>
+            <p class="src">Mill; Russell; Hyslop (1995)</p>
+            <p class="kern">Wir schließen von Verhalten auf andere Minds; die Analogie ist induktiv und setzt voraus, dass die eigene Erfahrung mit dem eigenen Verhalten gekoppelt ist. Bei Tieren, LLMs oder Alien Minds wird das Problem radikal.</p>
+            <div class="row"><b>Logische Form</b>behavior B → experience E; Inferenz per Analogie; unterbestimmt</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Analogie; Simulation; soziale Kognition; Strukturalismus/Alignment; operative Kriterien.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Ohne Ostension bleibt nur die Struktur; Newman zeigt, dass sie billig ist.</div>
+          </article>
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">2023/2024</span></div>
+            <h3>Artificial Consciousness / LLM</h3>
+            <p class="src">Chalmers (2023); Butlin et al. (2023); Kleiner &amp; Ludwig (2024)</p>
+            <p class="kern">Welche Theorie sagt für welche Architektur Bewusstsein voraus? LLMs sind keine offensichtlichen Kandidaten (keine Verkörperung, keine Persistenz, kein global workspace?); dennoch sind die Kriterien umstritten. No-go: unter „dynamical relevance“ kein Bewusstsein auf Chips.</p>
+            <div class="row"><b>Logische Form</b>Architektur A + Theorie T ⇒ bewusst?; kein Konsens-Kriterium</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Theory-based indicator lists (Butlin et al.); Chalmers' vorsichtige Credence; No-go (Kleiner &amp; Ludwig); Substrat-Unabhängigkeit (Funktionalismus).</div>
+            <div class="row nb"><b>Newman-Bezug</b>Bei LLMs fehlt der ostensive Anker; die Strukturzusage ist maximal abstrakt — Newman trifft voll.</div>
+          </article>
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">1950/1980</span></div>
+            <h3>Turing Test / Chinese Room</h3>
+            <p class="src">Turing (1950); Searle (1980)</p>
+            <p class="kern">Turing: Wenn ein System sich in allen Dialogen wie ein Mensch verhält, soll es als „denkend“ gelten. Searle: Syntax ≠ Semantik; Symbolmanipulation versteht nicht, was sie tut.</p>
+            <div class="row"><b>Logische Form</b>Verhalten/Formalismus ⇒ Intentionalität?; Replies: Systems, Robot, Brain Simulator</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Behaviourismus-Kritik; Systeme; Verkörperung; Verhaltensdispositionen; Strukturalismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Ein Verhaltens-Test ist ein Struktur-Test ohne phänomenalen Anker; Newman zeigt die Unterbestimmtheit.</div>
+          </article>
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">1969/1990</span></div>
+            <h3>Symbol Grounding / Frame Problem</h3>
+            <p class="src">Harnad (1990); McCarthy &amp; Hayes (1969); Dennett (1984)</p>
+            <p class="kern">Symbole ohne Verankerung in Wahrnehmung/Aktion haben keine Bedeutung (Symbol Grounding). Der Frame Problem: Ein Agent kann nicht explizit wissen, was sich in einer Situation verändert und was nicht, ohne kombinatorische Explosion.</p>
+            <div class="row"><b>Logische Form</b>Symbolsystem braucht Grounding; Frame-Problem = Relevanz/holistisches Update</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Verkörperung; Enaktivismus; Predictive Processing; repräsentationale Semantik.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Auch die „Bedeutung“ der Relationen braucht einen Anker; ohne ihn bleibt R fiktiv.</div>
+          </article>
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">1973</span></div>
+            <h3>Problem des Kriteriums</h3>
+            <p class="src">Chisholm; Kleiner &amp; Hoel (2021)</p>
+            <p class="kern">Um zu wissen, ob eine Theorie T recht hat, braucht man ein Kriterium für Bewusstsein; um das Kriterium zu rechtfertigen, braucht man Fälle mit bekanntem Bewusstsein. Der Zirkel ist nicht offensichtlich auflösbar.</p>
+            <div class="row"><b>Logische Form</b>criterion ↔ cases; kein Archimedes-Punkt</div>
+            <div class="row"><b>Antworten / Reaktionen</b>Falsifikationstheorie; Operationalisierung; Theorie-first; Pragmatismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Das Meta-Kriterium für die Domäne C; ohne es keine R-Eigenschaften.</div>
+          </article>
+          <article class="problem" data-family="meta" style="--accent:#7fa9ff">
+            <div class="top"><span class="badge">Reflexion</span><span class="yr">2003/2018</span></div>
+            <h3>Simulation / Skeptizismus</h3>
+            <p class="src">Chalmers, Structuralism as a Response to Skepticism; Bostrom (2003)</p>
+            <p class="kern">Newmans Problem bedroht auch den Strukturalismus als Antwort auf globale Skepsis: Wenn alle externen Weltbehauptungen strukturell sind, sind sie in jeder Welt der richtigen Kardinalität wahr — auch in der Dämonen-Welt.</p>
+            <div class="row"><b>Logische Form</b>Strukturalismus über physische Behauptungen ⇒ counterfactual invariance ⇒ Skepsis?</div>
+            <div class="row"><b>Antworten / Reaktionen</b>naturalness; nomisch/kausale Bedingungen; phänomenale/indexikalische Terme; Scrutability; anti-skeptischer Strukturalismus.</div>
+            <div class="row nb"><b>Newman-Bezug</b>Die wissenschaftstheoretische und die erkenntnistheoretische Karriere desselben Einwands.</div>
+          </article></div>
+        </div>
+</section>
+
+<!-- ================= 04 THEORIEN ================= -->
+<section id="theorien">
+  <div class="sec-head">
+    <div class="sec-num">04 / Theorien im Raster</div>
+    <h2>Wo die vertrauten Theorien <em>bluten</em>.</h2>
+    <p class="lead">Die erste Stufe vergleicht, was Theorien behaupten. Die zweite Stufe fragt, welche Achse sie primär adressieren und welche Probleme sie von dort erben. Die Tabelle ist bewusst provokant: Jede Zeile nennt eine Stärke und eine Achillesferse.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Theorie</th><th>Kernbehauptung</th><th>Primäre Achse</th><th>Achillesferse / geerbtes Problem</th><th>Antwortstrategie</th></tr></thead>
+      <tbody><tr>
+  <td class="who">Strukturalismus</td><td>Erleben ist wesentlich relational/mathematisch strukturiert (Q-Räume, Φ-Strukturen, Topologien).</td><td><span class="badge">Referenz</span></td><td>Newman/Rosetta; Inkommensurabilität; welche Struktur/Granularität?</td><td class="tt">R-Eigenschaften; S-Aspekte; Strukturenrealismus; Alignment</td>
+</tr>
+<tr>
+  <td class="who">IIT</td><td>Bewusstsein = maximale integrierte Information; Φ-Struktur ≙ phänomenale Struktur.</td><td><span class="badge">Erklärung + Bestätigung</span></td><td>Unfolding; Aaronson-Expander; Boundary/Exclusion; welche Φ-Struktur ist welche Erfahrung?</td><td class="tt">Maximaler Komplex; Exklusionspostulat; strukturelle NCC; IIT 4.0</td>
+</tr>
+<tr>
+  <td class="who">GWT / GNW</td><td>Bewusstsein = globale Verfügbarkeit/„Ignition“ im Workspace.</td><td><span class="badge">Bestätigung</span></td><td>Hard Problem; wer ist das Publikum?; Report/Access vs. Phänomenalität; Bewusstsein ohne Report.</td><td class="tt">No-Report; Ignition/P3b; Global Workspace; Access-Begriff</td>
+</tr>
+<tr>
+  <td class="who">HOT</td><td>Bewusstsein = höherstufige Repräsentation eines niederstufigen Zustands.</td><td><span class="badge">Erklärung + Bestätigung</span></td><td>Misrepräsentation; Regress; Hard Problem; empirische Prämien-/Präfrontaldebatte.</td><td class="tt">Higher-order state spaces; Metakognition; Präfrontalkortex</td>
+</tr>
+<tr>
+  <td class="who">Predictive Processing</td><td>Bewusstsein = inferiertes generatives Modell; kontrollierte Halluzination.</td><td><span class="badge">Bestätigung + Erklärung</span></td><td>Dark Room; Markov-Blanketten-Grenze; Unfalsifizierbarkeit; Hard Problem; Real Problem.</td><td class="tt">Free Energy; Prediction Error; Interozeption; Beast Machine</td>
+</tr>
+<tr>
+  <td class="who">Panpsychismus / Russellian Monism</td><td>Erfahrung ist fundamental; Physik liefert nur Struktur, intrinsische Naturen sind (proto-)erfahrungshaft.</td><td><span class="badge">Metaphysik</span></td><td>Combination/Subject-Summing; Grain Problem; Hard Problem of Panpsychism; Decombination.</td><td class="tt">Kombinationsgesetze; phenomenal bonding; Kosmopsychismus; Panprotopsychismus</td>
+</tr>
+<tr>
+  <td class="who">Illusionismus</td><td>Phänomenalität ist eine kognitive Illusion; zu erklären ist das Urteil/die Illusion.</td><td><span class="badge">Reflexion</span></td><td>Illusionsproblem; Meta-Problem; scheinbare Unvermeidbarkeit der Intuition; normative Folgen.</td><td class="tt">Meta-Problemlösung; deflationäre Repräsentation; Vorhersagefehler</td>
+</tr>
+<tr>
+  <td class="who">Enaktivismus</td><td>Kognition/Erleben ist verkörperte Interaktion; grundlegende Kognition ist contentless.</td><td><span class="badge">Erklärung + Reflexion</span></td><td>Hard Problem of Content; Hard Problem; Normativität; Symbol Grounding.</td><td class="tt">Radikaler Enaktivismus; Verkörperung; Sinn-Machen</td>
+</tr></tbody>
+    </table>
+  </div>
+  <div class="note cy" style="margin-top:18px"><b>Lesehilfe.</b> „Achillesferse“ heißt nicht „widerlegt“. Es heißt: Wer die Theorie vertritt, muss an dieser Stelle entweder eine Zusatzbedingung, eine neue Empirie oder eine metaphysische Wette liefern. Die Antwortstrategie ist der Ort, an dem die Debatte tatsächlich weitergeht.</div>
+</section>
+
+<!-- ================= 04b EMPIRISCHE PRÜFSTEINE ================= -->
+<section id="effekte">
+  <div class="sec-head">
+    <div class="sec-num">04b / Empirische Prüfsteine</div>
+    <h2>Effekte, an denen die <em>Strukturen</em> hängen.</h2>
+    <p class="lead">Diese Phänomene sind keine „Probleme“ im Newman-Sinn — sie sind die Daten, die jede Struktur- oder Bewusstseinstheorie verarbeiten muss. Sie tauchen in den Debatten immer wieder als Prüfsteine auf, weil sie an den Achsen 2–4 zerren.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Effekt / Phänomen</th><th>Wofür er als Prüfstein dient</th></tr></thead>
+      <tbody><tr><td class="who">Binocular Rivalry / Flash Suppression</td><td>Bewusstseinsinhalte wechseln ohne neuen Reiz; No-Report-Paradigmen; NCC des Inhalts.</td></tr>
+<tr><td class="who">Change Blindness / Inattentional Blindness</td><td>Reichtum des Erlebens vs. Repräsentation; „Refrigerator Light Illusion“.</td></tr>
+<tr><td class="who">Blindsight / Neglect</td><td>Bewusste vs. unbewusste Verarbeitung; „Zombie-Agenten“; Grenze bewusst/unbewusst.</td></tr>
+<tr><td class="who">Split-Brain / Kommissurotomie</td><td>Einheit des Bewusstseins; mehrere Ströme; ein Subjekt?</td></tr>
+<tr><td class="who">Readiness Potential (Libet)</td><td>Kausale Rolle des Bewusstseins; Intentionalität; „Veto“; freiwillige Kontrolle.</td></tr>
+<tr><td class="who">P3b / Late Positivity</td><td>Access/Report; globale Ignition; Korrelat von Bewusstsein vs. Vorstufe.</td></tr>
+<tr><td class="who">Gamma-Synchronie / Ignition</td><td>Binding-Hypothese; GNW; integrative Dynamik.</td></tr>
+<tr><td class="who">Anästhesie / Ketamin / PCI</td><td>Bewusstseinsniveau; perturbatorische Komplexität; Verlust der Integration.</td></tr>
+<tr><td class="who">Psychedelika / DMT</td><td>Veränderte Struktur/Konnektivität; Entropie; „homological scaffolds“; Selbstmodell.</td></tr>
+<tr><td class="who">Träume / luzides Träumen</td><td>Niveau vs. Inhalt; Report im schlafähnlichen Zustand; Ich-Perspektive.</td></tr>
+<tr><td class="who">Perceptual Awareness Scale</td><td>Messproblem/Koordination: misst die Skala, was sie soll?</td></tr>
+<tr><td class="who">Motion-Induced Blindness / Troxler</td><td>Phänomenales Verblassen vs. Report; Reichtum und Stabilität.</td></tr>
+<tr><td class="who">Rubber Hand Illusion</td><td>Körperownership; Selbstmodell; Grenze des Selbst.</td></tr>
+<tr><td class="who">Placebo / Nocebo</td><td>Erwartung, Vorhersage, körperliche Wirkung; Predictive Processing.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:12px">Viele dieser Effekte werden in No-Report-, Kalibrierungs- und NCC-Designs verwendet. Ihre Interpretation ist selbst theoriegeladen — der „Refrigerator Light Illusion“ ist dafür das schönste Beispiel.</p>
+</section>
+
+<!-- ================= 05 KANON ================= -->
+<section id="kanon">
+  <div class="sec-head">
+    <div class="sec-num">05 / Kanon</div>
+    <h2>Die <em>Arbeiten</em>, die den Raum aufspannen.</h2>
+    <p class="lead">Chronologisch, nicht nach Wichtigkeit. Die rechte Spalte zeigt, auf welcher Achse die Arbeit sitzt. Wer neu einsteigt, sollte mit den ersten acht Zeilen beginnen — sie sind der Stammbaum des Newman-Problems.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Jahr</th><th>Autor:in</th><th>Arbeit / Beitrag</th><th>Achse</th></tr></thead>
+      <tbody><tr>
+          <td class="yr">1927</td>
+          <td class="who">Russell</td>
+          <td><em>The Analysis of Matter</em><br><span class="tt">Wissenschaft erfasst nur die Struktur der Materie, nicht ihre intrinsische Natur — die Vorlage für Newmans Einwand.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">1928</td>
+          <td class="who">Newman</td>
+          <td><em>Mr. Russell's 'Causal Theory of Perception'</em><br><span class="tt">Bei |C|=|W| existiert immer eine passende Relation R; die Strukturbehauptung reduziert sich auf Kardinalität.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">1929/1931</td>
+          <td class="who">Ramsey</td>
+          <td><em>Theories</em><br><span class="tt">Theoretische Terme durch Existenzquantoren ersetzen; Grundlage der Ramsey-Sätze.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">1970</td>
+          <td class="who">Lewis</td>
+          <td><em>How to Define Theoretical Terms</em><br><span class="tt">Ramsey-Carnap-Lewis-Methode; theoretische Terme als Rollen-Beschreibungen.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2004</td>
+          <td class="who">Ketland</td>
+          <td><em>Empirical Adequacy and Ramsification</em><br><span class="tt">Ramsey-Sätze sind zu schwach für theoretischen Gehalt — wissenschaftstheoretische Version des Newman-Problems.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2006</td>
+          <td class="who">Melia &amp; Saatsi</td>
+          <td><em>Ramseyfication and Theoretical Content</em><br><span class="tt">Verteidigt/analysiert, was Ramseyfication an Gehalt übrig lässt.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2011</td>
+          <td class="who">Frigg &amp; Votsis</td>
+          <td><em>Everything you always wanted to know about structural realism…</em><br><span class="tt">Klarste Übersicht über epistemischen vs. ontischen Strukturenrealismus und Newman.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2003</td>
+          <td class="who">Chalmers</td>
+          <td><em>The Content and Epistemology of Phenomenal Belief</em><br><span class="tt">Rosetta-Stein-Problem: Es fehlt das Wörterbuch zwischen phänomenaler und struktureller Sprache.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2018</td>
+          <td class="who">Chalmers</td>
+          <td><em>Structuralism as a Response to Skepticism</em><br><span class="tt">Newman bedroht auch den Strukturalismus als Antwort auf globale Skepsis; Standardfixes: naturalness, nomisch/kausal, phänomenale Terme.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2024</td>
+          <td class="who">Kleiner &amp; Ludwig</td>
+          <td><em>What is a Mathematical Structure of Conscious Experience?</em><br><span class="tt">Definition via S-Aspekte/Variationen; drei Probleme der bloßen Axiom-Erfüllung (MDC).</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2024</td>
+          <td class="who">Kleiner</td>
+          <td><em>Towards a structural turn in consciousness science</em><br><span class="tt">Drei Kommentare zur strukturellen Wende: Metaphysik, struktur-erhaltende Abbildungen, was eine Struktur des Erlebens ist.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2026</td>
+          <td class="who">Kleiner</td>
+          <td><em>The Newman Problem of Consciousness Science</em><br><span class="tt">Newman im Bewusstsein; Rettung durch phänomenale R-Eigenschaften mit identischem Erhaltungsprofil unter Variationen.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Lyre</td>
+          <td><em>Neurophenomenal Structuralism</em><br><span class="tt">Q-Strukturen, homomorphe Abbildung neuraler Karten; Newman des Gehirns via raumzeitliche Relationen.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2021</td>
+          <td class="who">Fink, Kob &amp; Lyre</td>
+          <td><em>A Structural Constraint on Neural Correlates of Consciousness</em><br><span class="tt">Strukturelle Ähnlichkeitsbedingung: NCC proper muss die Ähnlichkeitsstruktur des Erlebens erhalten.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2021</td>
+          <td class="who">Lee</td>
+          <td><em>Modeling Mental Qualities</em><br><span class="tt">Punkte im Qualitätenraum reichen nicht; Regionen modellieren Präzision und den phänomenalen Sorites.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Tallon-Baudry</td>
+          <td><em>The Topological Space of Subjective Experience</em><br><span class="tt">Subjektives Erleben als topologischer Raum; Dimensionen und Organisation.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2023</td>
+          <td class="who">Kawakita et al.</td>
+          <td><em>Is my 'red' your 'red'?</em><br><span class="tt">Unsupervised alignment von Qualia-Strukturen via optimal transport.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">2025</td>
+          <td class="who">Sebastián</td>
+          <td><em>The Incommensurability Problem</em><br><span class="tt">Kritik des phänomenalen Strukturalismus: Holismus gefährdet Vergleichbarkeit, besonders bei Schmerz.</span></td>
+          <td><span class="badge" style="border-color:#f6c56f55;color:#f6c56f">Referenz</span></td>
+        </tr>
+<tr>
+          <td class="yr">1974</td>
+          <td class="who">Nagel</td>
+          <td><em>What Is It Like to Be a Bat?</em><br><span class="tt">Subjektivität ist kein struktureller/objektiver Beschreibungsmodus; Ausgangspunkt der modernen Debatte.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1983</td>
+          <td class="who">Levine</td>
+          <td><em>Materialism and Qualia</em><br><span class="tt">Explanatory Gap: Identität erklärt nicht, warum die Qualität so ist.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1982/1986</td>
+          <td class="who">Jackson</td>
+          <td><em>Epiphenomenal Qualia / What Mary Didn't Know</em><br><span class="tt">Knowledge Argument: Mary lernt beim ersten Rotsehen etwas Neues.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1995/1996</td>
+          <td class="who">Chalmers</td>
+          <td><em>Facing Up / The Conscious Mind</em><br><span class="tt">Hard Problem, Zombie-Argument, Fading/Dancing Qualia, Epiphänomenalismus.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1990–2012</td>
+          <td class="who">Loar; Papineau; Stoljar; Balog</td>
+          <td><em>Phenomenal Concept Strategy</em><br><span class="tt">Phänomenale Begriffe erklären die epistemische Lücke ohne neue Tatsachen.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1988/1994</td>
+          <td class="who">Lewis; Conee</td>
+          <td><em>Ability Hypothesis / Acquaintance</em><br><span class="tt">Mary lernt eine Fähigkeit bzw. Bekanntschaft, keine neue Tatsache.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2007</td>
+          <td class="who">Chalmers</td>
+          <td><em>Phenomenal Concepts and the Explanatory Gap</em><br><span class="tt">Dilemma für die Phenomenal Concept Strategy: Sie erklärt die Lücke nur um den Preis der Erklärungsunfähigkeit.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2018</td>
+          <td class="who">Chalmers</td>
+          <td><em>The Meta-Problem of Consciousness</em><br><span class="tt">Warum machen wir phänomenale Urteile? Meta-Problem statt Hard Problem.</span></td>
+          <td><span class="badge" style="border-color:#7fa9ff55;color:#7fa9ff">Reflexion</span></td>
+        </tr>
+<tr>
+          <td class="yr">2016</td>
+          <td class="who">Frankish</td>
+          <td><em>Illusionism as a Theory of Consciousness</em><br><span class="tt">Phänomenalität ist Illusion; das Illusionsproblem ist zu erklären.</span></td>
+          <td><span class="badge" style="border-color:#7fa9ff55;color:#7fa9ff">Reflexion</span></td>
+        </tr>
+<tr>
+          <td class="yr">1991</td>
+          <td class="who">Dennett</td>
+          <td><em>Consciousness Explained</em><br><span class="tt">Heterophänomenologie, Cartesian Theater, multiple drafts; Anti-Realismus über Qualia.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1956/1963</td>
+          <td class="who">Sellars</td>
+          <td><em>Empiricism and the Philosophy of Mind / Science, Perception and Reality</em><br><span class="tt">Mythos des Gegebenen; Grain Argument gegen naive Qualia.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1990/2000/2006</td>
+          <td class="who">Harman; Tye; Strawson</td>
+          <td><em>Transparency / Revelation / Humility</em><br><span class="tt">Drei Thesen über den epistemischen Zugang zu Erfahrung und Materie.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2019</td>
+          <td class="who">Doerig et al.</td>
+          <td><em>The Unfolding Argument</em><br><span class="tt">Kausale Strukturtheorien sind falsch oder unfalsifizierbar, weil rekurrente Netze feedforward entfaltet werden können.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2020</td>
+          <td class="who">Kleiner</td>
+          <td><em>Brain states matter. A reply to the unfolding argument</em><br><span class="tt">Die Prämisse, Hirnzustände seien nicht testbar, ist unbegründet; Entfaltung ändert den Hirnzustand.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Herzog, Schurger &amp; Doerig</td>
+          <td><em>First-person experience cannot rescue causal structure theories…</em><br><span class="tt">Auch reine Erste-Person-Daten retten IIT nicht; Wissenschaft braucht Messung.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2021</td>
+          <td class="who">Usher</td>
+          <td><em>Refuting the unfolding-argument…</em><br><span class="tt">Die funktionale Äquivalenz von feedforward/rekurrent ist nicht robust; UA scheitert.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2021</td>
+          <td class="who">Kleiner &amp; Hoel</td>
+          <td><em>Falsification and Consciousness</em><br><span class="tt">Formale Testlogik: Unabhängigkeit von Vorhersage und Inferenz ⇒ jede informative Theorie ist falsifiziert.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2019</td>
+          <td class="who">Michel</td>
+          <td><em>Consciousness Science Underdetermined</em><br><span class="tt">Strukturelle Unterbestimmtheit der Bewusstseinswissenschaft; Geschichte endloser Debatten.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2019</td>
+          <td class="who">Michel</td>
+          <td><em>The Mismeasure of Consciousness</em><br><span class="tt">Problem der Koordination am Beispiel der Perceptual Awareness Scale.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2021</td>
+          <td class="who">Michel</td>
+          <td><em>Calibration in Consciousness Science</em><br><span class="tt">Kalibrierung als Voraussetzung inter-subjektiver Vergleichbarkeit.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1990/2000</td>
+          <td class="who">Crick &amp; Koch; Chalmers</td>
+          <td><em>NCC-Debatte</em><br><span class="tt">Neurale Korrelate vs. Erklärung; Chalmers' matching relation.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2007</td>
+          <td class="who">Block</td>
+          <td><em>Consciousness, Accessibility, and the Mesh…</em><br><span class="tt">Phänomenales Bewusstsein vs. Access; Overflow-Argument.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2015</td>
+          <td class="who">Tsuchiya et al.</td>
+          <td><em>No-Report Paradigms</em><br><span class="tt">Report-Konfund entfernen; „true NCC“ ohne Report.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2008</td>
+          <td class="who">Tye</td>
+          <td><em>Consciousness Revisited</em><br><span class="tt">Refrigerator Light Illusion: Reichtum des Erlebens als Reporter-Artefakt.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1988/1996</td>
+          <td class="who">Putnam; Chalmers</td>
+          <td><em>Representation and Reality / Does a Rock Implement Every FSA?</em><br><span class="tt">Implementation ist billig; kausale Struktur nötig, um Trivialität zu vermeiden.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2024</td>
+          <td class="who">Kleiner &amp; Ludwig</td>
+          <td><em>The case for neurons: a no-go theorem for consciousness on a chip</em><br><span class="tt">Unter dynamical relevance: kein Bewusstsein auf heutigen Chips.</span></td>
+          <td><span class="badge" style="border-color:#72e3f255;color:#72e3f2">Bestätigung</span></td>
+        </tr>
+<tr>
+          <td class="yr">1995/2016</td>
+          <td class="who">Seager; Chalmers</td>
+          <td><em>Combination Problem</em><br><span class="tt">Wie kombinieren Mikro-Erfahrungen zu einer Makro-Erfahrung?</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">2016/2017</td>
+          <td class="who">Goff</td>
+          <td><em>Phenomenal Bonding / Subject-Summing</em><br><span class="tt">Welche phänomenale Relation verbindet Mikro-Erfahrungen? Wie summieren sich Subjekte?</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">2014</td>
+          <td class="who">Coleman</td>
+          <td><em>The Real Combination Problem</em><br><span class="tt">Mikro-Subjekte, Emergenz und das eigentliche Kombinationsproblem.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">2003/2018</td>
+          <td class="who">Bayne &amp; Chalmers; Wiese</td>
+          <td><em>Unity of Consciousness / PPU</em><br><span class="tt">Einheit als Relation; Problem der phänomenalen Einheit.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">1996/2001</td>
+          <td class="who">Treisman; Engel &amp; Singer</td>
+          <td><em>Binding Problem</em><br><span class="tt">Merkmalsbindung; Synchronie/Attention/Reentry.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Bruineberg et al.</td>
+          <td><em>The Emperor's New Markov Blankets</em><br><span class="tt">Markov-Blanketten sind keine ontologischen Systemgrenzen.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">1980</td>
+          <td class="who">Unger</td>
+          <td><em>The Problem of the Many</em><br><span class="tt">Viele überlappende Kandidaten; kein eindeutiger Gegenstand/das Subjekt.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">2003/1997</td>
+          <td class="who">Metzinger; Strawson</td>
+          <td><em>Being No One / The Self</em><br><span class="tt">Selbstmodell vs. minimales Subjekt.</span></td>
+          <td><span class="badge" style="border-color:#8ff0c255;color:#8ff0c2">Komposition</span></td>
+        </tr>
+<tr>
+          <td class="yr">1998/2005</td>
+          <td class="who">Kim; Lowe</td>
+          <td><em>Mind in a Physical World / Personal Agency</em><br><span class="tt">Exclusion, mentale Verursachung, Pairing Problem.</span></td>
+          <td><span class="badge" style="border-color:#b393ff55;color:#b393ff">Metaphysik</span></td>
+        </tr>
+<tr>
+          <td class="yr">1959</td>
+          <td class="who">Smart</td>
+          <td><em>Sensations and Brain Processes</em><br><span class="tt">Nomologische Danglers: irreduzible mentale Gesetze als Fremdkörper.</span></td>
+          <td><span class="badge" style="border-color:#b393ff55;color:#b393ff">Metaphysik</span></td>
+        </tr>
+<tr>
+          <td class="yr">1927/2011</td>
+          <td class="who">Russell; Brüntrup</td>
+          <td><em>The Analysis of Matter / Panpsychism and Structural Realism</em><br><span class="tt">Intrinsic-Nature-Argument; Strukturenrealismus + Panpsychismus.</span></td>
+          <td><span class="badge" style="border-color:#b393ff55;color:#b393ff">Metaphysik</span></td>
+        </tr>
+<tr>
+          <td class="yr">2015/2019</td>
+          <td class="who">Shani; Kastrup</td>
+          <td><em>Cosmopsychism / Analytic Idealism</em><br><span class="tt">Priority Monism und Dekombination; Bewusstsein als Grundlage.</span></td>
+          <td><span class="badge" style="border-color:#b393ff55;color:#b393ff">Metaphysik</span></td>
+        </tr>
+<tr>
+          <td class="yr">2023</td>
+          <td class="who">Chalmers</td>
+          <td><em>Could a Large Language Model Be Conscious?</em><br><span class="tt">Vorsichtige Kriterien für LLM-Bewusstsein; fehlende Verkörperung/Verankerung.</span></td>
+          <td><span class="badge" style="border-color:#7fa9ff55;color:#7fa9ff">Reflexion</span></td>
+        </tr>
+<tr>
+          <td class="yr">2023</td>
+          <td class="who">Butlin et al.</td>
+          <td><em>Consciousness in Artificial Intelligence</em><br><span class="tt">Theoriebasierte Indikatoren für KI-Bewusstsein.</span></td>
+          <td><span class="badge" style="border-color:#7fa9ff55;color:#7fa9ff">Reflexion</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Seth &amp; Bayne</td>
+          <td><em>Theories of Consciousness</em><br><span class="tt">Landkarte der ersten Stufe: IIT, GWT, HOT, PP im Vergleich.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr>
+<tr>
+          <td class="yr">2022</td>
+          <td class="who">Seth</td>
+          <td><em>Being You</em><br><span class="tt">Real Problem: spezifischer Inhalt/Perspektive statt Existenz von Erleben.</span></td>
+          <td><span class="badge" style="border-color:#ff8a7455;color:#ff8a74">Erklärung</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 06 GLOSSAR ================= -->
+<section id="glossar">
+  <div class="sec-head">
+    <div class="sec-num">06 / Glossar</div>
+    <h2>Alle benannten <em>Probleme, Effekte, Argumente</em>.</h2>
+    <p class="lead">Schnellreferenz: Name, Quelle, Ein-Satz-Definition. Die Gruppen entsprechen den sechs Achsen. Aufklappen, scannen, weiterlesen.</p>
+  </div>
+  
+        <details class="gloss-fam">
+          <summary>Referenz &amp; Struktur <span class="badge">24</span></summary>
+          <dl class="gloss"><dt>Newman-Theorem<span>Newman 1928</span></dt><dd>Ist |C| = |W|, existiert eine Relation R auf C mit (C,R) ≅ W. Die Strukturbehauptung reduziert sich auf eine Kardinalitätsaussage.</dd><dt>Newman-Problem<span>Newman 1928; Kleiner 2026</span></dt><dd>Die daraus folgende Trivialisierung jeder Strukturbehauptung, die nur die Existenz einer Relation behauptet.</dd><dt>Ramsey-Satz<span>Ramsey 1929; Lewis 1970</span></dt><dd>Satz ∃X φ(X), der theoretische Terme durch Existenzquantoren ersetzt. Rein strukturelle Ramsey-Sätze sind permutationsinvariant.</dd><dt>Natürlichkeit (naturalness)<span>Lewis 1983/1984; Chalmers</span></dt><dd>Standardantwort auf Newman: R soll nur über natürliche, nicht über disjunkte/gerrymanderte Eigenschaften laufen. Verschiebt das Problem, statt es zu lösen.</dd><dt>Rosetta-Stein-Problem<span>Chalmers 2003</span></dt><dd>Fehlendes Übersetzungswörterbuch zwischen mathematischer Struktur und phänomenologischer Qualität.</dd><dt>Permutationsargument<span>—</span></dt><dd>Jede Permutation der Domäne liefert eine isomorphe Struktur; die Zuordnung der Elemente zu Rollen ist damit nicht ausgezeichnet.</dd><dt>Automorphismengruppe<span>Barrett et al. 2023</span></dt><dd>Gruppe der strukturerhaltenden Permutationen. Größe/Symmetrie misst, wie viel Struktur übrig bleibt; allein aber kein vollständiges Strukturmaß.</dd><dt>Ostension<span>Wittgenstein; Quine</span></dt><dd>Öffentliche Zeigehandlung, die einen Ausdruck mit einem Erlebnis verknüpft. Nicht-menschlichen Systemen fehlt dieser Anker.</dd><dt>Privatsprachenargument<span>Wittgenstein 1953</span></dt><dd>Eine rein private Regel/Bezeichnung ist nicht stabil; Bedeutung braucht öffentliche Kriterien. Hintergrund des Ankerproblems.</dd><dt>Gavagai / Unerforschlichkeit der Referenz<span>Quine 1960</span></dt><dd>Radikale Übersetzung ist unterbestimmt; verschiedene Referenzzuordnungen sind mit allem Verhalten kompatibel. Vorfahre des Rosetta-Problems.</dd><dt>S-Aspekt<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Ein Aspekt a, der sich unter allen Variationen exakt so verhält wie die Struktur S: S bleibt genau dann erhalten, wenn a unverändert bleibt.</dd><dt>R-Eigenschaft<span>Kleiner 2026</span></dt><dd>Höherstufige phänomenale Eigenschaft p, deren Erhaltungsprofil unter Variationen mit dem von R identisch ist.</dd><dt>MDC<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Minimal descriptive condition: S ist auf Aspekten definiert und erfüllt die Axiome. Notwendig, aber nicht hinreichend.</dd><dt>Unverträglichkeitsproblem<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Zur selben Domäne passen unverträgliche Strukturen (z. B. diskrete und nicht-diskrete Topologie).</dd><dt>Willkürliches-Redefinieren<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Strukturen lassen sich beliebig umdefinieren (Metrik skalieren, Axiome ändern), ohne dass sich die Domäne ändert.</dd><dt>Indifferenzproblem<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Die Bedingung ist gleichgültig gegen die Details des Erlebens; fast alles erfüllt sie.</dd><dt>Starres-Struktur-Problem<span>Kleiner 2026</span></dt><dd>Bei trivialer Automorphismengruppe wird die R-Eigenschaft-Bedingung extrem scharf; offen, ob der Formalismus dann noch trägt.</dd><dt>Struktureller Realismus<span>Worrall 1989; Ladyman 1998; French 2014</span></dt><dd>Wissenschaft erfasst Struktur, nicht intrinsische Naturen. Epistemische vs. ontische Variante; Newman ist der klassische Einwand.</dd><dt>Phänomenaler Holismus<span>Fink et al. 2021; Lyre 2022</span></dt><dd>Erlebnisse werden durch ihre Stellung im Gesamtgefüge individuiert; keine Qualität ohne relationales Profil.</dd><dt>Strukturelle Ähnlichkeitsbedingung<span>Fink, Kob &amp; Lyre 2021</span></dt><dd>Neurale Aktivierung muss die Ähnlichkeitsstruktur der Erlebnisse erhalten, um NCC proper zu sein.</dd><dt>Qualitätenraum / Q-Space / Φ-Struktur<span>Clark; Churchland; Rosenthal; Tononi</span></dt><dd>Familien mathematischer Räume, die Erleben repräsentieren sollen; alle sind Kandidaten für das Newman-Problem.</dd><dt>Phänomenaler Sorites<span>Lee 2021</span></dt><dd>Die Vagheit der phänomenalen Ähnlichkeit: Wo hört „ähnlich“ auf? Punktmodelle erfassen Präzisionsstruktur nicht; Regionen statt Punkte.</dd><dt>Inkommensurabilitätsproblem<span>Sebastián 2025</span></dt><dd>Holismus droht die Vergleichbarkeit von Erlebnissen zwischen Subjekten/Zeitpunkten zu untergraben.</dd><dt>Alignment / optimal transport<span>Kawakita et al. 2023</span></dt><dd>Verfahren, das Qualia-Strukturen verschiedener Subjekte ohne Supervision zur Deckung bringt.</dd></dl>
+        </details>
+
+        <details class="gloss-fam">
+          <summary>Erklärung <span class="badge">20</span></summary>
+          <dl class="gloss"><dt>Hard Problem<span>Chalmers 1995</span></dt><dd>Warum gehen funktionale/physische Prozesse mit Erleben einher? Warum ist es, wie es ist?</dd><dt>Easy Problems<span>Chalmers 1995</span></dt><dd>Unterscheidung, Integration, Report, Aufmerksamkeit, Verhalten: funktionale Fragen, die mit Mechanismen beantwortbar scheinen.</dd><dt>Explanatory Gap<span>Levine 1983</span></dt><dd>Selbst bei vollständiger physikalischer Beschreibung bleibt unverständlich, warum die Qualität so ist.</dd><dt>Knowledge Argument / Mary's Room<span>Jackson 1982/1986</span></dt><dd>Mary kennt alle physikalischen Fakten; beim ersten Rotsehen lernt sie etwas Neues.</dd><dt>Zombie Argument<span>Chalmers 1996; Kripke 1980</span></dt><dd>Denkbarer physikalisch identischer Zombie ohne Erleben ⇒ Physikalismus falsch (via Denkbarkeit→Möglichkeit).</dd><dt>Phenomenal Concept Strategy<span>Loar 1990; Papineau 2002; Stoljar 2005; Balog 2012</span></dt><dd>Phänomenale Begriffe erklären die epistemische Lücke, ohne neue Tatsachen zu postulieren.</dd><dt>Ability Hypothesis<span>Lewis 1988; Nemirow 1990</span></dt><dd>Mary lernt keine neue Tatsache, sondern eine neue Fähigkeit (Wissen-wie).</dd><dt>Acquaintance Hypothesis<span>Conee 1994; Gertler 2001</span></dt><dd>Mary lernt durch direkten Bekanntschaftskontakt mit der Qualität.</dd><dt>Transparenzthese<span>Harman 1990; Tye 2000</span></dt><dd>Introspektion präsentiert nur repräsentationale/relationale Eigenschaften, keine intrinsischen Qualia.</dd><dt>Revelation-These<span>Strawson 2006; Goff</span></dt><dd>Wir kennen die Natur phänomenaler Eigenschaften vollständig durch das Erleben.</dd><dt>Humility-These<span>Russell 1927; Strawson 2006</span></dt><dd>Die intrinsische Natur der physikalischen Eigenschaften ist uns unbekannt.</dd><dt>Mysterianismus / cognitive closure<span>McGinn 1989</span></dt><dd>Das Hard Problem ist für begrenzte Kognition prinzipiell unlösbar.</dd><dt>Grain Problem<span>Sellars 1963; Chalmers 1996; Coleman 2012/2014</span></dt><dd>Die Körnung der physikalischen Beschreibung / der Mikro-Erfahrungen passt nicht zur Körnung der Makro-Erfahrung.</dd><dt>Mythos des Gegebenen<span>Sellars 1956</span></dt><dd>Es gibt keine theoriefreien sinnlichen Gewissheiten als Fundament; Beobachtung ist begrifflich vermittelt.</dd><dt>Meta-Problem<span>Chalmers 2018</span></dt><dd>Warum machen wir überhaupt die Urteile, die das Hard Problem formulieren?</dd><dt>Illusionismus / Illusionsproblem<span>Frankish 2016</span></dt><dd>Phänomenalität ist eine kognitive Illusion; zu erklären ist, warum sie uns so erscheint.</dd><dt>Paradox der phänomenalen Urteile<span>Chalmers 1996/2003</span></dt><dd>Epiphänomenalismus scheint die Zuverlässigkeit unserer Urteile über Erleben unerklärlich zu machen.</dd><dt>Real Problem<span>Seth 2022</span></dt><dd>Nicht „warum überhaupt Erleben?“, sondern „warum dieser spezifische Inhalt/Perspektive?“.</dd><dt>Hard Problem of Content<span>Hutto &amp; Myin 2013</span></dt><dd>Intentionalen Inhalt naturalisieren, ohne Inhalt vorauszusetzen; Grundkognition ist contentless.</dd><dt>Intentionalität / Brentano-Problem<span>Brentano 1874</span></dt><dd>Wie kann ein mentaler Zustand auf etwas gerichtet sein (aboutness)?</dd></dl>
+        </details>
+
+        <details class="gloss-fam">
+          <summary>Komposition &amp; Einheit <span class="badge">16</span></summary>
+          <dl class="gloss"><dt>Combination Problem<span>Seager 1995; Chalmers 2016; Goff 2017</span></dt><dd>Wie werden viele Mikro-Erfahrungen zu einer Makro-Erfahrung?</dd><dt>Subject-Summing Problem<span>Chalmers 2016; Goff 2017</span></dt><dd>Wie werden viele Subjekte zu einem Subjekt?</dd><dt>Phenomenal Bonding Problem<span>Goff 2016</span></dt><dd>Welche phänomenale Relation verbindet Mikro-Erfahrungen zu einem Ganzen?</dd><dt>Decombination Problem<span>Shani 2015; Goff 2017</span></dt><dd>Wenn das Ganze primär ist: Wie differenziert es sich in viele Subjekte?</dd><dt>Palette-Problem<span>Goff 2017 (Diskussion)</span></dt><dd>Warum genau diese Qualitäten-Palette? Die Vielfalt der Qualitäten muss aus der Basis erklärt werden.</dd><dt>Binding Problem<span>Treisman 1996; Engel &amp; Singer 2001</span></dt><dd>Wie werden verteilte Merkmale zu einem Objekt/Erlebnis gebunden?</dd><dt>Unity of Consciousness<span>Bayne &amp; Chalmers 2003; Bayne 2010</span></dt><dd>Was macht viele Inhalte zu einer einheitlichen Erfahrung?</dd><dt>PPU — Problem of Phenomenal Unity<span>Wiese 2018</span></dt><dd>Das Problem der phänomenalen Einheit: synchron, diachron, subjektiv.</dd><dt>Boundary Problem<span>IIT; Bruineberg et al. 2022</span></dt><dd>Wo endet das bewusste System/Subjekt?</dd><dt>Problem of the Many<span>Unger 1980; Lewis 1993</span></dt><dd>Viele überlappende Kandidaten erfüllen die Kriterien; welcher ist der Gegenstand/das Subjekt?</dd><dt>Minimales Selbst<span>Strawson 1997</span></dt><dd>Ein minimales, nicht-narratives Subjekt als Träger von Erfahrung.</dd><dt>No-Self / Illusion des Selbst<span>Metzinger 2003; Dennett 1991</span></dt><dd>Das Selbst ist ein Selbstmodell bzw. eine narrative Konstruktion, keine Substanz.</dd><dt>Homunculus-Fehlschluss / Cartesian Theater<span>Ryle 1949; Dennett 1991</span></dt><dd>Erklärung durch ein inneres Ich, das die Arbeit schon tut; verboten.</dd><dt>Specious Present / temporale Einheit<span>James 1890; Husserl; Dainton 2000</span></dt><dd>Erleben ist über ein kurzes Zeitfenster einheitlich; Retention/Protention vs. overlap model.</dd><dt>Markov-Blankette<span>Friston 2013; Bruineberg et al. 2022</span></dt><dd>Conditional-independence-Grenze; umstritten, ob sie eine echte Systemgrenze ist.</dd><dt>Extended Mind / Boundary Problem<span>Clark &amp; Chalmers 1998; Rupert 2004</span></dt><dd>Wo endet Kognition/Bewusstsein, wenn Werkzeuge funktional integriert sind?</dd></dl>
+        </details>
+
+        <details class="gloss-fam">
+          <summary>Bestätigung &amp; Messung <span class="badge">18</span></summary>
+          <dl class="gloss"><dt>Unfolding Argument<span>Doerig et al. 2019</span></dt><dd>Rekurrente Netze lassen sich in feedforward-Netze mit gleicher I/O entfalten; kausale Strukturtheorien werden unfalsifizierbar oder falsch.</dd><dt>Falsifikationsproblem / Hard Question<span>Kleiner &amp; Hoel 2021</span></dt><dd>Theorievorhersage vs. Inferenz aus Report/Verhalten; bei Unabhängigkeit ist jede informative Theorie automatisch falsifiziert.</dd><dt>Underdetermination<span>Michel 2019</span></dt><dd>Die Daten lassen viele Theorien zu; die Debatten sind strukturell endlos.</dd><dt>Problem of Coordination<span>Fechner; Michel 2019</span></dt><dd>Misst ein Verfahren wirklich die phänomenale Größe, die es messen soll?</dd><dt>Calibration Problem<span>Michel 2021</span></dt><dd>Vergleichbarkeit von Skalen zwischen Subjekten/Zeitpunkten.</dd><dt>NCC / Matching Problem<span>Crick &amp; Koch 1990; Chalmers 2000</span></dt><dd>Korrelation ist nicht Erklärung; gesucht ist eine prinzipielle Zuordnung neuraler Zustände zu Erlebnissen.</dd><dt>Report Problem<span>—</span></dt><dd>Report ist ein Proxy für Erleben und von Aufmerksamkeit, Gedächtnis, Sprache abhängig.</dd><dt>No-Report Paradigm<span>Tsuchiya et al. 2015</span></dt><dd>Paradigmen ohne Report (z. B. Binocular Rivalry, MIB) sollen den Report-Konfund entfernen.</dd><dt>Overflow Argument<span>Block 2007</span></dt><dd>Phänomenales Bewusstsein könnte reicher sein als kognitiver Zugriff/Report.</dd><dt>Refrigerator Light Illusion<span>Tye 2008</span></dt><dd>Bewusstsein könnte nur „an“ sein, wenn man nachsieht; Change Blindness als Evidenz.</dd><dt>Theory-Ladenness<span>—</span></dt><dd>Beobachtungen sind von Theorien/Erwartungen durchdrungen; „reine“ Daten gibt es nicht.</dd><dt>Implementierungsproblem / Rock Problem<span>Putnam 1988; Chalmers 1996</span></dt><dd>Jedes System implementiert unter irgendeiner Abbildung jeden Automaten; was macht eine Implementierung echt?</dd><dt>Multiple Realisierbarkeit<span>Putnam 1967; Fodor 1974</span></dt><dd>Derselbe funktionale Zustand kann in verschiedenem Substrat realisiert sein.</dd><dt>Substrat-Unabhängigkeit<span>Funktionalismus</span></dt><dd>Wenn nur Funktion/Struktur zählt, ist das Material egal — Grundlage der Upload-Debatte.</dd><dt>Fading / Dancing Qualia<span>Chalmers 1996</span></dt><dd>Gradueller Neuronenersatz: Qualia verblassen oder wechseln, während Reports funktional unverändert bleiben.</dd><dt>No-Go Theorem for Consciousness on a Chip<span>Kleiner &amp; Ludwig 2024</span></dt><dd>Unter „dynamical relevance“ können KI-Systeme auf heutigen Chips nicht bewusst sein.</dd><dt>Dark Room Problem<span>Friston et al. 2012; Clark</span></dt><dd>Wenn Predictive Processing Vorhersagefehler minimiert, warum gehen Agenten nicht in den dunklen Raum?</dd><dt>Problem der psychophysischen Gesetze<span>Chalmers 1996</span></dt><dd>Welche Brückengesetze verbinden physische Zustände mit phenomenalem Charakter?</dd></dl>
+        </details>
+
+        <details class="gloss-fam">
+          <summary>Metaphysik <span class="badge">14</span></summary>
+          <dl class="gloss"><dt>Causal Closure<span>Papineau 2002</span></dt><dd>Die physische Welt ist kausal geschlossen; nicht-physische Ursachen sind ausgeschlossen.</dd><dt>Causal Exclusion<span>Kim 1989/1998</span></dt><dd>Physische Ursachen sind für physische Wirkungen hinreichend; mentale Ursachen drohen ausgeschlossen zu werden.</dd><dt>Interaction Problem<span>Descartes; Ryle 1949</span></dt><dd>Wie können Substanzen verschiedener Natur kausal interagieren?</dd><dt>Pairing Problem<span>Lowe 2003; Kim 2005</span></dt><dd>Was paart genau diesen mentalen mit genau diesem physischen Zustand?</dd><dt>Nomological Danglers<span>Smart 1959</span></dt><dd>Irreduzible mentale Gesetze hängen als unintegrierte Zusatzgesetze in der physikalischen Welt.</dd><dt>Emergentist Dilemma<span>Kim 1999; Chalmers 2006</span></dt><dd>Starke Emergenz ist entweder brute/unerklärlich oder reduzierbar.</dd><dt>Intrinsic Nature Argument<span>Russell 1927</span></dt><dd>Physik liefert nur Struktur; die intrinsische Natur der Materie ist unbekannt.</dd><dt>Russellian Monism<span>Russell 1927; Brüntrup 2011</span></dt><dd>Die intrinsische Natur des Physischen ist (proto-)erfahrungshaft.</dd><dt>Panprotopsychismus<span>Chalmers 2015</span></dt><dd>Mikro-Eigenschaften sind nicht selbst erfahrungshaft, aber proto-phänomenal.</dd><dt>Hard Problem of Panpsychism<span>Goff 2017</span></dt><dd>Auch fundamentale Mikro-Erfahrungen müssen noch zu unserer Erfahrung kombiniert werden.</dd><dt>Priority Monism / Cosmopsychism<span>Shani 2015; Goff 2017</span></dt><dd>Das Ganze ist ontologisch primär; Many entstehen durch Differentiation/Dekombination.</dd><dt>Analytischer Idealismus<span>Kastrup 2019</span></dt><dd>Bewusstsein ist grundlegend; Materie ist die Perspektive auf Bewusstsein.</dd><dt>Epiphänomenalismus<span>Huxley; Jackson 1982</span></dt><dd>Erleben ist kausal wirkungslos; es begleitet physische Prozesse.</dd><dt>Problem der personalen Identität<span>Parfit 1984</span></dt><dd>Was macht eine Person über Zeit/Uploads hinweg identisch? Relevant für Substrat- und KI-Debatten.</dd></dl>
+        </details>
+
+        <details class="gloss-fam">
+          <summary>Meta &amp; andere Minds <span class="badge">12</span></summary>
+          <dl class="gloss"><dt>Other Minds<span>Mill 1865; Russell 1948</span></dt><dd>Wir schließen per Analogie von Verhalten auf fremdes Erleben; induktiv und unterbestimmt.</dd><dt>Turing Test / Imitation Game<span>Turing 1950</span></dt><dd>Verhaltensbasiertes Kriterium für „Denken“; von Searle und der Bewusstseinsforschung kritisiert.</dd><dt>Chinese Room<span>Searle 1980</span></dt><dd>Syntax ist nicht Semantik; Regelbefolgung ohne Verstehen.</dd><dt>Chinese Nation / China Brain<span>Block 1978</span></dt><dd>Funktionalismus würde die ganze Nation als bewusst zulassen; Absurditätstest.</dd><dt>Symbol Grounding Problem<span>Harnad 1990</span></dt><dd>Formale Symbole brauchen Verankerung in Wahrnehmung/Aktion, sonst sind sie bedeutungslos.</dd><dt>Frame Problem<span>McCarthy &amp; Hayes 1969; Dennett 1984</span></dt><dd>Ein Agent kann nicht explizit wissen, was sich ändert und was relevant bleibt, ohne kombinatorische Explosion.</dd><dt>Problem des Kriteriums<span>Chisholm 1973</span></dt><dd>Kriterium und Fälle stützen sich wechselseitig; kein theoriefreier Archimedes-Punkt.</dd><dt>Artificial Consciousness<span>Chalmers 2023; Butlin et al. 2023</span></dt><dd>Welche Theorie sagt Bewusstsein für welche KI-Architektur voraus?</dd><dt>LLM Consciousness<span>Chalmers 2023</span></dt><dd>Können Sprachmodelle Bewusstsein haben? Fehlende Verkörperung, Persistenz, ostensiver Anker.</dd><dt>Substrate Independence<span>Funktionalismus</span></dt><dd>Bewusstsein hängt von der Organisation ab, nicht vom Material.</dd><dt>Simulation / Skeptizismus<span>Bostrom 2003; Chalmers 2018</span></dt><dd>Globale skeptische Szenarien; Newman bedroht auch strukturalistische Antworten auf Skepsis.</dd><dt>Problem der Einheit der Wissenschaft<span>—</span></dt><dd>Wie passen phänomenale, psychologische und physikalische Beschreibungen zusammen?</dd></dl>
+        </details>
+</section>
+
+<!-- ================= 07 LESEPFAD ================= -->
+<section id="pfad">
+  <div class="sec-head">
+    <div class="sec-num">07 / Lesepfad</div>
+    <h2>Sieben Etappen für die <em>zweite Stufe</em>.</h2>
+    <p class="lead">Kein Kanon zum Abhaken, sondern eine Route. Etappe 0 ist optional, wenn du das Newman-Dokument schon gelesen hast. Die Reihenfolge ist so gebaut, dass jede Etappe die Frage der vorigen verschärft.</p>
+  </div>
+  <div class="path">
+    <div class="stage"><div class="n">0</div><div>
+      <h3>Den Einstieg verdauen</h3>
+      <p class="goal">Ziel: den Unterschied zwischen horizontaler (Newman) und vertikaler (Hard) Lücke sicher benennen können.</p>
+      <ul class="clean">
+        <li><a href="newman_problem_bewusstsein.html">Die Newman-Aufbereitung</a> (dieses Projekt)</li>
+        <li>Kleiner (2026), <em>The Newman problem of consciousness science</em>, Philos. &amp; Mind Sciences 6.</li>
+        <li>Kleiner (2024), <em>Towards a structural turn in consciousness science</em>, Conscious. Cogn.</li>
+        <li>Kleiner &amp; Ludwig (2024), <em>What is a mathematical structure of conscious experience?</em>, Synthese.</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">1</div><div>
+      <h3>Der Stammbaum: Struktur, Ramsey, Newman</h3>
+      <p class="goal">Ziel: sehen, dass Newman kein Bewusstseinsproblem ist, sondern ein Problem der Struktursprache — und wie die Wissenschaftstheorie darauf antwortet.</p>
+      <ul class="clean">
+        <li>Russell (1927), <em>The Analysis of Matter</em> — Strukturwissen in der Physik.</li>
+        <li>Newman (1928), <em>Mr. Russell's 'Causal Theory of Perception'</em>, Mind 37.</li>
+        <li>Lewis (1970), <em>How to Define Theoretical Terms</em>; Ketland (2004), <em>Empirical Adequacy and Ramsification</em>.</li>
+        <li>Melia &amp; Saatsi (2006), <em>Ramseyfication and Theoretical Content</em>; Frigg &amp; Votsis (2011), <em>Structural Realism</em>.</li>
+        <li>Chalmers (2003), <em>The Content and Epistemology of Phenomenal Belief</em> (Rosetta); Chalmers (2025), <em>Structuralism as a Response to Skepticism</em>.</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">2</div><div>
+      <h3>Die strukturelle Wende in der Bewusstseinswissenschaft</h3>
+      <p class="goal">Ziel: die Programme kennen, die Newman ernst nemen — und ihre inneren Grenzen.</p>
+      <ul class="clean">
+        <li>Lyre (2022), <em>Neurophenomenal structuralism</em>; Fink, Kob &amp; Lyre (2021), <em>A structural constraint on NCCs</em>.</li>
+        <li>Lee (2021), <em>Modeling Mental Qualities</em>; Tallon-Baudry (2022), <em>The topological space of subjective experience</em>.</li>
+        <li>Kawakita et al. (2023), <em>Is my 'red' your 'red'?</em>; Sebastián (2025), <em>The incommensurability problem</em>.</li>
+        <li>Fink (2024), <em>How-tests for consciousness and direct neurophenomenal structuralism</em>.</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">3</div><div>
+      <h3>Erklärung und Modalität</h3>
+      <p class="goal">Ziel: die vertikale Lücke in ihren stärksten Formulierungen und die wichtigsten Antworten kennen.</p>
+      <ul class="clean">
+        <li>Nagel (1974), <em>What Is It Like to Be a Bat?</em>; Levine (1983), <em>Materialism and Qualia</em>.</li>
+        <li>Jackson (1982/1986), <em>Epiphenomenal Qualia / What Mary Didn't Know</em>.</li>
+        <li>Chalmers (1995), <em>Facing Up to the Problem of Consciousness</em>; Chalmers (1996), <em>The Conscious Mind</em>.</li>
+        <li>Loar (1990); Papineau (2002); Stoljar (2005); Balog (2012) — Phenomenal Concept Strategy; Chalmers (2007), <em>Phenomenal Concepts and the Explanatory Gap</em>.</li>
+        <li>Lewis (1988), <em>What Experience Teaches</em>; Conee (1994), <em>Phenomenal Knowledge</em>.</li>
+        <li>Harman (1990), <em>The Intrinsic Quality of Experience</em>; Tye (2000); Strawson (2006), <em>Real Materialism</em>; McGinn (1989).</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">4</div><div>
+      <h3>Meta-Problem und Illusionismus</h3>
+      <p class="goal">Ziel: die Debatte, in der die Bewusstseinswissenschaft über ihre eigenen Urteile spricht.</p>
+      <ul class="clean">
+        <li>Chalmers (2018), <em>The Meta-Problem of Consciousness</em>.</li>
+        <li>Frankish (2016), <em>Illusionism as a Theory of Consciousness</em>.</li>
+        <li>Dennett (1991), <em>Consciousness Explained</em>; Metzinger (2003), <em>Being No One</em>.</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">5</div><div>
+      <h3>Bestätigung, Messung, Inferenz</h3>
+      <p class="goal">Ziel: verstehen, warum „mehr Daten“ die Debatte nicht automatisch entscheidet — und was Falsifikation hier überhaupt heißen kann.</p>
+      <ul class="clean">
+        <li>Doerig et al. (2019), <em>The Unfolding Argument</em>; Kleiner (2020), <em>Brain states matter</em>; Herzog, Schurger &amp; Doerig (2022); Usher (2021).</li>
+        <li>Kleiner &amp; Hoel (2021), <em>Falsification and Consciousness</em>.</li>
+        <li>Michel (2019), <em>Consciousness Science Underdetermined</em>; Michel (2019), <em>The Mismeasure of Consciousness</em>; Michel (2021), <em>Calibration in Consciousness Science</em>.</li>
+        <li>Chalmers (2000), <em>What Is a Neural Correlate of Consciousness?</em>; Kleiner (2025), <em>On the Logic of Measuring NCCs</em>.</li>
+        <li>Block (2007), <em>Consciousness, Accessibility, and the Mesh…</em>; Tsuchiya et al. (2015), <em>No-Report Paradigms</em>; Tye (2008), <em>Consciousness Revisited</em>.</li>
+        <li>Putnam (1988); Chalmers (1996), <em>Does a Rock Implement Every Finite-State Automaton?</em></li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">6</div><div>
+      <h3>Komposition, Einheit, Metaphysik</h3>
+      <p class="goal">Ziel: die tiefe Lücke und die äußere Lücke — wo Struktur aufhört, „billig“ zu sein, und anfängt, Welt zu kosten.</p>
+      <ul class="clean">
+        <li>Seager (1995); Chalmers (2016), <em>The Combination Problem for Panpsychism</em>; Goff (2016/2017), <em>Phenomenal Bonding / Subject-Summing</em>; Coleman (2014).</li>
+        <li>Bayne &amp; Chalmers (2003), <em>What Is the Unity of Consciousness?</em>; Wiese (2018), <em>Experienced Wholeness</em>; Treisman (1996); Engel &amp; Singer (2001).</li>
+        <li>Bruineberg et al. (2022), <em>The Emperor's New Markov Blankets</em>; Unger (1980), <em>The Problem of the Many</em>.</li>
+        <li>Kim (1998), <em>Mind in a Physical World</em>; Kim (2005); Lowe (2003); Smart (1959).</li>
+        <li>Russell (1927); Brüntrup (2011); Strawson (2006); Goff (2017), <em>Consciousness and Fundamental Reality</em>; Shani (2015); Kastrup (2019).</li>
+      </ul>
+    </div></div>
+    <div class="stage"><div class="n">7</div><div>
+      <h3>KI, andere Minds, Anwendung</h3>
+      <p class="goal">Ziel: die Kriterienfrage in der Praxis — wo der ostensive Anker fehlt und Newman deshalb maximal hart trifft.</p>
+      <ul class="clean">
+        <li>Chalmers (2023), <em>Could a Large Language Model Be Conscious?</em>; Butlin et al. (2023), <em>Consciousness in Artificial Intelligence</em>.</li>
+        <li>Kleiner &amp; Ludwig (2024), <em>The case for neurons: a no-go theorem for consciousness on a chip</em>.</li>
+        <li>Searle (1980), <em>Minds, Brains, and Programs</em>; Turing (1950); Harnad (1990), <em>The Symbol Grounding Problem</em>.</li>
+        <li>Seth &amp; Bayne (2022), <em>Theories of Consciousness</em>; Seth (2022), <em>Being You</em>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 08 PRUEFSTAND ================= -->
+<section id="pruefstand">
+  <div class="sec-head">
+    <div class="sec-num">08 / Prüfstand</div>
+    <h2>Acht Fragen an jede <em>„Struktur des Erlebens“</em>.</h2>
+    <p class="lead">Wenn du eine Arbeit oder ein Modell liest, das „Erleben als Struktur/Raum/Topologie“ beschreibt: Diese acht Fragen entlarven in fünf Minuten, ob die Struktur nur ein Raster ist oder wirklich an das Erleben gekettet wird.</p>
+  </div>
+  <div class="qgrid">
+    <div class="q"><b><i>01</i>Was ist die Domäne C?</b><p>Sind die Elemente phänomenale Eigenschaften — oder Repräsentate, neuronale Zustände, Verhaltensdaten?</p></div>
+    <div class="q"><b><i>02</i>Welche Relation R?</b><p>Ist R definiert und begründet — oder nur „irgendeine Relation“, die die Axiome erfüllt?</p></div>
+    <div class="q"><b><i>03</i>Was ist die phänomenale Interpretation?</b><p>Ist die Zuordnung von Qualitäten zu Rollen Teil der Behauptung — oder wird sie stillschweigend vorausgesetzt?</p></div>
+    <div class="q"><b><i>04</i>Welche Variationen sind zulässig?</b><p>Welche Veränderungen des Erlebens gelten als möglich? Wer bestimmt das — Intuition, Sprache, Experiment?</p></div>
+    <div class="q"><b><i>05</i>Wie groß ist die Invarianzgruppe?</b><p>Hat R nur triviale Automorphismen? Dann wird die R-Eigenschaft-Bedingung extrem scharf — und der Formalismus muss zeigen, ob er trägt.</p></div>
+    <div class="q"><b><i>06</i>Was würde die Theorie falsifizieren?</b><p>Welche Beobachtung/Hirnzustand/Report würde die Strukturbehauptung widerlegen? Wenn nichts: warum nicht?</p></div>
+    <div class="q"><b><i>07</i>Wie wird gemessen?</b><p>Report, Verhalten, Hirn, first-person? Und was ist der Anker (Ostension, Kalibrierung, Alignment)?</p></div>
+    <div class="q"><b><i>08</i>Welche Lücke schließt sie — welche verschiebt sie?</b><p>Horizontal (Newman), vertikal (Hard), tief (Combination), diagonal (Bestätigung)? Eine Theorie darf Lücken verschieben; sie sollte es sagen.</p></div>
+  </div>
+
+  <div class="sec-head" style="margin-top:52px">
+    <div class="sec-num">09 / Offene Fragen</div>
+    <h2>Was noch <em>niemand</em> sauber hat.</h2>
+  </div>
+  <div class="grid g2">
+    <div class="box"><ul class="clean">
+      <li><b>Empirische R-Eigenschaften.</b> Welche höherstufigen p überstehen welche Variationen? Mikro-Phänomenologie, Ähnlichkeitsurteile, Alignment sind Kandidaten — aber noch kein Messstandard.</li>
+      <li><b>Rigide Strukturen.</b> Wenn Aut(R) trivial ist, ist die R-Eigenschaft-Bedingung entweder leer oder zu stark. Eine Typologie der Fälle fehlt.</li>
+      <li><b>Inkommensurabilität.</b> Wie viel gemeinsame Struktur braucht Vergleichbarkeit — besonders bei Schmerz und moralisch relevanten Zuständen?</li>
+      <li><b>Granularität.</b> Welche Auflösung/ Ebene der Struktur ist die phänomenologisch relevante? Zu fein: alles singulär; zu grob: alles gleich.</li>
+    </ul></div>
+    <div class="box"><ul class="clean">
+      <li><b>Anker ohne Ostension.</b> Was ersetzt das Zeigen bei Tieren, Säuglingen, LLMs? Kalibrierung, Alignment, Kausalgeschichte — oder nichts?</li>
+      <li><b>Bestätigung ohne Zirkel.</b> Kleiner &amp; Hoel zeigen: Sind Vorhersage und Inferenz unabhängig, ist jede informative Theorie falsifiziert. Wie sieht eine nicht-zirkuläre Brücke aus?</li>
+      <li><b>Komposition von Strukturen.</b> Welche Relation macht aus vielen Strukturen eine — ohne bloß „fiktiv“ zu sein?</li>
+      <li><b>Meta-Problem und Realismus.</b> Löst die Meta-Problemlösung das Hard Problem — oder zeigt sie nur, warum wir es stellen? Und was folgt für Berechtigung von Qualia-Realismus?</li>
+      <li><b>KI und Substrat.</b> Gibt es einen theory-neutralen Grund, bestimmte Substrate auszuschließen (no-go), oder ist das eine Theorie-Wette?</li>
+      <li><b>Reichweite.</b> Ist Kleiners R-Eigenschaft-Rettung ein Bewusstseins-Trick — oder die allgemeine Lösung des Newman-Problems in der Wissenschaftsphilosophie?</li>
+    </ul></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <b>Second Stage — Die Probleme hinter den Theorien des Bewusstseins</b><br>
+      Begleitkarte zu <a href="newman_problem_bewusstsein.html">newman_problem_bewusstsein.html</a>. Kein Ersatz für die Primärliteratur; die Karten sind Destillate, die Quellen stehen in Kanon und Glossar.
+      <p style="margin-top:10px">Kernquelle: Kleiner, J. (2026). The Newman problem of consciousness science. <em>Philosophy and the Mind Sciences</em>, 6. DOI 10.33735/phimisci.2025.11827. Die Darstellung der R-Eigenschaften folgt der didaktischen Aufbereitung und den Formalien von Kleiner &amp; Ludwig (2024).</p>
+    </div>
+    <div>
+      <b>Lesehinweis</b><br>
+      Die Karte ist in sechs Achsen organisiert. Wenn du wenig Zeit hast: <a href="#newman">00</a> → <a href="#luecken">02</a> → <a href="#pruefstand">08</a>. Wenn du ein Theorie-Anhänger bist: <a href="#theorien">04</a> und dann die Achillesferse deiner Theorie.
+      <p style="margin-top:10px" class="small">Stand: Dezember 2026 · Deutsch · eine HTML-Datei, keine externen Abhängigkeiten.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btns = document.querySelectorAll('.filter');
+  var blocks = document.querySelectorAll('.fam-block');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var f = btn.getAttribute('data-filter');
+      btns.forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      blocks.forEach(function(block){
+        if (f === 'all' || block.getAttribute('data-family') === f) {
+          block.removeAttribute('hidden');
+        } else {
+          block.setAttribute('hidden','');
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
