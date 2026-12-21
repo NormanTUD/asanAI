@@ -5209,16 +5209,26 @@
 				if (el.getClientRects().length) visiblePlots.push(el);
 			});
 			visiblePlots.forEach(function (el) {
-				try { Plotly.Plots.resize(el); } catch (e) { /* hidden or lost WebGL context */ }
+				try {
+					var layout = el._fullLayout;
+					if (layout && Math.abs((layout.width || 0) - el.clientWidth) <= 1 &&
+						Math.abs((layout.height || 0) - el.clientHeight) <= 1) return;
+					Plotly.Plots.resize(el);
+				} catch (e) { /* hidden or lost WebGL context */ }
 			});
 		}
 		if (window.echarts) {
 			var charts = [];
 			document.querySelectorAll("[id$='-plot'], [id$='-space']").forEach(function (el) {
 				var chart = echarts.getInstanceByDom(el);
-				if (chart) charts.push(chart);
+				if (chart) charts.push([chart, el]);
 			});
-			charts.forEach(function (chart) { chart.resize(); });
+			charts.forEach(function (pair) {
+				var chart = pair[0], el = pair[1];
+				if (Math.abs((chart.getWidth ? chart.getWidth() : 0) - el.clientWidth) <= 1 &&
+					Math.abs((chart.getHeight ? chart.getHeight() : 0) - el.clientHeight) <= 1) return;
+				chart.resize();
+			});
 		}
 	}
 	function moveLiveView(id, step, removeSelector) {

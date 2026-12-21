@@ -183,6 +183,9 @@ def page_checks(page, base_url: str) -> None:
             await waitFrames();
             const settled = performance.now() - t0;
             const open = !card.querySelector('.tm-layer-body').hidden;
+            // Let the detail plots scheduled by opening finish before timing
+            // an unrelated close action.
+            await new Promise(resolve => setTimeout(resolve, 1200));
             const t1 = performance.now();
             head.click();
             const closeSync = performance.now() - t1;
