@@ -17,6 +17,7 @@ featured: true
 <link rel="stylesheet" href="transformer.css?v=<?php echo filemtime(__DIR__.'/transformer.css'); ?>">
 <link rel="stylesheet" href="transformer_steps.css?v=<?php echo filemtime(__DIR__.'/transformer_steps.css'); ?>">
 <link rel="stylesheet" href="modern_transformer.css?v=<?php echo (int) @filemtime(__DIR__ . '/modern_transformer.css'); ?>">
+<link rel="stylesheet" href="transformer_eoy_raw.css?v=<?php echo (int) @filemtime(__DIR__ . '/transformer_eoy_raw.css'); ?>">
 
 <!--
 https://nlp.seas.harvard.edu/2018/04/03/attention.html
@@ -204,7 +205,45 @@ The sample below is the sentence in the training box, live. Change the text and 
 				<div class="tm-step-body"><canvas class="tm-step-canvas" id="tm-step-residual" aria-label="Residual stream updates per layer and token"></canvas>
 				<p class="tm-step-more">The residual stream is the running vector. Every layer reads it and writes an update; nothing is overwritten, so late layers can still use the original token.</p>
 				<div class="tm-step-formula" data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)"></div>
-				<details class="tm-step-detail" id="tm-detail-residual"><summary>The residual stream in detail</summary><div class="tm-step-detail-body"><p>Each sublayer computes an update and adds it to the running vector: <span data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)" data-tex-display="false"></span>. Nothing is overwritten, so the original token stays available and gradients have a short path back.</p><p>The per-layer residual preview above shows how much attention and the FFN write for each token; the last layer has a separate h_last step.</p><p>The block input and output keep the same d_model width; the FFN expands to d_ff inside and compresses back. That is the width where it has room to work.</p><p class="tm-dim-readout" id="tm-dim-readout"></p></div></details></div>
+				<details class="tm-step-detail" id="tm-detail-residual"><summary>The residual stream in detail</summary><div class="tm-step-detail-body"><p>Each sublayer computes an update and adds it to the running vector: <span data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)" data-tex-display="false"></span>. Nothing is overwritten, so the original token stays available and gradients have a short path back.</p><p>The per-layer residual preview above shows how much attention and the FFN write for each token; the last layer has a separate h_last step.</p><p>The block input and output keep the same d_model width; the FFN expands to d_ff inside and compresses back. That is the width where it has room to work.</p><p class="tm-dim-readout" id="tm-dim-readout"></p></div></details>
+				<div class="tm-residual-eoy" id="tm-residual-music">
+					<div class="tm-residual-head">
+						<div class="tm-residual-head-copy">
+							<b>Residual stream · all layers</b>
+							<span class="tm-raw-music-status" id="tm-music-status" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung.">Ready: click a token row or press Play.</span>
+						</div>
+						<div class="tm-residual-head-actions">
+							<button type="button" id="tm-music-play" class="tm-raw-play" aria-pressed="false" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung.">▶ Play</button>
+							<button type="button" id="tm-music-stop" class="tm-raw-stop" hidden title="Spielerei beenden">■ Stop</button>
+						</div>
+					</div>
+					<div class="tm-residual-eoy-controls">
+						<div class="tm-residual-sources" role="group" aria-label="Residual stream source">
+							<button type="button" class="tm-residual-source-btn is-active" data-residual-source="both" aria-pressed="true">Residual</button>
+							<button type="button" class="tm-residual-source-btn" data-residual-source="attn" aria-pressed="false">Attention</button>
+							<button type="button" class="tm-residual-source-btn" data-residual-source="ffn" aria-pressed="false">FFN</button>
+						</div>
+						<label class="tm-residual-range">Layer <input type="range" id="tm-residual-layer-range" min="0" max="4" value="4"> <output id="tm-residual-layer-out">4</output></label>
+						<label class="tm-raw-toggle"><input type="checkbox" id="tm-residual-diff"> only differences</label>
+						<label class="tm-residual-speed">Speed <select id="tm-music-speed"><option value="150">150 ms</option><option value="250">250 ms</option><option value="400" selected>400 ms</option><option value="700">700 ms</option></select></label>
+						<span class="tm-residual-audio-hint" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung." aria-label="Spielerei: audio is a didactic sonification">♪</span>
+						<span class="tm-raw-music-readout" id="tm-music-readout"></span>
+					</div>
+					<canvas id="tm-residual-eoy-canvas" class="tm-residual-eoy-canvas" aria-label="Residual stream: token rows by dimension columns, previous layer faint, current layer coloured, gold update lines"></canvas>
+					<div class="tm-residual-eoy-hover" id="tm-residual-eoy-hover" aria-live="polite"></div>
+					<div class="tm-residual-eoy-meta">
+						<div class="tm-residual-eoy-strip">
+							<span class="tm-residual-eoy-label">Layer profile (max |value|, click a layer)</span>
+							<div id="tm-residual-layer-profile" class="tm-residual-layer-profile"></div>
+						</div>
+						<div class="tm-residual-eoy-strip">
+							<span class="tm-residual-eoy-label">Logit lens per layer (selected token, click a layer)</span>
+							<div id="tm-residual-lens" class="tm-residual-lens"></div>
+						</div>
+					</div>
+					<div id="tm-residual-eoy-readout" class="tm-residual-eoy-readout"></div>
+				</div>
+				</div>
 			</section>
 	<section class="tm-step">
 				<div class="tm-step-head">
@@ -227,9 +266,77 @@ The sample below is the sentence in the training box, live. Change the text and 
 					<span class="tm-unembed-sentence-label">Tokenized input</span>
 					<div class="tm-unembed-sentence" id="tm-unembed-sentence"></div>
 				</div>
-				<details class="tm-step-detail"><summary>From vectors to words</summary><div class="tm-step-detail-body"><p>The final vector is multiplied by the unembedding matrix, producing one logit per vocabulary entry. Softmax turns the logits into probabilities; temperature sharpens or flattens the distribution.</p><p>The output section below lets you change the temperature and click tokens to append them. The layer cards show the logit lens for every layer.</p></div></details></div>
+				<details class="tm-step-detail"><summary>From vectors to words</summary><div class="tm-step-detail-body"><p>The final vector is multiplied by the unembedding matrix, producing one logit per vocabulary entry. Softmax turns the logits into probabilities; temperature sharpens or flattens the distribution.</p><p>The output section below lets you change the temperature and click tokens to append them. The layer cards show the logit lens for every layer.</p></div></details>
+				<div class="tm-raw-lab" id="tm-raw-lab">
+					<div class="tm-raw-top">
+						<div class="tm-raw-head-copy">
+							<b class="tm-raw-heading">Raw space: Voronoi in 2D, bubbles in 3D, PCA above</b>
+							<p class="tm-raw-lead">The embeddings and states are the live model's own vectors. At <span class="tm-inline-math" data-tex="d_{\text{model}}=2" data-tex-display="false"></span> the page builds Voronoi cells, at <span class="tm-inline-math" data-tex="d_{\text{model}}=3" data-tex-display="false"></span> 3D Voronoi bubbles, and above 3 an explicit PCA projection. Training moves all of it.</p>
+							<span class="tm-raw-badge" id="tm-raw-mode-badge">raw view</span>
+						</div>
+						<div class="tm-raw-actions">
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="2">2D Voronoi</button>
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="3">3D bubbles</button>
+							<label class="tm-raw-toggle" id="tm-raw-region-toggle"><input type="checkbox" id="tm-raw-regions-logit"> <span id="tm-raw-regions-label">Voronoi (nearest embedding)</span></label>
+						</div>
+					</div>
+					<div class="tm-raw-unavailable" id="tm-raw-unavailable" hidden></div>
+					<div class="tm-raw-grid" id="tm-raw-grid">
+						<div class="tm-raw-panel">
+							<div class="tm-raw-panel-head">
+								<b id="tm-raw-title">Raw space</b>
+								<span id="tm-raw-space-label"></span>
+							</div>
+							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live token embeddings, with token trajectories overlaid"></canvas>
+							<div id="tm-raw-plot-3d" class="tm-raw-plotly" hidden></div>
+							<div class="tm-raw-controls">
+								<label>Layer <input type="range" id="tm-raw-layer" min="0" max="4" value="4"> <output id="tm-raw-layer-out">4</output></label>
+								<label><input type="checkbox" id="tm-raw-trails" checked> trajectories</label>
+								<label><input type="checkbox" id="tm-raw-labels" checked> labels</label>
+							</div>
+						</div>
+						<aside class="tm-raw-panel tm-raw-side">
+							<div class="tm-raw-side-head">Pointer and state readout</div>
+							<div id="tm-raw-readout" class="tm-raw-readout"></div>
+							<div id="tm-raw-legend" class="tm-raw-legend"></div>
+						</aside>
+					</div>
+				</div>
+<script>
+(function () {
+	var blocks = [document.getElementById('tm-raw-lab'), document.getElementById('tm-residual-music')].filter(Boolean);
+	if (!blocks.length) return;
+	var loaded = false;
+	function load() {
+		if (loaded || window.TMRawLab) { if (window.TMRawLab) window.TMRawLab.init(); return; }
+		loaded = true;
+		var script = document.createElement('script');
+		script.src = 'transformer_eoy_raw.js?v=<?php echo (int) @filemtime(__DIR__ . '/transformer_eoy_raw.js'); ?>';
+		script.onload = function () {
+			if (window.TMRawLab) window.TMRawLab.init();
+		};
+		document.body.appendChild(script);
+	}
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (entries) {
+			if (entries.some(function (e) { return e.isIntersecting; })) {
+				io.disconnect();
+				load();
+			}
+		}, { rootMargin: '900px' });
+		blocks.forEach(function (b) { io.observe(b); });
+	} else {
+		load();
+	}
+	document.addEventListener('click', function (event) {
+		if (event.target.closest && event.target.closest('#tm-raw-lab, #tm-residual-music')) load();
+	}, true);
+})();
+</script>
+				</div>
 			</section>
 </div>
+
 <div class="optional md" data-headline="Before the Transformer">
 Long before the Transformer, sequence models were recurrent. An encoder read a sentence one token at a time into a single fixed-length vector, and a decoder generated the translation from that vector alone. \cite[Bahdanau et al. (2014)]{bahdanau2014} attacked that bottleneck: their decoder could look back at every encoder state and learn a soft alignment, so the relevant source words changed at each output step (\cite[Bahdanau et al., 2014]{bahdanau2014}). This was attention before it had a Transformer to live in.
 </div>

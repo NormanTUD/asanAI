@@ -7,7 +7,7 @@
 <meta name="description" content="Ein interaktives Observatorium: Wie aus der realen Welt ein inneres Modell wird — mit Spencer-Browns Unterscheidung, Newmans willkürlichen Isomorphismen, Taxonomie und Ontologie, Poincaré-Räumen und HoTT.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>/* ============================================================
    Die innere Welt — Observatorium
@@ -132,6 +132,9 @@ p{margin-top:12px;color:#d5cee2}
 .world-panel{position:relative; z-index:4; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:12px}
 .world-frame{position:relative; width:100%; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 24px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(246,197,111,.08); transition:box-shadow .4s,filter .4s}
 .world-frame.dim{filter:saturate(.65) brightness(.78)}
+.world-frame{transition:box-shadow .4s,filter .4s,opacity .22s}
+.world-frame.switching{opacity:.42}
+.world-frame.whole{box-shadow:0 0 0 1px rgba(246,197,111,.32),0 0 82px rgba(179,147,255,.18),0 24px 70px rgba(0,0,0,.5)}
 .world-frame img{width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; filter:saturate(.95) contrast(1.04) brightness(.93)}
 .world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 48%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.06),rgba(5,4,10,.26))}
 .world-boxes{position:absolute; inset:0; z-index:3}
@@ -258,6 +261,11 @@ footer b{color:var(--muted)}
 @keyframes auraPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
 @keyframes headBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
 @keyframes innerPulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+.obs-stage::before{animation:stageAura 24s ease-in-out infinite}
+@keyframes stageAura{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.8;transform:scale(1.025)}}
 </style>
 </head>
 <body>
@@ -267,7 +275,7 @@ footer b{color:var(--muted)}
     <div class="kicker"><i></i> Ein interaktives Observatorium</div>
     <h1>Die <em>innere</em><br>Welt.</h1>
     <p class="lede">Die Welt da draußen ist zu groß, zu interconnected, zu viel. Im Kopf wird daraus eine Struktur, die man fassen kann: ein Rauspicken, ein Name, eine Linie, eine Taxonomie, eine Ontologie — und die Frage, warum diese Zuordnung niemals selbstverständlich ist.</p>
-    <p class="hero-note">Kein Gehirn, kein Gore. Nur ein Kopf, ein Feld aus Aktivierung, eine reale Szene — und ein Graph, der sich bewegt, wenn du hinsiehst.</p>
+    <p class="hero-note">Nur ein Kopf, ein Feld aus Aktivierung, eine reale Szene — und ein Graph, der sich bewegt, wenn du hinsiehst.</p>
     <div class="hero-actions">
       <a class="btn" href="#observatory">Das Observatorium öffnen</a>
       <a class="btn ghost" href="#notizen">Die Ideen dahinter</a>
@@ -276,7 +284,7 @@ footer b{color:var(--muted)}
       <span><b>1928</b>Newman</span>
       <span><b>1969</b>Spencer-Brown</span>
       <span><b>2013</b>HoTT</span>
-      <span><b>1</b>Kopf, kein Gehirn</span>
+      <span><b>1</b>Kopf als Kontur</span>
     </div>
   </div>
 </header>
@@ -332,13 +340,13 @@ footer b{color:var(--muted)}
           <path class="head-line" d="M300 60 C185 60 85 160 85 285 C85 385 135 462 200 510 C165 552 135 625 128 720 L472 720 C465 625 435 552 400 510 C465 462 515 385 515 285 C515 160 415 60 300 60 Z"/>
           <path class="head-innerline" d="M160 288 C160 175 215 108 300 92 C385 108 440 175 440 288"/>
         </svg>
-        <canvas id="mind-canvas"></canvas>
+        <canvas id="mind-canvas" role="img" aria-label="Innerer Graph: Taxonomie und Ontologie als bewegtes Aktivierungsmuster"></canvas>
         <div class="head-label">KOPF · angedeutet</div>
         <div class="head-hint" id="head-hint">Die innere Struktur beginnt zu atmen.</div>
       </div>
     </div>
 
-    <canvas id="suture-canvas"></canvas>
+    <canvas id="suture-canvas" aria-hidden="true"></canvas>
   </div>
 
   <div class="obs-caption">
@@ -421,9 +429,9 @@ footer b{color:var(--muted)}
       <p>Eine Struktur \(W=(D,R_W)\) und eine Menge \(C\) mit \(|C|=|D|\): Jede Bijektion \(f:C\to D\) definiert eine passende Relation \(R=f^*R_W\). Die Struktur sagt nur, dass es genug Elemente gibt — nicht, welches Weltobjekt welche Rolle spielt. Erst ein Anker (im Sinne einer R-Eigenschaft) bindet.</p>
     </div>
     <div class="card">
-      <div class="eyebrow">Kopf, nicht Gehirn</div>
-      <h3>Aktivierung ohne Anatomie</h3>
-      <p>Der Kopf bleibt eine Kontur. Was innen schwebt, ist ein Graph aus Punkten, Kanten und Attraktoren — eine Metapher für Aktivierungsmuster, nicht für Hirnregionen. Kein Blut, keine Schnitte, keine Organe.</p>
+      <div class="eyebrow">Kopf, als Kontur</div>
+      <h3>Aktivierung als Muster</h3>
+      <p>Der Kopf bleibt eine Kontur. Was innen schwebt, ist ein Graph aus Punkten, Kanten und Attraktoren — eine Metapher für Aktivierungsmuster, nicht für biologische Struktur.</p>
     </div>
   </div>
 </section>
@@ -457,6 +465,8 @@ footer b{color:var(--muted)}
     </div>
   </div>
   <div class="note vi"><b>Ehrlich bleiben.</b> Eine kanonische, peer-reviewte „HoTT-Theorie des Bewusstseins“, die Gedanken buchstäblich als Homotopie-Typen beschreibt, konnten wir nicht verifizieren. Die Seite nutzt HoTT als <em>formale Linse</em> — nicht als etablierte Bewusstseinstheorie. Die stärksten echten Anschlüsse: Corfield zu Struktur und Begriffen, Thomas/Tsementzis/Angere zum Strukturalismus, Tsuchiya &amp; Saigo zur Yoneda-Beziehung, Prentner zur Topologie phänomenaler Räume, Manin zu neuronalen Codes und Homotopie-Typen.</div>
+  <div class="note mi"><b>Fast alles ist ein Graph.</b> Taxonomie = Baum; Ontologie = gerichteter Graph mit Kantenlabels; Zustandsmaschine = gerichteter Graph; Datenpipeline = DAG; Wissensgraph = Graph mit Typen; soziale/neuronale Netzwerke = gewichtete Graphen; Poincaré-Einbettung = Graph mit hyperbolischer Metrik. Die Animation zeigt nur einen kleinen Ausschnitt dieses Raums möglicher Strukturen.</div>
+  <div class="note co"><b>Zwei Präzisierungen.</b> (1) Die Ontologie-Kanten sind <em>Typrelationen</em> („Katze — sitzt auf — Stein“ als beobachtetes Muster), keine Allaussagen über jede Katze. (2) Der „Anker“ im Newman-Kapitel ist eine didaktische Analogie zur Kleiner’schen R-Eigenschaft: Kleiner definiert R-Eigenschaften über Erhaltungsprofile unter Variationen, nicht über ein einzelnes Merkmal wie Schnurrhaare.</div>
 </section>
 
 <section id="hott">
@@ -465,12 +475,15 @@ footer b{color:var(--muted)}
     <h2>Typen sind <em>Räume</em>. Identität ist ein <em>Pfad</em>.</h2>
     <p class="lead">HoTT liest Typen als Räume, Terme als Punkte und Identitätsbeweise als Pfade. Zwei Strukturen sind äquivalent, wenn es eine Bijektion gibt, die alle Relationen erhält — und Univalenz macht daraus eine Identität im Universum der Typen. Für die Animation heißt das: Der Graph ist nicht ein starres Bild, sondern ein Raum, in dem man von einer Organisation zur anderen gehen kann.</p>
   </div>
+  <div class="note vi"><b>Recherchebefund.</b> Eine kanonische, peer-reviewte Arbeit, die „Gedanken“ buchstäblich als Homotopie-Typen definiert und als Bewusstseinstheorie etabliert ist, ließ sich nicht verifizieren. Die Seite zeigt daher die belastbaren Bausteine — HoTT als Struktur-/Identitätssprache, Types-as-Concepts, Kategorientheorie des Bewusstseins (Yoneda), Topologie phänomenaler Räume — und markiert die HoTT-Bewegung als <em>Linse</em>, nicht als Ergebnis.</div>
+
   <div class="grid g2">
     <div class="card">
       <div class="eyebrow">Der visuelle Übersetzer</div>
       <h3>Was der Regler tut</h3>
       <p>Bei \(t=0\) siehst du die Taxonomie als radialen Baum. Bei \(t=1\) ein relationales Netzwerk aus Taxonomie- und Ontologiekanten. Dazwischen interpoliert die Seite Knotenpositionen und Kantengewichte. Das ist keine Formalisierung von HoTT — es ist eine Metapher für „Homotopie als stetiger Weg zwischen Strukturen“.</p>
       <p class="small muted">Formal: \(A\simeq B\) ist ein Typ; ein Term davon ist ein Pfad \(A=_U B\) (Univalenz). Die Seite zeigt den Pfad als Bewegung.</p>
+      <div class="note co"><b>Nicht verwechseln: HoTT ≠ HOTT.</b> <em>HoTT</em> = Homotopy Type Theory (Mathematik, Typen als Räume/Pfade). <em>HOTT/HOT</em> = Higher-Order Thought Theory (Bewusstseinstheorie: ein Zustand wird bewusst, wenn eine höherstufige Repräsentation/„Gedanke“ auf ihn gerichtet ist; Rosenthal, Lau &amp; Rosenthal 2011, Fleming 2020). Die Abkürzungen klingen gleich, meinen aber Verschiedenes. Die Seite nutzt HoTT als Strukturlinse; HOT ist eine eigene, etablierte Bewusstseinstheorie.</div>
       <div class="note cy"><b>„Gedanken als Typen“.</b> Am nächsten kommt der Nutzer-Intuition die <em>Types-as-Concepts</em>-Lesart (Ladyman &amp; Presnell) und Corfields „Vertical Unity of Concepts“: Begriffe sind Typen, die vertikal über Ebenen verbunden sind. Ein Gedanke ist dann kein Abbild, sondern ein Typ mit Pfaden und Umformungen — genau das, was der Regler sichtbar macht.</div>
     </div>
     <div class="card">
@@ -498,7 +511,7 @@ footer b{color:var(--muted)}
       <div class="eyebrow">Bild A · Weltfenster</div>
       <h3>Straße mit Mensch und Katze</h3>
       <p>COCO val2017, Bild-ID 375493, Datei <code>000000375493.jpg</code>. Lizenz: CC BY-SA 2.0 (COCO-Lizenz-ID 5). Annotationen: person, cat, bottle, fire hydrant, stop sign. Quelle: <a href="http://images.cocodataset.org/val2017/000000375493.jpg">images.cocodataset.org</a>; Flickr: <a href="http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg">farm1.staticflickr.com</a>.</p>
-      <p class="small muted">Die Boxen sind COCO-Ground-Truth, kein Live-YOLO. Die Katzenboxen wurden zu einer Katze zusammengefasst; ein Randfragment bleibt unberücksichtigt.</p>
+      <p class="small muted">Die Boxen sind COCO-Ground-Truth, kein Live-YOLO. Die Katzenboxen wurden zu einer Katze zusammengefasst; ein Randfragment bleibt unberücksichtigt. Der Fotograf ist in den COCO-Metadaten nicht enthalten; die Attribution erfolgt über Bild-ID, Quelle und Lizenz.</p>
     </div>
     <div class="card">
       <div class="eyebrow">Bild B · Weltfenster</div>
@@ -525,7 +538,7 @@ footer b{color:var(--muted)}
     <div class="card">
       <div class="eyebrow">Was diese Seite nicht ist</div>
       <h3>Grenzen</h3>
-      <p>Keine neurologische Simulation, keine Diagnose, kein Beweis für oder gegen Qualia. Die innere Welt ist eine <em>visuelle These</em>: dass Struktur, Auswahl und Referenz die interessanten Probleme sind — nicht die Frage, ob ein Graph „aussieht wie ein Gehirn“.</p>
+      <p>Keine neurologische Simulation, keine Diagnose, kein Beweis für oder gegen Qualia. Die innere Welt ist eine <em>visuelle These</em>: dass Struktur, Auswahl und Referenz die interessanten Probleme sind — nicht die Frage, ob ein Graph biologisch aussieht.</p>
       <p>Die ausführliche Recherche, der Nutzertext und die Bildentscheidungen stehen in <a href="innere_welt_findings.md">innere_welt_findings.md</a>. Verwandte Seiten: <a href="bewusstsein_second_stage.html">bewusstsein_second_stage.html</a> und <a href="kategorientheorie_patterns.html">kategorientheorie_patterns.html</a>.</p>
     </div>
   </div>
@@ -537,7 +550,7 @@ footer b{color:var(--muted)}
   <div class="wrap footer-grid">
     <div>
       <b>Die innere Welt — ein interaktives Observatorium</b><br>
-      Gebaut als Annäherung an eine visuelle Intuition: Welt → Unterscheidung → Kopf → Struktur → Newman → Raum → HoTT. Kein Gehirn, kein Gore, nur eine Kontur und ein Graph, der atmet.
+      Gebaut als Annäherung an eine visuelle Intuition: Welt → Unterscheidung → Kopf → Struktur → Newman → Raum → HoTT. Nur eine Kontur und ein Graph, der atmet.
       <p style="margin-top:10px">Formeln via KaTeX (CDN). Interaktionen laufen im Browser, ohne Framework. Bilder und Detektionen sind vorbereitet und quellenmarkiert.</p>
     </div>
     <div>
@@ -589,6 +602,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: 'Lebewesen', label: 'Lebewesen', parent: 'Objekt', depth: 1, branch: 'life', kind: 'category', reveal: 10.0 },
     { id: 'Pflanze', label: 'Pflanze', parent: 'Lebewesen', depth: 2, branch: 'life', kind: 'category', ghost: true, reveal: 7.6 },
     { id: 'Blume', label: 'Blume', parent: 'Pflanze', depth: 3, branch: 'life', kind: 'type', ghost: true, reveal: 7.6 },
+    { id: 'Rose', label: 'Rose', parent: 'Blume', depth: 4, branch: 'life', kind: 'type', ghost: true, reveal: 8.0 },
+    { id: 'Tulpe', label: 'Tulpe', parent: 'Blume', depth: 4, branch: 'life', kind: 'type', ghost: true, reveal: 8.0 },
+    { id: 'Baum', label: 'Baum', parent: 'Pflanze', depth: 3, branch: 'life', kind: 'type', ghost: true, reveal: 8.0 },
+    { id: 'Gras', label: 'Gras', parent: 'Pflanze', depth: 3, branch: 'life', kind: 'type', ghost: true, reveal: 8.0 },
     { id: 'Tier', label: 'Tier', parent: 'Lebewesen', depth: 2, branch: 'life', kind: 'category', reveal: 3.6 },
     { id: 'Säugetier', label: 'Säugetier', parent: 'Tier', depth: 3, branch: 'life', kind: 'category', reveal: 1.6 },
     { id: 'Katze', label: 'Katze', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 0.0 },
@@ -644,7 +661,7 @@ document.addEventListener("DOMContentLoaded", function () {
     { n: '05', title: 'Newman: die Zuordnung ist frei', dur: 7.0, text: 'Die innere Struktur bleibt; die Linien zwischen Weltobjekten und Rollen werden permutiert. 5! = 120 Bijektionen. Erst ein Anker (R-Eigenschaft) bindet eine Rolle an ein Merkmal.' },
     { n: '06', title: 'Räumlichkeit', dur: 7.5, text: 'Derselbe Graph, andere Metrik: gerade, auf einer gekrümmten Fläche, im Poincaré-Disk. Hyperbolische Räume halten tiefe Taxonomien platzsparend auseinander.' },
     { n: '07', title: 'HoTT: Strukturen sind Räume', dur: 10.0, text: 'Der Homotopie-Regler morpht die Taxonomie in ein Netzwerk. Ein Pfad zwischen zwei Typen ist ein Beweis ihrer Gleichheit; Univalenz: äquivalente Strukturen sind identisch. (HoTT als Linse, nicht als fertige Bewusstseinstheorie.)' },
-    { n: '08', title: 'Aktivierung, Loop, Kopf', dur: 6.5, text: 'Die Struktur atmet als Aktivierungsmuster. Ein Loop-Indikator zeigt Rückkopplung — die Loop-Hypothese ist eine Intuition, kein Beweis. Kein Gehirn, nur ein Kopf. Kein Qualia-Beweis für LLMs.' }
+    { n: '08', title: 'Aktivierung, Loop, Kopf', dur: 6.5, text: 'Die Struktur atmet als Aktivierungsmuster. Ein Loop-Indikator zeigt Rückkopplung — die Loop-Hypothese ist eine Intuition, kein Beweis. Ein Kopf, ein Graph — kein Qualia-Beweis für LLMs.' }
   ];
 
   // ------------------------------------------------------------ state
@@ -654,6 +671,7 @@ document.addEventListener("DOMContentLoaded", function () {
     auto: false,
     scene: 'A',
     selectedObject: null,
+    hoverObject: null,
     hoverNode: null,
     selectedNode: null,
     edgeMode: 'taxonomy',
@@ -664,7 +682,6 @@ document.addEventListener("DOMContentLoaded", function () {
     drawMode: false,
     pendingBox: null,
     customCount: 0,
-    loop: false,
     shuffled: false,
     lastTime: performance.now()
   };
@@ -833,7 +850,6 @@ document.addEventListener("DOMContentLoaded", function () {
     layoutLinear = computeRadialPositions('linear');
     layoutPoincare = computeRadialPositions('poincare');
     layoutNetwork = computeNetworkPositions(layoutLinear);
-    layoutLinear = computeRadialPositions('linear');
   }
 
   const nodeState = {};
@@ -922,6 +938,8 @@ document.addEventListener("DOMContentLoaded", function () {
       lab.className = 'wlabel';
       lab.textContent = o.label;
       b.appendChild(lab);
+      b.addEventListener('pointerenter', () => { state.hoverObject = o.id; });
+      b.addEventListener('pointerleave', () => { if (state.hoverObject === o.id) state.hoverObject = null; });
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         const keepId = o.id;
@@ -942,7 +960,6 @@ document.addEventListener("DOMContentLoaded", function () {
   function syncBoxSelection() {
     Array.from(dom.worldBoxes.querySelectorAll('.wbox')).forEach(b => {
       const o = activeObjects().find(x => x.id === b.dataset.id);
-      const nodeId = state.mapping[b.dataset.id] || (o && o.node);
       b.classList.toggle('selected', b.dataset.id === state.selectedObject);
       b.classList.toggle('hidden', false);
     });
@@ -952,7 +969,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!SCENES[id]) return;
     state.scene = id;
     state.selectedObject = null;
+    state.shuffled = false;
+    cancelDraw();
     resetMappingForScene(id);
+    dom.worldFrame.classList.add('switching');
+    setTimeout(() => dom.worldFrame.classList.remove('switching'), 220);
     renderScene();
     syncControls();
     updateHints();
@@ -986,9 +1007,11 @@ document.addEventListener("DOMContentLoaded", function () {
     opts = opts || {};
     const n = clamp(i, 0, CHAPTERS.length - 1);
     state.chapter = n;
+    cancelDraw();
     state.chapterStart = performance.now();
     if (!opts.keepDefaults) applyChapterDefaults();
     const ch = CHAPTERS[n];
+    dom.worldFrame.classList.toggle('whole', n === 4);
     dom.chapterNum.textContent = ch.n;
     dom.chapterTitle.textContent = ch.title;
     dom.chapterText.textContent = ch.text;
@@ -1184,6 +1207,13 @@ document.addEventListener("DOMContentLoaded", function () {
     drawing.y1 = clamp((e.clientY - r.top) / r.height, 0, 1);
     updateDrawRect();
   });
+  function cancelDraw() {
+    state.drawMode = false; state.pendingBox = null;
+    dom.drawLayer.hidden = true; dom.drawLayer.innerHTML = '';
+    dom.worldFrame.classList.remove('draw-mode');
+    if (dom.drawForm) dom.drawForm.classList.remove('on');
+  }
+
   function updateDrawRect() {
     if (!drawing) return;
     const x = Math.min(drawing.x0, drawing.x1), y = Math.min(drawing.y0, drawing.y1);
@@ -1332,6 +1362,35 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     ctx.restore();
 
+    // empty-head seed: a quiet orbital core before anything is picked out
+    if (state.chapter < 2) {
+      ctx.save();
+      ctx.translate(headCX, headCY);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, headR * (0.20 + i * 0.11), headR * (0.12 + i * 0.075), (REDUCED ? 0 : time * (i % 2 ? -0.08 : 0.12)) + i * 0.7, 0, TAU);
+        ctx.strokeStyle = 'rgba(114,227,242,' + (0.14 - i * 0.035) + ')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      const pulse = REDUCED ? 0 : Math.sin(time * 1.4) * 2;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 38 + pulse);
+      g.addColorStop(0, 'rgba(246,197,111,.5)');
+      g.addColorStop(0.35, 'rgba(114,227,242,.16)');
+      g.addColorStop(1, 'rgba(114,227,242,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 38 + pulse, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0, TAU);
+      ctx.fillStyle = 'rgba(246,197,111,.9)';
+      ctx.shadowColor = 'rgba(246,197,111,.8)';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.restore();
+    }
+
     // curved mesh
     if (state.homotopy <= 0.001 && state.layout === 'curved') {
       const t = now * 0.001;
@@ -1354,8 +1413,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ctx.stroke();
         ctx.beginPath();
         for (let j = 0; j < N; j++) {
-          const v = -1 + 2 * i / (N - 1);
-          const X = u * 0.94, Y = v * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
+          const uu = -1 + 2 * j / (N - 1);
+          const vv = -1 + 2 * i / (N - 1);
+          const X = uu * 0.94, Y = vv * 0.94, Z = 0.55 * (X * X - Y * Y * 0.9);
           const p = curvedProject(X, Y, Z, ry, rx);
           const sx = headCX + p.x * headR, sy = headCY + p.y * headR;
           if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
@@ -1526,6 +1586,18 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.beginPath();
       ctx.arc(p.x, p.y, rad * 4.2, 0, TAU);
       ctx.fill();
+      if (hover || selected) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad + 6, 0, TAU);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha * (selected ? 0.55 : 0.32);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.lineDashOffset = REDUCED ? 0 : time * 12;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = alpha;
+      }
       // main orb
       ctx.beginPath();
       ctx.arc(p.x, p.y, rad, 0, TAU);
@@ -1618,7 +1690,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const ny = rects.head.top + headCY + ns.gy * headR;
       const destNode = nodeById(nodeId);
       const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
-      const selected = state.selectedObject === o.id;
+      const selected = state.selectedObject === o.id || state.hoverObject === o.id;
       const dim = state.chapter === 3 ? 0.35 + 0.65 * smooth(age / 10) : 1;
       let alpha = (selected ? 0.92 : 0.42) * ns.alpha * dim;
       if (state.chapter === 5) alpha = Math.max(alpha, 0.68);

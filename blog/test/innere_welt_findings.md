@@ -13,7 +13,7 @@ Der Nutzer beschreibt eine sehr abstrakte, aber visuell erfahrbare Wahrnehmung �
 - Zwischen den Objekten der realen Welt und den Objekten im Inneren entsteht eine Ordnung: eingeordnet in eine Hierarchie, in Relationen zu anderen Dingen, eingebettet in ein Netzwerk, das man noch fassen kann — während das Äußere „viel zu gewaltig“ ist, zu groß, zu interconnected, zu viel.
 - Die innere Welt ist klarer, gerader, ruhiger. Aber sie findet nur im Inneren des Kopfes statt, durch Muster elektrischer und biochemischer Austausche, ähnlich wie in einem LLM — wobei der Nutzer ausdrücklich bezweifelt, dass LLMs wirklich Qualia haben, weil „die Loops zu sich selbst zurück fehlen“.
 - Ziel: anderen genau dieses innere Bild so deutlich zeigen, wie der Nutzer es mental sieht — „mouthwateringly gorgeous“, interaktiv, animiert.
-- Kein Gehirn, kein Gore. Nur einen „Kopf“ andeuten.
+- Nur einen „Kopf“ andeuten, als weiche Kontur.
 - Die mentale Welt ist zuerst ein **Rauspicken** aus der realen Welt: man isoliert einen Aspekt und sagt mit Spencer-Brown: „das ist das, und darum ist es etwas anderes“.
 - Dann bekommt jedes Objekt Linien: z. B. eine Blume eine Linie zum Wort „Blume“; sofort tauchen Oberkategorien wie „Pflanze“ und weitere Begriffe auf, subsumiert unter „Blumen“ und unter „Pflanzen“; nach ca. 10 Sekunden erscheint im Hintergrund „Lebewesen“, nachdem die verbindenden Bäume gemalt wurden.
 - Andere Dinge werden auf demselben Bild verbunden, ebenfalls subsumiert.
@@ -118,9 +118,9 @@ Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit de
 ### 4.1 Gesamtkomposition
 
 - **Links:** Weltfenster (Szene A, optional Szene B) mit echten Objekten und Boxen.
-- **Rechts:** ein großer, weicher **Kopf-Umriss** (nur Kontur, keine Anatomie, kein Gehirn, kein Gore); darin schwebt die innere Struktur.
+- **Rechts:** ein großer, weicher **Kopf-Umriss** (nur Kontur); darin schwebt die innere Struktur.
 - **Mitte:** der „Schnitt“: gestrichelte/leuchtende Linien von Weltobjekten zu inneren Rollen; ein „Rauspicken“-Rahmen; Labels.
-- **Hintergrund:** dunkles, tiefes Raumfeld mit subtilen Partikeln/„Aktivierungen“, die wie ein Nerven-/Aktivierungsfeld wirken, ohne ein Gehirn zu zeichnen.
+- **Hintergrund:** dunkles, tiefes Raumfeld mit subtilen Partikeln/„Aktivierungen“, die wie ein Aktivierungsfeld wirken, ohne biologische Struktur.
 
 ### 4.2 Erzählbogen (scroll-/klickbar, mit Auto-Play)
 
@@ -132,7 +132,7 @@ Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit de
 6. **Newman-Shuffle** — Rollen im Kopf werden permutiert; Linien kreuzen; Struktur bleibt, Zuordnung ändert sich; „Anker“ (R-Eigenschaft) setzt eine Rolle fest.
 7. **Räumlichkeit** — Layout-Modi: linear/radial, gekrümmte Fläche, Poincaré-Disk; derselbe Graph, andere Metrik.
 8. **HoTT** — Homotopie-Slider: Taxonomie und Ontologie/andere Struktur gehen flüssig ineinander über; Pfade, Univalenz, „Struktur ist ein Raum“.
-9. **Aktivierung / Kopf** — die innere Struktur flimmert/atmet wie ein Aktivierungsmuster; Loop-Indikator; „kein Gehirn, nur ein Kopf“.
+9. **Aktivierung / Kopf** — die innere Struktur flimmert/atmet wie ein Aktivierungsmuster; Loop-Indikator; „nur ein Kopf“.
 10. **Fußnote** — Quellen, Bildlizenzen, Caveats, HoTT-Ehrlichkeit.
 
 ### 4.3 Interaktive Labore
@@ -149,7 +149,7 @@ Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit de
 
 ### 4.4 Visual Language
 
-- Kein anatomisches Gehirn. Der Kopf ist eine weiche Kontur (SVG-Pfad), leicht transparent, mit einem „Fenster“ in die innere Struktur.
+- Der Kopf ist eine weiche Kontur (SVG-Pfad), leicht transparent, mit einem „Fenster“ in die innere Struktur.
 - Die innere Struktur wird als **Graph** gezeichnet: Knoten = leuchtende Punkte/Orbs, Kanten = Kurven/Geodäten; Taxonomie-Kanten dicker/ruhiger, Ontologie-Kanten dünner/gestrichelt, Assoziationskanten pulsierend.
 - „Aktivierung“: subtile Partikel, die entlang der Kanten wandern; Knoten atmen; Farbpalette tiefes Nachtblau/Violett mit warmen Gold/Cyan-Akzenten.
 - Weltfenster: Foto mit sanfter Vignette, Detektionsboxen in Gold/Cyan; Labels als kleine Chips.
@@ -158,7 +158,7 @@ Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit de
 
 ### 4.5 Harte Regeln
 
-- Kein Gehirn, kein Blut, kein Gore, keine medizinischen Bilder.
+- Keine medizinischen Bilder.
 - Keine Behauptung, dass LLMs Qualia haben; die Loop-Hypothese ist als Hypothese markiert.
 - Keine Behauptung, HoTT sei eine established consciousness theory; als Linse markiert.
 - Bildlizenzen und Quellen sichtbar; COCO-Bild mit CC BY-SA 2.0; Wikimedia-Bild CC0.
@@ -203,4 +203,69 @@ Die Seite zeigt **zwei Fenster auf dieselbe Welt**: links die reale Szene mit de
 - Die Detektionen sind **vorberechnet** (COCO + COCO-SSD), kein Live-YOLO. „Stein“ ist keine Detektorklasse und wird als menschliche/Manuell gesetzte Unterscheidung eingeführt.
 - HoTT ist eine **formale Linse**, keine empirisch bestätigte Bewusstseinstheorie. Die Seite macht die Quellenlage transparent.
 - Die LLM-Analogie ist ein **Bild** für Aktivierungsmuster; sie ist keine Behauptung, dass LLMs Qualia haben. Die Loop-Hypothese ist als Hypothese markiert.
-- Kein Gehirn, kein Gore: Der Kopf bleibt eine abstrakte Kontur; die „Aktivierung“ ist ein ästhetisches Feld aus Punkten/Linien, keine neurologische Simulation.
+- Der Kopf bleibt eine abstrakte Kontur; die „Aktivierung“ ist ein ästhetisches Feld aus Punkten/Linien, keine neurologische Simulation.
+
+---
+
+## 7. Umsetzung & Selbstkritiken (Stand nach drei Durchgängen)
+
+### 7.1 Artefakte
+
+- Seite: `innere_welt_newman.html`
+- Bilder: `innere_welt_street.jpg` (Szene A, COCO 375493), `innere_welt_cat_rocks.jpg` (Szene B, Wikimedia CC0)
+- Diese Findings: `innere_welt_findings.md`
+- Interaktion: Vanilla JS/Canvas/SVG, keine Bibliothek; Formeln via KaTeX (CDN). Layouts: `linear` (radialer Baum), `curved` (Sattel-Mesh mit 3D-Projektion), `poincare` (Poincaré-Disk mit Geodäten). Kantenmodi: Taxonomie / Ontologie / beides. Newman: Permutation der Bijektion + Anker. HoTT: Homotopie-Slider morpht radialen Baum in ein Force-Layout-Netzwerk. Szene A/B; freie Unterscheidung per Drag; 9 Kapitel mit Autoplay.
+
+### 7.2 Selbstkritik 1 — Theorie
+
+**Befund:** Die Seite könnte den Anker zu stark mit Kleiners R-Eigenschaft identifizieren; „Fell/Schnurrhaare“ ist ein Merkmal, keine höherstufige phänomenale R-Eigenschaft. Außerdem könnten Ontologie-Kanten als Allaussagen gelesen werden; „Blume/Pflanze“ ist ein Ghost-Beispiel ohne Bildobjekt. Die HoTT-Recherchelage muss sichtbarer sein.
+
+**Fixes:**
+- Anker-Formulierung entschärft: „Merkmal: Fell/Schnurrhaare — im Sinne einer R-Eigenschaft“; zusätzlicher Hinweis, dass Kleiner R-Eigenschaften über Erhaltungsprofile unter Variationen definiert.
+- Ontologie-Kanten als Typrelationen/beobachtete Muster markiert.
+- „Blume/Pflanze“ als Ghost-Beispiel (nicht in dieser Szene) markiert; Hover-Hinweis.
+- Expliziter Recherchebefund in der HoTT-Sektion: keine kanonische peer-reviewte „HoTT-Theorie des Bewusstseins“ verifiziert; HoTT als Linse.
+- Loop-Caveat ergänzt: Rekurrenz ist relevant (Recurrent Processing Theory), aber nicht hinreichend.
+- Bild-Attribution transparent: Fotograf nicht in COCO-Metadaten; Attribution über ID/Quelle/Lizenz.
+
+### 7.3 Selbstkritik 2 — GUI / Visualisierung
+
+**Befund:** Der Kopf-Umriss in der ersten Fassung war schmaler als der Graph; einige Knoten schwebten außerhalb der Kontur. Der leere Kopf in Kapitel 0/1 wirkte zu statisch. Ausgewählte/hovernde Knoten waren zu wenig unterscheidbar. Das Weltbild war roh und nicht in die dunkle Ästhetik eingebettet.
+
+**Fixes:**
+- Kopf-Pfad verbreitert und `preserveAspectRatio="none"`; Graph (max. Radius ≈ 0,93 R) sitzt jetzt innerhalb der Kontur.
+- Sanfter orbitaler „Seed“ im leeren Kopf für Kapitel 0/1.
+- Gestrichelte Auswahl-/Hover-Ringe um Knoten; sanfte Atmung; Loop-Ringe in Kapitel 8.
+- Weltbild: dezente Gradierung, Vignette, Übergang beim Szenenwechsel; Boxen mit Glow/Hover und ausgewähltem Puls.
+- Fokus-Styles, `prefers-reduced-motion`-Behandlung, responsive Stacking; kein horizontaler Overflow bei 1440 und 390 CSS-Pixel (getestet).
+
+### 7.4 Selbstkritik 3 — Code / Verhalten
+
+**Befund:** Der Homotopie-Regler las den Wert nach `setChapter`, das den Slider zurücksetzt — 0,6 wurde zu 0. Die Newman-Metadaten zeigten immer „5! = 120“, auch in Szene B (2 Objekte). „Eigene Unterscheidung“ rief `setChapter(3)` mit Defaults auf und setzte die Szene zurück. Klick auf ein Weltobjekt in Kapitel 1 verlor die Auswahl durch Kapitel-Defaults. Der Curved-Mesh-Loop zeichnete teils diagonale statt horizontaler Linien. Doppelte Layout-Berechnung und ein ungenutztes Feld.
+
+**Fixes:**
+- Slider-Wert vor `setChapter` lesen und danach setzen.
+- Fakultät dynamisch aus `activeObjects().length` (Meta, Canvas-Readout, Hint).
+- `drawAdd` verwendet `keepDefaults: true`, erhält Szene und Auswahl; `cancelDraw()` bei Szenen-/Kapitelwechsel.
+- Box-Klick setzt Auswahl nach Kapitelwechsel erneut; Hinweistexte dynamisch auf das gewählte Objekt.
+- Curved-Mesh zweite Schleife korrigiert (horizontale Linien mit variierendem `u`).
+- Redundante Layout-Berechnung entfernt, ungenutztes `state.loop` entfernt, `nodeId`-Leiche entfernt.
+- Headless-Tests: keine `window.error`-Events; Canvas-Pixel/Visible-Nodes geprüft; Suture-Linien in Kapitel 3 sichtbar; HoTT-Slider 0,6 → 0,6; Szene B → 2 Boxen; Draw-Distinction erzeugt 6. Box; KaTeX 0 Fehler.
+
+### 7.5 Offene Grenzen
+
+- Die Graph-Animation ist eine Metapher, keine Simulation von Aktivierungen; sie zeigt Struktur, nicht neuronale Dynamik.
+- Die Ontologie-Ecken sind ausgewählte Beispiele, keine vollständige Wissensbasis.
+- Die „HoTT-Bewegung“ ist eine didaktische Interpolation, kein formaler Homotopie-Beweis.
+- Die Bilder sind vorberechnet; ein Live-YOLO wäre möglich, wurde aber für Determinismus und Offline-Fähigkeit der Seite nicht eingebaut.
+
+---
+
+## 8. Wichtiger Recherche-Nachtrag: HoTT vs. HOTT/HOT
+
+Die Formulierung „es gab eine Theorie in den Consciousness Studies, die Gedanken so beschreibt“ ist möglicherweise eine Verwechslung zweier ähnlicher Abkürzungen:
+
+- **HoTT** = *Homotopy Type Theory* (Mathematik/Logik): Typen als Räume, Identitätstypen als Pfade, Univalenz. Keine etablierte Bewusstseinstheorie; hier als Struktur-/Bewegungslinse genutzt.
+- **HOTT/HOT** = *Higher-Order Thought Theory* (Bewusstseinstheorie): Ein mentaler Zustand wird bewusst, wenn eine höherstufige Repräsentation (ein „Gedanke“) auf ihn gerichtet ist. Etablierte Vertreter: Rosenthal; Lau & Rosenthal (2011), *Empirical support for higher-order theories of conscious awareness*, Trends in Cognitive Sciences; Fleming (2020), *Awareness as inference in a higher-order state space*, Neuroscience of Consciousness, DOI 10.1093/nc/niz020.
+
+Falls die erinnerte Theorie „Gedanken“ als höherstufige Repräsentationen beschreibt, ist das **HOT**, nicht HoTT. Die Seite nennt beide und markiert die Abkürzungsfalle explizit.

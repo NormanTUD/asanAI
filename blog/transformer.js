@@ -3370,6 +3370,7 @@ function _renderDeferredPreAttentionVisualizations(payload) {
 
 function _runFullTransformerVisualization(payload) {
 	if (!payload) return;
+	window.__tmFullVizLastPayload = payload;
 	_renderDeferredPreAttentionVisualizations(payload);
 	window.__tmCollectLayerTrace = true;
 	try {

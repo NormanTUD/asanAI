@@ -1,6 +1,8 @@
 window.onresize = () => {
 	document.querySelectorAll('.js-plotly-plot').forEach(el => {
-		Plotly.Plots.resize(el);
+		try {
+			if (el.offsetParent !== null) Plotly.Plots.resize(el);
+		} catch (e) { /* hidden or disposed plot */ }
 	});
 	if(typeof restart_fcnn === 'function') restart_fcnn(1);
 };

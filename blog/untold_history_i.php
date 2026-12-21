@@ -126,6 +126,25 @@ The synthesis — the recognition that **light + green tissue + CO₂ → O₂**
 
 This is the chain that makes a food chain possible. Plants, the only large-scale organisms that can fix inorganic carbon into organic compounds using sunlight, are the entry point of the **carbon cycle**: every calorie in every animal's body is, ultimately, sunlight that a plant captured and stored as chemical energy. The CO₂ that animals exhale by burning that energy returns to the atmosphere for the plants to fix again, completing a loop that has been running for at least three and a half billion years. Strip plants out of the system and the loop closes down; strip the atmosphere out and the plants have no carbon to fix; strip the magnetic field out and the atmosphere itself is stripped away by the solar wind within a few hundred million years. None of the three alone is sufficient; all three together are necessary.
 
+### The Moon, Jupiter, and the Shielding Myth
+
+The Moon and the giant planets are routinely called Earth's bodyguards. The evidence is more interesting: the Moon steadied our tilt and stirred the tides, while Jupiter filters some impactors and feeds others into the inner Solar System.
+
+**The Moon: a stabiliser, not a shield.** Born in the giant impact described above, the Moon raises gravitational tides on Earth and steadies its axial tilt. \citeauthor{laskar1993obliquity} found that the present obliquity remains within about ±1.3° of its 23.3° mean, whereas a moonless Earth could enter a chaotic zone spanning nearly 0° to 85° (\cite[Laskar et al., 1993]{laskar1993obliquity}). Later simulations with an improved model found smaller but still substantial moonless variations of roughly 20–25° (\cite[Lissauer et al., 2012]{lissauer2012moonless}); the Moon is therefore a major climate stabiliser rather than a simple switch between life and no life. Earth's tidal rhythmites also record the lunar brake: around 620 million years ago a year held about 400 solar days, compared with 365 today (\cite[Williams, 2000]{williams2000rotation}). Stronger early tides produced wet–dry cycles on tidal flats, a proposed setting for concentrating and joining prebiotic molecules (\cite[Lathe, 2004]{lathe2004tidal}), though this remains a hypothesis, not a demonstrated origin of life. The Moon itself is far too small and distant to intercept a meaningful share of asteroids aimed at Earth.
+
+**Jupiter: filter, not wall.** The popular image of Jupiter as a cosmic vacuum cleaner is only half true. Numerical integrations show that a Jupiter-like planet can significantly enhance the impact rate of main-belt asteroids on Earth (\cite[Horner and Jones, 2008]{hornerjones2008asteroids}) and can greatly increase the flux from Centaurs and short-period comets (\cite[Horner and Jones, 2009]{hornerjones2009centaurs}). For long-period comets from the Oort cloud, by contrast, a Jupiter-mass planet lowers the impact rate, and the flux is greatest when no giant planet is present (\cite[Horner et al., 2010]{hornerjones2010oort}). Jupiter is therefore a filter: it deflects some comets outward, sends others inward with its resonances, and helps deliver asteroids from the belt. Giant-planet migration also caused early bombardment: a destabilised E-belt beyond Mars produced about 70 Chicxulub-sized or larger craters on Earth and 4 on the Moon between 1.7 and 3.7 billion years ago in one model (\cite[Bottke et al., 2012]{bottke2012archaean}).
+
+<div class="image-row">
+    <figure>
+        <img src="fullmoon2010.jpg" alt="Full Moon photographed from Earth, showing dark maria and bright cratered highlands" />
+        <figcaption class="md">The \citealternativetitle{img_fullmoon2010} (Gregory H. Revera, CC BY-SA 3.0): the Moon, Earth's stabilising tidal partner and the scar of a giant impact. Source: \citeauthor{img_fullmoon2010}, \citeyear{img_fullmoon2010}, \citealternativetitle{img_fullmoon2010}, Wikimedia Commons.</figcaption>
+    </figure>
+    <figure>
+        <img src="jupiter_hubble2014.jpg" alt="Full-disc Hubble image of Jupiter showing its banded atmosphere and Great Red Spot" />
+        <figcaption class="md">The \citealternativetitle{img_jupiter_hubble2014} (NASA, ESA, and A. Simon, Goddard Space Flight Center; public domain): Jupiter, whose gravity perturbs asteroid and comet orbits in both directions. Source: \citeauthor{img_jupiter_hubble2014}, \citeyear{img_jupiter_hubble2014}, \citealternativetitle{img_jupiter_hubble2014}, Wikimedia Commons.</figcaption>
+    </figure>
+</div>
+
 ### The Development of Life
 
 The origin of life on Earth remains one of the most profound questions in science. The trajectory from the first self-replicating molecule to the human brain that wrote the Transformer paper spans roughly 4 billion years, and each milestone in that trajectory is a *displaced prerequisite*: a biological fact that no one intended to contribute to computation, yet without which no substrate for thought, no eye to read a screen, and no hand to type a prompt would exist.

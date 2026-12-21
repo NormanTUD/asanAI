@@ -19427,6 +19427,104 @@ window.bibData = {
 		alternativetitle: "K–Pg boundary iridium anomaly"
 	},
 
+	/* The Moon, Jupiter, and the shielding myth (untold_history_i.php) */
+	"laskar1993obliquity": {
+		title: "Stabilization of the Earth's obliquity by the Moon",
+		author: "J. Laskar, F. Joutel, P. Robutel",
+		year: 1993,
+		journal: "Nature",
+		volume: 361,
+		pages: "615–617",
+		url: "https://doi.org/10.1038/361615a0",
+		alternativetitle: "Laskar et al., Nature 361 (1993)"
+	},
+	"lissauer2012moonless": {
+		title: "Obliquity variations of a moonless Earth",
+		author: "Jack J. Lissauer, Jason W. Barnes, John E. Chambers",
+		year: 2012,
+		journal: "Icarus",
+		volume: 217,
+		pages: "77–87",
+		url: "https://doi.org/10.1016/j.icarus.2011.10.013",
+		alternativetitle: "Lissauer et al., Icarus 217 (2012)"
+	},
+	"williams2000rotation": {
+		title: "Geological constraints on the Precambrian history of Earth's rotation and the Moon's orbit",
+		author: "George E. Williams",
+		year: 2000,
+		journal: "Reviews of Geophysics",
+		volume: 38,
+		pages: "37–59",
+		url: "https://doi.org/10.1029/1999RG900016",
+		alternativetitle: "Williams, Reviews of Geophysics 38 (2000)"
+	},
+	"lathe2004tidal": {
+		title: "Fast tidal cycling and the origin of life",
+		author: "Richard Lathe",
+		year: 2004,
+		journal: "Icarus",
+		volume: 168,
+		pages: "18–22",
+		url: "https://doi.org/10.1016/j.icarus.2003.10.018",
+		alternativetitle: "Lathe, Icarus 168 (2004)"
+	},
+	"hornerjones2008asteroids": {
+		title: "Jupiter – friend or foe? I: The asteroids",
+		author: "J. Horner, B. W. Jones",
+		year: 2008,
+		journal: "International Journal of Astrobiology",
+		volume: 7,
+		pages: "251–261",
+		url: "https://doi.org/10.1017/S1473550408004187",
+		alternativetitle: "Horner and Jones, IJA 7 (2008)"
+	},
+	"hornerjones2009centaurs": {
+		title: "Jupiter – friend or foe? II: the Centaurs",
+		author: "J. Horner, B. W. Jones",
+		year: 2009,
+		journal: "International Journal of Astrobiology",
+		volume: 8,
+		pages: "75–80",
+		url: "https://doi.org/10.1017/S1473550408004357",
+		alternativetitle: "Horner and Jones, IJA 8 (2009)"
+	},
+	"hornerjones2010oort": {
+		title: "Jupiter – friend or foe? III: the Oort cloud comets",
+		author: "J. Horner, B. W. Jones, J. Chambers",
+		year: 2010,
+		journal: "International Journal of Astrobiology",
+		volume: 9,
+		pages: "1–10",
+		url: "https://doi.org/10.1017/S1473550409990346",
+		alternativetitle: "Horner et al., IJA 9 (2010)"
+	},
+	"bottke2012archaean": {
+		title: "An Archaean heavy bombardment from a destabilized extension of the asteroid belt",
+		author: "William F. Bottke, David Vokrouhlický, David Minton, David Nesvorný, Alessandro Morbidelli, Ramon Brasser, Bruce Simonson, Harold F. Levison",
+		year: 2012,
+		journal: "Nature",
+		volume: 485,
+		pages: "78–81",
+		url: "https://doi.org/10.1038/nature10967",
+		alternativetitle: "Bottke et al., Nature 485 (2012)"
+	},
+	"img_fullmoon2010": {
+		title: "Full Moon (2010)",
+		author: "Gregory H. Revera",
+		year: 2010,
+		url: "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg",
+		license: "CC BY-SA 3.0",
+		alternativetitle: "Full Moon (Gregory H. Revera, CC BY-SA 3.0)"
+	},
+	"img_jupiter_hubble2014": {
+		title: "Jupiter and its shrunken Great Red Spot",
+		author: "NASA, ESA, and A. Simon (Goddard Space Flight Center)",
+		year: 2014,
+		url: "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
+		license: "Public domain",
+		alternativetitle: "Jupiter (Hubble, 2014)"
+	},
+
 	/* Memory as a technology — mnemonics / the memory palace (memorypalace.php) */
 	"methodofloci": {
 		title: "Method of loci (memory palace)",

@@ -16194,6 +16194,66 @@
    "year": "n.d.",
    "url": "https://commons.wikimedia.org/wiki/File:Cretaceous_paleogene_iridium_anomaly_3.png"
   },
+  "laskar1993obliquity": {
+   "title": "Stabilization of the Earth's obliquity by the Moon",
+   "author": "J. Laskar, F. Joutel, P. Robutel",
+   "year": "1993",
+   "url": "https://doi.org/10.1038/361615a0"
+  },
+  "lissauer2012moonless": {
+   "title": "Obliquity variations of a moonless Earth",
+   "author": "Jack J. Lissauer, Jason W. Barnes, John E. Chambers",
+   "year": "2012",
+   "url": "https://doi.org/10.1016/j.icarus.2011.10.013"
+  },
+  "williams2000rotation": {
+   "title": "Geological constraints on the Precambrian history of Earth's rotation and the Moon's orbit",
+   "author": "George E. Williams",
+   "year": "2000",
+   "url": "https://doi.org/10.1029/1999RG900016"
+  },
+  "lathe2004tidal": {
+   "title": "Fast tidal cycling and the origin of life",
+   "author": "Richard Lathe",
+   "year": "2004",
+   "url": "https://doi.org/10.1016/j.icarus.2003.10.018"
+  },
+  "hornerjones2008asteroids": {
+   "title": "Jupiter – friend or foe? I: The asteroids",
+   "author": "J. Horner, B. W. Jones",
+   "year": "2008",
+   "url": "https://doi.org/10.1017/S1473550408004187"
+  },
+  "hornerjones2009centaurs": {
+   "title": "Jupiter – friend or foe? II: the Centaurs",
+   "author": "J. Horner, B. W. Jones",
+   "year": "2009",
+   "url": "https://doi.org/10.1017/S1473550408004357"
+  },
+  "hornerjones2010oort": {
+   "title": "Jupiter – friend or foe? III: the Oort cloud comets",
+   "author": "J. Horner, B. W. Jones, J. Chambers",
+   "year": "2010",
+   "url": "https://doi.org/10.1017/S1473550409990346"
+  },
+  "bottke2012archaean": {
+   "title": "An Archaean heavy bombardment from a destabilized extension of the asteroid belt",
+   "author": "William F. Bottke, David Vokrouhlický, David Minton, David Nesvorný, Alessandro Morbidelli, Ramon Brasser, Bruce Simonson, Harold F. Levison",
+   "year": "2012",
+   "url": "https://doi.org/10.1038/nature10967"
+  },
+  "img_fullmoon2010": {
+   "title": "Full Moon (2010)",
+   "author": "Gregory H. Revera",
+   "year": "2010",
+   "url": "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg"
+  },
+  "img_jupiter_hubble2014": {
+   "title": "Jupiter and its shrunken Great Red Spot",
+   "author": "NASA, ESA, and A. Simon (Goddard Space Flight Center)",
+   "year": "2014",
+   "url": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg"
+  },
   "methodofloci": {
    "title": "Method of loci (memory palace)",
    "author": "Wikipedia contributors",
@@ -23636,6 +23696,36 @@
    "untold_history_i"
   ],
   "desaussure1804recherches": [
+   "untold_history_i"
+  ],
+  "laskar1993obliquity": [
+   "untold_history_i"
+  ],
+  "lissauer2012moonless": [
+   "untold_history_i"
+  ],
+  "williams2000rotation": [
+   "untold_history_i"
+  ],
+  "lathe2004tidal": [
+   "untold_history_i"
+  ],
+  "hornerjones2008asteroids": [
+   "untold_history_i"
+  ],
+  "hornerjones2009centaurs": [
+   "untold_history_i"
+  ],
+  "hornerjones2010oort": [
+   "untold_history_i"
+  ],
+  "bottke2012archaean": [
+   "untold_history_i"
+  ],
+  "img_fullmoon2010": [
+   "untold_history_i"
+  ],
+  "img_jupiter_hubble2014": [
    "untold_history_i"
   ],
   "orgel1973molecularevolution": [
@@ -52901,21 +52991,23 @@
    ]
   },
   "NASA": {
-   "count": 3,
+   "count": 4,
    "minyear": 1957,
-   "maxyear": 2008,
+   "maxyear": 2014,
    "keys": [
     "cosmic_web_image",
     "img_deep_space_1",
+    "img_jupiter_hubble2014",
     "img_ibm_704"
    ]
   },
   "ESA": {
-   "count": 1,
+   "count": 2,
    "minyear": 2008,
-   "maxyear": 2008,
+   "maxyear": 2014,
    "keys": [
-    "cosmic_web_image"
+    "cosmic_web_image",
+    "img_jupiter_hubble2014"
    ]
   },
   "and E. Hallman (University of Colorado": {
@@ -66921,6 +67013,178 @@
    "maxyear": null,
    "keys": [
     "img_kpge_iridium_anomaly"
+   ]
+  },
+  "J. Laskar": {
+   "count": 1,
+   "minyear": 1993,
+   "maxyear": 1993,
+   "keys": [
+    "laskar1993obliquity"
+   ]
+  },
+  "F. Joutel": {
+   "count": 1,
+   "minyear": 1993,
+   "maxyear": 1993,
+   "keys": [
+    "laskar1993obliquity"
+   ]
+  },
+  "P. Robutel": {
+   "count": 1,
+   "minyear": 1993,
+   "maxyear": 1993,
+   "keys": [
+    "laskar1993obliquity"
+   ]
+  },
+  "Jack J. Lissauer": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "lissauer2012moonless"
+   ]
+  },
+  "Jason W. Barnes": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "lissauer2012moonless"
+   ]
+  },
+  "John E. Chambers": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "lissauer2012moonless"
+   ]
+  },
+  "George E. Williams": {
+   "count": 1,
+   "minyear": 2000,
+   "maxyear": 2000,
+   "keys": [
+    "williams2000rotation"
+   ]
+  },
+  "Richard Lathe": {
+   "count": 1,
+   "minyear": 2004,
+   "maxyear": 2004,
+   "keys": [
+    "lathe2004tidal"
+   ]
+  },
+  "J. Horner": {
+   "count": 3,
+   "minyear": 2008,
+   "maxyear": 2010,
+   "keys": [
+    "hornerjones2008asteroids",
+    "hornerjones2009centaurs",
+    "hornerjones2010oort"
+   ]
+  },
+  "B. W. Jones": {
+   "count": 3,
+   "minyear": 2008,
+   "maxyear": 2010,
+   "keys": [
+    "hornerjones2008asteroids",
+    "hornerjones2009centaurs",
+    "hornerjones2010oort"
+   ]
+  },
+  "J. Chambers": {
+   "count": 1,
+   "minyear": 2010,
+   "maxyear": 2010,
+   "keys": [
+    "hornerjones2010oort"
+   ]
+  },
+  "William F. Bottke": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "David Vokrouhlický": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "David Minton": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "David Nesvorný": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "Alessandro Morbidelli": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "Ramon Brasser": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "Bruce Simonson": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "Harold F. Levison": {
+   "count": 1,
+   "minyear": 2012,
+   "maxyear": 2012,
+   "keys": [
+    "bottke2012archaean"
+   ]
+  },
+  "Gregory H. Revera": {
+   "count": 1,
+   "minyear": 2010,
+   "maxyear": 2010,
+   "keys": [
+    "img_fullmoon2010"
+   ]
+  },
+  "and A. Simon (Goddard Space Flight Center)": {
+   "count": 1,
+   "minyear": 2014,
+   "maxyear": 2014,
+   "keys": [
+    "img_jupiter_hubble2014"
    ]
   },
   "Frances A. Yates": {
