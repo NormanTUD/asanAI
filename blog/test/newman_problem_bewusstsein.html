@@ -236,6 +236,18 @@ img,svg,canvas{display:block;max-width:100%}
   padding:clamp(92px,11.5vw,158px) 0;
   border-top:1px solid var(--line);
 }
+.section::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+#theorem::before{background:radial-gradient(720px 460px at 86% 14%,rgba(246,197,111,.07),transparent 70%)}
+#blind::before{background:radial-gradient(760px 520px at 8% 24%,rgba(179,147,255,.075),transparent 70%)}
+#rettung::before{background:radial-gradient(700px 480px at 90% 26%,rgba(143,240,194,.06),transparent 70%)}
+#labor::before{background:radial-gradient(800px 560px at 12% 36%,rgba(255,122,103,.055),transparent 70%)}
+#fazit::before{background:radial-gradient(760px 480px at 82% 24%,rgba(246,197,111,.06),transparent 70%)}
 .section-head{
   display:grid;
   grid-template-columns:88px minmax(0,1fr);
@@ -576,7 +588,11 @@ p.body em{color:#e9e0f3}
   letter-spacing:.2em;
   text-transform:uppercase;
   color:var(--dim);
-  animation:fadeUp 1s var(--ease) 1.3s both;
+  animation:fadeUpCentered 1s var(--ease) 1.3s both;
+}
+@keyframes fadeUpCentered{
+  from{opacity:0;transform:translate(-50%,18px)}
+  to{opacity:1;transform:translate(-50%,0)}
 }
 .scroll-hint .line{
   position:relative;
@@ -604,13 +620,21 @@ p.body em{color:#e9e0f3}
   .chapter-rail{display:none}
   .nav{display:none}
 }
-@media (max-width:1020px){
+@media (max-width:1100px){
   .theorem-float{display:none}
   .hero::before{
     background:
       linear-gradient(180deg,rgba(7,6,13,.5) 0%,rgba(7,6,13,.74) 44%,rgba(7,6,13,.94) 100%),
       radial-gradient(ellipse at 50% 40%,transparent 25%,rgba(7,6,13,.5) 100%);
   }
+}
+@media (min-width:1021px) and (max-height:820px){
+  .hero{padding:104px 0 72px}
+  .hero h1{font-size:clamp(64px,8vw,112px);margin:20px 0}
+  .hero .lede{font-size:16.5px;line-height:1.5;max-width:590px}
+  .hero-cta{margin-top:24px}
+  .hero-meta{margin-top:26px}
+  .scroll-hint{bottom:14px}
 }
 @media (max-width:760px){
   .topbar{padding-top:14px;padding-bottom:14px}
@@ -2662,7 +2686,7 @@ input[type=range]::-moz-range-thumb{
       </div>
 
       <div class="quote-card reveal" style="--delay:140ms">
-        <blockquote>„Alles, was wir wissen können, was nicht schon aus der bloßen Existenz folgt — außer theoretisch: die <em>Anzahl</em> der konstituierenden Objekte.“</blockquote>
+        <blockquote>„Die Lehre, dass nur Struktur bekannt ist, besagt: Nichts kann bekannt werden, was nicht schon aus der bloßen Tatsache der Existenz folgt — außer (‚theoretisch‘) der <em>Anzahl</em> der konstituierenden Objekte.“</blockquote>
         <cite>Max Newman, 1928 · frei übersetzt</cite>
       </div>
     </div>
@@ -3262,7 +3286,7 @@ input[type=range]::-moz-range-thumb{
       const mobile = w < 760;
       const cx = mobile ? w * 0.6 : w * 0.76;
       const cy = mobile ? h * 0.25 : h * 0.5;
-      const rad = mobile ? Math.min(w * 0.48, h * 0.22) : Math.min(w * 0.225, h * 0.36);
+      const rad = mobile ? Math.min(w * 0.42, h * 0.18) : Math.min(w * 0.225, h * 0.31);
 
       // astrolabe rings
       ctx.save();
@@ -3380,9 +3404,14 @@ input[type=range]::-moz-range-thumb{
       raf = requestAnimationFrame(loop);
     }
 
+    function handleResize() {
+      resize();
+      if (!raf) draw(performance.now());
+    }
+
     resize();
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
-    window.addEventListener('resize', resize);
+    if ('ResizeObserver' in window) new ResizeObserver(handleResize).observe(canvas);
+    window.addEventListener('resize', handleResize);
 
     if (reduceMotion) {
       draw(performance.now());
@@ -4016,7 +4045,7 @@ input[type=range]::-moz-range-thumb{
       }
       // arity
       if (rOkNow) {
-        return '<b>Hier stimmt das Profil zufällig:</b> R bleibt, und irgendwo besteht weiterhin eine gerichtete Zweierbeziehung. Doch sobald R bricht, bleibt diese vage Eigenschaft meist ebenfalls bestehen.';
+        return '<b>Hier stimmt das Profil zufällig:</b> R bleibt, und irgendwo besteht weiterhin eine gerichtete Zweierbeziehung. Doch sobald R bricht, bleibt diese vage Eigenschaft ebenfalls bestehen.';
       }
       return '<b>R ist verletzt, p bleibt.</b> Irgendwo besteht noch immer eine gerichtete Zweierbeziehung zwischen zwei Qualitäten. Gleiche Stelligkeit reicht nicht, um R zu fixieren.';
     }
