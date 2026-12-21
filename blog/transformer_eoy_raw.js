@@ -1158,11 +1158,24 @@
 	}
 
 	function populateDimSelects(data) {
-		var playBtn = byId("tm-music-play");
-		var stopBtn = byId("tm-music-stop");
-		if (playBtn) { playBtn.disabled = false; playBtn.setAttribute("aria-pressed", "false"); playBtn.textContent = "▶ Play"; }
-		if (stopBtn) stopBtn.hidden = true;
-		renderMusicActive();
+		var xSel = byId("tm-raw-dim-x");
+		var ySel = byId("tm-raw-dim-y");
+		if (!xSel || !ySel || !data) return;
+		var ix = clamp(state.dimX, 0, data.d - 1);
+		var iy = clamp(state.dimY, 0, data.d - 1);
+		if (iy === ix && data.d > 1) iy = (ix + 1) % data.d;
+		state.dimX = ix; state.dimY = iy;
+		function fill(sel, value) {
+			if (sel.options.length !== data.d) {
+				var html = "";
+				for (var d = 0; d < data.d; d++) html += '<option value="' + d + '">d' + d + '</option>';
+				sel.innerHTML = html;
+			}
+			sel.value = String(value);
+			sel.disabled = data.d <= 2;
+		}
+		fill(xSel, ix);
+		fill(ySel, iy);
 	}
 
 	function updateMusicProgress() {
@@ -1431,22 +1444,97 @@
 		}
 		var xSel = byId("tm-raw-dim-x");
 		var ySel = byId("tm-raw-dim-y");
-		if (!xSel || !ySel || !data) return;
-		var ix = clamp(state.dimX, 0, data.d - 1);
-		var iy = clamp(state.dimY, 0, data.d - 1);
-		if (iy === ix && data.d > 1) iy = (ix + 1) % data.d;
-		state.dimX = ix; state.dimY = iy;
-		function fill(sel, value) {
-			if (sel.options.length !== data.d) {
-				var html = "";
-				for (var d = 0; d < data.d; d++) html += '<option value="' + d + '">d' + d + '</option>';
-				sel.innerHTML = html;
+		function onDimSelect() {
+			var data = state.data;
+			if (!data || data.d < 2 || !xSel || !ySel) return;
+			var nx = parseInt(xSel.value, 10);
+			var ny = parseInt(ySel.value, 10);
+			if (!isFinite(nx)) nx = 0;
+			if (!isFinite(ny)) ny = 1;
+			nx = clamp(nx, 0, data.d - 1);
+			ny = clamp(ny, 0, data.d - 1);
+			if (ny === nx) {
+				if (nx + 1 < data.d) ny = nx + 1;
+				else ny = Math.max(0, nx - 1);
 			}
-			sel.value = String(value);
-			sel.disabled = data.d <= 2;
+			state.dimX = nx;
+			state.dimY = ny;
+			state.raw2dDisplay = null;
+			showRawBusy(DE() ? "Berechne 2D-Voronoi in d" + nx + " × d" + ny + "…" : "Computing 2D Voronoi in d" + nx + " × d" + ny + "…");
+			requestAnimationFrame(function () {
+				if (!state.data) { hideRawBusy(); return; }
+				populateDimSelects(state.data);
+				renderSpaceHeader(state.data);
+				updateRaw2DDisplay(state.data);
+				renderRaw2D(state.data);
+				updateReadout(state.data);
+				hideRawBusySoon(220);
+			});
 		}
-		fill(xSel, ix);
-		fill(ySel, iy);
+		if (xSel && !xSel._tmRawBound) {
+			xSel._tmRawBound = true;
+			xSel.addEventListener("change", onDimSelect);
+		}
+		if (ySel && !ySel._tmRawBound) {
+			ySel._tmRawBound = true;
+			ySel.addEventListener("change", onDimSelect);
+		}
+		var playBtn = byId("tm-music-play");
+		if (playBtn && !playBtn._tmRawBound) {
+			playBtn._tmRawBound = true;
+			playBtn.addEventListener("click", playMusic);
+		}
+		var stopBtn = byId("tm-music-stop");
+		if (stopBtn && !stopBtn._tmRawBound) {
+			stopBtn._tmRawBound = true;
+			stopBtn.addEventListener("click", function () { stopMusic(); });
+		}
+		var speedEl = byId("tm-music-speed");
+		if (speedEl && !speedEl._tmRawBound) {
+			speedEl._tmRawBound = true;
+			speedEl.addEventListener("change", function () {
+				stopMusic(true);
+				if (state.data) renderResidualEOY(state.data);
+			});
+		}
+		var diffBox = byId("tm-residual-diff");
+		if (diffBox && !diffBox._tmRawBound) {
+			diffBox._tmRawBound = true;
+			diffBox.addEventListener("change", function () {
+				state.diffOnly = !!diffBox.checked;
+				stopMusic(true);
+				if (state.data) refreshNow(true);
+			});
+		}
+		var sessionRoot = byId("tm-residual-music");
+		if (sessionRoot && !sessionRoot._tmRawBound) {
+			sessionRoot._tmRawBound = true;
+			sessionRoot.addEventListener("click", function (event) {
+				var src = event.target.closest ? event.target.closest("[data-residual-source]") : null;
+				if (src) {
+					var next = src.getAttribute("data-residual-source");
+					if (next === state.source) return;
+					state.source = next;
+					stopMusic(true);
+					renderResidualEOY(state.data);
+					return;
+				}
+				var layerBtn = event.target.closest ? event.target.closest("[data-residual-layer]") : null;
+				if (layerBtn) {
+					state.layer = parseInt(layerBtn.getAttribute("data-residual-layer"), 10) || 0;
+					stopMusic(true);
+					refreshLayerOnly();
+				}
+			});
+		}
+		var dimSlider = byId("transformer-dimension-model");
+		if (dimSlider && !dimSlider._tmRawBound) {
+			dimSlider._tmRawBound = true;
+			dimSlider.addEventListener("input", function () {
+				setTimeout(function () { scheduleRefresh(true); }, 450);
+			});
+		}
+		bindDimButtons(document.getElementById("tm-raw-lab"));
 	}
 
 	function rawBusyEl() {
@@ -2757,62 +2845,7 @@
 		state.music.status = "idle";
 		var statusEl = byId("tm-music-status");
 		if (!keepStatus && statusEl) statusEl.textContent = DE() ? "Bereit: Token wählen, dann Play." : "Ready: choose a token, then Play.";
-		var playBtn = byId("tm-music-play");
-		if (playBtn && !playBtn._tmRawBound) {
-			playBtn._tmRawBound = true;
-			playBtn.addEventListener("click", playMusic);
-		}
-		var stopBtn = byId("tm-music-stop");
-		if (stopBtn && !stopBtn._tmRawBound) {
-			stopBtn._tmRawBound = true;
-			stopBtn.addEventListener("click", function () { stopMusic(); });
-		}
-		var speedEl = byId("tm-music-speed");
-		if (speedEl && !speedEl._tmRawBound) {
-			speedEl._tmRawBound = true;
-			speedEl.addEventListener("change", function () {
-				stopMusic(true);
-				if (state.data) renderResidualEOY(state.data);
-			});
-		}
-		var diffBox = byId("tm-residual-diff");
-		if (diffBox && !diffBox._tmRawBound) {
-			diffBox._tmRawBound = true;
-			diffBox.addEventListener("change", function () {
-				state.diffOnly = !!diffBox.checked;
-				stopMusic(true);
-				if (state.data) refreshNow(true);
-			});
-		}
-		var sessionRoot = byId("tm-residual-music");
-		if (sessionRoot && !sessionRoot._tmRawBound) {
-			sessionRoot._tmRawBound = true;
-			sessionRoot.addEventListener("click", function (event) {
-				var src = event.target.closest ? event.target.closest("[data-residual-source]") : null;
-				if (src) {
-					var next = src.getAttribute("data-residual-source");
-					if (next === state.source) return;
-					state.source = next;
-					stopMusic(true);
-					renderResidualEOY(state.data);
-					return;
-				}
-				var layerBtn = event.target.closest ? event.target.closest("[data-residual-layer]") : null;
-				if (layerBtn) {
-					state.layer = parseInt(layerBtn.getAttribute("data-residual-layer"), 10) || 0;
-					stopMusic(true);
-					refreshLayerOnly();
-				}
-			});
-		}
-		var dimSlider = byId("transformer-dimension-model");
-		if (dimSlider && !dimSlider._tmRawBound) {
-			dimSlider._tmRawBound = true;
-			dimSlider.addEventListener("input", function () {
-				setTimeout(function () { scheduleRefresh(true); }, 450);
-			});
-		}
-		bindDimButtons(document.getElementById("tm-raw-lab"));
+		renderMusicActive();
 	}
 
 	function selectToken(index, redraw) {

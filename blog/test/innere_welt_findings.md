@@ -339,3 +339,15 @@ Der Nutzer hat weiter präzisiert: Die Präsentation soll **nicht mehr direkt um
 - **Boxen erscheinen, wenn angesprochen:** 0 → 3 → 7 sichtbare Boxen auf Folie 0/1/2; vorher hidden, keine Linien.
 - **Verbindungen exakt:** Suture-Endpunkte folgen der projizierten 3D-Knotenposition exakt (Rotation, Layout, Poincaré/Sattel/Netz); nur beim Tauschen der Zuordnung kurze Gleitbewegung, dann exakt.
 - **Info-Overlay:** Mental-Model-Abschnitt (Wikipedia/Craik/Johnson-Laird/Forrester), Karte≠Gebiet (Korzybski), Homomorphismus/Isomorphismus, Struktur/Formen/Pfade, Bildlizenzen — ohne die früheren Theorie-Namen.
+
+---
+
+## 12. Ende der Präsentation: hochdimensionale Aktivierung, Substrat, Weltmodell, Topologie
+
+Der Nutzer wollte am Ende sichtbar machen, dass die Muster **Aktivierungsmuster in einem hochdimensionalen Raum** sind, der durch Nervenzellen/Synapsen/Botenstoffe ebenso aufgespannt werden kann wie durch Elektronik (LLM), dass es **Weltmodelle** sind (Abbildung von Dingen und Relationen, stetig verformbar), und dass Nervenzellen Daten **topologisch** (Nachbarschaften/Formen) statt über exakte Abstände speichern.
+
+Neue Folien am Ende (Slide-IDs): `highdim` (hochdimensionaler Raum, Achsen + Punktwolke + Graph), `substrate` (dasselbe Muster, warme/kühle Aktivierungspunkte = Nerven-/Botenstoff- vs. Elektronik-/LLM-Träger), `loop` (Rückkopplung: Modell prüft sich an der Welt), `worldmodel` (Welt-Relationen zwischen Boxen werden gezeichnet: Katze–Mensch, Flasche–Hydrant, Katze–Stein, plus Katze über beide Szenen), `topology` (der Graph verformt sich stetig in den Abständen, während die Nachbarschaftsstruktur erhalten bleibt). Caption highdim: „Diese Muster leben in einem hochdimensionalen Raum – aufgespannt von Nervenzellen, Synapsen und Botenstoffen.“ Caption substrate: „Dasselbe Muster kann auch aus Elektronik entstehen – so wie in einem LLM.“ Caption worldmodel: „Das Modell bildet die Dinge und ihre Beziehungen ab – und lässt sich stetig an die Welt anpassen.“ Caption topology: „Gespeichert wird die Form: Nachbarschaften und Beziehungen zählen, nicht exakte Abstände.“
+
+Quellen für die Topologie-/Manifold-Behauptung (im Info-Overlay ergänzt): Chung & Abbott (2021), *Neural population geometry*; Giusti et al. (2015), *Clique topology reveals intrinsic geometric structure in neural correlations*, PNAS 112(44), DOI 10.1073/pnas.1506407112; Dabaghian et al. (2012), *A topological paradigm for hippocampal spatial map formation*, PLoS Comput. Biol. 8(8), DOI 10.1371/journal.pcbi.1002581; Reimann et al. (2017), *Cliques of neurons bound into cavities*, Front. Comput. Neurosci. 11:48, DOI 10.3389/fncom.2017.00048; Manin (2015), *Neural codes and homotopy types*. Für LLM-Aktivierungen: Elhage et al. (2022), *Toy Models of Superposition*; Park et al. (2024), *The Linear Representation Hypothesis and the Geometry of Large Language Models*.
+
+Damit ist die Seite weiterhin **strukturfokussiert** (keine Newman-/HoTT-Namen in sichtbaren Captions/Info), zeigt aber am Ende die materielle und topologische Seite: dasselbe Muster, verschiedene Träger, reduzierte Karte der Welt.

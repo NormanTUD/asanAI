@@ -509,7 +509,7 @@ h1{margin:0;max-width:1080px;font-size:clamp(28px,3.35vw,50px);line-height:1.04;
             </div>
             <div class="rt-link"><span>Ψ</span><div class="rt-line"><i></i></div></div>
             <div class="rt-card alpha">
-              <span class="rt-label">Transformation</span>
+              <span class="rt-label">α<sub>x</sub></span>
               <b id="rt-alpha">α<sub>a</sub></b>
             </div>
             <div class="rt-link"><span>Φ</span><div class="rt-line"><i></i></div></div>
@@ -747,7 +747,8 @@ function renderCatPanel(hasBoth, hasK) {
   const eq = $("#cat-eq");
   const flow = $("#cat-flow");
   const note = $("#cat-note");
-  const edge = (id, label = id) => `<span class="edge-pill ${catSel.has(id) || (hasBoth && (id === "f" || id === "g")) ? "" : "dim"}">${label}</span>`;
+  const lit = (id) => catSel.has(id) || ((hasBoth || hasK) && (id === "f" || id === "g"));
+  const edge = (id, label = id) => `<span class="edge-pill ${lit(id) ? "" : "dim"}">${label}</span>`;
   if (hasK || hasBoth) {
     eq.innerHTML = "g ∘ f = k";
     flow.innerHTML = `<span class="obj-pill">A</span>${edge("f")}<span class="obj-pill">B</span>${edge("g")}<span class="obj-pill">C</span><span class="flow-sign">⇒</span><span class="obj-pill">A</span><span class="edge-pill green">k</span><span class="obj-pill">C</span>`;
