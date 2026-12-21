@@ -269,3 +269,59 @@ Die Formulierung „es gab eine Theorie in den Consciousness Studies, die Gedank
 - **HOTT/HOT** = *Higher-Order Thought Theory* (Bewusstseinstheorie): Ein mentaler Zustand wird bewusst, wenn eine höherstufige Repräsentation (ein „Gedanke“) auf ihn gerichtet ist. Etablierte Vertreter: Rosenthal; Lau & Rosenthal (2011), *Empirical support for higher-order theories of conscious awareness*, Trends in Cognitive Sciences; Fleming (2020), *Awareness as inference in a higher-order state space*, Neuroscience of Consciousness, DOI 10.1093/nc/niz020.
 
 Falls die erinnerte Theorie „Gedanken“ als höherstufige Repräsentationen beschreibt, ist das **HOT**, nicht HoTT. Die Seite nennt beide und markiert die Abkürzungsfalle explizit.
+
+---
+
+## 9. Umbau zur Präsentation (ein Bildschirm, ein Konzept) und 3D-Raum
+
+Auf Wunsch wurde die Seite von einer langen Scroll-Seite zu einem **Single-Viewport-Deck** umgebaut:
+
+- **Beide Weltfenster** (A: Straße; B: Katze zwischen Steinen) sind dauerhaft sichtbar; per Default sind **alle Detektionen beider Szenen ausgewählt** (7 Boxen).
+- **Ein Konzept pro Folie**, eine Caption (maximal ein Satz), 21 Folien; **Autoplay** ist default an und loopt; **Pfeiltasten** (←/→, ↑/↓, PageUp/PageDown) wechseln; Space pausiert; `Home`/`End` springen; `i`/Text-Button öffnet den langen Text **innerhalb** der Seite als Overlay (die alten Scroll-Sektionen: Kapitel, Ideen, HoTT, Quellen/Lizenzen).
+- **Alles passt auf den Bildschirm**: `body` ist ein 3-Zeilen-Grid (`topbar` / `deck` / `bottombar`) mit `height:100dvh; overflow:hidden`; getestet bei 1440×900 und 390×844: kein Overflow, Deck schrumpft mit den Controls.
+- **Mentaler Raum in 3D, innerhalb der Kopfkontur**: Der Graph lebt jetzt in 3D (`x,y,z`), wird pro Frame rotiert/projiziert (Perspektive, Tiefenskalierung, Tiefensortierung) und über eine 3D-Kugel-/Sattel-/Poincaré-Feldgeometrie gerendert. Die Kopfkontur wurde deutlich vergrößert (Pfad x 65..535 in 600er-viewBox) und `preserveAspectRatio="none"` gesetzt; getestet: maximale Knotenausdehnung ≈ 192 px bei halber Kopfbreite ≈ 266 px (Poincaré), also sicher innerhalb.
+- **Abstrakter**: Labels sind nur auf den Taxonomie-/Ontologie-/Newman-Folien sichtbar; auf den Raum-, HoTT- und Aktivierungsfolien bleibt der Graph praktisch textlos (Labels nur bei Hover). Der „Kopf“ ist noch größer und der Graph füllt ihn besser.
+- **Default-Verhalten**: Slide 0 („Welt zu viel“) zeigt beide Szenen mit allen Boxen, ein dichtes äußeres Netz und den leeren 3D-Raum (Kugelgitter + Seed); Slide 2 verbindet alle Objekte beider Szenen mit demselben Typ-Knoten (Katze in A und B → Katze).
+- **Interaktion**: Maus-Drag im Kopf rotiert den 3D-Raum; Klick auf Box toggelt Auswahl (Default: alle an); Hover zeigt kurzen Knoten-Hinweis; die Dock-Controls (Kanten, Raum, Homotopie, Permutieren, Anker) pausieren Autoplay und lassen das Konzept inspizieren.
+
+**Erneut geprüft:** keine JS-Fehler; alle 21 Folien durchgespielt; Info-Overlay öffnet/schließt (Escape); 7/7 Boxen default selektiert; Bilder laden (640×480, 1280×853); KaTeX 0 Fehler; kein horizontaler/vertikaler Overflow bei 1440×900 und 390×844; Poincaré-/Sattel-/Baum-Layouts bleiben innerhalb der Kopfkontur. Die frühere Formulierung ist aus Seite, JS, Quellen-Overlay und Findings entfernt.
+
+
+### 9.1 Nachtrag: alle Konzepte + smoother
+
+Die Präsentation wurde auf **21 Folien** erweitert, um die gesamte Ausgangsvision abzudecken: Welt-Überforderung (dichtes äußeres Netz), Rauspicken mit Fokus, Linien aus beiden Szenen, Taxonomie-Timeline, Blumen-/Pflanzen-Beispiel, Ontologie, „Sein“ (Ganzes Bild), zwei Newman-Folien (Permutation + wiederholtes „fiktiv“-Shufflen), Anker, 3D-Baum, Sattel, Poincaré, Netzwerk, HoTT-Pfad, Univalenz, „nur innen“ (Welt gedimmt), Aktivierung, Loop, Fazit. `|C| = |D|` steht in der Fiktiv-Caption; die Details bleiben im Text-Overlay.
+
+**Smoother:** Kanten faden über `edgeAlpha`-Smoothing; Labels blenden über `labelsAlpha`; Suture-Linien interpolieren ihre Endpunkte (`lineState`), sodass sie bei Permutationen und 3D-Bewegung gleiten statt springen; Caption wechselt mit `captionSwap`; Knotenpositionen und Raumwechsel interpolieren; Welt-Dimmen und Ganzes-Glühen sind CSS-Transitionen; Fiktiv-Shuffle läuft alle 1,5 s automatisch. Getestet: alle 21 Folien ohne JS-Fehler, 7/7 Boxen default selektiert, beide Bilder laden, Info-Overlay intakt, kein Overflow bei 1440×900 und 390×844.
+
+---
+
+## 10. Klarstellung: Weltmodelle, nicht Qualia — und was die Seite jetzt zeigt
+
+Der Nutzer hat präzisiert: Das Thema ist **nicht Qualia**, sondern **mentale/weltmodelle**. Die Seite wurde entsprechend umgebaut und der Text im Info-Overlay neu geschrieben (keine Qualia-Rahmung mehr; die früheren Forschungsnotizen bleiben nur als Hintergrund in diesem Dokument).
+
+### 10.1 Wikipedia „Mental model“ — Kern
+
+- Ein **mentales Modell** ist eine interne Repräsentation der externen Realität; es spielt eine zentrale Rolle für Kognition, Schlussfolgern, Entscheiden und Vorhersage.
+- **Kenneth Craik (1943)** führte den Begriff ein: Der Geist baut „small-scale models“ der Realität, um Ereignisse vorherzusehen (vgl. *The Nature of Explanation*).
+- **Jay Wright Forrester (1971)** brachte es auf den Punkt: „The image of the world around us, which we carry in our head, is just a model. Nobody in his head imagines all the world… He has only selected concepts, and relationships between them, and uses those to represent the real system.“
+- Mentale Modelle sind **selektiv, begrenzt, flexibel, unvollständig**; sie wirken als Informationsfilter (selektive Wahrnehmung) und sind stark vereinfacht gegenüber der Welt. Im **Predictive Coding** wird ein mentales Modell laufend an sensorische Eingaben angepasst.
+- Quellen: <https://en.wikipedia.org/wiki/Mental_model>; Craik (1943); Johnson-Laird (1983), *Mental Models*; Gentner & Stevens (1983); Forrester (1971); Groesser & Schaffernicht (2012).
+
+### 10.2 Homomorphismus, Isomorphismus, Karte ≠ Gebiet
+
+- **Homomorphismus:** Eine Abbildung \(f:X\to Y\), die relevante Relationen erhält: \(xRx' \Rightarrow f(x)R'f(x')\). Sie muss **nicht injektiv** sein: Mehrere Dinge der Welt können auf denselben Begriff fallen (zwei Katzen → ein Knoten „Katze“). Genau das zeigt die Folie „Homomorphismus“: Die Welt wird reduziert ins Modell abgebildet.
+- **Isomorphismus:** Bijektive, relationen-erhaltende **und** -reflektierende Abbildung. Dann sind die Strukturen ununterscheidbar. Die Folie „Isomorphismus“ zeigt die eins-zu-eins-Zuordnung; sie ist eine perfekte Kopie – nicht das, was ein Modell normalerweise ist.
+- **Karte ≠ Gebiet:** „The map is not the territory“ (Korzybski). Das Modell ist eine reduzierte, ausgewählte Version der Welt, nicht die Welt. Deshalb: keine Verwechslung von Welt und Modell; die Folie „Verwechsle die Karte nicht mit dem Gebiet“ zeigt das große „≠“ zwischen Weltfenstern und Kopf.
+- **Newman-Bezug:** Eine Strukturbehauptung kann durch beliebige Bijektionen erfüllt werden; die Struktur allein fixiert nicht, welches Weltding welche Rolle spielt. Das ist die willkürliche Isomorphie-Seite; das Modell bleibt dennoch eine Reduktion (Homomorphismus) der Welt.
+- Denkfehler, den die Seite markiert: **Modell = Welt** setzen. Genau das verhindert die Trennung von Weltfenstern, Kopfmodell und „≠“-Folie.
+
+### 10.3 Änderungen an der Präsentation
+
+- Foliensatz jetzt **26 Folien**: world (ohne Boxen) → reveal1 (Mensch/Katze) → reveal2 (übrige Dinge) → pick → links → **model** → **homomorphism** → taxonomy → flower → ontology → sein → **isomorphism** → newman → fictive → anchor → **territory (≠)** → linear → curved → poincare → network → hott → univalence → inside → activation → loop → final.
+- **Boxen erscheinen erst, wenn sie angesprochen werden:** Reveal-Mapping (`REVEAL_SLIDE`) blendet Boxen erst ab der jeweiligen Folie ein; vorher `hidden` (keine Linien, keine Klicks). Default sind alle Boxen selektiert, sobald sichtbar.
+- **Kein Autoplay mehr per Default:** `state.auto=false`; Pfeiltasten/Buttons steuern; Play ist optional.
+- **Verbindungen bleiben an den Objekten:** Suture-Endpunkte folgen exakt der projizierten 3D-Knotenposition, solange die Zuordnung gleich bleibt (Rotation, Layout, Poincaré/Sattel/Netz). Nur beim Tauschen der Zuordnung gleiten sie kurz zum neuen Knoten und rasten dann exakt ein.
+- **Captions stark vereinfacht:** kein `5!`, kein `|C| = |D|` in sichtbaren Captions, kein „R-Eigenschaft“-Jargon; stattdessen high-level Sätze (z. B. „Die Ordnung bleibt – die Zuordnung zu den Dingen ist frei wählbar.“).
+- **Erster Satz:** Der frühere Einstieg „Die Welt ist zu groß…“ ist entfernt (das waren Notizen, keine Folie). Start ist jetzt neutral: „Zwei Bilder: eine Straße und eine Katze zwischen Steinen.“
+- **Text-Overlay:** Neu geschrieben mit Mental-Model-Abschnitt (Wikipedia, Craik, Johnson-Laird, Forrester), Homomorphismus/Isomorphismus, Newman, HoTT als Strukturbrille, Bildlizenzen; ohne Qualia-Rahmung.
+- **Tests:** 26 Folien ohne JS-Fehler; Slide 0: 0 sichtbare Boxen, Slide 1: 3, ab Slide 2: 7; Default `auto=false`; Info-Overlay öffnet/schließt; kein Overflow bei 1440×900 und 390×844.

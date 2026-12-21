@@ -270,27 +270,32 @@ The sample below is the sentence in the training box, live. Change the text and 
 				<div class="tm-raw-lab" id="tm-raw-lab">
 					<div class="tm-raw-top">
 						<div class="tm-raw-head-copy">
-							<b class="tm-raw-heading">Raw space: Voronoi in 2D, bubbles in 3D, PCA above</b>
-							<p class="tm-raw-lead">The embeddings and states are the live model's own vectors. At <span class="tm-inline-math" data-tex="d_{\text{model}}=2" data-tex-display="false"></span> the page builds Voronoi cells, at <span class="tm-inline-math" data-tex="d_{\text{model}}=3" data-tex-display="false"></span> 3D Voronoi bubbles, and above 3 an explicit PCA projection. Training moves all of it.</p>
-							<span class="tm-raw-badge" id="tm-raw-mode-badge">raw view</span>
+							<b class="tm-raw-heading">Raw space: Voronoi in 2D and 3D</b>
+							<p class="tm-raw-lead">The embeddings and states are the live model's own vectors. The 2D view builds the model's logit Voronoi cells in the two chosen dimensions; the 3D view builds 3D Voronoi bubbles. Above <span class="tm-inline-math" data-tex="d_{\text{model}}=3" data-tex-display="false"></span> this raw space is hidden. Training moves all of it.</p>
+							<div class="tm-raw-top-meta">
+								<span class="tm-raw-badge" id="tm-raw-mode-badge">raw view</span>
+								<span class="tm-raw-busy" id="tm-raw-busy" hidden role="status" aria-live="polite"><i class="tm-raw-spinner" aria-hidden="true"></i><span id="tm-raw-busy-text"></span></span>
+							</div>
 						</div>
 						<div class="tm-raw-actions">
 							<button type="button" class="tm-raw-switch" data-raw-set-dim="2">2D Voronoi</button>
 							<button type="button" class="tm-raw-switch" data-raw-set-dim="3">3D bubbles</button>
-							<label class="tm-raw-toggle" id="tm-raw-region-toggle"><input type="checkbox" id="tm-raw-regions-logit"> <span id="tm-raw-regions-label">Voronoi (nearest embedding)</span></label>
 						</div>
 					</div>
-					<div class="tm-raw-unavailable" id="tm-raw-unavailable" hidden></div>
 					<div class="tm-raw-grid" id="tm-raw-grid">
 						<div class="tm-raw-panel">
 							<div class="tm-raw-panel-head">
 								<b id="tm-raw-title">Raw space</b>
 								<span id="tm-raw-space-label"></span>
 							</div>
-							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live token embeddings, with token trajectories overlaid"></canvas>
+							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live model logits, with token trajectories overlaid"></canvas>
 							<div id="tm-raw-plot-3d" class="tm-raw-plotly" hidden></div>
 							<div class="tm-raw-controls">
 								<label>Layer <input type="range" id="tm-raw-layer" min="0" max="4" value="4"> <output id="tm-raw-layer-out">4</output></label>
+								<span class="tm-raw-dimselect" id="tm-raw-dimselect" hidden>
+									<label>Dim X <select id="tm-raw-dim-x"></select></label>
+									<label>Dim Y <select id="tm-raw-dim-y"></select></label>
+								</span>
 								<label><input type="checkbox" id="tm-raw-trails" checked> trajectories</label>
 								<label><input type="checkbox" id="tm-raw-labels" checked> labels</label>
 							</div>
@@ -323,7 +328,7 @@ The sample below is the sentence in the training box, live. Change the text and 
 				io.disconnect();
 				load();
 			}
-		}, { rootMargin: '900px' });
+		}, { rootMargin: '300px' });
 		blocks.forEach(function (b) { io.observe(b); });
 	} else {
 		load();
@@ -336,6 +341,27 @@ The sample below is the sentence in the training box, live. Change the text and 
 				</div>
 			</section>
 </div>
+
+<div id="param-breakdown-end" class="parameter-breakdown-end">
+	<h2>Parameter breakdown</h2>
+	<p>Where the parameters of this model live: attention projections, feed-forward matrices, and the embedding table.</p>
+	<div id="param-breakdown-toggle" style="display: none; margin-top: 8px;">
+	    <button id="param-breakdown-btn" onclick="toggleParamBreakdown()"
+		style="background: none; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 16px;
+		       cursor: pointer; font-size: 0.85rem; color: #3b82f6; font-weight: 600;
+		       display: flex; align-items: center; gap: 6px; transition: all 0.15s;">
+		<span id="param-breakdown-arrow" style="transition: transform 0.2s;">▶</span>
+		Show Parameter Breakdown
+	    </button>
+	</div>
+
+	<div id="param-breakdown-chart" style="display: none; margin-top: 10px; padding: 15px;
+	     background: var(--mn-bg-subtle, #f8fafc); border: 1px solid #e2e8f0; border-radius: 10px;">
+	    <div id="param-breakdown-plotly" style="width: 100%; height: 350px;"></div>
+	    <div id="param-breakdown-table" style="margin-top: 10px; font-size: 0.82rem; overflow-x: auto;"></div>
+	</div>
+</div>
+
 
 <div class="optional md" data-headline="Before the Transformer">
 Long before the Transformer, sequence models were recurrent. An encoder read a sentence one token at a time into a single fixed-length vector, and a decoder generated the translation from that vector alone. \cite[Bahdanau et al. (2014)]{bahdanau2014} attacked that bottleneck: their decoder could look back at every encoder state and learn a soft alignment, so the relevant source words changed at each output step (\cite[Bahdanau et al., 2014]{bahdanau2014}). This was attention before it had a Transformer to live in.
@@ -1510,26 +1536,6 @@ The barcode is computed on the chord distance between unit directions, which is 
 	</div>
 </div>
 
-</div>
-
-<div id="param-breakdown-end" class="parameter-breakdown-end">
-	<h2>Parameter breakdown</h2>
-	<p>Where the parameters of this model live: attention projections, feed-forward matrices, and the embedding table.</p>
-	<div id="param-breakdown-toggle" style="display: none; margin-top: 8px;">
-	    <button id="param-breakdown-btn" onclick="toggleParamBreakdown()"
-		style="background: none; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 16px;
-		       cursor: pointer; font-size: 0.85rem; color: #3b82f6; font-weight: 600;
-		       display: flex; align-items: center; gap: 6px; transition: all 0.15s;">
-		<span id="param-breakdown-arrow" style="transition: transform 0.2s;">▶</span>
-		Show Parameter Breakdown
-	    </button>
-	</div>
-
-	<div id="param-breakdown-chart" style="display: none; margin-top: 10px; padding: 15px;
-	     background: var(--mn-bg-subtle, #f8fafc); border: 1px solid #e2e8f0; border-radius: 10px;">
-	    <div id="param-breakdown-plotly" style="width: 100%; height: 350px;"></div>
-	    <div id="param-breakdown-table" style="margin-top: 10px; font-size: 0.82rem; overflow-x: auto;"></div>
-	</div>
 </div>
 
 <div id="tm-inference-busy" hidden aria-live="polite" aria-busy="true">

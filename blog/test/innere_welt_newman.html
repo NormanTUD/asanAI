@@ -96,7 +96,7 @@ button{font:inherit;color:inherit}
 .world-frame img{width:100%; height:auto; display:block; filter:saturate(.95) contrast(1.04) brightness(.93); user-select:none; -webkit-user-drag:none}
 .world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 50%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.05),rgba(5,4,10,.22))}
 .world-boxes{position:absolute; inset:0; z-index:3}
-.wbox{position:absolute; border:1.2px solid var(--boxc,var(--gold)); border-radius:9px; background:rgba(6,5,13,.08); box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.07); cursor:pointer; transition:background .25s,box-shadow .25s,opacity .3s; transform-origin:center}
+.wbox{position:absolute; border:1.2px solid var(--boxc,var(--gold)); border-radius:9px; background:rgba(6,5,13,.08); box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.07); cursor:pointer; transition:background .25s,box-shadow .25s,opacity .4s,transform .4s; transform-origin:center}
 .wbox:hover{background:rgba(255,255,255,.07); box-shadow:0 0 22px color-mix(in srgb,var(--boxc,var(--gold)) 45%,transparent)}
 .wbox.selected{background:rgba(246,197,111,.075); box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 28px color-mix(in srgb,var(--boxc,var(--gold)) 48%,transparent)}
 .wbox:not(.selected){opacity:.42}
@@ -217,6 +217,20 @@ button{font:inherit;color:inherit}
 .info-sheet .source-list li{font-size:12.6px;color:#cfc8de;padding-left:16px;position:relative}
 .info-sheet .source-list li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:.75}
 .info-sheet .chapter-meta{display:none}
+/* slide-specific transitions */
+.caption.swap{animation:captionSwap .55s cubic-bezier(.2,.75,.25,1)}
+@keyframes captionSwap{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:translateY(0)}}
+.wbox.focus{box-shadow:0 0 0 2px rgba(255,255,255,.42),0 0 46px color-mix(in srgb,var(--boxc,var(--gold)) 70%,transparent);transform:scale(1.025)}
+.deck.whole .world-frame{box-shadow:0 0 0 1px rgba(246,197,111,.34),0 0 78px rgba(179,147,255,.18),0 20px 60px rgba(0,0,0,.5)}
+.deck.inside .world-area{opacity:.16;filter:saturate(.35) brightness(.7);transition:opacity .6s,filter .6s}
+.deck.inside .world-tag{opacity:.25}
+.deck.inside .head-inner::before{opacity:1;background:radial-gradient(circle at 50% 45%,rgba(114,227,242,.17),rgba(179,147,255,.08) 46%,transparent 72%)}
+.world-area{transition:opacity .6s,filter .6s}
+
+.wbox.hidden{opacity:0!important; pointer-events:none!important; transform:scale(.94)}
+
+.neq{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font-family:"Instrument Serif",Georgia,serif; font-size:clamp(80px,11vw,150px); line-height:1; color:rgba(246,197,111,.6); opacity:0; transition:opacity .5s; pointer-events:none; text-shadow:0 0 50px rgba(246,197,111,.25)}
+.deck.territory .neq{opacity:.55}
 </style>
 </head>
 <body>
@@ -274,31 +288,33 @@ button{font:inherit;color:inherit}
   </section>
 
   <canvas id="suture-canvas" aria-hidden="true"></canvas>
+  <div class="neq" id="neq" aria-hidden="true">≠</div>
 </main>
 
 <footer class="bottombar">
   <div class="caption" id="caption"></div>
   <div class="dock">
     <div class="ctl">
-      <span class="ctl-label">Kanten</span>
-      <button class="seg on" data-edges="taxonomy">Taxonomie</button>
-      <button class="seg" data-edges="ontology">Ontologie</button>
+      <span class="ctl-label">Ordnung</span>
+      <button class="seg on" data-edges="taxonomy">Oberbegriffe</button>
+      <button class="seg" data-edges="ontology">Beziehungen</button>
       <button class="seg" data-edges="both">Beides</button>
     </div>
     <div class="ctl">
       <span class="ctl-label">Raum</span>
-      <button class="seg on" data-layout="linear">3D-Baum</button>
-      <button class="seg" data-layout="curved">Sattel</button>
+      <button class="seg on" data-layout="linear">Baum</button>
+      <button class="seg" data-layout="curved">Gekrümmt</button>
       <button class="seg" data-layout="poincare">Poincaré</button>
+      <button class="seg" data-layout="network">Netz</button>
     </div>
     <div class="ctl">
-      <span class="ctl-label">Homotopie</span>
+      <span class="ctl-label">Verwandlung</span>
       <input type="range" id="homotopy-slider" min="0" max="1" step="0.001" value="0" aria-label="Homotopie-Regler">
       <span class="mono-val" id="homotopy-val">0.00</span>
     </div>
     <div class="ctl">
-      <button class="act" id="shuffle-btn">Permutieren</button>
-      <button class="act" id="anchor-btn">Anker</button>
+      <button class="act" id="shuffle-btn">Tauschen</button>
+      <button class="act" id="anchor-btn">Festlegen</button>
     </div>
   </div>
 </footer>
@@ -309,135 +325,70 @@ button{font:inherit;color:inherit}
     <div class="sec-num">Der ganze Text</div>
     <h2>Was hier <em>wirklich</em> steht.</h2>
     <p class="lead">Die Präsentation ist die kurze Form. Hier drinnen steht die lange: Ideen, Research, Quellen, Bildlizenzen und die Grenzen des Bildes.</p>
-    <section id="kapitel">
-  <div class="sec-head">
-    <div class="sec-num">01 / Was passiert</div>
-    <h2>Der Weg in <em>sieben</em> Bewegungen.</h2>
-    <p class="lead">Die Erzählung ist absichtlich langsam an einer Stelle: Die Taxonomie wächst nicht sofort. „Lebewesen“ erscheint erst, wenn die verbindenden Bäume gemalt sind — etwa nach zehn Sekunden.</p>
-  </div>
-  <div class="grid g3">
-    <div class="card">
-      <div class="eyebrow">Spencer-Brown (1969)</div>
-      <h3>Eine Unterscheidung ziehen</h3>
-      <p>„We cannot make an indication without drawing a distinction.“ Ein Rahmen um die Katze, ein Name — und schon ist die Welt in „Katze“ und „nicht Katze“ geteilt. Die innere Welt beginnt nicht mit einem Abbild, sondern mit einem Schnitt.</p>
+        <div class="sec-head">
+      <div class="sec-num">Mentale Modelle</div>
+      <h2>Eine Karte ist nicht das <em>Gebiet</em>.</h2>
+      <p class="lead">Ein mentales Modell ist eine innere Darstellung der äußeren Welt: eine kleine, ausgewählte Karte, die hilft, Ereignisse vorherzusehen. Kenneth Craik nannte es 1943 eine „small-scale model“ der Wirklichkeit; Jay Wright Forrester beschrieb es als „selected concepts, and relationships between them“. Es ist nie die ganze Welt.</p>
     </div>
-    <div class="card">
-      <div class="eyebrow">Newman 1928</div>
-      <h3>Die Zuordnung ist frei</h3>
-      <p>Eine Struktur \(W=(D,R_W)\) und eine Menge \(C\) mit \(|C|=|D|\): Jede Bijektion \(f:C\to D\) definiert eine passende Relation \(R=f^*R_W\). Die Struktur sagt nur, dass es genug Elemente gibt — nicht, welches Weltobjekt welche Rolle spielt. Erst ein Anker (im Sinne einer R-Eigenschaft) bindet.</p>
+    <div class="note cy"><b>Der Kern.</b> Zwischen Welt und Modell gibt es eine Abbildung, die einige Beziehungen erhält und viele Einzelheiten weglässt. Das ist eher ein <em>Homomorphismus</em> als ein <em>Isomorphismus</em>: Viele Dinge der Welt werden zu wenigen Begriffen; aus zwei Katzen wird ein Knoten „Katze“. Eine eins-zu-eins-Abbildung, die alle Beziehungen erhält, wäre ein Isomorphismus – eine perfekte Kopie. Ein Modell bleibt eine Reduktion.</div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="eyebrow">Wikipedia · Mental model</div>
+        <h3>Was ein mentales Modell ist</h3>
+        <p>Eine interne Repräsentation der externen Realität, die Kognition, Schlussfolgern und Entscheidungen prägt. Sie ist selektiv, flexibel, begrenzt und filtert Wahrnehmung; sie bildet Strukturen analog ab und wird im Predictive Coding laufend an Eingaben angepasst.</p>
+        <ul class="source-list">
+          <li><a href="https://en.wikipedia.org/wiki/Mental_model">Wikipedia: Mental model</a></li>
+          <li>Craik, K. (1943). <em>The Nature of Explanation</em>.</li>
+          <li>Johnson-Laird, P. N. (1983). <em>Mental Models</em>.</li>
+          <li>Forrester, J. W. (1971). Counterintuitive Behavior of Social Systems.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Karte und Gebiet</div>
+        <h3>Was das Modell nicht ist</h3>
+        <p>Das Modell ist nicht die Welt. Es ist eine reduzierte Version: Es wählt Aspekte aus, lässt Details weg und kann sich irren. „The map is not the territory“ (Korzybski) ist deshalb die wichtigste Warnung dieser Präsentation. Die Linien vom Bild ins Innere zeigen eine Abbildung – keine Identität.</p>
+        <ul class="source-list">
+          <li>Korzybski, A. (1931). „A Non-Aristotelian System…“ — „The map is not the territory“.</li>
+          <li><a href="https://en.wikipedia.org/wiki/Map%E2%80%93territory_relation">Wikipedia: Map–territory relation</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="card">
-      <div class="eyebrow">Kopf, als Kontur</div>
-      <h3>Aktivierung als Muster</h3>
-      <p>Der Kopf bleibt eine Kontur. Was innen schwebt, ist ein Graph aus Punkten, Kanten und Attraktoren — eine Metapher für Aktivierungsmuster, nicht für biologische Struktur.</p>
+    <div class="note vi"><b>Homomorphismus vs. Isomorphismus.</b> Eine Abbildung \(f:X\to Y\) ist ein Homomorphismus, wenn sie relevante Relationen erhält: \(xRx' \Rightarrow f(x)R'f(x')\). Sie muss nicht injektiv sein – mehrere Dinge dürfen auf denselben Begriff fallen. Ein Isomorphismus ist bijektiv und erhält und reflektiert alle Relationen; dann sind Strukturen ununterscheidbar. Newmans Einsicht: Eine Strukturbehauptung kann durch fast jede Bijektion erfüllt werden; die Struktur allein fixiert nicht, welches Weltding welche Rolle spielt.</div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="eyebrow">Newman 1928</div>
+        <h3>Struktur und willkürliche Zuordnung</h3>
+        <p>Ist \(|C|=|D|\), definiert jede Bijektion \(f:C\to D\) eine Relation \(R=f^*R_W\) auf \(C\), sodass \((C,R)\cong(D,R_W)\). Die Relation ist „fiktiv“: definierbar, aber nicht durch die Welt ausgezeichnet. Die einzige Invariante ist die Mächtigkeit – bis ein Anker (eine R-Eigenschaft) die Zuordnung festhält.</p>
+        <ul class="source-list">
+          <li>Newman, M. H. A. (1928). Mr. Russell's 'Causal Theory of Perception'. <em>Mind</em> 37(146), 137–148.</li>
+          <li>Kleiner, J. (2026). The Newman problem of consciousness science. <em>Philosophy and the Mind Sciences</em> 6.</li>
+          <li>Chalmers, D. J. (2018). Structuralism as a Response to Skepticism. <em>Journal of Philosophy</em> 115(12).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="eyebrow">HoTT als Strukturbrille</div>
+        <h3>Formen, die sich ineinander verwandeln</h3>
+        <p>Homotopy Type Theory liest Typen als Räume, Beweise als Pfade und Äquivalenzen als Identitäten (Univalenz). Für diese Präsentation ist das eine Linse: Strukturen sind keine starren Dinge, sondern Räume möglicher Umformungen. Eine kanonische, peer-reviewte „HoTT-Theorie des Bewusstseins“ ließ sich nicht verifizieren; die Seite nutzt HoTT als Formsprache, nicht als empirische Theorie.</p>
+        <ul class="source-list">
+          <li>The Univalent Foundations Program (2013). <em>Homotopy Type Theory</em>.</li>
+          <li>Corfield, D. (2017). Expressing 'the structure of' in homotopy type theory. <em>Synthese</em>.</li>
+          <li>Ladyman, J. &amp; Presnell, S. (2019). Universes and Univalence in Homotopy Type Theory.</li>
+          <li>Tsuchiya, N. &amp; Saigo, H. (2021). A relational approach to consciousness. <em>Neuroscience of Consciousness</em>.</li>
+        </ul>
+      </div>
     </div>
-  </div>
-</section>
-<section id="notizen">
-  <div class="sec-head">
-    <div class="sec-num">02 / Die Ideen dahinter</div>
-    <h2>Was die Animation <em>behauptet</em> — und was nicht.</h2>
-    <p class="lead">Die Seite ist kein Beweis. Sie ist eine visuelle Rekonstruktion von vier Ideen, die zusammengenommen erklären, warum das innere Bild so klar wirkt und gleichzeitig so fragil ist.</p>
-  </div>
-  <div class="grid g2">
-    <div class="card">
-      <div class="eyebrow">1 · Struktur</div>
-      <h3>Taxonomie und Ontologie</h3>
-      <p>Taxonomie ist der Baum der Oberbegriffe: Katze → Säugetier → Tier → Lebewesen. Ontologie ist das Geflecht der Relationen: Katze sitzt auf Stein, Flasche steht neben Hydrant, Katze neben Mensch. Der Umschalter zeigt, dass beides verschiedene Organisationen desselben Materials sind.</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="eyebrow">Bilder &amp; Detektionen</div>
+        <h3>Woher die Objekte kommen</h3>
+        <p>Szene A: COCO val2017, Bild-ID 375493, CC BY-SA 2.0; Annotationen für person, cat, bottle, fire hydrant, stop sign. Szene B: Wikimedia Commons, <em>Cat among the rocks.jpg</em>, CC0, Joselodos; Cat-Box aus COCO-SSD, Stein/Fels als manuell gesetzter Aspekt. Die Boxen sind vorberechnet, kein Live-Modell.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Grenzen</div>
+        <h3>Was die Präsentation nicht behauptet</h3>
+        <p>Keine neurologische Simulation und keine vollständige Wissensbasis. Die Graph-Bewegung ist eine Metapher für Struktur, nicht für neuronale Dynamik; die „Abbildung“ ist didaktisch, keine formale Datenerhebung. Der Fokus liegt auf Weltmodellen: Abbildung, Reduktion und die Warnung, Modell und Welt zu verwechseln.</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="eyebrow">2 · Referenz</div>
-      <h3>Das Rosetta-Stein-Problem</h3>
-      <p>Selbst wenn die Struktur feststeht, bleibt offen, welcher Knoten welcher erlebten Qualität entspricht. Newman zeigt die radikale Version: Die Strukturbehauptung ist erfüllbar, sobald die Mächtigkeit stimmt. Die Linien zwischen Welt und Kopf sind der Ort, an dem Referenz passiert — oder fehlt.</p>
-    </div>
-    <div class="card">
-      <div class="eyebrow">3 · Raum</div>
-      <h3>Krümmung und Poincaré</h3>
-      <p>Derselbe Graph kann gerade, auf einer gekrümmten Fläche oder im Poincaré-Disk liegen. Hyperbolische Räume werden nach außen „unendlich“; tiefe Taxonomien passen dort mit wenig Verzerrung hinein. Die Metrik ändert sich, die Knoten bleiben.</p>
-    </div>
-    <div class="card">
-      <div class="eyebrow">4 · Bewegung</div>
-      <h3>Strukturen als Pfade</h3>
-      <p>Im Geist der Homotopy Type Theory: Typen sind Räume, Identitäten sind Pfade, äquivalente Strukturen sind identisch (Univalenz). Der Homotopie-Regler morpht die Taxonomie in ein Netzwerk — als Bild dafür, dass Struktur nicht starr ist, sondern ein Raum möglicher Umformungen.</p>
-    </div>
-  </div>
-  <div class="note vi"><b>Ehrlich bleiben.</b> Eine kanonische, peer-reviewte „HoTT-Theorie des Bewusstseins“, die Gedanken buchstäblich als Homotopie-Typen beschreibt, konnten wir nicht verifizieren. Die Seite nutzt HoTT als <em>formale Linse</em> — nicht als etablierte Bewusstseinstheorie. Die stärksten echten Anschlüsse: Corfield zu Struktur und Begriffen, Thomas/Tsementzis/Angere zum Strukturalismus, Tsuchiya &amp; Saigo zur Yoneda-Beziehung, Prentner zur Topologie phänomenaler Räume, Manin zu neuronalen Codes und Homotopie-Typen.</div>
-  <div class="note mi"><b>Fast alles ist ein Graph.</b> Taxonomie = Baum; Ontologie = gerichteter Graph mit Kantenlabels; Zustandsmaschine = gerichteter Graph; Datenpipeline = DAG; Wissensgraph = Graph mit Typen; soziale/neuronale Netzwerke = gewichtete Graphen; Poincaré-Einbettung = Graph mit hyperbolischer Metrik. Die Animation zeigt nur einen kleinen Ausschnitt dieses Raums möglicher Strukturen.</div>
-  <div class="note co"><b>Zwei Präzisierungen.</b> (1) Die Ontologie-Kanten sind <em>Typrelationen</em> („Katze — sitzt auf — Stein“ als beobachtetes Muster), keine Allaussagen über jede Katze. (2) Der „Anker“ im Newman-Kapitel ist eine didaktische Analogie zur Kleiner’schen R-Eigenschaft: Kleiner definiert R-Eigenschaften über Erhaltungsprofile unter Variationen, nicht über ein einzelnes Merkmal wie Schnurrhaare.</div>
-</section>
-<section id="hott">
-  <div class="sec-head">
-    <div class="sec-num">03 / HoTT</div>
-    <h2>Typen sind <em>Räume</em>. Identität ist ein <em>Pfad</em>.</h2>
-    <p class="lead">HoTT liest Typen als Räume, Terme als Punkte und Identitätsbeweise als Pfade. Zwei Strukturen sind äquivalent, wenn es eine Bijektion gibt, die alle Relationen erhält — und Univalenz macht daraus eine Identität im Universum der Typen. Für die Animation heißt das: Der Graph ist nicht ein starres Bild, sondern ein Raum, in dem man von einer Organisation zur anderen gehen kann.</p>
-  </div>
-  <div class="note vi"><b>Recherchebefund.</b> Eine kanonische, peer-reviewte Arbeit, die „Gedanken“ buchstäblich als Homotopie-Typen definiert und als Bewusstseinstheorie etabliert ist, ließ sich nicht verifizieren. Die Seite zeigt daher die belastbaren Bausteine — HoTT als Struktur-/Identitätssprache, Types-as-Concepts, Kategorientheorie des Bewusstseins (Yoneda), Topologie phänomenaler Räume — und markiert die HoTT-Bewegung als <em>Linse</em>, nicht als Ergebnis.</div>
-
-  <div class="grid g2">
-    <div class="card">
-      <div class="eyebrow">Der visuelle Übersetzer</div>
-      <h3>Was der Regler tut</h3>
-      <p>Bei \(t=0\) siehst du die Taxonomie als radialen Baum. Bei \(t=1\) ein relationales Netzwerk aus Taxonomie- und Ontologiekanten. Dazwischen interpoliert die Seite Knotenpositionen und Kantengewichte. Das ist keine Formalisierung von HoTT — es ist eine Metapher für „Homotopie als stetiger Weg zwischen Strukturen“.</p>
-      <p class="small muted">Formal: \(A\simeq B\) ist ein Typ; ein Term davon ist ein Pfad \(A=_U B\) (Univalenz). Die Seite zeigt den Pfad als Bewegung.</p>
-      <div class="note co"><b>Nicht verwechseln: HoTT ≠ HOTT.</b> <em>HoTT</em> = Homotopy Type Theory (Mathematik, Typen als Räume/Pfade). <em>HOTT/HOT</em> = Higher-Order Thought Theory (Bewusstseinstheorie: ein Zustand wird bewusst, wenn eine höherstufige Repräsentation/„Gedanke“ auf ihn gerichtet ist; Rosenthal, Lau &amp; Rosenthal 2011, Fleming 2020). Die Abkürzungen klingen gleich, meinen aber Verschiedenes. Die Seite nutzt HoTT als Strukturlinse; HOT ist eine eigene, etablierte Bewusstseinstheorie.</div>
-      <div class="note cy"><b>„Gedanken als Typen“.</b> Am nächsten kommt der Nutzer-Intuition die <em>Types-as-Concepts</em>-Lesart (Ladyman &amp; Presnell) und Corfields „Vertical Unity of Concepts“: Begriffe sind Typen, die vertikal über Ebenen verbunden sind. Ein Gedanke ist dann kein Abbild, sondern ein Typ mit Pfaden und Umformungen — genau das, was der Regler sichtbar macht.</div>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Quellenlage</div>
-      <h3>Was wir gefunden haben</h3>
-      <ul class="source-list">
-        <li>HoTT-Buch (2013): Typen als Räume, Identitätstypen als Pfade, Univalenz.</li>
-        <li>Corfield (2017): „Expressing the structure of“ in HoTT; (2017) „Vertical Unity of Concepts“; (2020) *Modal HoTT*.</li>
-        <li>Thomas (2014), Tsementzis (2016), Angere (2017), Ladyman &amp; Presnell (2019): Strukturalismus, Identität, „Types-as-Concepts“.</li>
-        <li>Tsuchiya &amp; Saigo (2021): Yoneda und Bewusstsein; Prentner (2019): topologische phänomenale Räume; Manin (2015): neuronale Codes und Homotopie-Typen.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="caveat"><b>Caveat.</b> Die Loop-Hypothese des Nutzers („LLMs haben keine Qualia, weil die Loops zu sich selbst zurück fehlen“) ist eine Intuition, kein Ergebnis. Rekurrenz ist in der Recurrent Processing Theory ein relevanter Faktor, aber nicht hinreichend. Die Seite zeigt einen Loop-Indikator als Bild; sie behauptet weder, dass Rekurrenz Bewusstsein erzeugt, noch dass ein bestimmtes Modell Qualia hat.</div>
-</section>
-<section id="quellen">
-  <div class="sec-head">
-    <div class="sec-num">04 / Quellen &amp; Lizenzen</div>
-    <h2>Was hier <em>wirklich</em> steht.</h2>
-    <p class="lead">Die Seite arbeitet mit vorberechneten Detektionen, zwei freien Bildern und einer Handvoll Theorie. Alles Weitere ist Interpretation — und als solche markiert.</p>
-  </div>
-  <div class="grid g2">
-    <div class="card">
-      <div class="eyebrow">Bild A · Weltfenster</div>
-      <h3>Straße mit Mensch und Katze</h3>
-      <p>COCO val2017, Bild-ID 375493, Datei <code>000000375493.jpg</code>. Lizenz: CC BY-SA 2.0 (COCO-Lizenz-ID 5). Annotationen: person, cat, bottle, fire hydrant, stop sign. Quelle: <a href="http://images.cocodataset.org/val2017/000000375493.jpg">images.cocodataset.org</a>; Flickr: <a href="http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg">farm1.staticflickr.com</a>.</p>
-      <p class="small muted">Die Boxen sind COCO-Ground-Truth, kein Live-YOLO. Die Katzenboxen wurden zu einer Katze zusammengefasst; ein Randfragment bleibt unberücksichtigt. Der Fotograf ist in den COCO-Metadaten nicht enthalten; die Attribution erfolgt über Bild-ID, Quelle und Lizenz.</p>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Bild B · Weltfenster</div>
-      <h3>Katze zwischen Steinen</h3>
-      <p>Wikimedia Commons, <code>File:Cat among the rocks.jpg</code>, CC0, Autor: Joselodos. Die Cat-Box stammt aus einem COCO-SSD-Lauf (TensorFlow.js, <code>lite_mobilenet_v2</code>) auf einem 800px-Thumbnail; die Fels-/Stein-Region ist ein manuell gesetzter Aspekt.</p>
-      <p class="small muted">„Stein“ ist keine COCO-Klasse. Genau das macht die Seite sichtbar: Der Detektor hat ein endliches, willkürliches Vokabular — der Mensch kann dennoch einen Rahmen ziehen und „Stein“ sagen.</p>
-    </div>
-  </div>
-  <div class="grid g2" style="margin-top:14px">
-    <div class="card">
-      <div class="eyebrow">Theorie</div>
-      <h3>Die wichtigsten Papiere</h3>
-      <ul class="source-list">
-        <li>Newman (1928), *Mind* 37: Mr. Russell's 'Causal Theory of Perception'.</li>
-        <li>Kleiner (2026), *Philosophy and the Mind Sciences* 6: The Newman problem of consciousness science.</li>
-        <li>Kleiner &amp; Ludwig (2024), *Synthese*: What is a mathematical structure of conscious experience?</li>
-        <li>Chalmers (2003), The Content and Epistemology of Phenomenal Belief; (2018) Structuralism as a Response to Skepticism.</li>
-        <li>Spencer-Brown (1969), *Laws of Form*.</li>
-        <li>HoTT-Buch (2013); Corfield (2017/2020); Thomas (2014); Tsementzis (2016); Angere (2017); Ladyman &amp; Presnell (2019).</li>
-        <li>Tsuchiya &amp; Saigo (2021); Prentner (2019); Manin (2015); Nickel &amp; Kiela (2017).</li>
-        <li>Redmon et al. (2016) YOLO; Lin et al. (2014) COCO.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Was diese Seite nicht ist</div>
-      <h3>Grenzen</h3>
-      <p>Keine neurologische Simulation, keine Diagnose, kein Beweis für oder gegen Qualia. Die innere Welt ist eine <em>visuelle These</em>: dass Struktur, Auswahl und Referenz die interessanten Probleme sind — nicht die Frage, ob ein Graph biologisch aussieht.</p>
-      <p>Die ausführliche Recherche, der Nutzertext und die Bildentscheidungen stehen in <a href="innere_welt_findings.md">innere_welt_findings.md</a>. Verwandte Seiten: <a href="bewusstsein_second_stage.html">bewusstsein_second_stage.html</a> und <a href="kategorientheorie_patterns.html">kategorientheorie_patterns.html</a>.</p>
-    </div>
-  </div>
-</section>
   </div>
 </aside>
 
@@ -523,28 +474,47 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   const SLIDES = [
-    { id: 'world', dur: 5.5, caption: 'Zwei Weltfenster, alle Detektionen — Mensch, Katze, Flasche, Hydrant, Stoppschild und Steine.' },
-    { id: 'pick', dur: 5.0, caption: 'Jede Unterscheidung beginnt mit einem Rahmen: Das ist das — und darum ist es etwas anderes.' },
-    { id: 'links', dur: 5.5, caption: 'Jedes Objekt bekommt eine Linie ins Innere — und die Katze in beiden Szenen trifft denselben Knoten.' },
-    { id: 'taxonomy', dur: 12.0, caption: 'Kategorien wachsen: Säugetier, Tier, Lebewesen — „Lebewesen“ erscheint erst nach zehn Sekunden.' },
-    { id: 'flower', dur: 6.0, caption: 'Ein Beispiel aus anderem Kontext: Blume → Rose/Tulpe → Pflanze → Lebewesen.' },
-    { id: 'ontology', dur: 6.0, caption: 'Neben Oberbegriffen entstehen Relationen: Katze sitzt auf Stein, Flasche neben Hydrant.' },
-    { id: 'newman', dur: 6.0, caption: 'Die Struktur bleibt — die Zuordnung der Weltobjekte zu den fünf Rollen ist frei (5! = 120).' },
-    { id: 'anchor', dur: 5.5, caption: 'Erst ein Anker bindet eine Rolle an ein Merkmal — im Sinne einer R-Eigenschaft.' },
-    { id: 'linear', dur: 5.0, caption: 'Derselbe Graph, in 3D als Baum geordnet.' },
-    { id: 'curved', dur: 5.0, caption: 'Derselbe Graph auf einer gekrümmten Fläche.' },
-    { id: 'poincare', dur: 5.5, caption: 'Im Poincaré-Disk werden tiefe Taxonomien zu Geodäten am Rand.' },
-    { id: 'hott', dur: 9.0, caption: 'Ein Pfad zwischen Strukturen: HoTT liest Typen als Räume, Identität als Pfad.' },
-    { id: 'activation', dur: 6.0, caption: 'Aktivierung und Rückkopplung: die Loop-Hypothese ist ein Bild, kein Beweis.' },
-    { id: 'final', dur: 6.0, caption: 'Welt → Unterscheidung → Struktur → Raum → Pfad: eine bewegliche Auswahl.' }
+    { id: 'world', dur: 4.5, caption: 'Zwei Bilder: eine Straße und eine Katze zwischen Steinen.' },
+    { id: 'reveal1', dur: 5.0, caption: 'Mensch und Katze – in beiden Bildern.' },
+    { id: 'reveal2', dur: 5.0, caption: 'Flasche, Hydrant, Stoppschild und Steine.' },
+    { id: 'pick', dur: 5.0, caption: 'Erst wird ein Ding herausgegriffen: Das ist das – und darum ist es etwas anderes.' },
+    { id: 'links', dur: 5.5, caption: 'Jedes erkannte Ding bekommt eine Linie ins Innere.' },
+    { id: 'model', dur: 5.5, caption: 'Das innere Modell ist eine kleine, ausgewählte Karte der Welt – nicht die Welt selbst.' },
+    { id: 'homomorphism', dur: 6.0, caption: 'Homomorphismus: Das Modell vereinfacht die Welt – aus zwei Katzen wird ein Begriff.' },
+    { id: 'taxonomy', dur: 12.0, caption: 'Aus einzelnen Dingen werden Oberbegriffe – „Lebewesen“ erscheint ganz langsam.' },
+    { id: 'flower', dur: 6.5, caption: 'Beispiel: Blume, Rose, Tulpe, Baum – alles läuft in „Lebewesen“ zusammen.' },
+    { id: 'ontology', dur: 6.0, caption: 'Jetzt zählen auch Beziehungen: Katze sitzt auf Stein, Flasche steht neben Hydrant.' },
+    { id: 'sein', dur: 6.0, caption: 'Das ganze Bild wird zu einem Geflecht von Beziehungen.' },
+    { id: 'isomorphism', dur: 6.0, caption: 'Isomorphismus: Nur eine perfekte eins-zu-eins-Kopie wäre die Welt selbst.' },
+    { id: 'newman', dur: 6.0, caption: 'Die Ordnung bleibt – die Zuordnung zu den Dingen ist frei wählbar.' },
+    { id: 'fictive', dur: 6.5, caption: 'Newman: Die Struktur allein sagt nicht, welches Ding welche Rolle spielt.' },
+    { id: 'anchor', dur: 5.5, caption: 'Erst ein Merkmal, das du wiedererkennst, legt fest, welches Ding welcher Knoten ist.' },
+    { id: 'territory', dur: 6.0, caption: 'Verwechsle die Karte nicht mit dem Gebiet: Das Modell ist nicht die Welt.' },
+    { id: 'linear', dur: 5.0, caption: 'Innen wird die Ordnung klarer und ruhiger.' },
+    { id: 'curved', dur: 5.0, caption: 'Dieselbe Ordnung auf einer gekrümmten Fläche.' },
+    { id: 'poincare', dur: 5.5, caption: 'In gekrümmten Räumen passen große Ordnungen leichter hinein.' },
+    { id: 'network', dur: 5.5, caption: 'Alles, was Struktur hat, lässt sich als Netz zeigen.' },
+    { id: 'hott', dur: 9.0, caption: 'Formen können sich stufenlos ineinander verwandeln – wie ein Pfad.' },
+    { id: 'univalence', dur: 6.0, caption: 'Zwei Formen, die sich ineinander überführen lassen, sind im Grunde dieselbe.' },
+    { id: 'inside', dur: 6.0, caption: 'Alles davon passiert nur im Kopf.' },
+    { id: 'activation', dur: 6.0, caption: 'Im Kopf entsteht ein Muster aus Aktivierung – wie ein Modell, das die Welt nachbaut.' },
+    { id: 'loop', dur: 6.0, caption: 'Rückkopplung: Das Modell prüft sich an der Welt und korrigiert sich.' },
+    { id: 'final', dur: 6.0, caption: 'Aus der Welt wird innen eine bewegliche Form.' }
   ];
+  const REVEAL_SLIDE = { person: 1, cat: 1, catB: 1, bottle: 2, hydrant: 2, stopsign: 2, rock: 2 };
 
   const state = {
     slide: 0,
     slideStart: performance.now(),
-    auto: true,
+    auto: false,
     infoOpen: false,
     selected: new Set(),
+    focusObject: null,
+    focusObjects: null,
+    focusNode: null,
+    focusNodes: null,
+    labelsAlpha: 0,
+    lastShuffle: 0,
     hoverObject: null,
     hoverNode: null,
     selectedNode: null,
@@ -590,6 +560,8 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   const mindCtx = dom.mindCanvas.getContext('2d');
   const sutureCtx = dom.sutureCanvas.getContext('2d');
+  const edgeState = {};
+  const lineState = {};
 
   let DPR = 1;
   let rects = { deck: null, A: null, B: null, head: null };
@@ -609,7 +581,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     headW = Math.max(1, h.width);
     headH = Math.max(1, h.height);
-    headR = Math.min(headW, headH) * 0.39;
+    headR = Math.min(headW * 0.39, headH * 0.40);
     headCX = headW * 0.5;
     headCY = headH * 0.48;
   }
@@ -757,6 +729,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (state.layout === 'poincare') return L.poincare[id] || { x: 0, y: 0, z: 0 };
     if (state.layout === 'curved') return L.saddle[id] || { x: 0, y: 0, z: 0 };
+    if (state.layout === 'network') return L.network[id] || { x: 0, y: 0, z: 0 };
     return L.tree[id] || { x: 0, y: 0, z: 0 };
   }
 
@@ -766,8 +739,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function nodeVisibleTarget(node, age) {
     const id = slideId();
-    if (id === 'world' || id === 'pick') return 0;
-    if (id === 'links') return leafTypes.includes(node.id) ? 1 : 0;
+    if (id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') return 0;
+    if (id === 'links' || id === 'model' || id === 'homomorphism') return leafTypes.includes(node.id) ? 1 : 0;
     if (id === 'taxonomy') {
       const a = smooth((age - (node.reveal || 0)) / 0.8);
       return a * (node.ghost ? 0.62 : 1);
@@ -778,45 +751,76 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function applySlide() {
     const id = slideId();
+    const prevId = state.slide > 0 ? SLIDES[state.slide - 1].id : '';
+    const keepMapping = (id === 'anchor' && (prevId === 'newman' || prevId === 'fictive'));
     state.anchor = false;
     state.shuffled = false;
     state.homotopy = 0;
     state.homotopyManual = false;
     state.selectedNode = null;
+    state.focusObject = null;
+    state.focusObjects = null;
+    state.focusNode = null;
+    state.focusNodes = null;
     state.edgeMode = 'both';
     state.layout = 'linear';
     state.showLabels = false;
     state.linkAlpha = 0.34;
-    resetAllMapping();
-    if (id === 'world' || id === 'pick') {
+    if (!keepMapping) resetAllMapping();
+    if (id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0;
+      if (id === 'pick') state.focusObject = 'cat';
     } else if (id === 'links') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.75;
+    } else if (id === 'model') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.55;
+    } else if (id === 'homomorphism') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.9;
+      state.focusNode = 'Katze'; state.focusObjects = ['cat', 'catB'];
     } else if (id === 'taxonomy') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.4;
     } else if (id === 'flower') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.34;
     } else if (id === 'ontology') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.4;
+    } else if (id === 'sein') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.3;
+    } else if (id === 'isomorphism') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.9;
+      state.focusObjects = ['person', 'cat', 'bottle', 'hydrant', 'stopsign'];
+      state.focusNodes = ['Mensch', 'Katze', 'Flasche', 'Hydrant', 'Stoppschild'];
     } else if (id === 'newman') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
       shuffleSceneA();
+    } else if (id === 'fictive') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
+      shuffleSceneA();
+      state.lastShuffle = performance.now();
     } else if (id === 'anchor') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.95;
-      const prev = state.slide > 0 ? SLIDES[state.slide - 1].id : '';
-      if (prev !== 'newman') shuffleSceneA();
+      if (prevId !== 'newman' && prevId !== 'fictive') shuffleSceneA();
       state.anchor = true;
       SCENES.A.objects.forEach(o => { if (o.id === 'cat') state.mapping[o.id] = 'Katze'; });
+    } else if (id === 'territory') {
+      state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.28;
     } else if (id === 'linear') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0.22;
     } else if (id === 'curved') {
       state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.2;
     } else if (id === 'poincare') {
       state.edgeMode = 'both'; state.layout = 'poincare'; state.showLabels = false; state.linkAlpha = 0.2;
+    } else if (id === 'network') {
+      state.edgeMode = 'both'; state.layout = 'network'; state.showLabels = false; state.linkAlpha = 0.18;
     } else if (id === 'hott') {
       state.edgeMode = 'both'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0.18;
+    } else if (id === 'univalence') {
+      state.edgeMode = 'both'; state.layout = 'network'; state.homotopy = 1; state.showLabels = false; state.linkAlpha = 0.12;
+    } else if (id === 'inside') {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0;
     } else if (id === 'activation') {
-      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.16;
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.12;
+    } else if (id === 'loop') {
+      state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.1;
     } else if (id === 'final') {
       state.edgeMode = 'both'; state.layout = 'curved'; state.showLabels = false; state.linkAlpha = 0.22;
     }
@@ -829,7 +833,11 @@ document.addEventListener("DOMContentLoaded", function () {
     state.slideStart = performance.now();
     applySlide();
     const sl = SLIDES[n];
+    dom.deck.classList.toggle('whole', slideId() === 'sein');
+    dom.deck.classList.toggle('inside', slideId() === 'inside');
+    dom.deck.classList.toggle('territory', slideId() === 'territory');
     dom.caption.textContent = sl.caption;
+    dom.caption.classList.remove('swap'); void dom.caption.offsetWidth; dom.caption.classList.add('swap');
     dom.slideCounter.textContent = String(n + 1).padStart(2, '0') + ' / ' + String(SLIDES.length).padStart(2, '0');
     dom.slideDots.querySelectorAll('.dot').forEach((b, k) => b.classList.toggle('on', k === n));
     dom.autoBtn.textContent = state.auto ? 'Pause' : 'Play';
@@ -894,7 +902,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function syncWorldBoxes() {
-    document.querySelectorAll('.wbox').forEach(b => b.classList.toggle('selected', state.selected.has(b.dataset.id)));
+    document.querySelectorAll('.wbox').forEach(b => {
+      const reveal = REVEAL_SLIDE[b.dataset.id] == null ? 0 : REVEAL_SLIDE[b.dataset.id];
+      const hidden = state.slide < reveal;
+      b.classList.toggle('hidden', hidden);
+      b.classList.toggle('selected', state.selected.has(b.dataset.id));
+      b.classList.toggle('focus', state.focusObject === b.dataset.id || (state.focusObjects && state.focusObjects.includes(b.dataset.id)));
+    });
   }
 
   // ------------------------------------------------------------ Newman
@@ -1089,6 +1103,53 @@ document.addEventListener("DOMContentLoaded", function () {
     return pts;
   }
 
+  function updateEdgeStates() {
+    const id = slideId();
+    allEdges().forEach(e => {
+      const key = e.source + '>' + e.target + ':' + e.kind;
+      if (!edgeState[key]) edgeState[key] = { alpha: 0 };
+      const A = nodeState[e.source], B = nodeState[e.target];
+      if (!A || !B) { edgeState[key].alpha *= 0.9; return; }
+      const base = Math.min(A.alpha, B.alpha);
+      let target = 0;
+      if (e.kind === 'taxonomy') {
+        if (state.edgeMode === 'taxonomy' || state.edgeMode === 'both') target = base * 0.86;
+      } else {
+        let show = state.edgeMode === 'ontology' || state.edgeMode === 'both';
+        if (id === 'taxonomy' || id === 'flower') show = false;
+        if (id === 'hott') target = base * 0.85 * smooth(state.homotopy);
+        else if (show) target = base * 0.85;
+      }
+      edgeState[key].alpha += (target - edgeState[key].alpha) * 0.12;
+    });
+  }
+
+  function updateLineStates() {
+    if (!rects.head) return;
+    ['A', 'B'].forEach(sid => {
+      SCENES[sid].objects.forEach(o => {
+        if (!state.selected.has(o.id)) return;
+        const reveal = REVEAL_SLIDE[o.id] == null ? 0 : REVEAL_SLIDE[o.id];
+        if (state.slide < reveal) return;
+        const nodeId = state.mapping[o.id] || o.node;
+        const ns = nodeState[nodeId];
+        if (!ns || ns.alpha < 0.02) return;
+        const tx = rects.head.left + ns.sx, ty = rects.head.top + ns.sy;
+        let ls = lineState[o.id];
+        if (!ls) { lineState[o.id] = { x: tx, y: ty, nodeId }; return; }
+        if (ls.nodeId === nodeId) {
+          ls.x = tx; ls.y = ty;
+        } else {
+          ls.x += (tx - ls.x) * 0.24;
+          ls.y += (ty - ls.y) * 0.24;
+          if (Math.hypot(tx - ls.x, ty - ls.y) < 0.7) {
+            ls.x = tx; ls.y = ty; ls.nodeId = nodeId;
+          }
+        }
+      });
+    });
+  }
+
   function drawMind(now) {
     const ctx = mindCtx;
     const w = mindW, h = mindH;
@@ -1120,7 +1181,7 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'newman' && id !== 'anchor') drawSphereField(ctx, time);
 
     // seed before anything is picked out
-    if (id === 'world' || id === 'pick') {
+    if (id === 'overwhelm' || id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') {
       ctx.save();
       ctx.translate(headCX, headCY);
       for (let i = 0; i < 3; i++) {
@@ -1137,24 +1198,15 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.restore();
     }
 
-    // edges
+    // edges (alpha smoothed)
     const edges = allEdges();
     edges.forEach((e, idx) => {
+      const key = e.source + '>' + e.target + ':' + e.kind;
+      const es = edgeState[key];
+      const alpha = es ? es.alpha : 0;
+      if (alpha < 0.01) return;
       const A = nodeState[e.source], B = nodeState[e.target];
       if (!A || !B) return;
-      const base = Math.min(A.alpha, B.alpha);
-      if (base < 0.02) return;
-      let show = false, alpha = base;
-      if (e.kind === 'taxonomy') {
-        show = state.edgeMode === 'taxonomy' || state.edgeMode === 'both';
-        alpha *= 0.86;
-      } else {
-        show = state.edgeMode === 'ontology' || state.edgeMode === 'both';
-        if (id === 'taxonomy' || id === 'flower') show = false;
-        if (id === 'hott') alpha *= smooth(state.homotopy);
-        alpha *= 0.85;
-      }
-      if (!show) return;
       const pts = edgePoints3D(A, B, e, now);
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -1183,8 +1235,8 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.restore();
     });
 
-    // loops on activation slide
-    if (id === 'activation') {
+    // loops on loop slide
+    if (id === 'loop') {
       ctx.save();
       ctx.strokeStyle = 'rgba(255,108,158,.8)'; ctx.lineWidth = 1.3;
       ctx.setLineDash([3, 4]); ctx.lineDashOffset = REDUCED ? 0 : -time * 26;
@@ -1209,7 +1261,9 @@ document.addEventListener("DOMContentLoaded", function () {
       const ns = nodeState[n.id];
       const p = nodeScreen(ns);
       const color = BRANCH[n.branch] || BRANCH.neutral;
-      const alpha = ns.alpha;
+      let alpha = ns.alpha;
+      if (state.focusNode && n.id !== state.focusNode) alpha *= 0.22;
+      if (state.focusNodes && !state.focusNodes.includes(n.id)) alpha *= 0.25;
       const hover = state.hoverNode === n.id;
       const selected = state.selectedNode === n.id;
       const depth = clamp(0.72 + 0.28 * ns.ps, 0.6, 1.12);
@@ -1234,7 +1288,8 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.beginPath(); ctx.arc(p.x, p.y, n.kind === 'type' ? 2.1 : 2.7, 0, TAU);
       ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.9; ctx.fill();
       ctx.restore();
-      if (state.showLabels || hover || selected) drawNodeLabel(ctx, n, p, color, alpha, n.ghost);
+      const lf = (hover || selected) ? 1 : state.labelsAlpha;
+      if (lf > 0.03) drawNodeLabel(ctx, n, p, color, alpha * lf, n.ghost);
     });
   }
 
@@ -1261,6 +1316,31 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // ------------------------------------------------------------ sutures
+  function drawOuterWeb(ctx, now) {
+    if (!rects.A || !rects.B) return;
+    ctx.save();
+    let seed = 91;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const pick = () => {
+      const r = rnd() < 0.5 ? rects.A : rects.B;
+      return { x: r.left + rnd() * r.w, y: r.top + rnd() * r.h };
+    };
+    for (let i = 0; i < 68; i++) {
+      const a = pick(), b = pick();
+      const mx = (a.x + b.x) / 2 + (rnd() - 0.5) * 120;
+      const my = (a.y + b.y) / 2 + (rnd() - 0.5) * 120;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(mx, my, b.x, b.y);
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(246,197,111,.13)' : 'rgba(114,227,242,.10)';
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([3, 5]);
+      ctx.lineDashOffset = REDUCED ? 0 : -now * 0.004 * (i % 5 + 1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawSutures(now) {
     const ctx = sutureCtx;
     const sw = dom.deck.clientWidth, sh = dom.deck.clientHeight;
@@ -1268,25 +1348,31 @@ document.addEventListener("DOMContentLoaded", function () {
     const id = slideId();
     if (id === 'world' || id === 'pick') return;
     if (!rects.A || !rects.B || !rects.head) return;
-    const alphaMul = state.linkAlpha || 0.34;
+    const alphaMul = state.linkAlpha || 0;
+    if (alphaMul <= 0.001) { if (id === 'overwhelm') drawOuterWeb(ctx, now); return; }
     const age = (now - state.slideStart) / 1000;
     ['A', 'B'].forEach(sid => {
       const sc = SCENES[sid];
       const wr = rects[sid];
       sc.objects.forEach((o, idx) => {
+        const reveal = REVEAL_SLIDE[o.id] == null ? 0 : REVEAL_SLIDE[o.id];
+        if (state.slide < reveal) return;
         if (!state.selected.has(o.id)) return;
         const nodeId = state.mapping[o.id] || o.node;
         const ns = nodeState[nodeId];
         if (!ns || ns.alpha < 0.06) return;
         const bx = wr.left + (o.bbox.x + o.bbox.w / 2) * wr.w;
         const by = wr.top + (o.bbox.y + o.bbox.h / 2) * wr.h;
-        const nx = rects.head.left + ns.sx;
-        const ny = rects.head.top + ns.sy;
+        const ls = lineState[o.id];
+        const nx = ls ? ls.x : rects.head.left + ns.sx;
+        const ny = ls ? ls.y : rects.head.top + ns.sy;
         const destNode = nodeById(nodeId);
         const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
         const hover = state.hoverObject === o.id;
+        const fObj = state.focusObjects && state.focusObjects.includes(o.id);
+        const fDim = state.focusObjects ? (fObj ? 1.35 : 0.18) : 1;
         const dim = id === 'taxonomy' ? 0.3 + 0.7 * smooth(age / 10) : 1;
-        let alpha = (hover ? 0.85 : 0.5) * ns.alpha * alphaMul * dim;
+        let alpha = (hover ? 0.85 : 0.5) * ns.alpha * alphaMul * dim * fDim;
         if (hover) alpha = Math.min(0.95, alpha * 2.2);
         const mx1 = bx + (nx - bx) * 0.42, my1 = by;
         const mx2 = nx - (nx - bx) * 0.38, my2 = ny;
@@ -1337,18 +1423,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const id = slideId();
     const age = (now - state.slideStart) / 1000;
     const dur = SLIDES[state.slide].dur;
+    if (id === 'hott' && !state.homotopyManual) {
+      const t = smooth(clamp((age - 0.8) / Math.max(1, dur - 2.0), 0, 1));
+      state.homotopy = t;
+      dom.homotopySlider.value = String(t);
+      dom.homotopyVal.textContent = t.toFixed(2);
+    }
     if (state.auto && !state.infoOpen) {
-      if (id === 'hott' && !state.homotopyManual) {
-        const t = smooth(clamp((age - 0.8) / Math.max(1, dur - 2.0), 0, 1));
-        state.homotopy = t;
-        dom.homotopySlider.value = String(t);
-        dom.homotopyVal.textContent = t.toFixed(2);
-      }
       if (age > dur) {
         setSlide(state.slide + 1, { fromAuto: true });
       }
     }
+    if (id === 'fictive' && !state.infoOpen && now - state.lastShuffle > 1500) {
+      shuffleSceneA();
+      state.lastShuffle = now;
+    }
+    const lTarget = state.showLabels ? 1 : 0;
+    state.labelsAlpha += (lTarget - state.labelsAlpha) * 0.12;
     updateNodeStates(now, age);
+    updateEdgeStates();
+    updateLineStates();
     drawMind(now);
     drawSutures(now);
     requestAnimationFrame(tick);

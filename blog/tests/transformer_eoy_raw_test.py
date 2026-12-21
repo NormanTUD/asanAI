@@ -98,9 +98,9 @@ def source_checks() -> None:
           'id="tm-raw-lab"' in php and 'id="tm-residual-music"' in php
           and 'id="tm-residual-eoy-canvas"' in php)
     check("raw lab module is loaded lazily", "transformer_eoy_raw.js" in php and "IntersectionObserver" in php)
-    check("module exposes 2D/3D/PCA and residual builders",
-          all(name in js for name in ("computeVoronoiCells", "computeVoronoiCells3D", "pcaBasis3",
-                                      "applyPca3", "buildMusicPayload", "residualCanvasLayout")))
+    check("module exposes 2D/3D logit-cell and residual builders",
+          all(name in js for name in ("computeVoronoiCells", "computeVoronoiCells3D",
+                                      "buildMusicPayload", "residualCanvasLayout")))
     check("raw lab + EOY styles stay token-based", "--tm-" in css and "--mn-" in css)
     check("residual stream plots and layer cards are styled",
           ".tm-residual-eoy-canvas" in css and ".tm-layer-eoy-canvas" in css)
@@ -201,7 +201,10 @@ def page_checks(page, base_url: str) -> None:
             playTitle: play ? play.title : '',
             hintTitle: hint ? hint.title : '',
             actionsMargin: actions ? getComputedStyle(actions).marginLeft : '',
-            playInHead: !!(play && actions && actions.contains(play))
+            playInHead: !!(play && actions && actions.contains(play)),
+            spinner: !!document.getElementById('tm-raw-busy'),
+            busyText: !!document.getElementById('tm-raw-busy-text'),
+            hasRegionToggle: !!document.getElementById('tm-raw-region-toggle')
         };
     }""")
     check("raw space lives at the end of the 5 · Unembedding block",
@@ -213,11 +216,31 @@ def page_checks(page, base_url: str) -> None:
     check("audio is a right-side Play button with a Spielerei tooltip",
           placement["playInHead"] and "spielerei" in placement["playTitle"].lower()
           and "spielerei" in placement["hintTitle"].lower(), str(placement))
+    check("spinner/status exists and nearest-neighbour toggle is gone",
+          placement["spinner"] and placement["busyText"] and not placement["hasRegionToggle"],
+          str(placement))
+    order = page.evaluate("""() => {
+        const box = document.getElementById('tm-transformer-body');
+        const traj = document.getElementById('transformer-trajectory-full-path-wrapper') || document.getElementById('transformer-trajectory-full-path');
+        const unembed = Array.from(document.querySelectorAll('.tm-step h3')).find(h => /unembedding/i.test(h.textContent));
+        const unembedStep = unembed ? unembed.closest('.tm-step') : null;
+        const param = document.getElementById('param-breakdown-end');
+        return {
+            trajFirst: !!(box && traj && box.firstElementChild === traj),
+            trajParent: !!(traj && box && traj.parentNode === box),
+            paramAfterUnembed: !!(param && unembedStep &&
+                (unembedStep.compareDocumentPosition(param) & Node.DOCUMENT_POSITION_FOLLOWING)),
+            paramVisible: !!param && getComputedStyle(param).display !== 'none'
+        };
+    }""")
+    check("token trajectory opens the transformer block and parameter breakdown follows Unembedding",
+          order["trajFirst"] and order["trajParent"] and order["paramAfterUnembed"] and order["paramVisible"],
+          str(order))
 
     snap = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    check("default d_model=3 shows raw 3D bubbles",
-          snap["d_model"] == 3 and snap["projection"] == "bubbles" and snap["layers"] >= 1,
-          str(snap)[:180])
+    check("default d_model=3 shows raw 3D logit bubbles",
+          snap["d_model"] == 3 and snap["viewDims"] == 3 and snap["projection"] == "logit3d"
+          and snap["layers"] >= 1, str(snap)[:180])
     three = page.evaluate("""() => {
         const host = document.getElementById('tm-raw-plot-3d');
         const space = window.persistentEmbeddingSpace || {};
@@ -230,9 +253,10 @@ def page_checks(page, base_url: str) -> None:
             title: host.layout ? host.layout.title.text : '',
             raw: anchor ? anchor.vec : null,
             space: space[words[0]] ? space[words[0]].slice(0, 3) : null,
-            regionHidden: document.getElementById('tm-raw-region-toggle').hidden,
+            dimSelectHidden: document.getElementById('tm-raw-dimselect').hidden,
             legendHidden: document.getElementById('tm-raw-legend').hidden,
             c2Hidden: document.getElementById('tm-raw-canvas-2d').hidden,
+            btn3Active: document.querySelector('[data-raw-set-dim="3"]').classList.contains('is-active'),
             overflow: host.scrollWidth - host.clientWidth
         };
     }""")
@@ -241,10 +265,10 @@ def page_checks(page, base_url: str) -> None:
           (not three["hidden"]) and three["meshes"] == anchors_count
           and three["traces"] >= anchors_count + snap["layers"] + 2,
           str(three)[:220])
-    check("3D bubbles are labelled raw 3D and keep the 2D-only controls hidden",
-          "bubbles" in three["title"].lower() and "raw" in three["title"].lower()
-          and three["regionHidden"] and three["legendHidden"] and three["c2Hidden"]
-          and three["overflow"] <= 1, str(three)[:220])
+    check("3D bubbles are labelled logit bubbles and keep the 2D-only controls hidden",
+          "bubbles" in three["title"].lower() and "logit" in three["title"].lower()
+          and three["dimSelectHidden"] and three["legendHidden"] and three["c2Hidden"]
+          and three["btn3Active"] and three["overflow"] <= 1, str(three)[:220])
     check("3D anchor coordinates are the raw model coordinates",
           three["raw"] is not None and three["space"] is not None
           and all(abs(float(three["raw"][i]) - float(three["space"][i])) < 1e-6 for i in range(3)),
@@ -253,16 +277,13 @@ def page_checks(page, base_url: str) -> None:
           all((not b["empty"]) and b["faces"] >= 4 for b in (snap["bubbles"] or [])),
           str(snap["bubbles"])[:200])
 
-    # Pure geometry: 2D and 3D half-space clipping + logit regions.
+    # Pure geometry: logit half-space clipping in 2D and 3D.
     geometry = page.evaluate("""() => {
         const T = window.TMRawLab;
         const bounds2 = {min: [-4, -4], max: [6, 4]};
-        const vor = T.computeVoronoiCells([{word: 'a', vec: [0, 0]}, {word: 'b', vec: [2, 0]}], bounds2, 'voronoi', 0);
-        const logit = T.computeVoronoiCells([{word: 'a', vec: [1, 0]}, {word: 'b', vec: [0, 1]}], bounds2, 'logit', 0);
+        const cells2 = T.computeVoronoiCells([{word: 'a', full: [1, 0]}, {word: 'b', full: [0, 1]}], bounds2);
         const bounds3 = {min: [-4, -4, -4], max: [6, 4, 4], dims: 3};
-        const bubbles = T.computeVoronoiCells3D([{word: 'a', vec: [0, 0, 0]}, {word: 'b', vec: [2, 0, 0]}], bounds3);
-        const xsA = bubbles[0].faces.flat().map(p => p[0]);
-        const xsB = bubbles[1].faces.flat().map(p => p[0]);
+        const bubbles = T.computeVoronoiCells3D([{word: 'a', full: [1, 0, 0]}, {word: 'b', full: [0, 1, 0]}], bounds3);
         function inside(cell, x, y) {
             const poly = cell.polygon;
             let hit = false;
@@ -272,6 +293,9 @@ def page_checks(page, base_url: str) -> None:
             }
             return hit;
         }
+        const verts3 = bubbles[0].faces.flat();
+        const maxYminusX = Math.max(...verts3.map(p => p[1] - p[0]));
+        const minYminusX = Math.min(...bubbles[1].faces.flat().map(p => p[1] - p[0]));
         const t0 = performance.now();
         for (let i = 0; i < 8; i++) T.computeVoronoiCells3D(
             window.TMRawLab.state.data.anchors,
@@ -281,26 +305,22 @@ def page_checks(page, base_url: str) -> None:
         );
         const ms = (performance.now() - t0) / 8;
         return {
-            vor: vor.length, vorA: Math.max(...vor[0].polygon.map(p => p[0])),
-            vorB: Math.min(...vor[1].polygon.map(p => p[0])),
-            logitCount: logit.length,
-            logitA: inside(logit[0], 2, 0), logitA_other: inside(logit[0], 0, 2),
+            count2: cells2.length,
+            aHasA: inside(cells2[0], 2, 0), aHasB: inside(cells2[0], 0, 2),
+            bHasB: inside(cells2[1], 0, 2),
             bubbleCount: bubbles.length,
             bubbleAFaces: bubbles[0].faces.length, bubbleBFaces: bubbles[1].faces.length,
-            bubbleAmax: Math.max(...xsA), bubbleBmin: Math.min(...xsB),
+            maxYminusX, minYminusX,
             ms
         };
     }""")
-    check("2D Voronoi clipper puts the boundary at x=1",
-          geometry["vor"] == 2 and geometry["vorA"] <= 1.0001 and geometry["vorB"] >= 0.9999,
-          str(geometry))
-    check("logit clipper builds the x>y region",
-          geometry["logitCount"] == 2 and geometry["logitA"] and not geometry["logitA_other"],
-          str(geometry))
-    check("3D bubble clipper puts the boundary at x=1 and produces polyhedra",
+    check("2D logit clipper builds the x>=y model cell",
+          geometry["count2"] == 2 and geometry["aHasA"] and not geometry["aHasB"]
+          and geometry["bHasB"], str(geometry))
+    check("3D logit clipper builds the x>=y bubble with polyhedra",
           geometry["bubbleCount"] == 2 and geometry["bubbleAFaces"] >= 5
           and geometry["bubbleBFaces"] >= 5
-          and geometry["bubbleAmax"] <= 1.0001 and geometry["bubbleBmin"] >= 0.9999,
+          and geometry["maxYminusX"] <= 1e-4 and geometry["minYminusX"] >= -1e-4,
           str(geometry))
     check("3D bubble geometry is fast", geometry["ms"] < 250, f"{geometry['ms']:.1f} ms")
 
@@ -329,43 +349,104 @@ def page_checks(page, base_url: str) -> None:
     check("layer EOY hover shows real token/dimension values",
           "d0" in page.locator('.tm-layer-card[data-layer-idx="0"] .tm-layer-eoy-hover').inner_text())
 
-    # ── switch to raw 2D Voronoi via the quick button ────────────
+    # Signal plots sit between the layer cards, as in the shared lesson layout.
+    page.wait_for_function("() => document.querySelectorAll('.tm-layer-signal-between').length > 1", timeout=30000)
+    sig = page.evaluate("""() => {
+        const wraps = Array.from(document.querySelectorAll('.tm-layer-signal-between'));
+        const painted = wraps.map(w => {
+            const c = w.querySelector('canvas');
+            if (!c) return 0;
+            const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let n = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+            return n;
+        });
+        return {
+            wraps: wraps.length,
+            labels: wraps.map(w => (w.querySelector('.tm-signal-between-label') || {}).textContent || ''),
+            painted,
+            inPreviews: document.querySelectorAll('.tm-layer-preview .layer-signal-canvas').length
+        };
+    }""")
+    check("layer signal plots are placed between the layer cards",
+          sig["wraps"] == snap["layers"] + 1
+          and all("layer" in l.lower() or "schicht" in l.lower() for l in sig["labels"])
+          and all(n > 1000 for n in sig["painted"]) and sig["inPreviews"] == 0,
+          str(sig)[:220])
+
+    # ── 2D view switch without touching model hyperparameters ───
+    model_before = page.evaluate("""() => ({
+        dim: document.getElementById('transformer-dimension-model').value,
+        heads: document.getElementById('transformer-heads').value,
+        lastD: window.last_d_model,
+        anchors: window.TMRawLab.state.data.anchors.map(a => a.vec.slice())
+    })""")
     scroll_raw(page)
-    page.locator('#tm-raw-lab [data-raw-set-dim="2"]').first.click()
-    page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 2", timeout=120000)
-    page.wait_for_timeout(800)
-    scroll_raw(page)
+    busy_now = page.evaluate("""() => {
+        document.querySelector('#tm-raw-lab [data-raw-set-dim="2"]').click();
+        return {hidden: document.getElementById('tm-raw-busy').hidden, text: document.getElementById('tm-raw-busy-text').textContent};
+    }""")
+    page.wait_for_function("() => window.TMRawLab.debugSnapshot().viewDims === 2", timeout=30000)
+    check("switching to 2D shows the spinner/status text", not busy_now["hidden"] and len(busy_now["text"]) > 3, str(busy_now))
+    page.wait_for_timeout(500)
+    model_after = page.evaluate("""() => ({
+        dim: document.getElementById('transformer-dimension-model').value,
+        heads: document.getElementById('transformer-heads').value,
+        lastD: window.last_d_model,
+        anchors: window.TMRawLab.state.data.anchors.map(a => a.vec.slice())
+    })""")
+    check("2D/3D buttons do not change the model hyperparameters or weights",
+          model_after["dim"] == model_before["dim"] and model_after["heads"] == model_before["heads"]
+          and model_after["lastD"] == model_before["lastD"]
+          and model_after["anchors"] == model_before["anchors"], str(model_before)[:120])
     snap2 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    check("quick switch reaches raw 2D Voronoi",
-          snap2["d_model"] == 2 and snap2["projection"] == "voronoi", str(snap2)[:160])
-    check("2D Voronoi builds one cell per real vocabulary row",
-          len(snap2["cells"] or []) == len(snap2["anchors"]) and len(snap2["anchors"]) > 0
-          and all(not c["empty"] for c in (snap2["cells"] or [])),
+    check("2D view is the model-logit Voronoi (not nearest neighbour)",
+          snap2["d_model"] == 3 and snap2["viewDims"] == 2 and snap2["projection"] == "logit2d"
+          and len(snap2["cells"] or []) == len(snap2["anchors"]) and len(snap2["anchors"]) > 0,
           str(snap2)[:180])
     canvas2 = canvas_pixels(page, "#tm-raw-canvas-2d")
-    check("2D Voronoi canvas is visible and painted",
+    check("2D Voronoi canvas is visible and painted with dimension selectors",
           (not canvas2.get("missing")) and canvas2["w"] > 200 and canvas2["h"] > 300
           and canvas2["opaque"] > 1000 and canvas2["overflow"] <= 1
-          and page.evaluate("() => !document.getElementById('tm-raw-region-toggle').hidden"),
+          and page.evaluate("() => { const s=document.getElementById('tm-raw-dimselect'); return !s.hidden && document.getElementById('tm-raw-dim-x').options.length === 3 && document.getElementById('tm-raw-dim-y').options.length === 3; }"),
           str(canvas2))
+    # Choose other dimensions in the 2D view.
+    cells_before = page.evaluate("() => JSON.stringify(window.TMRawLab.debugSnapshot().cells)")
+    page.evaluate("""() => {
+        const y = document.getElementById('tm-raw-dim-y');
+        y.value = '2'; y.dispatchEvent(new Event('change', {bubbles: true}));
+    }""")
+    page.wait_for_timeout(450)
+    dim_changed = page.evaluate("""() => ({
+        dimX: window.TMRawLab.debugSnapshot().dimX,
+        dimY: window.TMRawLab.debugSnapshot().dimY,
+        cells: JSON.stringify(window.TMRawLab.debugSnapshot().cells),
+        cellsCount: (window.TMRawLab.debugSnapshot().cells || []).length,
+        anchors: window.TMRawLab.debugSnapshot().anchors.length
+    })""")
+    check("2D view can choose which model dimensions to display",
+          dim_changed["dimX"] == 0 and dim_changed["dimY"] == 2
+          and dim_changed["cells"] != cells_before
+          and dim_changed["cellsCount"] == dim_changed["anchors"], str(dim_changed)[:200])
     scroll_selector(page, "#tm-raw-canvas-2d", "center")
     box = page.locator("#tm-raw-canvas-2d").bounding_box()
     page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5)
     page.wait_for_timeout(300)
     hover = page.locator("#tm-raw-readout").inner_text()
-    check("pointer readout names a real nearest cell and update norm",
-          "NEAREST CELL" in hover.upper() and "POINTER" in hover.upper()
+    check("pointer readout names the real logit cell and state update",
+          "LOGIT CELL" in hover.upper() and "POINTER" in hover.upper()
           and "RAW" in hover.upper() and "UPDATE ΔH" in hover.upper(), hover[:240])
-    page.locator("#tm-raw-regions-logit").check()
-    page.wait_for_timeout(450)
-    snap_logit = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    check("2D logit-region toggle keeps one cell per vocabulary row",
-          snap_logit["projection"] == "logit"
-          and len(snap_logit["cells"] or []) == len(snap_logit["anchors"]), str(snap_logit)[:160])
-    page.locator("#tm-raw-regions-logit").uncheck()
-    page.wait_for_timeout(300)
+    # Back to 3D quickly, still without changing the model.
+    page.locator('#tm-raw-lab [data-raw-set-dim="3"]').first.click()
+    page.wait_for_function("() => window.TMRawLab.debugSnapshot().viewDims === 3", timeout=30000)
+    page.wait_for_timeout(350)
+    check("switching back to 3D is quick and keeps the model",
+          page.evaluate("() => ({dim:document.getElementById('transformer-dimension-model').value, view:window.TMRawLab.debugSnapshot().viewDims, proj:window.TMRawLab.debugSnapshot().projection})")
+          == {"dim": "3", "view": 3, "proj": "logit3d"})
 
     # ── training changes the live embeddings and Voronoi cells ───
+    page.locator('#tm-raw-lab [data-raw-set-dim="2"]').first.click()
+    page.wait_for_timeout(300)
     before = page.evaluate("""() => ({
         anchors: window.TMRawLab.debugSnapshot().anchors,
         loss: (window.lossHistory || []).length
@@ -376,30 +457,49 @@ def page_checks(page, base_url: str) -> None:
     }""")
     page.wait_for_function("() => window.isTraining === true", timeout=15000)
     try:
-        page.wait_for_function("() => { const d = window.TMRawLab && window.TMRawLab.state.residualDisplays.residualEoy; return !!d && d.duration === 360; }", timeout=30000)
+        page.wait_for_function("() => { const d = window.TMRawLab && window.TMRawLab.state.residualDisplays.residualEoy; const b = document.getElementById('tm-raw-busy'); return !!d && d.duration === 360 && b && !b.hidden && /training/i.test(document.getElementById('tm-raw-busy-text').textContent); }", timeout=30000)
         training_smooth = True
     except Exception:
         training_smooth = False
-    check("training updates residual bars through the smooth animation path", training_smooth)
+    check("training uses smooth residual bars and a live spinner status", training_smooth)
     page.wait_for_function("() => (window.lossHistory || []).length >= 8", timeout=120000)
     page.wait_for_function("() => window.isTraining === false", timeout=120000)
     page.wait_for_timeout(800)
     scroll_raw(page)
-    page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 2", timeout=30000)
+    page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 3", timeout=30000)
     page.wait_for_timeout(500)
     after = page.evaluate("""() => ({
         anchors: window.TMRawLab.debugSnapshot().anchors,
         loss: (window.lossHistory || []).length,
         cells: window.TMRawLab.debugSnapshot().cells,
-        epochText: document.getElementById('tm-raw-space-label').textContent
+        epochText: document.getElementById('tm-raw-space-label').textContent,
+        busyHidden: document.getElementById('tm-raw-busy').hidden
     })""")
     moved = any(abs(a["vec"][i] - b["vec"][i]) > 1e-6
                 for a, b in zip(before["anchors"], after["anchors"]) for i in range(2))
     check("training adds epochs and moves the real embeddings",
           after["loss"] > before["loss"] and moved, str(after)[:220])
-    check("Voronoi cells rebuild from the trained embeddings",
+    check("Voronoi cells rebuild from the trained embeddings and spinner stops",
           after["cells"] is not None and len(after["cells"]) == len(after["anchors"])
-          and "epoch" in after["epochText"].lower(), str(after)[:220])
+          and "epoch" in after["epochText"].lower() and after["busyHidden"], str(after)[:220])
+
+    # ── d_model=2: 2D Voronoi only; 3D button disabled ───────────
+    set_config(page, 2, 1)
+    page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 2", timeout=120000)
+    page.wait_for_timeout(600)
+    d2 = page.evaluate("""() => ({
+        view: window.TMRawLab.debugSnapshot().viewDims,
+        selectDisabled: document.getElementById('tm-raw-dim-x').disabled,
+        options: document.getElementById('tm-raw-dim-x').options.length,
+        btn3Disabled: document.querySelector('[data-raw-set-dim="3"]').disabled,
+        hidden: document.getElementById('tm-raw-lab').hidden,
+        cells: (window.TMRawLab.debugSnapshot().cells || []).length,
+        anchors: window.TMRawLab.debugSnapshot().anchors.length
+    })""")
+    check("d_model=2 shows 2D logit Voronoi and disables 3D",
+          d2["view"] == 2 and d2["selectDisabled"] and d2["options"] == 2
+          and d2["btn3Disabled"] and not d2["hidden"]
+          and d2["cells"] == d2["anchors"], str(d2))
 
     # ── EOY residual stream panel (all layers + music) ───────────
     open_residual_overview(page)
@@ -557,53 +657,46 @@ def page_checks(page, base_url: str) -> None:
     page.locator("#tm-music-stop").click()
     page.wait_for_timeout(200)
 
-    # ── PCA for d_model > 3 (4D and 10D) ────────────────────────
+    # ── d_model > 3: raw Voronoi space is hidden, residual still works ──
     set_config(page, 4, 1)
     page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 4", timeout=120000)
     page.wait_for_timeout(850)
     scroll_raw(page)
     snap4 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    pca4 = page.evaluate("""() => {
-        const host = document.getElementById('tm-raw-plot-3d');
-        const T = window.TMRawLab;
-        const basis = T.pcaBasis3([[0,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]);
-        const proj = T.applyPca3([[1,2,3,4]], basis)[0];
-        const axes = basis ? basis.axes : [];
-        const o = [];
-        for (let a = 0; a < axes.length; a++) for (let b = 0; b < axes.length; b++) {
-            let d = 0; for (let i = 0; i < axes[a].length; i++) d += axes[a][i] * axes[b][i];
-            o.push(Math.abs(d - (a === b ? 1 : 0)));
-        }
+    hidden4 = page.evaluate("""() => {
+        const lab = document.getElementById('tm-raw-lab');
+        const p3 = document.getElementById('tm-raw-plot-3d');
         return {
-            title: host.layout ? host.layout.title.text : '',
-            meshes: host.data ? host.data.filter(t => t.type === 'mesh3d').length : 0,
-            traces: host.data ? host.data.length : 0,
-            proj, orthoMax: Math.max(...o),
-            raw: T.state.data.anchors[0].vec.slice(0, 3),
-            subboxes: T.debugSnapshot().layerEoySubboxes
+            hidden: lab.hidden,
+            rects: lab.getClientRects().length,
+            p3: p3.layout ? (p3.layout.title ? p3.layout.title.text : '') : '',
+            subboxes: window.TMRawLab.debugSnapshot().layerEoySubboxes,
+            music: !!window.TMRawLab.buildMusicPayload(0, {source: 'both', layerMs: 250})
         };
     }""")
-    check("d_model=4 switches to explicit PCA, with no Voronoi bubbles",
-          snap4["d_model"] == 4 and snap4["projection"] == "pca" and snap4["bubbles"] is None
-          and "pca" in pca4["title"].lower() and pca4["meshes"] == 0 and pca4["traces"] > 5,
-          str({k: pca4[k] for k in ("title", "meshes", "traces")}))
-    check("PCA basis is orthonormal and projects the 4D state",
-          pca4["orthoMax"] < 1e-6 and len(pca4["proj"]) == 3, str(pca4)[:220])
-    check("4D still keeps layer EOY canvases and residual controls",
-          pca4["subboxes"] == snap4["layers"]
-          and page.locator("#tm-residual-eoy-canvas").count() == 1
-          and page.evaluate("() => !!window.TMRawLab.buildMusicPayload(0, {source: 'both', layerMs: 250})"))
+    check("d_model=4 hides the raw Voronoi space completely (no PCA fallback)",
+          snap4["d_model"] == 4 and snap4["rawHidden"] is True
+          and hidden4["hidden"] and hidden4["rects"] == 0
+          and "pca" not in hidden4["p3"].lower(),
+          str(hidden4)[:220])
+    check("4D still keeps layer EOY canvases and residual music",
+          hidden4["subboxes"] == snap4["layers"] and hidden4["music"]
+          and page.locator("#tm-residual-eoy-canvas").count() == 1)
 
     set_config(page, 10, 1)
     page.wait_for_function("() => window.TMRawLab.state.data && window.TMRawLab.state.data.d === 10", timeout=120000)
     page.wait_for_timeout(850)
     scroll_raw(page)
     snap10 = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    width10 = page.evaluate("() => { const el=document.getElementById('tm-raw-lab'); const p=document.getElementById('tm-raw-plot-3d'); return {overflow:el.scrollWidth-el.clientWidth, title:p.layout?p.layout.title.text:''}; }")
-    check("d_model=10 keeps the labelled PCA view fast and inside the column",
-          snap10["d_model"] == 10 and snap10["projection"] == "pca" and snap10["bubbles"] is None
-          and "pca" in width10["title"].lower() and width10["overflow"] <= 1,
-          str(width10)[:220])
+    hidden10 = page.evaluate("""() => ({
+        hidden: document.getElementById('tm-raw-lab').hidden,
+        rects: document.getElementById('tm-raw-lab').getClientRects().length,
+        musicOverflow: document.getElementById('tm-residual-music').scrollWidth - document.getElementById('tm-residual-music').clientWidth
+    })""")
+    check("d_model=10 keeps the raw Voronoi space hidden and the column clean",
+          snap10["d_model"] == 10 and snap10["rawHidden"] is True
+          and hidden10["hidden"] and hidden10["rects"] == 0 and hidden10["musicOverflow"] <= 1,
+          str(hidden10)[:220])
 
     # Narrow viewport and dark theme keep the layout clean and alive.
     page.set_viewport_size({"width": 1024, "height": 900})

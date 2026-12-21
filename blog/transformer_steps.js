@@ -5534,9 +5534,8 @@
 			}
 			// Token Trajectory is the opening picture of the block.
 			var traj = document.getElementById("transformer-trajectory-full-path-wrapper") || document.getElementById("transformer-trajectory-full-path");
-			if (traj && boxNowBody && traj.parentNode !== boxNowBody) {
-				var formulaStripNow = boxNowBody.querySelector(".tm-transformer-formulas");
-				boxNowBody.insertBefore(traj, formulaStripNow ? formulaStripNow.nextSibling : boxNowBody.firstChild);
+			if (traj && boxNowBody && (traj.parentNode !== boxNowBody || boxNowBody.firstElementChild !== traj)) {
+				boxNowBody.insertBefore(traj, boxNowBody.firstChild);
 				traj.style.width = "100%";
 			}
 		}

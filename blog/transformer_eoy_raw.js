@@ -209,15 +209,6 @@
 		return pts;
 	}
 
-	function allFullPoints(data) {
-		var pts = [];
-		for (var a = 0; a < data.anchors.length; a++) pts.push(data.anchors[a].full);
-		for (var t = 0; t < data.paths.length; t++) {
-			for (var l = 0; l < data.paths[t].length; l++) pts.push(data.paths[t][l]);
-		}
-		return pts;
-	}
-
 	function fitBounds(points, dims) {
 		var min = new Array(dims).fill(Infinity);
 		var max = new Array(dims).fill(-Infinity);
@@ -281,70 +272,6 @@
 			}
 		}
 		return out;
-	}
-
-	function pcaBasis3(vectors) {
-		if (!vectors.length) return null;
-		var d = vectors[0].length;
-		if (d <= 3) return null;
-		var mean = new Array(d).fill(0);
-		vectors.forEach(function (v) { for (var i = 0; i < d; i++) mean[i] += (v[i] || 0) / vectors.length; });
-		var centered = vectors.map(function (v) { return v.map(function (x, i) { return (x || 0) - mean[i]; }); });
-		var cov = [];
-		for (var i = 0; i < d; i++) {
-			cov.push(new Array(d).fill(0));
-			for (var j = 0; j < d; j++) {
-				var sum = 0;
-				for (var k = 0; k < centered.length; k++) sum += centered[k][i] * centered[k][j];
-				cov[i][j] = sum / Math.max(1, centered.length);
-			}
-		}
-		function multiply(m, v) {
-			var out = new Array(d).fill(0);
-			for (var i = 0; i < d; i++) for (var j = 0; j < d; j++) out[i] += m[i][j] * v[j];
-			return out;
-		}
-		function normalize(v) {
-			var n = Math.sqrt(v.reduce(function (a, x) { return a + x * x; }, 0)) || 1;
-			return v.map(function (x) { return x / n; });
-		}
-		function deflate(m, v, lambda) {
-			return m.map(function (row, i) {
-				return row.map(function (x, j) { return x - lambda * v[i] * v[j]; });
-			});
-		}
-		function component(m, start) {
-			var v = start;
-			for (var it = 0; it < 50; it++) v = normalize(multiply(m, v));
-			var lambda = v.reduce(function (a, x, i) { return a + x * multiply(m, v)[i]; }, 0);
-			return { v: v, lambda: lambda };
-		}
-		function sign(v) {
-			var best = 0;
-			for (var i = 0; i < v.length; i++) if (Math.abs(v[i]) > Math.abs(v[best])) best = i;
-			return v[best] < 0 ? v.map(function (x) { return -x; }) : v;
-		}
-		var v1 = new Array(d).fill(0); v1[0] = 1;
-		var p1 = component(cov, v1);
-		var m2 = deflate(cov, p1.v, p1.lambda);
-		var v2 = new Array(d).fill(0); v2[1 % d] = 1;
-		var p2 = component(m2, v2);
-		var m3 = deflate(m2, p2.v, p2.lambda);
-		var v3 = new Array(d).fill(0); v3[2 % d] = 1;
-		var p3 = component(m3, v3);
-		return { d: d, mean: mean, axes: [sign(p1.v), sign(p2.v), sign(p3.v)] };
-	}
-
-	function applyPca3(vectors, basis) {
-		if (!vectors.length) return [];
-		if (!basis) return vectors.map(function (v) { return [v[0] || 0, v[1] || 0, v[2] || 0]; });
-		return vectors.map(function (v) {
-			return basis.axes.map(function (axis) {
-				var projected = 0;
-				for (var i = 0; i < basis.d; i++) projected += ((v[i] || 0) - (basis.mean[i] || 0)) * axis[i];
-				return projected;
-			});
-		});
 	}
 
 	function vec3Sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -463,17 +390,17 @@
 		var anchors = seeds.map(function (seed) { return seedCoords(seed); });
 		var cells = [];
 		for (var i = 0; i < anchors.length; i++) {
-			var xi = anchors[i][0] || 0, yi = anchors[i][1] || 0, zi = anchors[i][2] || 0;
+			var vi = anchors[i];
+			var xi = vi[0] || 0, yi = vi[1] || 0, zi = vi[2] || 0;
 			var poly = box;
 			for (var j = 0; j < anchors.length && poly.length; j++) {
 				if (i === j) continue;
-				var xj = anchors[j][0] || 0, yj = anchors[j][1] || 0, zj = anchors[j][2] || 0;
-				var a = 2 * (xj - xi);
-				var b = 2 * (yj - yi);
-				var c = 2 * (zj - zi);
-				var d = xj * xj + yj * yj + zj * zj - xi * xi - yi * yi - zi * zi;
+				var vj = anchors[j];
+				var a = (vj[0] || 0) - xi;
+				var b = (vj[1] || 0) - yi;
+				var c = (vj[2] || 0) - zi;
 				if (Math.abs(a) + Math.abs(b) + Math.abs(c) < 1e-12) continue;
-				poly = clipPolyhedron(poly, a, b, c, d);
+				poly = clipPolyhedron(poly, a, b, c, 0);
 			}
 			cells.push({
 				index: i,
@@ -535,46 +462,28 @@
 		return String(index);
 	}
 
-	/* Exact 2D Voronoi cells, clipped from the view rectangle. With
-	   mode === "logit" the same half-plane clipper builds the model's
-	   next-token argmax regions: w_i·p >= w_j·p. For a 3D slice, z0 fixes
-	   the third coordinate and the inequality keeps its z term. */
-	function computeVoronoiCells(seeds, bounds, mode, z0) {
+	/* 2D logit cells: token i wins where w_i·x >= w_j·x. The same
+	   half-plane clipper is used for the model's actual decision regions
+	   in the selected pair of dimensions. */
+	function computeLogitCells2D(seeds, bounds, dimX, dimY) {
 		var B = normalizeBounds(bounds);
 		if (!B || !seeds || !seeds.length) return [];
-		mode = mode === "logit" ? "logit" : "voronoi";
-		var dims = seedCoords(seeds[0]).length >= 3 ? 3 : 2;
-		z0 = Number(z0) || 0;
-		var minX = B.min[0], maxX = B.max[0], minY = B.min[1], maxY = B.max[1];
-		var start = [[minX, minY], [maxX, minY], [maxX, maxY], [minX, maxY]];
+		dimX = dimX || 0;
+		dimY = dimY == null ? 1 : dimY;
+		var start = [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]];
 		var anchors = seeds.map(function (seed) { return seedCoords(seed); });
 		var cells = [];
 		for (var i = 0; i < anchors.length; i++) {
-			var xi = anchors[i][0] || 0;
-			var yi = anchors[i][1] || 0;
-			var zi = dims === 3 ? (anchors[i][2] || 0) : 0;
+			var vi = anchors[i];
+			var xi = vi[dimX] || 0, yi = vi[dimY] || 0;
 			var poly = start.map(function (c) { return c.slice(); });
 			for (var j = 0; j < anchors.length && poly.length >= 3; j++) {
 				if (i === j) continue;
-				var xj = anchors[j][0] || 0;
-				var yj = anchors[j][1] || 0;
-				var zj = dims === 3 ? (anchors[j][2] || 0) : 0;
-				var a, b, c;
-				if (mode === "logit") {
-					a = xj - xi;
-					b = yj - yi;
-					c = dims === 3 ? (zi - zj) * z0 : 0;
-				} else {
-					a = 2 * (xj - xi);
-					b = 2 * (yj - yi);
-					c = xj * xj + yj * yj - xi * xi - yi * yi;
-					if (dims === 3) c += (z0 - zj) * (z0 - zj) - (z0 - zi) * (z0 - zi);
-				}
-				if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) {
-					if (c < 0) { poly = []; break; }
-					continue;
-				}
-				poly = clipPolygon(poly, a, b, c);
+				var vj = anchors[j];
+				var a = (vj[dimX] || 0) - xi;
+				var b = (vj[dimY] || 0) - yi;
+				if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) continue;
+				poly = clipPolygon(poly, a, b, 0);
 			}
 			cells.push({
 				index: i,
@@ -585,6 +494,10 @@
 			});
 		}
 		return cells;
+	}
+
+	function computeVoronoiCells(seeds, bounds, dimX, dimY) {
+		return computeLogitCells2D(seeds, bounds, dimX, dimY);
 	}
 
 	function computeLogitScores(point, anchors, temperature) {
@@ -604,23 +517,6 @@
 		for (var k = 0; k < rows.length; k++) rows[k].prob = rows[k].exp / (sum || 1);
 		rows.sort(function (x, y) { return y.prob - x.prob; });
 		return rows;
-	}
-
-	function nearestAnchor(point, anchors) {
-		var best = -1;
-		var bestD = Infinity;
-		var secondD = Infinity;
-		for (var i = 0; i < anchors.length; i++) {
-			var d = vecSub(point, anchors[i].vec || seedCoords(anchors[i]));
-			if (d < bestD) { secondD = bestD; bestD = d; best = i; }
-			else if (d < secondD) secondD = d;
-		}
-		return {
-			index: best,
-			word: best >= 0 ? seedWord(anchors[best], best) : "",
-			distance: bestD,
-			margin: secondD - bestD
-		};
 	}
 
 	function mapper(width, height, bounds, pad) {
@@ -743,13 +639,17 @@
 		highlightWord: null,
 		layer: null,
 		dims: 0,
-		regionMode: "voronoi",
+		viewDims: 0,
+		dimX: 0,
+		dimY: 1,
+		lastModelD: 0,
+		rawBusy: null,
 		showTrails: true,
 		showLabels: true,
 		hover: null,
 		source: "both",
 		diffOnly: false,
-		projectionMode: "voronoi",
+		projectionMode: "logit2d",
 		bubbles: null,
 		residualHover: null,
 		residualMeta: null,
@@ -779,10 +679,14 @@
 		return r.bottom > -240 && r.top < (window.innerHeight || 1000) + 240;
 	}
 
-	function isAnyVisible() {
-		if (state.node && styleVisible(state.node)) return true;
+	function isResidualVisible() {
 		var res = byId("tm-residual-music");
 		return !!(res && styleVisible(res));
+	}
+
+	function isAnyVisible() {
+		if (state.node && styleVisible(state.node)) return true;
+		return isResidualVisible();
 	}
 
 	function boundsForPoints(points, dims, cacheKey) {
@@ -819,6 +723,19 @@
 
 	function boundsFor(data, dims) {
 		return boundsForPoints(allPoints(data, dims), dims, dims);
+	}
+
+	function boundsForPair(data, ix, iy) {
+		var pts = [];
+		for (var a = 0; a < data.anchors.length; a++) {
+			pts.push([data.anchors[a].full[ix] || 0, data.anchors[a].full[iy] || 0]);
+		}
+		for (var t = 0; t < data.paths.length; t++) {
+			for (var l = 0; l < data.paths[t].length; l++) {
+				pts.push([data.paths[t][l][ix] || 0, data.paths[t][l][iy] || 0]);
+			}
+		}
+		return boundsForPoints(pts, 2, "pair|" + ix + "|" + iy);
 	}
 
 	function ensureSelected(data) {
@@ -875,7 +792,6 @@
 		var tokenIdx = state.selectedToken;
 		var layer = clamp(state.layer, 0, data.L);
 		var point = pointAt(data, tokenIdx, layer);
-		var nearest = nearestAnchor(point, data.anchors);
 		var top = computeLogitScores(point, data.anchors, data.temperature).slice(0, 3);
 		var label = display(data.tokens[tokenIdx]);
 		var html = '';
@@ -887,7 +803,6 @@
 			var deltaNorm = vecSub(point, prev);
 			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Update Δh" : "update Δh") + '</span><b>‖Δh‖ = ' + deltaNorm.toFixed(3) + '</b></div>';
 		}
-		html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Nächstes Embedding" : "nearest embedding") + '</span><b>' + esc(display(nearest.word)) + '</b><small>d=' + nearest.distance.toFixed(3) + '</small></div>';
 		if (top.length) {
 			html += '<div class="tm-raw-top"><div class="tm-raw-top-title">' + (DE() ? "Modell-Logits von hier" : "model logits from here") + '</div>';
 			top.forEach(function (row) {
@@ -898,15 +813,15 @@
 		}
 		if (state.hover) {
 			var hp = state.hover.point;
-			var hnear = nearestAnchor(hp, data.anchors);
-			var htop = computeLogitScores(hp, data.anchors, data.temperature).slice(0, 3);
+			var ix = state.hover.ix != null ? state.hover.ix : clamp(state.dimX, 0, data.d - 1);
+			var iy = state.hover.iy != null ? state.hover.iy : clamp(state.dimY, 0, data.d - 1);
+			var projected = data.anchors.map(function (a) {
+				return { word: a.word, full: [a.full[ix] || 0, a.full[iy] || 0] };
+			});
+			var htop = computeLogitScores(hp, projected, data.temperature).slice(0, 3);
 			html += '<div class="tm-raw-hover-card" id="tm-raw-hover-readout">';
-			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Zeiger" : "pointer") + '</span><code>' + esc(formatVector(hp, 6)) + '</code></div>';
-			if (data.d === 2 && state.regionMode === "logit") {
-				html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Argmax" : "argmax") + '</span><b>' + esc(display(htop[0] ? htop[0].word : "")) + '</b><small>' + Math.round((htop[0] ? htop[0].prob : 0) * 100) + '%</small></div>';
-			} else {
-				html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Nächste Zelle" : "nearest cell") + '</span><b>' + esc(display(hnear.word)) + '</b><small>d=' + hnear.distance.toFixed(3) + ' · Rand ' + hnear.margin.toFixed(3) + '</small></div>';
-			}
+			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Zeiger" : "pointer") + '</span><code>d' + ix + '=' + formatCoord(hp[0]) + ', d' + iy + '=' + formatCoord(hp[1]) + '</code></div>';
+			html += '<div class="tm-raw-readout-row"><span>' + (DE() ? "Logit-Zelle" : "logit cell") + '</span><b>' + esc(display(htop[0] ? htop[0].word : "")) + '</b><small>' + Math.round((htop[0] ? htop[0].prob : 0) * 100) + '%</small></div>';
 			html += '</div>';
 		}
 		host.innerHTML = html;
@@ -917,32 +832,21 @@
 		var title = byId("tm-raw-title");
 		var spaceLabel = byId("tm-raw-space-label");
 		var dims = data.d;
+		var view = state.viewDims || (dims >= 3 ? 3 : 2);
 		var layer = clamp(state.layer, 0, data.L);
 		var epochLabel = (window.lossHistory || []).length
 			? (DE() ? " · Epoche " : " · epoch ") + window.lossHistory.length
 			: (DE() ? " · untrainiert" : " · untrained");
-		if (badge) {
-			badge.textContent = dims === 2
-				? (DE() ? "Roh 2D · Voronoi" : "raw 2D · Voronoi")
-				: dims === 3
-					? (DE() ? "Roh 3D · Blasen" : "raw 3D · bubbles")
-					: (DE() ? "PCA 3D · d_model=" + dims : "PCA 3D · d_model=" + dims);
-		}
-		if (title) {
-			title.textContent = dims === 2
-				? (DE() ? "Voronoi-Zellen der echten Embeddings" : "Voronoi cells of the real embeddings")
-				: dims === 3
-					? (DE() ? "3D-Voronoi-Blasen mit echten Token-Zuständen" : "3D Voronoi bubbles with real token states")
-					: (DE() ? "PCA-Projektion der echten Zustände" : "PCA projection of the real states");
-		}
-		if (spaceLabel) {
-			spaceLabel.textContent = (dims > 3 ? "PCA 3 → " : "d_model=" + dims + " · ") + layerName(layer) + epochLabel;
-		}
-		var regionLabel = byId("tm-raw-regions-label");
-		if (regionLabel) {
-			regionLabel.textContent = state.regionMode === "logit"
-				? (DE() ? "Logit-Regionen (wᵢ·x)" : "logit regions (wᵢ·x)")
-				: (DE() ? "Voronoi (nächstes Embedding)" : "Voronoi (nearest embedding)");
+		var ix = clamp(state.dimX, 0, Math.max(0, dims - 1));
+		var iy = clamp(state.dimY, 0, Math.max(0, dims - 1));
+		if (view === 2) {
+			if (badge) badge.textContent = DE() ? "2D-Voronoi · Logit-Zellen" : "2D Voronoi · logit cells";
+			if (title) title.textContent = DE() ? "Voronoi-Zellen der Modell-Logits" : "Voronoi cells of the model logits";
+			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d" + ix + " × d" + iy + " · " + layerName(layer) + epochLabel;
+		} else {
+			if (badge) badge.textContent = DE() ? "3D-Voronoi · Logit-Blasen" : "3D Voronoi · logit bubbles";
+			if (title) title.textContent = DE() ? "3D-Logit-Blasen" : "3D logit bubbles";
+			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d0 × d1 × d2 · " + layerName(layer) + epochLabel;
 		}
 	}
 
@@ -952,9 +856,12 @@
 		if (!state.platforms.main2d) {
 			state.platforms.main2d = setupCanvas(canvas, function (ctx, w, h) {
 				var d = state.data;
-				if (!d || d.d !== 2) return;
+				if (!d || d.d < 2) return;
 				var pal = palette();
-				var bounds = boundsFor(d, 2);
+				var ix = clamp(state.dimX, 0, d.d - 1);
+				var iy = clamp(state.dimY, 0, d.d - 1);
+				if (iy === ix) iy = (ix + 1) % d.d;
+				var bounds = boundsForPair(d, ix, iy);
 				var disp2 = state.raw2dDisplay;
 				var A = disp2 && disp2.anchors.length === d.anchors.length
 					? disp2.anchors
@@ -963,9 +870,9 @@
 					? disp2.paths
 					: d.paths.map(function (path) { return path.map(function (q) { return [q[0], q[1]]; }); });
 				var seeds = d.anchors.map(function (a, i) {
-					return { word: a.word, vec: [A[i][0], A[i][1]], hue: a.hue };
+					return { word: a.word, full: [A[i][0], A[i][1]], hue: a.hue };
 				});
-				var cells = computeVoronoiCells(seeds, bounds, state.regionMode, 0);
+				var cells = computeVoronoiCells(seeds, bounds);
 				state.cells = cells;
 				ctx.clearRect(0, 0, w, h);
 				var map = paintCells(ctx, w, h, cells, bounds, pal, {
@@ -1053,11 +960,11 @@
 				ctx.fillStyle = pal.muted;
 				ctx.font = "600 9px Barlow, 'Open Sans', system-ui, sans-serif";
 				ctx.textAlign = "left";
-				ctx.fillText("Dim 0 →", 12, h - 10);
+				ctx.fillText("d" + ix + " →", 12, h - 10);
 				ctx.save();
 				ctx.translate(14, h - 26);
 				ctx.rotate(-Math.PI / 2);
-				ctx.fillText("Dim 1 →", 0, 0);
+				ctx.fillText("d" + iy + " →", 0, 0);
 				ctx.restore();
 			});
 		}
@@ -1072,70 +979,36 @@
 			return;
 		}
 		var pal = palette();
-		var usePca = data.d > 3;
-		var traceAnchors = [];
-		var tracePaths = [];
-		var bounds;
-		var projectionLabel;
-		var title;
-		var bubbleCells = null;
-		var cache = state._raw3dCache;
-		var cacheHit = cache && cache.data === data && cache.usePca === usePca;
-		if (cacheHit) {
-			traceAnchors = cache.traceAnchors;
-			tracePaths = cache.tracePaths;
-			bounds = cache.bounds;
-			bubbleCells = cache.bubbleCells;
-		} else if (usePca) {
-			var basis = pcaBasis3(allFullPoints(data));
-			traceAnchors = applyPca3(data.anchors.map(function (a) { return a.full; }), basis);
-			tracePaths = data.paths.map(function (path) { return applyPca3(path, basis); });
-			var flatProj = [];
-			traceAnchors.forEach(function (p) { flatProj.push(p); });
-			tracePaths.forEach(function (path) { path.forEach(function (p) { flatProj.push(p); }); });
-			bounds = boundsForPoints(flatProj, 3, "pca");
-			state._raw3dCache = { data: data, usePca: true, traceAnchors: traceAnchors, tracePaths: tracePaths, bounds: bounds, bubbleCells: null };
-		} else {
-			bounds = boundsFor(data, 3);
-			traceAnchors = data.anchors.map(function (a) { return a.vec.slice(0, 3); });
-			tracePaths = data.paths.map(function (path) { return path.map(function (v) { return v.slice(0, 3); }); });
-			bubbleCells = computeVoronoiCells3D(data.anchors, bounds);
-			state._raw3dCache = { data: data, usePca: false, traceAnchors: traceAnchors, tracePaths: tracePaths, bounds: bounds, bubbleCells: bubbleCells };
-		}
-		if (usePca) {
-			projectionLabel = "PCA (3 components)";
-			title = (DE() ? "PCA-Projektion der echten Zustände" : "PCA projection of the real states") + " · d_model=" + data.d;
-			state.projectionMode = "pca";
-			state.bubbles = null;
-		} else {
-			projectionLabel = (DE() ? "Roher 3D-Raum" : "raw 3D space");
-			title = (DE() ? "3D-Voronoi-Blasen" : "3D Voronoi bubbles") + " · " + (DE() ? "rohe 3 Dimensionen" : "raw 3 dimensions");
-			state.projectionMode = "bubbles";
-			state.bubbles = bubbleCells;
-		}
+		var bounds = boundsFor(data, 3);
+		var traceAnchors = data.anchors.map(function (a) { return [a.full[0] || 0, a.full[1] || 0, a.full[2] || 0]; });
+		var tracePaths = data.paths.map(function (path) {
+			return path.map(function (v) { return [v[0] || 0, v[1] || 0, v[2] || 0]; });
+		});
+		var bubbleCells = state.bubbles && state._bubbleData === data ? state.bubbles : computeVoronoiCells3D(data.anchors, bounds);
+		state.bubbles = bubbleCells;
+		state._bubbleData = data;
+		state.projectionMode = "logit3d";
 		var traces = [];
-		if (bubbleCells) {
-			bubbleCells.forEach(function (cell) {
-				if (cell.empty || !cell.faces.length) return;
-				var mesh = meshFromFaces(cell.faces, cell.seed);
-				if (!mesh.x.length || !mesh.i.length) return;
-				var hue = hashWord(cell.word);
-				var light = pal.dark ? 58 : 46;
-				traces.push({
-					type: "mesh3d",
-					name: cell.word,
-					x: mesh.x, y: mesh.y, z: mesh.z,
-					i: mesh.i, j: mesh.j, k: mesh.k,
-					color: "hsl(" + hue.toFixed(1) + ", 58%, " + light + "%)",
-					opacity: 0.18,
-					flatshading: true,
-					lighting: { ambient: 0.85, diffuse: 0.3, specular: 0.04, roughness: 0.9 },
-					hovertemplate: "<b>" + esc(display(cell.word)) + "</b> · Voronoi bubble<extra></extra>",
-					showlegend: false,
-					hoverinfo: "text"
-				});
+		bubbleCells.forEach(function (cell) {
+			if (cell.empty || !cell.faces.length) return;
+			var mesh = meshFromFaces(cell.faces, cell.seed);
+			if (!mesh.x.length || !mesh.i.length) return;
+			var hue = hashWord(cell.word);
+			var light = pal.dark ? 58 : 46;
+			traces.push({
+				type: "mesh3d",
+				name: cell.word,
+				x: mesh.x, y: mesh.y, z: mesh.z,
+				i: mesh.i, j: mesh.j, k: mesh.k,
+				color: "hsl(" + hue.toFixed(1) + ", 58%, " + light + "%)",
+				opacity: 0.18,
+				flatshading: true,
+				lighting: { ambient: 0.85, diffuse: 0.3, specular: 0.04, roughness: 0.9 },
+				hovertemplate: "<b>" + esc(display(cell.word)) + "</b> · logit bubble<extra></extra>",
+				showlegend: false,
+				hoverinfo: "text"
 			});
-		}
+		});
 		traces.push({
 			type: "scatter3d",
 			mode: "markers+text",
@@ -1147,13 +1020,13 @@
 			textposition: "top center",
 			textfont: { size: 9, color: pal.ink },
 			marker: {
-				size: usePca ? 6 : 4.5,
+				size: 4.5,
 				color: data.anchors.map(function (a) { return "hsl(" + a.hue.toFixed(1) + ", 62%, " + (pal.dark ? "62%" : "44%") + ")"; }),
 				line: { color: pal.paper, width: 1 },
-				opacity: usePca ? 0.95 : 0.9
+				opacity: 0.9
 			},
-			hovertemplate: data.anchors.map(function (a) {
-				return "<b>" + esc(a.label) + "</b><br>" + esc(projectionLabel) + " [" + traceAnchors[data.anchors.indexOf(a)].map(formatCoord).join(", ") + "]<br>raw " + esc(formatVector(a.full, 6)) + "<extra></extra>";
+			hovertemplate: data.anchors.map(function (a, ai) {
+				return "<b>" + esc(a.label) + "</b><br>raw [" + traceAnchors[ai].map(formatCoord).join(", ") + "]<extra></extra>";
 			}),
 			showlegend: false
 		});
@@ -1181,10 +1054,10 @@
 			curColor.push(tokenColor(ti, data.tokens.length, 1));
 			curSize.push(ti === state.selectedToken ? 9 : 5.5);
 			curText.push(state.showLabels || ti === state.selectedToken ? display(data.tokens[ti]) : "");
-			var near = nearestAnchor(raw, data.anchors);
+			var top = computeLogitScores(raw, data.anchors, data.temperature)[0];
 			curHover.push("<b>" + esc(display(data.tokens[ti])) + "</b> · " + esc(layerName(state.layer)) +
-				"<br>raw " + esc(formatVector(raw, 6)) +
-				"<br>nearest embedding: " + esc(display(near.word)) + " (d=" + near.distance.toFixed(3) + ")");
+				"<br>raw [" + raw.slice(0, 3).map(formatCoord).join(", ") + "]" +
+				"<br>top logit: " + esc(display(top ? top.word : "")) + " (" + Math.round((top ? top.prob : 0) * 100) + "%)");
 		}
 		traces.push({
 			type: "scatter3d",
@@ -1223,15 +1096,15 @@
 			paper_bgcolor: "rgba(0,0,0,0)",
 			plot_bgcolor: "rgba(0,0,0,0)",
 			hoverlabel: { bgcolor: pal.paper, bordercolor: pal.line, font: { color: pal.ink, size: 12 } },
-			title: { text: title, font: { size: 13, color: pal.ink } },
+			title: { text: (DE() ? "3D-Voronoi-Blasen · Modell-Logits" : "3D Voronoi bubbles · model logits"), font: { size: 13, color: pal.ink } },
 			showlegend: false,
 			margin: { l: 0, r: 0, t: 38, b: 0 },
 			scene: {
 				aspectmode: "cube",
 				dragmode: "turntable",
-				xaxis: { title: { text: usePca ? "PC 1" : "Dim 0" }, range: [bounds.min[0], bounds.max[0]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
-				yaxis: { title: { text: usePca ? "PC 2" : "Dim 1" }, range: [bounds.min[1], bounds.max[1]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
-				zaxis: { title: { text: usePca ? "PC 3" : "Dim 2" }, range: [bounds.min[2], bounds.max[2]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				xaxis: { title: { text: "Dim 0" }, range: [bounds.min[0], bounds.max[0]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				yaxis: { title: { text: "Dim 1" }, range: [bounds.min[1], bounds.max[1]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
+				zaxis: { title: { text: "Dim 2" }, range: [bounds.min[2], bounds.max[2]], color: pal.muted, gridcolor: pal.line, zerolinecolor: pal.line },
 				camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
 			}
 		};
@@ -1253,30 +1126,355 @@
 
 	function renderGridMode(data) {
 		var grid = byId("tm-raw-grid");
-		var unavailable = byId("tm-raw-unavailable");
 		var canvas2d = byId("tm-raw-canvas-2d");
 		var plot3d = byId("tm-raw-plot-3d");
-		var region = byId("tm-raw-region-toggle");
+		var dimSelect = byId("tm-raw-dimselect");
 		var legend = byId("tm-raw-legend");
+		var view = state.viewDims || (data.d >= 3 ? 3 : 2);
 		if (grid) grid.hidden = false;
-		if (unavailable) unavailable.hidden = true;
-		if (data.d === 2) {
+		if (view === 2) {
 			if (canvas2d) canvas2d.hidden = false;
 			if (plot3d) plot3d.hidden = true;
+			if (dimSelect) dimSelect.hidden = false;
+			if (legend) legend.hidden = false;
 		} else {
 			if (canvas2d) canvas2d.hidden = true;
 			if (plot3d) plot3d.hidden = false;
+			if (dimSelect) dimSelect.hidden = true;
+			if (legend) legend.hidden = true;
 		}
-		if (region) region.hidden = data.d !== 2;
-		if (legend) legend.hidden = data.d !== 2;
 	}
 
 	function renderRawDimButtons(data) {
+		var view = state.viewDims || (data && data.d >= 3 ? 3 : 2);
 		document.querySelectorAll("[data-raw-set-dim]").forEach(function (btn) {
 			var d = parseInt(btn.getAttribute("data-raw-set-dim"), 10);
-			btn.classList.toggle("is-active", !!data && data.d === d);
-			btn.setAttribute("aria-pressed", !!data && data.d === d ? "true" : "false");
+			var disabled = !data || data.d < d;
+			btn.disabled = disabled;
+			btn.classList.toggle("is-active", !disabled && view === d);
+			btn.setAttribute("aria-pressed", !disabled && view === d ? "true" : "false");
+			btn.title = disabled ? (DE() ? "Braucht d_model = 3" : "Needs d_model = 3") : "";
 		});
+	}
+
+	function populateDimSelects(data) {
+		var playBtn = byId("tm-music-play");
+		var stopBtn = byId("tm-music-stop");
+		if (playBtn) { playBtn.disabled = false; playBtn.setAttribute("aria-pressed", "false"); playBtn.textContent = "▶ Play"; }
+		if (stopBtn) stopBtn.hidden = true;
+		renderMusicActive();
+	}
+
+	function updateMusicProgress() {
+		var play = state.music.playing;
+		if (!play) return;
+		var elapsed = (performance.now() - play.wallStart) / 1000;
+		var progress = clamp(elapsed / Math.max(0.001, play.payload.durationSec), 0, 1);
+		var layerNow = Math.min(play.payload.layers.length, Math.max(0, Math.floor(progress * play.payload.layers.length)));
+		if (layerNow !== state.layer) {
+			state.layer = layerNow;
+			refreshLayerOnly();
+		}
+		if (progress >= 1 || elapsed > play.payload.durationSec + 0.12) {
+			var last = play.payload.layers.length;
+			state.layer = last;
+			refreshLayerOnly();
+			stopMusic();
+			return;
+		}
+		state.music.raf = requestAnimationFrame(updateMusicProgress);
+	}
+
+	function playMusic() {
+		var data = state.data || readData();
+		if (!data) return;
+		ensureSelected(data);
+		var speedEl = byId("tm-music-speed");
+		var options = {
+			source: state.source || "both",
+			layerMs: speedEl ? parseFloat(speedEl.value) : 400
+		};
+		var payload;
+		try { payload = buildMusicPayload(state.selectedToken, options); }
+		catch (e) { showMusicError(e); return; }
+		if (!payload) return;
+		var ctx = audioContext();
+		if (!ctx) {
+			var statusEl = byId("tm-music-status");
+			if (statusEl) statusEl.textContent = DE() ? "Web Audio ist hier nicht verfügbar." : "Web Audio is unavailable here.";
+			return;
+		}
+		if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* ignore */ } }
+		stopMusic(true);
+		var request = ++state.music.request;
+		state.music.status = "rendering";
+		var statusEl2 = byId("tm-music-status");
+		if (statusEl2) statusEl2.textContent = DE() ? "♪ Melodie wird gerendert …" : "♪ rendering melody…";
+		var playBtn = byId("tm-music-play");
+		if (playBtn) { playBtn.disabled = true; playBtn.textContent = DE() ? "… rendert" : "… rendering"; }
+		renderAudio(payload).then(function (buffer) {
+			if (request !== state.music.request) return;
+			var start = ctx.currentTime + 0.04;
+			var src = ctx.createBufferSource();
+			src.buffer = buffer;
+			src.connect(ctx.destination);
+			var play = {
+				payload: payload,
+				source: src,
+				start: start,
+				wallStart: performance.now() + 40,
+				duration: payload.durationSec
+			};
+			src.onended = function () {
+				if (state.music.playing !== play) return;
+				state.layer = payload.layers.length;
+				syncLayerControl();
+				stopMusic();
+				scheduleRefresh(true);
+			};
+			state.music.playing = play;
+			state.music.source = src;
+			state.music.status = "playing";
+			state.layer = 0;
+			syncLayerControl();
+			state.music.raf = requestAnimationFrame(updateMusicProgress);
+			if (statusEl2) {
+				statusEl2.textContent = (DE() ? "♪ spielt · " : "♪ playing · ") + payload.tokenLabel + " · " +
+					payload.layers.length + (DE() ? " Schichten" : " layers");
+			}
+			var stopBtn = byId("tm-music-stop");
+			if (stopBtn) stopBtn.hidden = false;
+			if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = DE() ? "♪ spielt" : "♪ playing"; }
+			try { src.start(start); } catch (e) { showMusicError(e); }
+			scheduleRefresh(true);
+		}).catch(function (e) {
+			if (request !== state.music.request) return;
+			showMusicError(e);
+		});
+	}
+
+	function showMusicError(err) {
+		stopMusic(true);
+		var statusEl = byId("tm-music-status");
+		if (statusEl) statusEl.textContent = DE() ? "Audio-Fehler: " + (err && err.message ? err.message : err) : "audio error: " + (err && err.message ? err.message : err);
+	}
+
+	function renderMusicActive() {
+		if (!state.data) return;
+		var layer = clamp(state.layer, 0, state.data.L);
+		document.querySelectorAll("[data-residual-layer]").forEach(function (btn) {
+			var active = Number(btn.getAttribute("data-residual-layer")) === layer;
+			btn.classList.toggle("is-active", active);
+			btn.setAttribute("aria-pressed", active ? "true" : "false");
+		});
+		if (state.platforms.residualEoy) state.platforms.residualEoy.request();
+	}
+
+	function refreshLayerOnly() {
+		if (!state.data) return;
+		ensureSelected(state.data);
+		syncLayerControl();
+		renderSpaceHeader(state.data);
+		updateReadout(state.data);
+		if (state.data.d === 2) renderRaw2D(state.data);
+		else renderRaw3D(state.data);
+		var range = byId("tm-residual-layer-range");
+		var out = byId("tm-residual-layer-out");
+		if (range) range.value = String(clamp(state.layer, 0, state.data.L));
+		if (out) out.textContent = clamp(state.layer, 0, state.data.L) === 0 ? "h₀" : String(clamp(state.layer, 0, state.data.L));
+		updateResidualDisplay("residualEoy", state.data, clamp(state.layer, 0, state.data.L),
+			state.source || "both", !!state.diffOnly && (state.source || "both") === "both");
+		if (state.platforms.residualEoy) state.platforms.residualEoy.request();
+		updateResidualReadout(state.data, state.residualMeta);
+		renderMusicActive();
+	}
+
+	/* ── controls and refresh ─────────────────────────────────── */
+
+	function syncLayerControl() {
+		if (!state.data) return;
+		var L = state.data.L;
+		var layer = clamp(state.layer, 0, L);
+		[["tm-raw-layer", "tm-raw-layer-out"], ["tm-residual-layer-range", "tm-residual-layer-out"]].forEach(function (pair) {
+			var slider = byId(pair[0]);
+			var out = byId(pair[1]);
+			if (slider) {
+				slider.max = String(L);
+				slider.value = String(layer);
+			}
+			if (out) out.textContent = layer === 0 ? "h₀" : String(layer);
+		});
+	}
+
+	function refreshRawAfterViewChange() {
+		var data = state.data;
+		if (!data || data.d < 2 || data.d > 3) return;
+		if (!styleVisible(state.node)) {
+			state.node.setAttribute("data-raw-dirty", "1");
+			return;
+		}
+		state.projectionMode = state.viewDims === 2 ? "logit2d" : "logit3d";
+		populateDimSelects(data);
+		renderRawDimButtons(data);
+		renderGridMode(data);
+		renderSpaceHeader(data);
+		if (state.viewDims === 2) {
+			updateRaw2DDisplay(data);
+			renderRaw2D(data);
+			renderLegend(data);
+		} else {
+			renderRaw3D(data);
+		}
+		updateReadout(data);
+	}
+
+	function bindDimButtons(root) {
+		if (!root) return;
+		root.querySelectorAll("[data-raw-set-dim]").forEach(function (btn) {
+			if (btn._tmRawBound) return;
+			btn._tmRawBound = true;
+			btn.addEventListener("click", function () {
+				var target = parseInt(btn.getAttribute("data-raw-set-dim"), 10);
+				var data = state.data;
+				if ((target !== 2 && target !== 3) || !data || data.d < target) return;
+				if (state.viewDims === target) return;
+				state.viewDims = target;
+				renderRawDimButtons(data);
+				showRawBusy(target === 2
+					? (DE() ? "Berechne 2D-Voronoi in d" + state.dimX + " × d" + state.dimY + "…" : "Computing 2D Voronoi in d" + state.dimX + " × d" + state.dimY + "…")
+					: (DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…"));
+				requestAnimationFrame(function () {
+					refreshRawAfterViewChange();
+					hideRawBusySoon(220);
+				});
+			});
+		});
+	}
+
+	function bindControls() {
+		var rawSlider = byId("tm-raw-layer");
+		if (rawSlider && !rawSlider._tmRawBound) {
+			rawSlider._tmRawBound = true;
+			rawSlider.addEventListener("input", function () {
+				state.layer = parseInt(rawSlider.value, 10) || 0;
+				stopMusic(true);
+				refreshLayerOnly();
+			});
+		}
+		var resRange = byId("tm-residual-layer-range");
+		if (resRange && !resRange._tmRawBound) {
+			resRange._tmRawBound = true;
+			resRange.addEventListener("input", function () {
+				state.layer = parseInt(resRange.value, 10) || 0;
+				stopMusic(true);
+				refreshLayerOnly();
+			});
+		}
+		var trails = byId("tm-raw-trails");
+		if (trails && !trails._tmRawBound) {
+			trails._tmRawBound = true;
+			trails.addEventListener("change", function () {
+				state.showTrails = !!trails.checked;
+				refreshNow(true);
+			});
+		}
+		var labels = byId("tm-raw-labels");
+		if (labels && !labels._tmRawBound) {
+			labels._tmRawBound = true;
+			labels.addEventListener("change", function () {
+				state.showLabels = !!labels.checked;
+				refreshNow(true);
+			});
+		}
+		var canvas = byId("tm-raw-canvas-2d");
+		if (canvas && !canvas._tmRawBound) {
+			canvas._tmRawBound = true;
+			canvas.addEventListener("pointermove", function (event) {
+				var d = state.data;
+				if (!d || d.d < 2) return;
+				var ix = clamp(state.dimX, 0, d.d - 1), iy = clamp(state.dimY, 0, d.d - 1);
+				if (iy === ix) iy = (ix + 1) % d.d;
+				var bounds = boundsForPair(d, ix, iy);
+				var rect = canvas.getBoundingClientRect();
+				if (!rect.width || !rect.height) return;
+				var map = mapper(rect.width, rect.height, bounds, 24);
+				var pt = map.toData(event.clientX - rect.left, event.clientY - rect.top);
+				state.hover = { point: [pt[0], pt[1]], ix: ix, iy: iy };
+				updateReadout(d);
+				if (state.platforms.main2d) state.platforms.main2d.request();
+			});
+			canvas.addEventListener("pointerleave", function () {
+				state.hover = null;
+				if (state.data) updateReadout(state.data);
+				if (state.platforms.main2d) state.platforms.main2d.request();
+			});
+			canvas.addEventListener("click", function (event) {
+				var d = state.data;
+				if (!d || d.d < 2) return;
+				var ix = clamp(state.dimX, 0, d.d - 1), iy = clamp(state.dimY, 0, d.d - 1);
+				if (iy === ix) iy = (ix + 1) % d.d;
+				var bounds = boundsForPair(d, ix, iy);
+				var rect = canvas.getBoundingClientRect();
+				var map = mapper(rect.width, rect.height, bounds, 24);
+				var mx = event.clientX - rect.left, my = event.clientY - rect.top;
+				var best = -1, bestDist = 22;
+				var P = state.raw2dDisplay ? state.raw2dDisplay.paths : d.paths;
+				for (var t = 0; t < d.tokens.length; t++) {
+					var pathT = P[t] || [];
+					var pt = pathT[clamp(state.layer, 0, pathT.length - 1)] || [0, 0];
+					var p = map.toPx(pt[0], pt[1]);
+					var dist = Math.hypot(p[0] - mx, p[1] - my);
+					if (dist < bestDist) { bestDist = dist; best = t; }
+				}
+				if (best >= 0) selectToken(best, true);
+			});
+		}
+		var xSel = byId("tm-raw-dim-x");
+		var ySel = byId("tm-raw-dim-y");
+		if (!xSel || !ySel || !data) return;
+		var ix = clamp(state.dimX, 0, data.d - 1);
+		var iy = clamp(state.dimY, 0, data.d - 1);
+		if (iy === ix && data.d > 1) iy = (ix + 1) % data.d;
+		state.dimX = ix; state.dimY = iy;
+		function fill(sel, value) {
+			if (sel.options.length !== data.d) {
+				var html = "";
+				for (var d = 0; d < data.d; d++) html += '<option value="' + d + '">d' + d + '</option>';
+				sel.innerHTML = html;
+			}
+			sel.value = String(value);
+			sel.disabled = data.d <= 2;
+		}
+		fill(xSel, ix);
+		fill(ySel, iy);
+	}
+
+	function rawBusyEl() {
+		return { el: byId("tm-raw-busy"), text: byId("tm-raw-busy-text") };
+	}
+
+	function showRawBusy(text) {
+		var b = rawBusyEl();
+		if (!b.el) return;
+		if (b.text) b.text.textContent = text || "";
+		b.el.hidden = false;
+		state.rawBusy = { text: text || "", shownAt: performance.now() };
+	}
+
+	function hideRawBusy() {
+		var b = rawBusyEl();
+		if (b.el) b.el.hidden = true;
+		state.rawBusy = null;
+	}
+
+	function hideRawBusySoon(ms) {
+		if (window.isTraining) return;
+		var shown = state.rawBusy ? state.rawBusy.shownAt : performance.now();
+		var wait = Math.max(0, (ms || 160) - (performance.now() - shown));
+		clearTimeout(state._rawBusyTimer);
+		state._rawBusyTimer = setTimeout(function () {
+			if (!window.isTraining) hideRawBusy();
+		}, wait);
 	}
 
 	/* ── EOY-style residual stream view (shared by the global panel and
@@ -1414,10 +1612,14 @@
 	}
 
 	function updateRaw2DDisplay(data) {
-		if (!data || data.d !== 2) return;
-		var targetA = data.anchors.map(function (a) { return [a.vec[0], a.vec[1]]; });
-		var targetP = data.paths.map(function (path) { return path.map(function (p) { return [p[0], p[1]]; }); });
-		var sig = [data.version || 0, data.d, data.anchors.length, data.tokens.length,
+		if (!data || data.d < 2) return;
+		var ix = clamp(state.dimX, 0, data.d - 1);
+		var iy = clamp(state.dimY, 0, data.d - 1);
+		if (iy === ix) iy = (ix + 1) % data.d;
+		state.dimX = ix; state.dimY = iy;
+		var targetA = data.anchors.map(function (a) { return [a.full[ix] || 0, a.full[iy] || 0]; });
+		var targetP = data.paths.map(function (path) { return path.map(function (p) { return [p[ix] || 0, p[iy] || 0]; }); });
+		var sig = [data.version || 0, data.d, ix, iy, data.anchors.length, data.tokens.length,
 			targetP.length, targetP[0] ? targetP[0].length : 0].join("|");
 		var disp = state.raw2dDisplay;
 		var shapeOk = disp && disp.anchors.length === targetA.length &&
@@ -1999,9 +2201,18 @@
 			(function (layerIdx, det) {
 				det.addEventListener("toggle", function () {
 					if (!det.open) return;
-					renderLayerEoy(layerIdx);
-					setTimeout(function () { if (det.open) renderLayerEoy(layerIdx); }, 60);
+					if (styleVisible(det)) renderLayerEoy(layerIdx);
+					else det._tmEoyDirty = true;
+					setTimeout(function () { if (det.open && styleVisible(det)) renderLayerEoy(layerIdx); }, 60);
 				});
+				if (window.IntersectionObserver) {
+					var eoyIo = new IntersectionObserver(function (entries) {
+						if (entries.some(function (e) { return e.isIntersecting; }) && det.open) {
+							renderLayerEoy(layerIdx);
+						}
+					}, { rootMargin: "240px" });
+					eoyIo.observe(det);
+				}
 			})(idx, details);
 		}
 	}
@@ -2035,6 +2246,11 @@
 
 	function refreshOpenLayerEoy() {
 		document.querySelectorAll(".tm-layer-eoy-subbox[open]").forEach(function (det) {
+			if (!styleVisible(det)) {
+				det._tmEoyDirty = true;
+				return;
+			}
+			det._tmEoyDirty = false;
 			var card = det.closest(".tm-layer-card");
 			if (!card) return;
 			var idx = parseInt(card.getAttribute("data-layer-idx"), 10);
@@ -2542,261 +2758,6 @@
 		var statusEl = byId("tm-music-status");
 		if (!keepStatus && statusEl) statusEl.textContent = DE() ? "Bereit: Token wählen, dann Play." : "Ready: choose a token, then Play.";
 		var playBtn = byId("tm-music-play");
-		var stopBtn = byId("tm-music-stop");
-		if (playBtn) { playBtn.disabled = false; playBtn.setAttribute("aria-pressed", "false"); playBtn.textContent = "▶ Play"; }
-		if (stopBtn) stopBtn.hidden = true;
-		renderMusicActive();
-	}
-
-	function updateMusicProgress() {
-		var play = state.music.playing;
-		if (!play) return;
-		var elapsed = (performance.now() - play.wallStart) / 1000;
-		var progress = clamp(elapsed / Math.max(0.001, play.payload.durationSec), 0, 1);
-		var layerNow = Math.min(play.payload.layers.length, Math.max(0, Math.floor(progress * play.payload.layers.length)));
-		if (layerNow !== state.layer) {
-			state.layer = layerNow;
-			refreshLayerOnly();
-		}
-		if (progress >= 1 || elapsed > play.payload.durationSec + 0.12) {
-			var last = play.payload.layers.length;
-			state.layer = last;
-			refreshLayerOnly();
-			stopMusic();
-			return;
-		}
-		state.music.raf = requestAnimationFrame(updateMusicProgress);
-	}
-
-	function playMusic() {
-		var data = state.data || readData();
-		if (!data) return;
-		ensureSelected(data);
-		var speedEl = byId("tm-music-speed");
-		var options = {
-			source: state.source || "both",
-			layerMs: speedEl ? parseFloat(speedEl.value) : 400
-		};
-		var payload;
-		try { payload = buildMusicPayload(state.selectedToken, options); }
-		catch (e) { showMusicError(e); return; }
-		if (!payload) return;
-		var ctx = audioContext();
-		if (!ctx) {
-			var statusEl = byId("tm-music-status");
-			if (statusEl) statusEl.textContent = DE() ? "Web Audio ist hier nicht verfügbar." : "Web Audio is unavailable here.";
-			return;
-		}
-		if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* ignore */ } }
-		stopMusic(true);
-		var request = ++state.music.request;
-		state.music.status = "rendering";
-		var statusEl2 = byId("tm-music-status");
-		if (statusEl2) statusEl2.textContent = DE() ? "♪ Melodie wird gerendert …" : "♪ rendering melody…";
-		var playBtn = byId("tm-music-play");
-		if (playBtn) { playBtn.disabled = true; playBtn.textContent = DE() ? "… rendert" : "… rendering"; }
-		renderAudio(payload).then(function (buffer) {
-			if (request !== state.music.request) return;
-			var start = ctx.currentTime + 0.04;
-			var src = ctx.createBufferSource();
-			src.buffer = buffer;
-			src.connect(ctx.destination);
-			var play = {
-				payload: payload,
-				source: src,
-				start: start,
-				wallStart: performance.now() + 40,
-				duration: payload.durationSec
-			};
-			src.onended = function () {
-				if (state.music.playing !== play) return;
-				state.layer = payload.layers.length;
-				syncLayerControl();
-				stopMusic();
-				scheduleRefresh(true);
-			};
-			state.music.playing = play;
-			state.music.source = src;
-			state.music.status = "playing";
-			state.layer = 0;
-			syncLayerControl();
-			state.music.raf = requestAnimationFrame(updateMusicProgress);
-			if (statusEl2) {
-				statusEl2.textContent = (DE() ? "♪ spielt · " : "♪ playing · ") + payload.tokenLabel + " · " +
-					payload.layers.length + (DE() ? " Schichten" : " layers");
-			}
-			var stopBtn = byId("tm-music-stop");
-			if (stopBtn) stopBtn.hidden = false;
-			if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = DE() ? "♪ spielt" : "♪ playing"; }
-			try { src.start(start); } catch (e) { showMusicError(e); }
-			scheduleRefresh(true);
-		}).catch(function (e) {
-			if (request !== state.music.request) return;
-			showMusicError(e);
-		});
-	}
-
-	function showMusicError(err) {
-		stopMusic(true);
-		var statusEl = byId("tm-music-status");
-		if (statusEl) statusEl.textContent = DE() ? "Audio-Fehler: " + (err && err.message ? err.message : err) : "audio error: " + (err && err.message ? err.message : err);
-	}
-
-	function renderMusicActive() {
-		if (!state.data) return;
-		var layer = clamp(state.layer, 0, state.data.L);
-		document.querySelectorAll("[data-residual-layer]").forEach(function (btn) {
-			var active = Number(btn.getAttribute("data-residual-layer")) === layer;
-			btn.classList.toggle("is-active", active);
-			btn.setAttribute("aria-pressed", active ? "true" : "false");
-		});
-		if (state.platforms.residualEoy) state.platforms.residualEoy.request();
-	}
-
-	function refreshLayerOnly() {
-		if (!state.data) return;
-		ensureSelected(state.data);
-		syncLayerControl();
-		renderSpaceHeader(state.data);
-		updateReadout(state.data);
-		if (state.data.d === 2) renderRaw2D(state.data);
-		else renderRaw3D(state.data);
-		var range = byId("tm-residual-layer-range");
-		var out = byId("tm-residual-layer-out");
-		if (range) range.value = String(clamp(state.layer, 0, state.data.L));
-		if (out) out.textContent = clamp(state.layer, 0, state.data.L) === 0 ? "h₀" : String(clamp(state.layer, 0, state.data.L));
-		updateResidualDisplay("residualEoy", state.data, clamp(state.layer, 0, state.data.L),
-			state.source || "both", !!state.diffOnly && (state.source || "both") === "both");
-		if (state.platforms.residualEoy) state.platforms.residualEoy.request();
-		updateResidualReadout(state.data, state.residualMeta);
-		renderMusicActive();
-	}
-
-	/* ── controls and refresh ─────────────────────────────────── */
-
-	function syncLayerControl() {
-		if (!state.data) return;
-		var L = state.data.L;
-		var layer = clamp(state.layer, 0, L);
-		[["tm-raw-layer", "tm-raw-layer-out"], ["tm-residual-layer-range", "tm-residual-layer-out"]].forEach(function (pair) {
-			var slider = byId(pair[0]);
-			var out = byId(pair[1]);
-			if (slider) {
-				slider.max = String(L);
-				slider.value = String(layer);
-			}
-			if (out) out.textContent = layer === 0 ? "h₀" : String(layer);
-		});
-	}
-
-	function bindDimButtons(root) {
-		if (!root) return;
-		root.querySelectorAll("[data-raw-set-dim]").forEach(function (btn) {
-			if (btn._tmRawBound) return;
-			btn._tmRawBound = true;
-			btn.addEventListener("click", function () {
-				var target = parseInt(btn.getAttribute("data-raw-set-dim"), 10);
-				if (target !== 2 && target !== 3) return;
-				var dimSlider = byId("transformer-dimension-model");
-				var headSlider = byId("transformer-heads");
-				if (!dimSlider || !headSlider) return;
-				var heads = parseInt(headSlider.value, 10) || 1;
-				if (target % heads !== 0 || heads > target) {
-					var nextHeads = target === 3 ? 1 : 1;
-					headSlider.value = String(nextHeads);
-					headSlider.dispatchEvent(new Event("input", { bubbles: true }));
-				}
-				dimSlider.value = String(target);
-				dimSlider.dispatchEvent(new Event("input", { bubbles: true }));
-				setTimeout(function () { scheduleRefresh(true); }, 450);
-				setTimeout(function () { scheduleRefresh(true); }, 1000);
-			});
-		});
-	}
-
-	function bindControls() {
-		var rawSlider = byId("tm-raw-layer");
-		if (rawSlider && !rawSlider._tmRawBound) {
-			rawSlider._tmRawBound = true;
-			rawSlider.addEventListener("input", function () {
-				state.layer = parseInt(rawSlider.value, 10) || 0;
-				stopMusic(true);
-				refreshLayerOnly();
-			});
-		}
-		var resRange = byId("tm-residual-layer-range");
-		if (resRange && !resRange._tmRawBound) {
-			resRange._tmRawBound = true;
-			resRange.addEventListener("input", function () {
-				state.layer = parseInt(resRange.value, 10) || 0;
-				stopMusic(true);
-				refreshLayerOnly();
-			});
-		}
-		var regions = byId("tm-raw-regions-logit");
-		if (regions && !regions._tmRawBound) {
-			regions._tmRawBound = true;
-			regions.addEventListener("change", function () {
-				state.regionMode = regions.checked ? "logit" : "voronoi";
-				refreshNow(true);
-			});
-		}
-		var trails = byId("tm-raw-trails");
-		if (trails && !trails._tmRawBound) {
-			trails._tmRawBound = true;
-			trails.addEventListener("change", function () {
-				state.showTrails = !!trails.checked;
-				refreshNow(true);
-			});
-		}
-		var labels = byId("tm-raw-labels");
-		if (labels && !labels._tmRawBound) {
-			labels._tmRawBound = true;
-			labels.addEventListener("change", function () {
-				state.showLabels = !!labels.checked;
-				refreshNow(true);
-			});
-		}
-		var canvas = byId("tm-raw-canvas-2d");
-		if (canvas && !canvas._tmRawBound) {
-			canvas._tmRawBound = true;
-			canvas.addEventListener("pointermove", function (event) {
-				var d = state.data;
-				if (!d || d.d !== 2) return;
-				var bounds = boundsFor(d, 2);
-				var rect = canvas.getBoundingClientRect();
-				if (!rect.width || !rect.height) return;
-				var map = mapper(rect.width, rect.height, bounds, 24);
-				var pt = map.toData(event.clientX - rect.left, event.clientY - rect.top);
-				state.hover = { point: [pt[0], pt[1]] };
-				updateReadout(d);
-				if (state.platforms.main2d) state.platforms.main2d.request();
-			});
-			canvas.addEventListener("pointerleave", function () {
-				state.hover = null;
-				if (state.data) updateReadout(state.data);
-				if (state.platforms.main2d) state.platforms.main2d.request();
-			});
-			canvas.addEventListener("click", function (event) {
-				var d = state.data;
-				if (!d || d.d !== 2) return;
-				var bounds = boundsFor(d, 2);
-				var rect = canvas.getBoundingClientRect();
-				var map = mapper(rect.width, rect.height, bounds, 24);
-				var mx = event.clientX - rect.left, my = event.clientY - rect.top;
-				var best = -1, bestDist = 22;
-				var P = state.raw2dDisplay ? state.raw2dDisplay.paths : d.paths;
-				for (var t = 0; t < d.tokens.length; t++) {
-					var pathT = P[t] || [];
-					var pt = pathT[clamp(state.layer, 0, pathT.length - 1)] || [0, 0];
-					var p = map.toPx(pt[0], pt[1]);
-					var dist = Math.hypot(p[0] - mx, p[1] - my);
-					if (dist < bestDist) { bestDist = dist; best = t; }
-				}
-				if (best >= 0) selectToken(best, true);
-			});
-		}
-		var playBtn = byId("tm-music-play");
 		if (playBtn && !playBtn._tmRawBound) {
 			playBtn._tmRawBound = true;
 			playBtn.addEventListener("click", playMusic);
@@ -2872,30 +2833,111 @@
 		ensureSelected(data);
 		syncLayerControl();
 		var dims = data.d;
-		state.dims = dims;
-		renderGridMode(data);
-		renderSpaceHeader(data);
-		renderRawDimButtons(data);
-		if (dims === 2) {
-			state.projectionMode = state.regionMode === "logit" ? "logit" : "voronoi";
-			state.bubbles = null;
-			updateRaw2DDisplay(data);
-			renderRaw2D(data);
-			renderLegend(data);
-		} else {
+		var modelChanged = state.lastModelD !== dims;
+		if (modelChanged) {
+			state.lastModelD = dims;
+			state.viewDims = dims === 2 ? 2 : dims === 3 ? 3 : 0;
+			state.dimX = 0;
+			state.dimY = 1;
+			state.raw2dDisplay = null;
 			state.cells = null;
-			renderRaw3D(data);
+			state.bubbles = null;
+			state._raw3dCache = null;
+			state._bubbleData = null;
+			state.boundsCache = {};
 		}
-		updateReadout(data);
-		renderResidualEOY(data);
+		if (dims > 3) {
+			state.node.hidden = true;
+			state.node.removeAttribute("data-raw-ready");
+			clearTimeout(state._rawBusyTimer);
+			hideRawBusy();
+		} else {
+			state.node.hidden = false;
+			if (!state.viewDims) state.viewDims = dims === 2 ? 2 : 3;
+			if (state.viewDims > dims) state.viewDims = dims;
+			if (state.dimX >= dims) state.dimX = 0;
+			if (state.dimY >= dims || state.dimY === state.dimX) state.dimY = (state.dimX + 1) % dims;
+			if (styleVisible(state.node)) {
+				var busyText = window.isTraining
+					? (DE() ? "Training · aktualisiere Voronoi…" : "Training · updating Voronoi…")
+					: (state.viewDims === 2
+						? (DE() ? "Berechne 2D-Voronoi in d" + state.dimX + " × d" + state.dimY + "…" : "Computing 2D Voronoi in d" + state.dimX + " × d" + state.dimY + "…")
+						: (DE() ? "Baue 3D-Voronoi-Blasen…" : "Building 3D Voronoi bubbles…"));
+				showRawBusy(busyText);
+				state.projectionMode = state.viewDims === 2 ? "logit2d" : "logit3d";
+				populateDimSelects(data);
+				renderRawDimButtons(data);
+				renderGridMode(data);
+				renderSpaceHeader(data);
+				if (state.viewDims === 2) {
+					updateRaw2DDisplay(data);
+					renderRaw2D(data);
+					renderLegend(data);
+				} else {
+					renderRaw3D(data);
+				}
+				updateReadout(data);
+				state.node.removeAttribute("data-raw-dirty");
+				state.node.setAttribute("data-raw-ready", "1");
+				if (!window.isTraining) hideRawBusySoon(180);
+			} else {
+				state.node.setAttribute("data-raw-dirty", "1");
+			}
+		}
+		if (isResidualVisible() || state.music.playing) {
+			renderResidualEOY(data);
+		} else {
+			updateResidualDisplay("residualEoy", data, clamp(state.layer, 0, data.L),
+				state.source || "both", !!state.diffOnly && (state.source || "both") === "both");
+		}
 		ensureLayerEoyPlots(data);
-		if (state.node) state.node.setAttribute("data-raw-ready", "1");
 		if (force) state.lastRefresh = performance.now();
 	}
 
-	function ensurePendingVisualization() {
+	function buildLightTrace(pending) {
+		if (!pending || !pending.weights || !pending.weights.length) return false;
+		if (typeof window.forwardOneLayer !== "function" || typeof window.embedTokensWithPE !== "function") return false;
+		var tokens = pending.knownTokens;
+		if (!tokens || !tokens.length) return false;
+		try {
+			var h = (pending.h0 || pending.tokensWithPositional || []).map(function (row) { return row.slice(); });
+			if (!h.length) h = window.embedTokensWithPE(tokens, pending.d_model);
+			var trace = [];
+			var prevCollect = window.__tmCollectLayerTrace;
+			window.__tmCollectLayerTrace = false;
+			try {
+				for (var l = 0; l < pending.n_layers; l++) {
+					var layer = pending.weights[l];
+					if (!layer) return false;
+					var hIn = h.map(function (row) { return row.slice(); });
+					var res = window.forwardOneLayer(h, layer, pending.d_model, pending.n_heads, tokens, null, null);
+					trace.push({
+						h_in: hIn,
+						h_attn: res.h_attn,
+						h_out: res.h_out,
+						headData: res.headData,
+						tokenStrings: tokens,
+						normH: res.normH,
+						concat: res.concat,
+						projected: res.projected,
+						Wo: layer.attention.output,
+						gamma: layer.gamma,
+						beta: layer.beta,
+						ffn: null
+					});
+					h = res.h_out;
+				}
+			} finally {
+				window.__tmCollectLayerTrace = prevCollect;
+			}
+			window.__tmLayerTrace = trace;
+			return true;
+		} catch (e) { return false; }
+	}
+
+	function ensurePendingVisualization(force) {
 		if (state._runningPending) return false;
-		if (!state.node || !isAnyVisible()) return false;
+		if (!state.node || (!isAnyVisible() && !force)) return false;
 		var pending = window.__tmFullVizPending;
 		if (!pending) return false;
 		var pendingD = pending.d_model;
@@ -2907,6 +2949,10 @@
 		if (!stale) return false;
 		state._runningPending = true;
 		try {
+			if (buildLightTrace(pending)) {
+				state._lightTracePayload = pending;
+				return true;
+			}
 			if (typeof window._runFullTransformerVisualization === "function") {
 				window._runFullTransformerVisualization(pending);
 				return true;
@@ -2924,18 +2970,18 @@
 	function scheduleRefresh(force) {
 		if (!state.node) return;
 		if (window.__tmPlotDragging) return;
-		if (ensurePendingVisualization()) { /* a fresh trace is ready now */ }
+		if (ensurePendingVisualization(force)) { /* a fresh trace is ready now */ }
 		var now = performance.now();
-		if (!force && window.isTraining && now - state.lastRefresh < 160) {
+		if (!force && window.isTraining && now - state.lastRefresh < 200) {
 			state.refreshPending = true;
 			if (!state._pendingTimer) {
 				state._pendingTimer = setTimeout(function () {
 					state._pendingTimer = 0;
 					if (state.refreshPending) {
 						state.refreshPending = false;
-						if (styleVisible(state.node)) refreshNow(false);
+						if (isAnyVisible()) refreshNow(false);
 					}
-				}, 180);
+				}, 220);
 			}
 			return;
 		}
@@ -3007,6 +3053,7 @@
 		window.addEventListener("tm:training-tick", function () { scheduleRefresh(false); });
 		window.addEventListener("tm:training-end", function () {
 			state.boundsCache = {};
+			hideRawBusy();
 			scheduleRefresh(true);
 		});
 		window.addEventListener("tm:theme", function () { scheduleRefresh(true); });
@@ -3029,10 +3076,12 @@
 				scheduleRefresh(false);
 			}
 		}, 1600);
-		ensurePendingVisualization();
+		if (isAnyVisible()) ensurePendingVisualization(false);
 		var data = readData();
-		if (data) refreshNow(true);
-		else if (typeof window.ensureFullTransformerVisualization === "function") {
+		if (data) {
+			if (isAnyVisible()) refreshNow(true);
+			else scheduleRefresh(false);
+		} else if (isAnyVisible() && typeof window.ensureFullTransformerVisualization === "function") {
 			try { window.ensureFullTransformerVisualization(false); } catch (e) { /* ignore */ }
 		}
 	}
@@ -3045,10 +3094,7 @@
 		computeVoronoiCells: computeVoronoiCells,
 		computeVoronoiCells3D: computeVoronoiCells3D,
 		computeLogitScores: computeLogitScores,
-		nearestAnchor: nearestAnchor,
 		fitBounds: fitBounds,
-		pcaBasis3: pcaBasis3,
-		applyPca3: applyPca3,
 		residualLayout: residualCanvasLayout,
 		residualPair: residualPair,
 		residualMatrices: residualMatrices,
@@ -3068,7 +3114,10 @@
 				anchors: d.anchors.map(function (a) { return { word: a.word, vec: a.vec.slice(0, Math.min(3, d.d)) }; }),
 				selectedToken: state.selectedToken,
 				layer: state.layer,
-				regionMode: state.regionMode,
+				viewDims: state.viewDims,
+				dimX: state.dimX,
+				dimY: state.dimY,
+				rawHidden: !!state.node && state.node.hidden,
 				source: state.source,
 				diffOnly: state.diffOnly,
 				projection: state.projectionMode,
