@@ -1337,8 +1337,8 @@ function _vmUpdateResult(resDiv, html) {
 
         // SCOPED math rendering — never global render_temml()
         try {
-            if (typeof temml.renderMathInElement === 'function') {
-                temml.renderMathInElement(resDiv, {
+            if (window.temml && typeof window.temml.renderMathInElement === 'function') {
+                window.temml.renderMathInElement(resDiv, {
                     delimiters: [
                         {left: '$$', right: '$$', display: true},
                         {left: '$',  right: '$',  display: false}
@@ -4857,7 +4857,7 @@ function _buildFFNStep3Html(naming, h1, out_FFN, h2, ts) {
 }
 
 function _renderTemmlOnElements(elements) {
-    if (typeof temml.renderMathInElement !== 'function') {
+    if (!window.temml || typeof window.temml.renderMathInElement !== 'function') {
         // DO NOT fall back to global render_temml() — it can wipe
         // the vector math input by processing the entire document.
         console.warn('renderMathInElement not available, skipping scoped render');
@@ -4866,7 +4866,7 @@ function _renderTemmlOnElements(elements) {
     elements.forEach(el => {
         if (!el) return;
         try {
-            temml.renderMathInElement(el, {
+            window.temml.renderMathInElement(el, {
                 delimiters: [
                     {left: '$$', right: '$$', display: true},
                     {left: '$', right: '$', display: false}
@@ -7836,8 +7836,8 @@ function _vmRenderResult(html) {
 
     // Scoped math rendering — NEVER global render_temml()
     try {
-        if (typeof temml.renderMathInElement === 'function') {
-            temml.renderMathInElement(resDiv, {
+        if (window.temml && typeof window.temml.renderMathInElement === 'function') {
+            window.temml.renderMathInElement(resDiv, {
                 delimiters: [
                     {left: '$$', right: '$$', display: true},
                     {left: '$', right: '$', display: false}

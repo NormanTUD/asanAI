@@ -455,6 +455,7 @@ window.addEventListener('blogPostLoadComplete', function () {
 });
 
 function _fixMathInElement(el) {
+    if (!window.temml) return false;
     // ===== Skip already-rendered elements =====
     if (el.hasAttribute('data-math-rendered')) return false;
     if (el.querySelector('math')) return false;
@@ -504,7 +505,7 @@ function _fixMathInElement(el) {
     // renderToString output carries no annotation, so stamp the pristine
     // source into data-tex (the right-click popup's source of record).
     const renderWithTex = (clean, displayMode) => {
-        const rendered = temml.renderToString(clean, { displayMode });
+        const rendered = window.temml.renderToString(clean, { displayMode });
         const esc = clean.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return rendered.replace('<math', (t) => t + ' data-tex="' + esc + '"');
     };
@@ -571,6 +572,7 @@ function _cleanMathContent(inner) {
 }
 
 function _renderMathSkippingCode(el) {
+    if (!window.temml) return;
     // Walk through child nodes, only render math in non-code sections
     const children = Array.from(el.childNodes);
 
@@ -592,7 +594,7 @@ function _renderMathSkippingCode(el) {
                     if (hasMathWithMarkup) {
                         _fixMathInElement(child);
                     } else {
-                        temml.renderMathInElement(child, _temmlOpts);
+                        window.temml.renderMathInElement(child, _temmlOpts);
                         _stampMathTex(child);
                     }
                 }
@@ -612,8 +614,8 @@ const _temmlObserver = new IntersectionObserver((entries) => {
                 // Versuche zuerst unseren Fix
                 const fixed = _fixMathInElement(el);
                 // Falls unser Fix nichts gefunden hat, Temml normal laufen lassen
-                if (!fixed) {
-                    temml.renderMathInElement(el, _temmlOpts);
+                if (!fixed && window.temml) {
+                    window.temml.renderMathInElement(el, _temmlOpts);
                     _stampMathTex(el);
                     el.setAttribute('data-math-rendered', 'true');
                 }
@@ -628,6 +630,7 @@ const _temmlObserver = new IntersectionObserver((entries) => {
 });
 
 function render_temml(root) {
+	if (!window.temml) return;
 
 	/* ═══════════════════════════════════════════════════════════════
 	   ONE-TIME POPUP BOOTSTRAP
