@@ -3315,7 +3315,13 @@ function run_and_visualize_network(inputTokens, trainingTokens, masterTokens) {
 		return;
 	}
 	if (window.__tmFullVizLoaded) {
-		if (_fullVizNear()) _runFullTransformerVisualization(window.__tmFullVizPending);
+		var lastPayload = window.__tmFullVizLastPayload;
+		var archChanged = !!lastPayload && (
+			lastPayload.d_model !== window.__tmFullVizPending.d_model ||
+			lastPayload.n_heads !== window.__tmFullVizPending.n_heads ||
+			lastPayload.n_layers !== window.__tmFullVizPending.n_layers
+		);
+		if (archChanged || _fullVizNear()) _runFullTransformerVisualization(window.__tmFullVizPending);
 		else {
 			_renderDeferredPreAttentionVisualizations(window.__tmFullVizPending);
 			_markFullVizDirty();

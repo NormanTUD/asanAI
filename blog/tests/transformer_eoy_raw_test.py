@@ -238,7 +238,7 @@ def page_checks(page, base_url: str) -> None:
           str(order))
 
     snap = page.evaluate("() => window.TMRawLab.debugSnapshot()")
-    check("default d_model=3 shows raw 3D logit bubbles",
+    check("default d_model=3 shows raw 3D Voronoi bubbles",
           snap["d_model"] == 3 and snap["viewDims"] == 3 and snap["projection"] == "logit3d"
           and snap["layers"] >= 1, str(snap)[:180])
     three = page.evaluate("""() => {
@@ -265,8 +265,8 @@ def page_checks(page, base_url: str) -> None:
           (not three["hidden"]) and three["meshes"] == anchors_count
           and three["traces"] >= anchors_count + snap["layers"] + 2,
           str(three)[:220])
-    check("3D bubbles are labelled logit bubbles and keep the 2D-only controls hidden",
-          "bubbles" in three["title"].lower() and "logit" in three["title"].lower()
+    check("3D bubbles are labelled Voronoi bubbles and keep the 2D-only controls hidden",
+          "bubbles" in three["title"].lower() and "logit" not in three["title"].lower()
           and three["dimSelectHidden"] and three["legendHidden"] and three["c2Hidden"]
           and three["btn3Active"] and three["overflow"] <= 1, str(three)[:220])
     check("3D anchor coordinates are the raw model coordinates",
@@ -283,7 +283,7 @@ def page_checks(page, base_url: str) -> None:
         const bounds2 = {min: [-4, -4], max: [6, 4]};
         const cells2 = T.computeVoronoiCells([{word: 'a', full: [1, 0]}, {word: 'b', full: [0, 1]}], bounds2);
         const bounds3 = {min: [-4, -4, -4], max: [6, 4, 4], dims: 3};
-        const bubbles = T.computeVoronoiCells3D([{word: 'a', full: [1, 0, 0]}, {word: 'b', full: [0, 1, 0]}], bounds3);
+        const bubbles = T.computeVoronoiCells3D([{word: 'a', full: [0, 0, 0]}, {word: 'b', full: [2, 0, 0]}], bounds3);
         function inside(cell, x, y) {
             const poly = cell.polygon;
             let hit = false;
@@ -294,8 +294,8 @@ def page_checks(page, base_url: str) -> None:
             return hit;
         }
         const verts3 = bubbles[0].faces.flat();
-        const maxYminusX = Math.max(...verts3.map(p => p[1] - p[0]));
-        const minYminusX = Math.min(...bubbles[1].faces.flat().map(p => p[1] - p[0]));
+        const maxXa = Math.max(...verts3.map(p => p[0]));
+        const minXb = Math.min(...bubbles[1].faces.flat().map(p => p[0]));
         const t0 = performance.now();
         for (let i = 0; i < 8; i++) T.computeVoronoiCells3D(
             window.TMRawLab.state.data.anchors,
@@ -310,17 +310,17 @@ def page_checks(page, base_url: str) -> None:
             bHasB: inside(cells2[1], 0, 2),
             bubbleCount: bubbles.length,
             bubbleAFaces: bubbles[0].faces.length, bubbleBFaces: bubbles[1].faces.length,
-            maxYminusX, minYminusX,
+            maxXa, minXb,
             ms
         };
     }""")
     check("2D logit clipper builds the x>=y model cell",
           geometry["count2"] == 2 and geometry["aHasA"] and not geometry["aHasB"]
           and geometry["bHasB"], str(geometry))
-    check("3D logit clipper builds the x>=y bubble with polyhedra",
+    check("3D Voronoi clipper builds the x=1 bubble with polyhedra",
           geometry["bubbleCount"] == 2 and geometry["bubbleAFaces"] >= 5
           and geometry["bubbleBFaces"] >= 5
-          and geometry["maxYminusX"] <= 1e-4 and geometry["minYminusX"] >= -1e-4,
+          and geometry["maxXa"] <= 1.0001 and geometry["minXb"] >= 0.9999,
           str(geometry))
     check("3D bubble geometry is fast", geometry["ms"] < 250, f"{geometry['ms']:.1f} ms")
 
@@ -649,10 +649,15 @@ def page_checks(page, base_url: str) -> None:
     scroll_selector(page, '.tm-layer-card[data-layer-idx="1"] .tm-layer-eoy-canvas', "center")
     lpt = canvas_point(page, '.tm-layer-card[data-layer-idx="1"] .tm-layer-eoy-canvas', 3, fixed_layer=2)
     page.mouse.click(lpt["x"], lpt["y"])
-    page.wait_for_timeout(600)
+    try:
+        page.wait_for_function("() => !!window.TMRawLab.state.music.playing", timeout=15000)
+        played_per_layer = True
+    except Exception:
+        played_per_layer = False
+    page.wait_for_timeout(250)
     layer_play = page.evaluate("() => ({selected: window.TMRawLab.state.selectedToken, layer: window.TMRawLab.state.layer, playing: !!window.TMRawLab.state.music.playing, status: document.getElementById('tm-music-status').textContent})")
     check("per-layer EOY row click selects the token and plays its melody",
-          layer_play["selected"] == 3 and layer_play["playing"]
+          played_per_layer and layer_play["selected"] == 3 and layer_play["playing"]
           and "playing" in layer_play["status"].lower(), str(layer_play))
     page.locator("#tm-music-stop").click()
     page.wait_for_timeout(200)

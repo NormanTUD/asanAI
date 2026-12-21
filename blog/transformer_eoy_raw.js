@@ -390,17 +390,17 @@
 		var anchors = seeds.map(function (seed) { return seedCoords(seed); });
 		var cells = [];
 		for (var i = 0; i < anchors.length; i++) {
-			var vi = anchors[i];
-			var xi = vi[0] || 0, yi = vi[1] || 0, zi = vi[2] || 0;
+			var xi = anchors[i][0] || 0, yi = anchors[i][1] || 0, zi = anchors[i][2] || 0;
 			var poly = box;
 			for (var j = 0; j < anchors.length && poly.length; j++) {
 				if (i === j) continue;
-				var vj = anchors[j];
-				var a = (vj[0] || 0) - xi;
-				var b = (vj[1] || 0) - yi;
-				var c = (vj[2] || 0) - zi;
+				var xj = anchors[j][0] || 0, yj = anchors[j][1] || 0, zj = anchors[j][2] || 0;
+				var a = 2 * (xj - xi);
+				var b = 2 * (yj - yi);
+				var c = 2 * (zj - zi);
+				var d = xj * xj + yj * yj + zj * zj - xi * xi - yi * yi - zi * zi;
 				if (Math.abs(a) + Math.abs(b) + Math.abs(c) < 1e-12) continue;
-				poly = clipPolyhedron(poly, a, b, c, 0);
+				poly = clipPolyhedron(poly, a, b, c, d);
 			}
 			cells.push({
 				index: i,
@@ -844,8 +844,8 @@
 			if (title) title.textContent = DE() ? "Voronoi-Zellen der Modell-Logits" : "Voronoi cells of the model logits";
 			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d" + ix + " × d" + iy + " · " + layerName(layer) + epochLabel;
 		} else {
-			if (badge) badge.textContent = DE() ? "3D-Voronoi · Logit-Blasen" : "3D Voronoi · logit bubbles";
-			if (title) title.textContent = DE() ? "3D-Logit-Blasen" : "3D logit bubbles";
+			if (badge) badge.textContent = DE() ? "3D-Voronoi · Blasen" : "3D Voronoi · bubbles";
+			if (title) title.textContent = DE() ? "3D-Voronoi-Blasen der Embeddings" : "3D Voronoi bubbles of the embeddings";
 			if (spaceLabel) spaceLabel.textContent = "d_model=" + dims + " · d0 × d1 × d2 · " + layerName(layer) + epochLabel;
 		}
 	}
@@ -1004,7 +1004,7 @@
 				opacity: 0.18,
 				flatshading: true,
 				lighting: { ambient: 0.85, diffuse: 0.3, specular: 0.04, roughness: 0.9 },
-				hovertemplate: "<b>" + esc(display(cell.word)) + "</b> · logit bubble<extra></extra>",
+				hovertemplate: "<b>" + esc(display(cell.word)) + "</b> · Voronoi bubble<extra></extra>",
 				showlegend: false,
 				hoverinfo: "text"
 			});
@@ -1096,7 +1096,7 @@
 			paper_bgcolor: "rgba(0,0,0,0)",
 			plot_bgcolor: "rgba(0,0,0,0)",
 			hoverlabel: { bgcolor: pal.paper, bordercolor: pal.line, font: { color: pal.ink, size: 12 } },
-			title: { text: (DE() ? "3D-Voronoi-Blasen · Modell-Logits" : "3D Voronoi bubbles · model logits"), font: { size: 13, color: pal.ink } },
+			title: { text: (DE() ? "3D-Voronoi-Blasen · rohe Embeddings" : "3D Voronoi bubbles · raw embeddings"), font: { size: 13, color: pal.ink } },
 			showlegend: false,
 			margin: { l: 0, r: 0, t: 38, b: 0 },
 			scene: {

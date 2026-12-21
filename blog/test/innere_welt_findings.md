@@ -351,3 +351,62 @@ Neue Folien am Ende (Slide-IDs): `highdim` (hochdimensionaler Raum, Achsen + Pun
 Quellen für die Topologie-/Manifold-Behauptung (im Info-Overlay ergänzt): Chung & Abbott (2021), *Neural population geometry*; Giusti et al. (2015), *Clique topology reveals intrinsic geometric structure in neural correlations*, PNAS 112(44), DOI 10.1073/pnas.1506407112; Dabaghian et al. (2012), *A topological paradigm for hippocampal spatial map formation*, PLoS Comput. Biol. 8(8), DOI 10.1371/journal.pcbi.1002581; Reimann et al. (2017), *Cliques of neurons bound into cavities*, Front. Comput. Neurosci. 11:48, DOI 10.3389/fncom.2017.00048; Manin (2015), *Neural codes and homotopy types*. Für LLM-Aktivierungen: Elhage et al. (2022), *Toy Models of Superposition*; Park et al. (2024), *The Linear Representation Hypothesis and the Geometry of Large Language Models*.
 
 Damit ist die Seite weiterhin **strukturfokussiert** (keine Newman-/HoTT-Namen in sichtbaren Captions/Info), zeigt aber am Ende die materielle und topologische Seite: dasselbe Muster, verschiedene Träger, reduzierte Karte der Welt.
+
+---
+
+## 13. Live-Mechanik: zufällige Punkte → Ko-Okkurrenz → Abstraktion
+
+Auf Wunsch wurden die inneren Punkte nicht mehr von Anfang an geordnet gezeigt:
+
+- **`links`**: Die erkannten Dinge bekommen sofort einen Punkt im Kopf, aber **zufällig im 3D-Raum platziert** (`layout='random'`, deterministische Kugelverteilung). Boxen erscheinen weiterhin erst, wenn sie angesprochen werden.
+- **`cooccur`**: Wiederholtes gemeinsames Auftauchen verschiebt die Punkte live zueinander: `state.cooccur` läuft 0→1, die Knoten interpolieren von `L.random` zu `L.network`, und die Beziehungen (Ontologie-Kanten) blenden mit demselben Fortschritt ein. Caption: „Je öfter Dinge zusammen auftauchen, desto näher rücken ihre Punkte – Beziehungen entstehen.“
+- **`abstraction`**: Abstraktion live im Poincaré-Disk: Katze und Mensch wandern auf Säugetier zu, werden blasser, Säugetier wächst; der Pfad Katze/Mensch → Säugetier → Tier → Lebewesen → Objekt ist hervorgehoben. Caption: „Abstrahieren heißt, vom Konkreten abzusehen: Aus Katze und Mensch wird Säugetier.“
+- **`topology`** bleibt die Verzerrung: Abstände ändern sich stetig, Nachbarschaften/Form bleiben.
+- **32 Folien** insgesamt; keine JS-Fehler; Auto weiterhin default aus; Sichtbarkeit der Boxen 0/3/7; Verbindungen folgen exakt den projizierten Knoten (Gleiten nur beim Tausch).
+
+---
+
+## 14. Zwei Katzen: Kollision und Unterscheidung (live)
+
+Neue Folie `distinguish` (nach `homomorphism`, 33 Folien insgesamt):
+
+- Zwei Katzen-Instanzen (Szene A und B) werden zunächst auf **denselben** inneren Knoten abgebildet (sie kollidieren). Mit dem Lernfortschritt spaltet sich ein zweiter Knoten `Katze B` ab: die Linie der zweiten Katze gleitet vom gemeinsamen Katze-Knoten zum eigenen Punkt; der neue Punkt blendet ein und wächst. Danach läuft die Bewegung zurück (Zyklus ~11 s), so dass beide Zustände sichtbar werden: ein Begriff / zwei unterschiedene Begriffe.
+- Die Punkte `Katze`/`Katze B` und die beiden Katzen-Boxen sind hervorgehoben; andere Knoten sind gedimmt.
+- Caption: „Zwei Katzen – einmal ein Begriff, einmal zwei.“ (keine Mechanik-Erklärung im Text; die Bewegung zeigt es).
+- Außerdem wurden die Captions von `links`/`cooccur` entschärft: nicht mehr „bekommt sofort einen Punkt“, sondern „Jedes erkannte Ding erscheint innen – noch ohne Ordnung.“ bzw. „Je öfter Dinge zusammen auftauchen, desto näher rücken sie – Beziehungen entstehen.“
+
+---
+
+## 15. Smoothness-Überholung
+
+Die Animation wurde auf durchgehend frame-rate-unabhängige, gedämpfte Übergänge umgestellt:
+
+- **dt-basierte Glättung** (`damp`) für Knotenpositionen, Alpha, Kanten-Alpha, Labels und Fokussierung; dadurch gleich weich bei 60/120 Hz und bei Frame-Drops.
+- **Feld-Crossfades:** Kugelgitter, Sattel-Mesh, Poincaré-Disk, Hyperwolke und Substrat-Färbung blenden per eigenem Alpha ein/aus statt zu springen; Avatar/Ring/Substrat-Mix ebenfalls gedämpft.
+- **Fokus-Dimmung** (Homomorphismus, Unterscheidung, Isomorphismus) blendet weich statt hart; Boxen und Linien folgen.
+- **Suture-Linien** bleiben bei Rotation/Layout exakt am 3D-Knoten; nur beim Tausch der Zuordnung kurze gedämpfte Gleitbewegung, danach Einrasten.
+- **Captions** wechseln mit Blur/Translate-Fade; **Welt-/Ganzes-/Innen-Zustände** per CSS-Transition; **3D-Drag** hat jetzt Trägheit (Inertia) mit Dämpfung.
+- **Deck-Aura** atmet langsam per CSS-Animation; Weltbilder/Schatten haben weiche Transitions.
+- Interne Slide-IDs/Kommentare wurden von Theorie-Namen befreit (mapping, shuffle, fix, transform); sichtbare Texte sind high-level.
+- Geprüft: 33 Folien, 0 JS-Fehler, Auto default aus, Boxen 0/3/7 sichtbar, kein Overflow bei 1440×900.
+
+---
+
+## 16. Vom unbenannten Punkt zum Begriff (Choreografie)
+
+- **reveal1/reveal2:** Boxen erscheinen gestaffelt (CSS `--rd`, 0,05/0,65/1,25/1,85 s). Synchron erscheint im Inneren ein **unbenannter Punkt** (Leaf-Knoten, `showLabels=false`, random Layout) mit kurzem Bloom-Ring; die Linie wächst mit der Knoten-Alpha. Noch kein Label, keine Beziehungen.
+- **pick:** Fokus auf Katze/Katze-Punkt; weiterhin unbenannt.
+- **links:** Jetzt erscheinen die Labels (`showLabels=true`) — „Jeder Punkt bekommt einen Namen – daraus wird ein Begriff.“
+- **cooccur:** Beziehungen (Ontologie-Kanten) blenden ein; die Punkte wandern von Zufallspositionen in die relationale Anordnung — „Je öfter Dinge zusammen auftauchen, desto näher rücken sie – Beziehungen machen den Begriff.“
+- **distinguish:** Der Begriff kann wieder zerfallen/entstehen: zwei Katzen kollidieren auf einem Punkt, gelernt entstehen zwei (Zyklus).
+- **Smoothness:** dt-basierte Dämpfung für alle Alphas/Positionen, Feld-Crossfades, Fokus-Dimmung, Caption-Blur-Fade, Drag-Inertia, Welt-Delay-Transitions. Bloom-Ring pro neuem Knoten.
+- 33 Folien, 0 JS-Fehler, Auto default aus, Sichtbarkeit 0/3/7 Boxen.
+
+## 17. Smoothness-Pass 2
+
+- Knotenpositionen: kritisch gedämpfte Federn (`k=62, c=15.5`) statt rein exponentieller Annäherung → kontinuierliche Geschwindigkeit, kein Ruck beim Layout-/Topologie-Wechsel.
+- Fokus: pro Objekt (`lineFocus`) und pro Knoten (`focusW`) weich interpoliert; Fokuswechsel blenden jetzt über statt zwischen zwei Zuständen zu springen.
+- Kamera: langsame Sinus-Beimischung zur Rotation (`t*0.075 + 0.05 sin(0.11t)`) → kein mechanisches Gleichmaß.
+- Bildflächen: langsamer Lichtsheen (`worldSheen`, 11 s) über beiden Szenen; Box-Fokus-Schatten mit längerem Übergang.
+- Weitere Dämpfungen: Labels, Captions, Felder, Substrat, Hyperwolke, Blickrelationen.
+- Verifiziert: 33 Folien, 0 Fehler, keine NaN-Positionen, kein Overflow (1440×900).

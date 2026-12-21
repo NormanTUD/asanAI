@@ -92,11 +92,13 @@ button{font:inherit;color:inherit}
 }
 .world-area{position:relative; z-index:3; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.2vw,16px); align-items:center}
 .world-card{min-width:0; min-height:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px}
-.world-frame{position:relative; width:100%; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(246,197,111,.07)}
+.world-frame{position:relative; width:100%; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:#050409; box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(246,197,111,.07); transition:box-shadow .8s cubic-bezier(.2,.75,.25,1),filter .8s cubic-bezier(.2,.75,.25,1),opacity .5s cubic-bezier(.2,.75,.25,1),transform .8s cubic-bezier(.2,.75,.25,1)}
 .world-frame img{width:100%; height:auto; display:block; filter:saturate(.95) contrast(1.04) brightness(.93); user-select:none; -webkit-user-drag:none}
+.world-frame::before{content:""; position:absolute; inset:-30%; z-index:1; pointer-events:none; background:linear-gradient(108deg,transparent 38%,rgba(255,244,220,.10) 48%,rgba(255,244,220,.02) 54%,transparent 62%); mix-blend-mode:screen; animation:worldSheen 11s cubic-bezier(.45,0,.25,1) infinite; will-change:transform,opacity}
+@keyframes worldSheen{0%,58%{transform:translateX(-38%) translateY(-8%) rotate(1deg); opacity:0} 68%{opacity:1} 100%{transform:translateX(38%) translateY(8%) rotate(-1deg); opacity:0}}
 .world-frame::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%,transparent 50%,rgba(5,4,10,.42) 100%),linear-gradient(180deg,rgba(5,4,10,.05),rgba(5,4,10,.22))}
 .world-boxes{position:absolute; inset:0; z-index:3}
-.wbox{position:absolute; border:1.2px solid var(--boxc,var(--gold)); border-radius:9px; background:rgba(6,5,13,.08); box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.07); cursor:pointer; transition:background .25s,box-shadow .25s,opacity .4s,transform .4s; transform-origin:center}
+.wbox{position:absolute; border:1.2px solid var(--boxc,var(--gold)); border-radius:9px; background:rgba(6,5,13,.08); box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.07); cursor:pointer; transition:background .25s,box-shadow .45s,opacity .65s cubic-bezier(.2,.75,.25,1) var(--rd,0s),transform .65s cubic-bezier(.2,.75,.25,1) var(--rd,0s); transform-origin:center}
 .wbox:hover{background:rgba(255,255,255,.07); box-shadow:0 0 22px color-mix(in srgb,var(--boxc,var(--gold)) 45%,transparent)}
 .wbox.selected{background:rgba(246,197,111,.075); box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 28px color-mix(in srgb,var(--boxc,var(--gold)) 48%,transparent)}
 .wbox:not(.selected){opacity:.42}
@@ -218,8 +220,8 @@ button{font:inherit;color:inherit}
 .info-sheet .source-list li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:.75}
 .info-sheet .chapter-meta{display:none}
 /* slide-specific transitions */
-.caption.swap{animation:captionSwap .55s cubic-bezier(.2,.75,.25,1)}
-@keyframes captionSwap{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:translateY(0)}}
+.caption.swap{animation:captionSwap .7s cubic-bezier(.2,.75,.25,1)}
+@keyframes captionSwap{0%{opacity:0;transform:translateY(8px);filter:blur(5px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
 .wbox.focus{box-shadow:0 0 0 2px rgba(255,255,255,.42),0 0 46px color-mix(in srgb,var(--boxc,var(--gold)) 70%,transparent);transform:scale(1.025)}
 .deck.whole .world-frame{box-shadow:0 0 0 1px rgba(246,197,111,.34),0 0 78px rgba(179,147,255,.18),0 20px 60px rgba(0,0,0,.5)}
 .deck.inside .world-area{opacity:.16;filter:saturate(.35) brightness(.7);transition:opacity .6s,filter .6s}
@@ -231,6 +233,10 @@ button{font:inherit;color:inherit}
 
 .neq{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font-family:"Instrument Serif",Georgia,serif; font-size:clamp(80px,11vw,150px); line-height:1; color:rgba(246,197,111,.6); opacity:0; transition:opacity .5s; pointer-events:none; text-shadow:0 0 50px rgba(246,197,111,.25)}
 .deck.territory .neq{opacity:.55}
+
+.deck::before{animation:deckAura 22s ease-in-out infinite}
+@keyframes deckAura{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+.wbox{will-change:opacity,transform}
 </style>
 </head>
 <body>
@@ -359,6 +365,7 @@ button{font:inherit;color:inherit}
         <div class="eyebrow">Struktur</div>
         <h3>Muster, Rollen, Zuordnung</h3>
         <p>Eine Struktur ist ein Muster von Beziehungen: Welche Dinge hängen wie zusammen? Dasselbe Muster kann auf verschiedene Elemente passen; die Zuordnung kann wechseln, während die Struktur gleich bleibt. Erst ein wiedererkennbares Merkmal legt fest, welches Ding welche Rolle spielt.</p>
+        <p class="small muted">Die Punkte entstehen zuerst einzeln und zufällig. Je öfter Dinge gemeinsam auftauchen, desto näher rücken sie zusammen und bilden Beziehungen. Abstraktion heißt, vom Konkreten abzusehen: Aus Katze und Mensch wird Säugetier.</p>
         <ul class="source-list">
           <li>Struktur = Menge von Elementen + Relationen zwischen ihnen.</li>
           <li>Homomorphismus = strukturerhaltende Abbildung; Isomorphismus = bijektive, relationenerhaltende Abbildung.</li>
@@ -438,6 +445,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const TAU = Math.PI * 2;
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const damp = (cur, target, speed, dt) => cur + (target - cur) * (1 - Math.exp(-speed * dt));
 
   const BRANCH = { life: '#8ff0c2', craft: '#f6c56f', nature: '#b393ff', neutral: '#f7f1e8', custom: '#ff6c9e' };
 
@@ -454,6 +462,7 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: 'Tier', label: 'Tier', parent: 'Lebewesen', depth: 2, branch: 'life', kind: 'category', reveal: 3.6 },
     { id: 'Säugetier', label: 'Säugetier', parent: 'Tier', depth: 3, branch: 'life', kind: 'category', reveal: 1.6 },
     { id: 'Katze', label: 'Katze', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 0.0 },
+    { id: 'KatzeB', label: 'Katze B', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 0.0, onlySlide: 'distinguish' },
     { id: 'Mensch', label: 'Mensch', parent: 'Säugetier', depth: 4, branch: 'life', kind: 'type', reveal: 1.8 },
     { id: 'Artefakt', label: 'Artefakt', parent: 'Objekt', depth: 1, branch: 'craft', kind: 'category', reveal: 5.6 },
     { id: 'Gefäß', label: 'Gefäß', parent: 'Artefakt', depth: 2, branch: 'craft', kind: 'category', reveal: 3.9 },
@@ -498,10 +507,13 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: 'reveal1', dur: 5.0, caption: 'Mensch und Katze – in beiden Bildern.' },
     { id: 'reveal2', dur: 5.0, caption: 'Flasche, Hydrant, Stoppschild und Steine.' },
     { id: 'pick', dur: 5.0, caption: 'Erst wird ein Ding herausgegriffen: Das ist das – und darum ist es etwas anderes.' },
-    { id: 'links', dur: 5.5, caption: 'Jedes erkannte Ding bekommt eine Linie ins Innere.' },
+    { id: 'links', dur: 5.5, caption: 'Jeder Punkt bekommt einen Namen – daraus wird ein Begriff.' },
+    { id: 'cooccur', dur: 7.0, caption: 'Je öfter Dinge zusammen auftauchen, desto näher rücken sie – Beziehungen machen den Begriff.' },
     { id: 'model', dur: 5.5, caption: 'Das innere Modell ist eine kleine, ausgewählte Karte der Welt – nicht die Welt selbst.' },
     { id: 'homomorphism', dur: 6.0, caption: 'Homomorphismus: Das Modell vereinfacht die Welt – aus zwei Katzen wird ein Begriff.' },
+    { id: 'distinguish', dur: 8.5, caption: 'Zwei Katzen – einmal ein Begriff, einmal zwei.' },
     { id: 'taxonomy', dur: 12.0, caption: 'Aus einzelnen Dingen werden Oberbegriffe – „Lebewesen“ erscheint ganz langsam.' },
+    { id: 'abstraction', dur: 7.0, caption: 'Abstrahieren heißt, vom Konkreten abzusehen: Aus Katze und Mensch wird Säugetier.' },
     { id: 'flower', dur: 6.5, caption: 'Beispiel: Blume, Rose, Tulpe, Baum – alles läuft in „Lebewesen“ zusammen.' },
     { id: 'ontology', dur: 6.0, caption: 'Jetzt zählen auch Beziehungen: Katze sitzt auf Stein, Flasche steht neben Hydrant.' },
     { id: 'sein', dur: 6.0, caption: 'Das ganze Bild wird zu einem Geflecht von Beziehungen.' },
@@ -526,6 +538,9 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: 'final', dur: 6.0, caption: 'Aus der Welt wird innen eine bewegliche Form.' }
   ];
   const REVEAL_SLIDE = { person: 1, cat: 1, catB: 1, bottle: 2, hydrant: 2, stopsign: 2, rock: 2 };
+  const REVEAL_DELAY = { person: 0.05, cat: 0.65, catB: 1.25, bottle: 0.05, hydrant: 0.65, stopsign: 1.25, rock: 1.85 };
+  const NODE_DELAY1 = { Mensch: 0.05, Katze: 0.65 };
+  const NODE_DELAY2 = { Flasche: 0.05, Hydrant: 0.65, Stoppschild: 1.25, Stein: 1.85 };
 
   const state = {
     slide: 0,
@@ -538,6 +553,12 @@ document.addEventListener("DOMContentLoaded", function () {
     focusNode: null,
     focusNodes: null,
     labelsAlpha: 0,
+    sm: { focus: 0, sphere: 0, saddle: 0, poincare: 0, hyper: 0, substrate: 0, worldRel: 0 },
+    lastTick: performance.now(),
+    dt: 0.016,
+    cooccur: 0,
+    abstraction: 0,
+    splitT: 0,
     lastShuffle: 0,
     now: 0,
     hoverObject: null,
@@ -556,7 +577,8 @@ document.addEventListener("DOMContentLoaded", function () {
     rotX: -0.28,
     ry: 0.12,
     rx: -0.28,
-    dragging: null
+    dragging: null,
+    inertia: { vx: 0, vy: 0 }
   };
 
   const leafTypes = ['Mensch', 'Katze', 'Flasche', 'Hydrant', 'Stoppschild', 'Stein'];
@@ -587,6 +609,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const sutureCtx = dom.sutureCanvas.getContext('2d');
   const edgeState = {};
   const lineState = {};
+  const lineFocus = {};
 
   let DPR = 1;
   let rects = { deck: null, A: null, B: null, head: null };
@@ -662,10 +685,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function computeLayouts() {
     const { angles } = computeRadialAngles();
-    const tree = {}, disk = {}, saddle = {}, poincare = {}, network = {};
+    const tree = {}, disk = {}, saddle = {}, poincare = {}, network = {}, random = {};
+    let rseed = 12345;
+    const rrnd = () => { rseed = (rseed * 1664525 + 1013904223) >>> 0; return rseed / 4294967296; };
     NODES.forEach(n => {
       const a = angles[n.id] || 0;
       const d = n.depth || 0;
+      const rr = 0.64 * Math.cbrt(rrnd());
+      const ra = rrnd() * TAU;
+      const phi = Math.acos(2 * rrnd() - 1);
+      random[n.id] = { x: rr * Math.sin(phi) * Math.cos(ra), y: rr * Math.cos(phi), z: rr * Math.sin(phi) * Math.sin(ra) };
       const rt = d * 0.155;
       tree[n.id] = {
         x: rt * Math.cos(a),
@@ -717,17 +746,17 @@ document.addEventListener("DOMContentLoaded", function () {
       const x = pos[id].x * scale, y = pos[id].y * scale;
       network[id] = { x, y, z: 0.16 * Math.sin(x * 3.2 + y * 2.6) };
     });
-    return { tree, disk, saddle, poincare, network };
+    return { tree, disk, saddle, poincare, network, random };
   }
 
-  let L = { tree: {}, disk: {}, saddle: {}, poincare: {}, network: {} };
+  let L = { tree: {}, disk: {}, saddle: {}, poincare: {}, network: {}, random: {} };
   const nodeState = {};
   function rebuildAll() {
     L = computeLayouts();
     NODES.forEach(n => {
       if (!nodeState[n.id]) {
         const p = L.tree[n.id] || { x: 0, y: 0, z: 0 };
-        nodeState[n.id] = { id: n.id, x: p.x, y: p.y, z: p.z, alpha: 0, pulse: Math.random() * TAU, sx: 0, sy: 0, pz: 0, ps: 1 };
+        nodeState[n.id] = { id: n.id, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, alpha: 0, bloom: 0, focusW: 0, pulse: Math.random() * TAU, sx: 0, sy: 0, pz: 0, ps: 1 };
       }
     });
   }
@@ -752,6 +781,25 @@ document.addEventListener("DOMContentLoaded", function () {
       const t = smooth(state.homotopy);
       return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) };
     }
+    if (slideId() === 'cooccur') {
+      const a = L.random[id] || { x: 0, y: 0, z: 0 }, b = L.network[id] || a;
+      const t = smooth(state.cooccur);
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) };
+    }
+    if (slideId() === 'abstraction') {
+      const base = L.poincare[id] || { x: 0, y: 0, z: 0 };
+      if (id === 'Katze' || id === 'Mensch') {
+        const p = L.poincare['Säugetier'] || base;
+        const t = smooth(state.abstraction) * 0.88;
+        return { x: lerp(base.x, p.x, t), y: lerp(base.y, p.y, t), z: 0 };
+      }
+      return base;
+    }
+    if (slideId() === 'distinguish' && id === 'KatzeB') {
+      const a = L.tree['Katze'] || { x: 0, y: 0, z: 0 }, b = L.tree['KatzeB'] || a;
+      const t = smooth(state.splitT);
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) };
+    }
     if (slideId() === 'topology') {
       const p = L.tree[id] || { x: 0, y: 0, z: 0 };
       const t = state.now * 0.001;
@@ -765,6 +813,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (state.layout === 'poincare') return L.poincare[id] || { x: 0, y: 0, z: 0 };
     if (state.layout === 'curved') return L.saddle[id] || { x: 0, y: 0, z: 0 };
     if (state.layout === 'network') return L.network[id] || { x: 0, y: 0, z: 0 };
+    if (state.layout === 'random') return L.random[id] || { x: 0, y: 0, z: 0 };
     return L.tree[id] || { x: 0, y: 0, z: 0 };
   }
 
@@ -774,8 +823,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function nodeVisibleTarget(node, age) {
     const id = slideId();
-    if (id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') return 0;
-    if (id === 'links' || id === 'model' || id === 'homomorphism') return leafTypes.includes(node.id) ? 1 : 0;
+    if (node.onlySlide && id !== node.onlySlide) return 0;
+    if (id === 'distinguish' && node.id === 'KatzeB') return clamp((state.splitT - 0.15) / 0.3, 0, 1);
+    if (id === 'world') return 0;
+    if (id === 'reveal1') {
+      const delay = NODE_DELAY1[node.id];
+      if (delay == null) return 0;
+      return smooth(clamp((age - delay) / 0.65, 0, 1));
+    }
+    if (id === 'reveal2') {
+      if (NODE_DELAY2[node.id] != null) return smooth(clamp((age - NODE_DELAY2[node.id]) / 0.65, 0, 1));
+      return NODE_DELAY1[node.id] != null ? 1 : 0;
+    }
+    if (id === 'pick' || id === 'links' || id === 'cooccur' || id === 'model' || id === 'homomorphism') return leafTypes.includes(node.id) ? 1 : 0;
     if (id === 'taxonomy') {
       const a = smooth((age - (node.reveal || 0)) / 0.8);
       return a * (node.ghost ? 0.62 : 1);
@@ -802,18 +862,34 @@ document.addEventListener("DOMContentLoaded", function () {
     state.showLabels = false;
     state.linkAlpha = 0.34;
     if (!keepMapping) resetAllMapping();
-    if (id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') {
+    if (id === 'world') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = false; state.linkAlpha = 0;
-      if (id === 'pick') state.focusObject = 'cat';
+    } else if (id === 'reveal1' || id === 'reveal2') {
+      state.edgeMode = 'taxonomy'; state.layout = 'random'; state.showLabels = false; state.linkAlpha = 0.55;
+    } else if (id === 'pick') {
+      state.edgeMode = 'taxonomy'; state.layout = 'random'; state.showLabels = false; state.linkAlpha = 0.65;
+      state.focusObject = 'cat'; state.focusNode = 'Katze';
     } else if (id === 'links') {
-      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.75;
+      state.edgeMode = 'taxonomy'; state.layout = 'random'; state.showLabels = true; state.linkAlpha = 0.85;
+    } else if (id === 'cooccur') {
+      state.edgeMode = 'ontology'; state.layout = 'random'; state.showLabels = true; state.linkAlpha = 0.65; state.cooccur = 0;
     } else if (id === 'model') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.55;
     } else if (id === 'homomorphism') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.9;
       state.focusNode = 'Katze'; state.focusObjects = ['cat', 'catB'];
+    } else if (id === 'distinguish') {
+      state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.9;
+      state.splitT = 0;
+      state.focusObjects = ['cat', 'catB'];
+      state.focusNodes = ['Katze', 'KatzeB'];
+      state.mapping.catB = 'Katze';
     } else if (id === 'taxonomy') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.4;
+    } else if (id === 'abstraction') {
+      state.edgeMode = 'taxonomy'; state.layout = 'poincare'; state.showLabels = true; state.linkAlpha = 0.3;
+      state.abstraction = 0;
+      state.focusNodes = ['Katze', 'Mensch', 'Säugetier', 'Tier', 'Lebewesen', 'Objekt'];
     } else if (id === 'flower') {
       state.edgeMode = 'taxonomy'; state.layout = 'linear'; state.showLabels = true; state.linkAlpha = 0.34;
     } else if (id === 'ontology') {
@@ -949,6 +1025,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const reveal = REVEAL_SLIDE[b.dataset.id] == null ? 0 : REVEAL_SLIDE[b.dataset.id];
       const hidden = state.slide < reveal;
       b.classList.toggle('hidden', hidden);
+      b.style.setProperty('--rd', hidden ? '0s' : ((REVEAL_DELAY[b.dataset.id] || 0) + 's'));
       b.classList.toggle('selected', state.selected.has(b.dataset.id));
       b.classList.toggle('focus', state.focusObject === b.dataset.id || (state.focusObjects && state.focusObjects.includes(b.dataset.id)));
     });
@@ -982,18 +1059,28 @@ document.addEventListener("DOMContentLoaded", function () {
   // ------------------------------------------------------------ 3D render
   function updateNodeStates(now, age) {
     const t = now * 0.001;
-    state.ry = state.rotY + (REDUCED ? 0 : t * 0.10);
+    state.ry = state.rotY + (REDUCED ? 0 : t * 0.075 + 0.05 * Math.sin(t * 0.11));
     state.rx = state.rotX + (REDUCED ? 0 : 0.05 * Math.sin(t * 0.2));
     NODES.forEach(n => {
       const ns = nodeState[n.id];
       const target = targetForNode(n);
       const ta = nodeVisibleTarget(n, age);
-      const k = state.homotopy > 0.001 ? 0.15 : 0.13;
-      ns.x += (target.x - ns.x) * k;
-      ns.y += (target.y - ns.y) * k;
-      ns.z += (target.z - ns.z) * k;
-      ns.alpha += (ta - ns.alpha) * 0.12;
+      const dt = state.dt || 0.016;
+      const ka = 1 - Math.exp(-6.5 * dt);
+      const springK = 62, springC = 15.5;
+      const ax = (target.x - ns.x) * springK - ns.vx * springC;
+      const ay = (target.y - ns.y) * springK - ns.vy * springC;
+      const az = (target.z - ns.z) * springK - ns.vz * springC;
+      ns.vx += ax * dt; ns.vy += ay * dt; ns.vz += az * dt;
+      ns.x += ns.vx * dt; ns.y += ns.vy * dt; ns.z += ns.vz * dt;
+      ns.alpha += (ta - ns.alpha) * ka;
       if (ns.alpha < 0.005) ns.alpha = 0;
+      if (ns.alpha > 0.06 && ns.bloom < 1) ns.bloom = Math.min(1, ns.bloom + dt * 1.15);
+      if (ns.alpha < 0.02) ns.bloom = 0;
+      let ft = 0;
+      if (state.focusNode) ft = n.id === state.focusNode ? 1 : 0;
+      else if (state.focusNodes) ft = state.focusNodes.includes(n.id) ? 1 : 0;
+      ns.focusW = damp(ns.focusW, ft, 6.5, dt);
     });
     NODES.forEach(n => {
       const ns = nodeState[n.id];
@@ -1152,7 +1239,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const key = e.source + '>' + e.target + ':' + e.kind;
       if (!edgeState[key]) edgeState[key] = { alpha: 0 };
       const A = nodeState[e.source], B = nodeState[e.target];
-      if (!A || !B) { edgeState[key].alpha *= 0.9; return; }
+      const dt = state.dt || 0.016;
+      if (!A || !B) { edgeState[key].alpha *= Math.exp(-6 * dt); return; }
       const base = Math.min(A.alpha, B.alpha);
       let target = 0;
       if (e.kind === 'taxonomy') {
@@ -1163,7 +1251,19 @@ document.addEventListener("DOMContentLoaded", function () {
         if (id === 'transform') target = base * 0.85 * smooth(state.homotopy);
         else if (show) target = base * 0.85;
       }
-      edgeState[key].alpha += (target - edgeState[key].alpha) * 0.12;
+      if (id === 'cooccur') target *= smooth(state.cooccur);
+      const ke = 1 - Math.exp(-7.0 * dt);
+      edgeState[key].alpha += (target - edgeState[key].alpha) * ke;
+    });
+  }
+
+  function updateLineFocus(dt) {
+    ['A', 'B'].forEach(sid => {
+      SCENES[sid].objects.forEach(o => {
+        const ft = state.focusObjects ? (state.focusObjects.includes(o.id) ? 1 : 0) : 0;
+        if (!lineFocus[o.id]) lineFocus[o.id] = { w: 0 };
+        lineFocus[o.id].w = damp(lineFocus[o.id].w, ft, 6.5, dt);
+      });
     });
   }
 
@@ -1183,8 +1283,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (ls.nodeId === nodeId) {
           ls.x = tx; ls.y = ty;
         } else {
-          ls.x += (tx - ls.x) * 0.24;
-          ls.y += (ty - ls.y) * 0.24;
+          const kl = 1 - Math.exp(-11.0 * (state.dt || 0.016));
+          ls.x += (tx - ls.x) * kl;
+          ls.y += (ty - ls.y) * kl;
           if (Math.hypot(tx - ls.x, ty - ls.y) < 0.7) {
             ls.x = tx; ls.y = ty; ls.nodeId = nodeId;
           }
@@ -1193,17 +1294,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  function drawHyperCloud(ctx, time, substrate) {
+  function drawHyperCloud(ctx, time, mix) {
     ctx.save();
+    const baseAlpha = state.sm.hyper;
     const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.7, 0.7, 0], [0.7, 0, 0.7], [0, 0.7, 0.7], [0.7, -0.7, 0], [-0.7, 0, 0.7]];
     axes.forEach((a, i) => {
       const q1 = projectPoint({ x: 0, y: 0, z: 0 });
       const q2 = projectPoint({ x: a[0] * 0.82, y: a[1] * 0.82, z: a[2] * 0.82 });
       ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y);
       ctx.strokeStyle = i % 2 ? 'rgba(179,147,255,.10)' : 'rgba(114,227,242,.10)';
-      ctx.lineWidth = 1; ctx.stroke();
+      ctx.lineWidth = 1; ctx.globalAlpha = baseAlpha; ctx.stroke();
     });
-    const N = substrate ? 170 : 145;
+    const N = 155;
     for (let i = 0; i < N; i++) {
       const a = i * 2.399963, b = i * 0.777;
       const t = time * 0.15;
@@ -1211,14 +1313,17 @@ document.addEventListener("DOMContentLoaded", function () {
       const y = 0.31 * (Math.cos(a * 1.1 - t * 0.8) + 0.55 * Math.cos(a * 2.3 + t * 0.6) + 0.3 * Math.cos(b * 1.7 + t * 1.1));
       const z = 0.31 * (Math.sin(a * 1.9 + t * 0.5) + 0.55 * Math.cos(a * 1.3 - t * 0.9) + 0.3 * Math.sin(b * 2.3 + t * 0.8));
       const q = projectPoint({ x, y, z });
-      const warm = substrate && i % 2 === 0;
-      const col = substrate ? (warm ? 'rgba(246,197,111,.42)' : 'rgba(114,227,242,.40)')
-        : (i % 3 === 0 ? 'rgba(246,197,111,.36)' : i % 3 === 1 ? 'rgba(114,227,242,.34)' : 'rgba(179,147,255,.34)');
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, 1.0 + (i % 4) * 0.35, 0, TAU);
-      ctx.fillStyle = col;
-      ctx.shadowColor = col; ctx.shadowBlur = 7;
-      ctx.fill();
+      const baseCol = i % 3 === 0 ? 'rgba(246,197,111,.36)' : i % 3 === 1 ? 'rgba(114,227,242,.34)' : 'rgba(179,147,255,.34)';
+      const warmCol = i % 2 === 0 ? 'rgba(246,197,111,.42)' : 'rgba(114,227,242,.40)';
+      const rr = 1.0 + (i % 4) * 0.35;
+      if (mix < 0.995) {
+        ctx.globalAlpha = baseAlpha * (1 - mix);
+        ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, TAU); ctx.fillStyle = baseCol; ctx.shadowColor = baseCol; ctx.shadowBlur = 7; ctx.fill();
+      }
+      if (mix > 0.005) {
+        ctx.globalAlpha = baseAlpha * mix;
+        ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, TAU); ctx.fillStyle = warmCol; ctx.shadowColor = warmCol; ctx.shadowBlur = 7; ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -1249,9 +1354,9 @@ document.addEventListener("DOMContentLoaded", function () {
     ctx.restore();
 
     // 3D field
-    if (state.homotopy <= 0.001 && state.layout === 'curved' && id !== 'world' && id !== 'pick') drawSaddleMesh(ctx);
-    else if (state.homotopy <= 0.001 && state.layout === 'poincare' && id !== 'world' && id !== 'pick') drawPoincareField(ctx);
-    else if (id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'mapping' && id !== 'fix') drawSphereField(ctx, time);
+    if (state.sm.saddle > 0.005) { ctx.save(); ctx.globalAlpha = state.sm.saddle; drawSaddleMesh(ctx); ctx.restore(); }
+    if (state.sm.poincare > 0.005) { ctx.save(); ctx.globalAlpha = state.sm.poincare; drawPoincareField(ctx); ctx.restore(); }
+    if (state.sm.sphere > 0.005) { ctx.save(); ctx.globalAlpha = state.sm.sphere; drawSphereField(ctx, time); ctx.restore(); }
 
     // seed before anything is picked out
     if (id === 'overwhelm' || id === 'world' || id === 'reveal1' || id === 'reveal2' || id === 'pick') {
@@ -1271,7 +1376,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.restore();
     }
 
-    if (id === 'highdim' || id === 'substrate') drawHyperCloud(ctx, time, id === 'substrate');
+    if (state.sm.hyper > 0.005) drawHyperCloud(ctx, time, state.sm.substrate);
 
     // edges (alpha smoothed)
     const edges = allEdges();
@@ -1337,12 +1442,15 @@ document.addEventListener("DOMContentLoaded", function () {
       const p = nodeScreen(ns);
       const color = BRANCH[n.branch] || BRANCH.neutral;
       let alpha = ns.alpha;
-      if (state.focusNode && n.id !== state.focusNode) alpha *= 0.22;
-      if (state.focusNodes && !state.focusNodes.includes(n.id)) alpha *= 0.25;
+      if (state.focusNode || state.focusNodes) alpha *= lerp(1, lerp(0.22, 1, ns.focusW), state.sm.focus);
       const hover = state.hoverNode === n.id;
       const selected = state.selectedNode === n.id;
       const depth = clamp(0.72 + 0.28 * ns.ps, 0.6, 1.12);
-      const baseR = (n.kind === 'root' ? 14 : n.kind === 'category' ? 10 : 7.5) * depth;
+      if (id === 'abstraction') {
+        if (n.id === 'Katze' || n.id === 'Mensch') alpha *= (1 - 0.55 * state.abstraction);
+      }
+      const baseR0 = (n.kind === 'root' ? 14 : n.kind === 'category' ? 10 : 7.5) * depth;
+      const baseR = baseR0 * (id === 'abstraction' && n.id === 'Säugetier' ? 1 + 0.35 * state.abstraction : 1);
       const pulse = REDUCED ? 0 : Math.sin(time * 1.5 + ns.pulse) * 0.8;
       const rad = (baseR + pulse) * (hover ? 1.25 : 1) * (n.ghost ? 0.86 : 1);
       ctx.save();
@@ -1350,6 +1458,14 @@ document.addEventListener("DOMContentLoaded", function () {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 4.2);
       g.addColorStop(0, color + 'cc'); g.addColorStop(0.28, color + '55'); g.addColorStop(1, color + '00');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad * 4.2, 0, TAU); ctx.fill();
+      if (ns.bloom > 0 && ns.bloom < 1) {
+        const br = rad + 6 + ns.bloom * 34;
+        ctx.beginPath(); ctx.arc(p.x, p.y, br, 0, TAU);
+        ctx.strokeStyle = color; ctx.lineWidth = 1.3;
+        ctx.globalAlpha = alpha * (1 - ns.bloom) * 0.55;
+        ctx.stroke();
+        ctx.globalAlpha = alpha * (n.ghost ? 0.8 : 1);
+      }
       if (hover || selected) {
         ctx.beginPath(); ctx.arc(p.x, p.y, rad + 6, 0, TAU);
         ctx.strokeStyle = color; ctx.globalAlpha = alpha * (selected ? 0.55 : 0.32);
@@ -1362,7 +1478,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.shadowColor = color; ctx.shadowBlur = hover || selected ? 24 : 12; ctx.stroke(); ctx.shadowBlur = 0;
       if (id === 'substrate') {
         ctx.beginPath(); ctx.arc(p.x, p.y, rad + 4.5, 0, TAU);
-        ctx.strokeStyle = 'rgba(114,227,242,.35)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(114,227,242,' + (0.35 * state.sm.substrate).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.stroke();
       }
       ctx.beginPath(); ctx.arc(p.x, p.y, n.kind === 'type' ? 2.1 : 2.7, 0, TAU);
       ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.9; ctx.fill();
@@ -1483,7 +1599,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const color = BRANCH[destNode ? destNode.branch : o.branch] || BRANCH.neutral;
         const hover = state.hoverObject === o.id;
         const fObj = state.focusObjects && state.focusObjects.includes(o.id);
-        const fDim = state.focusObjects ? (fObj ? 1.35 : 0.18) : 1;
+        const fw = lineFocus[o.id] ? lineFocus[o.id].w : 0;
+        const fDim = lerp(1, lerp(0.18, 1.35, fw), state.sm.focus);
         const dim = id === 'taxonomy' ? 0.3 + 0.7 * smooth(age / 10) : 1;
         let alpha = (hover ? 0.85 : 0.5) * ns.alpha * alphaMul * dim * fDim;
         if (hover) alpha = Math.min(0.95, alpha * 2.2);
@@ -1511,7 +1628,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ctx.restore();
       });
     });
-    if (id === 'worldmodel') drawWorldRelations(ctx, now);
+    if (state.sm.worldRel > 0.01) { ctx.save(); ctx.globalAlpha = state.sm.worldRel; drawWorldRelations(ctx, now); ctx.restore(); }
   }
 
   // ------------------------------------------------------------ hover hint (only hover)
@@ -1535,9 +1652,42 @@ document.addEventListener("DOMContentLoaded", function () {
   // ------------------------------------------------------------ frame loop
   function tick(now) {
     state.now = now;
+    const rawDt = (now - state.lastTick) / 1000;
+    const dt = clamp(rawDt || 0.016, 0.001, 0.05);
+    state.lastTick = now;
+    state.dt = dt;
     const id = slideId();
     const age = (now - state.slideStart) / 1000;
     const dur = SLIDES[state.slide].dur;
+    const isWorldish = id === 'world' || id === 'pick';
+    const wantSaddle = state.homotopy <= 0.001 && state.layout === 'curved' && !isWorldish;
+    const wantPoincare = state.homotopy <= 0.001 && state.layout === 'poincare' && !isWorldish;
+    const wantSphere = !wantSaddle && !wantPoincare && id !== 'links' && id !== 'taxonomy' && id !== 'flower' && id !== 'ontology' && id !== 'mapping' && id !== 'fix';
+    const wantFocus = (state.focusNode || state.focusNodes || state.focusObjects) ? 1 : 0;
+    state.sm.sphere = damp(state.sm.sphere, wantSphere ? 1 : 0, 4.2, dt);
+    state.sm.saddle = damp(state.sm.saddle, wantSaddle ? 1 : 0, 4.2, dt);
+    state.sm.poincare = damp(state.sm.poincare, wantPoincare ? 1 : 0, 4.2, dt);
+    state.sm.hyper = damp(state.sm.hyper, (id === 'highdim' || id === 'substrate') ? 1 : 0, 3.6, dt);
+    state.sm.substrate = damp(state.sm.substrate, id === 'substrate' ? 1 : 0, 3.2, dt);
+    state.sm.worldRel = damp(state.sm.worldRel, id === 'worldmodel' ? 1 : 0, 3.8, dt);
+    state.sm.focus = damp(state.sm.focus, wantFocus, 5.0, dt);
+    if (!state.dragging) {
+      state.rotY += state.inertia.vx;
+      state.rotX = clamp(state.rotX + state.inertia.vy, -0.9, 0.9);
+      const dk = Math.exp(-4.5 * dt);
+      state.inertia.vx *= dk; state.inertia.vy *= dk;
+      if (Math.abs(state.inertia.vx) < 1e-5) state.inertia.vx = 0;
+      if (Math.abs(state.inertia.vy) < 1e-5) state.inertia.vy = 0;
+    }
+    if (id === 'cooccur') state.cooccur = smooth(clamp((age - 0.7) / 4.6, 0, 1));
+    if (id === 'distinguish') {
+      const cycle = 11;
+      const p = (age % cycle) / cycle;
+      const tri = p < 0.5 ? p * 2 : 2 - 2 * p;
+      state.splitT = smooth(clamp(tri, 0, 1));
+      state.mapping.catB = state.splitT > 0.45 ? 'KatzeB' : 'Katze';
+    }
+    if (id === 'abstraction') state.abstraction = smooth(clamp((age - 0.7) / 4.6, 0, 1));
     if (id === 'transform' && !state.homotopyManual) {
       const t = smooth(clamp((age - 0.8) / Math.max(1, dur - 2.0), 0, 1));
       state.homotopy = t;
@@ -1554,9 +1704,10 @@ document.addEventListener("DOMContentLoaded", function () {
       state.lastShuffle = now;
     }
     const lTarget = state.showLabels ? 1 : 0;
-    state.labelsAlpha += (lTarget - state.labelsAlpha) * 0.12;
+    state.labelsAlpha = damp(state.labelsAlpha, lTarget, 6.0, dt);
     updateNodeStates(now, age);
     updateEdgeStates();
+    updateLineFocus(dt);
     updateLineStates();
     drawMind(now);
     drawSutures(now);
@@ -1645,17 +1796,21 @@ document.addEventListener("DOMContentLoaded", function () {
   // ------------------------------------------------------------ mind hover / click / drag
   dom.mindCanvas.addEventListener('pointerdown', (e) => {
     dom.mindCanvas.setPointerCapture(e.pointerId);
-    state.dragging = { x: e.clientX, y: e.clientY, moved: 0, ry: state.rotY, rx: state.rotX };
+    state.dragging = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: 0, ry: state.rotY, rx: state.rotX };
+    state.inertia.vx = 0; state.inertia.vy = 0;
     dom.mindCanvas.classList.add('dragging');
   });
   dom.mindCanvas.addEventListener('pointermove', (e) => {
     const r = dom.mindCanvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     if (state.dragging) {
-      const dx = e.clientX - state.dragging.x, dy = e.clientY - state.dragging.y;
-      state.dragging.moved = Math.max(state.dragging.moved, Math.hypot(dx, dy));
-      state.rotY = state.dragging.ry + dx * 0.008;
-      state.rotX = clamp(state.dragging.rx + dy * 0.006, -0.9, 0.9);
+      const dx = e.clientX - state.dragging.lastX, dy = e.clientY - state.dragging.lastY;
+      state.dragging.lastX = e.clientX; state.dragging.lastY = e.clientY;
+      state.dragging.moved += Math.hypot(dx, dy);
+      state.rotY += dx * 0.008;
+      state.rotX = clamp(state.rotX + dy * 0.006, -0.9, 0.9);
+      state.inertia.vx = clamp(dx * 0.008, -0.06, 0.06);
+      state.inertia.vy = clamp(dy * 0.006, -0.05, 0.05);
       return;
     }
     let best = null, bestD = 24;

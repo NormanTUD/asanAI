@@ -219,12 +219,22 @@ function _captureRemovedMath(target, removedNodes) {
 function _handleMathMutations(mutationsList, syncRoots) {
 	for (const mutation of mutationsList) {
 		if (mutation.type !== 'characterData' && mutation.type !== 'childList') continue;
-		const target = mutation.target.nodeType === 1
+		let target = mutation.target.nodeType === 1
 			? mutation.target
 			: mutation.target.parentElement;
-		if (!target || !target.textContent.includes('$')) continue;
-		if (mutation.type === 'childList') {
-			_captureRemovedMath(target, mutation.removedNodes);
+		if (!target) continue;
+		// Scanning document.body / documentElement text on every loader insertion
+		// is the dominant startup cost. The full render pass already covers them.
+		if (target === document.body || target === document.documentElement) continue;
+		if (mutation.type === 'characterData') {
+			const value = mutation.target.nodeValue;
+			if (!value || value.indexOf('$') === -1) continue;
+		} else {
+			if (mutation.removedNodes && mutation.removedNodes.length) {
+				_captureRemovedMath(target, mutation.removedNodes);
+			}
+			const text = target.textContent;
+			if (!text || text.indexOf('$') === -1) continue;
 		}
 		if (target.hasAttribute('data-math-rendered')) {
 			target.removeAttribute('data-math-rendered');
@@ -235,7 +245,7 @@ function _handleMathMutations(mutationsList, syncRoots) {
 		}
 		if (syncRoots) {
 			syncRoots.add(target);
-		} else if (target !== document.body && target !== document.documentElement) {
+		} else {
 			_scheduleMathRoot(target);
 		}
 	}
