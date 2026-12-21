@@ -246,6 +246,8 @@ return {
   })(),
   canPrev: (window.LearnSys && typeof LearnSys.canPrev === 'function') ? !!LearnSys.canPrev() : null,
   canNext: (window.LearnSys && typeof LearnSys.canNext === 'function') ? !!LearnSys.canNext() : null,
+  inPagePrev: (window.LearnSys && typeof LearnSys.hasPrevInEntry === 'function') ? !!LearnSys.hasPrevInEntry() : null,
+  inPageNext: (window.LearnSys && typeof LearnSys.hasNextInEntry === 'function') ? !!LearnSys.hasNextInEntry() : null,
   vw: window.innerWidth
 };
 """
@@ -270,7 +272,8 @@ def console_issues(driver):
         if level not in ("SEVERE", "WARNING"):
             continue
         message = entry.get("message", "")
-        if any(token in message for token in BENIGN):
+        lowered = message.lower()
+        if any(token.lower() in lowered for token in BENIGN):
             continue
         issues.append(f"{level}: {message[:260]}")
     return issues
@@ -448,9 +451,11 @@ def walk_single(driver, results, page, lang):
     ok, _ = results.page_state(driver, page, lang, "load")
     if not ok:
         return
+    is_first_page = page == "1.php"
+    is_last_page = page == "31.php"
     steps = 0
     s = state(driver)
-    while s["canNext"] and steps < 120:
+    while s["inPageNext"] and steps < 120:
         try:
             driver.execute_script(
                 "var b=document.getElementById('ls-quick-next');"
@@ -469,8 +474,11 @@ def walk_single(driver, results, page, lang):
     if steps:
         time.sleep(0.9)
         s = state(driver)
-    results.check(page, lang, "end: forward disabled", s["canNext"] is False, str(s["canNext"]))
-    results.check(page, lang, "end: forward button hidden", s["next"] is None, str(s["next"]))
+    results.check(page, lang, "end: forward disabled", s["inPageNext"] is False, str(s["inPageNext"]))
+    if is_last_page:
+        results.check(page, lang, "end: forward button hidden", s["next"] is None, str(s["next"]))
+    else:
+        results.check(page, lang, "end: next-day forward visible", s["next"] is not None, str(s["next"]))
     results.check(
         page,
         lang,
@@ -480,7 +488,7 @@ def walk_single(driver, results, page, lang):
     )
 
     back_steps = 0
-    while s["canPrev"] and back_steps < 120:
+    while s["inPagePrev"] and back_steps < 120:
         try:
             driver.execute_script(
                 "var b=document.getElementById('ls-quick-prev');"
@@ -499,21 +507,25 @@ def walk_single(driver, results, page, lang):
     if back_steps:
         time.sleep(1.2)
         s = state(driver)
-    if steps and back_steps == 0 and s["canPrev"] is False and s["prev"] is None:
+    if steps and back_steps == 0 and s["inPagePrev"] is False:
         results.check(page, lang, "one-way demo has no back at the end", True, "")
         return
-    results.check(page, lang, "start: back disabled", s["canPrev"] is False, str(s["canPrev"]))
-    results.check(page, lang, "start: back button hidden", s["prev"] is None, str(s["prev"]))
+    results.check(page, lang, "start: back disabled", s["inPagePrev"] is False, str(s["inPagePrev"]))
+    if is_first_page:
+        results.check(page, lang, "start: back button hidden", s["prev"] is None, str(s["prev"]))
+    else:
+        results.check(page, lang, "start: previous-day back visible", s["prev"] is not None, str(s["prev"]))
     if steps:
-        results.check(page, lang, "start: forward enabled", s["canNext"] is True, str(s["canNext"]))
+        results.check(page, lang, "start: forward enabled", s["inPageNext"] is True, str(s["inPageNext"]))
         results.check(page, lang, "start: forward button visible", s["next"] is not None, str(s["next"]))
     else:
         results.check(
             page,
             lang,
             "start: static page has no forward",
-            s["canNext"] is False and s["next"] is None,
-            str({"canNext": s["canNext"], "next": s["next"]}),
+            s["inPageNext"] is False
+            and ((s["next"] is None) == is_last_page),
+            str({"inPageNext": s["inPageNext"], "next": s["next"]}),
         )
 
 

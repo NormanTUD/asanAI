@@ -2304,7 +2304,7 @@ h1,h2,h3,h4{
 .ls-res-gpt2-rail-copy>*{writing-mode:vertical-rl;white-space:nowrap;text-align:center}
 .ls-res-gpt2-rail-kicker{font:700 6.5px/1 "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ls-muted)}
 .ls-res-gpt2-layer{font:700 7px/1.2 "Barlow",sans-serif;color:var(--ls-ink);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
-.ls-res-gpt2-range{flex:0 0 18px;width:18px;max-width:18px;height:100%;min-height:0;margin:0;accent-color:var(--ls-gold);cursor:pointer;writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical}
+.ls-res-gpt2-range{flex:0 0 18px;width:18px;max-width:18px;height:100%;min-height:0;margin:0;accent-color:var(--ls-gold);cursor:pointer;writing-mode:vertical-lr;direction:rtl}
 .ls-res-gpt2-stop{width:100%;min-height:24px;padding:3px 2px;border:1px solid var(--ls-line-strong);background:var(--ls-paper);color:var(--ls-petrol);font:700 7.5px/1.1 "Open Sans",sans-serif;cursor:pointer}
 .ls-res-gpt2-stop:hover{border-color:var(--ls-gold);background:color-mix(in srgb,var(--ls-gold) 10%,#fff)}
 @media(max-width:560px){.ls-res-gpt2-rail{width:50px;left:4px;top:6px;bottom:6px;padding:5px 3px}.ls-res-gpt2-rail-copy{flex-basis:18px;gap:6px}.ls-res-gpt2-layer{font-size:6.6px}.ls-res-gpt2-rail-kicker{font-size:6px}}
