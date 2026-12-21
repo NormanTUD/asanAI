@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Form ist eindeutig — Lineare Identifizierbarkeit gelernter Repräsentationen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#0a0816; --bg2:#120e24; --panel:rgba(26,22,48,.62); --line:rgba(255,255,255,.10);
+  --ink:#f4f2ff; --muted:#a9a4c2; --dim:#736d93;
+  --aqua:#7de8dd; --peach:#ffab7a; --lav:#c3a6ff; --yellow:#ffe071; --rose:#ff8fa3;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',monospace;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(125,232,221,.28)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--aqua),var(--lav),var(--peach));box-shadow:0 0 18px rgba(125,232,221,.6)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--aqua);box-shadow:0 0 14px var(--aqua);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--aqua)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,transparent 0%,rgba(10,8,22,.4) 52%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--aqua);border:1px solid rgba(125,232,221,.28);background:rgba(125,232,221,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,8.2vw,112px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:960px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--aqua) 5%,var(--lav) 52%,var(--peach) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(195,166,255,.22))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#cdc9e6;max-width:650px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--aqua),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--aqua);border:1px solid rgba(125,232,221,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:900px}
+h2 em{font-style:italic;color:var(--aqua);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:710px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(30,25,58,.74),rgba(10,8,24,.76));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(125,232,221,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#0d1820;background:var(--aqua);border-color:var(--aqua);font-weight:600;box-shadow:0 0 24px rgba(125,232,221,.24)}
+.callout{border-left:2px solid var(--aqua);padding:14px 18px;background:rgba(125,232,221,.055);border-radius:0 14px 14px 0;color:#dbe5f0;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--aqua)}
+.callout.lav{border-color:var(--lav);background:rgba(195,166,255,.06)} .callout.lav b{color:var(--lav)}
+.callout.peach{border-color:var(--peach);background:rgba(255,171,122,.06)} .callout.peach b{color:var(--peach)}
+.callout.yellow{border-color:var(--yellow);background:rgba(255,224,113,.055)} .callout.yellow b{color:var(--yellow)}
+.callout.rose{border-color:var(--rose);background:rgba(255,143,163,.06)} .callout.rose b{color:var(--rose)}
+.lab{background:linear-gradient(160deg,rgba(24,20,50,.84),rgba(9,7,20,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:500px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:40px;line-height:1;color:var(--aqua);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(125,232,221,.3)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--aqua);cursor:grab;box-shadow:0 0 0 5px rgba(125,232,221,.15),0 0 18px rgba(125,232,221,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--aqua);cursor:grab;box-shadow:0 0 0 5px rgba(125,232,221,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--aqua);color:var(--aqua)}
+.btn.primary{background:var(--aqua);color:#0d1820;border-color:var(--aqua);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(15px,1.9vw,20px);line-height:1.75;color:#f4f2ff}
+.formula .boxed{display:inline-block;border:1px solid rgba(125,232,221,.32);background:rgba(125,232,221,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+.formula .mono{font-family:var(--mono);font-size:.86em}
+/* hero */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:13%;z-index:5;background:rgba(10,8,24,.68);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:310px}
+.eq-float .eq{font-family:var(--serif);font-size:19px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* family */
+.family-grid{display:grid;grid-template-columns:1fr .85fr;gap:22px;margin-top:18px}
+.fam-panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(255,255,255,.022);min-height:290px}
+.fam-panel h4{font-family:var(--serif);font-size:24px;margin-bottom:6px}
+.fam-panel .lead{font-size:13px;color:var(--muted);margin-bottom:14px}
+.fam-diagram{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:16px 0}
+.tok{border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;font-size:12px;background:rgba(255,255,255,.03);min-width:84px}
+.tok b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink)}
+.tok.x{border-color:rgba(125,232,221,.4);background:rgba(125,232,221,.06)}
+.tok.y{border-color:rgba(255,171,122,.4);background:rgba(255,171,122,.06)}
+.tok.s{border-color:rgba(195,166,255,.35);background:rgba(195,166,255,.05)}
+.fam-arrow{color:var(--dim);font-size:20px;text-align:center}
+.fam-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.fact .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.fact .v{font-size:12.5px;color:var(--muted);margin-top:2px}
+/* proof stepper */
+.stepper{display:grid;grid-template-columns:230px 1fr;gap:22px;margin-top:8px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.stepbtn{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);padding:13px 15px;border-radius:14px;cursor:pointer;transition:.3s;font-size:13px;display:flex;gap:10px;align-items:center}
+.stepbtn .sn{font-family:var(--serif);font-size:18px;color:var(--dim)}
+.stepbtn:hover{border-color:rgba(255,255,255,.28);color:var(--ink)}
+.stepbtn.active{border-color:var(--aqua);background:rgba(125,232,221,.08);color:var(--ink);box-shadow:0 0 28px rgba(125,232,221,.08)}
+.stepbtn.active .sn{color:var(--aqua)}
+.step-panel{min-height:330px;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);background:rgba(255,255,255,.022);display:none;animation:fadein .45s ease}
+.step-panel.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step-panel h3{font-family:var(--serif);font-size:25px;margin-bottom:10px}
+.step-panel p{color:var(--muted);font-size:14px;margin-bottom:12px}
+.step-panel .take{border-left:2px solid var(--yellow);padding:10px 14px;background:rgba(255,224,113,.05);border-radius:0 12px 12px 0;font-size:13.5px;color:#eee7c9;margin-top:12px}
+/* diversity */
+#divCanvas{width:100%;height:330px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(44,36,86,.34),rgba(6,5,16,.6));border:1px solid rgba(255,255,255,.06)}
+.div-status{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.range-chip{border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)}
+.range-chip b{color:var(--ink)}
+.range-chip.ok{border-color:rgba(125,232,221,.4);background:rgba(125,232,221,.06)}
+.range-chip.bad{border-color:rgba(255,143,163,.45);background:rgba(255,143,163,.07)}
+/* linear freedom */
+#linCanvas{width:100%;height:380px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(44,36,86,.32),rgba(6,5,16,.6));border:1px solid rgba(255,255,255,.06)}
+.matrix-read{font-family:var(--mono);font-size:12.5px;color:var(--lav);margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:rgba(255,255,255,.022);white-space:pre-line;line-height:1.7}
+/* evidence */
+#evCanvas{width:100%;height:400px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(44,36,86,.32),rgba(6,5,16,.6));border:1px solid rgba(255,255,255,.06)}
+/* misc */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--aqua);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--peach)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--aqua);text-decoration:none;border-bottom:1px solid rgba(125,232,221,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .family-grid,.stepper,.grid-2,.take-grid{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .steps{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .stepbtn{white-space:nowrap}
+  .fam-facts{grid-template-columns:1fr}
+  .two-sliders{grid-template-columns:1fr!important}
+  .eq-float{display:none}
+  .limits{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2007.00810 · Identifiability</span>
+    <h1>Die Form<br>ist <em>eindeutig</em></h1>
+    <p class="lede">Zwei tiefe Netze, dieselbe Datenverteilung, verschiedene Initialisierungen. Ihre Gewichte kann man nicht vergleichen — sie sind überparametrisiert und voller Symmetrien. Aber ihre <strong style="color:#fff;font-weight:600">Repräsentationen</strong> sind es fast: bis auf eine invertierbare lineare Abbildung.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>Funktionsraum</b> statt Parameterraum</span>
+      <span class="chip">f′ = A f* · g′ = B g*</span>
+      <span class="chip">Diversity-Bedingung · <b>K ≥ M+1</b></span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">p′ = p* &nbsp;⟹&nbsp; f′ = A f*</div>
+    <div class="lbl">gleiche Vorhersagen, lineare Freiheit</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Das Problem</div>
+        <h2>Identifizierbar — aber nicht <em>die Gewichte</em></h2>
+        <p class="sub">Klassische Identifizierbarkeit verlangt: Aus perfekten Vorhersagen folgen eindeutig die Parameter. Bei tiefen Netzen ist das hoffnungslos — man kann Neuronen tauschen, Schichten skalieren, und die Funktion bleibt gleich. Dieses Paper wechselt die Ebene: Nicht die Parameter sollen eindeutig sein, sondern die <em>gelernte Repräsentationsfunktion</em>.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">Ebene 1 · Parameter</div>
+        <h3>Viele θ, eine Funktion</h3>
+        <p>Permutationen, Skalierungen, überzählige Einheiten: Unzählige Parametersätze ergeben exakt dasselbe Netz. Parameter-Identifizierbarkeit ist bei Deep Learning von vornherein unerreichbar.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Ebene 2 · Funktion</div>
+        <h3>Fast eine Funktion</h3>
+        <p>Auch die Funktion ist nicht eindeutig: Zwei optimale Modelle können sich durch eine lineare Transformation der Repräsentation unterscheiden. Aber genau diese Freiheit ist <strong style="color:#fff">harmlos und beschreibbar</strong>.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Die Definition</div>
+        <h3>Linear identifizierbar</h3>
+        <p>Für zwei Modelle mit gleicher Verteilung p′ = p* existieren invertierbare Matrizen A, B, sodass f′(x)=A f*(x) und g′(y)=B g*(y). Keine Rotation allein — jede invertierbare lineare Abbildung.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px;text-align:center">
+      <div class="formula" style="font-size:clamp(16px,2.2vw,23px)">
+        <span class="boxed">f′(x) = A f*(x)</span> &nbsp;&nbsp; <span class="boxed">g′(y) = B g*(y)</span> &nbsp;&nbsp; mit A, B invertierbar
+      </div>
+      <p style="margin-top:12px;max-width:680px;margin-left:auto;margin-right:auto">Die Komposition AᵀB = I sorgt dafür, dass alle Vorhersagen identisch bleiben. Für einen linearen Downstream-Kopf ist die Lösung austauschbar: Man kann A einfach in den Kopf absorbieren.</p>
+      <div class="callout lav" style="text-align:left;max-width:760px;margin-left:auto;margin-right:auto"><b>Warum das nützlich ist:</b> Reproduzierbarkeit, Transfer und Modell-Stitching brauchen keine identischen Gewichte — sie brauchen eine Garantie, dass zwei gelernte Repräsentationen zumindest linear ineinander überführbar sind. Genau das liefert die Theorie.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 FAMILIE -->
+<section id="familie">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Die Modellfamilie</div>
+        <h2>Eine Formel für <em>sehr viele</em> Lernprobleme</h2>
+        <p class="sub">Die Theorie gilt für eine kanonische diskriminative Form: Gegeben Eingabe x und eine Kandidatenmenge S, wird ein Ziel y per Softmax über innere Produkte ausgewählt. f(x) ist die Repräsentation, g(y) die Kontext-/Ziel-Repräsentation.</p>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-bottom:20px">
+      <div class="formula" style="text-align:center;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02)">
+        p<sub>θ</sub>(y | x, S) = exp( f<sub>θ</sub>(x)<sup>⊤</sup> g<sub>θ</sub>(y) ) / Σ<sub>y′∈S</sub> exp( f<sub>θ</sub>(x)<sup>⊤</sup> g<sub>θ</sub>(y′) )
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Wer passt in diese Formel?</h3>
+          <div class="hint">Wähle einen Modelltyp. x, y, S, f und g sehen jeweils anders aus — aber die Rechnung ist immer dasselbe Softmax über innere Produkte.</div>
+        </div>
+      </div>
+      <div class="pill-row" id="famPills" style="margin-bottom:6px">
+        <button class="pill active" data-fam="sup">Supervised Classification</button>
+        <button class="pill" data-fam="cpc">CPC · Self-Supervised</button>
+        <button class="pill" data-fam="gpt">GPT-2/3 · Autoregressive LM</button>
+        <button class="pill" data-fam="bert">BERT · Masked LM</button>
+        <button class="pill" data-fam="metric">Deep Metric Learning</button>
+      </div>
+      <div class="family-grid">
+        <div class="fam-panel" id="famPanel"></div>
+        <div class="fam-panel" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="mini">Die kanonische Form</div>
+          <div class="formula" id="famFormula" style="font-size:clamp(14px,1.7vw,18px)"></div>
+          <div class="callout" id="famNote" style="margin-top:16px"></div>
+        </div>
+      </div>
+      <div class="note-real">Reduktionen auf die kanonische Form für CPC, GPT-2, BERT, QuickThought, Deep Metric Learning und NPLMs stehen in Appendix D. Die Beispiele zeigen: Die Familie ist nicht ein Nischenmodell, sondern umfasst zentrale Vertreter von überwachtem, selbstüberwachtem und generativem Lernen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 BEWEIS -->
+<section id="beweis">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Der Beweis</div>
+        <h2>Vier Züge, <em>reine lineare Algebra</em></h2>
+        <p class="sub">Der Kern ist überraschend elementar: Man nimmt zwei Kandidaten y<sub>A</sub>, y<sub>B</sub> aus S, teilt die Wahrscheinlichkeiten durcheinander — der Normierer kürzt sich — und logarithmiert. Übrig bleibt eine Gleichung über Differenzvektoren. Genug unabhängige Differenzvektoren, und die Repräsentation ist festgelegt.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="stepper">
+        <div class="steps" id="steps">
+          <button class="stepbtn active" data-step="0"><span class="sn">1</span> Likelihood-Verhältnis</button>
+          <button class="stepbtn" data-step="1"><span class="sn">2</span> Differenzvektoren</button>
+          <button class="stepbtn" data-step="2"><span class="sn">3</span> Diversity → invertierbar</button>
+          <button class="stepbtn" data-step="3"><span class="sn">4</span> Lineare Lösung</button>
+        </div>
+        <div>
+          <div class="step-panel active" data-panel="0">
+            <h3>1 · Der Normierer kürzt sich heraus</h3>
+            <p>Sei p′ = p*. Für dieselbe Eingabe x und zwei Kandidaten y<sub>A</sub>, y<sub>B</sub> ∈ S sind die Wahrscheinlichkeitsverhältnisse gleich:</p>
+            <div class="formula">p′(y<sub>A</sub>|x,S) / p′(y<sub>B</sub>|x,S) = p*(y<sub>A</sub>|x,S) / p*(y<sub>B</sub>|x,S)</div>
+            <p style="margin-top:12px">Setzt man die Softmax-Form ein, kürzt sich die Summe über S auf beiden Seiten. Es bleibt:</p>
+            <div class="formula">exp(f′(x)<sup>⊤</sup>g′(y<sub>A</sub>)) / exp(f′(x)<sup>⊤</sup>g′(y<sub>B</sub>)) = exp(f*(x)<sup>⊤</sup>g*(y<sub>A</sub>)) / exp(f*(x)<sup>⊤</sup>g*(y<sub>B</sub>))</div>
+            <div class="take">Der Normierer war die einzige nichtlineare Kopplung. Ohne ihn bleibt eine bilineare Gleichung.</div>
+          </div>
+
+          <div class="step-panel" data-panel="1">
+            <h3>2 · Logarithmieren → Differenzvektoren</h3>
+            <p>Nach dem Logarithmieren und Umsortieren erhält man für jedes Tripel (x, y<sub>A</sub>, y<sub>B</sub>):</p>
+            <div class="formula">( g′(y<sub>A</sub>) − g′(y<sub>B</sub>) )<sup>⊤</sup> f′(x) = ( g*(y<sub>A</sub>) − g*(y<sub>B</sub>) )<sup>⊤</sup> f*(x)</div>
+            <p style="margin-top:12px">Nur die <em>Differenzen</em> der Ziel-Embeddings tauchen auf. Das ist der Hebel: Kann man genug verschiedene Differenzen erzeugen, kann man f′(x) daraus rekonstruieren.</p>
+            <div class="take">Die Repräsentation f(x) wird durch ihre inneren Produkte mit Ziel-Differenzen charakterisiert.</div>
+          </div>
+
+          <div class="step-panel" data-panel="2">
+            <h3>3 · Die Diversity-Bedingung</h3>
+            <p>Wähle M verschiedene Paare (y<sub>A</sub><sup>(i)</sup>, y<sub>B</sub><sup>(i)</sup>), sodass die M Differenzvektoren linear unabhängig sind. Schreibe sie als Spalten in Matrizen L′ und L*:</p>
+            <div class="formula"><span class="boxed">L′<sup>⊤</sup> f′(x) = L*<sup>⊤</sup> f*(x)</span></div>
+            <p style="margin-top:12px">Die Diversity-Bedingung verlangt, dass L′ und L* invertierbar sind. Informell: Es muss genug verschiedene Ziele geben, um den ganzen M-dimensionalen Raum aufzuspannen.</p>
+            <div class="take">Für überwachte Klassifikation mit K Klassen heißt das: <strong style="color:#fff">K ≥ M + 1</strong>. Bei selbstüberwachten Zielen ist S meist stochastisch und reichhaltig genug.</div>
+          </div>
+
+          <div class="step-panel" data-panel="3">
+            <h3>4 · Auflösen nach f′</h3>
+            <p>Da L′ invertierbar ist, folgt direkt:</p>
+            <div class="formula"><span class="boxed">f′(x) = ( L* L′<sup>−1</sup> )<sup>⊤</sup> f*(x) =: A f*(x)</span></div>
+            <p style="margin-top:10px">A ist invertierbar. Ein analoges Argument (Appendix C) liefert g′(y)=B g*(y) mit invertierbarem B. Damit ist die lineare Identifizierbarkeit bewiesen.</p>
+            <div class="formula" style="margin-top:12px">A = (L*L′<sup>−1</sup>)<sup>⊤</sup>, &nbsp;&nbsp; B = (A<sup>⊤</sup>)<sup>−1</sup> &nbsp;⇒&nbsp; A<sup>⊤</sup>B = I</div>
+            <p style="margin-top:10px">Deshalb bleiben alle Wahrscheinlichkeiten identisch: f′(x)<sup>⊤</sup>g′(y) = f*(x)<sup>⊤</sup>A<sup>⊤</sup>B g*(y) = f*(x)<sup>⊤</sup>g*(y).</p>
+            <div class="take">Fertig — und man sieht sofort, warum nur lineare Mehrdeutigkeit übrig bleibt: A ist die einzige Freiheit, die die Löslichkeit nicht zerstört.</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-real">Der Beweis setzt p′=p* für alle x und alle zulässigen Tripel voraus — also den Limes unendlicher Daten und ein globales Optimum. Die empirischen Experimente prüfen, wie schnell man sich diesem Limes nähert.</div>
+    </div>
+
+    <div class="lab reveal" style="margin-top:22px">
+      <div class="lab-top">
+        <div>
+          <h3>Diversity-Labor</h3>
+          <div class="hint">Spiele mit der Zahl der Zielklassen K und der Repräsentationsdimension M. Die Heatmap zeigt M Zeilen von Differenzvektoren g(y<sub>i</sub>)−g(y<sub>0</sub>) für K−1 Klassen; angezeigt wird, ob sie den R<sup>M</sup> aufspannen.</div>
+        </div>
+        <div class="readout"><div class="val" id="divRank">—</div><div class="cap">Rang der Differenzen</div></div>
+      </div>
+      <canvas id="divCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="kSlider">Klassen K</label><input type="range" id="kSlider" min="2" max="14" value="8" step="1"><div class="val-badge" id="kVal">8</div></div>
+        <div class="ctl"><label for="mSlider">Dimension M</label><input type="range" id="mSlider" min="2" max="6" value="3" step="1"><div class="val-badge" id="mVal">3</div></div>
+      </div>
+      <div class="div-status">
+        <div class="range-chip" id="divNeed">—</div>
+        <div class="range-chip" id="divOk">—</div>
+        <div class="range-chip" id="divCount">—</div>
+      </div>
+      <div class="callout yellow" style="margin-top:12px"><b>Anschauung:</b> Jede neue Klasse liefert einen weiteren Differenzvektor g(y<sub>i</sub>)−g(y<sub>0</sub>). Sobald K−1 ≥ M ist (also K ≥ M+1), können M generische Vektoren den ganzen R<sup>M</sup> aufspannen. Bei generischen neuronalen Netzwerk-Initialisierungen ist die Wahrscheinlichkeit für lineare Abhängigkeit null — bei zu wenigen Klassen oder speziellen g-Architekturen kann sie es nicht.</div>
+      <div class="note-real">Heatmap aus Zufallsvektoren g(y) ∈ R<sup>M</sup> (didaktisch); Rang per Gauß-Elimination über R berechnet. Im Satz sind die Differenzen aus dem g der gelernten Modelle; die Bedingung verlangt volle Spaltenränge von L′ und L*.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 LINEARE FREIHEIT -->
+<section id="freiheit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Die Freiheit verstehen</div>
+        <h2>Lineare Mehrdeutigkeit ist <em>kein Bug</em></h2>
+        <p class="sub">Wenn f′ = A f* und g′ = (A<sup>⊤</sup>)<sup>−1</sup> g*, dann bleiben alle inneren Produkte und alle Vorhersagen gleich. Anschaulich: Das eine Modell verwendet ein gestrecktes, geschertes, gedrehtes Koordinatensystem; das andere gleicht das mit seinen Zielvektoren wieder aus. Der Klassifikationserfolg ist identisch.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Koordinaten-Labor · 3 Klassen in 2D</h3>
+          <div class="hint">Drehe, schere und skaliere die Repräsentation f′. Die Zielvektoren g′ werden invers transformiert — die vorhergesagten Klassen bleiben gleich. Mit „A⁻¹ anwenden“ holst du f′ exakt auf f* zurück.</div>
+        </div>
+        <div class="readout"><div class="val" id="predVal">18/18</div><div class="cap">identische Vorhersagen</div></div>
+      </div>
+      <canvas id="linCanvas"></canvas>
+      <div class="two-sliders" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+        <div class="ctl"><label for="rotSlider">Rotation</label><input type="range" id="rotSlider" min="-180" max="180" value="0" step="1"><div class="val-badge" id="rotVal">0°</div></div>
+        <div class="ctl"><label for="shearSlider">Scherung</label><input type="range" id="shearSlider" min="-0.7" max="0.7" value="0" step="0.01"><div class="val-badge" id="shearVal">0.00</div></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label for="scaleSlider">Skalierung</label><input type="range" id="scaleSlider" min="-0.5" max="0.5" value="0" step="0.01"><div class="val-badge" id="scaleVal">1.00×</div></div>
+        <button class="btn primary" id="invertA">↩ A⁻¹ anwenden</button>
+        <button class="btn" id="resetA">Identität</button>
+      </div>
+      <div class="matrix-read" id="matrixRead">A = [[1.00, 0.00], [0.00, 1.00]]</div>
+      <div class="callout lav" style="margin-top:14px"><b>Was gleich bleibt und was nicht:</b> Die <em>Entscheidungen</em> bleiben gleich, weil A<sup>⊤</sup>B=I. Die <em>Geometrie</em> bleibt nur bis auf die lineare Abbildung A erhalten — Winkel und Abstände können sich ändern. Deshalb ist „linear identifizierbar“ schwächer als „bis auf Rotation identisch“, aber stark genug für lineare Downstream-Köpfe und für die spätere Platonic-Representation-Diskussion.</div>
+      <div class="note-real">2D-Spielzeug mit 18 Punkten aus drei Klassen; g* sind die drei Klassenvektoren. Das Modell sagt jeweils die Klasse mit dem größten inneren Produkt vorher. A wird als Rotation ∘ Scherung ∘ Skalierung gebildet; g′=(A<sup>⊤</sup>)<sup>−1</sup>g*. Exakte Gleichheit bis auf Gleitkomma-Rundung.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 EVIDENZ -->
+<section id="evidenz">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Die Experimente</div>
+        <h2>Vom Limes in die <em>Praxis</em></h2>
+        <p class="sub">Der Satz ist asymptotisch. Die Experimente fragen: Nähern sich zwei unabhängig trainierte Modelle tatsächlich an, wenn man mehr Daten, mehr Kapazität und mehr Trainingsfortschritt gibt? Gemessen wird mit SVCCA — PCA-Projektion plus kanonische Korrelationen — als Proxy für lineare Äquivalenz.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>SVCCA-Evidenz</h3>
+          <div class="hint">Drei Experimente, drei Perspektiven. Die Kurven sind schematisch; die Befundrichtung ist die des Papers. SVCCA sucht die besten linearen Projektionen, die zwei Repräsentationen korrelieren lassen.</div>
+        </div>
+        <div class="pill-row" id="evPills">
+          <button class="pill active" data-ev="mlp">MLP-Simulation</button>
+          <button class="pill" data-ev="cpc">CPC · CIFAR-10</button>
+          <button class="pill" data-ev="gpt">GPT-2</button>
+        </div>
+      </div>
+      <canvas id="evCanvas"></canvas>
+      <div class="callout" id="evNote" style="margin-top:14px"></div>
+      <div class="note-real">SVCCA = PCA (top-k PCs) gefolgt von CCA; gemittelte kanonische Korrelation als lineare Ähnlichkeit. MLP: 2D-Gauss, K=18 Klassen, 4-Hidden-Layer-MLPs mit 2D-Bottleneck. CPC: CIFAR-10, 3-Layer-MLPs, 64-dim Output, variierende Datenmenge und Breite 64–8192. GPT-2: vier vortrainierte Größen (small/medium/large/xl), SVCCA über alle Paare, letzte vs. drei frühere Layer. Die gezeigten Achsenwerte sind schematisch; die Paper-Befunde sind qualitativ.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Nicht die Gewichte.<br><em>Die Landkarte.</em></h2>
+        <p class="sub">Dieses Paper verschiebt die Frage von „Sind die Parameter eindeutig?“ zu „Ist die gelernte Repräsentation eindeutig?“ — und beantwortet sie mit einem präzisen „bis auf eine lineare Transformation“. Das ist weniger als perfekte Gleichheit, aber genau die Art von Garantie, die Reproduzierbarkeit und Transfer brauchen.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Funktionsraum ist die richtige Ebene</h4><p>Tiefe Netze sind im Parameterraum nie identifizierbar. Die relevante Frage ist, ob die Repräsentationsfunktion eindeutig ist — und das ist sie bis auf lineare Koordinatenwechsel.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Eine sehr breite Modellfamilie</h4><p>Softmax über innere Produkte umfasst Klassifikation, CPC, BERT, GPT-2/3, XLNet und Metric Learning. Der Satz ist kein Nischenresultat.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Diversity ist der Preis</h4><p>Ohne genügend verschiedene Ziele (K ≥ M+1 in der Klassifikation) kann man die Repräsentation nicht festnageln. Vielfalt der Ziele ersetzt Vielfalt der Daten.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Lineare Freiheit ist nützlich</h4><p>A und B lassen sich in lineare Köpfe absorbieren; lineare Downstream-Aufgaben sind austauschbar. Die Geometrie ist nur bis auf A festgelegt — was direkt zur späteren Frage nach Rotation/Alignment führt.</p></div></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:22px">
+      <div class="card reveal">
+        <div class="mini">Brücke zur Platonic Representation Hypothesis</div>
+        <h3>Der theoretische Vorfahre</h3>
+        <p>Das Paper (2020) formuliert noch nicht die PRH, liefert aber deren mathematischen Kern: Modelle, die dasselbe Vorhersageproblem optimal lösen, sind nicht beliebig verschieden — ihre Repräsentationen hängen linear zusammen. Spätere Arbeiten fragen, ob diese lineare (oder sogar rotatorische) Beziehung auch empirisch über Architekturen hinweg auftritt.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Grenzen</div>
+        <h3>Was die Garantie nicht abdeckt</h3>
+        <p>Keine Aussage über endliche Daten, Nicht-Globaloptima oder Modell-Fehlanpassung; nur über die letzte repräsentationale Schicht, nicht über alle Layer; und die lineare Freiheit kann Winkel und Abstände verändern. Mehr dazu unten.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was die Theorie (noch) nicht leistet</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Asymptotisch: unendliche Daten, globales Optimum, korrekt spezifizierte Modellfamilie. Endliche-Daten-Konvergenzraten sind nicht Teil des Satzes.</span></div>
+        <div class="limit"><span>!</span><span>Nur lineare Identifizierbarkeit, keine eindeutigen Koordinaten: A kann jede invertierbare Matrix sein. Geometrie bleibt nur bis auf A erhalten.</span></div>
+        <div class="limit"><span>!</span><span>Diversity kann verletzt sein: zu wenige Klassen (K &lt; M+1), zu homogene Ziele oder spezielle g-Architekturen.</span></div>
+        <div class="limit"><span>!</span><span>Die Experimente sind Evidenz, kein Beweis: kleine MLP-Simulation, CPC auf CIFAR-10, GPT-2-Layer-Vergleich; SVCCA hängt von der Zahl der PCs und weiteren Hyperparametern ab.</span></div>
+        <div class="limit"><span>!</span><span>Frühere Layer sind nicht automatisch identifizierbar; der Satz zielt auf die Repräsentation vor dem letzten linearen Kopf.</span></div>
+        <div class="limit"><span>!</span><span>Kein neuer Trainingsalgorithmus: Die Arbeit erklärt, was Identifizierbarkeit bedeutet und wann sie gilt — sie macht das Training nicht automatisch effizienter.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Die Gewichte sind beliebig.<br>Die Form ist es nicht.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2007.00810" target="_blank" rel="noopener">On Linear Identifiability of Learned Representations</a> (Roeder, Metz, Kingma · ICML 2021 / arXiv 2020).</p>
+    <div class="row">
+      <span>Alle Labore sind didaktische Modelle; Echtdaten: Satz 1/Beweis, Diversity-Bedingung, SVCCA-Befunde (MLP, CPC, GPT-2). Schematische Kurven sind als solche gekennzeichnet.</span>
+      <span><a href="paper_universal_embedding_geometry.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  /* progress + reveal */
+  const bar=document.getElementById('progress');
+  function onScroll(){const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HERO: two representations linearly related ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0;
+  const seeded=(s)=>{let x=s;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};};
+  const hr=seeded(23);
+  const heroPts=[];
+  for(let i=0;i<24;i++){
+    const k=i%3, ang=k*Math.PI*2/3 + (hr()-.5)*1.1, rad=0.15+0.28*hr();
+    heroPts.push({k, x:Math.cos(ang)*rad, y:Math.sin(ang)*rad});
+  }
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const g=hx.createRadialGradient(HW*0.68,HH*0.5,0,HW*0.68,HH*0.5,Math.min(HW,HH)*0.62);
+    g.addColorStop(0,'rgba(125,232,221,.11)'); g.addColorStop(.42,'rgba(195,166,255,.08)'); g.addColorStop(1,'rgba(10,8,22,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cols=['125,232,221','195,166,255','255,171,122'];
+    const cx1=HW*0.58, cy=HH*0.52, cx2=HW*0.84, R=Math.min(HW,HH)*0.14;
+    const th=(reduce?0.5:(0.5+0.5*Math.sin(now*0.00035)))*0.9 + 0.25;
+    const c=Math.cos(th), s=Math.sin(th), sh=0.35, sc=1.25;
+    function mapA(p){
+      // A = R * shear * scale
+      const x0=p.x*sc, y0=p.y*sc;
+      const x1=x0+sh*y0, y1=y0;
+      return {x:c*x1-s*y1, y:s*x1+c*y1};
+    }
+    // left cloud f*, right cloud f'=A f*
+    heroPts.forEach(p=>{
+      const p1={x:cx1+p.x*R, y:cy+p.y*R};
+      const ap=mapA(p);
+      const p2={x:cx2+ap.x*R, y:cy+ap.y*R};
+      hx.beginPath(); hx.moveTo(p1.x,p1.y); hx.lineTo(p2.x,p2.y);
+      hx.strokeStyle=`rgba(${cols[p.k]},.12)`; hx.lineWidth=1; hx.stroke();
+      hx.beginPath(); hx.arc(p1.x,p1.y,3,0,6.283); hx.fillStyle=`rgba(${cols[p.k]},.92)`; hx.shadowColor=`rgba(${cols[p.k]},.8)`; hx.shadowBlur=8; hx.fill(); hx.shadowBlur=0;
+      hx.beginPath(); hx.arc(p2.x,p2.y,3,0,6.283); hx.fillStyle=`rgba(${cols[p.k]},.92)`; hx.fill();
+    });
+    // connectors / labels
+    hx.strokeStyle='rgba(255,255,255,.16)'; hx.lineWidth=1; hx.setLineDash([4,4]);
+    hx.beginPath(); hx.moveTo(cx1+R*1.7,cy); hx.lineTo(cx2-R*1.7,cy); hx.stroke(); hx.setLineDash([]);
+    hx.fillStyle='rgba(255,255,255,.5)'; hx.font='600 13px Fraunces, Georgia, serif'; hx.fillText('A', (cx1+cx2)/2-4, cy-8);
+    hx.font='600 10px Inter, sans-serif';
+    hx.fillStyle='rgba(125,232,221,.8)'; hx.fillText('f*(x)', cx1-R*1.2, cy+R*1.75);
+    hx.fillStyle='rgba(195,166,255,.85)'; hx.fillText("f′(x) = A f*(x)", cx2-R*1.2, cy+R*1.75);
+  }
+  initHero(); if(reduce) drawHero(0); else (function loop(t){drawHero(t);requestAnimationFrame(loop);})(0);
+
+  /* ---------- family tabs ---------- */
+  const famData={
+    sup:{name:'Deep Supervised Classification',lead:'Ein Bild oder Text wird auf K Klassen abgebildet. f(x) ist die vorletzte Schicht, g(y) die Spalte der letzten Gewichtsmatrix für Klasse y.',
+      x:'Bild / Text', y:'Klasse y ∈ {0,…,K−1}', S:'feste Klassenmenge', f:'CNN/Transformer-Features vor dem Logit-Kopf', g:'Spalte w_y der finalen linearen Schicht',
+      formula:'p(y | x) = softmax_y( f(x)ᵀ W_y )  ·  S = {0,…,K−1}', note:'Diversity: Es braucht K ≥ M+1 Klassen, damit die Differenzvektoren den M-dimensionalen Repräsentationsraum aufspannen können.', diag:['x','f(x)','K Klassen in S']},
+    cpc:{name:'Contrastive Predictive Coding (CPC)',lead:'Aus einem Kontext (z. B. oberer Bild-Patch) wird vorhergesagt, welcher Ziel-Patch (z. B. unterer Patch) dazu gehört — gegen Distraktoren aus dem Minibatch.',
+      x:'Kontext / vorherige Patches', y:'Ziel-Patch-Repräsentation', S:'wahrer Ziel-Patch + Distraktoren aus dem Batch', f:'autoregressiver Kontext-Encoder', g:'Ziel-Encoder',
+      formula:'p(y | x, S) = exp(f(x)ᵀ g(y)) / Σ_{y′∈S} exp(f(x)ᵀ g(y′))', note:'S ist stochastisch: Je größer der Batch, desto mehr Distraktoren und desto reichhaltiger die Zielmenge. CPC ist ein Paradebeispiel der Familie.', diag:['Kontext x','f(x)','Ziele in S (Batch)']},
+    gpt:{name:'Autoregressive Language Models (GPT-2/3)',lead:'Gegeben die vergangenen Token x wird das nächste Token y vorhergesagt. f(x) ist die letzte Hidden-Repräsentation, g(y) die Token-/Unembedding-Tabelle.',
+      x:'Token-Historie', y:'nächstes Token', S:'Vokabular', f:'Transformer-Hidden-State', g:'Token-Embedding (Lookup)', formula:'p(y | x) = softmax_y( f(x)ᵀ g(y) )  ·  S = Vokabular', note:'Das Vokabular ist riesig; die Diversity-Bedingung ist leicht erfüllt. Die letzte Hidden-Schicht vor dem LM-Kopf ist die identifizierbare Repräsentation.', diag:['Token x<t','f(x)','nächstes Token in S']},
+    bert:{name:'BERT · Masked Language Model',lead:'Ein Teil der Token wird maskiert; das Modell sagt die ursprünglichen Token aus der korrumpierten Sequenz vorher. Wie ein denoising Autoencoder mit Softmax-Zielen.',
+      x:'korrumpierte Token-Sequenz', y:'maskiertes Token', S:'Vokabular', f:'Transformer-Repräsentation der Sequenz', g:'Token-Embedding (Lookup)', formula:'p(y | x) = softmax_y( f(x)ᵀ g(y) )', note:'Auch BERT fällt in die kanonische Form: f ist der Transformer, g die (gelernte) Token-Tabelle.', diag:['maskierte Sequenz','f(x)','maskiertes Token']},
+    metric:{name:'Deep Metric Learning (Triplet / Contrastive)',lead:'Ein Anker x soll zu seinem positiven Ziel y+ näher liegen als zu Negativen. Auch das lässt sich als Softmax über eine Kandidatenmenge S mit positiven und negativen Zielen schreiben.',
+      x:'Anker (Bild/Text)', y:'positives / negatives Ziel', S:'1 positives + zufällige negative Ziele', f:'Embedding-Netz', g:'Ziel-Embedding-Netz', formula:'p(y | x, S) = exp(f(x)ᵀ g(y)) / Σ_{y′∈S} exp(f(x)ᵀ g(y′))', note:'S enthält die richtige Klasse und Negativbeispiele; die Zielmenge ist stochastisch. Die kanonische Form deckt auch Tripel- und Kontrastivverluste ab.', diag:['Anker x','f(x)','Positiv + Negative in S']}
+  };
+  const famPanel=document.getElementById('famPanel'), famFormula=document.getElementById('famFormula'), famNote=document.getElementById('famNote');
+  function renderFam(k){
+    const d=famData[k];
+    famPanel.innerHTML=`
+      <h4>${d.name}</h4>
+      <div class="lead">${d.lead}</div>
+      <div class="fam-diagram">
+        <div class="tok x"><b>x</b>${d.x}</div>
+        <div class="fam-arrow">⟶ f(x) ⟶</div>
+        <div class="tok s"><b>S</b>${d.S}</div>
+      </div>
+      <div class="fam-facts">
+        <div class="fact"><div class="k">x</div><div class="v">${d.x}</div></div>
+        <div class="fact"><div class="k">y</div><div class="v">${d.y}</div></div>
+        <div class="fact"><div class="k">f</div><div class="v">${d.f}</div></div>
+        <div class="fact"><div class="k">g</div><div class="v">${d.g}</div></div>
+      </div>`;
+    famFormula.textContent=d.formula;
+    famFormula.innerHTML=d.formula;
+    famNote.innerHTML='<b>Im Kern:</b> '+d.note;
+  }
+  document.getElementById('famPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#famPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); renderFam(b.dataset.fam);
+  });
+  renderFam('sup');
+
+  /* ---------- proof stepper ---------- */
+  const stepBtns=document.querySelectorAll('.stepbtn'), panels=document.querySelectorAll('.step-panel');
+  document.getElementById('steps').addEventListener('click',e=>{
+    const b=e.target.closest('.stepbtn'); if(!b) return;
+    stepBtns.forEach(x=>x.classList.toggle('active',x===b));
+    panels.forEach(p=>p.classList.toggle('active',p.dataset.panel===b.dataset.step));
+  });
+
+  /* ---------- diversity lab ---------- */
+  const dc=document.getElementById('divCanvas'), dx=dc.getContext('2d');
+  let DW=0,DH=0, K=8, M=3;
+  function initDiv(){
+    DW=dc.clientWidth; DH=dc.clientHeight;
+    dc.width=DW*dpr; dc.height=DH*dpr; dx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function rankMatrix(cols, m){
+    // cols: array of vectors length m; build m x n, gaussian elimination; return rank
+    if(!cols.length) return 0;
+    const A=Array.from({length:m},(_,r)=>cols.map(c=>c[r]));
+    let rank=0, row=0;
+    for(let col=0; col<A[0].length && row<m; col++){
+      let piv=row;
+      for(let r=row+1;r<m;r++){ if(Math.abs(A[r][col])>Math.abs(A[piv][col])) piv=r; }
+      if(Math.abs(A[piv][col])<1e-9){ continue; }
+      [A[row],A[piv]]=[A[piv],A[row]];
+      const div=A[row][col];
+      for(let c=col;c<A[0].length;c++) A[row][c]/=div;
+      for(let r=0;r<m;r++){ if(r!==row){ const f=A[r][col]; if(f!==0){ for(let c=col;c<A[0].length;c++) A[r][c]-=f*A[row][c]; } } }
+      row++; rank++;
+    }
+    return rank;
+  }
+  function drawDiv(){
+    if(!DW) return;
+    dx.clearRect(0,0,DW,DH);
+    // deterministic g vectors per K,M
+    const rnd=seeded(1000+M*31+K);
+    const gs=[];
+    for(let i=0;i<K;i++){
+      const v=[]; for(let r=0;r<M;r++) v.push((rnd()-.5)*2);
+      gs.push(v);
+    }
+    const cols=[];
+    for(let i=1;i<K;i++) cols.push(gs[i].map((v,r)=>v-gs[0][r]));
+    const rk=rankMatrix(cols,M);
+    document.getElementById('divRank').textContent=rk+' / '+M;
+    document.getElementById('divRank').style.color = rk===M?'var(--aqua)':'var(--rose)';
+    document.getElementById('kVal').textContent=K; document.getElementById('mVal').textContent=M;
+    const need=document.getElementById('divNeed'), ok=document.getElementById('divOk'), count=document.getElementById('divCount');
+    need.innerHTML='<b>Nötig:</b> K ≥ M+1 ('+(M+1)+')';
+    ok.className='range-chip '+(rk===M?'ok':'bad');
+    ok.innerHTML='<b>Status:</b> '+(rk===M?'volle Spannweite ✓':'zu wenig Diversität ✗');
+    count.innerHTML='<b>Differenzvektoren:</b> '+(K-1)+' (gebraucht: '+M+')';
+    // draw heatmap of differences: M rows x (K-1) cols
+    const padL=54,padR=24,padT=42,padB=42;
+    const w=DW-padL-padR, h=DH-padT-padB;
+    const ncol=Math.max(1,K-1);
+    const cellW=Math.min(44,w/ncol), cellH=Math.min(44,h/M);
+    const ox=padL+(w-cellW*ncol)/2, oy=padT+(h-cellH*M)/2;
+    dx.fillStyle='rgba(255,255,255,.45)'; dx.font='600 10px Inter, sans-serif';
+    dx.fillText('Differenzvektoren  g(yᵢ) − g(y₀)   ·   Zeilen = Dimensionen 1…M', 22, 26);
+    for(let r=0;r<M;r++){
+      for(let c=0;c<ncol;c++){
+        const v=cols[c][r];
+        const t=Math.max(-1,Math.min(1,v/2.5));
+        const alpha=0.10+0.75*Math.abs(t);
+        dx.fillStyle = t>=0?`rgba(125,232,221,${alpha})`:`rgba(255,143,163,${alpha})`;
+        dx.beginPath(); dx.roundRect(ox+c*cellW+2,oy+r*cellH+2,cellW-4,cellH-4,7); dx.fill();
+      }
+    }
+    // labels
+    dx.fillStyle='rgba(255,255,255,.35)'; dx.font='500 9px Inter, sans-serif';
+    for(let r=0;r<M;r++) dx.fillText('d'+(r+1), ox-24, oy+r*cellH+cellH/2+3);
+    for(let c=0;c<ncol;c++) dx.fillText('y'+(c+1), ox+c*cellW+cellW/2-6, oy+M*cellH+16);
+    dx.fillStyle='rgba(255,255,255,.32)'; dx.font='500 10px Inter, sans-serif';
+    dx.fillText('Rang = '+rk+' von '+M+(rk===M?'  ·  Differenzen spannen den ganzen Raum auf':'  ·  es fehlen unabhängige Richtungen'), 22, DH-14);
+  }
+  function setKM(){ K=+document.getElementById('kSlider').value; M=+document.getElementById('mSlider').value; drawDiv(); }
+  document.getElementById('kSlider').addEventListener('input',setKM);
+  document.getElementById('mSlider').addEventListener('input',setKM);
+  initDiv(); drawDiv();
+
+  /* ---------- linear freedom lab ---------- */
+  const lc=document.getElementById('linCanvas'), lx=lc.getContext('2d');
+  let LW=0,LH=0, linRot=0, linShear=0, linScale=0, invertT=0, linAnim=null;
+  // 18 points, 3 classes
+  const linPts=[];
+  (function(){
+    const rnd=seeded(77);
+    const centers=[{x:0.72,y:0.25},{x:0.28,y:0.54},{x:0.62,y:0.82}];
+    for(let k=0;k<3;k++){
+      for(let j=0;j<6;j++){
+        linPts.push({k, x:centers[k].x+(rnd()-.5)*0.26, y:centers[k].y+(rnd()-.5)*0.24});
+      }
+    }
+  })();
+  const gStar=[{x:Math.cos(0)*1.5,y:Math.sin(0)*1.5},{x:Math.cos(2.094)*1.5,y:Math.sin(2.094)*1.5},{x:Math.cos(4.189)*1.5,y:Math.sin(4.189)*1.5}];
+  const gCols=['#7de8dd','#c3a6ff','#ffab7a'];
+  function getA(){
+    const th=linRot*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+    const sc=Math.exp(linScale);
+    // A = R * shear * scale
+    const a=c*sc, b=c*(linShear*sc)-s*sc, cc=s*sc, d=s*(linShear*sc)+c*sc;
+    return {m:[[a,b],[cc,d]], det:a*d-b*cc};
+  }
+  function inv2(A){ const [[a,b],[c,d]]=A; const det=a*d-b*c; return [[d/det,-b/det],[-c/det,a/det]]; }
+  function apply(M,p){ return {x:M[0][0]*p.x+M[0][1]*p.y, y:M[1][0]*p.x+M[1][1]*p.y}; }
+  function initLin(){
+    LW=lc.clientWidth; LH=lc.clientHeight;
+    lc.width=LW*dpr; lc.height=LH*dpr; lx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function renderLin(){
+    if(!LW) return;
+    lx.clearRect(0,0,LW,LH);
+    const A=getA(), Ai=inv2(A.m);
+    const B = [[Ai[0][0],Ai[1][0]],[Ai[0][1],Ai[1][1]]]; // B=(A^{-1})^T
+    const panelW=(LW-24)/2, lx0=8, rx0=8+panelW+8, py=8, ph=LH-16;
+    function panel(ox,title,sub,accent){
+      lx.fillStyle='rgba(255,255,255,.018)'; lx.beginPath(); lx.roundRect(ox,py,panelW,ph,16); lx.fill(); lx.strokeStyle='rgba(255,255,255,.06)'; lx.stroke();
+      lx.fillStyle='rgba(255,255,255,.45)'; lx.font='600 10px Inter, sans-serif'; lx.fillText(title,ox+16,py+22);
+      lx.fillStyle=accent; lx.font='500 10px Inter, sans-serif'; lx.fillText(sub,ox+16,py+38);
+    }
+    panel(lx0,'MODELL * · f*(x)','Originalkoordinaten','rgba(125,232,221,.85)');
+    panel(rx0, invertT>0.5?'NACH A⁻¹ · zurück in f*':'MODELL ′ · f′(x) = A f*(x)','andere lineare Koordinaten', invertT>0.5?'rgba(255,224,113,.9)':'rgba(195,166,255,.9)');
+
+    const origin1={x:lx0+panelW/2,y:py+ph/2}, origin2={x:rx0+panelW/2,y:py+ph/2};
+    const scale=Math.min(panelW,ph)*0.28;
+    // left: points + g* arrows
+    function drawSpace(ox,origin,points,gs,showInverse){
+      // axes-ish circle
+      lx.beginPath(); lx.arc(origin.x,origin.y,scale*0.95,0,6.283); lx.strokeStyle='rgba(255,255,255,.05)'; lx.lineWidth=1; lx.stroke();
+      // class regions: draw arrows g
+      gs.forEach((g,k)=>{
+        const q={x:origin.x+g.x*scale*0.62, y:origin.y+g.y*scale*0.62};
+        lx.beginPath(); lx.moveTo(origin.x,origin.y); lx.lineTo(q.x,q.y);
+        lx.strokeStyle=gCols[k]; lx.globalAlpha=0.55; lx.lineWidth=1.5; lx.setLineDash([4,4]); lx.stroke(); lx.setLineDash([]); lx.globalAlpha=1;
+        lx.beginPath(); lx.arc(q.x,q.y,3.5,0,6.283); lx.fillStyle=gCols[k]; lx.fill();
+      });
+      points.forEach(pt=>{
+        const q={x:origin.x+pt.x*scale, y:origin.y+pt.y*scale};
+        lx.beginPath(); lx.arc(q.x,q.y,4,0,6.283);
+        lx.fillStyle=gCols[pt.k]; lx.shadowColor=gCols[pt.k]; lx.shadowBlur=8; lx.fill(); lx.shadowBlur=0;
+      });
+    }
+    drawSpace(lx0,origin1,linPts,gStar,false);
+    // right space: either A f* with B g*, or after inverse A^-1: f* with g* (animate)
+    const gPrime=gStar.map(g=>apply(B,g));
+    const ptsRight=linPts.map(pt=>{
+      const ap=apply(A.m,pt);
+      return {k:pt.k, x:ap.x*(1-invertT)+pt.x*invertT, y:ap.y*(1-invertT)+pt.y*invertT};
+    });
+    const gsRight=gPrime.map((g,k)=>({
+      x:g.x*(1-invertT)+gStar[k].x*invertT,
+      y:g.y*(1-invertT)+gStar[k].y*invertT
+    }));
+    drawSpace(rx0,origin2,ptsRight,gsRight,invertT>0.5);
+
+    // identity check: predictions with f*=f(x), g*=g(y) vs f′=A f*, g′=(Aᵀ)⁻¹ g*
+    let same=0;
+    linPts.forEach((pt,i)=>{
+      function argmax(vals){ let bi=0; for(let j=1;j<vals.length;j++) if(vals[j]>vals[bi]) bi=j; return bi; }
+      const leftScores=gStar.map(g=>pt.x*g.x+pt.y*g.y);
+      const fp=apply(A.m,pt);
+      const rightScores=gPrime.map(g=>fp.x*g.x+fp.y*g.y);
+      if(argmax(leftScores)===argmax(rightScores)) same++;
+    });
+    // Note: when invertT>0.5, f* & g* used directly so equal trivially; before inverse exact equivalence.
+    document.getElementById('predVal').textContent=same+'/'+linPts.length;
+    document.getElementById('predVal').style.color=same===linPts.length?'var(--aqua)':'var(--rose)';
+
+    // UI
+    const mm=A.m;
+    document.getElementById('matrixRead').textContent =
+      `A = [[${mm[0][0].toFixed(2)}, ${mm[0][1].toFixed(2)}], [${mm[1][0].toFixed(2)}, ${mm[1][1].toFixed(2)}]]   ·   det(A) = ${A.det.toFixed(2)}   ·   g′ = (Aᵀ)⁻¹ g*`;
+    document.getElementById('rotVal').textContent=linRot+'°';
+    document.getElementById('rotSlider').value=linRot;
+    document.getElementById('shearVal').textContent=linShear.toFixed(2);
+    document.getElementById('shearSlider').value=linShear;
+    document.getElementById('scaleVal').textContent=Math.exp(linScale).toFixed(2)+'×';
+    document.getElementById('scaleSlider').value=linScale;
+    document.getElementById('invertA').textContent = invertT>0.5? '↩ ursprüngliche A-Ansicht' : '↩ A⁻¹ anwenden';
+  }
+  document.getElementById('rotSlider').addEventListener('input',e=>{ if(linAnim) cancelAnimationFrame(linAnim); invertT=0; linRot=+e.target.value; renderLin(); });
+  document.getElementById('shearSlider').addEventListener('input',e=>{ if(linAnim) cancelAnimationFrame(linAnim); invertT=0; linShear=+e.target.value; renderLin(); });
+  document.getElementById('scaleSlider').addEventListener('input',e=>{ if(linAnim) cancelAnimationFrame(linAnim); invertT=0; linScale=+e.target.value; renderLin(); });
+  function animateInvert(target){
+    if(linAnim) cancelAnimationFrame(linAnim);
+    let start=performance.now(), from=invertT;
+    function tick(t){
+      const p=Math.min(1,(t-start)/650), e=1-Math.pow(1-p,3);
+      invertT=from+(target-from)*e; renderLin();
+      if(p<1) linAnim=requestAnimationFrame(tick); else linAnim=null;
+    }
+    linAnim=requestAnimationFrame(tick);
+  }
+  document.getElementById('invertA').addEventListener('click',()=>animateInvert(invertT>0.5?0:1));
+  document.getElementById('resetA').addEventListener('click',()=>{ if(linAnim) cancelAnimationFrame(linAnim); linRot=0; linShear=0; linScale=0; invertT=0; renderLin(); });
+  initLin(); renderLin();
+
+  /* ---------- evidence lab ---------- */
+  const ec=document.getElementById('evCanvas'), ex=ec.getContext('2d');
+  let EW=0,EH=0, evTab='mlp';
+  function initEv(){
+    EW=ec.clientWidth; EH=ec.clientHeight;
+    ec.width=EW*dpr; ec.height=EH*dpr; ex.setTransform(dpr,0,0,dpr,0,0);
+  }
+  const evNotes={
+    mlp:'<b>MLP-Simulation:</b> Zwei zufällig initialisierte, identisch aufgebaute Netze werden auf einem konstruierten, linear identifizierbaren Klassifikationsproblem trainiert (2D-Gauss, K=18, 2D-Bottleneck). Die mittlere CCA-Korrelation steigt mit dem Training bis nahe an 1; nach optimaler linearer Transformation liegen die gelernten Repräsentationen fast exakt auf einer Geraden.',
+    cpc:'<b>CPC auf CIFAR-10:</b> Auch ohne die sauberen Annahmen der Simulation steigt die lineare Ähnlichkeit mit Trainingsfortschritt, Datenmenge und Modellkapazität (Breite 64→8192). Das ist Evidenz, dass die Tendenz zur linearen Übereinstimmung kein Artefakt des Spielzeug-Setups ist.',
+    gpt:'<b>GPT-2:</b> Vier vortrainierte Größen (small/medium/large/xl). Die letzte Hidden-Schicht — die identifizierbare Repräsentation vor dem LM-Kopf — ist zwischen Modellen deutlich stärker linear korreliert als drei frühere Layer. Das passt zur Theorie: Nur die letzte Schicht fällt direkt in die kanonische Form.'
+  };
+  function drawEv(){
+    if(!EW) return;
+    ex.clearRect(0,0,EW,EH);
+    const pad=34;
+    if(evTab==='mlp'){
+      // left: CCA vs training
+      const lw=EW*0.58;
+      ex.fillStyle='rgba(255,255,255,.018)'; ex.beginPath(); ex.roundRect(8,8,lw-16,EH-16,16); ex.fill();
+      ex.strokeStyle='rgba(255,255,255,.06)'; ex.stroke();
+      const pl=54, pr=lw-28, pt=46, pb=EH-40;
+      ex.strokeStyle='rgba(255,255,255,.07)'; ex.lineWidth=1;
+      for(let g=0;g<=4;g++){ const y=pb-g*(pb-pt)/4; ex.beginPath(); ex.moveTo(pl,y); ex.lineTo(pr,y); ex.stroke(); }
+      ex.fillStyle='rgba(255,255,255,.35)'; ex.font='500 10px Inter, sans-serif';
+      ex.fillText('0',pl-24,pb+3); ex.fillText('0.5',pl-30,(pt+pb)/2+3); ex.fillText('1.0',pl-30,pt+3);
+      ex.fillText('Training →', (pl+pr)/2-30, EH-16);
+      ex.save(); ex.translate(16,(pt+pb)/2); ex.rotate(-Math.PI/2); ex.fillText('mittlere CCA-Korrelation',0,0); ex.restore();
+      ex.beginPath();
+      for(let i=0;i<=150;i++){
+        const t=i/150, v=1-Math.exp(-4.2*t);
+        const x=pl+t*(pr-pl), y=pb-v*(pb-pt);
+        if(i===0) ex.moveTo(x,y); else ex.lineTo(x,y);
+      }
+      const grd=ex.createLinearGradient(pl,0,pr,0); grd.addColorStop(0,'#7de8dd'); grd.addColorStop(1,'#c3a6ff');
+      ex.strokeStyle=grd; ex.lineWidth=2.8; ex.shadowColor='rgba(125,232,221,.6)'; ex.shadowBlur=12; ex.stroke(); ex.shadowBlur=0;
+      ex.fillStyle='rgba(255,255,255,.5)'; ex.font='600 11px Inter, sans-serif';
+      ex.fillText('Zwei zufällige MLPs · K=18 · 2D-Bottleneck', 24, 28);
+      ex.fillStyle='rgba(125,232,221,.85)'; ex.font='500 10px Inter, sans-serif';
+      ex.fillText('CCA steigt gegen 1', pl+14, pt+16);
+      // right: scatter f1 vs f2 linear
+      const rx=8+lw+8, rw=EW-rx-8;
+      ex.fillStyle='rgba(255,255,255,.018)'; ex.beginPath(); ex.roundRect(rx,8,rw,EH-16,16); ex.fill(); ex.stroke();
+      ex.fillStyle='rgba(255,255,255,.45)'; ex.font='600 10px Inter, sans-serif'; ex.fillText('NACH LINEARER TRANSFORMATION', rx+14, 28);
+      const ox=rx+rw*0.5, oy=EH*0.53, R=Math.min(rw,EH)*0.27;
+      ex.strokeStyle='rgba(255,255,255,.1)'; ex.beginPath(); ex.moveTo(ox-R,oy); ex.lineTo(ox+R,oy); ex.moveTo(ox,oy-R); ex.lineTo(ox,oy+R); ex.stroke();
+      const rnd=seeded(5);
+      ex.beginPath(); ex.moveTo(ox-R*0.85,oy+R*0.85); ex.lineTo(ox+R*0.85,oy-R*0.85); ex.strokeStyle='rgba(195,166,255,.5)'; ex.lineWidth=1.4; ex.stroke();
+      for(let i=0;i<38;i++){
+        const t=(rnd()*2-1)*0.85;
+        const x=ox+t*R, y=oy-t*R + (rnd()-.5)*R*0.18;
+        ex.beginPath(); ex.arc(x,y,2.8,0,6.283); ex.fillStyle='rgba(125,232,221,.85)'; ex.shadowColor='rgba(125,232,221,.7)'; ex.shadowBlur=6; ex.fill(); ex.shadowBlur=0;
+      }
+      ex.fillStyle='rgba(255,255,255,.35)'; ex.font='500 10px Inter, sans-serif';
+      ex.fillText('Dim 1 · Modell 1 →', ox-50, EH-40); ex.fillText('Dim 1 · Modell 2', ox-44, EH-24);
+      ex.fillStyle='rgba(195,166,255,.75)'; ex.fillText('fast linear', ox+R*0.25, oy-R*0.55);
+    } else if(evTab==='cpc'){
+      const half=(EW-24)/2;
+      function chart(ox,title,sub,xlabels,vals,col){
+        ex.fillStyle='rgba(255,255,255,.018)'; ex.beginPath(); ex.roundRect(ox,8,half,EH-16,16); ex.fill(); ex.strokeStyle='rgba(255,255,255,.06)'; ex.stroke();
+        ex.fillStyle='rgba(255,255,255,.45)'; ex.font='600 10px Inter, sans-serif'; ex.fillText(title,ox+16,28);
+        ex.fillStyle='rgba(125,232,221,.75)'; ex.font='500 10px Inter, sans-serif'; ex.fillText(sub,ox+16,44);
+        const pl=ox+50, pr=ox+half-24, pt=66, pb=EH-54;
+        ex.strokeStyle='rgba(255,255,255,.07)'; ex.lineWidth=1;
+        for(let g=0;g<=4;g++){ const y=pb-g*(pb-pt)/4; ex.beginPath(); ex.moveTo(pl,y); ex.lineTo(pr,y); ex.stroke(); }
+        ex.fillStyle='rgba(255,255,255,.35)'; ex.font='500 10px Inter, sans-serif';
+        ex.fillText('0',pl-18,pb+3); ex.fillText('1',pl-18,pt+3);
+        const n=vals.length, bw=(pr-pl)/n*0.62;
+        vals.forEach((v,i)=>{
+          const x=pl+(i+0.5)*(pr-pl)/n - bw/2;
+          const y=pb-v*(pb-pt), h=pb-y;
+          ex.beginPath(); ex.roundRect(x,y,bw,h,6); ex.fillStyle=col; ex.globalAlpha=0.28+0.55*v; ex.fill(); ex.globalAlpha=1;
+          ex.fillStyle='rgba(255,255,255,.45)'; ex.font='500 9px Inter, sans-serif'; ex.fillText(xlabels[i], x+bw/2-12, pb+16);
+        });
+        ex.fillStyle='rgba(255,255,255,.32)'; ex.font='500 9px Inter, sans-serif'; ex.fillText('schematisch', pr-68, EH-16);
+      }
+      chart(8,'DATENMENGE','mehr Beispiele → höhere lineare Ähnlichkeit',['klein','mittel','groß'],[0.35,0.62,0.84],'#7de8dd');
+      chart(8+half+8,'MODELLKAPAZITÄT','Breite 64 → 8192 Hidden Units',['64','256','1024','8192'],[0.32,0.5,0.68,0.84],'#c3a6ff');
+      ex.fillStyle='rgba(255,255,255,.5)'; ex.font='600 11px Inter, sans-serif';
+    } else {
+      // GPT-2 bars
+      ex.fillStyle='rgba(255,255,255,.018)'; ex.beginPath(); ex.roundRect(8,8,EW-16,EH-16,16); ex.fill(); ex.strokeStyle='rgba(255,255,255,.06)'; ex.stroke();
+      ex.fillStyle='rgba(255,255,255,.5)'; ex.font='600 11px Inter, sans-serif';
+      ex.fillText('SVCCA-Korrelation zwischen vier GPT-2-Größen', 24, 28);
+      const pl=78, pr=EW-34, pt=66, pb=EH-54;
+      ex.strokeStyle='rgba(255,255,255,.07)'; ex.lineWidth=1;
+      for(let g=0;g<=4;g++){ const y=pb-g*(pb-pt)/4; ex.beginPath(); ex.moveTo(pl,y); ex.lineTo(pr,y); ex.stroke(); }
+      ex.fillStyle='rgba(255,255,255,.35)'; ex.font='500 10px Inter, sans-serif';
+      ex.fillText('0',pl-22,pb+3); ex.fillText('1',pl-22,pt+3);
+      const labels=['Layer 1','Layer 2','Layer 3','Letzter Layer']; const vals=[0.36,0.42,0.48,0.80];
+      const n=4, bw=(pr-pl)/n*0.46;
+      vals.forEach((v,i)=>{
+        const x=pl+(i+0.5)*(pr-pl)/n-bw/2, y=pb-v*(pb-pt), h=pb-y;
+        const last=i===3;
+        ex.beginPath(); ex.roundRect(x,y,bw,h,8);
+        ex.fillStyle=last?'rgba(125,232,221,.85)':'rgba(195,166,255,.38)';
+        if(last){ ex.shadowColor='rgba(125,232,221,.7)'; ex.shadowBlur=16; }
+        ex.fill(); ex.shadowBlur=0;
+        ex.fillStyle=last?'#0d1820':'rgba(255,255,255,.8)'; ex.font='600 13px Fraunces, Georgia, serif';
+        ex.fillText(v.toFixed(2), x+bw/2-13, y+18);
+        ex.fillStyle='rgba(255,255,255,.5)'; ex.font='500 10px Inter, sans-serif';
+        ex.fillText(labels[i], x+bw/2-26, pb+18);
+      });
+      ex.fillStyle='rgba(125,232,221,.8)'; ex.font='500 10px Inter, sans-serif';
+      ex.fillText('identifizierbare Schicht: vor dem LM-Kopf', pl+bw*0.2, pt+18);
+      ex.fillStyle='rgba(255,255,255,.32)'; ex.font='500 9px Inter, sans-serif';
+      ex.fillText('Balkenhöhen schematisch · Befund: letzter Layer deutlich stärker korreliert als frühere', 24, EH-18);
+    }
+    document.getElementById('evNote').innerHTML=evNotes[evTab];
+  }
+  document.getElementById('evPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#evPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); evTab=b.dataset.ev; drawEv();
+  });
+  initEv(); drawEv();
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initDiv(); drawDiv();
+      initLin(); renderLin();
+      initEv(); drawEv();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>

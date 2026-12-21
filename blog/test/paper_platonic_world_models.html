@@ -6,7 +6,7 @@
 <title>Platonic Worlds — Weltmodelle, die dasselbe träumen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#060812; --bg2:#0b0f1e; --panel:rgba(18,24,44,.62); --line:rgba(255,255,255,.10);
@@ -972,6 +972,7 @@ footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;m
   /* ---------- stitching lab (real Table 2) ---------- */
   const singles = {
     'DINOv2-S':{PointMaze:1.00, Wall:0.90},
+    'DINOv2':{PointMaze:1.00, Wall:0.90},
     'SigLIP':{PointMaze:1.00, Wall:0.86},
     'MAE':{PointMaze:0.88, Wall:0.56}
   };
