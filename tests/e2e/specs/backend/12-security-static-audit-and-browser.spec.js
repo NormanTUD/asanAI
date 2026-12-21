@@ -213,7 +213,7 @@ test.describe('Statische Sicherheitsprüfung und Client-Härtung', () => {
 			'url.protocol !== "http:" && url.protocol !== "https:"',
 			'isDenied(url)', 'response.type !== "basic"',
 			'"api/"', '"rag/"', '"stats"', '"feedback"', '"questions"',
-			'"debuglogs"', '"tests"', '"e2e-artifacts"', '".git"', '".env"', '"blog"'
+			'"debuglogs"', '"tests/"', '"e2e-artifacts"', '".git"', '".env"', '"blog"'
 		]) {
 			if (!sw.includes(fragment)) problems.push(`sw.js: Schutzregel fehlt (${fragment})`);
 		}

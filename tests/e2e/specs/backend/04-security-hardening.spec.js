@@ -212,7 +212,7 @@ test.describe('Sicherheits-Härtung: Exposure, Header, Typfehler und Nebenwirkun
 		const response = await request.get('sw.js');
 		expect(response.status()).toBe(200);
 		const source = await response.text();
-		for (const prefix of ['api/', 'rag/', 'stats', 'feedback', 'questions', 'debuglogs', 'tests', 'e2e-artifacts', '.git', '.env', 'blog']) {
+		for (const prefix of ['api/', 'rag/', 'stats', 'feedback', 'questions', 'debuglogs', 'tests/', 'e2e-artifacts', '.git', '.env', 'blog']) {
 			expect(source, `DENY_PREFIXES muss "${prefix}" enthalten`).toContain(`"${prefix}"`);
 		}
 	});
