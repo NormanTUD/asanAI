@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Struktur, die alles sein kann — Das Newman-Problem der Bewusstseinswissenschaft</title>
+<meta name="description" content="Interaktive Erklärung des Newman-Problems in der Bewusstseinswissenschaft: Warum Strukturbehauptungen über Erleben leer zu laufen drohen — und wie phänomenale R-Eigenschaften sie retten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   1. Design tokens & reset
+   ============================================================ */
+:root{
+  --bg:#07060d;
+  --bg-2:#0d0b17;
+  --ink:#f7f1e8;
+  --muted:#bbb3cb;
+  --dim:#837c97;
+  --gold:#f6c56f;
+  --amber:#ffad5c;
+  --coral:#ff7a67;
+  --rose:#ff6c9e;
+  --violet:#b393ff;
+  --cyan:#72e3f2;
+  --mint:#8ff0c2;
+  --blue:#7fa9ff;
+  --line:rgba(255,255,255,.085);
+  --line-2:rgba(255,255,255,.17);
+  --glass:rgba(18,16,31,.64);
+  --glass-2:rgba(10,9,19,.84);
+  --serif:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --pad:clamp(20px,4vw,56px);
+  --maxw:1180px;
+  --ease:cubic-bezier(.2,.75,.25,1);
+  --r:26px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 84% -6%,rgba(179,147,255,.17),transparent 62%),
+    radial-gradient(820px 700px at -8% 32%,rgba(255,122,103,.085),transparent 65%),
+    radial-gradient(1000px 720px at 52% 108%,rgba(143,240,194,.075),transparent 66%),
+    linear-gradient(180deg,#08070f 0%,#07060d 50%,#080711 100%);
+}
+::selection{background:rgba(246,197,111,.3);color:#fff}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+img,svg,canvas{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+.grain{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  pointer-events:none;
+  opacity:.045;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   2. Chrome: progress, topbar, chapter rail
+   ============================================================ */
+#progress{
+  position:fixed;
+  top:0;left:0;
+  width:0;height:2px;
+  z-index:130;
+  background:linear-gradient(90deg,var(--gold),var(--coral) 55%,var(--violet));
+  box-shadow:0 0 18px rgba(246,197,111,.55);
+  transition:width .1s linear;
+}
+.topbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:110;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:18px var(--pad);
+  transition:background .35s var(--ease),border-color .35s var(--ease),padding .35s var(--ease);
+  border-bottom:1px solid transparent;
+}
+.topbar.scrolled{
+  padding-top:12px;
+  padding-bottom:12px;
+  background:rgba(8,7,15,.72);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%);
+  border-color:var(--line);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  text-decoration:none;
+  flex:0 0 auto;
+}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;overflow:visible}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-text b{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.19em;
+  text-transform:uppercase;
+  font-weight:600;
+  color:var(--ink);
+}
+.brand-text small{
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-top:2px;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(12,10,22,.46);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.nav a{
+  position:relative;
+  text-decoration:none;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--muted);
+  padding:7px 12px;
+  border-radius:999px;
+  transition:color .25s,background .25s;
+}
+.nav a:hover{color:var(--ink)}
+.nav a.active{color:#1a1208;background:var(--gold)}
+.top-link{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  text-decoration:none;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:9px 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  transition:.25s;
+}
+.top-link:hover{color:var(--gold);border-color:rgba(246,197,111,.45)}
+.top-link svg{width:11px;height:11px}
+
+.chapter-rail{
+  position:fixed;
+  right:24px;
+  top:50%;
+  z-index:90;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  align-items:flex-end;
+}
+.chapter-rail a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.chapter-rail .lbl{
+  opacity:0;
+  transform:translateX(6px);
+  transition:.25s;
+  white-space:nowrap;
+}
+.chapter-rail a:hover .lbl,.chapter-rail a.active .lbl{opacity:1;transform:none;color:var(--muted)}
+.chapter-rail .dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);
+  transition:.3s;
+}
+.chapter-rail a.active .dot{
+  background:var(--gold);
+  border-color:var(--gold);
+  box-shadow:0 0 0 4px rgba(246,197,111,.12),0 0 14px rgba(246,197,111,.65);
+}
+
+/* ============================================================
+   3. Shared building blocks
+   ============================================================ */
+.container{
+  width:min(var(--maxw),calc(100% - (2 * var(--pad))));
+  margin-inline:auto;
+  position:relative;
+  z-index:2;
+}
+.section{
+  position:relative;
+  padding:clamp(92px,11.5vw,158px) 0;
+  border-top:1px solid var(--line);
+}
+.section-head{
+  display:grid;
+  grid-template-columns:88px minmax(0,1fr);
+  gap:clamp(14px,2.4vw,34px);
+  align-items:start;
+  margin-bottom:clamp(38px,5vw,62px);
+}
+.sec-index{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  padding-top:6px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.16em;
+  color:var(--gold);
+}
+.sec-index::after{
+  content:"";
+  width:1px;height:54px;
+  background:linear-gradient(var(--gold),transparent);
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:13px;
+}
+h2{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(38px,5.5vw,72px);
+  line-height:.98;
+  letter-spacing:-.022em;
+  max-width:880px;
+  text-wrap:balance;
+}
+h2 em{
+  font-style:italic;
+  color:var(--gold);
+  font-weight:400;
+}
+h2 .grad-text{
+  font-style:italic;
+  background:linear-gradient(100deg,var(--gold),var(--coral) 55%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{
+  margin-top:20px;
+  max-width:720px;
+  font-size:clamp(15.5px,1.55vw,18px);
+  line-height:1.65;
+  color:var(--muted);
+}
+.sub strong{color:var(--ink);font-weight:600}
+p.body{
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.75;
+}
+p.body + p.body{margin-top:16px}
+p.body strong{color:var(--ink);font-weight:600}
+p.body em{color:#e9e0f3}
+.hl-gold{color:var(--gold);font-weight:600}
+.hl-mint{color:var(--mint);font-weight:600}
+.hl-coral{color:var(--coral);font-weight:600}
+.hl-violet{color:var(--violet);font-weight:600}
+.mono{font-family:var(--mono)}
+.glass{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:linear-gradient(160deg,rgba(28,25,47,.72),rgba(10,9,19,.8));
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 30px 80px rgba(0,0,0,.28);
+}
+.glass::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(140deg,rgba(255,255,255,.18),transparent 34%,transparent 66%,rgba(246,197,111,.16));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 21px;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.035);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.01em;
+  text-decoration:none;
+  transition:transform .25s var(--ease),border-color .25s,background .25s,color .25s,box-shadow .25s;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px);border-color:rgba(246,197,111,.5);color:var(--gold)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:14px;height:14px;flex:0 0 auto}
+.btn.primary{
+  background:linear-gradient(135deg,var(--gold),#ffb35f);
+  border-color:transparent;
+  color:#1a1208;
+  box-shadow:0 12px 32px rgba(246,197,111,.24),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn.primary:hover{color:#120c05;box-shadow:0 16px 38px rgba(246,197,111,.34)}
+.btn.ghost{background:rgba(255,255,255,.025)}
+.btn.small{padding:9px 15px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+.reveal{will-change:opacity,transform}
+.js .reveal{
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity 1s var(--ease),transform 1s var(--ease);
+  transition-delay:var(--delay,0ms);
+}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   4. Hero
+   ============================================================ */
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  padding:126px 0 92px;
+}
+#heroCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  opacity:0;
+  animation:canvasIn 2.2s var(--ease) .15s forwards;
+}
+@keyframes canvasIn{to{opacity:1}}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(7,6,13,.93) 0%,rgba(7,6,13,.72) 34%,rgba(7,6,13,.12) 64%,rgba(7,6,13,.3) 100%),
+    radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(7,6,13,.55) 100%);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:160px;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(transparent,var(--bg));
+}
+.hero-inner{
+  position:relative;
+  z-index:3;
+  width:min(var(--maxw),calc(100% - (2 * var(--pad))));
+  margin-inline:auto;
+}
+.kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px 8px 11px;
+  border:1px solid rgba(246,197,111,.26);
+  border-radius:999px;
+  background:rgba(246,197,111,.06);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.19em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.kicker .pulse{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 0 rgba(246,197,111,.45);
+  animation:pulseDot 2.8s ease-out infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(246,197,111,.45)}
+  70%{box-shadow:0 0 0 9px rgba(246,197,111,0)}
+  100%{box-shadow:0 0 0 0 rgba(246,197,111,0)}
+}
+.hero h1{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(60px,10.3vw,150px);
+  line-height:.855;
+  letter-spacing:-.038em;
+  margin:26px 0 26px;
+  max-width:900px;
+}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.hero h1 .line > span{display:inline-block;transform:translateY(112%);animation:riseIn 1.15s var(--ease) forwards;animation-delay:var(--d,0ms)}
+@keyframes riseIn{to{transform:none}}
+.hero h1 em{
+  font-style:italic;
+  font-weight:400;
+  background:linear-gradient(100deg,var(--gold) 0%,var(--coral) 48%,var(--violet) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-right:.06em;
+  filter:drop-shadow(0 0 34px rgba(255,122,103,.2));
+}
+.hero .lede{
+  max-width:610px;
+  font-size:clamp(16.5px,1.65vw,20px);
+  line-height:1.58;
+  color:#d9d2e5;
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .55s forwards;
+}
+.hero .lede strong{color:var(--ink);font-weight:600}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero-cta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:32px;
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .72s forwards;
+}
+.hero-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 18px;
+  margin-top:42px;
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .9s forwards;
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:9px}
+.hero-meta span + span::before{content:"";width:22px;height:1px;background:rgba(255,255,255,.2)}
+
+.theorem-float{
+  position:absolute;
+  right:clamp(28px,5.4vw,96px);
+  bottom:clamp(86px,11vh,128px);
+  z-index:4;
+  width:305px;
+  padding:21px 22px 19px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(155deg,rgba(25,22,43,.76),rgba(9,8,18,.83));
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:0 28px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:0;
+  animation:fadeUp 1.1s var(--ease) 1.05s forwards,floatY 7s ease-in-out 2.2s infinite;
+}
+@keyframes floatY{50%{transform:translateY(-9px)}}
+.theorem-float .tf-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:12px;
+}
+.theorem-float .tf-label b{color:var(--gold);font-weight:500}
+.theorem-float .tf-formula{
+  font-family:var(--serif);
+  font-size:25px;
+  line-height:1.2;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+.theorem-float .tf-formula i{font-style:italic;color:var(--gold)}
+.theorem-float .tf-note{
+  margin-top:9px;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--muted);
+}
+.theorem-float .tf-stamp{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:14px;
+  padding:6px 10px;
+  border:1px solid rgba(143,240,194,.45);
+  border-radius:7px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--mint);
+  transform:rotate(-2.5deg);
+  background:rgba(143,240,194,.05);
+}
+.theorem-float .tf-stamp::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+
+.scroll-hint{
+  position:absolute;
+  left:50%;
+  bottom:26px;
+  z-index:5;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--dim);
+  animation:fadeUp 1s var(--ease) 1.3s both;
+}
+.scroll-hint .line{
+  position:relative;
+  width:1px;height:42px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;
+}
+.scroll-hint .line::after{
+  content:"";
+  position:absolute;
+  left:0;top:0;
+  width:100%;height:100%;
+  background:linear-gradient(var(--gold),transparent);
+  animation:drip 2.4s var(--ease) infinite;
+}
+@keyframes drip{
+  0%{transform:translateY(-100%)}
+  55%,100%{transform:translateY(100%)}
+}
+
+/* ============================================================
+   5. Responsive: chrome & hero
+   ============================================================ */
+@media (max-width:1180px){
+  .chapter-rail{display:none}
+  .nav{display:none}
+}
+@media (max-width:1020px){
+  .theorem-float{display:none}
+  .hero::before{
+    background:
+      linear-gradient(180deg,rgba(7,6,13,.5) 0%,rgba(7,6,13,.74) 44%,rgba(7,6,13,.94) 100%),
+      radial-gradient(ellipse at 50% 40%,transparent 25%,rgba(7,6,13,.5) 100%);
+  }
+}
+@media (max-width:760px){
+  .topbar{padding-top:14px;padding-bottom:14px}
+  .brand-text small{display:none}
+  .top-link{padding:8px 11px;font-size:9.5px}
+  .top-link span{display:none}
+  .hero{padding-top:118px;padding-bottom:86px}
+  .hero h1{font-size:clamp(56px,17vw,86px);margin-top:22px}
+  .hero-meta{gap:8px 12px;font-size:8.5px}
+  .hero-meta span + span::before{width:12px}
+  .section-head{grid-template-columns:1fr;gap:14px}
+  .sec-index{flex-direction:row;align-items:center;padding-top:0}
+  .sec-index::after{width:44px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .js .reveal{opacity:1;transform:none}
+  .hero h1 .line > span{transform:none}
+  .hero .lede,.hero-cta,.hero-meta,.theorem-float{opacity:1}
+  #heroCanvas{opacity:1}
+}
+</style>
+</head>
+<body id="top">
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="Zum Seitenanfang">
+    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.2" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <ellipse cx="16" cy="16" rx="13" ry="5.4" transform="rotate(-28 16 16)" stroke="#f6c56f" stroke-width="1.1"/>
+      <circle cx="16" cy="16" r="2.5" fill="#ff7a67"/>
+      <circle cx="27.2" cy="10.1" r="1.8" fill="#f6c56f"/>
+    </svg>
+    <span class="brand-text">
+      <b>Newman · Bewusstsein</b>
+      <small>Ein interaktives Observatorium</small>
+    </span>
+  </a>
+
+  <nav class="nav" aria-label="Kapitel">
+    <a href="#prolog">Prolog</a>
+    <a href="#theorem">Theorem</a>
+    <a href="#blind">Blinder Fleck</a>
+    <a href="#rettung">Rettung</a>
+    <a href="#labor">Labor</a>
+    <a href="#fazit">Fazit</a>
+  </nav>
+
+  <a class="top-link" href="https://doi.org/10.33735/phimisci.2025.11827" target="_blank" rel="noopener">
+    <span>Original lesen</span>
+    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</header>
+
+<!-- ================= CHAPTER RAIL ================= -->
+<aside class="chapter-rail" aria-label="Kapitel-Fortschritt">
+  <a href="#prolog" data-rail="prolog"><span class="lbl">00 Prolog</span><span class="dot"></span></a>
+  <a href="#theorem" data-rail="theorem"><span class="lbl">01 Theorem</span><span class="dot"></span></a>
+  <a href="#blind" data-rail="blind"><span class="lbl">02 Blinder Fleck</span><span class="dot"></span></a>
+  <a href="#rettung" data-rail="rettung"><span class="lbl">03 Rettung</span><span class="dot"></span></a>
+  <a href="#labor" data-rail="labor"><span class="lbl">04 Prüfstand</span><span class="dot"></span></a>
+  <a href="#fazit" data-rail="fazit"><span class="lbl">05 Fazit</span><span class="dot"></span></a>
+</aside>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="kicker"><span class="pulse"></span>Interaktive Studie · Philosophie des Geistes</div>
+      <h1 id="hero-title">
+        <span class="line"><span style="--d:80ms">Die Struktur,</span></span>
+        <span class="line"><span style="--d:200ms">die <em>alles</em></span></span>
+        <span class="line"><span style="--d:320ms">sein kann.</span></span>
+      </h1>
+      <p class="lede">
+        Ein 1928 entdeckter Einwand bedroht die Idee, Bewusstsein über seine mathematische Form zu erklären.
+        Folge ihm durch drei Labore — und sieh zu, wie eine kleine Zusatzbedingung die Struktur wieder an das Erleben kettet.
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#prolog">
+          Zum Gedankenexperiment
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5v10M3 7.8 7 11.8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn ghost" href="#labor">Direkt ins Variations-Labor</a>
+      </div>
+      <div class="hero-meta">
+        <span>3 Labore</span>
+        <span>ca. 7 Minuten</span>
+        <span>Nach Johannes Kleiner, 2025</span>
+      </div>
+    </div>
+
+    <div class="theorem-float" aria-hidden="true">
+      <div class="tf-label"><b>Newmans Theorem</b><span>01 / 03</span></div>
+      <div class="tf-formula">|C| = |W| <i>⟹</i> ∃R : (C,R) ≅ W</div>
+      <div class="tf-note">Jede Menge richtiger Größe lässt sich in jedes Muster fügen. Die Behauptung sagt nur: genug Elemente.</div>
+      <div class="tf-stamp">trivial erfüllt</div>
+    </div>
+
+    <a class="scroll-hint" href="#prolog" aria-label="Zum Prolog scrollen">
+      <span>Scrollen</span>
+      <span class="line"></span>
+    </a>
+  </section>
+
+  <!-- SECTIONS -->
+
+</main>
+
+<!-- SCRIPTS -->
+</body>
+</html>
