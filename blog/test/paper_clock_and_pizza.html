@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uhr oder Pizza? — Zwei Algorithmen für mod 59</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0812; --bg2:#171022; --panel:rgba(32,22,46,.62); --line:rgba(255,255,255,.10);
+  --ink:#fbf5ee; --muted:#b9aebf; --dim:#7d7188;
+  --tomato:#ff6b5e; --cheese:#ffd166; --basil:#7bd88f; --sky:#6ee7f9; --grape:#c084fc;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(255,209,102,.32)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--tomato),var(--cheese),var(--basil));box-shadow:0 0 18px rgba(255,107,94,.6)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--tomato);box-shadow:0 0 14px var(--tomato);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--cheese)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,transparent 0%,rgba(12,8,18,.4) 52%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cheese);border:1px solid rgba(255,209,102,.28);background:rgba(255,209,102,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(48px,8.6vw,118px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:980px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--tomato) 5%,var(--cheese) 55%,var(--basil) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(255,107,94,.22))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#e2d5d9;max-width:640px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--tomato),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--cheese);border:1px solid rgba(255,209,102,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:900px}
+h2 em{font-style:italic;color:var(--cheese);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:710px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(38,26,54,.74),rgba(14,9,24,.76));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(255,209,102,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#24150c;background:var(--cheese);border-color:var(--cheese);font-weight:600;box-shadow:0 0 24px rgba(255,209,102,.24)}
+.callout{border-left:2px solid var(--cheese);padding:14px 18px;background:rgba(255,209,102,.055);border-radius:0 14px 14px 0;color:#efe1d6;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--cheese)}
+.callout.basil{border-color:var(--basil);background:rgba(123,216,143,.06)} .callout.basil b{color:var(--basil)}
+.callout.sky{border-color:var(--sky);background:rgba(110,231,249,.06)} .callout.sky b{color:var(--sky)}
+.callout.tomato{border-color:var(--tomato);background:rgba(255,107,94,.06)} .callout.tomato b{color:var(--tomato)}
+.callout.grape{border-color:var(--grape);background:rgba(192,132,252,.06)} .callout.grape b{color:var(--grape)}
+.lab{background:linear-gradient(160deg,rgba(30,20,44,.84),rgba(12,8,22,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:490px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:42px;line-height:1;color:var(--cheese);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(255,209,102,.3)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cheese);cursor:grab;box-shadow:0 0 0 5px rgba(255,209,102,.15),0 0 18px rgba(255,209,102,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--cheese);cursor:grab;box-shadow:0 0 0 5px rgba(255,209,102,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--cheese);color:var(--cheese)}
+.btn.primary{background:var(--cheese);color:#24150c;border-color:var(--cheese);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(15px,1.9vw,20px);line-height:1.7;color:#fbf5ee}
+.formula .boxed{display:inline-block;border:1px solid rgba(255,209,102,.32);background:rgba(255,209,102,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+/* hero */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:13%;z-index:5;background:rgba(12,8,22,.66);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:320px}
+.eq-float .eq{font-family:var(--serif);font-size:18px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* main circle lab */
+#circleCanvas{width:100%;height:430px;display:block;border-radius:18px;background:radial-gradient(circle at 40% 45%,rgba(70,40,66,.34),rgba(10,6,18,.62));border:1px solid rgba(255,255,255,.06)}
+.factor-bars{display:grid;gap:8px;margin-top:14px}
+.fbar{display:grid;grid-template-columns:160px 1fr 58px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.fbar .track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.fbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--tomato),var(--cheese));transition:width .25s}
+.fbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* heatmap */
+#heatCanvas{width:100%;height:430px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(70,40,66,.3),rgba(10,6,18,.62));border:1px solid rgba(255,255,255,.06);cursor:crosshair}
+/* fingerprints */
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.meterbox{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.025)}
+.meterbox .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+.meterbox .num{font-family:var(--serif);font-size:38px;line-height:1.1;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.meter{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter .mfill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.meterbox p{font-size:12.5px;color:var(--muted);margin-top:9px}
+/* circle isolation */
+.iso-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}
+.iso-acc{font-family:var(--serif);font-size:clamp(54px,7vw,84px);line-height:1;color:var(--basil);text-shadow:0 0 34px rgba(123,216,143,.25);font-variant-numeric:tabular-nums}
+.iso-rings{display:flex;gap:12px;align-items:center;margin:14px 0}
+.iso-ring{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,209,102,.5);position:relative;background:radial-gradient(circle at 40% 35%,rgba(255,209,102,.22),transparent 65%)}
+.iso-ring::after{content:"";position:absolute;inset:18px;border-radius:50%;border:2px solid var(--tomato)}
+.iso-ring.extra{border-style:dashed;border-color:rgba(192,132,252,.6)}
+.iso-ring.extra::after{border-color:rgba(192,132,252,.6)}
+/* phase */
+#phaseCanvas{width:100%;height:420px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(70,40,66,.3),rgba(10,6,18,.62));border:1px solid rgba(255,255,255,.06);cursor:pointer}
+.phase-meters{margin-top:14px}
+.phase-meter{display:grid;grid-template-columns:170px 1fr 58px;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-top:8px}
+.phase-meter .track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.phase-meter .fill{height:100%;border-radius:99px;transition:width .3s}
+.phase-meter .n{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.circ-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.circ{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.025);text-align:center}
+.circ b{display:block;font-family:var(--serif);font-size:24px;color:var(--sky)}
+.circ span{font-size:10.5px;color:var(--dim)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--cheese);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--tomato)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--cheese);text-decoration:none;border-bottom:1px solid rgba(255,209,102,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .meters,.iso-grid,.grid-2,.take-grid{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .circ-stats{grid-template-columns:repeat(2,1fr)}
+  .eq-float{display:none}
+  .limits{grid-template-columns:1fr}
+  .fbar,.phase-meter{grid-template-columns:120px 1fr 50px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2306.17844 · NeurIPS 2023</span>
+    <h1>Uhr oder<br><em>Pizza?</em></h1>
+    <p class="lede">Ein neuronales Netz lernt <strong style="color:#fff;font-weight:600">modulo 59 zu addieren</strong> — und erfindet dabei nicht zwingend die Uhr. Je nach Architektur, Breite und Attention-Stärke entsteht ein völlig anderes Rezept. Beide sind zu 100 % richtig. Und beide rechnen anders.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>Clock</b> · Winkel addieren</span>
+      <span class="chip"><b>Pizza</b> · Mittelpunkt in Scheiben</span>
+      <span class="chip">Algorithmische <b>Phasenübergänge</b></span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">Q<sup>Pizza</sup> = |cos( w<sub>k</sub>(a−b)/2 )| · cos( w<sub>k</sub>(a+b−c) )</div>
+    <div class="lbl">Der zusätzliche Faktor |cos| verrät die Pizza</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 RÄTSEL -->
+<section id="raetsel">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Das Rätsel</div>
+        <h2>Eine Aufgabe, <em>zwei Rezepte</em></h2>
+        <p class="sub">Netzwerke werden auf a + b mod 59 trainiert. Beide unten erreichen 100 % Genauigkeit. Frühere Arbeiten fanden das „Clock“-Rezept. Dieses Paper zeigt: Ein strukturell ähnliches Netz kann stattdessen ein ganz anderes, ebenso raffiniertes Rezept lernen — die „Pizza“.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal" style="border-color:rgba(110,231,249,.28)">
+        <div class="mini" style="color:var(--sky)">Clock · das bekannte Rezept</div>
+        <h3>Winkel auf dem Kreis addieren</h3>
+        <p>Jede Zahl wird ein Punkt auf dem Kreisrand. Der Attention-Schritt multipliziert die Vektoren über Trigonometrie — das addiert die Winkel. Danach wird der Zielwinkel abgelesen.</p>
+        <div class="formula" style="margin-top:14px;font-size:17px;color:var(--sky)">Q<sup>Clock</sup><sub>abc</sub> = cos( w<sub>k</sub>(a+b−c) )</div>
+        <p style="margin-top:10px;color:var(--dim);font-size:12.5px">Braucht Multiplikation · nicht symmetrisch in a,b · korrekte Logits hängen kaum von a−b ab.</p>
+      </div>
+      <div class="card reveal" style="border-color:rgba(255,209,102,.3)">
+        <div class="mini" style="color:var(--cheese)">Pizza · das neue Rezept</div>
+        <h3>Den Mittelpunkt in eine Scheibe legen</h3>
+        <p>Auch hier liegen die Embeddings auf einem Kreis. Aber das Netz mittelt die beiden Vektoren und sortiert den <em>Mittelpunkt</em> in „Pizzascheiben“ entlang der Winkelhalbierenden. Die Scheiben für c sind zwei gespiegelte Sektoren.</p>
+        <div class="formula" style="margin-top:14px;font-size:17px;color:var(--cheese)">Q<sup>Pizza</sup><sub>abc</sub> = |cos( w<sub>k</sub>(a−b)/2 )| · Q<sup>Clock</sup><sub>abc</sub></div>
+        <p style="margin-top:10px;color:var(--dim);font-size:12.5px">Braucht nur Absolutwert/ReLU · symmetrisch in a,b · korrekte Logits hängen stark von a−b ab.</p>
+      </div>
+    </div>
+
+    <div class="callout reveal"><b>Die Pointe:</b> Beide Algorithmen lösen die Aufgabe perfekt. „Was das Netz rechnet“ ist also nicht durch die Aufgabe allein bestimmt. Architektur, Breite, Attention-Stärke und Initialisierung entscheiden, in welcher <em>algorithmischen Phase</em> das Netz landet.</div>
+  </div>
+</section>
+
+<!-- 02 UHR ODER PIZZA -->
+<section id="uhrpizza">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Der Unterschied</div>
+        <h2>Dasselbe Embedding, <em>andere Rechnung</em></h2>
+        <p class="sub">Beide Algorithmen starten mit demselben Kreis: Zahl t wird zu (cos(w<sub>k</sub>t), sin(w<sub>k</sub>t)). Der Unterschied liegt in Schritt 2 und 3. Wähle a und b und schalte zwischen Uhr und Pizza um.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Kreis-Labor · p = 59</h3>
+          <div class="hint">Ziehe a und b. Die Uhr addiert Winkel auf dem Rand; die Pizza nimmt den Mittelpunkt und fragt, in welche Scheibe er fällt. Teste ein fast-antipodisches Paar: Die Pizza wird unsicher, die Begleit-Pizza rettet sie.</div>
+        </div>
+        <div class="readout"><div class="val" id="sumVal">a+b</div><div class="cap">Ergebnis mod 59</div></div>
+      </div>
+      <div class="pill-row" id="modePills" style="margin-bottom:12px">
+        <button class="pill active" data-mode="clock">Clock · Winkel</button>
+        <button class="pill" data-mode="pizza">Pizza · Mittelpunkt</button>
+        <button class="pill" data-mode="both">Vergleich</button>
+      </div>
+      <canvas id="circleCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="aSlider">a</label><input type="range" id="aSlider" min="0" max="58" value="7" step="1"><div class="val-badge" id="aVal">7</div></div>
+        <div class="ctl"><label for="bSlider">b</label><input type="range" id="bSlider" min="0" max="58" value="13" step="1"><div class="val-badge" id="bVal">13</div></div>
+        <button class="btn" id="antipodal">🧊 antipodisch</button>
+        <button class="btn" id="randomPair">🎲 zufällig</button>
+      </div>
+      <div class="factor-bars">
+        <div class="fbar"><span>Pizza-Faktor · |cos(π(a−b)/59)|</span><div class="track"><div class="fill" id="factor1"></div></div><span class="n" id="factor1v">—</span></div>
+        <div class="fbar"><span>Begleit-Pizza · |cos(2π(a−b)/59)|</span><div class="track"><div class="fill" id="factor2" style="background:linear-gradient(90deg,var(--grape),var(--basil))"></div></div><span class="n" id="factor2v">—</span></div>
+      </div>
+      <div class="status-row" id="circleStatus" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+      <div class="callout basil" style="margin-top:14px"><b>Warum die Pizza manchmal scheitert:</b> Bei fast-antipodischen Paaren zeigt der Mittelpunkt fast auf den Ursprung — die Richtung (und damit die Scheibe) ist schlecht definiert. Genau dafür lernen Netze eine <em>Begleit-Pizza</em> mit doppelter Frequenz: Dort werden die ehemals antipodischen Paare gut trennbar. Beide zusammen können 100 % erreichen.</div>
+      <div class="note-real">Schematische Visualisierung mit Frequenz k = 1 (glatte 59-Eck-Geometrie). Trainierte Netze nutzen andere Frequenzen (z. B. k = 17, 3, 44); die Formeln sind identisch. Die Sektoren sind zur Sichtbarkeit breiter gezeichnet als π/59.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 ABDRUCK -->
+<section id="abdruck">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Die Diagnose</div>
+        <h2>Der <em>Fingerabdruck</em> eines Algorithmus</h2>
+        <p class="sub">Zwei einfache Messungen unterscheiden die Rezepte automatisch. Die Pizza ist symmetrisch in a und b — man darf die Eingaben tauschen, ohne das Ergebnis zu ändern. Und ihre korrekten Logits hängen von der Distanz a−b ab. Die Uhr ist asymmetrisch und distanz-unabhängig.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Logit-Muster · Zeilen = a−b, Spalten = a+b</h3>
+          <div class="hint">Jede Zelle ist der Logit für die korrekte Antwort c=a+b. Bei der Uhr ist das Muster (idealisiert) flach. Bei der Pizza hängt es von der Zeile a−b ab. Fahre mit der Maus über die Karte.</div>
+        </div>
+        <div class="pill-row" id="heatPills">
+          <button class="pill active" data-h="clock">Clock-Formel</button>
+          <button class="pill" data-h="pizza">Pizza · ein Kreis (k=17)</button>
+          <button class="pill" data-h="ensemble">Pizza · 3 Kreise</button>
+        </div>
+      </div>
+      <canvas id="heatCanvas"></canvas>
+      <div class="status-row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+        <div class="status" id="heatStatus" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)">—</div>
+        <div class="status" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)">Hover: a, b, a−b, Logit</div>
+      </div>
+      <div class="callout tomato" style="margin-top:14px"><b>Vorsicht bei der Uhr:</b> Auch die Uhr-Formel sagt keine a−b-Abhängigkeit voraus, doch im echten Modell schwanken die Logits mit a+b, weil Schritt 3 (Klassifikation) nicht perfekt ist. Für die Diagnose zählt vor allem: Pizza zeigt eine sehr klare, starke a−b-Abhängigkeit.</div>
+      <div class="note-real">Heatmap aus den Formeln (nicht aus einem trainierten Netz). Für die 3-Kreise-Version werden die Pizza-Faktoren mit k = 17, 3, 44 gemittelt — die typischen Frequenzen aus Modell A. Idealisiert; echte Logits enthalten Rauschen und Klassifikationsfehler.</div>
+    </div>
+
+    <div class="lab reveal" style="margin-top:22px">
+      <div class="lab-top">
+        <div>
+          <h3>Zwei Thermometer</h3>
+          <div class="hint">Modell A ist eine 1-Layer-ReLU-Transformer mit konstanter Attention (also ein MLP) und landet bei Pizza. Modell B ist ein normaler 1-Layer-Transformer mit Attention und landet bei Clock. Schalte um.</div>
+        </div>
+        <div class="pill-row" id="fpPills">
+          <button class="pill active" data-fp="A">Modell A · Pizza</button>
+          <button class="pill" data-fp="B">Modell B · Clock</button>
+        </div>
+      </div>
+      <div class="meters">
+        <div class="meterbox">
+          <div class="lbl"><span>Gradient-Symmetricity s<sub>g</sub></span><span>0 … 1</span></div>
+          <div class="num" id="sgVal">—</div>
+          <div class="meter"><div class="mfill" id="sgBar" style="background:linear-gradient(90deg,var(--sky),var(--basil))"></div></div>
+          <p>Kosinus-Ähnlichkeit der Gradienten nach E<sub>a</sub> und E<sub>b</sub>. Pizza: nahe 1 (symmetrisch). Clock: deutlich niedriger, weil multipliziert wird.</p>
+        </div>
+        <div class="meterbox">
+          <div class="lbl"><span>Distance Irrelevance q</span><span>0 … 1</span></div>
+          <div class="num" id="qVal">—</div>
+          <div class="meter"><div class="mfill" id="qBar" style="background:linear-gradient(90deg,var(--cheese),var(--tomato))"></div></div>
+          <p>Wie stark korrekte Logits innerhalb fester a−b von den übrigen abweichen. Pizza: niedrig (0–0.4). Clock: hoch (0.4–1).</p>
+        </div>
+      </div>
+      <div class="callout sky" style="margin-top:14px"><b>Entscheidungsregel:</b> Ein niedriges q ist starkes Evidenz für Pizza. Eine niedrige Gradient-Symmetricity schließt Clock aus. In den Experimenten sind die Cluster sauber getrennt: fast alle kreisförmigen Modelle liegen entweder im Pizza- oder im Clock-Regime.</div>
+      <div class="note-real">Werte aus Abschnitt 4.1: Modell A: s_g ≈ 99.37 %, q ≈ 0.17. Modell B: s_g ≈ 33.36 %, q ≈ 0.85. Die Grenzen (q &lt; 0.4 vs. &gt; 0.4; s_g &gt; 0.98) sind die im Paper verwendeten Klassifikationskriterien.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 MEHRERE PIZZEN -->
+<section id="pizzen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Das Ensemble</div>
+        <h2>Pizzas kommen in <em>Paaren</em></h2>
+        <p class="sub">Die Pizza ist nicht perfekt: Antipodische Paare fallen durch. Die Netze lösen das nicht mit einer besseren Pizza, sondern mit <em>vielen</em>: drei Haupt-Pizzas plus drei Begleit-Pizzas, jede in einem anderen Kreis der Embedding-Matrix. Ein eingebautes Ensemble zur Fehlerkorrektur.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Kreise isolieren</h3>
+          <div class="hint">Das Paper schneidet die Embedding-Matrix auf wenige Hauptkomponenten ab („circle isolation“). Modell A verliert dann systematisch Genauigkeit — außer man behält genug Kreise. Wähle die Anzahl der isolierten Kreise.</div>
+        </div>
+        <div class="readout"><div class="val" id="isoAcc">32.8%</div><div class="cap">Accuracy · Modell A</div></div>
+      </div>
+      <div class="iso-grid">
+        <div>
+          <div class="pill-row" id="isoPills">
+            <button class="pill active" data-c="1">1 Kreis · 2 PCs</button>
+            <button class="pill" data-c="3">3 Kreise · 6 PCs</button>
+            <button class="pill" data-c="6">6 Kreise · 12 PCs</button>
+          </div>
+          <div class="iso-rings" id="isoRings"></div>
+          <div class="callout" id="isoNote" style="margin-top:0"></div>
+          <div class="note-real">Modell A: 1 Kreis = 32.8 %, 3 Kreise = 91.4 %, 6 Kreise = 100 %. Modell B (Clock) erreicht mit den ersten 6 PCs 100 %. Die 6 Kreise von Modell A sind 3 Pizzas + 3 Begleitpizzas.</div>
+        </div>
+        <div class="card" style="align-self:start">
+          <div class="mini">Warum Ensembling?</div>
+          <h3>Jede Pizza hat eine andere Schwachstelle</h3>
+          <p>Die drei Haupt-Pizzas nutzen verschiedene Frequenzen (k = 17, 3, 44). Wo die eine bei fast-antipodischen Paaren wackelt, ist die andere stabil. Die Begleit-Pizzas verdoppeln die Frequenz und kümmern sich genau um die ehemaligen Antipoden.</p>
+          <div class="formula" style="margin-top:12px;font-size:16px">δ<sub>Begleitung</sub> = 2 · δ<sub>Haupt</sub> &nbsp;(mod 59)</div>
+          <p style="margin-top:10px;font-size:13px">Interessant: Die Begleit-Pizzas allein erreichen nur ~16.7 % — sie sind im fertigen Netz kaum an der Vorhersage beteiligt. Vermutlich entstehen sie früh als „Lottery Tickets“ zur Fehlerkorrektur und werden später durch Weight Decay teilweise weggeprünt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 PHASENRAUM -->
+<section id="phasen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Die Landkarte</div>
+        <h2>Wo gilt welche <em>Phase</em>?</h2>
+        <p class="sub">Das Paper interpoliert zwischen „keine Attention“ und „normale Attention“ mit einer Attention-Rate α: M′ = αM + (1−α)J. Dann variiert es Breite und Tiefe. Ergebnis: ein sauberer, zweidimensionaler Phasenübergang — und ein Kampf zwischen linearen Schichten und Attention.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Algorithmischer Phasenraum</h3>
+          <div class="hint">Klicke in die Karte oder ziehe die Regler. Unterhalb der Grenze dominiert die Pizza (lineare Schichten), oberhalb die Uhr (Attention). Breitere Modelle verschieben die Grenze nach oben, weil lineare Schichten dann mächtiger werden.</div>
+        </div>
+        <div class="readout"><div class="val" id="phaseVal">Pizza</div><div class="cap">vorhergesagte Phase</div></div>
+      </div>
+      <canvas id="phaseCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="widthSlider">Breite</label><input type="range" id="widthSlider" min="0" max="1" value="0.5" step="0.01"><div class="val-badge" id="widthVal">128</div></div>
+        <div class="ctl"><label for="alphaSlider">Attention-Rate α</label><input type="range" id="alphaSlider" min="0" max="1" value="0.3" step="0.01"><div class="val-badge" id="alphaVal">0.30</div></div>
+      </div>
+      <div class="controls">
+        <div class="pill-row" id="layerPills">
+          <button class="pill active" data-l="1">1 Layer</button>
+          <button class="pill" data-l="2">2 Layer</button>
+          <button class="pill" data-l="3">3 Layer</button>
+          <button class="pill" data-l="4">4 Layer</button>
+        </div>
+      </div>
+      <div class="phase-meters">
+        <div class="phase-meter"><span>Gradient-Symmetricity</span><div class="track"><div class="fill" id="phSg" style="background:linear-gradient(90deg,var(--sky),var(--basil))"></div></div><span class="n" id="phSgv">—</span></div>
+        <div class="phase-meter"><span>Distance Irrelevance</span><div class="track"><div class="fill" id="phQ" style="background:linear-gradient(90deg,var(--cheese),var(--tomato))"></div></div><span class="n" id="phQv">—</span></div>
+      </div>
+      <div class="callout grape" id="phaseNote" style="margin-top:14px"></div>
+      <div class="callout sky" style="margin-top:12px"><b>Induktive Biases sind riesig:</b> Selbst bei linearen Modellen mit gleicher Tiefe ändert die Verdrahtung alles. Addiert man die Embeddings vor der nichtlinearen Schicht, entsteht oft eine Pizza; konkateniert man sie, werden die Embeddings häufig nicht-kreisförmig und die Distanz-Abhängigkeit hoch. Dieselbe „Tiefe“ bedeutet nicht dieselbe Rechnung.</div>
+      <div class="circ-stats">
+        <div class="circ"><b>34.31%</b><span>1-Layer kreisförmig</span></div>
+        <div class="circ"><b>9.95%</b><span>2-Layer kreisförmig</span></div>
+        <div class="circ"><b>11.55%</b><span>3-Layer kreisförmig</span></div>
+        <div class="circ"><b>6.08%</b><span>4-Layer kreisförmig</span></div>
+      </div>
+      <div class="note-real">Phasengrenze und Meter sind schematisch; die Paper-Befunde sind qualitativ plus die Klassifikationskriterien s_g &gt; 98 % / q &lt; 0.6. Kreisförmig = Circularity ≥ 99.5 %. Nicht-kreisförmige Lösungen (Linien, Lissajous-Kurven) treten eher bei tieferen Netzen und niedriger Attention-Rate auf; dort kann trotzdem Pizza dominieren.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Nicht <em>der</em> Algorithmus —<br>die Landschaft der Algorithmen</h2>
+        <p class="sub">Dieses Paper ist ein Plädoyer gegen die Annahme, ein Netz „finde“ einfach den naheliegenden Algorithmus. Selbst bei mod 59 gibt es mehrere perfekte Lösungen, sie wechseln scharf mit den Hyperparametern, und sie koexistieren oft parallel.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Gleiche Leistung, andere Rechnung</h4><p>Clock und Pizza erreichen beide 100 %. Verhalten verrät nicht, welcher Algorithmus implementiert ist. Man muss die Innereien — Logits, Gradienten, Embeddings — anschauen.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Architektur wählt das Rezept</h4><p>Attention (Multiplikation) begünstigt Clock; lineare Schichten plus ReLU (Absolutwert) begünstigen Pizza. Breite und Attention-Rate verschieben die Phasengrenze.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Fehlerkorrektur durch Vervielfachung</h4><p>Die Pizza hat eine Schwäche bei Antipoden. Netze begegnen ihr mit mehreren Pizzas und Begleit-Pizzas — ein Ensemble aus Algorithmen, nicht nur aus Gewichten.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Die richtige Einheit ist die Phase</h4><p>Statt eine einzelne mechanistische Geschichte zu erzählen, sollte Interpretierbarkeit die Familie möglicher Lösungen und die Übergänge zwischen ihnen kartieren.</p></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:26px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was das Paper nicht zeigt</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Nur eine Aufgabe: modulare Addition mit p = 59. Ob die Befunde auf reale Aufgaben skalieren, ist offen.</span></div>
+        <div class="limit"><span>!</span><span>Die meisten Experimente nutzen 1-Layer-Transformer; tiefere Netze werden nur teilweise und mit vielen nicht-kreisförmigen Lösungen untersucht.</span></div>
+        <div class="limit"><span>!</span><span>Die Metriken sind Heuristiken: Gradient-Symmetricity und Distance Irrelevance trennen die Cluster gut, sind aber kein formaler Beweis, welcher Algorithmus vorliegt.</span></div>
+        <div class="limit"><span>!</span><span>Nicht-kreisförmige Algorithmen (Linien, Lissajous-Kurven) werden nur qualitativ beschrieben und bleiben ein offenes Problem.</span></div>
+        <div class="limit"><span>!</span><span>Die Phase-Grenze ist empirisch und vom Trainingssetup abhängig (Daten, Optimizer, Gewichtszerfall, Seeds).</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Die Aufgabe ist dieselbe.<br>Die Küche ist eine andere.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2306.17844" target="_blank" rel="noopener">The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks</a> (Zhong, Liu, Tegmark, Andreas · NeurIPS 2023).</p>
+    <div class="row">
+      <span>Alle Kreis-, Heatmap- und Phasenraum-Darstellungen sind didaktische Modelle; Echtdaten: Accuracy-Werte der Kreis-Isolation, s<sub>g</sub>/q für Modell A und B, Circularity-Statistiken.</span>
+      <span><a href="paper_persistent_homology_alignment.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const P=59;
+
+  /* progress + reveal */
+  const bar=document.getElementById('progress');
+  function onScroll(){const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HERO: circle, clock vs pizza ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0;
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const cx=HW*0.68, cy=HH*0.52, R=Math.min(HW,HH)*0.155;
+    const g=hx.createRadialGradient(cx,cy,0,cx,cy,R*3.4);
+    g.addColorStop(0,'rgba(255,107,94,.12)'); g.addColorStop(.42,'rgba(255,209,102,.08)'); g.addColorStop(1,'rgba(12,8,18,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cycle=reduce?0.5:((now%14000)/14000);
+    const a=7, b=13;
+    const angA=2*Math.PI*a/P, angB=2*Math.PI*b/P;
+    const A={x:cx+Math.cos(angA)*R, y:cy-Math.sin(angA)*R};
+    const B={x:cx+Math.cos(angB)*R, y:cy-Math.sin(angB)*R};
+    const M={x:(A.x+B.x)/2, y:(A.y+B.y)/2};
+    const c=(a+b)%P, thetaC=Math.PI*c/P;
+    // circle + ticks
+    hx.beginPath(); hx.arc(cx,cy,R,0,6.283); hx.strokeStyle='rgba(255,255,255,.18)'; hx.lineWidth=1.4; hx.stroke();
+    for(let i=0;i<P;i++){
+      const an=2*Math.PI*i/P;
+      const r1=R-3, r2=R+4;
+      hx.beginPath(); hx.moveTo(cx+Math.cos(an)*r1,cy-Math.sin(an)*r1); hx.lineTo(cx+Math.cos(an)*r2,cy-Math.sin(an)*r2);
+      hx.strokeStyle='rgba(255,255,255,.18)'; hx.lineWidth=1; hx.stroke();
+    }
+    // cycle mode visibility
+    const clockAlpha = reduce?0.8:(0.55+0.45*Math.cos(cycle*Math.PI*2));
+    const pizzaAlpha = 1-clockAlpha;
+    // clock arc from 0 to c angle
+    if(clockAlpha>0.05){
+      hx.beginPath(); hx.arc(cx,cy,R,0,2*Math.PI*c/P,true);
+      hx.strokeStyle=`rgba(110,231,249,${0.25+0.65*clockAlpha})`; hx.lineWidth=3.5; hx.shadowColor='rgba(110,231,249,.9)'; hx.shadowBlur=16; hx.stroke(); hx.shadowBlur=0;
+      // clock hand
+      hx.beginPath(); hx.moveTo(cx,cy); hx.lineTo(cx+Math.cos(2*Math.PI*c/P)*R*0.72, cy-Math.sin(2*Math.PI*c/P)*R*0.72);
+      hx.strokeStyle=`rgba(110,231,249,${0.18+0.35*clockAlpha})`; hx.lineWidth=1.6; hx.stroke();
+    }
+    // pizza wedge
+    if(pizzaAlpha>0.05){
+      const half=0.085;
+      [0,Math.PI].forEach(off=>{
+        hx.beginPath(); hx.moveTo(cx,cy);
+        hx.arc(cx,cy,R*0.98, -(thetaC+off+half), -(thetaC+off-half), false);
+        hx.closePath();
+        hx.fillStyle=`rgba(255,209,102,${0.10+0.22*pizzaAlpha})`; hx.fill();
+      });
+      hx.beginPath(); hx.moveTo(cx,cy);
+      const dx=Math.cos(thetaC)*R, dy=-Math.sin(thetaC)*R;
+      hx.lineTo(cx+dx,cy+dy); hx.moveTo(cx,cy); hx.lineTo(cx-dx,cy-dy);
+      hx.strokeStyle=`rgba(255,209,102,${0.2+0.5*pizzaAlpha})`; hx.lineWidth=1.3; hx.stroke();
+    }
+    // chord, midpoint
+    hx.beginPath(); hx.moveTo(A.x,A.y); hx.lineTo(B.x,B.y); hx.strokeStyle='rgba(255,255,255,.14)'; hx.lineWidth=1.1; hx.setLineDash([4,4]); hx.stroke(); hx.setLineDash([]);
+    if(pizzaAlpha>0.05){
+      hx.beginPath(); hx.moveTo(cx,cy); hx.lineTo(M.x,M.y); hx.strokeStyle=`rgba(255,209,102,${0.85*pizzaAlpha})`; hx.lineWidth=2; hx.stroke();
+      hx.beginPath(); hx.arc(M.x,M.y,4.5,0,6.283); hx.fillStyle=`rgba(255,209,102,${0.9*pizzaAlpha})`; hx.shadowColor='rgba(255,209,102,.9)'; hx.shadowBlur=14; hx.fill(); hx.shadowBlur=0;
+    }
+    // points
+    [[A,'#7bd88f','a'],[B,'#ff6b5e','b']].forEach(([pt,col,lab])=>{
+      hx.beginPath(); hx.arc(pt.x,pt.y,6,0,6.283); hx.fillStyle=col; hx.shadowColor=col; hx.shadowBlur=18; hx.fill(); hx.shadowBlur=0;
+      hx.fillStyle=col; hx.font='600 11px Inter, sans-serif'; hx.fillText(lab, pt.x+10, pt.y-8);
+    });
+    // labels
+    hx.font='600 10px Inter, sans-serif';
+    hx.fillStyle=`rgba(110,231,249,${0.35+0.55*clockAlpha})`; hx.fillText('CLOCK · Winkel addieren', cx-R, cy-R-22);
+    hx.fillStyle=`rgba(255,209,102,${0.35+0.55*pizzaAlpha})`; hx.fillText('PIZZA · Mittelpunkt in Scheibe', cx-R, cy+R+28);
+  }
+  initHero(); if(reduce) drawHero(0); else (function loop(t){drawHero(t);requestAnimationFrame(loop);})(0);
+
+  /* ---------- circle lab ---------- */
+  const cc=document.getElementById('circleCanvas'), ctx=cc.getContext('2d');
+  let CW=0,CH=0, aVal=7,bVal=13, mode='clock';
+  const sumVal=document.getElementById('sumVal'), aSlider=document.getElementById('aSlider'), bSlider=document.getElementById('bSlider'),
+        aValEl=document.getElementById('aVal'), bValEl=document.getElementById('bVal'),
+        factor1=document.getElementById('factor1'), factor2=document.getElementById('factor2'), factor1v=document.getElementById('factor1v'), factor2v=document.getElementById('factor2v'),
+        circleStatus=document.getElementById('circleStatus');
+  function initCircle(){
+    CW=cc.clientWidth; CH=cc.clientHeight;
+    cc.width=CW*dpr; cc.height=CH*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawCircle(){
+    if(!CW) return;
+    ctx.clearRect(0,0,CW,CH);
+    const small=CW<720;
+    const plotW=small?CW:CW*0.64;
+    const cx=plotW*0.5, cy=CH*0.5, R=Math.min(plotW,CH)*0.36;
+    const w=2*Math.PI/P;
+    const angA=w*aVal, angB=w*bVal, c=(aVal+bVal)%P, thetaC=Math.PI*c/P;
+    const A={x:cx+Math.cos(angA)*R, y:cy-Math.sin(angA)*R};
+    const B={x:cx+Math.cos(angB)*R, y:cy-Math.sin(angB)*R};
+    const M={x:(A.x+B.x)/2, y:(A.y+B.y)/2};
+    const Ec={x:cx+Math.cos(w*c)*R, y:cy-Math.sin(w*c)*R};
+    // backdrop
+    ctx.fillStyle='rgba(255,255,255,.018)'; ctx.beginPath(); ctx.roundRect(8,8,plotW-16,CH-16,16); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='600 10px Inter, sans-serif'; ctx.fillText('EMBEDDING-KREIS · p = 59 · k = 1', 22, 28);
+    // circle
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,6.283); ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.lineWidth=1.4; ctx.stroke();
+    for(let i=0;i<P;i++){
+      const an=w*i;
+      const r1=R-3,r2=R+4;
+      ctx.beginPath(); ctx.moveTo(cx+Math.cos(an)*r1,cy-Math.sin(an)*r1); ctx.lineTo(cx+Math.cos(an)*r2,cy-Math.sin(an)*r2);
+      ctx.strokeStyle= i%10===0?'rgba(255,255,255,.42)':'rgba(255,255,255,.15)'; ctx.lineWidth=1; ctx.stroke();
+    }
+    // tick labels 0,10,20,30,40,50
+    ctx.fillStyle='rgba(255,255,255,.35)'; ctx.font='500 9px Inter, sans-serif';
+    for(let t=0;t<P;t+=10){ const an=w*t; ctx.fillText(t.toString(), cx+Math.cos(an)*(R+18)-5, cy-Math.sin(an)*(R+18)+3); }
+
+    // CLOCK
+    if(mode==='clock'||mode==='both'){
+      // arc from a to c following +b
+      const start=-angA, end=-w*c;
+      ctx.beginPath(); ctx.arc(cx,cy,R, start, end, true);
+      ctx.strokeStyle=mode==='both'?'rgba(110,231,249,.45)':'rgba(110,231,249,.95)'; ctx.lineWidth=mode==='both'?2.4:3.4;
+      ctx.shadowColor='rgba(110,231,249,.8)'; ctx.shadowBlur=12; ctx.stroke(); ctx.shadowBlur=0;
+      // point c
+      ctx.beginPath(); ctx.arc(Ec.x,Ec.y,mode==='both'?4:5.5,0,6.283); ctx.fillStyle='rgba(110,231,249,.95)'; ctx.fill();
+      if(mode==='clock'){
+        ctx.fillStyle='rgba(110,231,249,.9)'; ctx.font='600 11px Inter, sans-serif'; ctx.fillText('c = a+b = '+c, Ec.x+10, Ec.y-8);
+      }
+      // angle arc at origin
+      ctx.beginPath(); ctx.arc(cx,cy,R*0.22,start,end,true); ctx.strokeStyle='rgba(110,231,249,.55)'; ctx.lineWidth=1.3; ctx.stroke();
+    }
+    // PIZZA
+    if(mode==='pizza'||mode==='both'){
+      const alpha=mode==='both'?0.55:1;
+      // slices for c (both rays)
+      const half=0.075;
+      [0,Math.PI].forEach(off=>{
+        ctx.beginPath(); ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy,R*0.97, -(thetaC+off+half), -(thetaC+off-half), false);
+        ctx.closePath(); ctx.fillStyle=`rgba(255,209,102,${0.10*alpha+0.08})`; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx,cy);
+        const dx=Math.cos(thetaC+off)*R, dy=-Math.sin(thetaC+off)*R;
+        ctx.lineTo(cx+dx,cy+dy);
+        ctx.strokeStyle=`rgba(255,209,102,${0.55*alpha})`; ctx.lineWidth=1.2; ctx.stroke();
+      });
+      // chord + midpoint
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.strokeStyle=`rgba(255,255,255,${0.28*alpha})`; ctx.lineWidth=1.2; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(M.x,M.y); ctx.strokeStyle=`rgba(255,209,102,${0.95*alpha})`; ctx.lineWidth=2.6; ctx.shadowColor='rgba(255,209,102,.7)'; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
+      ctx.beginPath(); ctx.arc(M.x,M.y,5.2,0,6.283); ctx.fillStyle=`rgba(255,209,102,${0.98*alpha})`; ctx.fill();
+      ctx.fillStyle=`rgba(255,209,102,${0.9*alpha})`; ctx.font='600 11px Inter, sans-serif'; ctx.fillText('M = (Ea+Eb)/2', M.x+10, M.y-8);
+    }
+    // points a,b
+    [[A,'#7bd88f','a = '+aVal],[B,'#ff6b5e','b = '+bVal]].forEach(([pt,col,lab])=>{
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,6,0,6.283); ctx.fillStyle=col; ctx.shadowColor=col; ctx.shadowBlur=16; ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle=col; ctx.font='600 11px Inter, sans-serif'; ctx.fillText(lab, pt.x+10, pt.y-8);
+    });
+    // result c point ring
+    if(mode==='pizza'){
+      ctx.beginPath(); ctx.arc(Ec.x,Ec.y,4,0,6.283); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+
+    // right info panel
+    const factor=Math.abs(Math.cos(Math.PI*(aVal-bVal)/P));
+    const factorAcc=Math.abs(Math.cos(2*Math.PI*(aVal-bVal)/P));
+    const infoX = small ? 16 : plotW+14, infoY = small ? CH*0.78 : 24;
+    const infoW = small ? CW-32 : CW-plotW-30, infoH = small ? CH*0.20 : CH-48;
+    if(!small){
+      ctx.fillStyle='rgba(255,255,255,.018)'; ctx.beginPath(); ctx.roundRect(infoX,infoY,infoW,infoH,16); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='600 10px Inter, sans-serif'; ctx.fillText('FORMELN FÜR DIE KORREKTE KLASSE c', infoX+16, infoY+26);
+      ctx.fillStyle='rgba(110,231,249,.9)'; ctx.font='500 12px Inter, sans-serif';
+      ctx.fillText('Clock:  Q = cos( w(a+b−c) ) = 1', infoX+16, infoY+52);
+      ctx.fillStyle='rgba(255,209,102,.95)';
+      ctx.fillText('Pizza:  Q = |cos( π(a−b)/59 )| · 1', infoX+16, infoY+78);
+      ctx.font='600 26px Fraunces, Georgia, serif';
+      ctx.fillStyle='#fff'; ctx.fillText(factor.toFixed(2), infoX+16, infoY+120);
+      ctx.font='500 10px Inter, sans-serif'; ctx.fillStyle='rgba(255,255,255,.4)';
+      ctx.fillText('Pizza-Faktor: je näher an 0, desto unsicherer', infoX+16, infoY+138);
+      ctx.fillStyle='rgba(192,132,252,.9)'; ctx.font='500 12px Inter, sans-serif';
+      ctx.fillText('Begleitung (2w): |cos( 2π(a−b)/59 )|', infoX+16, infoY+166);
+      ctx.fillStyle='rgba(123,216,143,.95)'; ctx.font='600 22px Fraunces, Georgia, serif';
+      ctx.fillText(factorAcc.toFixed(2), infoX+16, infoY+196);
+    }
+    // UI
+    sumVal.textContent=c; aValEl.textContent=aVal; bValEl.textContent=bVal; aSlider.value=aVal; bSlider.value=bVal;
+    factor1.style.width=(factor*100)+'%'; factor1v.textContent=factor.toFixed(2);
+    factor2.style.width=(factorAcc*100)+'%'; factor2v.textContent=factorAcc.toFixed(2);
+    const anti=factor<0.25;
+    circleStatus.innerHTML=`
+      <div class="status" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)"><b style="color:var(--ink)">a+b mod 59</b> = ${c}</div>
+      <div class="status" style="border:1px solid ${anti?'rgba(255,107,94,.5)':'var(--line)'};border-radius:12px;padding:9px 13px;font-size:12px;color:${anti?'var(--tomato)':'var(--muted)'};background:${anti?'rgba(255,107,94,.07)':'rgba(255,255,255,.025)'}"><b style="color:inherit">${anti?'Fast antipodisch: Pizza wackelt':'Pizza stabil'}</b></div>
+      <div class="status" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)"><b style="color:var(--ink)">Abstand a−b mod 59</b> = ${(aVal-bVal+P)%P}</div>`;
+  }
+  document.getElementById('modePills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#modePills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); mode=b.dataset.mode; drawCircle();
+  });
+  aSlider.addEventListener('input',e=>{aVal=+e.target.value; drawCircle();});
+  bSlider.addEventListener('input',e=>{bVal=+e.target.value; drawCircle();});
+  document.getElementById('antipodal').addEventListener('click',()=>{
+    aVal=5; bVal=(5+29)%P; drawCircle();
+    // pulse canvas
+    if(!reduce){ cc.animate([{transform:'scale(1)'},{transform:'scale(1.008)'},{transform:'scale(1)'}],{duration:320}); }
+  });
+  document.getElementById('randomPair').addEventListener('click',()=>{
+    aVal=Math.floor(Math.random()*P); bVal=Math.floor(Math.random()*P); drawCircle();
+  });
+  initCircle(); drawCircle();
+
+  /* ---------- logit heatmap ---------- */
+  const hc2=document.getElementById('heatCanvas'), hctx=hc2.getContext('2d');
+  let HW2=0,HH2=0, heatMode='clock', heatHover=null;
+  const heatPills=document.getElementById('heatPills'), heatStatus=document.getElementById('heatStatus');
+  const K=[17,3,44];
+  function heatValue(d){
+    if(heatMode==='clock') return 1;
+    if(heatMode==='pizza') return Math.abs(Math.cos(Math.PI*17*d/P));
+    let s=0; K.forEach(k=>{ s+=Math.abs(Math.cos(Math.PI*k*d/P)); }); return s/K.length;
+  }
+  function initHeat(){
+    HW2=hc2.clientWidth; HH2=hc2.clientHeight;
+    hc2.width=HW2*dpr; hc2.height=HH2*dpr; hctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHeat(){
+    if(!HW2) return;
+    hctx.clearRect(0,0,HW2,HH2);
+    const padL=54,padR=54,padT=34,padB=38;
+    const size=Math.min(HW2-padL-padR, HH2-padT-padB);
+    const cell=size/P;
+    const ox=padL+(HW2-padL-padR-size)/2, oy=padT+(HH2-padT-padB-size)/2;
+    if(heatMode==='clock'){
+      hctx.fillStyle='rgba(110,231,249,.30)'; hctx.fillRect(ox,oy,size,size);
+      for(let i=0;i<P;i+=10){
+        hctx.strokeStyle='rgba(255,255,255,.12)'; hctx.beginPath(); hctx.moveTo(ox+i*cell,oy); hctx.lineTo(ox+i*cell,oy+size); hctx.stroke();
+        hctx.beginPath(); hctx.moveTo(ox,oy+i*cell); hctx.lineTo(ox+size,oy+i*cell); hctx.stroke();
+      }
+    } else {
+      for(let r=0;r<P;r++){
+        const v=heatValue(r);
+        const tt=Math.max(0,Math.min(1,v));
+        // color from deep plum to cheese / hot tomato depending on mode
+        const c1=[45,25,55], c2=heatMode==='pizza'?[255,209,102]:[255,140,95];
+        const rr=Math.round(c1[0]+(c2[0]-c1[0])*tt), gg=Math.round(c1[1]+(c2[1]-c1[1])*tt), bb=Math.round(c1[2]+(c2[2]-c1[2])*tt);
+        hctx.fillStyle=`rgb(${rr},${gg},${bb})`;
+        hctx.fillRect(ox,oy+r*cell,size,cell+0.5);
+      }
+    }
+    // border
+    hctx.strokeStyle='rgba(255,255,255,.14)'; hctx.strokeRect(ox,oy,size,size);
+    // axes labels
+    hctx.fillStyle='rgba(255,255,255,.45)'; hctx.font='600 11px Inter, sans-serif';
+    hctx.save(); hctx.translate(ox-14,oy+size/2); hctx.rotate(-Math.PI/2); hctx.fillText('a − b', -14, 0); hctx.restore();
+    hctx.fillText('a + b', ox+size/2-16, oy+size+28);
+    hctx.font='500 9px Inter, sans-serif'; hctx.fillStyle='rgba(255,255,255,.32)';
+    [0,15,30,45,58].forEach(t=>{ hctx.fillText(t.toString(), ox+t*(size/P)+2, oy-8); hctx.fillText(t.toString(), ox-26, oy+t*(size/P)+9); });
+    // title
+    hctx.fillStyle='rgba(255,255,255,.5)'; hctx.font='600 11px Inter, sans-serif';
+    hctx.fillText(heatMode==='clock'?'SCHACHBRETT: idealer Clock-Logit (konstant)':(heatMode==='pizza'?'PIZZA: Zeilen hängen von a−b ab':'PIZZA-ENSEMBLE: 3 Kreise (k=17, 3, 44)'), ox, oy-22);
+    // hover crosshair
+    if(heatHover){
+      const {r,col}=heatHover;
+      hctx.strokeStyle='rgba(255,255,255,.75)'; hctx.lineWidth=1.2;
+      hctx.strokeRect(ox+col*cell,oy,cell,size);
+      hctx.strokeRect(ox,oy+r*cell,size,cell);
+      const d=(r)%P, sum=(col)%P;
+      // a=(col+row)/2, b=(col-row)/2 mod p ; inv2=(p+1)/2=30
+      const inv2=30;
+      const av=((sum+d)*inv2)%P, bv=((sum-d+P)*inv2)%P;
+      const val=heatValue(d);
+      heatStatus.style.color='var(--ink)';
+      heatStatus.textContent=`a = ${av} · b = ${bv} · a−b = ${d} · a+b = ${sum} · Logit ${heatMode==='clock'?'1.00':val.toFixed(2)}`;
+    }
+  }
+  heatPills.addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#heatPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); heatMode=b.dataset.h; heatHover=null;
+    const txt={clock:'Clock (idealisiert): alle korrekten Logits gleich — keine a−b-Abhängigkeit.',
+      pizza:'Ein Pizza-Kreis: starke Streifen entlang der Zeilen a−b. Genau diese Distanz-Abhängigkeit macht Pizza aus.',
+      ensemble:'Drei Kreise überlagert: ein komplexeres, aber weiterhin zeilenabhängiges Muster — wie in Modell A.'};
+    heatStatus.textContent=txt[heatMode]; heatStatus.style.color='var(--muted)';
+    drawHeat();
+  });
+  hc2.addEventListener('mousemove',e=>{
+    if(!HW2) return;
+    const rect=hc2.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*(HW2/rect.width), y=(e.clientY-rect.top)*(HH2/rect.height);
+    const padL=54,padR=54,padT=34,padB=38;
+    const size=Math.min(HW2-padL-padR, HH2-padT-padB);
+    const ox=padL+(HW2-padL-padR-size)/2, oy=padT+(HH2-padT-padB-size)/2;
+    if(x>=ox&&x<=ox+size&&y>=oy&&y<=oy+size){
+      const col=Math.min(P-1,Math.floor((x-ox)/(size/P)));
+      const r=Math.min(P-1,Math.floor((y-oy)/(size/P)));
+      heatHover={r,col}; drawHeat();
+    } else if(heatHover){ heatHover=null; drawHeat(); }
+  });
+  hc2.addEventListener('mouseleave',()=>{ heatHover=null; drawHeat(); });
+  initHeat(); drawHeat();
+
+  /* ---------- fingerprints ---------- */
+  const fpData={
+    A:{name:'Modell A · Pizza',sg:99.37,q:0.17,note:'Pizza: fast symmetrische Gradienten, niedrige Distance Irrelevance.'},
+    B:{name:'Modell B · Clock',sg:33.36,q:0.85,note:'Clock: asymmetrische Gradienten durch Multiplikation, hohe Distance Irrelevance.'}
+  };
+  function renderFp(k){
+    const d=fpData[k];
+    document.getElementById('sgVal').textContent=d.sg.toFixed(2)+'%';
+    document.getElementById('qVal').textContent=d.q.toFixed(2);
+    const sgb=document.getElementById('sgBar'), qb=document.getElementById('qBar');
+    sgb.style.width='0'; qb.style.width='0';
+    requestAnimationFrame(()=>{ sgb.style.width=d.sg+'%'; qb.style.width=(d.q*100)+'%'; });
+    document.getElementById('sgVal').style.color = d.sg>80?'var(--basil)':'var(--tomato)';
+    document.getElementById('qVal').style.color = d.q<0.4?'var(--cheese)':'var(--tomato)';
+  }
+  document.getElementById('fpPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#fpPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); renderFp(b.dataset.fp);
+  });
+  renderFp('A');
+
+  /* ---------- circle isolation ---------- */
+  const isoData={
+    1:{acc:'32.8%',n:1,extra:0,note:'<b>1 Kreis (2 PCs):</b> Nur eine Pizza bleibt übrig. Sie ist bei antipodischen Paaren blind — die Accuracy stürzt auf 32.8 %.'},
+    3:{acc:'91.4%',n:3,extra:0,note:'<b>3 Kreise (6 PCs):</b> Drei Pizzas mit verschiedenen Frequenzen fangen die Schwächen der jeweils anderen auf. Schon 91.4 % Accuracy.'},
+    6:{acc:'100%',n:3,extra:3,note:'<b>6 Kreise (12 PCs):</b> Drei Pizzas plus drei Begleit-Pizzas. Jetzt stimmt die Fehlerkorrektur vollständig: 100 %.'}
+  };
+  function renderIso(c){
+    const d=isoData[c];
+    document.getElementById('isoAcc').textContent=d.acc;
+    const rings=document.getElementById('isoRings'); rings.innerHTML='';
+    for(let i=0;i<d.n;i++){ const el=document.createElement('div'); el.className='iso-ring'; rings.appendChild(el); }
+    for(let i=0;i<d.extra;i++){ const el=document.createElement('div'); el.className='iso-ring extra'; rings.appendChild(el); }
+    document.getElementById('isoNote').innerHTML=d.note;
+  }
+  document.getElementById('isoPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#isoPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); renderIso(+b.dataset.c);
+  });
+  renderIso(1);
+
+  /* ---------- phase diagram ---------- */
+  const phc=document.getElementById('phaseCanvas'), phx=phc.getContext('2d');
+  let PHW=0,PHH=0, phWidthT=0.5, phAlpha=0.3, phLayer=1;
+  const widthSlider=document.getElementById('widthSlider'), alphaSlider=document.getElementById('alphaSlider'),
+        widthVal=document.getElementById('widthVal'), alphaVal=document.getElementById('alphaVal'), phaseVal=document.getElementById('phaseVal'),
+        phSg=document.getElementById('phSg'), phQ=document.getElementById('phQ'), phSgv=document.getElementById('phSgv'), phQv=document.getElementById('phQv'), phaseNote=document.getElementById('phaseNote');
+  function widthFromT(t){ return Math.pow(2, 5 + t*4); } // 32 .. 512
+  function tFromWidth(w){ return (Math.log2(w)-5)/4; }
+  function boundary(width){ return 0.18 + 0.15*Math.log2(width/32); } // 0.18 at 32 -> 0.78 at 512
+  function initPhase(){
+    PHW=phc.clientWidth; PHH=phc.clientHeight;
+    phc.width=PHW*dpr; phc.height=PHH*dpr; phx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function phaseInfo(){
+    const width=widthFromT(phWidthT);
+    const b=boundary(width);
+    let phase;
+    if(phAlpha>b+0.04) phase='Clock';
+    else if(phAlpha<b-0.04) phase='Pizza';
+    else phase='Hybrid / Grenze';
+    return {width,b,phase};
+  }
+  function drawPhase(){
+    if(!PHW) return;
+    phx.clearRect(0,0,PHW,PHH);
+    const info=phaseInfo();
+    const padL=62,padR=26,padT=38,padB=50;
+    const w=PHW-padL-padR, h=PHH-padT-padB;
+    const X=width=>padL+tFromWidth(width)*w;
+    const Y=alpha=>padT+h-alpha*h;
+    // region backgrounds
+    // pizza bottom
+    const grd=phx.createLinearGradient(0,padT+h,0,padT);
+    grd.addColorStop(0,'rgba(255,209,102,.10)'); grd.addColorStop(.5,'rgba(192,132,252,.06)'); grd.addColorStop(1,'rgba(110,231,249,.11)');
+    phx.fillStyle=grd; phx.fillRect(padL,padT,w,h);
+    // boundary curve
+    phx.beginPath();
+    for(let i=0;i<=100;i++){
+      const ww=widthFromT(i/100), bb=boundary(ww);
+      if(i===0) phx.moveTo(X(ww),Y(bb)); else phx.lineTo(X(ww),Y(bb));
+    }
+    phx.strokeStyle='rgba(255,255,255,.75)'; phx.lineWidth=2.2; phx.setLineDash([6,5]); phx.stroke(); phx.setLineDash([]);
+    // labels regions
+    phx.font='600 13px Fraunces, Georgia, serif';
+    phx.fillStyle='rgba(255,209,102,.9)'; phx.fillText('PIZZA · lineare Schichten dominieren', padL+18, Y(0.12));
+    phx.fillStyle='rgba(110,231,249,.9)'; phx.fillText('CLOCK · Attention dominiert', padL+w-240, Y(0.9));
+    // axes
+    phx.strokeStyle='rgba(255,255,255,.1)'; phx.lineWidth=1;
+    for(let g=0;g<=4;g++){ const y=Y(g/4); phx.beginPath(); phx.moveTo(padL,y); phx.lineTo(padL+w,y); phx.stroke(); }
+    phx.fillStyle='rgba(255,255,255,.35)'; phx.font='500 10px Inter, sans-serif';
+    [0,0.25,0.5,0.75,1].forEach(a=>{ phx.fillText(a.toFixed(2), padL-40, Y(a)+3); });
+    [32,64,128,256,512].forEach(ww=>{ phx.fillText(ww.toString(), X(ww)-10, padT+h+20); });
+    phx.fillStyle='rgba(255,255,255,.45)'; phx.font='600 11px Inter, sans-serif';
+    phx.fillText('Breite (log-Skala)', padL+w/2-50, PHH-14);
+    phx.save(); phx.translate(18,padT+h/2); phx.rotate(-Math.PI/2); phx.fillText('Attention-Rate α',0,0); phx.restore();
+    // grid vertical
+    [32,64,128,256,512].forEach(ww=>{ phx.strokeStyle='rgba(255,255,255,.05)'; phx.beginPath(); phx.moveTo(X(ww),padT); phx.lineTo(X(ww),padT+h); phx.stroke(); });
+    // non-circular note
+    phx.fillStyle='rgba(192,132,252,.65)'; phx.font='500 10px Inter, sans-serif';
+    phx.fillText('nicht-kreisförmige Lösungen häufiger bei tiefen Netzen & niedrigem α', padL+16, padT+h-14);
+    // current point
+    const px=X(info.width), py=Y(phAlpha);
+    const col=info.phase==='Clock'?'#6ee7f9':(info.phase==='Pizza'?'#ffd166':'#c084fc');
+    phx.beginPath(); phx.arc(px,py,16,0,6.283); phx.fillStyle='rgba(255,255,255,.08)'; phx.fill();
+    phx.beginPath(); phx.arc(px,py,7,0,6.283); phx.fillStyle=col; phx.shadowColor=col; phx.shadowBlur=20; phx.fill(); phx.shadowBlur=0;
+    // readouts
+    phaseVal.textContent=info.phase;
+    phaseVal.style.color=col;
+    widthVal.textContent=Math.round(info.width);
+    alphaVal.textContent=phAlpha.toFixed(2);
+    widthSlider.value=phWidthT; alphaSlider.value=phAlpha;
+    // meter estimates
+    let sg, q;
+    if(info.phase==='Clock'){ sg=0.33+0.12*(1-phAlpha); q=0.75+0.2*phAlpha; }
+    else if(info.phase==='Pizza'){ sg=0.90+0.09*(1-phAlpha); q=0.12+0.25*phAlpha; }
+    else { sg=0.66+0.15*Math.sin(phAlpha*10); q=0.48+0.1*Math.cos(phAlpha*9); }
+    sg=Math.max(0,Math.min(1,sg)); q=Math.max(0,Math.min(1,q));
+    phSg.style.width=(sg*100)+'%'; phQ.style.width=(q*100)+'%'; phSgv.textContent=Math.round(sg*100)+'%'; phQv.textContent=q.toFixed(2);
+
+    let note='';
+    if(info.phase==='Clock'){
+      note=`<b>Clock-Regime:</b> Bei α = ${phAlpha.toFixed(2)} ist die Attention stärker als die linearen Schichten. Multiplikation über Trigonometrie wird möglich; die Uhr gewinnt. Die Phasengrenze liegt hier bei α ≈ ${info.b.toFixed(2)}.`;
+    } else if(info.phase==='Pizza'){
+      note=`<b>Pizza-Regime:</b> Bei α = ${phAlpha.toFixed(2)} dominieren die linearen Schichten (plus ReLU). Absolutwert und Mittelpunktbildung sind billiger als Multiplikation; die Pizza gewinnt. Die Grenze liegt bei α ≈ ${info.b.toFixed(2)}.`;
+    } else {
+      note=`<b>Grenzbereich:</b> Nahe α ≈ ${info.b.toFixed(2)} können Clock- und Pizza-Komponenten koexistieren — manche Hauptkomponenten rechnen wie eine Uhr, andere wie eine Pizza. Der Übergang ist kontinuierlich, kein abruptes Entweder-oder.`;
+    }
+    if(phLayer>1) note += ` Bei ${phLayer} Layern sinkt der Anteil kreisförmiger Lösungen (Circularity ≥ 99.5 %) deutlich; nicht-kreisförmige Algorithmen werden wahrscheinlicher, Pizza bleibt aber beobachtbar.`;
+    phaseNote.innerHTML=note;
+  }
+  widthSlider.addEventListener('input',e=>{phWidthT=+e.target.value; drawPhase();});
+  alphaSlider.addEventListener('input',e=>{phAlpha=+e.target.value; drawPhase();});
+  document.getElementById('layerPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#layerPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); phLayer=+b.dataset.l; drawPhase();
+  });
+  phc.addEventListener('click',e=>{
+    const rect=phc.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*(PHW/rect.width), y=(e.clientY-rect.top)*(PHH/rect.height);
+    const padL=62,padR=26,padT=38,padB=50, w=PHW-padL-padR, h=PHH-padT-padB;
+    const t=Math.max(0,Math.min(1,(x-padL)/w));
+    const al=Math.max(0,Math.min(1,1-(y-padT)/h));
+    phWidthT=t; phAlpha=al; drawPhase();
+  });
+  initPhase(); drawPhase();
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initCircle(); drawCircle();
+      initHeat(); drawHeat();
+      initPhase(); drawPhase();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>
