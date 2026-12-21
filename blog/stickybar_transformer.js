@@ -495,12 +495,17 @@
 	function showBar() {
 		if (!barEl) createStickyBar();
 		barEl.style.display = 'flex';
-		void barEl.offsetHeight; // force reflow
-		barEl.style.opacity = '1';
-		barEl.style.transform = 'translateY(0)';
 		drawIdleLossChart();
 		positionTopButton();
 		positionChatWidgets();
+		// Two frames start the transition without forcing a synchronous layout
+		// of the whole lesson right when the bar first appears.
+		requestAnimationFrame(function () {
+			requestAnimationFrame(function () {
+				barEl.style.opacity = '1';
+				barEl.style.transform = 'translateY(0)';
+			});
+		});
 	}
 
 	/** Slide the bar out of view */

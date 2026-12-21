@@ -3270,6 +3270,11 @@
 	window.TMRawLab = {
 		init: init,
 		refresh: function () { scheduleRefresh(true); },
+		refreshLayerEoy: function () {
+			if (!state.data) return;
+			ensureLayerEoyPlots(state.data);
+			refreshOpenLayerEoy();
+		},
 		state: state,
 		readData: readData,
 		computeVoronoiCells: computeVoronoiCells,

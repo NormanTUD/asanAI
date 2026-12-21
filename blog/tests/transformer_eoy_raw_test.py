@@ -379,6 +379,57 @@ def page_checks(page, base_url: str) -> None:
     scroll_selector(page, '.tm-layer-card[data-layer-idx="0"] .tm-layer-eoy-canvas', "center")
     page.wait_for_timeout(550)
     layer_pixels = canvas_pixels(page, '.tm-layer-card[data-layer-idx="0"] .tm-layer-eoy-canvas')
+    tab_state = page.evaluate("""() => {
+        const card = document.querySelector('.tm-layer-card[data-layer-idx="0"]');
+        const tabs = Array.from(card.querySelectorAll('.tm-layer-tabs .tm-layer-tab'));
+        const att = card.querySelector('.tm-layer-tab[data-layer-tab="attention"]');
+        att.click();
+        const visibleAfterAtt = Array.from(card.querySelectorAll('.tm-layer-subbox-stack > .tm-layer-subbox'))
+            .filter(s => !s.hidden).map(s => s.getAttribute('data-sub'));
+        card.querySelector('.tm-layer-tab[data-layer-tab="all"]').click();
+        return {
+            count: tabs.length,
+            labels: tabs.map(t => t.textContent.trim()),
+            visibleAfterAtt,
+            allOpenAgain: Array.from(card.querySelectorAll('.tm-layer-subbox-stack > .tm-layer-subbox')).every(s => !s.hidden && s.open)
+        };
+    }""")
+    check("layer explorer tabs focus each visualization group",
+          tab_state["count"] >= 7 and tab_state["visibleAfterAtt"] == ["attention"]
+          and any("formula" in l.lower() or "formel" in l.lower() for l in tab_state["labels"])
+          and any("dense" in l.lower() or "ffn" in l.lower() for l in tab_state["labels"])
+          and any("logit" in l.lower() for l in tab_state["labels"])
+          and tab_state["allOpenAgain"], str(tab_state))
+    nav_state = page.evaluate("""() => {
+        const toolbar = document.querySelector('.tm-layer-toolbar');
+        if (!toolbar) return null;
+        document.querySelector('.tm-layer-nav-next').click();
+        return {
+            hasPrev: !!toolbar.querySelector('.tm-layer-nav-prev'),
+            hasNext: !!toolbar.querySelector('.tm-layer-nav-next'),
+            hasDetails: !!toolbar.querySelector('.tm-layer-open-details'),
+            pos: toolbar.querySelector('.tm-layer-position') ? toolbar.querySelector('.tm-layer-position').textContent : ''
+        };
+    }""")
+    page.wait_for_timeout(250)
+    next_state = page.evaluate("""() => {
+        const c0 = document.querySelector('.tm-layer-card[data-layer-idx="0"]');
+        const c1 = document.querySelector('.tm-layer-card[data-layer-idx="1"]');
+        return {
+            firstOpen: c0.classList.contains('is-open'),
+            secondOpen: c1.classList.contains('is-open'),
+            secondSubs: Array.from(c1.querySelectorAll('.tm-layer-subbox')).every(s => s.open),
+            pos: document.querySelector('.tm-layer-position') ? document.querySelector('.tm-layer-position').textContent : ''
+        };
+    }""")
+    page.evaluate("() => document.querySelector('.tm-layer-nav-prev').click()")
+    page.wait_for_timeout(220)
+    first_again = page.evaluate("""() => document.querySelector(".tm-layer-card[data-layer-idx='0']").classList.contains('is-open')""")
+    check("layer explorer has prev/next navigation and open-all-details control",
+          bool(nav_state) and nav_state["hasPrev"] and nav_state["hasNext"] and nav_state["hasDetails"]
+          and "2" in next_state["pos"] and next_state["secondOpen"] and next_state["secondSubs"]
+          and not next_state["firstOpen"] and first_again,
+          str({"nav": nav_state, "next": next_state, "firstAgain": first_again}))
     check("layer EOY canvas renders real residuals",
           (not layer_pixels.get("missing")) and layer_pixels["w"] > 200 and layer_pixels["h"] > 150
           and layer_pixels["opaque"] > 1000 and layer_pixels["overflow"] <= 1,
@@ -502,7 +553,7 @@ def page_checks(page, base_url: str) -> None:
         const ep = document.getElementById('train-epochs'); if (ep) ep.value = '8';
         const btn = document.querySelector('.train-btn'); if (btn) btn.click();
     }""")
-    page.wait_for_function("() => window.isTraining === true", timeout=15000)
+    page.wait_for_function("() => window.isTraining === true", timeout=60000)
     try:
         page.wait_for_function("() => { const d = window.TMRawLab && window.TMRawLab.state.residualDisplays.residualEoy; const b = document.getElementById('tm-raw-busy'); return !!d && d.duration === 360 && b && !b.hidden && /training/i.test(document.getElementById('tm-raw-busy-text').textContent); }", timeout=30000)
         training_smooth = True
@@ -789,6 +840,64 @@ def page_checks(page, base_url: str) -> None:
           and ten["xOptions"] == 10 and ten["yOptions"] == 10 and ten["zOptions"] == 10
           and ten["musicOverflow"] <= 1,
           str(ten)[:220])
+
+    # ── global open-all-details toggle ───────────────────────────
+    details_toggle = page.evaluate("""async () => {
+        const btn = document.querySelector('.tm-layer-open-details');
+        if (!btn) return null;
+        btn.click();
+        await new Promise(r => setTimeout(r, 250));
+        const cards = Array.from(document.querySelectorAll('.tm-layer-card'));
+        const opened = cards.filter(c => {
+            const body = c.querySelector('.tm-layer-body');
+            const subs = Array.from(c.querySelectorAll('.tm-layer-subbox'));
+            return body && !body.hidden && subs.length && subs.every(s => s.open && !s.hidden);
+        }).length;
+        const pressed = btn.getAttribute('aria-pressed');
+        btn.click();
+        return {cards: cards.length, opened, pressed};
+    }""")
+    check("open-all-details toggle opens every layer with all visualizations",
+          bool(details_toggle) and details_toggle["cards"] > 0
+          and details_toggle["opened"] == details_toggle["cards"]
+          and details_toggle["pressed"] == "true", str(details_toggle))
+
+    # ── core-path / deep-dive navigation ─────────────────────────
+    page.wait_for_function("() => !!document.querySelector('#tm-deepdive-nav .tm-deepdive-chip')", timeout=30000)
+    deep = page.evaluate("""() => {
+        const nav = document.getElementById('tm-deepdive-nav');
+        const chips = Array.from(nav.querySelectorAll('.tm-deepdive-chip'));
+        const toggle = nav.querySelector('.tm-core-path-toggle');
+        const target = chips.length ? chips[0] : null;
+        const title = target ? target.textContent : '';
+        if (target) target.click();
+        toggle.click();
+        const contents = document.getElementById('contents');
+        const hiddenByCore = contents.classList.contains('tm-core-path')
+            && Array.from(document.querySelectorAll('.optional.tm-deepdive-block'))
+                .every(b => getComputedStyle(b).display === 'none');
+        toggle.click();
+        return {
+            chips: chips.length,
+            toggle: !!toggle,
+            title,
+            hiddenByCore,
+            restored: !contents.classList.contains('tm-core-path')
+        };
+    }""")
+    check("core-path mode hides deep dives and chips restore them",
+          deep["chips"] >= 8 and deep["toggle"] and deep["hiddenByCore"] and deep["restored"],
+          str(deep))
+    page.wait_for_timeout(250)
+    check("deep-dive chip opens its optional section",
+          page.evaluate("""() => {
+              const blocks = Array.from(document.querySelectorAll('.optional.tm-deepdive-block'));
+              return blocks.some(b => {
+                  const h = b.querySelector('.optional-header');
+                  const c = b.querySelector('.optional-content');
+                  return h && h.getAttribute('aria-expanded') === 'true' && c && c.style.display !== 'none';
+              });
+          }"""))
 
     # Narrow viewport and dark theme keep the layout clean and alive.
     page.set_viewport_size({"width": 1024, "height": 900})

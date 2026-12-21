@@ -315,9 +315,6 @@ function _crossfadeRenderedMath(el, oldMaths) {
 }
 
 function _finishRenderedMath(el, oldMaths) {
-	if (el.querySelector && el.querySelector('math.tml-display, math[display="block"]')) {
-		ensureDisplayMathScrollable(el);
-	}
 	_rememberRenderedMath(el);
 	_crossfadeRenderedMath(el, oldMaths);
 }
@@ -447,9 +444,15 @@ function ensureDisplayMathScrollable(root) {
 		if (m.dataset.mathScrollReady === '1') continue;
 		if (!m.isConnected) continue;
 		if (m.closest('.lp-overlay')) continue;
-		if (m.clientWidth === 0) continue;
+		const clientWidth = m.clientWidth;
+		if (clientWidth === 0) continue;
 		const scrollWidth = m.scrollWidth;
-		if (scrollWidth <= m.clientWidth + 1) continue;
+		if (scrollWidth <= clientWidth + 1) {
+			// Remember non-overflowing equations too; otherwise every render
+			// pass re-reads layout for every display equation on the page.
+			m.dataset.mathScrollReady = '1';
+			continue;
+		}
 		pending.push({ m: m, width: scrollWidth, needsScroller: !_hasOverflowingScrollerAbove(m) });
 	}
 	for (const item of pending) {
@@ -467,8 +470,28 @@ function ensureDisplayMathScrollable(root) {
 	}
 }
 
+const _displayMathScrollQueue = new Set();
+let _displayMathScrollTimer = 0;
+function _flushDisplayMathScrollQueue() {
+	_displayMathScrollTimer = 0;
+	const roots = Array.from(_displayMathScrollQueue);
+	_displayMathScrollQueue.clear();
+	roots.forEach(function (root) { ensureDisplayMathScrollable(root); });
+}
+function scheduleDisplayMathScrollable(root) {
+	if (!root) root = document;
+	_displayMathScrollQueue.add(root.nodeType === 1 ? root : document);
+	if (_displayMathScrollTimer) return;
+	// Run after the current render/paint has settled instead of forcing a
+	// synchronous layout of the whole lesson inside the render pass.
+	_displayMathScrollTimer = setTimeout(_flushDisplayMathScrollQueue, 80);
+}
+window.MNMath = window.MNMath || {};
+window.MNMath.scheduleDisplayMathScrollable = scheduleDisplayMathScrollable;
+window.MNMath.ensureDisplayMathScrollable = ensureDisplayMathScrollable;
+
 window.addEventListener('blogPostLoadComplete', function () {
-	ensureDisplayMathScrollable(document);
+	scheduleDisplayMathScrollable(document);
 });
 
 function _fixMathInElement(el) {
@@ -637,6 +660,7 @@ const _temmlObserver = new IntersectionObserver((entries) => {
                     el.setAttribute('data-math-rendered', 'true');
                 }
                 _finishRenderedMath(el, oldMaths);
+                scheduleDisplayMathScrollable(el);
             }
             _temmlObserver.unobserve(el);
         }
@@ -1348,7 +1372,7 @@ function render_temml(root) {
 
 	/* Wide equations: make sure each overflowing display math has a real
 	   horizontal scroller (see ensureDisplayMathScrollable). */
-	ensureDisplayMathScrollable(scope);
+	scheduleDisplayMathScrollable(scope);
 
 	/* ═══════════════════════════════════════════════════════════════
 	   LIVE UPDATE CHECK  (every render pass)

@@ -5204,16 +5204,21 @@
 
 	function resizeCharts() {
 		if (window.Plotly && Plotly.Plots) {
+			var visiblePlots = [];
 			document.querySelectorAll(".js-plotly-plot").forEach(function (el) {
-				if (!el.getClientRects().length) return;
+				if (el.getClientRects().length) visiblePlots.push(el);
+			});
+			visiblePlots.forEach(function (el) {
 				try { Plotly.Plots.resize(el); } catch (e) { /* hidden or lost WebGL context */ }
 			});
 		}
 		if (window.echarts) {
+			var charts = [];
 			document.querySelectorAll("[id$='-plot'], [id$='-space']").forEach(function (el) {
 				var chart = echarts.getInstanceByDom(el);
-				if (chart) chart.resize();
+				if (chart) charts.push(chart);
 			});
+			charts.forEach(function (chart) { chart.resize(); });
 		}
 	}
 	function moveLiveView(id, step, removeSelector) {

@@ -2094,3 +2094,90 @@ html.dark [id^="head-content-"] {
 html.dark .tm-tda-step > summary {
 	color: var(--tm-petrol, #5c9baf) !important;
 }
+
+/* Layer explorer: toolbar navigation and per-layer view tabs. */
+.tm-layer-toolbar {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.tm-layer-toolbar button {
+	min-height: 34px;
+}
+.tm-layer-nav-btn,
+.tm-layer-open-details {
+	border: 1px solid var(--tm-line, var(--mn-border, #cbd5e1));
+	background: var(--tm-card, var(--mn-surface, #ffffff));
+	color: var(--tm-petrol, var(--mn-accent, #004b6f));
+	font: 600 0.78rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	padding: 7px 12px;
+	cursor: pointer;
+	border-radius: 6px;
+}
+.tm-layer-nav-btn:disabled {
+	opacity: 0.42;
+	cursor: not-allowed;
+}
+.tm-layer-nav-btn:not(:disabled):hover,
+.tm-layer-open-details:hover,
+.tm-layer-open-details:focus-visible {
+	border-color: var(--tm-green, var(--mn-emerald, #63a44b));
+	outline: none;
+}
+.tm-layer-open-details[aria-pressed="true"] {
+	background: var(--tm-paper-2, var(--mn-bg-subtle, #f8fafc));
+	border-color: var(--tm-green, var(--mn-emerald, #63a44b));
+}
+.tm-layer-position {
+	font: 600 0.78rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	color: var(--tm-muted, var(--mn-text-muted, #627476));
+	white-space: nowrap;
+	padding: 0 2px;
+}
+.tm-layer-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 0 0 10px;
+	border-bottom: 1px solid var(--tm-line, var(--mn-border, #cbd5e1));
+}
+.tm-layer-tab {
+	appearance: none;
+	border: 1px solid var(--tm-line, var(--mn-border, #cbd5e1));
+	border-radius: 999px;
+	background: var(--tm-card, var(--mn-surface, #ffffff));
+	color: var(--tm-ink-soft, var(--mn-text-secondary, #2c464d));
+	font: 600 0.74rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	padding: 5px 10px;
+	min-height: 30px;
+	cursor: pointer;
+}
+.tm-layer-tab:hover,
+.tm-layer-tab:focus-visible {
+	border-color: var(--tm-blue, var(--mn-accent, #1275ac));
+	outline: none;
+}
+.tm-layer-tab.is-active {
+	background: var(--tm-petrol, var(--mn-accent, #004b6f));
+	border-color: var(--tm-petrol, var(--mn-accent, #004b6f));
+	color: #fff;
+}
+@media (max-width: 760px) {
+	.tm-layer-toolbar {
+		justify-content: flex-start;
+	}
+	.tm-layer-tabs {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		padding-bottom: 8px;
+	}
+	.tm-layer-tab {
+		flex: 0 0 auto;
+		min-height: 36px;
+	}
+	.tm-layer-toolbar button {
+		min-height: 38px;
+	}
+}

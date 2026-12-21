@@ -3387,7 +3387,11 @@ function _runFullTransformerVisualization(payload) {
 	} finally {
 		window.__tmCollectLayerTrace = false;
 	}
-	if (typeof ensureDisplayMathScrollable === 'function') ensureDisplayMathScrollable(document);
+	if (window.MNMath && typeof window.MNMath.scheduleDisplayMathScrollable === 'function') {
+		window.MNMath.scheduleDisplayMathScrollable(document);
+	} else if (typeof ensureDisplayMathScrollable === 'function') {
+		ensureDisplayMathScrollable(document);
+	}
 	window.__tmFullVizLoaded = true;
 	window.dispatchEvent(new CustomEvent("tm:transformer-data"));
 }
@@ -3521,24 +3525,24 @@ function renderForwardPassOrPlaceholder(tokensWithPositional, knownTokens, h0, w
 }
 
 function forceRerenderVisibleMigrationPlots() {
+	// Read all viewport rects first; rendering one plot mutates the DOM and
+	// would otherwise make the next isElementInViewport() force a layout.
+	const visible = [];
 	transformerLabVisMigrationDataRegistry.forEach((data, id) => {
-		// A queued lazy render will run on its own; only training needs the
-		// synchronous redraw here.
 		if (!window.isTraining && (data.rendered || data._tmScheduled)) return;
-		// During training, always re-render visible plots
-		// regardless of the rendered flag
 		if (!data.rendered || window.isTraining) {
 			const el = document.getElementById(id);
 			const openSub = el && el.closest('.tm-layer-subbox[open]');
-			if (el && (isElementInViewport(el) || (window.isTraining && openSub))) {
-				render_migration_logic(
-					id, data.tokens, data.start_h, data.end_h,
-					data.layerNum, data.d_model, data.h_after,
-					data.tokenStrings
-				);
-				data.rendered = true;
-			}
+			if (el && (isElementInViewport(el) || (window.isTraining && openSub))) visible.push([id, data]);
 		}
+	});
+	visible.forEach(([id, data]) => {
+		render_migration_logic(
+			id, data.tokens, data.start_h, data.end_h,
+			data.layerNum, data.d_model, data.h_after,
+			data.tokenStrings
+		);
+		data.rendered = true;
 	});
 }
 
@@ -8973,9 +8977,127 @@ function setLayerCardsOpen(container, open) {
 		if (head) head.setAttribute('aria-expanded', String(open));
 		if (preview) preview.setAttribute('aria-expanded', String(open));
 		card.classList.toggle('is-open', open);
-		card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) { sub.open = !!open; });
+		if (open) applyLayerTab(card, card.dataset.layerTab || 'all');
+		else card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) { sub.open = false; });
 	});
 	updateLayerCollapseAllLabel(container);
+	updateLayerOpenAllDetailsLabel(container);
+	updateLayerNav(container);
+}
+
+function _refreshOpenLayerEoyPlots() {
+	const run = function () {
+		if (window.TMRawLab && typeof window.TMRawLab.refreshLayerEoy === "function") {
+			try { window.TMRawLab.refreshLayerEoy(); } catch (e) { /* ignore */ }
+		}
+	};
+	setTimeout(run, 60);
+	setTimeout(run, 320);
+}
+
+function _layerTabMatches(tab, kind) {
+	if (tab === 'all') return true;
+	if (tab === 'overview') return kind === 'migration' || kind === 'residual-eoy';
+	if (tab === 'attention') return kind === 'attention';
+	if (tab === 'ffn') return kind === 'ffn';
+	if (tab === 'formulas') return kind === 'attention' || kind === 'ffn';
+	if (tab === 'residual') return kind === 'residual-eoy';
+	if (tab === 'logit') return kind === 'migration';
+	return true;
+}
+
+function applyLayerTab(card, tab) {
+	if (!card) return;
+	tab = tab || 'all';
+	card.dataset.layerTab = tab;
+	const body = card.querySelector('.tm-layer-body');
+	if (!body) return;
+	body.querySelectorAll('.tm-layer-tabs .tm-layer-tab').forEach(function (btn) {
+		const active = btn.getAttribute('data-layer-tab') === tab;
+		btn.classList.toggle('is-active', active);
+		btn.setAttribute('aria-selected', active ? 'true' : 'false');
+	});
+	const stack = body.querySelector('.tm-layer-subbox-stack') || body;
+	stack.querySelectorAll(':scope > .tm-layer-subbox').forEach(function (sub) {
+		const show = _layerTabMatches(tab, sub.getAttribute('data-sub'));
+		sub.hidden = !show;
+		if (show) sub.open = true;
+	});
+	const logit = card.querySelector('.tm-logit-subbox');
+	if (logit) {
+		const showLogit = tab === 'all' || tab === 'logit';
+		logit.hidden = !showLogit;
+		if (showLogit) logit.open = true;
+	}
+	const container = card.closest('#ffn-equations-container') || document;
+	if (typeof updateLayerOpenAllDetailsLabel === 'function') updateLayerOpenAllDetailsLabel(container);
+	if (card.classList.contains('is-open') && (tab === 'all' || tab === 'residual')) _refreshOpenLayerEoyPlots();
+}
+
+function updateLayerNav(container) {
+	if (!container) return;
+	const cards = _layerCards(container);
+	const pos = container.querySelector('.tm-layer-position');
+	const prev = container.querySelector('.tm-layer-nav-prev');
+	const next = container.querySelector('.tm-layer-nav-next');
+	if (!cards.length) return;
+	let idx = -1;
+	cards.forEach(function (card, i) { if (_layerCardIsOpen(card)) idx = i; });
+	if (idx < 0 && typeof container._tmCurrentLayer === 'number') idx = Math.min(cards.length - 1, Math.max(0, container._tmCurrentLayer));
+	if (idx < 0) idx = 0;
+	const isDe = !!(window.TM && TM.lang && TM.lang() === 'de');
+	if (pos) pos.textContent = (isDe ? 'Schicht ' : 'Layer ') + (idx + 1) + ' / ' + cards.length;
+	if (prev) prev.disabled = idx <= 0;
+	if (next) next.disabled = idx >= cards.length - 1;
+}
+
+function updateLayerOpenAllDetailsLabel(container) {
+	if (!container) return;
+	const btn = container.querySelector('.tm-layer-open-details');
+	if (!btn) return;
+	const cards = _layerCards(container);
+	const allOpen = cards.length > 0 && cards.every(function (card) {
+		const body = card.querySelector('.tm-layer-body');
+		if (!body || body.hidden) return false;
+		const subs = card.querySelectorAll('.tm-layer-subbox');
+		return subs.length > 0 && Array.from(subs).every(function (sub) { return sub.open; });
+	});
+	const isDe = !!(window.TM && TM.lang && TM.lang() === 'de');
+	btn.setAttribute('aria-pressed', allOpen ? 'true' : 'false');
+	btn.textContent = allOpen
+		? (isDe ? 'Alle Details schließen' : 'Close all details')
+		: (isDe ? 'Alle Details öffnen' : 'Open all details');
+}
+
+function focusLayerCard(container, index) {
+	const cards = _layerCards(container);
+	if (!cards.length) return;
+	index = Math.max(0, Math.min(cards.length - 1, index));
+	const target = cards[index];
+	cards.forEach(function (card) {
+		const body = card.querySelector('.tm-layer-body');
+		const head = card.querySelector('.tm-layer-head');
+		const preview = card.querySelector('.tm-layer-preview');
+		if (card === target) return;
+		if (body) body.hidden = true;
+		if (head) head.setAttribute('aria-expanded', 'false');
+		if (preview) preview.setAttribute('aria-expanded', 'false');
+		card.classList.remove('is-open');
+	});
+	const body = target.querySelector('.tm-layer-body');
+	const head = target.querySelector('.tm-layer-head');
+	const preview = target.querySelector('.tm-layer-preview');
+	if (body) body.hidden = false;
+	if (head) head.setAttribute('aria-expanded', 'true');
+	if (preview) preview.setAttribute('aria-expanded', 'true');
+	target.classList.add('is-open');
+	container._tmCurrentLayer = index;
+	applyLayerTab(target, target.dataset.layerTab || 'all');
+	_refreshOpenLayerEoyPlots();
+	updateLayerNav(container);
+	updateLayerCollapseAllLabel(container);
+	updateLayerOpenAllDetailsLabel(container);
+	try { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { target.scrollIntoView(); }
 }
 
 function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
@@ -8997,6 +9119,62 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 	if (!container.querySelector('.tm-layer-toolbar')) {
 		const toolbar = document.createElement('div');
 		toolbar.className = 'tm-layer-toolbar';
+		const prev = document.createElement('button');
+		prev.type = 'button';
+		prev.className = 'tm-layer-nav-btn tm-layer-nav-prev';
+		prev.textContent = isDe ? '← Vorige Schicht' : '← Previous layer';
+		prev.addEventListener('click', function () {
+			const cards = _layerCards(container);
+			let idx = -1;
+			cards.forEach(function (card, i) { if (_layerCardIsOpen(card)) idx = i; });
+			if (idx < 0) idx = typeof container._tmCurrentLayer === 'number' ? container._tmCurrentLayer : 0;
+			focusLayerCard(container, idx - 1);
+		});
+		const position = document.createElement('span');
+		position.className = 'tm-layer-position';
+		position.setAttribute('aria-live', 'polite');
+		const next = document.createElement('button');
+		next.type = 'button';
+		next.className = 'tm-layer-nav-btn tm-layer-nav-next';
+		next.textContent = isDe ? 'Nächste Schicht →' : 'Next layer →';
+		next.addEventListener('click', function () {
+			const cards = _layerCards(container);
+			let idx = -1;
+			cards.forEach(function (card, i) { if (_layerCardIsOpen(card)) idx = i; });
+			if (idx < 0) idx = typeof container._tmCurrentLayer === 'number' ? container._tmCurrentLayer : -1;
+			focusLayerCard(container, idx + 1);
+		});
+		const detailsBtn = document.createElement('button');
+		detailsBtn.type = 'button';
+		detailsBtn.className = 'tm-layer-open-details';
+		detailsBtn.setAttribute('aria-pressed', 'false');
+		detailsBtn.textContent = isDe ? 'Alle Details öffnen' : 'Open all details';
+		detailsBtn.addEventListener('click', function () {
+			const cards = _layerCards(container);
+			if (!cards.length) return;
+			const allOpen = cards.every(function (card) {
+				const body = card.querySelector('.tm-layer-body');
+				const subs = card.querySelectorAll('.tm-layer-subbox');
+				return body && !body.hidden && subs.length > 0 && Array.from(subs).every(function (sub) { return sub.open; });
+			});
+			if (allOpen) {
+				cards.forEach(function (card) {
+					card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) { sub.open = false; });
+				});
+			} else {
+				cards.forEach(function (card, i) {
+					const body = card.querySelector('.tm-layer-body');
+					if (body) body.hidden = false;
+					card.classList.add('is-open');
+					applyLayerTab(card, 'all');
+					container._tmCurrentLayer = i;
+				});
+				_refreshOpenLayerEoyPlots();
+			}
+			updateLayerCollapseAllLabel(container);
+			updateLayerOpenAllDetailsLabel(container);
+			updateLayerNav(container);
+		});
 		const collapseAll = document.createElement('button');
 		collapseAll.type = 'button';
 		collapseAll.className = 'tm-layer-collapse-all';
@@ -9005,6 +9183,10 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 			const anyOpen = _layerCards(container).some(_layerCardIsOpen);
 			setLayerCardsOpen(container, !anyOpen);
 		});
+		toolbar.appendChild(prev);
+		toolbar.appendChild(position);
+		toolbar.appendChild(next);
+		toolbar.appendChild(detailsBtn);
 		toolbar.appendChild(collapseAll);
 		container.insertBefore(toolbar, stack);
 	}
@@ -9045,7 +9227,16 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 	const body = document.createElement('div');
 	body.className = 'tm-layer-body';
 	body.hidden = true;
-	body.innerHTML = `<div class="tm-layer-subbox-stack">
+	const tabsHtml = `<div class="tm-layer-tabs" role="tablist" aria-label="${isDe ? 'Ansichten dieser Schicht' : 'Views of this layer'}">
+		<button type="button" role="tab" class="tm-layer-tab is-active" data-layer-tab="all" aria-selected="true">${isDe ? 'Alle' : 'All'}</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="overview" aria-selected="false">${isDe ? 'Übersicht' : 'Overview'}</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="attention" aria-selected="false">Attention</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="ffn" aria-selected="false">${isDe ? 'FFN / Dense' : 'FFN / Dense'}</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="formulas" aria-selected="false">${isDe ? 'Formeln' : 'Formulas'}</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="residual" aria-selected="false">Residual</button>
+		<button type="button" role="tab" class="tm-layer-tab" data-layer-tab="logit" aria-selected="false">Logit-Lens</button>
+	</div>`;
+	body.innerHTML = tabsHtml + `<div class="tm-layer-subbox-stack">
 	${migration}
 	<details class="tm-layer-subbox" data-sub="attention">
 		<summary>Attention</summary>
@@ -9183,8 +9374,14 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 		head.setAttribute('aria-expanded', String(open));
 		preview.setAttribute('aria-expanded', String(open));
 		card.classList.toggle('is-open', open);
-		if (open) openCardSubboxes();
+		if (open) {
+			applyLayerTab(card, card.dataset.layerTab || 'all');
+			container._tmCurrentLayer = layerIndex;
+			_refreshOpenLayerEoyPlots();
+		}
 		updateLayerCollapseAllLabel(container);
+		updateLayerOpenAllDetailsLabel(container);
+		updateLayerNav(container);
 	}
 	head.addEventListener('click', toggleCard);
 	preview.addEventListener('click', function (event) {
@@ -9227,8 +9424,15 @@ function ensureUnifiedLayerContainer(layerIndex, n_layers, containerId) {
 			else render();
 		});
 	});
+	body.querySelectorAll('.tm-layer-tabs .tm-layer-tab').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			applyLayerTab(card, btn.getAttribute('data-layer-tab'));
+		});
+	});
 	stack.appendChild(card);
 	updateLayerCollapseAllLabel(container);
+	updateLayerOpenAllDetailsLabel(container);
+	updateLayerNav(container);
 }
 
 function renderLayerMigration(layerIdx) {
@@ -9267,10 +9471,13 @@ function openUnifiedLayer(layerIdx) {
 	if (body) body.hidden = false;
 	if (head) head.setAttribute('aria-expanded', 'true');
 	card.classList.add('is-open');
-	card.querySelectorAll('.tm-layer-subbox').forEach(function (sub) {
-		if (!sub.open) sub.open = true;
-	});
-	updateLayerCollapseAllLabel(card.closest('#ffn-equations-container') || document);
+	applyLayerTab(card, card.dataset.layerTab || 'all');
+	_refreshOpenLayerEoyPlots();
+	const container = card.closest('#ffn-equations-container') || document;
+	if (container && container !== document) container._tmCurrentLayer = layerIdx;
+	updateLayerCollapseAllLabel(container);
+	updateLayerOpenAllDetailsLabel(container);
+	updateLayerNav(container);
 }
 
 window.showUnifiedLayer = function (layerIdx) {

@@ -921,3 +921,85 @@ html #contents .tm-hyper-body .md p {
 	border-color: var(--mn-accent, #1275ac);
 	color: var(--mn-accent, #1275ac);
 }
+
+/* Core-path filter + deep-dive chips. */
+.tm-deepdive-nav {
+	margin: 8px 0 14px;
+	padding: 9px 10px;
+	border: 1px solid var(--mn-border, #cbd5e1);
+	border-radius: 8px;
+	background: var(--mn-surface, #ffffff);
+}
+.tm-deepdive-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.tm-deepdive-label {
+	font: 700 0.72rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--mn-text-muted, #64748b);
+}
+.tm-core-path-toggle {
+	border: 1px solid var(--mn-border, #cbd5e1);
+	border-radius: 999px;
+	background: var(--mn-surface, #ffffff);
+	color: var(--mn-text, #0f172a);
+	font: 600 0.74rem/1.2 "Barlow", "Open Sans", system-ui, sans-serif;
+	padding: 5px 11px;
+	min-height: 32px;
+	cursor: pointer;
+}
+.tm-core-path-toggle[aria-pressed="true"] {
+	background: var(--mn-accent, #1275ac);
+	border-color: var(--mn-accent, #1275ac);
+	color: #fff;
+}
+.tm-deepdive-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px 6px;
+	margin-top: 8px;
+	max-height: 92px;
+	overflow-y: auto;
+}
+.tm-deepdive-chip {
+	max-width: 220px;
+	border: 1px solid var(--mn-border, #cbd5e1);
+	border-radius: 999px;
+	background: var(--mn-bg-subtle, #f8fafc);
+	color: var(--mn-text, #0f172a);
+	font: 600 0.72rem/1.2 "Open Sans", system-ui, sans-serif;
+	padding: 4px 8px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tm-deepdive-chip:hover,
+.tm-deepdive-chip:focus-visible {
+	border-color: var(--mn-accent, #1275ac);
+	color: var(--mn-accent, #1275ac);
+	outline: none;
+}
+#contents.tm-core-path .optional.tm-deepdive-block {
+	display: none !important;
+}
+@media (max-width: 760px) {
+	.tm-deepdive-chips {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+		max-height: none;
+		-webkit-overflow-scrolling: touch;
+		padding-bottom: 4px;
+	}
+	.tm-deepdive-chip {
+		flex: 0 0 auto;
+		min-height: 36px;
+	}
+	.tm-core-path-toggle { min-height: 38px; }
+}
