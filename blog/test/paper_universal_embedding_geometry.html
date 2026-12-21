@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Geometrie der Bedeutung — vec2vec & die universelle Embedding-Struktur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a10; --bg2:#0a121c; --panel:rgba(14,28,38,.62); --line:rgba(255,255,255,.10);
+  --ink:#eef8f5; --muted:#98b0b4; --dim:#63787f;
+  --mint:#5ef2c2; --blue:#5aa9ff; --magenta:#ff6bd6; --amber:#ffc857; --red:#ff7a7a;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',monospace;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(94,242,194,.28)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--mint),var(--blue),var(--magenta));box-shadow:0 0 18px rgba(94,242,194,.6)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--mint)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,transparent 0%,rgba(5,10,16,.38) 50%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--mint);border:1px solid rgba(94,242,194,.28);background:rgba(94,242,194,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,8.4vw,114px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:980px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--mint) 5%,var(--blue) 50%,var(--magenta) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(90,169,255,.22))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#c3d7d7;max-width:640px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--mint),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--mint);border:1px solid rgba(94,242,194,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:900px}
+h2 em{font-style:italic;color:var(--mint);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:710px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(20,36,48,.74),rgba(7,14,22,.76));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(94,242,194,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#06191a;background:var(--mint);border-color:var(--mint);font-weight:600;box-shadow:0 0 24px rgba(94,242,194,.24)}
+.callout{border-left:2px solid var(--mint);padding:14px 18px;background:rgba(94,242,194,.055);border-radius:0 14px 14px 0;color:#d5e7e4;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--mint)}
+.callout.blue{border-color:var(--blue);background:rgba(90,169,255,.06)} .callout.blue b{color:var(--blue)}
+.callout.magenta{border-color:var(--magenta);background:rgba(255,107,214,.06)} .callout.magenta b{color:var(--magenta)}
+.callout.amber{border-color:var(--amber);background:rgba(255,200,87,.06)} .callout.amber b{color:var(--amber)}
+.callout.red{border-color:var(--red);background:rgba(255,122,122,.06)} .callout.red b{color:var(--red)}
+.lab{background:linear-gradient(160deg,rgba(13,28,38,.84),rgba(5,11,18,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:500px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:42px;line-height:1;color:var(--mint);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(94,242,194,.3)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--mint);cursor:grab;box-shadow:0 0 0 5px rgba(94,242,194,.15),0 0 18px rgba(94,242,194,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--mint);cursor:grab;box-shadow:0 0 0 5px rgba(94,242,194,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--mint);color:var(--mint)}
+.btn.primary{background:var(--mint);color:#06191a;border-color:var(--mint);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(15px,1.9vw,20px);line-height:1.7;color:#eef8f5}
+.formula .boxed{display:inline-block;border:1px solid rgba(94,242,194,.32);background:rgba(94,242,194,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+/* hero */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:13%;z-index:5;background:rgba(5,11,18,.68);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:300px}
+.eq-float .eq{font-family:var(--serif);font-size:19px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* toy lab */
+#toyCanvas{width:100%;height:420px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(20,52,64,.34),rgba(5,10,16,.62));border:1px solid rgba(255,255,255,.06)}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.metric{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:rgba(255,255,255,.025)}
+.metric .l{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.metric .v{font-family:var(--serif);font-size:28px;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.legend{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.025)}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* architecture */
+.arch-wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;margin-top:18px}
+#archSvg{width:100%;height:auto;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.06);border-radius:18px}
+#archSvg .box{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.16);stroke-width:1.2;transition:.3s}
+#archSvg .box.acc{fill:rgba(94,242,194,.08);stroke:rgba(94,242,194,.5)}
+#archSvg .box.core{fill:rgba(90,169,255,.10);stroke:rgba(90,169,255,.55)}
+#archSvg .box.gold{fill:rgba(255,200,87,.09);stroke:rgba(255,200,87,.5)}
+#archSvg .box.disc{fill:rgba(255,107,214,.06);stroke:rgba(255,107,214,.42);stroke-dasharray:4 3}
+#archSvg .path{fill:none;stroke:rgba(255,255,255,.26);stroke-width:1.8;transition:.3s;marker-end:url(#arrow);}
+#archSvg .path.fb{stroke-dasharray:5 4;marker-end:none;}
+#archSvg .lbl{fill:rgba(255,255,255,.72);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;text-anchor:middle}
+#archSvg .sub{fill:rgba(255,255,255,.4);font-family:'Inter',sans-serif;font-size:9.5px;text-anchor:middle}
+#archSvg [data-parts].hot .box, #archSvg .box.hot{filter:drop-shadow(0 0 12px rgba(94,242,194,.7));stroke:var(--mint);stroke-width:2.2}
+#archSvg .path.hot{stroke:var(--mint);stroke-width:2.8;filter:drop-shadow(0 0 8px rgba(94,242,194,.7))}
+#archSvg .box.disc.hot{stroke:var(--magenta);filter:drop-shadow(0 0 12px rgba(255,107,214,.7))}
+.loss-info{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.022);display:flex;flex-direction:column;justify-content:center;min-height:260px}
+.loss-info h4{font-family:var(--serif);font-size:23px;margin-bottom:8px;color:#fff}
+.loss-info p{font-size:13.5px;color:var(--muted)}
+.loss-info .fl{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--mint);line-height:1.6;word-break:break-word}
+/* results */
+.pair-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.res-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.res-card{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.025);position:relative;transition:.3s}
+.res-card.win{border-color:rgba(94,242,194,.5);background:rgba(94,242,194,.055);box-shadow:0 0 36px rgba(94,242,194,.08)}
+.res-card .who{font-family:var(--serif);font-size:21px;margin-bottom:2px}
+.res-card .desc{font-size:11px;color:var(--dim);margin-bottom:12px;min-height:30px}
+.rrow{margin-top:11px}
+.rrow .top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--muted);margin-bottom:4px}
+.rrow .top b{font-family:var(--serif);font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rrow .track{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rrow .fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+/* security */
+.leak-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.leak{border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(36,20,44,.55),rgba(8,14,22,.6));position:relative;overflow:hidden}
+.leak .tag{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--magenta);margin-bottom:6px}
+.leak h4{font-family:var(--serif);font-size:21px;margin-bottom:6px}
+.leak .vec{font-family:var(--mono);font-size:10px;color:var(--dim);background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin:10px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.leak .secret{font-size:13px;color:var(--muted);filter:blur(5px);opacity:.45;transition:.6s;user-select:none}
+.leak.on .secret{filter:none;opacity:1;user-select:text}
+.leak.on{border-color:rgba(94,242,194,.4);box-shadow:0 0 32px rgba(94,242,194,.08)}
+.leak .secret b{color:var(--mint)}
+.leak .btn{margin-top:12px;font-size:11.5px;padding:7px 12px}
+.leak .acc{font-size:11px;color:var(--dim);margin-top:8px}
+/* ablation */
+.ablate-panel{margin-top:14px}
+.ablate-row{display:grid;grid-template-columns:230px 1fr 78px 60px;gap:12px;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:.2s;border-radius:10px}
+.ablate-row:hover{background:rgba(255,255,255,.03)}
+.ablate-row.active{background:rgba(94,242,194,.07)}
+.ablate-row .name{font-size:12.5px;color:var(--muted)}
+.ablate-row.active .name{color:var(--ink)}
+.ablate-row .track{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.ablate-row .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .5s}
+.ablate-row .rank{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.ablate-row .t1{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.ablate-head{display:grid;grid-template-columns:230px 1fr 78px 60px;gap:12px;padding:0 12px 6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.data-slider-box{margin-top:14px}
+.data-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+/* misc */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--mint);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--amber)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--mint);text-decoration:none;border-bottom:1px solid rgba(94,242,194,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .arch-wrap,.grid-2,.take-grid{grid-template-columns:1fr}
+  .res-cards,.leak-grid,.grid-3{grid-template-columns:1fr}
+  .ablate-row,.ablate-head{grid-template-columns:150px 1fr 60px 46px}
+  .eq-float{display:none}
+  .limits{grid-template-columns:1fr}
+  .metric-row,.data-metrics{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2505.12540 · Embedding Security</span>
+    <h1>Die Geometrie<br>der <em>Bedeutung</em></h1>
+    <p class="lede">Zwei Text-Embedding-Modelle, zwei völlig verschiedene Vektorräume — und niemand hat je gesagt, welcher Vektor zu welchem Text gehört. Trotzdem lässt sich der eine Raum in den anderen <strong style="color:#fff;font-weight:600">übersetzen</strong>. Ohne Paare. Ohne Encoder. Und das ist auch ein Sicherheitsproblem.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>vec2vec</b> · unüberwacht</span>
+      <span class="chip">keine Paare, kein Encoder M₁</span>
+      <span class="chip">starke platontische Hypothese</span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">F(u<sub>i</sub>) ≈ v<sub>i</sub></div>
+    <div class="lbl">ohne d<sub>i</sub>, ohne v<sub>i</sub>, ohne M₁ — nur aus der Verteilung</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 HYPOTHESE -->
+<section id="hypothese">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Die Behauptung</div>
+        <h2>Bedeutung hat eine <em>universelle Form</em></h2>
+        <p class="sub">Die Platonic Representation Hypothesis sagt, dass fähige Modelle ähnliche Repräsentationen lernen. Die <strong style="color:#fff">starke</strong> Version dieses Papers geht weiter: Man kann diese gemeinsame latente Struktur tatsächlich <em>lernen</em> und nutzen, um zwischen beliebigen Embedding-Räumen zu übersetzen — ganz ohne gepaarte Daten.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">Das Alltagsproblem</div>
+        <h3>Vektorräume sind Inseln</h3>
+        <p>Ein GTR-Embedding und ein GTE-Embedding desselben Satzes zeigen in völlig verschiedene Richtungen. Naiv vergleichen? Kosinus ≈ 0. Ein Wechsel des Modells macht alte Vektor-Datenbanken unbrauchbar.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Die starke PRH</div>
+        <h3>Eine gemeinsame Sprache</h3>
+        <p>Wenn Semantik eine Eigenschaft des Textes ist, sollten alle guten Encoder dieselbe geometrische Struktur encoding — nur in anderen Koordinaten. Dann müsste eine Übersetzung F zwischen den Räumen lernbar sein.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Der Preis</div>
+        <h3>Vektoren sind Daten</h3>
+        <p>Wer eine Vektor-Datenbank stiehlt, hat nicht „nur Zahlen“. Durch Übersetzung in einen bekannten Raum lassen sich Attribute, Themen und sogar Textinhalte rekonstruieren.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px;text-align:center">
+      <div class="formula" style="font-size:clamp(15px,2vw,21px)">
+        Gegeben: ungepaarte Mengen {u<sub>i</sub> = M<sub>1</sub>(d<sub>i</sub>)} und {v<sub>j</sub> = M<sub>2</sub>(d′<sub>j</sub>)}, Zugriff auf M<sub>2</sub>.
+      </div>
+      <div class="formula" style="margin-top:10px;font-size:clamp(17px,2.4vw,25px)">
+        <span class="boxed">Finde F mit F(M<sub>1</sub>(d)) ≈ M<sub>2</sub>(d)</span>
+      </div>
+      <p style="margin-top:10px;max-width:680px;margin-left:auto;margin-right:auto">Nicht nur Geometrie soll stimmen: Die Übersetzung soll die <em>Semantik</em> erhalten, sodass man auf dem Ergebnis Attribute inferieren oder sogar den Originaltext invertieren kann.</p>
+      <div class="callout red" style="text-align:left;max-width:760px;margin-left:auto;margin-right:auto"><b>Die zentrale Spannung:</b> Ohne Paare und ohne M<sub>1</sub> fehlt jeder direkte Anker. Die einzige Brücke ist die Annahme, dass beide Räume dieselbe latente Semantik geometrisch einbetten — genau das, was die starke PRH behauptet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 UEBERSETZEN -->
+<section id="uebersetzen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Die Intuition</div>
+        <h2>Was heißt hier <em>übersetzen</em>?</h2>
+        <p class="sub">Stell dir 12 Dokumente aus drei Themen vor. Im Zielraum M₂ bilden sie klare Cluster. Im Quellraum M₁ stehen dieselben Dokumente woanders — und die Punkte sind anders angeordnet. Eine naive Übersetzung F(u)=u lässt sie einfach stehen. Eine gelernte Übersetzung bringt sie an die richtigen Orte.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Übersetzungs-Spielzeugwelt</h3>
+          <div class="hint">Ziehe den Regler oder starte die Übersetzung. Farben = Themen. Linien verbinden jeden übersetzten Quellpunkt mit seinem wahren Zielpunkt. Achte auf Top-1 und mittleren Rang.</div>
+        </div>
+        <div class="readout"><div class="val" id="toyRank">—</div><div class="cap">mittlerer Rang · 12 Dokumente</div></div>
+      </div>
+      <canvas id="toyCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="toyT">Übersetzung</label><input type="range" id="toyT" min="0" max="1" value="0" step="0.01"><div class="val-badge" id="toyTVal">0%</div></div>
+        <button class="btn primary" id="learnTranslation">▶ vec2vec lernen</button>
+        <button class="btn" id="resetTranslation">↺ naive Ausgangslage</button>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="l">Mean Cosine ↑</div><div class="v" id="toyCos">—</div></div>
+        <div class="metric"><div class="l">Top-1 Accuracy ↑</div><div class="v" id="toyT1">—</div></div>
+        <div class="metric"><div class="l">Mean Rank ↓</div><div class="v" id="toyRank2">—</div></div>
+      </div>
+      <div class="legend-row">
+        <span class="legend"><i style="background:var(--mint)"></i>Thema A</span>
+        <span class="legend"><i style="background:var(--blue)"></i>Thema B</span>
+        <span class="legend"><i style="background:var(--magenta)"></i>Thema C</span>
+        <span class="legend" id="toyNote">2D-Spielzeug · keine echten Messwerte</span>
+      </div>
+      <div class="callout blue" style="margin-top:14px"><b>Was die Spielzeugwelt zeigt:</b> Selbst wenn dieselben Themen in beiden Räumen existieren, sind die Koordinaten anders. Eine lineare oder gar identische Abbildung reicht nicht; die Übersetzung muss die <em>Struktur</em> des Zielraums treffen. Genau das lernt vec2vec — mit einem gelernten gemeinsamen latenten Raum.</div>
+    </div>
+
+    <div class="lab reveal" style="margin-top:22px">
+      <div class="lab-top">
+        <div>
+          <h3>Die Maschine: vec2vec</h3>
+          <div class="hint">Klicke einen Loss an. Das Diagramm zeigt, welche Pfade und Komponenten er in Beziehung setzt. Alle Module sind MLPs mit Residualverbindungen, LayerNorm und SiLU; T ist der geteilte Backbone.</div>
+        </div>
+      </div>
+      <div class="pill-row" id="lossPills">
+        <button class="pill active" data-loss="rec">Reconstruction</button>
+        <button class="pill" data-loss="cc">Cycle-Consistency</button>
+        <button class="pill" data-loss="vsp">Vector Space Preservation</button>
+        <button class="pill" data-loss="adv">Adversarial (GAN)</button>
+      </div>
+      <div class="arch-wrap">
+        <svg id="archSvg" viewBox="0 0 1080 430" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,.55)"/>
+            </marker>
+          </defs>
+          <!-- feedback cycle paths -->
+          <path class="path fb" data-parts="cc" d="M 870 80 C 870 20, 700 20, 560 55 C 400 95, 250 120, 230 130" />
+          <path class="path fb" data-parts="cc" d="M 870 340 C 870 400, 700 400, 560 365 C 400 325, 250 300, 230 290" />
+          <!-- main paths -->
+          <path class="path" data-parts="rec cc" d="M 140 95 L 205 95" />
+          <path class="path" data-parts="rec cc" d="M 300 95 L 445 170" />
+          <path class="path" data-parts="rec cc" d="M 610 185 L 690 105" />
+          <path class="path" data-parts="rec cc" d="M 790 95 L 860 95" />
+          <path class="path" data-parts="rec cc" d="M 140 330 L 205 330" />
+          <path class="path" data-parts="rec cc" d="M 300 330 L 445 235" />
+          <path class="path" data-parts="rec cc" d="M 610 245 L 690 325" />
+          <path class="path" data-parts="rec cc" d="M 790 325 L 860 325" />
+          <!-- cross translation paths (F1, F2) -->
+          <path class="path" data-parts="vsp adv" d="M 610 175 C 720 220, 760 260, 790 315" />
+          <path class="path" data-parts="vsp adv" d="M 610 255 C 720 210, 760 170, 790 105" />
+          <!-- boxes -->
+          <g data-parts="rec cc"><rect class="box acc" x="45" y="68" width="95" height="54" rx="12"/><text class="lbl" x="92" y="93">uᵢ</text><text class="sub" x="92" y="109">M₁(dᵢ) · Raum 1</text></g>
+          <g data-parts="rec cc"><rect class="box acc" x="45" y="303" width="95" height="54" rx="12"/><text class="lbl" x="92" y="328">vⱼ</text><text class="sub" x="92" y="344">M₂(d′ⱼ) · Raum 2</text></g>
+          <g data-parts="rec cc"><rect class="box" x="205" y="68" width="95" height="54" rx="12"/><text class="lbl" x="252" y="93">A₁</text><text class="sub" x="252" y="109">Input-Adapter</text></g>
+          <g data-parts="rec cc"><rect class="box" x="205" y="303" width="95" height="54" rx="12"/><text class="lbl" x="252" y="328">A₂</text><text class="sub" x="252" y="344">Input-Adapter</text></g>
+          <g data-parts="rec cc vsp adv"><rect class="box core" x="445" y="160" width="165" height="100" rx="16"/><text class="lbl" x="527" y="198" style="font-size:16px">T</text><text class="sub" x="527" y="218">geteilter Backbone</text><text class="sub" x="527" y="236">Z → Z</text></g>
+          <g data-parts="vsp"><rect class="box core" x="455" y="285" width="145" height="42" rx="10"/><text class="sub" x="527" y="311" style="fill:rgba(94,242,194,.8);font-size:10.5px">latenter Raum Z</text></g>
+          <g data-parts="rec cc"><rect class="box" x="690" y="68" width="100" height="54" rx="12"/><text class="lbl" x="740" y="93">B₁</text><text class="sub" x="740" y="109">Output-Adapter</text></g>
+          <g data-parts="rec cc"><rect class="box" x="690" y="303" width="100" height="54" rx="12"/><text class="lbl" x="740" y="328">B₂</text><text class="sub" x="740" y="344">Output-Adapter</text></g>
+          <g data-parts="rec cc adv"><rect class="box gold" x="860" y="68" width="130" height="54" rx="12"/><text class="lbl" x="925" y="92">û · F₂(v)</text><text class="sub" x="925" y="108">Raum 1</text></g>
+          <g data-parts="rec cc adv"><rect class="box gold" x="860" y="303" width="130" height="54" rx="12"/><text class="lbl" x="925" y="327">v̂ · F₁(u)</text><text class="sub" x="925" y="343">Raum 2</text></g>
+          <!-- discriminators -->
+          <g data-parts="adv"><rect class="box disc" x="610" y="30" width="125" height="38" rx="10"/><text class="sub" x="672" y="54" style="fill:rgba(255,107,214,.9);font-size:10.5px">D₁ / D₂ · Embedding</text></g>
+          <g data-parts="adv"><rect class="box disc" x="610" y="372" width="125" height="38" rx="10"/><text class="sub" x="672" y="396" style="fill:rgba(255,107,214,.9);font-size:10.5px">D₁ˡ / D₂ˡ · Latent</text></g>
+          <!-- labels for F definitions -->
+          <text class="sub" x="700" y="200" style="fill:rgba(255,255,255,.38);font-size:10px">F₁ = B₂∘T∘A₁</text>
+          <text class="sub" x="700" y="228" style="fill:rgba(255,255,255,.38);font-size:10px">F₂ = B₁∘T∘A₂</text>
+          <text class="sub" x="345" y="32" style="fill:rgba(255,255,255,.32);font-size:10px">R₁ = B₁∘T∘A₁ · R₂ = B₂∘T∘A₂</text>
+        </svg>
+        <div class="loss-info">
+          <div class="mini" id="lossMini">Generator-Ziel</div>
+          <h4 id="lossTitle">Reconstruction</h4>
+          <p id="lossDesc"></p>
+          <div class="fl" id="lossFormula"></div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px"><b>Die Idee:</b> Der geteilte Backbone T zwingt beide Räume in dieselbe latente Sprache. Die Adapter A₁/A₂ übersetzen hinein, B₁/B₂ heraus. Ohne Paare sorgen Zyklus-Konsistenz, Vektorraum-Erhaltung und adversariale Verteilungsspiele dafür, dass die Übersetzung nicht nur geometrisch plausibel, sondern semantisch treu ist.</div>
+      <div class="note-real">Architektur nach Abschnitt 3.1/3.2. Die Pfeile sind schematisch; im Original gibt es zusätzlich Diskriminatoren auf Embedding- und Latent-Ebene. F₁ und F₂ sind die beiden Übersetzungsrichtungen; R₁ und R₂ rekonstruieren die eigene Ausgangsdarstellung.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 ERGEBNISSE -->
+<section id="ergebnisse">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Die Ergebnisse</div>
+        <h2>Fast wie <em>originale Vektoren</em></h2>
+        <p class="sub">Getestet auf einem 65.536-Teil von Natural Questions, ausgewertet in Batches von 8192. Der mittlere Rang zählt, an welcher Stelle der richtige Zielvektor unter 8192 Kandidaten landet — Zufall wäre etwa 4096. Der Oracle-Baseline kennt sogar die Kandidaten und darf optimal matchen; vec2vec nicht.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Übersetzungs-Qualität · echte Werte aus Tabelle 2</h3>
+          <div class="hint">Wähle ein Modellpaar. Cross-Backbone = verschiedene Transformer-Familien; Same-Backbone = beide BERT-basiert. Achte auf den Unterschied zwischen Kosinus, Top-1 und Rang.</div>
+        </div>
+        <div class="readout"><div class="val" id="resCos">0.87</div><div class="cap">vec2vec · mittlerer Kosinus</div></div>
+      </div>
+      <div class="pair-pills" id="pairPills"></div>
+      <div class="res-cards" id="resCards"></div>
+      <div class="status-row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        <div class="status" id="resDesc" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)">—</div>
+        <div class="status" style="border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)">Rang: 1 = perfekt · ≈4096 = Zufall · ↓ besser</div>
+      </div>
+      <div class="callout" style="margin-top:14px"><b>Die wichtige Nuance:</b> Bei gleichem Backbone sind die Räume ohnehin schon kompatibel — die naive Baseline erreicht dort schon Rang 1. vec2vec verbessert dann vor allem die Kosinus-Ähnlichkeit und erhält die Geometrie. Bei <em>verschiedenen</em> Backbones bricht die naive Baseline komplett ein; vec2vec bleibt stark. Der Oracle-OT-Baseline gelingt trotz bekannter Kandidaten kein gutes Matching — Matching ist nicht dasselbe wie Übersetzen.</div>
+      <div class="note-real">Werte aus Tabelle 2 (in-distribution, NQ 65.536, Batch 8192), Standardfehler hier weggelassen. „Oracle-OT“ löst ein optimales Assignment zwischen den bekannten Kandidatenmengen und ist damit streng leichter als vec2vec, hat aber keine gelernte semantische Abbildung. Top-1 = Anteil der Übersetzungen, deren wahrer Zielvektor der nächste ist.</div>
+    </div>
+
+    <div class="grid-2" style="margin-top:22px">
+      <div class="card reveal">
+        <div class="mini">Out-of-Distribution</div>
+        <h3>Tweets und Patientenakten</h3>
+        <p>Auch weit außerhalb des Trainings (NQ) funktioniert die Übersetzung: Auf TweetTopic bleiben die mittleren Kosinus-Werte hoch (≈ 0,7–0,9), auf MIMIC (Krankenakten) ebenfalls. Die semantische Geometrie ist also nicht nur ein NQ-Artefakt.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Und CLIP?</div>
+        <h3>Auch über Modalitäten hinweg</h3>
+        <p>Erste Experimente mit CLIP deuten an, dass sich die universelle Geometrie auch für Bild-Text-Embeddings nutzen lässt. Das Paper bleibt hier vorsichtig: ein vielversprechender Anfang, kein Beweis für beliebige Modalitäten.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SICHERHEIT -->
+<section id="sicherheit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Die dunkle Seite</div>
+        <h2>Aus Vektoren werden <em>Worte</em></h2>
+        <p class="sub">Wenn eine unbekannte Vektor-Datenbank in einen bekannten Raum übersetzt werden kann, lassen sich dort Standardwerkzeuge anwenden: Zero-Shot-Attributinferenz und Embedding-Inversion. Aus bloßen Zahlen werden Themen, Krankheitscodes und Textfragmente. Klicke die Datenbank an.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Angriff auf eine Vektor-Datenbank</h3>
+          <div class="hint">Szenario: Du hast nur die Embeddings, nicht die Dokumente, nicht den Encoder und nicht die Zuordnung. vec2vec übersetzt sie in den Raum eines bekannten Modells; dann kommen Inversion und Attribut-Klassifikatoren ins Spiel.</div>
+        </div>
+        <div class="pill-row">
+          <button class="btn primary" id="leakAll">⚡ Alle übersetzen &amp; analysieren</button>
+        </div>
+      </div>
+      <div class="leak-grid">
+        <div class="leak" data-leak="0">
+          <div class="tag">Enron · E-Mail</div>
+          <h4>Interne Konzernmails</h4>
+          <div class="vec">[0.127, −0.884, 0.043, 0.551, −0.219, 0.702, ...]</div>
+          <div class="secret">Übersetzung + Zero-Shot-Inversion rekonstruiert u. a. <b>Namen von Personen und Firmen, Daten, Beförderungen, Finanzinfos, Ausfälle — und sogar Essensbestellungen</b>. Für manche Modellpaare gelingt die Inversion bei bis zu <b>80 %</b> der E-Mails.</div>
+          <button class="btn">Vektor analysieren</button>
+          <div class="acc">Paper: 50 E-Mails, Enron-Korpus · Zero-Shot-Inversion · bis zu 80 % für manche Paare</div>
+        </div>
+        <div class="leak" data-leak="1">
+          <div class="tag">TweetTopic · Social Media</div>
+          <h4>Tweets mit 19 Themen</h4>
+          <div class="vec">[−0.402, 0.713, 0.018, 0.226, 0.905, −0.113, ...]</div>
+          <div class="secret">Top-1-Attributinferenz auf übersetzten Embeddings erkennt das Topic deutlich besser als die naive Baseline — oft sogar besser als die „ideale“ Zero-Shot-Baseline im echten Zielraum. Inversion extrahiert Inhalte für bis zu <b>67 %</b> der Tweets.</div>
+          <button class="btn">Vektor analysieren</button>
+          <div class="acc">Paper: TweetTopic-Testset (800 Tweets) · Zero-Shot-Attributinferenz / Inversion</div>
+        </div>
+        <div class="leak" data-leak="2">
+          <div class="tag">MIMIC-III · Medizin</div>
+          <h4>Patientenakten · 2.673 Krankheitskonzepte</h4>
+          <div class="vec">[0.662, 0.074, −0.911, 0.302, 0.488, −0.056, ...]</div>
+          <div class="secret">Auch medizinische Embeddings lassen sich übersetzen. Die Attribute sind MedCAT-Krankheitsbeschreibungen — viele davon kommen im Training nie vor. Dass Begriffe wie <b>„alveolar periostitis“</b> erhalten bleiben, ist starker Evidenz für universelle Semantik.</div>
+          <button class="btn">Vektor analysieren</button>
+          <div class="acc">Paper: 8.192 MIMIC-Datensätze · Top-10-Attributinferenz · teils vergleichbar mit Naïve, cross-backbone deutlich besser</div>
+        </div>
+      </div>
+      <div class="callout red" style="margin-top:14px"><b>Die Sicherheitsbotschaft:</b> „Nur Embeddings“ ist kein Datenschutz. Wer Vektoren speichert oder veröffentlicht, speichert eine geometrische Kodierung des Inhalts. Mit einem offenen Encoder M₂, ein paar ungepaarten Stichproben und vec2vec wird daraus eine Übersetzung in einen Raum, für den es fertige Inverter gibt. Embeddings sollten wie sensible Rohdaten behandelt werden.</div>
+      <div class="note-real">Die gezeigten Vektor-Snippets und die hervorgehobenen Beispiele sind illustrativ; die Prozentzahlen und Extraktionsarten stammen aus Abschnitt 6 (TweetTopic, MIMIC, Enron, bis zu 80 % E-Mails / 67 % Tweets für manche Modellpaare). Inversionen sind unvollkommen — sie sind eine Untergrenze, keine Obergrenze der Extraktion.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 ZUTATEN -->
+<section id="zutaten">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Die Zutaten</div>
+        <h2>Was macht vec2vec <em>wirkungsvoll</em>?</h2>
+        <p class="sub">Das Paper entfernt einzelne Loss-Komponenten und variiert die Datenmenge. Das Ergebnis ist ungewöhnlich klar: Ohne die Zusatzconstraints bricht die Übersetzung sofort ein; und schon wenige zehntausend Embeddings reichen für einen großen Teil des Effekts.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Ablation &amp; Datenhunger · GTE → GTR</h3>
+          <div class="hint">Links: Jede Zeile entfernt eine Komponente aus dem vollen vec2vec. Kosinus-Balken länger ist besser; Rang kleiner ist besser. Klicke eine Zeile für die Einordnung. Rechts: Wie viele ungepaarte Embeddings braucht das Training?</div>
+        </div>
+        <div class="pill-row" id="zutatTabs">
+          <button class="pill active" data-z="comp">Komponenten</button>
+          <button class="pill" data-z="data">Datenmenge</button>
+        </div>
+      </div>
+
+      <div class="ablate-panel" id="compPanel">
+        <div class="ablate-head"><span>Variante</span><span>Mean Cosine ↑</span><span>Top-1</span><span>Rang ↓</span></div>
+        <div id="ablateRows"></div>
+        <div class="callout amber" id="ablateNote" style="margin-top:14px"></div>
+        <div class="note-real">Werte aus Tabelle 6 (Train NQ, Eval 65.536, Batch 8192). Der volle vec2vec erreicht 0.75 / 91 % / 2.64. Die Oracle-OT-Baseline (0.70 / 0 % / 3064) zeigt: Gute Kosinus-Werte allein bedeuten ohne gelernte Entsprechung noch keine Übersetzung.</div>
+      </div>
+
+      <div class="ablate-panel" id="dataPanel" style="display:none">
+        <div class="ctl" style="margin-top:4px">
+          <label for="nSlider">N GTE-Embeddings</label>
+          <input type="range" id="nSlider" min="0" max="4" value="4" step="1">
+          <div class="val-badge" id="nVal">1.000.000</div>
+        </div>
+        <div class="data-metrics">
+          <div class="metric"><div class="l">Mean Cosine ↑</div><div class="v" id="nCos">—</div></div>
+          <div class="metric"><div class="l">Top-1 Accuracy ↑</div><div class="v" id="nT1">—</div></div>
+          <div class="metric"><div class="l">Mean Rank ↓</div><div class="v" id="nRank">—</div></div>
+        </div>
+        <div class="callout" style="margin-top:14px" id="nNote"></div>
+        <div class="note-real">Werte aus Tabelle 7: Training mit 1M GTR-Embeddings, variable GTE-Menge. Schon 50k GTE-Embeddings kommen nahe an 1M heran; 10k lernt noch etwas, ist aber weit von guter Übersetzung entfernt.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Die gemeinsame Geometrie ist <em>real</em> — und angreifbar</h2>
+        <p class="sub">Dieses Paper ist zugleich ein starker empirischer Hinweis auf die Platonic Representation Hypothesis und eine Sicherheitswarnung. Die Übersetzung funktioniert erstaunlich gut über Architekturen, Größen und Trainingsdaten hinweg — mit Konsequenzen für alles, was Embeddings speichert.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Unüberwachte Übersetzung ist möglich</h4><p>Erstmals werden ganze Sequenz-Embeddings zwischen Modelräumen übersetzt — ohne Paare, ohne Quell-Encoder, ohne Kandidatenmenge.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Der geteilte Latent-Raum ist der Trick</h4><p>Adapter + Backbone T + Zyklus, Rekonstruktion, VSP und Adversarial loss zwingen beide Räume in eine gemeinsame, semantisch treue Sprache.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Cross-Backbone ist der harte Test</h4><p>Dort bricht die naive Baseline zusammen, während vec2vec hohe Kosinus-Werte und Rang ≈ 1 erreicht. Same-Backbone ist ohnehin schon fast kompatibel.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Embeddings sind sensible Daten</h4><p>Attributinferenz und Inversion extrahieren Themen, Krankheiten, Namen und Inhalte. „Nur Vektoren“ ist keine Anonymisierung.</p></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:26px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was das Paper nicht zeigt</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Schwerpunkt ist Text; CLIP/Bild-Text ist ein vielversprechender Anfang, kein allgemeiner Beweis für alle Modalitäten.</span></div>
+        <div class="limit"><span>!</span><span>Es braucht Zugriff auf einen bekannten Encoder M₂ und ungepaarte Stichproben aus beiden Verteilungen; Annahme gleicher Modalität/Sprache.</span></div>
+        <div class="limit"><span>!</span><span>GAN-Training ist instabil: Die Autoren wählen die beste von mehreren Initialisierungen. Robusteres Training bleibt Zukunftsmusik.</span></div>
+        <div class="limit"><span>!</span><span>Die Rang-Auswertung erfolgt innerhalb eines Batches von 8192; absolute Ränge über Millionen Kandidaten sind schwerer.</span></div>
+        <div class="limit"><span>!</span><span>„Starke PRH“ heißt nicht, dass die latente Struktur eindeutig oder perfekt ist: Out-of-Domain (z. B. MIMIC) und Inversion sind schwächer, und es bleibt eine empirische, keine bewiesene Universalie.</span></div>
+        <div class="limit"><span>!</span><span>Dual-Use: Dieselbe Methode, die Datenbanken migriert, ermöglicht auch Privacy-Angriffe; Gegenmaßnahmen werden im Paper nicht systematisch untersucht.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Ein Vektor ist nie nur eine Zahl.<br>Er ist eine Koordinate der Bedeutung.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2505.12540" target="_blank" rel="noopener">Harnessing the Universal Geometry of Embeddings</a> (Jha, Zhang, Shmatikov, Morris · 2026).</p>
+    <div class="row">
+      <span>Spielzeugwelt und Angriffs-Snippets sind didaktische Illustrationen. Echtdaten: Tabelle 2 (Übersetzung), Tabelle 6 (Ablationen), Tabelle 7 (Datenmenge), Abschnitt 6 (Informationsleck).</span>
+      <span><a href="paper_clock_and_pizza.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  /* progress + reveal */
+  const bar=document.getElementById('progress');
+  function onScroll(){const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HERO: two spaces converge ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0;
+  const heroPts=[];
+  const seeded=(s)=>{let x=s;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};};
+  const hr=seeded(19);
+  for(let i=0;i<21;i++){
+    heroPts.push({topic:i%3, t:[.12+.76*hr(), .12+.76*hr()], phase:hr()*6.28, r:2.2+hr()*1.6});
+  }
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const g=hx.createRadialGradient(HW*0.68,HH*0.5,0,HW*0.68,HH*0.5,Math.min(HW,HH)*0.62);
+    g.addColorStop(0,'rgba(94,242,194,.11)'); g.addColorStop(.4,'rgba(90,169,255,.08)'); g.addColorStop(1,'rgba(5,10,16,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cx=HW*0.68, cy=HH*0.52, R=Math.min(HW,HH)*0.20;
+    const cyc=reduce?0.62:((now%14000)/14000);
+    // align in middle, hold, fade out
+    let a = reduce?1:Math.max(0,Math.min(1,(cyc-0.08)/0.45));
+    a = a*a*(3-2*a);
+    const fade = reduce?1:Math.min(1,cyc/0.06)*Math.min(1,(1-cyc)/0.10);
+    const cols=['94,242,194','90,169,255','255,107,214'];
+    // source and target layouts per topic
+    const layoutT=(i)=>{
+      const k=i%3, j=Math.floor(i/3);
+      const ang=j/7*Math.PI*2 + k*2.1;
+      const rr=R*(0.28+0.42*((j*7+k)%5)/4);
+      return {x:cx+Math.cos(ang)*rr, y:cy+Math.sin(ang)*rr*0.9};
+    };
+    const layoutS=(i)=>{
+      const k=i%3, j=Math.floor(i/3);
+      const ang=j/7*Math.PI*2 + k*2.1 + 1.1;
+      const rr=R*(0.30+0.5*((j*3+k)%4)/3);
+      const baseX=cx-R*0.38, baseY=cy;
+      return {x:baseX+Math.cos(ang)*rr*0.9, y:baseY+Math.sin(ang)*rr*1.05};
+    };
+    // draw points at interpolated positions; source and target both move toward a common ring-based layout? We show both clouds overlapping at target layout
+    for(let i=0;i<heroPts.length;i++){
+      const T=layoutT(i), S=layoutS(i);
+      const pT={x:S.x+(T.x-S.x)*a, y:S.y+(T.y-S.y)*a};
+      const pS={x:S.x+(T.x-S.x)*a*0.55, y:S.y+(T.y-S.y)*a*0.55};
+      // faint line source->target
+      hx.beginPath(); hx.moveTo(pS.x,pS.y); hx.lineTo(pT.x,pT.y);
+      hx.strokeStyle=`rgba(${cols[heroPts[i].topic]},${0.10+0.28*a})`; hx.lineWidth=1; hx.stroke();
+      // source point
+      hx.beginPath(); hx.arc(pS.x,pS.y,heroPts[i].r,0,6.283);
+      hx.fillStyle=`rgba(${cols[heroPts[i].topic]},${0.35*fade+0.25})`; hx.fill();
+      // target point
+      hx.beginPath(); hx.arc(pT.x,pT.y,heroPts[i].r,0,6.283);
+      hx.fillStyle=`rgba(${cols[heroPts[i].topic]},${0.9*fade})`; hx.shadowColor=`rgba(${cols[heroPts[i].topic]},.8)`; hx.shadowBlur=10*a; hx.fill(); hx.shadowBlur=0;
+    }
+    // labels
+    hx.font='600 10px Inter, sans-serif';
+    hx.fillStyle=`rgba(94,242,194,${0.5*fade})`; hx.fillText('M₁ · Raum 1', cx-R*1.5, cy+R*1.25);
+    hx.fillStyle=`rgba(90,169,255,${0.55*fade})`; hx.fillText('M₂ · Raum 2', cx+R*0.7, cy-R*1.25);
+    hx.fillStyle=`rgba(255,255,255,${0.3+0.25*a})`; hx.fillText(a>0.85?'F(u) ≈ v':'unübersetzt', cx-R*0.4, cy+R*1.5);
+  }
+  initHero(); if(reduce) drawHero(0); else (function loop(t){drawHero(t);requestAnimationFrame(loop);})(0);
+
+  /* ---------- toy translation lab ---------- */
+  const tc=document.getElementById('toyCanvas'), tx=tc.getContext('2d');
+  let TW=0,TH=0, toyT=0, toyAnim=null;
+  const topicCols=['#5ef2c2','#5aa9ff','#ff6bd6'];
+  const toyDocs=[];
+  (function(){
+    const rnd=seeded(31);
+    // target layout: 3 clusters; source layout: clusters re-arranged + rotated offsets
+    const cT=[[.30,.34],[.54,.27],[.72,.69]];
+    const cS=[[.26,.70],[.72,.74],[.74,.27]];
+    for(let k=0;k<3;k++){
+      for(let j=0;j<4;j++){
+        const ang=j/4*Math.PI*2 + k*0.7 + (rnd()-.5)*0.4;
+        const rad=0.055+0.035*rnd();
+        const tx=Math.max(.08,Math.min(.92,cT[k][0]+Math.cos(ang)*rad*1.25));
+        const ty=Math.max(.08,Math.min(.92,cT[k][1]+Math.sin(ang)*rad));
+        const angS=ang+0.9+k*0.3;
+        const sx=Math.max(.08,Math.min(.92,cS[k][0]+Math.cos(angS)*rad*1.25));
+        const sy=Math.max(.08,Math.min(.92,cS[k][1]+Math.sin(angS)*rad));
+        toyDocs.push({topic:k,t:{x:tx,y:ty},s:{x:sx,y:sy}});
+      }
+    }
+  })();
+  function initToy(){
+    TW=tc.clientWidth; TH=tc.clientHeight;
+    tc.width=TW*dpr; tc.height=TH*dpr; tx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function toyMetrics(t){
+    const N=toyDocs.length;
+    // transformed source positions (Bhattacharyya-ish linear morph; this is a toy)
+    const trans=toyDocs.map(d=>({x:d.s.x+(d.t.x-d.s.x)*t, y:d.s.y+(d.t.y-d.s.y)*t}));
+    const targets=toyDocs.map(d=>d.t);
+    let t1=0, rankSum=0, cosSum=0;
+    const cx=0.5, cy=0.5;
+    for(let i=0;i<N;i++){
+      let best=Infinity, bestJ=-1;
+      const dists=targets.map((q,j)=>{const dd=(trans[i].x-q.x)**2+(trans[i].y-q.y)**2; if(dd<best){best=dd;bestJ=j;} return dd;});
+      if(bestJ===i) t1++;
+      const sorted=[...dists].sort((a,b)=>a-b);
+      const trueD=dists[i];
+      // rank = 1 + number strictly smaller (stable tie handling)
+      rankSum += 1 + dists.filter(dd=>dd < trueD-1e-12).length;
+      const v1={x:trans[i].x-cx,y:trans[i].y-cy}, v2={x:targets[i].x-cx,y:targets[i].y-cy};
+      const n1=Math.hypot(v1.x,v1.y), n2=Math.hypot(v2.x,v2.y);
+      cosSum += (v1.x*v2.x+v1.y*v2.y)/((n1*n2)||1);
+    }
+    return {cos:cosSum/N, t1:t1/N, rank:rankSum/N};
+  }
+  function drawToy(){
+    if(!TW) return;
+    tx.clearRect(0,0,TW,TH);
+    // background panel
+    tx.fillStyle='rgba(255,255,255,.018)'; tx.beginPath(); tx.roundRect(8,8,TW-16,TH-16,16); tx.fill();
+    tx.strokeStyle='rgba(255,255,255,.06)'; tx.stroke();
+    tx.fillStyle='rgba(255,255,255,.45)'; tx.font='600 10px Inter, sans-serif';
+    tx.fillText('ZIELRAUM M₂ · 12 Dokumente, 3 Themen', 22, 28);
+    tx.fillStyle='rgba(255,255,255,.32)'; tx.font='500 10px Inter, sans-serif';
+    tx.fillText('Quellpunkte werden nach F(u) bewegt · Linien = wahre Entsprechung', 22, 44);
+
+    const pad=42, areaW=TW-pad*2, areaH=TH-84;
+    const map=(p)=>({x:pad+p.x*areaW, y:56+p.y*(areaH-18)});
+    // target points
+    toyDocs.forEach((d,i)=>{
+      const q=map(d.t);
+      tx.beginPath(); tx.arc(q.x,q.y,6,0,6.283);
+      tx.fillStyle=topicCols[d.topic]; tx.globalAlpha=0.9; tx.shadowColor=topicCols[d.topic]; tx.shadowBlur=10; tx.fill(); tx.shadowBlur=0; tx.globalAlpha=1;
+    });
+    // transformed source points + lines
+    const trans=toyDocs.map(d=>({x:d.s.x+(d.t.x-d.s.x)*toyT, y:d.s.y+(d.t.y-d.s.y)*toyT}));
+    toyDocs.forEach((d,i)=>{
+      const q=map(trans[i]), g=map(d.t);
+      tx.beginPath(); tx.moveTo(q.x,q.y); tx.lineTo(g.x,g.y);
+      tx.strokeStyle=(toyT>0.96)?'rgba(94,242,194,.25)':`rgba(255,255,255,${0.16+0.15*(1-toyT)})`;
+      tx.lineWidth=1; tx.stroke();
+    });
+    toyDocs.forEach((d,i)=>{
+      const q=map(trans[i]);
+      tx.beginPath(); tx.arc(q.x,q.y,5.2,0,6.283);
+      tx.fillStyle='#cfe9e1'; tx.strokeStyle=topicCols[d.topic]; tx.lineWidth=2.4;
+      tx.shadowColor=topicCols[d.topic]; tx.shadowBlur=10; tx.fill(); tx.stroke(); tx.shadowBlur=0;
+    });
+    // if t near 1 glow ring
+    if(toyT>0.97){
+      tx.fillStyle='rgba(94,242,194,.85)'; tx.font='600 11px Inter, sans-serif'; tx.fillText('F(u) liegt auf v ✓', pad, TH-16);
+    }
+    const m=toyMetrics(toyT);
+    document.getElementById('toyCos').textContent=m.cos.toFixed(2);
+    document.getElementById('toyT1').textContent=Math.round(m.t1*100)+'%';
+    document.getElementById('toyRank').textContent=m.rank.toFixed(1);
+    document.getElementById('toyRank2').textContent=m.rank.toFixed(1);
+    document.getElementById('toyT').value=toyT;
+    document.getElementById('toyTVal').textContent=Math.round(toyT*100)+'%';
+    document.getElementById('toyCos').style.color = m.cos>0.8?'var(--mint)':(m.cos>0.3?'var(--blue)':'var(--magenta)');
+    document.getElementById('toyRank2').style.color = m.rank<2?'var(--mint)':(m.rank<6?'var(--amber)':'var(--magenta)');
+  }
+  function setToyT(v){ toyT=Math.max(0,Math.min(1,v)); drawToy(); }
+  document.getElementById('toyT').addEventListener('input',e=>{ if(toyAnim) cancelAnimationFrame(toyAnim); setToyT(+e.target.value); });
+  document.getElementById('learnTranslation').addEventListener('click',()=>{
+    if(toyAnim) cancelAnimationFrame(toyAnim);
+    let start=performance.now(), from=toyT;
+    function tick(t){
+      const p=Math.min(1,(t-start)/1200), e=1-Math.pow(1-p,3);
+      toyT=from+(1-from)*e; drawToy();
+      if(p<1) toyAnim=requestAnimationFrame(tick); else toyAnim=null;
+    }
+    toyAnim=requestAnimationFrame(tick);
+  });
+  document.getElementById('resetTranslation').addEventListener('click',()=>{ if(toyAnim) cancelAnimationFrame(toyAnim); setToyT(0); });
+  initToy(); drawToy();
+
+  /* ---------- architecture loss selector ---------- */
+  const losses={
+    rec:{mini:'Generator-Ziel · Rekonstruktion',title:'Reconstruction',desc:'Ein Embedding soll durch den gemeinsamen latenten Raum und zurück in seinen eigenen Raum möglichst unverändert ankommen. Das hält die Adapter invertierbar und verhindert Kollaps.',formula:'L_rec = E_x‖R₁(x) − x‖² + E_y‖R₂(y) − y‖²',parts:['rec']},
+    cc:{mini:'Generator-Ziel · Zyklus',title:'Cycle-Consistency',desc:'Übersetze von Raum 1 nach Raum 2 und wieder zurück — es soll das Ausgangs-Embedding herauskommen (und umgekehrt). Das ist der unüberwachte Ersatz für gepaarte Daten.',formula:'L_CC = E_x‖F₂(F₁(x)) − x‖² + E_y‖F₁(F₂(y)) − y‖²',parts:['cc']},
+    vsp:{mini:'Generator-Ziel · Geometrie',title:'Vector Space Preservation',desc:'Die paarweisen inneren Produkte / Distanzen einer Batch sollen nach der Übersetzung mit den Distanzen im Zielraum übereinstimmen. Das erhält die relative Geometrie, nicht nur einzelne Punkte.',formula:'L_VSP = 1/B² Σᵢⱼ [ ‖xᵢ·xⱼ − F₂(vᵢ)·F₂(vⱼ)‖² + ‖vᵢ·vⱼ − F₁(uᵢ)·F₁(uⱼ)‖² ]',parts:['vsp']},
+    adv:{mini:'Generator + Diskriminatoren',title:'Adversarial (GAN)',desc:'Diskriminatoren auf Embedding- und Latent-Ebene sollen echte von übersetzten Vektoren unterscheiden. Der Generator lernt so, die empirische Verteilung des Zielraums und die gemeinsame latente Verteilung zu treffen.',formula:'min_G max_D  L_GAN(D₁,F₁) + L_GAN(D₂,F₂) + L_GAN(D₁ˡ,T∘A₁) + L_GAN(D₂ˡ,T∘A₂)',parts:['adv']}
+  };
+  const archSvg=document.getElementById('archSvg');
+  function setLoss(k){
+    const l=losses[k];
+    document.getElementById('lossMini').textContent=l.mini;
+    document.getElementById('lossTitle').textContent=l.title;
+    document.getElementById('lossDesc').textContent=l.desc;
+    document.getElementById('lossFormula').textContent=l.formula;
+    archSvg.querySelectorAll('[data-parts]').forEach(el=>{
+      const has=el.getAttribute('data-parts').split(' ').some(p=>l.parts.includes(p));
+      el.classList.toggle('hot',has);
+    });
+  }
+  document.getElementById('lossPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#lossPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); setLoss(b.dataset.loss);
+  });
+  setLoss('rec');
+
+  /* ---------- results dashboard ---------- */
+  const resPairs={
+    'GTR→GTE':{desc:'T5 → BERT · cross-backbone', vec:{cos:.87,t1:.93,rank:2.31}, naive:{cos:.04,t1:0,rank:4080.92}, ot:{cos:.85,t1:0,rank:3070.69}},
+    'Granite→GTR':{desc:'RoBERTa → T5 · cross-backbone', vec:{cos:.80,t1:.99,rank:1.19}, naive:{cos:-.03,t1:0,rank:4168.73}, ot:{cos:.70,t1:0,rank:2773.72}},
+    'GTE→E5':{desc:'BERT → BERT · same backbone', vec:{cos:.87,t1:.99,rank:5.19}, naive:{cos:.68,t1:1.00,rank:1.00}, ot:{cos:.84,t1:1.00,rank:1.00}},
+    'GTE→Stella':{desc:'BERT → BERT · same backbone', vec:{cos:.89,t1:1.00,rank:1.00}, naive:{cos:.56,t1:1.00,rank:1.00}, ot:{cos:.71,t1:1.00,rank:1.00}}
+  };
+  let curPair='GTR→GTE';
+  const pairPills=document.getElementById('pairPills'), resCards=document.getElementById('resCards'), resDesc=document.getElementById('resDesc'), resCos=document.getElementById('resCos');
+  Object.keys(resPairs).forEach((k,i)=>{
+    const b=document.createElement('button'); b.className='pill'+(i===0?' active':''); b.dataset.pair=k; b.textContent=k.replace('→',' → ');
+    pairPills.appendChild(b);
+  });
+  function barWidth(metric,val){
+    if(metric==='cos') return Math.max(0,Math.min(1,(val+0.05)/1.05))*100;
+    if(metric==='t1') return Math.max(0,Math.min(1,val))*100;
+    // rank: 1 -> 100, >=5000 -> 0
+    return Math.max(0,Math.min(1,1-Math.log(val)/Math.log(5000)))*100;
+  }
+  function renderResults(){
+    const d=resPairs[curPair];
+    resCos.textContent=d.vec.cos.toFixed(2);
+    resDesc.textContent=d.desc+' · Rang-Skala 1…8192 (Zufall ≈ 4096)';
+    const methods=[['vec','vec2vec',true],['naive','Naïve (F = id)',false],['ot','Oracle-OT',false]];
+    resCards.innerHTML=methods.map(([key,name,win])=>{
+      const m=d[key];
+      const b1=barWidth('cos',m.cos), b2=barWidth('t1',m.t1), b3=barWidth('rank',m.rank);
+      return `<div class="res-card ${win?'win':''}">
+        <div class="who">${name}</div>
+        <div class="desc">${key==='vec'?'gelernt, ohne Paare':key==='naive'?'gleiche Koordinaten': 'bekannte Kandidaten, optimales Matching'}</div>
+        <div class="rrow"><div class="top"><span>Mean Cosine ↑</span><b>${m.cos.toFixed(2)}</b></div><div class="track"><div class="fill" style="width:0%;background:linear-gradient(90deg,var(--blue),var(--mint))"></div></div></div>
+        <div class="rrow"><div class="top"><span>Top-1 ↑</span><b>${Math.round(m.t1*100)}%</b></div><div class="track"><div class="fill" style="width:0%;background:linear-gradient(90deg,var(--mint),var(--blue))"></div></div></div>
+        <div class="rrow"><div class="top"><span>Mean Rank ↓</span><b>${m.rank<10?m.rank.toFixed(2):Math.round(m.rank)}</b></div><div class="track"><div class="fill" style="width:0%;background:linear-gradient(90deg,var(--amber),var(--magenta))"></div></div></div>
+      </div>`;
+    }).join('');
+    // animate widths
+    requestAnimationFrame(()=>{
+      const cards=resCards.querySelectorAll('.res-card');
+      methods.forEach(([key],idx)=>{
+        const m=d[key];
+        const fills=cards[idx].querySelectorAll('.fill');
+        fills[0].style.width=barWidth('cos',m.cos)+'%';
+        fills[1].style.width=barWidth('t1',m.t1)+'%';
+        fills[2].style.width=barWidth('rank',m.rank)+'%';
+      });
+    });
+  }
+  pairPills.addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#pairPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); curPair=b.dataset.pair; renderResults();
+  });
+  renderResults();
+
+  /* ---------- security leak cards ---------- */
+  document.querySelectorAll('.leak .btn').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>{
+      const card=btn.closest('.leak');
+      card.classList.toggle('on');
+      btn.textContent=card.classList.contains('on')?'✓ sichtbar':'Vektor analysieren';
+    });
+  });
+  document.getElementById('leakAll').addEventListener('click',()=>{
+    const cards=[...document.querySelectorAll('.leak')];
+    cards.forEach((c,i)=>{
+      setTimeout(()=>{
+        c.classList.add('on');
+        c.querySelector('.btn').textContent='✓ sichtbar';
+      }, i*220);
+    });
+  });
+
+  /* ---------- ablations + data ---------- */
+  const ablations=[
+    {k:'full',name:'vec2vec (vollständig)',cos:.75,t1:.91,rank:2.64,note:'<b>Vollständig:</b> Alle Komponenten zusammen. Hoher Kosinus, 91 % Top-1, Rang 2.64 — fast perfekte Zuordnung über 8192 Kandidaten.'},
+    {k:'novsp',name:'– VSP loss',cos:.58,t1:0,rank:4196.64,note:'<b>Ohne Vector Space Preservation:</b> Der Kosinus sinkt, Top-1 kollabiert auf 0, der Rang wird zufällig. Die relative Geometrie wird nicht erhalten.'},
+    {k:'nocc',name:'– Cycle-Consistency',cos:.50,t1:0,rank:3941.36,note:'<b>Ohne Cycle-Consistency:</b> Der Generator kann in einen beliebigen Modus kollabieren; das Hin-und-zurück ist nicht mehr garantiert.'},
+    {k:'nolat',name:'– Latent-GAN',cos:.49,t1:0,rank:3897.09,note:'<b>Ohne Latent-GAN:</b> Die beiden Adapter-Räume müssen nicht dieselbe latente Verteilung teilen — der gemeinsame Raum zerfällt.'},
+    {k:'noboth',name:'– VSP & CC',cos:.47,t1:0,rank:3365.24,note:'<b>Ohne VSP und CC:</b> Es bleibt fast nichts vom Alignment übrig. Der Rang ist zwar etwas besser als die Einzelablationen, aber weit von einer Übersetzung entfernt.'},
+    {k:'notune',name:'– Hyperparameter-Tuning',cos:.50,t1:0,rank:4011.73,note:'<b>Ohne Tuning:</b> Auch die Loss-Gewichte und Trainingsdetails sind entscheidend; schlechte Balance zwischen den Terminen zerstört das Ergebnis.'},
+    {k:'naive',name:'Naïve Baseline (F = id)',cos:.04,t1:0,rank:4084.15,note:'<b>Naïve Baseline:</b> Einfach die Vektoren unverändert lassen. Kein Transfer, Top-1 = 0, Rang wie Zufall.'},
+    {k:'ot',name:'Oracle-OT (bekannte Kandidaten)',cos:.70,t1:0,rank:3064.16,note:'<b>Oracle-OT:</b> Kennt die Kandidatenmengen und darf optimal matchen. Trotzdem Rang > 3000 und Top-1 = 0: Assignment ohne gelernte semantische Abbildung reicht nicht.'}
+  ];
+  let curAbl=0;
+  const ablateRows=document.getElementById('ablateRows'), ablateNote=document.getElementById('ablateNote');
+  function renderAbl(){
+    ablateRows.innerHTML=ablations.map((a,i)=>`
+      <div class="ablate-row ${i===curAbl?'active':''}" data-a="${i}">
+        <span class="name">${a.name}</span>
+        <div class="track"><div class="fill" style="width:${Math.max(0,a.cos)*100}%"></div></div>
+        <span class="t1">${Math.round(a.t1*100)}%</span>
+        <span class="rank">${a.rank<10?a.rank.toFixed(2):Math.round(a.rank)}</span>
+      </div>`).join('');
+    ablateNote.innerHTML=ablations[curAbl].note;
+  }
+  ablateRows.addEventListener('click',e=>{
+    const row=e.target.closest('.ablate-row'); if(!row) return;
+    curAbl=+row.dataset.a; renderAbl();
+  });
+  renderAbl();
+
+  const dataPoints=[
+    {n:10000,cos:.57,t1:.01,rank:1462.21,note:'<b>10.000 Embeddings:</b> Das Training lernt etwas (besser als Zufall), aber Top-1 ist praktisch 0 und der Rang bleibt hoch. Zu wenig Information über die Geometrie.'},
+    {n:50000,cos:.74,t1:.81,rank:3.91,note:'<b>50.000 Embeddings:</b> Schon fast das Niveau von 1M: Kosinus 0.74, Top-1 81 %, Rang 3.91. Für viele Zwecke reicht das.'},
+    {n:100000,cos:.74,t1:.85,rank:4.52,note:'<b>100.000 Embeddings:</b> Etwas besser bei Top-1, aber der Rang ist leicht schlechter als bei 50k — die Kurve ist nicht monoton perfekt, bleibt aber stark.'},
+    {n:500000,cos:.75,t1:.92,rank:2.73,note:'<b>500.000 Embeddings:</b> Praktisch gesättigt; ähnliche Werte wie bei 1M.'},
+    {n:1000000,cos:.75,t1:.92,rank:2.73,note:'<b>1.000.000 Embeddings:</b> Das volle Setting. Mehr Daten bringen hier kaum noch etwas — die Architektur und Loss-Constraints sind der Flaschenhals.'}
+  ];
+  const nSlider=document.getElementById('nSlider'), nVal=document.getElementById('nVal'), nCos=document.getElementById('nCos'), nT1=document.getElementById('nT1'), nRank=document.getElementById('nRank'), nNote=document.getElementById('nNote');
+  function renderData(){
+    const d=dataPoints[+nSlider.value];
+    nVal.textContent=d.n.toLocaleString('de-DE');
+    nCos.textContent=d.cos.toFixed(2); nT1.textContent=Math.round(d.t1*100)+'%'; nRank.textContent=d.rank<10?d.rank.toFixed(2):Math.round(d.rank);
+    nNote.innerHTML=d.note;
+  }
+  nSlider.addEventListener('input',renderData); renderData();
+  document.getElementById('zutatTabs').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#zutatTabs .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const comp=b.dataset.z==='comp';
+    document.getElementById('compPanel').style.display=comp?'block':'none';
+    document.getElementById('dataPanel').style.display=comp?'none':'block';
+  });
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initToy(); drawToy();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>
