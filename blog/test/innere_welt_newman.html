@@ -901,12 +901,15 @@ document.addEventListener("DOMContentLoaded", function () {
   function sceneAObjects() { return SCENES.A.objects; }
   function shuffleSceneA() {
     const objs = sceneAObjects();
-    const roles = objs.map(o => o.node);
+    const fixed = state.anchor ? objs.find(o => o.id === 'cat') : null;
+    const rest = objs.filter(o => !fixed || o.id !== fixed.id);
+    const roles = rest.map(o => o.node);
     for (let i = roles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [roles[i], roles[j]] = [roles[j], roles[i]];
     }
-    objs.forEach((o, i) => { state.mapping[o.id] = roles[i]; });
+    rest.forEach((o, i) => { state.mapping[o.id] = roles[i]; });
+    if (fixed) state.mapping[fixed.id] = fixed.node;
     state.shuffled = true;
   }
   function toggleAnchor() {

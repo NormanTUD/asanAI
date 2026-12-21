@@ -1079,7 +1079,14 @@
 		var projectionLabel;
 		var title;
 		var bubbleCells = null;
-		if (usePca) {
+		var cache = state._raw3dCache;
+		var cacheHit = cache && cache.data === data && cache.usePca === usePca;
+		if (cacheHit) {
+			traceAnchors = cache.traceAnchors;
+			tracePaths = cache.tracePaths;
+			bounds = cache.bounds;
+			bubbleCells = cache.bubbleCells;
+		} else if (usePca) {
 			var basis = pcaBasis3(allFullPoints(data));
 			traceAnchors = applyPca3(data.anchors.map(function (a) { return a.full; }), basis);
 			tracePaths = data.paths.map(function (path) { return applyPca3(path, basis); });
@@ -1087,18 +1094,23 @@
 			traceAnchors.forEach(function (p) { flatProj.push(p); });
 			tracePaths.forEach(function (path) { path.forEach(function (p) { flatProj.push(p); }); });
 			bounds = boundsForPoints(flatProj, 3, "pca");
+			state._raw3dCache = { data: data, usePca: true, traceAnchors: traceAnchors, tracePaths: tracePaths, bounds: bounds, bubbleCells: null };
+		} else {
+			bounds = boundsFor(data, 3);
+			traceAnchors = data.anchors.map(function (a) { return a.vec.slice(0, 3); });
+			tracePaths = data.paths.map(function (path) { return path.map(function (v) { return v.slice(0, 3); }); });
+			bubbleCells = computeVoronoiCells3D(data.anchors, bounds);
+			state._raw3dCache = { data: data, usePca: false, traceAnchors: traceAnchors, tracePaths: tracePaths, bounds: bounds, bubbleCells: bubbleCells };
+		}
+		if (usePca) {
 			projectionLabel = "PCA (3 components)";
 			title = (DE() ? "PCA-Projektion der echten Zustände" : "PCA projection of the real states") + " · d_model=" + data.d;
 			state.projectionMode = "pca";
 			state.bubbles = null;
 		} else {
-			bounds = boundsFor(data, 3);
-			traceAnchors = data.anchors.map(function (a) { return a.vec.slice(0, 3); });
-			tracePaths = data.paths.map(function (path) { return path.map(function (v) { return v.slice(0, 3); }); });
 			projectionLabel = (DE() ? "Roher 3D-Raum" : "raw 3D space");
 			title = (DE() ? "3D-Voronoi-Blasen" : "3D Voronoi bubbles") + " · " + (DE() ? "rohe 3 Dimensionen" : "raw 3 dimensions");
 			state.projectionMode = "bubbles";
-			bubbleCells = computeVoronoiCells3D(data.anchors, bounds);
 			state.bubbles = bubbleCells;
 		}
 		var traces = [];
@@ -1225,9 +1237,7 @@
 		};
 		var config = { responsive: true, displayModeBar: false };
 		try {
-			if (typeof window.tmAnimatePlotlyTraces === "function") {
-				window.tmAnimatePlotlyTraces(host, traces, layout, config, { duration: window.isTraining ? 300 : 0, frameMs: 33 });
-			} else if (typeof window.tmPlotlyReactSafe === "function") window.tmPlotlyReactSafe(host, traces, layout, config);
+			if (typeof window.tmPlotlyReactSafe === "function") window.tmPlotlyReactSafe(host, traces, layout, config);
 			else window.Plotly.react(host, traces, layout, config);
 		} catch (e) { /* keep the panels alive if WebGL is unavailable */ }
 		if (typeof host.on === "function" && !host._tmRawClickBound) {
@@ -2229,6 +2239,7 @@
 		options = options || {};
 		var source = options.source || state.source || "both";
 		var layerMs = Math.max(120, Number(options.layerMs) || 400);
+		var forAudio = !!options.forAudio;
 		var L = data.L;
 		var anchors = data.anchors;
 		var stats = [];
@@ -2247,10 +2258,13 @@
 				delta.push(v);
 			}
 			var norm = vecNorm(delta);
-			var row = musicSourceDelta(tr, source);
-			var flat = [];
-			for (var t = 0; t < row.length; t++) {
-				for (var q = 0; q < row[t].length; q++) flat.push(row[t][q]);
+			var row = null, flat = null;
+			if (forAudio) {
+				row = musicSourceDelta(tr, source);
+				flat = [];
+				for (var t = 0; t < row.length; t++) {
+					for (var q = 0; q < row[t].length; q++) flat.push(row[t][q]);
+				}
 			}
 			var lens = computeLogitScores(hOut, anchors, 1);
 			var top = lens[0] || { word: "", prob: 0, logit: 0 };
@@ -2282,7 +2296,7 @@
 					return { word: rowT.word, prob: rowT.prob };
 				}),
 				entropy: clamp(entropy, 0, 1),
-				flat: flat,
+				flat: flat || [],
 				delta: delta
 			});
 			norms.push(Math.log1p(norm));
@@ -2297,13 +2311,14 @@
 			var h = hashText((stats[s].topWord || "") + "|" + (s + 1));
 			stats[s].semitone = MUSIC.scale[(h >>> 8) % MUSIC.scale.length];
 			if (stats[s].semitone > maxSemi) maxSemi = stats[s].semitone;
-			stats[s].row = binRow(stats[s].flat, 256);
+			stats[s].row = forAudio ? binRow(stats[s].flat, 256) : [];
 		}
-		// Keep rows equal length.
-		var rowLen = 0;
-		for (var ri = 0; ri < stats.length; ri++) rowLen = Math.max(rowLen, stats[ri].row.length);
-		for (var rj = 0; rj < stats.length; rj++) {
-			while (stats[rj].row.length < rowLen) stats[rj].row.push(0);
+		if (forAudio) {
+			var rowLen = 0;
+			for (var ri = 0; ri < stats.length; ri++) rowLen = Math.max(rowLen, stats[ri].row.length);
+			for (var rj = 0; rj < stats.length; rj++) {
+				while (stats[rj].row.length < rowLen) stats[rj].row.push(0);
+			}
 		}
 		return {
 			data: data,
@@ -2388,7 +2403,8 @@
 	}
 
 	function buildMusicPayload(tokenIndex, options) {
-		var meta = buildMusicMeta(tokenIndex, options);
+		var audioOpts = Object.assign({}, options || {}, { forAudio: true });
+		var meta = buildMusicMeta(tokenIndex, audioOpts);
 		if (!meta) return null;
 		var dry = synthDry(meta);
 		if (!dry) return null;

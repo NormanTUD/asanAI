@@ -4093,6 +4093,27 @@
 					: "This layer moves every token into its context; a small neural network then chooses the direction of the next step in the space.";
 				preview.appendChild(minimal);
 			}
+			var layerStack = card.parentNode;
+			if (layerStack && !layerStack.querySelector("#tm-pre-layer-signal")) {
+				var firstCard = layerStack.querySelector(":scope > .tm-layer-card");
+				if (firstCard) {
+					var preWrap = document.createElement("div");
+					preWrap.className = "tm-layer-signal-between tm-layer-signal-before";
+					preWrap.innerHTML = "<div class='tm-signal-between-label'>" + (isDe ? "Residual-Stream vor/nach Schicht 1" : "Residual stream before/after layer 1") + " · " +
+						((window.__tmLayerTrace && window.__tmLayerTrace[0] && window.__tmLayerTrace[0].tokenStrings) ? window.__tmLayerTrace[0].tokenStrings.length : 0) +
+						(isDe ? " Tokens" : " tokens") + "</div><canvas id='tm-pre-layer-signal' class='layer-signal-canvas' data-layer-idx='0' data-signal-mode='pre'></canvas>";
+					layerStack.insertBefore(preWrap, firstCard);
+				}
+			}
+			if (firstSignal && firstSignal.parentNode && !firstSignal.closest(".tm-layer-signal-between") && layerStack) {
+				var sigWrap = document.createElement("div");
+				sigWrap.className = "tm-layer-signal-between tm-layer-signal-after";
+				sigWrap.innerHTML = "<div class='tm-signal-between-label'>" + (isDe ? "Residual-Stream nach Schicht " : "Residual stream after layer ") + (idx + 1) + " · " +
+					((window.__tmLayerTrace && window.__tmLayerTrace[idx] && window.__tmLayerTrace[idx].tokenStrings) ? window.__tmLayerTrace[idx].tokenStrings.length : 0) +
+					(isDe ? " Tokens" : " tokens") + "</div>";
+				sigWrap.appendChild(firstSignal);
+				layerStack.insertBefore(sigWrap, card.nextSibling);
+			}
 			if (window.TransformerSteps && window.TransformerSteps.renderLayerSignal) {
 				Array.prototype.slice.call(document.querySelectorAll(".layer-signal-canvas")).forEach(function (c) {
 					var si = parseInt(c.getAttribute("data-layer-idx"), 10);
