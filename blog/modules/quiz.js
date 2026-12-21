@@ -140,11 +140,16 @@
 			}
 			const fb = body.querySelector(".mnz-feedback");
 			if (!fb) return;
+			const longest = Q.reduce((a, q) =>
+				((q.explain || "").length > (a.explain || "").length ? q : a), Q[0] || {});
+			let lastWidth = -1;
+			let lastHeight = -1;
 			function measure() {
 				const width = fb.getBoundingClientRect().width;
 				if (!width) return false;
-				const longest = Q.reduce((a, q) =>
-					((q.explain || "").length > (a.explain || "").length ? q : a), Q[0] || {});
+				// Setting minHeight resizes fb and can retrigger its observer;
+				// only re-probe when the actual text width changed.
+				if (Math.abs(width - lastWidth) < 0.5 && lastHeight >= 0) return true;
 				const probe = document.createElement("div");
 				probe.className = "mnz-explain";
 				probe.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;box-sizing:border-box;";
@@ -153,7 +158,10 @@
 				document.body.appendChild(probe);
 				const h = probe.offsetHeight;
 				probe.remove();
-				fb.style.minHeight = (h + 2) + "px";
+				lastWidth = width;
+				lastHeight = h;
+				const target = (h + 2) + "px";
+				if (fb.style.minHeight !== target) fb.style.minHeight = target;
 				return true;
 			}
 			if (measure()) return;
