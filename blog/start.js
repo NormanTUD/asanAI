@@ -217,6 +217,7 @@ function _captureRemovedMath(target, removedNodes) {
 }
 
 function _handleMathMutations(mutationsList, syncRoots) {
+	let needsGlobal = false;
 	for (const mutation of mutationsList) {
 		if (mutation.type !== 'characterData' && mutation.type !== 'childList') continue;
 		let target = mutation.target.nodeType === 1
@@ -224,8 +225,23 @@ function _handleMathMutations(mutationsList, syncRoots) {
 			: mutation.target.parentElement;
 		if (!target) continue;
 		// Scanning document.body / documentElement text on every loader insertion
-		// is the dominant startup cost. The full render pass already covers them.
-		if (target === document.body || target === document.documentElement) continue;
+		// is the dominant startup cost. Only ask for a global pass when a new
+		// node actually contains math delimiters.
+		if (target === document.body || target === document.documentElement) {
+			if (mutation.type === 'childList' && mutation.addedNodes && mutation.addedNodes.length) {
+				for (const node of mutation.addedNodes) {
+					if (node.nodeType === 1) {
+						const tag = node.tagName;
+						if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'CANVAS' || tag === 'SVG') continue;
+						if (node.textContent && node.textContent.indexOf('$') !== -1) { needsGlobal = true; break; }
+					} else if (node.nodeType === 3 && node.nodeValue && node.nodeValue.indexOf('$') !== -1) {
+						needsGlobal = true;
+						break;
+					}
+				}
+			}
+			continue;
+		}
 		if (mutation.type === 'characterData') {
 			const value = mutation.target.nodeValue;
 			if (!value || value.indexOf('$') === -1) continue;
@@ -249,6 +265,7 @@ function _handleMathMutations(mutationsList, syncRoots) {
 			_scheduleMathRoot(target);
 		}
 	}
+	return needsGlobal;
 }
 
 function _prefersReducedMotion() {
@@ -316,7 +333,9 @@ function _crossfadeRenderedMath(el, oldMaths) {
 }
 
 function _finishRenderedMath(el, oldMaths) {
-	ensureDisplayMathScrollable(el);
+	if (el.querySelector && el.querySelector('math.tml-display, math[display="block"]')) {
+		ensureDisplayMathScrollable(el);
+	}
 	_rememberRenderedMath(el);
 	_crossfadeRenderedMath(el, oldMaths);
 }
@@ -342,8 +361,7 @@ function observeAndRenderMath(targetNode = document.body) {
 	};
 
 	const callback = function(mutationsList) {
-		_handleMathMutations(mutationsList, null);
-		schedule();
+		if (_handleMathMutations(mutationsList, null)) schedule();
 	};
 
 	const observer = new MutationObserver(callback);
@@ -438,10 +456,9 @@ function _hasOverflowingScrollerAbove(el) {
 
 function ensureDisplayMathScrollable(root) {
 	const scope = root && root.querySelectorAll ? root : document;
-	const maths = scope.querySelectorAll('math.tml-display, math[display="block"]');
+	const maths = scope.querySelectorAll('math.tml-display:not([data-math-scroll-ready]), math[display="block"]:not([data-math-scroll-ready])');
 	for (const m of maths) {
 		if (!m.isConnected) continue;
-		if (m.dataset.mathScrollReady === '1') continue;
 		if (m.closest('.lp-overlay')) continue;
 		if (m.clientWidth === 0) continue;
 		if (m.scrollWidth <= m.clientWidth + 1) continue;
@@ -1282,27 +1299,16 @@ function render_temml(root) {
 	}
 
 	const scope = (root && root.nodeType === 1) ? root : document;
-	const elements = Array.from(scope.querySelectorAll(
-		'p:not([data-math-rendered]), span:not([data-math-rendered]), ' +
-		'div:not([data-math-rendered]), li:not([data-math-rendered])'
-	));
-	if (root && root.nodeType === 1 && root.matches &&
-		root.matches('p, span, div, li') && root.textContent.includes('$')) {
-		elements.unshift(root);
-	}
-	elements.reverse();
-	pendingRoots.forEach(function(el) {
-		const index = elements.indexOf(el);
-		if (index !== -1) elements.splice(index, 1);
-		elements.unshift(el);
-	});
-
-	elements.forEach(el => {
+	const pendingList = Array.from(pendingRoots);
+	const pendingSet = new Set(pendingList);
+	pendingRoots.clear();
+	function processMathElement(el) {
+		if (!el || el.id === 'contents' || el.id === 'loader') return;
 		if (!el.textContent.includes('$')) return;
 
-		// Skip elements that ARE code blocks or are INSIDE code blocks
-		if (el.tagName === 'PRE' || el.tagName === 'CODE') return;
-		if (el.closest('pre, code')) return;
+		// Skip elements that ARE code/math or are INSIDE code/math
+		if (el.tagName === 'PRE' || el.tagName === 'CODE' || el.tagName === 'MATH') return;
+		if (el.closest('pre, code, math')) return;
 
 		const oldMaths = _previousRenderedMath(el);
 
@@ -1332,7 +1338,21 @@ function render_temml(root) {
 		} else {
 			_finishRenderedMath(el, oldMaths);
 		}
-	});
+	}
+	pendingList.forEach(processMathElement);
+	const elements = scope.querySelectorAll(
+		'p:not([data-math-rendered]), span:not([data-math-rendered]), ' +
+		'div:not([data-math-rendered]), li:not([data-math-rendered])'
+	);
+	if (root && root.nodeType === 1 && root.matches &&
+		root.matches('p, span, div, li') && root.textContent.includes('$') && !pendingSet.has(root)) {
+		processMathElement(root);
+	}
+	for (let ei = elements.length - 1; ei >= 0; ei--) {
+		const el = elements[ei];
+		if (pendingSet.has(el)) continue;
+		processMathElement(el);
+	}
 
 
 	/* Wide equations: make sure each overflowing display math has a real
@@ -1351,20 +1371,22 @@ function render_temml(root) {
 	   re-parse or is leaking to the page as visible text.
 	   ═══════════════════════════════════════════════════════════════ */
 	(function mathIntegrityScan() {
-		const maths = scope.querySelectorAll('math');
+		const maths = scope.querySelectorAll('math:not([data-math-integrity])');
 		for (let i = 0; i < maths.length; i++) {
 			const m = maths[i];
 			if (m.closest && m.closest('.lp-overlay')) continue; // popup preview clone
 			const ann = m.querySelector('annotation[encoding="application/x-tex"]');
-			if (!ann) continue;
+			if (!ann) { m.setAttribute('data-math-integrity', '1'); continue; }
 			if (ann.querySelector('*')) {
 				console.error('[math-integrity] <annotation> contains markup — LaTeX source mangled by a markdown re-parse', m);
+				m.setAttribute('data-math-integrity', '1');
 				continue;
 			}
 			const r = ann.getBoundingClientRect();
 			if (r.width > 0 || r.height > 0) {
 				console.error('[math-integrity] math annotation is visible on the page', m);
 			}
+			m.setAttribute('data-math-integrity', '1');
 		}
 	})();
 }

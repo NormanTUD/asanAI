@@ -666,6 +666,9 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 		return new Promise(function (resolve, reject) {
 			var s = document.createElement('script');
 			s.src = src;
+			// Downloads run in parallel, but dynamic scripts with async=false
+			// execute in insertion order, preserving module dependencies.
+			s.async = false;
 			s.onload = resolve;
 			s.onerror = reject;
 			document.body.appendChild(s);
@@ -679,7 +682,7 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 			clearInterval(visibilityTimer);
 			visibilityTimer = null;
 		}
-		files.reduce(function (p, file) { return p.then(function () { return load(file); }); }, Promise.resolve())
+		Promise.all(files.map(load))
 			.then(function () {
 				window.__tmStepDepsReady = true;
 				if (window.TransformerSteps) window.TransformerSteps.init('transformer-step-visuals');
@@ -702,37 +705,14 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 		}, { rootMargin: '800px 0px' });
 		io.observe(anchor);
 	} else {
-		loadDeps();
+		loadDepsIfNear();
+		window.addEventListener('scroll', loadDepsIfNear, { passive: true });
+		window.addEventListener('resize', loadDepsIfNear);
+		visibilityTimer = setInterval(loadDepsIfNear, 500);
 	}
-	window.addEventListener('scroll', loadDepsIfNear, { passive: true });
-	window.addEventListener('resize', loadDepsIfNear);
-	visibilityTimer = setInterval(loadDepsIfNear, 500);
 })();
 </script>
 
-<script>
-(function () {
-	var host = document.getElementById('transformer-step-visuals');
-	if (!host || !window.TransformerSteps) return;
-	var ready = false;
-	function init() {
-		if (ready) return;
-		ready = true;
-		window.TransformerSteps.init('transformer-step-visuals');
-	}
-	if ('IntersectionObserver' in window) {
-		var io = new IntersectionObserver(function (entries) {
-			if (entries.some(function (e) { return e.isIntersecting; })) {
-				io.disconnect();
-				init();
-			}
-		}, { rootMargin: '400px 0px' });
-		io.observe(host);
-	} else {
-		init();
-	}
-})();
-</script>
 <script>
 (function () {
 	function renderStepMath() {

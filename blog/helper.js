@@ -578,9 +578,12 @@ function revealContent() {
     content.style.display = 'block';
     content.style.opacity = '0';
     content.style.transition = 'opacity ' + MN_GLIDE;
-    void content.offsetWidth;
+    // Two frames let the first paint happen without forcing a synchronous
+    // layout of the whole lesson (which is very costly on the transformer page).
     requestAnimationFrame(() => {
-        content.style.opacity = '1';
+        requestAnimationFrame(() => {
+            content.style.opacity = '1';
+        });
     });
     // The #contents fade is a one-shot; drop the inline transition once
     // it is done so no reveal residue survives on the scroll container.
