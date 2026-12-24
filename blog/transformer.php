@@ -17,6 +17,8 @@ featured: true
 <link rel="stylesheet" href="transformer.css?v=<?php echo filemtime(__DIR__.'/transformer.css'); ?>">
 <link rel="stylesheet" href="transformer_steps.css?v=<?php echo filemtime(__DIR__.'/transformer_steps.css'); ?>">
 <link rel="stylesheet" href="modern_transformer.css?v=<?php echo (int) @filemtime(__DIR__ . '/modern_transformer.css'); ?>">
+<link rel="stylesheet" href="transformer_eoy_raw.css?v=<?php echo (int) @filemtime(__DIR__ . '/transformer_eoy_raw.css'); ?>">
+<script src="transformer_deepdive.js?v=<?php echo (int) @filemtime(__DIR__ . '/transformer_deepdive.js'); ?>" defer></script>
 
 <!--
 https://nlp.seas.harvard.edu/2018/04/03/attention.html
@@ -88,6 +90,14 @@ Change the corpus, press **Train Model**, and watch the loss. Everything below u
 <div class="md">
 The steps below are the steps from the intuition chapter, now driven by the real numbers of the live model on this page. Read the heading, then look at the picture. The layer cards repeat the attention, feed-forward and residual steps for every layer, with the full formulas one level deeper.
 </div>
+
+<nav class="tm-jump-nav" aria-label="On this page">
+	<span class="tm-jump-nav-label">Jump to</span>
+	<a href="#transformer-train-card">Training</a>
+	<a href="#transformer-step-visuals">Seven steps</a>
+	<a href="#ffn-equations-container">Layer cards</a>
+	<a href="#param-breakdown-end">Parameters</a>
+</nav>
 
 <div class="md">
 ## How to read the colors
@@ -204,7 +214,56 @@ The sample below is the sentence in the training box, live. Change the text and 
 				<div class="tm-step-body"><canvas class="tm-step-canvas" id="tm-step-residual" aria-label="Residual stream updates per layer and token"></canvas>
 				<p class="tm-step-more">The residual stream is the running vector. Every layer reads it and writes an update; nothing is overwritten, so late layers can still use the original token.</p>
 				<div class="tm-step-formula" data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)"></div>
-				<details class="tm-step-detail" id="tm-detail-residual"><summary>The residual stream in detail</summary><div class="tm-step-detail-body"><p>Each sublayer computes an update and adds it to the running vector: <span data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)" data-tex-display="false"></span>. Nothing is overwritten, so the original token stays available and gradients have a short path back.</p><p>The per-layer residual preview above shows how much attention and the FFN write for each token; the last layer has a separate h_last step.</p><p>The block input and output keep the same d_model width; the FFN expands to d_ff inside and compresses back. That is the width where it has room to work.</p><p class="tm-dim-readout" id="tm-dim-readout"></p></div></details></div>
+				<details class="tm-step-detail" id="tm-detail-residual"><summary>The residual stream in detail</summary><div class="tm-step-detail-body"><p>Each sublayer computes an update and adds it to the running vector: <span data-tex="x_{n+1} = x_n + \operatorname{layer}_{n+1}(x_n)" data-tex-display="false"></span>. Nothing is overwritten, so the original token stays available and gradients have a short path back.</p><p>The per-layer residual preview above shows how much attention and the FFN write for each token; the last layer has a separate h_last step.</p><p>The block input and output keep the same d_model width; the FFN expands to d_ff inside and compresses back. That is the width where it has room to work.</p><p class="tm-dim-readout" id="tm-dim-readout"></p></div></details>
+				<div class="tm-residual-eoy" id="tm-residual-music">
+					<div class="tm-residual-head">
+						<div class="tm-residual-head-copy">
+							<b>Residual stream · all layers</b>
+							<span class="tm-raw-music-status" id="tm-music-status" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung.">Ready: click a token row or press Play.</span>
+						</div>
+						<div class="tm-residual-head-actions">
+							<button type="button" id="tm-music-play" class="tm-raw-play" aria-pressed="false" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung.">▶ Play</button>
+							<button type="button" id="tm-music-stop" class="tm-raw-stop" hidden title="Spielerei beenden">■ Stop</button>
+						</div>
+					</div>
+					<div class="tm-residual-eoy-controls">
+						<span class="tm-residual-control-group">
+							<span class="tm-residual-control-label">Signal</span>
+							<div class="tm-residual-sources" role="group" aria-label="Residual stream source">
+								<button type="button" class="tm-residual-source-btn is-active" data-residual-source="both" aria-pressed="true">Residual</button>
+								<button type="button" class="tm-residual-source-btn" data-residual-source="attn" aria-pressed="false">Attention</button>
+								<button type="button" class="tm-residual-source-btn" data-residual-source="ffn" aria-pressed="false">FFN</button>
+							</div>
+						</span>
+						<span class="tm-residual-control-group">
+							<label class="tm-residual-range">Layer <input type="range" id="tm-residual-layer-range" min="0" max="4" value="4" aria-label="Residual layer"> <output id="tm-residual-layer-out">4</output></label>
+						</span>
+						<span class="tm-residual-control-group">
+							<span class="tm-residual-control-label">Options</span>
+							<label class="tm-raw-toggle"><input type="checkbox" id="tm-residual-diff"> only differences</label>
+							<label class="tm-residual-speed">Speed <select id="tm-music-speed" aria-label="Playback speed"><option value="150">150 ms</option><option value="250">250 ms</option><option value="400" selected>400 ms</option><option value="700">700 ms</option></select></label>
+							<span class="tm-residual-audio-hint" title="Spielerei: didaktische Sonifikation aus echten Residual-Updates, keine Messung." aria-label="Spielerei: audio is a didactic sonification">♪</span>
+						</span>
+						<span class="tm-raw-music-readout" id="tm-music-readout"></span>
+					</div>
+					<canvas id="tm-residual-eoy-canvas" class="tm-residual-eoy-canvas" aria-label="Residual stream: token rows by dimension columns, previous layer faint, current layer coloured, gold update lines"></canvas>
+					<div class="tm-residual-eoy-hover" id="tm-residual-eoy-hover" aria-live="polite"></div>
+					<details class="tm-residual-analysis" id="tm-residual-analysis">
+						<summary>Analyse · layer profile, logit lens &amp; readout</summary>
+						<div class="tm-residual-eoy-meta">
+							<div class="tm-residual-eoy-strip">
+								<span class="tm-residual-eoy-label">Layer profile (max |value|, click a layer)</span>
+								<div id="tm-residual-layer-profile" class="tm-residual-layer-profile"></div>
+							</div>
+							<div class="tm-residual-eoy-strip">
+								<span class="tm-residual-eoy-label">Logit lens per layer (selected token, click a layer)</span>
+								<div id="tm-residual-lens" class="tm-residual-lens"></div>
+							</div>
+						</div>
+						<div id="tm-residual-eoy-readout" class="tm-residual-eoy-readout"></div>
+					</details>
+				</div>
+				</div>
 			</section>
 	<section class="tm-step">
 				<div class="tm-step-head">
@@ -227,9 +286,124 @@ The sample below is the sentence in the training box, live. Change the text and 
 					<span class="tm-unembed-sentence-label">Tokenized input</span>
 					<div class="tm-unembed-sentence" id="tm-unembed-sentence"></div>
 				</div>
-				<details class="tm-step-detail"><summary>From vectors to words</summary><div class="tm-step-detail-body"><p>The final vector is multiplied by the unembedding matrix, producing one logit per vocabulary entry. Softmax turns the logits into probabilities; temperature sharpens or flattens the distribution.</p><p>The output section below lets you change the temperature and click tokens to append them. The layer cards show the logit lens for every layer.</p></div></details></div>
+				<details class="tm-step-detail"><summary>From vectors to words</summary><div class="tm-step-detail-body"><p>The final vector is multiplied by the unembedding matrix, producing one logit per vocabulary entry. Softmax turns the logits into probabilities; temperature sharpens or flattens the distribution.</p><p>The output section below lets you change the temperature and click tokens to append them. The layer cards show the logit lens for every layer.</p></div></details>
+				<div class="tm-raw-lab" id="tm-raw-lab">
+					<div class="tm-raw-top">
+						<div class="tm-raw-head-copy">
+							<b class="tm-raw-heading">Raw space: Voronoi in 2D and 3D</b>
+							<p class="tm-raw-lead">The embeddings and hidden states are the model's own vectors. Pick a view and its axes; training moves the cells live.</p>
+							<div class="tm-raw-top-meta">
+								<span class="tm-raw-badge" id="tm-raw-mode-badge">raw view</span>
+								<span class="tm-raw-busy" id="tm-raw-busy" hidden role="status" aria-live="polite"><i class="tm-raw-spinner" aria-hidden="true"></i><span id="tm-raw-busy-text"></span></span>
+							</div>
+							<details class="tm-raw-help">
+								<summary>What the two views show</summary>
+								<p>Each cell belongs to the nearest token embedding in the chosen dimensions. 2D shows the selected pair; 3D shows three selected axes, so widths above three remain raw rather than PCA.</p>
+							</details>
+						</div>
+						<div class="tm-raw-actions">
+							<span class="tm-raw-action-label">View</span>
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="2" aria-label="Show 2D Voronoi cells of the embeddings">2D cells</button>
+							<button type="button" class="tm-raw-switch" data-raw-set-dim="3" aria-label="Show 3D Voronoi bubbles of the embeddings">3D bubbles</button>
+						</div>
+					</div>
+					<div class="tm-raw-grid" id="tm-raw-grid">
+						<div class="tm-raw-panel">
+							<div class="tm-raw-panel-head">
+								<b id="tm-raw-title">Raw space</b>
+								<span id="tm-raw-space-label"></span>
+							</div>
+							<div class="tm-raw-view-hint" id="tm-raw-view-hint"></div>
+							<canvas id="tm-raw-canvas-2d" class="tm-raw-canvas" aria-label="Raw 2D Voronoi cells built from the live embeddings, with token trajectories overlaid"></canvas>
+							<div class="tm-raw-plot-wrap" id="tm-raw-plot-wrap">
+								<div id="tm-raw-plot-3d" class="tm-raw-plotly" hidden></div>
+								<div id="tm-raw-3d-loading" class="tm-raw-plot-loading" hidden role="status" aria-live="polite">
+									<i class="tm-raw-spinner tm-raw-spinner--lg" aria-hidden="true"></i>
+									<span id="tm-raw-3d-loading-text">Building 3D Voronoi bubbles…</span>
+								</div>
+							</div>
+							<div class="tm-raw-controls">
+								<span class="tm-raw-control-group">
+									<span class="tm-raw-control-label">Layer</span>
+									<label class="tm-raw-layer-control"><input type="range" id="tm-raw-layer" min="0" max="4" value="4" aria-label="Layer"> <output id="tm-raw-layer-out">4</output></label>
+								</span>
+								<span class="tm-raw-dimselect" id="tm-raw-dimselect" hidden>
+									<span class="tm-raw-control-label">Axes</span>
+									<label>X <select id="tm-raw-dim-x" aria-label="Horizontal dimension"></select></label>
+									<label>Y <select id="tm-raw-dim-y" aria-label="Vertical dimension"></select></label>
+									<label id="tm-raw-dim-z-label" hidden>Z <select id="tm-raw-dim-z" aria-label="Depth dimension"></select></label>
+								</span>
+								<span class="tm-raw-control-group">
+									<span class="tm-raw-control-label">Show</span>
+									<label class="tm-raw-toggle"><input type="checkbox" id="tm-raw-trails" checked> trajectories</label>
+									<label class="tm-raw-toggle"><input type="checkbox" id="tm-raw-labels" checked> labels</label>
+								</span>
+							</div>
+						</div>
+						<aside class="tm-raw-panel tm-raw-side">
+							<div class="tm-raw-side-head">Inspect a token</div>
+							<div class="tm-raw-side-hint">Hover the plot or click a token to update the readout.</div>
+							<div id="tm-raw-readout" class="tm-raw-readout"></div>
+							<div id="tm-raw-legend" class="tm-raw-legend"></div>
+						</aside>
+					</div>
+				</div>
+<script>
+(function () {
+	var blocks = [document.getElementById('tm-raw-lab'), document.getElementById('tm-residual-music')].filter(Boolean);
+	if (!blocks.length) return;
+	var loaded = false;
+	function load() {
+		if (loaded || window.TMRawLab) { if (window.TMRawLab) window.TMRawLab.init(); return; }
+		loaded = true;
+		var script = document.createElement('script');
+		script.src = 'transformer_eoy_raw.js?v=<?php echo (int) @filemtime(__DIR__ . '/transformer_eoy_raw.js'); ?>';
+		script.onload = function () {
+			if (window.TMRawLab) window.TMRawLab.init();
+		};
+		document.body.appendChild(script);
+	}
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (entries) {
+			if (entries.some(function (e) { return e.isIntersecting; })) {
+				io.disconnect();
+				load();
+			}
+		}, { rootMargin: '300px' });
+		blocks.forEach(function (b) { io.observe(b); });
+	} else {
+		load();
+	}
+	document.addEventListener('click', function (event) {
+		if (event.target.closest && event.target.closest('#tm-raw-lab, #tm-residual-music')) load();
+	}, true);
+})();
+</script>
+				</div>
 			</section>
 </div>
+
+<div id="param-breakdown-end" class="parameter-breakdown-end">
+	<h2>Parameter breakdown</h2>
+	<p>Where the parameters of this model live: attention projections, feed-forward matrices, and the embedding table.</p>
+	<div id="param-breakdown-toggle" style="display: none; margin-top: 8px;">
+	    <button id="param-breakdown-btn" onclick="toggleParamBreakdown()"
+		style="background: none; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 16px;
+		       cursor: pointer; font-size: 0.85rem; color: #3b82f6; font-weight: 600;
+		       display: flex; align-items: center; gap: 6px; transition: all 0.15s;">
+		<span id="param-breakdown-arrow" style="transition: transform 0.2s;">▶</span>
+		Show Parameter Breakdown
+	    </button>
+	</div>
+
+	<div id="param-breakdown-chart" style="display: none; margin-top: 10px; padding: 15px;
+	     background: var(--mn-bg-subtle, #f8fafc); border: 1px solid #e2e8f0; border-radius: 10px;">
+	    <div id="param-breakdown-plotly" style="width: 100%; height: 350px;"></div>
+	    <div id="param-breakdown-table" style="margin-top: 10px; font-size: 0.82rem; overflow-x: auto;"></div>
+	</div>
+</div>
+
+
 <div class="optional md" data-headline="Before the Transformer">
 Long before the Transformer, sequence models were recurrent. An encoder read a sentence one token at a time into a single fixed-length vector, and a decoder generated the translation from that vector alone. \cite[Bahdanau et al. (2014)]{bahdanau2014} attacked that bottleneck: their decoder could look back at every encoder state and learn a soft alignment, so the relevant source words changed at each output step (\cite[Bahdanau et al., 2014]{bahdanau2014}). This was attention before it had a Transformer to live in.
 </div>
@@ -493,6 +667,9 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 		return new Promise(function (resolve, reject) {
 			var s = document.createElement('script');
 			s.src = src;
+			// Downloads run in parallel, but dynamic scripts with async=false
+			// execute in insertion order, preserving module dependencies.
+			s.async = false;
 			s.onload = resolve;
 			s.onerror = reject;
 			document.body.appendChild(s);
@@ -506,7 +683,7 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 			clearInterval(visibilityTimer);
 			visibilityTimer = null;
 		}
-		files.reduce(function (p, file) { return p.then(function () { return load(file); }); }, Promise.resolve())
+		Promise.all(files.map(load))
 			.then(function () {
 				window.__tmStepDepsReady = true;
 				if (window.TransformerSteps) window.TransformerSteps.init('transformer-step-visuals');
@@ -529,37 +706,14 @@ A **hyperparameter** is a number you choose *before* training starts; the model 
 		}, { rootMargin: '800px 0px' });
 		io.observe(anchor);
 	} else {
-		loadDeps();
+		loadDepsIfNear();
+		window.addEventListener('scroll', loadDepsIfNear, { passive: true });
+		window.addEventListener('resize', loadDepsIfNear);
+		visibilityTimer = setInterval(loadDepsIfNear, 500);
 	}
-	window.addEventListener('scroll', loadDepsIfNear, { passive: true });
-	window.addEventListener('resize', loadDepsIfNear);
-	visibilityTimer = setInterval(loadDepsIfNear, 500);
 })();
 </script>
 
-<script>
-(function () {
-	var host = document.getElementById('transformer-step-visuals');
-	if (!host || !window.TransformerSteps) return;
-	var ready = false;
-	function init() {
-		if (ready) return;
-		ready = true;
-		window.TransformerSteps.init('transformer-step-visuals');
-	}
-	if ('IntersectionObserver' in window) {
-		var io = new IntersectionObserver(function (entries) {
-			if (entries.some(function (e) { return e.isIntersecting; })) {
-				io.disconnect();
-				init();
-			}
-		}, { rootMargin: '400px 0px' });
-		io.observe(host);
-	} else {
-		init();
-	}
-})();
-</script>
 <script>
 (function () {
 	function renderStepMath() {
@@ -1405,26 +1559,6 @@ The barcode is computed on the chord distance between unit directions, which is 
 
 </div>
 
-<div id="param-breakdown-end" class="parameter-breakdown-end">
-	<h2>Parameter breakdown</h2>
-	<p>Where the parameters of this model live: attention projections, feed-forward matrices, and the embedding table.</p>
-	<div id="param-breakdown-toggle" style="display: none; margin-top: 8px;">
-	    <button id="param-breakdown-btn" onclick="toggleParamBreakdown()"
-		style="background: none; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 16px;
-		       cursor: pointer; font-size: 0.85rem; color: #3b82f6; font-weight: 600;
-		       display: flex; align-items: center; gap: 6px; transition: all 0.15s;">
-		<span id="param-breakdown-arrow" style="transition: transform 0.2s;">▶</span>
-		Show Parameter Breakdown
-	    </button>
-	</div>
-
-	<div id="param-breakdown-chart" style="display: none; margin-top: 10px; padding: 15px;
-	     background: var(--mn-bg-subtle, #f8fafc); border: 1px solid #e2e8f0; border-radius: 10px;">
-	    <div id="param-breakdown-plotly" style="width: 100%; height: 350px;"></div>
-	    <div id="param-breakdown-table" style="margin-top: 10px; font-size: 0.82rem; overflow-x: auto;"></div>
-	</div>
-</div>
-
 <div id="tm-inference-busy" hidden aria-live="polite" aria-busy="true">
 	<div class="tm-inference-busy-card">
 		<span class="tm-inference-spinner" aria-hidden="true"></span>
@@ -1593,18 +1727,11 @@ The residual stream, causal mask, next-token cross-entropy and the idea “atten
 		};
 		document.body.appendChild(script);
 	}
-	if ('IntersectionObserver' in window) {
-		var io = new IntersectionObserver(function (entries) {
-			if (entries.some(function (e) { return e.isIntersecting; })) {
-				io.disconnect();
-				load();
-			}
-		}, { rootMargin: '700px' });
-		io.observe(block);
-	} else {
-		load();
-	}
 	document.addEventListener('click', function (event) {
+		if (event.target.closest && event.target.closest('#modern-transformer-lab-optional .optional-header')) load();
+	}, true);
+	document.addEventListener('keydown', function (event) {
+		if (event.key !== 'Enter' && event.key !== ' ') return;
 		if (event.target.closest && event.target.closest('#modern-transformer-lab-optional .optional-header')) load();
 	}, true);
 })();

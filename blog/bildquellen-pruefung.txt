@@ -1827,3 +1827,23 @@ Zamek Królewski na Wawelu (1).jpg
     Genutzt in: eoy/data.js, agentrag demo, Kraków-Füllerartikel im Lexikon
     Status: OK - Autor, Lizenz, Lizenzseite und Commons-Seite im PDF-Caption und in den Quellen.
 
+=== MOON AND JUPITER (untold_history_i.php, Stand: Dezember 2026) ===
+============================================================================
+Beide Bilder via Commons-API geprüft (Feld LicenseShortName), Stand Dezember 2026.
+
+1. img_fullmoon2010
+   URL: https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg
+   Lizenz: CC BY-SA 3.0
+   Autor: Gregory H. Revera
+   Lokal: fullmoon2010.jpg (1280x1216)
+   Genutzt in: untold_history_i.php § "The Moon, Jupiter, and the Shielding Myth"
+   Status: OK - Autor, Lizenz und Quelle im Caption verlinkt
+
+2. img_jupiter_hubble2014
+   URL: https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg
+   Lizenz: Public domain
+   Autor: NASA, ESA, and A. Simon (Goddard Space Flight Center)
+   Lokal: jupiter_hubble2014.jpg (940x940)
+   Genutzt in: untold_history_i.php § "The Moon, Jupiter, and the Shielding Myth"
+   Status: OK - Public Domain, Autor und Quelle im Caption verlinkt
+

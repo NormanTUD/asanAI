@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platonic Worlds — Weltmodelle, die dasselbe träumen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#060812; --bg2:#0b0f1e; --panel:rgba(18,24,44,.62); --line:rgba(255,255,255,.10);
+  --ink:#eef2ff; --muted:#9aa6c4; --dim:#6b7694;
+  --cyan:#5eead4; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --lime:#a3e635;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(94,234,212,.28)}
+a{color:inherit}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--amber));box-shadow:0 0 18px rgba(94,234,212,.7)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--cyan)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,transparent 0%,rgba(6,8,18,.45) 55%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(94,234,212,.28);background:rgba(94,234,212,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,124px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:1000px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--cyan) 5%,var(--violet) 55%,var(--amber) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(167,139,250,.25))}
+.lede{font-size:clamp(17px,2.1vw,23px);color:#c3cbe4;max-width:640px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--cyan),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--cyan);border:1px solid rgba(94,234,212,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%;letter-spacing:0}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:850px}
+h2 em{font-style:italic;color:var(--cyan);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:680px;margin-top:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;background:linear-gradient(165deg,rgba(26,33,58,.74),rgba(12,16,32,.72));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(94,234,212,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#04110f;background:var(--cyan);border-color:var(--cyan);font-weight:600;box-shadow:0 0 24px rgba(94,234,212,.30)}
+.callout{border-left:2px solid var(--cyan);padding:14px 18px;background:rgba(94,234,212,.055);border-radius:0 14px 14px 0;color:#cfd8ee;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--cyan)}
+.callout.violet{border-color:var(--violet);background:rgba(167,139,250,.06)}
+.callout.violet b{color:var(--violet)}
+.callout.amber{border-color:var(--amber);background:rgba(251,191,36,.06)}
+.callout.amber b{color:var(--amber)}
+.callout.rose{border-color:var(--rose);background:rgba(251,113,133,.06)}
+.callout.rose b{color:var(--rose)}
+/* HERO equation card */
+.eq-float{position:absolute;right:clamp(20px,6vw,110px);bottom:18%;z-index:4;background:rgba(10,14,28,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite}
+.eq-float .eq{font-family:var(--serif);font-size:22px;letter-spacing:.02em;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;gap:14px;align-items:center;margin-top:26px}
+.pipe-box{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.025);min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:.35s}
+.pipe-box .t{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.pipe-box .big{font-family:var(--serif);font-size:24px;line-height:1.1}
+.pipe-box .d{font-size:12.5px;color:var(--muted)}
+.arrow{color:var(--dim);font-size:22px}
+.enc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.enc{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:rgba(255,255,255,.025);transition:.25s;text-align:left;color:var(--muted);font-size:12.5px}
+.enc b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.enc:hover{border-color:rgba(255,255,255,.3)}
+.enc[data-on="1"]{border-color:var(--accent,var(--cyan));background:rgba(94,234,212,.08);box-shadow:inset 0 0 0 1px var(--accent,var(--cyan)),0 0 30px rgba(94,234,212,.08)}
+.stack{display:grid;gap:7px;margin-top:8px}
+.stack .lay{height:18px;border-radius:8px;background:linear-gradient(90deg,rgba(94,234,212,.55),rgba(167,139,250,.55));position:relative;overflow:hidden}
+.stack .lay::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shimmer 2.8s linear infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.stack .lay:nth-child(2n){background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(251,191,36,.45))}
+.env-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.env{border:1px solid var(--line);border-radius:14px;padding:12px 10px;background:rgba(255,255,255,.025);font-size:12px;color:var(--muted);cursor:pointer;transition:.25s;text-align:center}
+.env b{display:block;color:var(--ink);font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:3px}
+.env:hover{border-color:rgba(255,255,255,.3)}
+.env.on{border-color:var(--violet);background:rgba(167,139,250,.10);box-shadow:0 0 26px rgba(167,139,250,.10)}
+.env-desc{margin-top:14px;font-size:13.5px;color:var(--muted);min-height:42px}
+/* mknn lab */
+.lab{background:linear-gradient(160deg,rgba(20,26,48,.82),rgba(9,12,25,.86));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:440px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:44px;line-height:1;color:var(--cyan);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(94,234,212,.35)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+#mknnCanvas{width:100%;height:360px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(38,48,86,.35),rgba(6,9,18,.6));border:1px solid rgba(255,255,255,.06);cursor:crosshair}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:18px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);cursor:grab;box-shadow:0 0 0 5px rgba(94,234,212,.15),0 0 18px rgba(94,234,212,.6)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--cyan);cursor:grab;box-shadow:0 0 0 5px rgba(94,234,212,.15)}
+.epoch-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:#04110f;border-color:var(--cyan);font-weight:600}
+/* scoreboard */
+.board{display:grid;grid-template-columns:170px 1fr;gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:18px;background:rgba(255,255,255,.02)}
+.board .row{display:contents}
+.board .name,.board .bar-cell{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.board .name{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.board .name .dot{width:8px;height:8px;border-radius:50%}
+.board .bar-cell{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:8px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shimmer 3.2s linear infinite}
+.num{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink);min-width:46px;text-align:right;font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+/* stories */
+.story{border-radius:24px;padding:26px;border:1px solid var(--line);background:linear-gradient(165deg,rgba(26,33,58,.7),rgba(10,13,26,.8));position:relative;overflow:hidden;min-height:250px}
+.story .halo{position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(70px);opacity:.3;right:-60px;top:-60px}
+.story h3{font-family:var(--serif);font-size:26px;margin:12px 0 8px}
+.story p{font-size:14px;color:var(--muted)}
+.story .tag{display:inline-block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.story .stat{margin-top:18px;font-family:var(--serif);font-size:34px;line-height:1}
+.story .stat small{font-family:var(--sans);font-size:11px;color:var(--dim);letter-spacing:.06em;display:block;margin-top:4px;font-weight:400}
+/* encoder inheritance */
+.flow3{display:grid;grid-template-columns:repeat(3,1fr) ;gap:14px;margin-top:20px}
+.stage{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.025);text-align:center}
+.stage .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.stage .v{font-family:var(--serif);font-size:27px;margin:6px 0}
+.stage .d{font-size:12.5px;color:var(--muted)}
+.stage.up{border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.05)}
+.stage.down{border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.045)}
+.arrow-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;color:var(--dim);font-size:11px;letter-spacing:.1em;text-align:center}
+/* stitching */
+.stitch-ui{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;margin-top:20px}
+.selector{margin-bottom:16px}
+.selector .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.layers{display:flex;gap:8px;align-items:center;margin:20px 0 8px;flex-wrap:wrap}
+.lay-block{position:relative;width:52px;height:66px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:16px;transition:.35s;background:rgba(255,255,255,.03);color:var(--muted)}
+.lay-block.a{border-color:rgba(94,234,212,.5);background:linear-gradient(160deg,rgba(94,234,212,.24),rgba(94,234,212,.05));color:#d5fff8;box-shadow:0 0 22px rgba(94,234,212,.10)}
+.lay-block.b{border-color:rgba(167,139,250,.5);background:linear-gradient(160deg,rgba(167,139,250,.24),rgba(167,139,250,.05));color:#ede7ff;box-shadow:0 0 22px rgba(167,139,250,.10)}
+.lay-block.future{opacity:.28}
+.adapter{min-width:86px;height:66px;border-radius:14px;border:1px dashed var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--amber);font-size:10px;letter-spacing:.08em;background:rgba(251,191,36,.06);text-align:center;padding:4px}
+.adapter b{font-size:13px;font-family:var(--serif);letter-spacing:0}
+.gauge-wrap{margin-top:18px}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.gauge-head .big{font-family:var(--serif);font-size:42px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.gauge-head .small{font-size:11px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.gauge{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gauge .gfill{height:100%;width:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,var(--cyan),var(--lime))}
+.gauge .gfill.low{background:linear-gradient(90deg,var(--rose),var(--amber))}
+.verdict{font-size:13px;color:var(--muted);margin-top:10px;min-height:38px}
+.verdict b{color:var(--ink)}
+/* distortion lab */
+.distort-ui{display:grid;grid-template-columns:1fr;gap:16px}
+#warpCanvas{width:100%;height:330px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 50%,rgba(38,48,86,.32),rgba(6,9,18,.6));border:1px solid rgba(255,255,255,.06)}
+.verdict-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.vchip{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.025)}
+.vchip b{display:block;font-family:var(--serif);font-size:20px;color:var(--ink);font-weight:600}
+.vchip.ok{border-color:rgba(163,230,53,.35);background:rgba(163,230,53,.055)}
+.vchip.bad{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.055)}
+/* takeaways */
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--cyan);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--amber)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .grid-2,.stitch-ui,.take-grid{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .pipe{grid-template-columns:1fr;gap:8px}
+  .pipe .arrow{transform:rotate(90deg);text-align:center}
+  .env-grid{grid-template-columns:repeat(2,1fr)}
+  .flow3{grid-template-columns:1fr}
+  .arrow-row{display:none}
+  .eq-float{display:none}
+  .board{grid-template-columns:110px 1fr}
+  .limits{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2608.23720 · World Models</span>
+    <h1>Platonic<br><em>Worlds</em></h1>
+    <p class="lede">Vier Modelle sehen die Welt verschieden. Sie lernen dieselbe Zukunft vorherzusagen. Fangen sie irgendwann an, <strong style="color:#fff;font-weight:600">dasselbe zu träumen</strong>?</p>
+    <div class="hero-chips">
+      <span class="chip"><b>Predictive Consistency</b> als Selektionsdruck</span>
+      <span class="chip">6-Layer-Predictor · 5 Umgebungen</span>
+      <span class="chip">m-kNN + Model Stitching</span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">s<sub>t</sub> &nbsp;→&nbsp; s<sub>t+1</sub></div>
+    <div class="lbl">derselbe Übergang, andere Häuser</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 FRAGE -->
+<section id="frage">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Die Frage</div>
+        <h2>Was, wenn Verstehen <em>konvergiert</em>?</h2>
+        <p class="sub">Die Platonic Representation Hypothesis sagt: Je fähiger Modelle werden, desto ähnlicher wird ihre innere Landkarte der Welt. Dieses Paper fragt: Gilt das auch für Modelle, die nicht nur <em>Bilder</em> verstehen, sondern <em>Bewegung</em>?</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">Baustein 1</div>
+        <h3>Der Encoder</h3>
+        <p>Sieht einzelne Bilder. DINOv2, SigLIP, MAE und ResNet haben völlig verschiedene visuelle Vorlieben — Objekte, Sprache, Pixel, Kanten.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Baustein 2</div>
+        <h3>Der Predictor</h3>
+        <p>Bekommt diese visuellen Merkmale und lernt nur eines: <strong style="color:#fff">Was passiert als Nächstes, wenn eine Aktion kommt?</strong></p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Der Kern</div>
+        <h3>Gleicher Zwang</h3>
+        <p>Alle Predictor-Modelle werden auf dieselbe Übergangsaufgabe trainiert. Das Paper nennt das die <em style="color:var(--cyan);font-style:normal">Predictive Consistency Assumption</em>.</p>
+      </div>
+    </div>
+
+    <div class="callout reveal"><b>Die Hypothese:</b> Der gemeinsame Zwang „sag die nächste Welt voraus“ könnte die heterogenen inneren Räume der Predictor-Modelle zu einer gemeinsamen latenten Struktur zusammenziehen. Nicht weil man es ihnen sagt, sondern weil die Aufgabe es belohnt.</div>
+  </div>
+</section>
+
+<!-- 02 EXPERIMENT -->
+<section id="experiment">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Der Aufbau</div>
+        <h2>Ein Labor mit <em>verschiedenen Augen</em>, gleichem Gehirn</h2>
+        <p class="sub">DINO-WM hält den Predictor fest und tauscht nur den Encoder. So kann man sauber beobachten, ob die gemeinsame Übergangsaufgabe die Unterschiede einebnet.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Wähle die Augen des Weltmodells</h3>
+          <div class="hint">Der Predictor bleibt derselbe: ein 6-Layer Transformer, der zukünftige Patch-Merkmale vorhersagt. Klicke einen Encoder-Prior an.</div>
+        </div>
+        <div class="readout"><div class="val" id="encTag">DINOv2</div><div class="cap">visueller Prior</div></div>
+      </div>
+
+      <div class="pipe">
+        <div class="pipe-box" style="border-color:rgba(94,234,212,.28)">
+          <div class="t">1 · Encoder</div>
+          <div class="big" id="pipeEnc">DINOv2-S</div>
+          <div class="d" id="pipeEncDesc">diskriminativ, objektzentriert</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="pipe-box">
+          <div class="t">2 · Predictor · 6 Layer</div>
+          <div class="big">Übergang lernen</div>
+          <div class="stack"><div class="lay"></div><div class="lay"></div><div class="lay"></div><div class="lay"></div><div class="lay"></div><div class="lay"></div></div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="pipe-box" style="border-color:rgba(167,139,250,.28)">
+          <div class="t">3 · Ziel</div>
+          <div class="big">z<sub>t+1</sub></div>
+          <div class="d">die nächste Welt im latenten Raum — ohne Pixel zu rekonstruieren</div>
+        </div>
+      </div>
+
+      <div class="enc-grid" id="encGrid">
+        <button class="enc" data-enc="dino" data-on="1" style="--accent:var(--cyan)"><b>DINOv2</b>diskriminativ · objektzentriert</button>
+        <button class="enc" data-enc="siglip" style="--accent:var(--violet)"><b>SigLIP</b>kontrastiv · sprachnah</button>
+        <button class="enc" data-enc="mae" style="--accent:var(--amber)"><b>MAE</b>generativ · Pixel-Rekonstruktion</button>
+        <button class="enc" data-enc="resnet" style="--accent:var(--rose)"><b>ResNet18</b>klassisch · Faltung</button>
+      </div>
+
+      <div class="mini" style="margin-top:26px">Die fünf Prüfwelten</div>
+      <div class="env-grid" id="envGrid">
+        <button class="env on" data-env="PointMaze"><b>PointMaze</b>Navigation</button>
+        <button class="env" data-env="PushT"><b>PushT</b>Kontakt</button>
+        <button class="env" data-env="Wall"><b>Wall</b>Hindernis</button>
+        <button class="env" data-env="Rope"><b>Rope</b>deformierbar</button>
+        <button class="env" data-env="Granular"><b>Granular</b>Schüttgut</button>
+      </div>
+      <div class="env-desc" id="envDesc"><strong style="color:var(--ink)">PointMaze:</strong> Eine Punktmasse muss im Labyrinth zum Ziel navigieren. Der Idealfall, um zu sehen, ob die latente Geometrie für Planung brauchbar ist.</div>
+    </div>
+    <div class="note-real reveal">Die Planung läuft komplett im latenten Raum: Ein CEM-Planer sucht Aktionen, deren vorhergesagtes Zielmerkmal dem Ziel am nächsten kommt — ohne Pixel zu malen.</div>
+  </div>
+</section>
+
+<!-- 03 METRIK -->
+<section id="metrik">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Die Messung</div>
+        <h2>Was heißt hier<br><em>„gleiche Vorstellung“</em>?</h2>
+        <p class="sub">Nicht, dass zwei Modelle dieselben Zahlen ausspucken. Sondern: dass sie dieselben Weltzustände in dieselbe <em>Nachbarschaft</em> legen. Genau das misst <strong style="color:#fff">m-kNN</strong> — die Überschneidung der k nächsten Nachbarn eines Zustands in beiden Latenträumen.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Ziehe das Training nach vorne</h3>
+          <div class="hint">Zwei Latenträume auf denselben Datenpunkten. Der linke Raum ist der feste Anker, der rechte verändert sich mit dem Training. Fahre über einen Punkt, um seine Nachbarschaft zu sehen.</div>
+        </div>
+        <div class="readout"><div class="val" id="mknnVal">0.00</div><div class="cap">m-kNN · k = 4 · schematisch</div></div>
+      </div>
+      <canvas id="mknnCanvas"></canvas>
+      <div class="controls">
+        <div class="pill-row" id="mknnModels">
+          <button class="pill active" data-model="siglip">SigLIP</button>
+          <button class="pill" data-model="mae">MAE</button>
+          <button class="pill" data-model="resnet">ResNet</button>
+        </div>
+        <div class="ctl">
+          <label for="epoch">Epoch</label>
+          <input type="range" id="epoch" min="0" max="10" value="0" step="1">
+          <div class="epoch-badge" id="epochVal">0</div>
+        </div>
+        <button class="btn primary" id="playMknn">▶ Training abspielen</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:22px">
+      <div class="story reveal">
+        <div class="halo" style="background:var(--cyan)"></div>
+        <span class="tag">hohe Startlinie</span>
+        <h3>DINO-Familie</h3>
+        <p>Sie sind schon von Anfang an nah am Anker — schließlich ist der Anker selbst ein DINOv2. Der Lerneffekt ist da, aber die Kurve startet hoch.</p>
+        <div class="stat">hoch <small>Baseline, wenig Überraschung</small></div>
+      </div>
+      <div class="story reveal">
+        <div class="halo" style="background:var(--violet)"></div>
+        <span class="tag">der eigentliche Clou</span>
+        <h3>SigLIP &amp; MAE</h3>
+        <p>Verschiedene Startpunkte, verschiedene Ziele beim Encoder. Trotzdem bewegen sie sich sichtbar auf die gemeinsame Geometrie zu — der stärkste Beleg für den Selektionsdruck.</p>
+        <div class="stat">↑ steil <small>klare Annäherung über das Training</small></div>
+      </div>
+      <div class="story reveal">
+        <div class="halo" style="background:var(--rose)"></div>
+        <span class="tag">die Mauer</span>
+        <h3>ResNet</h3>
+        <p>Bleibt unten. Die Faltungsarchitektur sitzt so anders im Patch-Token-Interface, dass die gemeinsame Aufgabe den Graben im Trainingsfenster nicht schließt.</p>
+        <div class="stat">≈ flach <small>topologische Distanz bleibt</small></div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <div class="lab-top" style="margin-bottom:8px">
+        <div>
+          <h3>Echte Zahlen: Zero-Shot-Planung nach 10 Epochen</h3>
+          <div class="hint">Aus Tabelle 1 des Papers. Höher ist besser — außer bei Rope und Granular, dort ist die Chamfer-Distanz kleiner besser.</div>
+        </div>
+        <div class="pill-row" id="scoreEnvs">
+          <button class="pill active" data-env="PointMaze">PointMaze</button>
+          <button class="pill" data-env="PushT">PushT</button>
+          <button class="pill" data-env="Wall">Wall</button>
+          <button class="pill" data-env="Rope">Rope</button>
+          <button class="pill" data-env="Granular">Granular</button>
+        </div>
+      </div>
+      <div class="board" id="scoreBoard"></div>
+      <div class="note-real" id="scoreNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 NICHT KOPIERT -->
+<section id="nicht-kopiert">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Die Gegenhypothese</div>
+        <h2>Erben die Predictor-Modelle nur die <em>Encoder-Augen</em>?</h2>
+        <p class="sub">Die naheliegende Skepsis: Vielleicht ist die Ähnlichkeit schon im Encoder da und der Predictor reicht sie nur weiter. Das Paper zerlegt genau das in drei Messpunkte.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Drei Momente der Wahrheit</h3>
+          <div class="hint">m-kNN zwischen zwei Modellen — gemessen an drei Stellen. Schalte zwischen den Schritten um.</div>
+        </div>
+        <div class="pill-row" id="inheritTabs">
+          <button class="pill active" data-step="0">Encoder</button>
+          <button class="pill" data-step="1">Predictor · Epoch 1</button>
+          <button class="pill" data-step="2">Predictor · Epoch 10</button>
+        </div>
+      </div>
+      <div class="flow3" id="inheritFlow">
+        <div class="stage" data-s="0"><div class="k">rohe Encoder-Merkmale</div><div class="v">Baseline</div><div class="d">Es gibt schon echte Ähnlichkeit — kein Rauschen, aber auch nicht alles.</div></div>
+        <div class="stage down" data-s="1"><div class="k">nach 1 Epoche Predictor</div><div class="v">↓ Umbau</div><div class="d">Die Ähnlichkeit fällt meist. Der Predictor formt den Raum bereits um.</div></div>
+        <div class="stage up" data-s="2"><div class="k">nach 10 Epochen Predictor</div><div class="v">↑ neu</div><div class="d">Die Ähnlichkeit steigt wieder — aber auf einer neuen, übergangstauglichen Geometrie.</div></div>
+      </div>
+      <div class="callout violet" id="inheritMsg"><b>Schritt 1:</b> Der Encoder liefert eine reale, aber begrenzte Startähnlichkeit. Der Predictor kopiert sie nicht einfach — er baut sie um.</div>
+      <div class="note-real">Qualitative Darstellung der Befunde aus Abschnitt 4.3, keine exakten Messwerte. Zusätzlich zeigt das Paper: Innerhalb eines Modells werden die Predictor-Zustände später nicht einfach wieder „encoder-ähnlicher“.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 STITCHING -->
+<section id="stitching">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Der Funktionstest</div>
+        <h2>Kann ich <em>Gehirnhälften</em> tauschen?</h2>
+        <p class="sub">Ähnliche Nachbarschaften sind schön, aber reichen sie für Planung? Beim Model Stitching schneidet man zwei Predictor-Stacks an Tiefe k auseinander, setzt ein kleines MLP dazwischen — und prüft, ob der Frankenstein-Planer noch ans Ziel kommt.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Stitching-Labor</h3>
+          <div class="hint">Wähle Richtung A → B, Schnitttiefe k und Umgebung. Die Balken zeigen die echte stitched success rate (SSR) aus Tabelle 2.</div>
+        </div>
+        <div class="readout"><div class="val" id="ssrVal">0.90</div><div class="cap">SSR · stitched planning</div></div>
+      </div>
+
+      <div class="stitch-ui">
+        <div>
+          <div class="selector">
+            <div class="lbl">Richtung</div>
+            <div class="pill-row" id="pairPills"></div>
+          </div>
+          <div class="selector">
+            <div class="lbl">Umgebung</div>
+            <div class="pill-row" id="stitchEnvs">
+              <button class="pill active" data-env="PointMaze">PointMaze</button>
+              <button class="pill" data-env="Wall">Wall</button>
+            </div>
+          </div>
+          <div class="layers" id="layerStack"></div>
+          <div class="note-real" id="layerNote">A liefert die ersten k Layer, B den Rest. Nur der kleine MLP-Adapter dazwischen wird trainiert; alles andere bleibt eingefroren.</div>
+        </div>
+        <div>
+          <div class="ctl" style="margin-top:0">
+            <label for="depth">Schnitt k</label>
+            <input type="range" id="depth" min="1" max="3" value="3" step="1">
+            <div class="epoch-badge" id="depthVal">3</div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-head"><div class="big" id="ssrBig">0.90</div><div class="small">Stitched Success Rate</div></div>
+            <div class="gauge"><div class="gfill" id="ssrFill"></div></div>
+          </div>
+          <div class="verdict" id="ssrVerdict"></div>
+          <div class="callout amber" style="margin-top:14px"><b>Wichtig:</b> Getestet wird nicht Ein-Schritt-Vorhersage, sondern eine geschlossene CEM-Rollout-Schleife mit Horizont 5. Fehler summieren sich — ein härterer Test für „kompatible“ Repräsentationen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:22px">
+      <div class="card reveal">
+        <div class="mini">Was gut funktioniert</div>
+        <h3>Starke Planer, austauschbare Kerne</h3>
+        <p>DINOv2 ↔ SigLIP lässt sich in beide Richtungen mit leichtem MLP oft gut verbinden. Besonders PointMaze verzeiht viel; in Wall steigt die SSR für DINO→SigLIP von 0.30 auf 0.62, wenn man mehr frühe Layer mitnimmt.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Wo es bricht</div>
+        <h3>Asymmetrie &amp; fehlende Kompetenz</h3>
+        <p>MAE als Frontend bricht in Wall ein (0.02 / 0.00). Ein Adapter kann Geometrie übersetzen, aber keine planungsrelevanten Übergangsfaktoren erfinden, die im Endmodell fehlen. Richtung und Tiefe zählen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 HAKEN -->
+<section id="haken">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Der Plot Twist</div>
+        <h2>Besserer Loss,<br><em>schlechterer Planer</em></h2>
+        <p class="sub">Im Training fiel auf: DINO-Predictor haben einen rund <strong style="color:#fff">100× schlechteren</strong> Evaluations-Loss als MAE — planen aber deutlich besser. Wie kann das sein?</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Geometrie ist nicht dasselbe wie Genauigkeit</h3>
+          <div class="hint">Didaktische Simulation der Zerlegung aus Appendix F. Der Rollout-Fehler bleibt perfekt (0). Nur die latente Geometrie wird verzerrt. Beobachte, wen der Planer wählt.</div>
+        </div>
+        <div class="pill-row" id="warpPresets">
+          <button class="pill active" data-w="0">unverzerrt</button>
+          <button class="pill" data-w="0.5">leicht verzerrt</button>
+          <button class="pill" data-w="1">stark verzerrt</button>
+        </div>
+      </div>
+      <div class="distort-ui">
+        <canvas id="warpCanvas"></canvas>
+        <div class="ctl">
+          <label for="warp">Verzerrung</label>
+          <input type="range" id="warp" min="0" max="1" value="0" step="0.01">
+          <div class="epoch-badge" id="warpVal">0%</div>
+        </div>
+        <div class="verdict-row">
+          <div class="vchip" id="truePick"><span>Wahres Ziel</span><b>—</b></div>
+          <div class="vchip" id="latentPick"><span>Planer (latentes MSE)</span><b>—</b></div>
+          <div class="vchip" id="rolloutChip"><span>Rollout-Fehler</span><b>0.00</b></div>
+          <div class="vchip" id="planChip"><span>Planungsfehler</span><b>—</b></div>
+        </div>
+      </div>
+      <div class="callout rose" style="margin-top:16px"><b>Die Auflösung:</b> Der Planer minimiert Abstand im <em>latenten</em> Raum. Wenn die Einbettung Aufgabenabstände verzerrt, kann selbst eine perfekte Vorhersage Kandidaten falsch sortieren. Es gibt nicht „den einen Loss“, der Planung garantiert.</div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <div class="mini">Die Formel dahinter</div>
+      <h3 style="margin-bottom:14px">Planungsfehler = Rollout-Fehler + Geometrie-Verzerrung</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-family:var(--serif);font-size:clamp(16px,2.4vw,24px)">
+        <span>|Ĵ<sub>pred</sub> − J|</span><span style="color:var(--dim)">≤</span>
+        <span style="color:var(--cyan)">|Ĵ<sub>pred</sub> − Ĵ<sub>real</sub>|</span>
+        <span style="color:var(--dim)">+</span>
+        <span style="color:var(--violet)">|Ĵ<sub>real</sub> − J|</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:10px;font-size:12px;color:var(--muted)">
+        <span><span style="color:var(--cyan)">■</span> Rollout-Fehler: Wie falsch ist die Zukunftsvorhersage?</span>
+        <span><span style="color:var(--violet)">■</span> Geometrie: Misst der latente Abstand das Richtige?</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">07</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Der gemeinsame Zwang<br>formt <em>gemeinsame Welten</em></h2>
+        <p class="sub">Kein Beweis für ein objektives platonisches Reich — aber ein sauberer empirischer Hinweis: Dieselbe Vorhersageaufgabe kann sehr verschiedene visuelle Vorurteile auf eine funktional kompatible latente Struktur zubewegen.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Aufgabe &gt; Startpunkt</h4><p>SigLIP und MAE starten verschieden und nähern sich der gemeinsamen Geometrie trotzdem an — der Selektionsdruck ist real.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Architektur setzt Grenzen</h4><p>ResNet bleibt außen vor. Repräsentationen konvergieren nicht in einem Vakuum; induktive Biases sind Scheuklappen oder Brücken.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Geometrie ist funktional</h4><p>Stitching zeigt: Die Ähnlichkeit ist kein bloßes Datenpunkt-Echo. Planungsrelevante Faktoren sind in guten Modellen tatsächlich austauschbar.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Loss ist nicht genug</h4><p>Niedriger Vorhersagefehler kann mit schlechter Planung koexistieren. Die Geometrie des latenten Raums ist eine eigene, kritische Qualität.</p></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:26px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was das Paper nicht zeigt</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Nur eingefrorene Encoder und die DINO-WM-Architektur — kein Beweis für beliebige Weltmodelle.</span></div>
+        <div class="limit"><span>!</span><span>Nur fünf simulierte Kontrollaufgaben, keine echte Robotik oder reale Welt.</span></div>
+        <div class="limit"><span>!</span><span>DINOv2-S ist ein operativer Anker, kein objektives „platonisches Ideal“.</span></div>
+        <div class="limit"><span>!</span><span>Späteres Training steigt nicht monoton: Alignment kann steigen, sinken oder plateaunieren.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Verschiedene Augen.<br>Eine gemeinsame Zukunft.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2608.23720" target="_blank" rel="noopener">Platonic Representation Hypothesis on World Models</a> (Li, Ma, Xiong, Chen, Zhang · 2026).</p>
+    <div class="row">
+      <span>Kurven, m-kNN- und Verzerrungs-Simulationen sind didaktisch schematisch. Echtdaten: Tabelle 1 (Planung) und Tabelle 2 (Stitching).</span>
+      <span>Weiter → <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- scroll progress + reveal ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll(){
+    const h = document.documentElement;
+    const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    bar.style.width = (p*100)+'%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- hero canvas: converging streams ---------- */
+  const hc = document.getElementById('heroCanvas');
+  const hx = hc.getContext('2d');
+  let HW=0, HH=0, dpr=Math.min(window.devicePixelRatio||1,2);
+  let streams=[];
+  function initHero(){
+    HW = hc.clientWidth; HH = hc.clientHeight;
+    hc.width = HW*dpr; hc.height = HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+    streams = [
+      {color:'94,234,212', n:36, y:0.28, drift:0.45, speed:1.0},
+      {color:'167,139,250', n:30, y:0.48, drift:0.18, speed:0.8},
+      {color:'251,191,36',  n:24, y:0.62, drift:0.62, speed:1.2},
+      {color:'251,113,133', n:18, y:0.86, drift:-0.20, speed:0.55}
+    ].map(s=>({...s, pts:Array.from({length:s.n},()=>({x:Math.random(), y:Math.random(), ph:Math.random()*6.28, sp:0.5+Math.random()}))}));
+  }
+  function drawHero(t){
+    hx.clearRect(0,0,HW,HH);
+    const cx = HW*0.62, cy = HH*0.50;
+    // ambient glows
+    const g = hx.createRadialGradient(cx,cy,0,cx,cy,Math.min(HW,HH)*0.55);
+    g.addColorStop(0,'rgba(94,234,212,.14)'); g.addColorStop(.35,'rgba(167,139,250,.09)'); g.addColorStop(1,'rgba(6,8,18,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+
+    streams.forEach((s,si)=>{
+      const baseY = HH*s.y;
+      const converge = si===3 ? 0.08 : 0.78;
+      s.pts.forEach((p,i)=>{
+        const x = ((p.x + t*0.000018*s.speed*p.sp) % 1.18) - 0.09;
+        const targetY = cy + Math.sin(x*9 + p.ph + t*0.0004)*HH*0.03;
+        const y = baseY*(1-converge*Math.pow(x,1.7)) + targetY*(converge*Math.pow(x,1.7)) + Math.sin(t*0.0007*p.sp + p.ph)*(si===3?HH*0.16:HH*0.025);
+        const px = x*HW;
+        const alpha = Math.max(0, Math.min(1, (0.22 + 0.5*Math.sin(t*0.001*p.sp+p.ph)) * (si===3?0.75:1)));
+        hx.beginPath();
+        const r = (si===3?1.4:2.0)*p.sp;
+        hx.fillStyle = `rgba(${s.color},${alpha.toFixed(3)})`;
+        hx.shadowColor = `rgba(${s.color},.8)`; hx.shadowBlur = si===3?4:10;
+        hx.arc(px,y,r,0,6.283); hx.fill();
+        hx.shadowBlur = 0;
+      });
+    });
+    // central core
+    const pulse = 0.5 + 0.5*Math.sin(t*0.0013);
+    const coreR = 6 + pulse*2.5;
+    hx.beginPath(); hx.arc(cx,cy,coreR,0,6.283);
+    hx.fillStyle = 'rgba(255,255,255,.92)'; hx.shadowColor='rgba(94,234,212,1)'; hx.shadowBlur=34; hx.fill();
+    hx.shadowBlur=0;
+    const ringR = 40 + pulse*14;
+    hx.beginPath(); hx.arc(cx,cy,ringR,0,6.283);
+    hx.strokeStyle = `rgba(94,234,212,${0.18-pulse*0.1})`; hx.lineWidth=1; hx.stroke();
+  }
+  function heroLoop(t){ if(!reduce){ drawHero(t); requestAnimationFrame(heroLoop); } }
+  initHero(); drawHero(0); if(!reduce) requestAnimationFrame(heroLoop);
+  let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ initHero(); drawHero(performance.now()); initMknn(); drawMknn(); drawWarp(); },150); });
+
+  /* ---------- encoder pipeline selector ---------- */
+  const encData = {
+    dino:{tag:'DINOv2', big:'DINOv2-S', desc:'diskriminativ, objektzentriert'},
+    siglip:{tag:'SigLIP', big:'SigLIP (ViT-B)', desc:'kontrastiv, sprachnah'},
+    mae:{tag:'MAE', big:'MAE (ViT-B)', desc:'generativ, Pixel-Rekonstruktion'},
+    resnet:{tag:'ResNet', big:'ResNet18', desc:'klassisch, Faltungsnetz'}
+  };
+  const encTitle = document.getElementById('encTag');
+  document.getElementById('encGrid').addEventListener('click', e=>{
+    const b = e.target.closest('.enc'); if(!b) return;
+    document.querySelectorAll('.enc').forEach(x=>x.dataset.on='0');
+    b.dataset.on='1';
+    const d = encData[b.dataset.enc];
+    encTitle.textContent = d.tag;
+    document.getElementById('pipeEnc').textContent = d.big;
+    document.getElementById('pipeEncDesc').textContent = d.desc;
+    const col = getComputedStyle(b).getPropertyValue('--accent');
+    document.querySelector('.pipe-box').style.borderColor = col;
+  });
+  const envDesc = {
+    PointMaze:'Eine Punktmasse muss im Labyrinth zum Ziel navigieren. Der Idealfall, um zu sehen, ob die latente Geometrie für Planung brauchbar ist.',
+    PushT:'Ein T-förmiger Block muss geschoben werden. Kontaktreiche Manipulation mit feiner Geometrie.',
+    Wall:'Ein Hindernis versperrt den direkten Weg. Der Planer muss Umwege über mehrere Schritte planen — hier zählen Tiefe und Kompatibilität.',
+    Rope:'Ein Seil verformt sich unter Aktionen. Deformierbare Objekte haben besondere dynamische Zwänge; die latenten Punktwolken fallen oft eng zusammen.',
+    Granular:'Schüttgut, das sich kollektiv bewegt. Viele Freiheitsgrade, verrauschtere Alignment-Muster.'
+  };
+  document.getElementById('envGrid').addEventListener('click', e=>{
+    const b = e.target.closest('.env'); if(!b) return;
+    document.querySelectorAll('#envGrid .env').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('envDesc').innerHTML = '<strong style="color:var(--ink)">'+b.dataset.env+':</strong> '+envDesc[b.dataset.env];
+  });
+
+  /* ---------- m-kNN lab ---------- */
+  const mc = document.getElementById('mknnCanvas'), mx = mc.getContext('2d');
+  let MW=0, MH=0;
+  const N=30, K=4;
+  function seeded(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+  const rnd = seeded(42);
+  // clustered common geometry
+  const centers = [{x:.28,y:.34},{x:.68,y:.28},{x:.55,y:.72},{x:.25,y:.76}];
+  const common = Array.from({length:N},(_,i)=>{
+    const c = centers[i%centers.length];
+    return {x: Math.min(.94,Math.max(.06,c.x + (rnd()-.5)*.30)), y: Math.min(.94,Math.max(.06,c.y + (rnd()-.5)*.28))};
+  });
+  const scrambled = Array.from({length:N},()=>({x:.08+rnd()*.84, y:.08+rnd()*.84}));
+  const anchor = common.map(p=>({x:p.x+(rnd()-.5)*.05, y:p.y+(rnd()-.5)*.05}));
+  const modelCfg = {
+    siglip:{start:.10, gain:.82, tau:2.3, color:'167,139,250'},
+    mae:{start:.04, gain:.70, tau:2.9, color:'251,191,36'},
+    resnet:{start:.10, gain:.06, tau:3.5, color:'251,113,133'}
+  };
+  let curModel='siglip', curEpoch=0, hoverIdx=-1, playTimer=null;
+  const mknnVal = document.getElementById('mknnVal');
+  const epochSlider = document.getElementById('epoch');
+  const epochVal = document.getElementById('epochVal');
+
+  function alphaFor(model, ep){
+    const c = modelCfg[model];
+    return c.start + c.gain*(1-Math.exp(-ep/c.tau));
+  }
+  function pointsB(model, ep){
+    const a = alphaFor(model, ep);
+    // deterministic permutation for scrambled start, then blend to common
+    const perm = scrambled.map((p,i)=>p);
+    return common.map((p,i)=>({
+      x: perm[i].x*(1-a) + p.x*a,
+      y: perm[i].y*(1-a) + p.y*a
+    }));
+  }
+  function knn(points, i, k){
+    return points.map((p,j)=>({j, d:(p.x-points[i].x)**2+(p.y-points[i].y)**2}))
+      .filter(o=>o.j!==i).sort((a,b)=>a.d-b.d).slice(0,k).map(o=>o.j);
+  }
+  function computeMknn(A,B,k){
+    let sum=0;
+    for(let i=0;i<A.length;i++){
+      const na = new Set(knn(A,i,k)), nb = knn(B,i,k);
+      let c=0; nb.forEach(j=>{ if(na.has(j)) c++; });
+      sum += c/k;
+    }
+    return sum/A.length;
+  }
+  function initMknn(){
+    MW = mc.clientWidth; MH = mc.clientHeight;
+    mc.width = MW*dpr; mc.height = MH*dpr; mx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawMknn(){
+    if(!MW) return;
+    mx.clearRect(0,0,MW,MH);
+    const B = pointsB(curModel, curEpoch);
+    const score = computeMknn(anchor, B, K);
+    mknnVal.textContent = score.toFixed(2);
+    mknnVal.style.color = score>0.65 ? 'var(--cyan)' : (score>0.38 ? 'var(--amber)' : 'var(--rose)');
+
+    const pad = 26, gap = 26;
+    const panelW = (MW - pad*2 - gap)/2, panelH = MH - pad*2;
+    const leftX = pad, rightX = pad + panelW + gap;
+    const toPx = (p, ox) => ({ x: ox + 8 + p.x*(panelW-16), y: pad + 8 + p.y*(panelH-16) });
+
+    // panels
+    mx.fillStyle = 'rgba(255,255,255,.022)';
+    mx.strokeStyle = 'rgba(255,255,255,.07)';
+    mx.lineWidth = 1;
+    function panel(ox, title, sub, accent){
+      mx.beginPath(); mx.roundRect(ox, pad, panelW, panelH, 16); mx.fill(); mx.stroke();
+      mx.fillStyle = 'rgba(255,255,255,.42)'; mx.font = '600 10px Inter, sans-serif';
+      mx.fillText(title, ox+16, pad+22);
+      mx.fillStyle = accent; mx.font = '500 10px Inter, sans-serif';
+      mx.fillText(sub, ox+16, pad+38);
+    }
+    panel(leftX,'ANKER-RAUM','feste Referenz-Geometrie','rgba(94,234,212,.8)');
+    panel(rightX,'MODELL-RAUM', modelCfg[curModel].color==='167,139,250'?'SigLIP · Epoch '+curEpoch : (curModel==='mae'?'MAE · Epoch '+curEpoch:'ResNet · Epoch '+curEpoch), 'rgba('+modelCfg[curModel].color+',.9)');
+
+    // correspondences
+    for(let i=0;i<N;i++){
+      const pa = toPx(anchor[i], leftX), pb = toPx(B[i], rightX);
+      const same = i===hoverIdx;
+      mx.beginPath(); mx.moveTo(pa.x,pa.y); mx.lineTo(pb.x,pb.y);
+      mx.strokeStyle = same ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.045)';
+      mx.lineWidth = same ? 1.4 : 1; mx.stroke();
+    }
+
+    // neighbor highlights
+    function neighbors(points, ox, hi){
+      const ns = knn(points, hi, K);
+      const hp = toPx(points[hi], ox);
+      ns.forEach(j=>{
+        const p = toPx(points[j], ox);
+        mx.beginPath(); mx.moveTo(hp.x,hp.y); mx.lineTo(p.x,p.y);
+        mx.strokeStyle = 'rgba(255,255,255,.32)'; mx.lineWidth=1; mx.stroke();
+        mx.beginPath(); mx.arc(p.x,p.y,5,0,6.283);
+        mx.strokeStyle='rgba(255,255,255,.65)'; mx.lineWidth=1.2; mx.stroke();
+      });
+    }
+    if(hoverIdx>=0){ neighbors(anchor,leftX,hoverIdx); neighbors(B,rightX,hoverIdx); }
+
+    function drawPts(points, ox, color, hi){
+      points.forEach((p,i)=>{
+        const q = toPx(p, ox);
+        mx.beginPath(); mx.arc(q.x,q.y, i===hi?5.2:3.0, 0, 6.283);
+        mx.fillStyle = i===hi ? '#fff' : 'rgba('+color+',.92)';
+        if(i===hi){ mx.shadowColor='rgba(255,255,255,.9)'; mx.shadowBlur=16; }
+        mx.fill(); mx.shadowBlur=0;
+      });
+    }
+    drawPts(anchor,leftX,'94,234,212',hoverIdx);
+    drawPts(B,rightX,modelCfg[curModel].color,hoverIdx);
+
+    // overlay score
+    const badge = score.toFixed(2);
+    mx.font = '600 13px Fraunces, serif';
+    const tw = mx.measureText(badge).width + 22;
+    mx.fillStyle = 'rgba(6,9,18,.78)';
+    mx.beginPath(); mx.roundRect(MW/2-tw/2, pad+8, tw, 28, 14); mx.fill();
+    mx.strokeStyle='rgba(255,255,255,.12)'; mx.stroke();
+    mx.fillStyle = score>0.65?'#5eead4':(score>0.38?'#fbbf24':'#fb7185');
+    mx.fillText(badge, MW/2-tw/2+11, pad+27);
+  }
+  function pointAt(evt){
+    const rect = mc.getBoundingClientRect();
+    const x = (evt.clientX-rect.left) * (MW/rect.width);
+    const y = (evt.clientY-rect.top) * (MH/rect.height);
+    const B = pointsB(curModel, curEpoch);
+    const pad=26, gap=26, panelW=(MW-pad*2-gap)/2, panelH=MH-pad*2;
+    const leftX=pad, rightX=pad+panelW+gap;
+    function toPx(p,ox){ return {x:ox+8+p.x*(panelW-16), y:pad+8+p.y*(panelH-16)}; }
+    let best=-1, bd=400;
+    for(let i=0;i<N;i++){
+      [toPx(anchor[i],leftX), toPx(B[i],rightX)].forEach(q=>{
+        const d=(q.x-x)**2+(q.y-y)**2;
+        if(d<bd){ bd=d; best=i; }
+      });
+    }
+    return best;
+  }
+  mc.addEventListener('mousemove', e=>{
+    const i = pointAt(e);
+    if(i!==hoverIdx){ hoverIdx=i; drawMknn(); }
+  });
+  mc.addEventListener('mouseleave', ()=>{ hoverIdx=-1; drawMknn(); });
+  function setEpoch(v){
+    curEpoch = Math.max(0,Math.min(10,Math.round(v)));
+    epochSlider.value = curEpoch; epochVal.textContent = curEpoch;
+    drawMknn();
+  }
+  epochSlider.addEventListener('input', e=>{ stopPlay(); setEpoch(+e.target.value); });
+  document.getElementById('mknnModels').addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#mknnModels .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); curModel=b.dataset.model; drawMknn();
+  });
+  function stopPlay(){ if(playTimer){ clearInterval(playTimer); playTimer=null; document.getElementById('playMknn').textContent='▶ Training abspielen'; } }
+  document.getElementById('playMknn').addEventListener('click', ()=>{
+    if(playTimer){ stopPlay(); return; }
+    if(curEpoch>=10) setEpoch(0);
+    document.getElementById('playMknn').textContent='❚❚ Pause';
+    playTimer = setInterval(()=>{
+      if(curEpoch>=10){ stopPlay(); return; }
+      setEpoch(curEpoch+1);
+    }, 420);
+  });
+  initMknn(); drawMknn();
+
+  /* ---------- scoreboard (real Table 1) ---------- */
+  const scores = {
+    PointMaze:{unit:'SR', better:'high', rows:[
+      {n:'ResNet',v:.76,c:'251,113,133'},{n:'MAE (ViT-B)',v:.88,c:'251,191,36'},
+      {n:'SigLIP (ViT-B)',v:1.00,c:'167,139,250'},{n:'DINOv2-S',v:1.00,c:'94,234,212'},
+      {n:'DINOv2-B',v:.72,c:'94,234,212'},{n:'DINOv2-L',v:.74,c:'94,234,212'},{n:'DINOv2-G',v:.74,c:'94,234,212'}]},
+    PushT:{unit:'SR', better:'high', rows:[
+      {n:'ResNet',v:.26,c:'251,113,133'},{n:'MAE (ViT-B)',v:.72,c:'251,191,36'},
+      {n:'SigLIP (ViT-B)',v:.68,c:'167,139,250'},{n:'DINOv2-S',v:.90,c:'94,234,212'},
+      {n:'DINOv2-B',v:.88,c:'94,234,212'},{n:'DINOv2-L',v:.90,c:'94,234,212'},{n:'DINOv2-G',v:.88,c:'94,234,212'}]},
+    Wall:{unit:'SR', better:'high', rows:[
+      {n:'ResNet',v:.30,c:'251,113,133'},{n:'MAE (ViT-B)',v:.56,c:'251,191,36'},
+      {n:'SigLIP (ViT-B)',v:.86,c:'167,139,250'},{n:'DINOv2-S',v:.90,c:'94,234,212'},
+      {n:'DINOv2-B',v:.82,c:'94,234,212'},{n:'DINOv2-L',v:.78,c:'94,234,212'},{n:'DINOv2-G',v:.92,c:'94,234,212'}]},
+    Rope:{unit:'CD', better:'low', rows:[
+      {n:'ResNet',v:1.73,c:'251,113,133'},{n:'MAE (ViT-B)',v:1.27,c:'251,191,36'},
+      {n:'SigLIP (ViT-B)',v:1.33,c:'167,139,250'},{n:'DINOv2-S',v:1.24,c:'94,234,212'},
+      {n:'DINOv2-B',v:1.19,c:'94,234,212'},{n:'DINOv2-L',v:1.11,c:'94,234,212'},{n:'DINOv2-G',v:1.12,c:'94,234,212'}]},
+    Granular:{unit:'CD', better:'low', rows:[
+      {n:'ResNet',v:.85,c:'251,113,133'},{n:'MAE (ViT-B)',v:.30,c:'251,191,36'},
+      {n:'SigLIP (ViT-B)',v:.42,c:'167,139,250'},{n:'DINOv2-S',v:.50,c:'94,234,212'},
+      {n:'DINOv2-B',v:.60,c:'94,234,212'},{n:'DINOv2-L',v:.48,c:'94,234,212'},{n:'DINOv2-G',v:.48,c:'94,234,212'}]}
+  };
+  const scoreBoard = document.getElementById('scoreBoard');
+  const scoreNote = document.getElementById('scoreNote');
+  function renderScores(env){
+    const d = scores[env];
+    const max = d.better==='high' ? 1 : 1.8;
+    scoreBoard.innerHTML = d.rows.map(r=>{
+      let w = Math.min(100, r.v/max*100);
+      const good = d.better==='high' ? r.v>=.8 : r.v<=1.25;
+      return `<div class="row">
+        <div class="name"><span class="dot" style="background:rgb(${r.c})"></span>${r.n}</div>
+        <div class="bar-cell"><div class="track"><div class="fill" style="width:${w}%;background:linear-gradient(90deg,rgba(${r.c},.65),rgba(${r.c},1))"></div></div>
+        <div class="num">${r.v.toFixed(2)}</div></div>
+      </div>`;
+    }).join('');
+    // force reflow for animation
+    scoreBoard.querySelectorAll('.fill').forEach(el=>{
+      const w = el.style.width; el.style.width='0'; requestAnimationFrame(()=>{ el.style.width=w; });
+    });
+    scoreNote.textContent = env==='Rope'||env==='Granular'
+      ? 'Chamfer-Distanz (CD): kleiner ist besser. DINOv2-S ist hier nicht überall Spitze — der Anker wurde nach Gesamtleistung gewählt.'
+      : 'Erfolgsrate (SR): höher ist besser. DINOv2-S wurde wegen seiner starken, stabilen Gesamtleistung als operationaler Anker gewählt.';
+  }
+  document.getElementById('scoreEnvs').addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#scoreEnvs .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); renderScores(b.dataset.env);
+  });
+  renderScores('PointMaze');
+
+  /* ---------- inheritance steps ---------- */
+  const inheritMsgs = [
+    '<b>Schritt 1 · Encoder:</b> Es gibt bereits echte Cross-Model-Ähnlichkeit in den rohen visuellen Merkmalen. Das ist die Startlinie — kein Rauschen, aber auch nicht die ganze Geschichte.',
+    '<b>Schritt 2 · Epoch 1:</b> Meist fällt die Ähnlichkeit deutlich. Der Predictor hat den visuellen Raum bereits umgeformt. Die spätere Alignment-Kurve kann also keine simple Kopie der Encoder-Geometrie sein.',
+    '<b>Schritt 3 · Epoch 10:</b> Die Ähnlichkeit steigt oft wieder — besonders bei ViT-Priors. Das ist eine neue, übergangskompatible Struktur, nicht die Rückkehr zum Encoder. In Modellen wie Rope/Granular werden die Zustände sogar weniger encoder-ähnlich, während Cross-Model-Alignment wächst.'
+  ];
+  document.getElementById('inheritTabs').addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#inheritTabs .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const step = +b.dataset.step;
+    document.querySelectorAll('#inheritFlow .stage').forEach(s=>{
+      const on = +s.dataset.s===step;
+      s.style.opacity = on?1:.32;
+      s.style.transform = on?'scale(1.03)':'scale(.98)';
+      s.style.boxShadow = on?'0 0 40px rgba(94,234,212,.12)':'none';
+    });
+    document.getElementById('inheritMsg').innerHTML = inheritMsgs[step];
+  });
+  // initial highlight
+  document.querySelectorAll('#inheritFlow .stage').forEach(s=>{
+    const on = +s.dataset.s===0; s.style.opacity=on?1:.32; s.style.transition='.4s';
+  });
+
+  /* ---------- stitching lab (real Table 2) ---------- */
+  const singles = {
+    'DINOv2-S':{PointMaze:1.00, Wall:0.90},
+    'DINOv2':{PointMaze:1.00, Wall:0.90},
+    'SigLIP':{PointMaze:1.00, Wall:0.86},
+    'MAE':{PointMaze:0.88, Wall:0.56}
+  };
+  const stitchData = {
+    'DINOv2→SigLIP':{a:'DINOv2',b:'SigLIP',colorA:'94,234,212',colorB:'167,139,250',vals:{1:{PointMaze:.86,Wall:.30},2:{PointMaze:.86,Wall:.38},3:{PointMaze:.90,Wall:.62}}},
+    'DINOv2→MAE':{a:'DINOv2',b:'MAE',colorA:'94,234,212',colorB:'251,191,36',vals:{3:{PointMaze:.84,Wall:.42}}},
+    'SigLIP→DINOv2':{a:'SigLIP',b:'DINOv2',colorA:'167,139,250',colorB:'94,234,212',vals:{3:{PointMaze:.76,Wall:.64}}},
+    'SigLIP→MAE':{a:'SigLIP',b:'MAE',colorA:'167,139,250',colorB:'251,191,36',vals:{3:{PointMaze:.88,Wall:.50}}},
+    'MAE→DINOv2':{a:'MAE',b:'DINOv2',colorA:'251,191,36',colorB:'94,234,212',vals:{3:{PointMaze:.74,Wall:.02}}},
+    'MAE→SigLIP':{a:'MAE',b:'SigLIP',colorA:'251,191,36',colorB:'167,139,250',vals:{3:{PointMaze:.72,Wall:.00}}}
+  };
+  let curPair='DINOv2→SigLIP', curStitchEnv='PointMaze', curK=3;
+  const pairPills = document.getElementById('pairPills');
+  Object.keys(stitchData).forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='pill'+(i===0?' active':''); b.dataset.pair=p; b.textContent=p.replace('→',' → ');
+    pairPills.appendChild(b);
+  });
+  const ssrVal=document.getElementById('ssrVal'), ssrBig=document.getElementById('ssrBig'), ssrFill=document.getElementById('ssrFill'),
+        ssrVerdict=document.getElementById('ssrVerdict'), layerStack=document.getElementById('layerStack'),
+        depthSlider=document.getElementById('depth'), depthVal=document.getElementById('depthVal'), layerNote=document.getElementById('layerNote');
+  function renderStitch(){
+    const d = stitchData[curPair];
+    const available = Object.keys(d.vals).map(Number).sort((a,b)=>a-b);
+    const maxK = Math.max(...available);
+    depthSlider.max = maxK;
+    if(!available.includes(curK)) curK = maxK;
+    depthSlider.value = curK; depthVal.textContent = curK;
+    const ssr = d.vals[curK][curStitchEnv];
+    const ssrStr = ssr.toFixed(2);
+    ssrVal.textContent = ssrStr; ssrBig.textContent = ssrStr;
+    const sa = singles[d.a][curStitchEnv], sb = singles[d.b][curStitchEnv];
+    const retention = ssr/(sa*sb);
+    ssrFill.style.width = Math.min(100, ssr*100)+'%';
+    ssrFill.classList.toggle('low', ssr < .5);
+    ssrBig.style.color = ssr>=.7 ? 'var(--cyan)' : (ssr>=.4?'var(--amber)':'var(--rose)');
+    const dir = curPair.replace('→',' → ');
+    let verdict = `<b>${dir}</b> in ${curStitchEnv}: ${ssrStr} SSR`;
+    if(ssr >= .7) verdict += ` — starke funktionale Wiederverwendung (Retention ${retention.toFixed(2)}).`;
+    else if(ssr >= .4) verdict += ` — teilweise kompatibel; ein Adapter holt nicht alles zurück (Retention ${retention.toFixed(2)}).`;
+    else verdict += ` — bricht ein. Hier fehlen dem Endmodell planungsrelevante Faktoren, die ein MLP nicht erfinden kann (Retention ${retention.toFixed(2)}).`;
+    if(curPair==='DINOv2→SigLIP' && curStitchEnv==='Wall') verdict += ' Tiefe hilft: k=1 → 0.30, k=2 → 0.38, k=3 → 0.62.';
+    ssrVerdict.innerHTML = verdict;
+
+    let html='';
+    for(let i=1;i<=6;i++){
+      const isA = i<=curK;
+      html += `<div class="lay-block ${isA?'a':'b'}">L${i}</div>`;
+      if(i===curK) html += `<div class="adapter"><b>MLP</b><span>Adapter</span></div>`;
+    }
+    layerStack.innerHTML = html;
+    layerNote.textContent = available.length===1
+      ? 'Für dieses Paar berichtet Tabelle 2 nur k = 3 (bzw. nur diese Konfiguration).'
+      : 'Für DINOv2→SigLIP wurde k = 1, 2, 3 kalibriert. Bei allen anderen Paaren fixiert das Paper k = 3.';
+  }
+  pairPills.addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#pairPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); curPair=b.dataset.pair;
+    const ks = Object.keys(stitchData[curPair].vals).map(Number);
+    curK = Math.max(...ks);
+    renderStitch();
+  });
+  document.getElementById('stitchEnvs').addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#stitchEnvs .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); curStitchEnv=b.dataset.env; renderStitch();
+  });
+  depthSlider.addEventListener('input', e=>{ curK=+e.target.value; renderStitch(); });
+  renderStitch();
+
+  /* ---------- warp / geometry distortion lab ---------- */
+  const wc = document.getElementById('warpCanvas'), wx = wc.getContext('2d');
+  let WW=0, WH=0;
+  const warpSlider=document.getElementById('warp'), warpVal=document.getElementById('warpVal');
+  const truePick=document.getElementById('truePick'), latentPick=document.getElementById('latentPick'),
+        rolloutChip=document.getElementById('rolloutChip'), planChip=document.getElementById('planChip');
+  let warp=0;
+  // true layout in task plane
+  const goalT={x:.78,y:.30};
+  const candT=[{name:'A',x:.70,y:.44,color:'163,230,53'},{name:'B',x:.28,y:.72,color:'251,113,133'}];
+  // warped latent layout (same goal, candidates swapped in apparent proximity)
+  const goalW={x:.72,y:.34};
+  const candW=[{name:'A',x:.22,y:.66,color:'163,230,53'},{name:'B',x:.80,y:.42,color:'251,113,133'}];
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function initWarp(){
+    WW = wc.clientWidth; WH = wc.clientHeight;
+    wc.width = WW*dpr; wc.height = WH*dpr; wx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawWarp(){
+    if(!WW) return;
+    wx.clearRect(0,0,WW,WH);
+    const pad=18, gap=22;
+    const panelW=(WW-pad*2-gap)/2, panelH=WH-pad*2;
+    const lx=pad, rx=pad+panelW+gap;
+    const toPx=(p,ox)=>({x:ox+10+p.x*(panelW-20), y:pad+10+p.y*(panelH-20)});
+
+    function panel(ox,title,sub,accent){
+      wx.beginPath(); wx.roundRect(ox,pad,panelW,panelH,16);
+      wx.fillStyle='rgba(255,255,255,.022)'; wx.fill();
+      wx.strokeStyle='rgba(255,255,255,.07)'; wx.lineWidth=1; wx.stroke();
+      wx.fillStyle='rgba(255,255,255,.45)'; wx.font='600 10px Inter, sans-serif'; wx.fillText(title,ox+16,pad+22);
+      wx.fillStyle=accent; wx.font='500 10px Inter, sans-serif'; wx.fillText(sub,ox+16,pad+38);
+    }
+    panel(lx,'AUFGABENWELT','wahre Distanzen zählen','rgba(94,234,212,.85)');
+    panel(rx,'LATENTER RAUM','was der CEM-Planer minimiert','rgba(167,139,250,.9)');
+
+    const gT=toPx(goalT,lx), gW=toPx(goalW,rx);
+    const cT=candT.map(c=>({...c,p:toPx(c,lx)}));
+    const cW=candW.map((c,i)=>{
+      const t=candT[i];
+      const blend={x:lerp(t.x,c.x,warp), y:lerp(t.y,c.y,warp)};
+      return {...c,p:toPx(blend,rx)};
+    });
+
+    function dist(p,g){ return Math.hypot(p.x-g.x,p.y-g.y); }
+    // true ranking
+    const dT=cT.map(c=>dist(c.p,gT));
+    const trueBest=dT[0]<=dT[1]?0:1;
+    // latent ranking
+    const dW=cW.map(c=>dist(c.p,gW));
+    const latBest=dW[0]<=dW[1]?0:1;
+
+    function scene(g,cands,dists,best,ox,isLatent){
+      // goal star
+      wx.beginPath(); wx.arc(g.x,g.y,7,0,6.283);
+      wx.fillStyle='rgba(251,191,36,.95)'; wx.shadowColor='rgba(251,191,36,.9)'; wx.shadowBlur=18; wx.fill(); wx.shadowBlur=0;
+      wx.fillStyle='rgba(255,255,255,.5)'; wx.font='500 9px Inter, sans-serif'; wx.fillText('Ziel',g.x+11,g.y+3);
+      cands.forEach((c,i)=>{
+        const chosen = i===best;
+        wx.beginPath(); wx.moveTo(g.x,g.y); wx.lineTo(c.p.x,c.p.y);
+        wx.strokeStyle = chosen?'rgba('+c.color+',.7)':'rgba(255,255,255,.10)';
+        wx.lineWidth = chosen?1.6:1;
+        if(!isLatent && chosen) wx.setLineDash([]); else if(isLatent) wx.setLineDash([4,4]);
+        wx.stroke(); wx.setLineDash([]);
+        wx.beginPath(); wx.arc(c.p.x,c.p.y, chosen?11:9, 0, 6.283);
+        wx.fillStyle='rgba('+c.color+',.9)'; if(chosen){ wx.shadowColor='rgba('+c.color+',.9)'; wx.shadowBlur=20; }
+        wx.fill(); wx.shadowBlur=0;
+        wx.fillStyle='#06101a'; wx.font='700 10px Inter, sans-serif'; wx.textAlign='center'; wx.textBaseline='middle';
+        wx.fillText(c.name,c.p.x,c.p.y); wx.textAlign='left'; wx.textBaseline='alphabetic';
+        // distance label
+        wx.fillStyle='rgba(255,255,255,.65)'; wx.font='500 10px Inter, sans-serif';
+        wx.fillText(dists[i].toFixed(2), (g.x+c.p.x)/2+4, (g.y+c.p.y)/2-5);
+      });
+    }
+    scene(gT,cT,dT,trueBest,lx,false);
+    scene(gW,cW,dW,latBest,rx,true);
+
+    // readout chips
+    const trueName = candT[trueBest].name, latName = candT[latBest].name;
+    truePick.querySelector('b').textContent = trueName+' (näher)';
+    truePick.className='vchip ok';
+    latentPick.querySelector('b').textContent = latName;
+    latentPick.className='vchip '+(latBest===trueBest?'ok':'bad');
+    const planErr = latBest===trueBest ? 0 : 1;
+    rolloutChip.querySelector('b').textContent = '0.00';
+    rolloutChip.className='vchip ok';
+    planChip.querySelector('b').textContent = planErr? '1 Entscheidung':'0';
+    planChip.className='vchip '+(planErr?'bad':'ok');
+    const label = document.getElementById('warpVal');
+    label.textContent = Math.round(warp*100)+'%';
+    // retitle plan chip label when wrong
+    planChip.querySelector('span').textContent = planErr? 'Planer wählt falsch' : 'Planer wählt richtig';
+  }
+  function setWarp(v){
+    warp = Math.max(0,Math.min(1,v));
+    warpSlider.value = warp;
+    document.querySelectorAll('#warpPresets .pill').forEach(p=>{
+      p.classList.toggle('active', Math.abs(+p.dataset.w - warp) < 0.02);
+    });
+    drawWarp();
+  }
+  warpSlider.addEventListener('input', e=>setWarp(+e.target.value));
+  document.getElementById('warpPresets').addEventListener('click', e=>{
+    const b=e.target.closest('.pill'); if(!b) return; setWarp(+b.dataset.w);
+  });
+  initWarp(); drawWarp();
+  window.addEventListener('resize',()=>{ initWarp(); drawWarp(); });
+
+})();
+</script>
+</body>
+</html>

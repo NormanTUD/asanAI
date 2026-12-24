@@ -483,6 +483,25 @@ window.tmEchartsPreserveView = function (chart, option, current) {
 	return option;
 };
 
+(function () {
+	var supported = null;
+	window.tmWebGLSupported = function () {
+		if (supported !== null) return supported;
+		try {
+			var canvas = document.createElement('canvas');
+			var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+			supported = !!gl;
+			if (gl && gl.getExtension) {
+				var lose = gl.getExtension('WEBGL_lose_context');
+				if (lose) lose.loseContext();
+			}
+		} catch (e) {
+			supported = false;
+		}
+		return supported;
+	};
+})();
+
 /* Reuse the mounted Plotly plot while its trace family stays the same, so a
    training epoch updates the data in place instead of purging and rebuilding
    the whole scene. A purge still happens when the plot family changes. */
@@ -5784,9 +5803,15 @@ function renderMigrationLowDim(id, plotDiv, tokens, start_h, end_h, layerNum, d_
 	// Purge any old Plotly chart on this div
 
 	let chart = echarts.getInstanceByDom(plotDiv);
+	const use3d = d_model === 3 && typeof window.tmWebGLSupported === 'function' && window.tmWebGLSupported();
+	if (chart && plotDiv._tmMigration3d && !use3d) {
+		chart.dispose();
+		chart = null;
+	}
 	if (!chart) chart = echarts.init(plotDiv);
+	plotDiv._tmMigration3d = use3d;
 
-	if (d_model === 3) {
+	if (use3d) {
 		_migration_render_3d_echarts(chart, id, tokens, start_h, end_h, layerNum, d_model, vfEnabled);
 	} else {
 		_migration_render_2d_echarts(chart, id, tokens, start_h, end_h, layerNum, d_model, vfEnabled);

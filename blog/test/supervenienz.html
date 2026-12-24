@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervenienz · ganz einfach sichtbar</title>
+<meta name="description" content="Supervenienz visuell erklärt: Warum die obere Ebene feststeht, sobald die untere feststeht, und warum das nicht dasselbe ist wie Identität oder Ursache.">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#070a12;--panel:#0d1320;--panel-2:#111a2b;--line:rgba(255,255,255,.11);
+  --ink:#eef4ff;--muted:#9eabc3;--dim:#6d7a93;
+  --cyan:#59e1d3;--lime:#9be36d;--amber:#ffc66d;--violet:#b9a1ff;--rose:#ff8fa3;--red:#ff6475;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(50% 40% at 85% 3%,rgba(185,161,255,.16),transparent 65%),
+    radial-gradient(48% 42% at 8% 22%,rgba(89,225,211,.12),transparent 65%),
+    radial-gradient(44% 40% at 55% 100%,rgba(255,198,109,.1),transparent 65%);
+  filter:blur(10px);
+}
+::selection{background:rgba(89,225,211,.3)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.03;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.wrap{width:min(var(--maxw),calc(100% - 40px));margin:0 auto}
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 22px;background:rgba(7,10,18,.72);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+}
+.topbar b{color:var(--cyan);font-weight:600}
+.topbar a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+.topbar a:hover{color:var(--ink);border-color:var(--cyan)}
+.hero{padding:clamp(48px,7vw,92px) 0 clamp(42px,6vw,76px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);
+  border:1px solid rgba(89,225,211,.3);background:rgba(89,225,211,.07);
+  padding:8px 13px;border-radius:999px;
+}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+h1{font-size:clamp(54px,9vw,112px);line-height:.9;margin:22px 0 20px}
+h1 em{
+  font-style:italic;font-weight:400;
+  background:linear-gradient(100deg,var(--cyan),var(--violet) 55%,var(--amber));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{font-size:clamp(17px,2vw,22px);color:#c7d2e6;max-width:56ch;line-height:1.55}
+.lede b{color:var(--ink);font-weight:600}
+.hero-note{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 11px;
+  background:rgba(255,255,255,.025);
+}
+.hero-visual{
+  position:relative;border:1px solid var(--line);border-radius:26px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(22,31,54,.8),rgba(7,10,20,.9));
+  box-shadow:0 40px 100px -50px rgba(0,0,0,.95);
+  padding:22px;min-height:430px;display:grid;grid-template-rows:1fr 54px 1fr;gap:0;
+}
+.hv-layer{
+  position:relative;border-radius:18px;border:1px solid rgba(255,255,255,.09);
+  padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px;
+  background:rgba(255,255,255,.02);
+}
+.hv-layer.upper{border-color:rgba(185,161,255,.34);background:radial-gradient(80% 100% at 50% 100%,rgba(185,161,255,.14),rgba(10,14,26,.5))}
+.hv-layer.base{border-color:rgba(89,225,211,.3);background:radial-gradient(80% 100% at 50% 0%,rgba(89,225,211,.12),rgba(10,14,26,.5))}
+.hv-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.hv-label b{color:var(--ink);font-weight:600}
+.hv-dots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.hv-dot{
+  aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);transition:.45s cubic-bezier(.2,.7,.2,1);
+}
+.hv-dot.on{background:var(--amber);border-color:var(--amber);box-shadow:0 0 18px rgba(255,198,109,.5);transform:scale(1.06)}
+.hv-upper-content{display:flex;align-items:center;gap:16px}
+.hv-orb{
+  width:70px;height:70px;border-radius:50%;flex:0 0 auto;transition:.5s;
+  background:radial-gradient(circle at 35% 30%,#fff,rgba(255,198,109,.8) 32%,rgba(255,198,109,.12) 70%);
+  box-shadow:0 0 36px rgba(255,198,109,.32);
+}
+.hv-upper-content[data-state="dunkel"] .hv-orb{
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(110,125,160,.4) 40%,rgba(40,50,75,.4) 72%);
+  box-shadow:0 0 18px rgba(110,125,160,.18);
+}
+.hv-state{font-family:var(--serif);font-size:34px;line-height:1}
+.hv-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.hv-link{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);
+}
+.hv-link::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(var(--violet),var(--cyan))}
+.hv-link span{position:relative;background:#0c1220;border:1px solid rgba(89,225,211,.3);border-radius:999px;padding:5px 11px}
+section{padding:clamp(60px,8vw,110px) 0;border-top:1px solid rgba(255,255,255,.06)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-bottom:34px}
+.sec-num{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(89,225,211,.36);
+  display:grid;place-items:center;font-family:var(--serif);color:var(--cyan);font-size:15px;
+}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h2{font-size:clamp(34px,5vw,62px)}
+h2 em{font-style:italic;color:var(--cyan);font-weight:400}
+.sub{margin-top:14px;color:var(--muted);font-size:clamp(15px,1.45vw,18px);max-width:66ch;line-height:1.7}
+.sub b{color:var(--ink);font-weight:600}
+.rule-strip{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;
+  border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:26px;
+  background:linear-gradient(150deg,rgba(21,30,50,.72),rgba(8,11,21,.8));
+}
+.rule-box{padding:12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.rule-box small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.rule-box b{font-size:clamp(15px,1.5vw,20px);font-weight:600}
+.rule-arrow{font-size:26px;color:var(--cyan);font-family:var(--serif)}
+.rule-box.implied{border-color:rgba(89,225,211,.35);background:rgba(89,225,211,.07)}
+.rule-box.forbidden{border-color:rgba(255,100,117,.35);background:rgba(255,100,117,.07)}
+.rule-box.forbidden b{color:#ffb3bd}
+
+.lab{
+  border:1px solid var(--line);border-radius:26px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(18,26,45,.78),rgba(7,10,20,.9));
+  box-shadow:0 34px 90px -55px rgba(0,0,0,.95);
+}
+.lab-top{padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+.lab-title{font-family:var(--serif);font-size:24px}
+.lab-hint{font-size:13px;color:var(--muted);max-width:58ch}
+.lab-body{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.world{
+  border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:18px;
+  background:rgba(255,255,255,.022);position:relative;
+}
+.world-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.world-head h3{font-size:21px}
+.world-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.lamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 16px}
+.lamp{
+  aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(70,82,110,.18));
+  transition:.25s;position:relative;
+}
+.lamp:hover{transform:translateY(-2px);border-color:rgba(255,198,109,.6)}
+.lamp.on{
+  background:radial-gradient(circle at 35% 30%,#fff7e2,var(--amber) 38%,rgba(255,198,109,.25) 78%);
+  border-color:var(--amber);box-shadow:0 0 22px rgba(255,198,109,.45);
+}
+.upper-card{
+  border-radius:16px;padding:14px 16px;border:1px solid rgba(185,161,255,.3);
+  background:linear-gradient(150deg,rgba(185,161,255,.12),rgba(12,16,30,.6));
+  display:flex;align-items:center;gap:14px;transition:.25s;
+}
+.upper-card[data-state="hell"] .upper-orb{
+  background:radial-gradient(circle at 35% 30%,#fff,var(--amber) 42%,rgba(255,198,109,.18) 74%);
+  box-shadow:0 0 26px rgba(255,198,109,.4);
+}
+.upper-orb{width:44px;height:44px;border-radius:50%;flex:0 0 auto;transition:.3s;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),#71809d 48%,rgba(50,60,85,.4) 76%)}
+.upper-card[data-state="dunkel"]{border-color:rgba(110,125,160,.3);background:linear-gradient(150deg,rgba(110,125,160,.1),rgba(12,16,30,.6))}
+.upper-card b{display:block;font-size:20px;line-height:1.1}
+.upper-card small{color:var(--muted);font-size:12px}
+.shake{animation:shake .38s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.deny{animation:deny .55s ease}
+@keyframes deny{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(255,100,117,.55),0 0 34px rgba(255,100,117,.35)}}
+.compare{
+  grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;
+  background:rgba(255,255,255,.018);
+}
+.compare-status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px;color:var(--muted)}
+.badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.badge.same{color:var(--lime);border-color:rgba(155,227,109,.4);background:rgba(155,227,109,.08)}
+.badge.diff{color:var(--amber);border-color:rgba(255,198,109,.4);background:rgba(255,198,109,.08)}
+.badge.upper-same{color:var(--cyan);border-color:rgba(89,225,211,.4);background:rgba(89,225,211,.08)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{
+  border:1px solid rgba(89,225,211,.35);border-radius:999px;padding:10px 16px;
+  background:rgba(89,225,211,.1);color:#c9fff9;font-size:13px;font-weight:600;transition:.2s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--cyan);background:rgba(89,225,211,.16)}
+.btn.dim{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--muted)}
+.btn.dim:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.btn.danger{border-color:rgba(255,100,117,.35);background:rgba(255,100,117,.09);color:#ffc1c8}
+.btn.danger:hover{border-color:var(--red);background:rgba(255,100,117,.15)}
+.verdict{
+  grid-column:1/-1;font-size:14px;color:var(--muted);border-left:2px solid var(--cyan);
+  padding:10px 14px;background:rgba(89,225,211,.055);border-radius:0 12px 12px 0;min-height:44px;
+}
+.verdict.bad{border-color:var(--red);background:rgba(255,100,117,.07);color:#ffc8ce}
+.verdict.good{border-color:var(--lime);background:rgba(155,227,109,.07);color:#dcffc8}
+
+.plateau-lab{padding:22px}
+.plateau-controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:20px}
+.plateau-controls input[type=range]{flex:1;min-width:220px;accent-color:var(--cyan)}
+.plateau-value{font-family:var(--serif);font-size:34px;line-height:1;min-width:70px}
+.plateau-map{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;align-items:stretch}
+.plateau-col{display:grid;grid-template-rows:auto 1fr;gap:8px}
+.plateau-col .cap{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-align:center;color:var(--dim)}
+.plateau-cell{
+  border-radius:14px;border:1px solid rgba(255,255,255,.08);padding:10px 4px;
+  background:rgba(255,255,255,.022);display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:.22s;cursor:pointer;
+}
+.plateau-cell:hover{border-color:rgba(255,255,255,.22)}
+.plateau-cell.is-active{border-color:var(--amber);background:rgba(255,198,109,.1);box-shadow:0 0 24px rgba(255,198,109,.18);transform:translateY(-2px)}
+.plateau-cell.is-same{opacity:1}
+.plateau-cell.is-other{opacity:.35;filter:saturate(.4)}
+.mini-lamp{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
+.plateau-cell[data-up="hell"] .mini-lamp{background:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(255,198,109,.4)}
+.plateau-cell[data-up="dunkel"] .mini-lamp{background:#5c6a84;border-color:#72809c}
+.plateau-cell span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.brackets{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:10px}
+.bracket{
+  border-radius:12px;padding:11px 14px;text-align:center;font-size:13px;font-weight:600;
+  border:1px dashed rgba(255,255,255,.16);color:var(--muted);
+}
+.bracket.bright{grid-column:span 6;border-color:rgba(255,198,109,.4);background:rgba(255,198,109,.07);color:#ffe4b3}
+.bracket.dark{grid-column:span 3;border-color:rgba(110,125,160,.4);background:rgba(110,125,160,.08);color:#c4d0e6}
+.plateau-verdict{margin-top:16px;font-size:14px;color:var(--muted);border-left:2px solid var(--cyan);padding:10px 14px;background:rgba(89,225,211,.05);border-radius:0 12px 12px 0}
+
+.rail-lab{padding:24px}
+.rail-stage{display:grid;gap:22px;margin:14px 0 20px}
+.rail-row{position:relative}
+.rail-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.rail-label b{font-size:15px}
+.rail-label small{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.rail{
+  position:relative;height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.09);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10%);
+  overflow:hidden;
+}
+.cart{
+  position:absolute;top:50%;left:0;transform:translateY(-50%);width:74px;height:42px;border-radius:12px;
+  transition:left .18s ease,box-shadow .2s;display:grid;place-items:center;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+}
+.cart.base{background:linear-gradient(150deg,rgba(89,225,211,.3),rgba(89,225,211,.1));border:1px solid rgba(89,225,211,.6);color:#d5fffb;box-shadow:0 0 24px rgba(89,225,211,.18)}
+.cart.upper{background:linear-gradient(150deg,rgba(185,161,255,.32),rgba(185,161,255,.1));border:1px solid rgba(185,161,255,.6);color:#ece4ff;box-shadow:0 0 24px rgba(185,161,255,.18)}
+.rail-link{display:flex;justify-content:center;align-items:center;gap:10px;color:var(--cyan);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.rail-link::before,.rail-link::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,rgba(89,225,211,.5))}
+.rail-link::after{background:linear-gradient(90deg,rgba(89,225,211,.5),transparent)}
+.rail-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.rail-controls input[type=range]{flex:1;min-width:220px;accent-color:var(--cyan)}
+.rail-note{font-size:14px;color:var(--muted);border-left:2px solid var(--violet);padding:10px 14px;background:rgba(185,161,255,.06);border-radius:0 12px 12px 0;margin-top:18px}
+
+.examples{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.example{
+  border:1px solid var(--line);border-radius:22px;padding:20px;background:linear-gradient(160deg,rgba(18,26,45,.6),rgba(8,11,21,.78));
+  display:grid;grid-template-rows:auto 1fr auto;gap:14px;
+}
+.example h3{font-size:22px}
+.example p{font-size:14px;color:var(--muted);line-height:1.6}
+.example p b{color:var(--ink)}
+.mini-visual{
+  border-radius:16px;border:1px solid rgba(255,255,255,.08);padding:16px;
+  background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:center;gap:14px;min-height:154px;
+}
+.pixel-grid{display:grid;grid-template-columns:repeat(5,14px);gap:3px}
+.pixel{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.08);transition:.25s}
+.pixel.on{background:var(--amber);box-shadow:0 0 10px rgba(255,198,109,.3)}
+.pixel.cyan{background:var(--cyan);box-shadow:0 0 10px rgba(89,225,211,.3)}
+.mini-arrow{font-size:22px;color:var(--dim);font-family:var(--serif)}
+.mini-stack{display:grid;gap:8px;text-align:center}
+.mini-chip{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);background:rgba(255,255,255,.025)}
+.mini-chip.hot{border-color:rgba(185,161,255,.45);color:#e9e2ff;background:rgba(185,161,255,.1)}
+.neurons{display:grid;grid-template-columns:repeat(4,12px);gap:6px}
+.neuron{width:12px;height:12px;border-radius:50%;background:var(--cyan);opacity:.45;box-shadow:0 0 8px rgba(89,225,211,.3)}
+.neuron.hot{opacity:1;background:var(--violet);box-shadow:0 0 12px rgba(185,161,255,.5)}
+.devices{display:flex;gap:10px}
+.device{width:54px;height:38px;border-radius:8px;border:1px solid rgba(89,225,211,.4);background:rgba(89,225,211,.08);display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:#c9fffa}
+.scale{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,198,109,.4);display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.2),rgba(255,198,109,.08) 60%,transparent);font-family:var(--serif);font-size:22px;color:var(--amber)}
+
+.quiz-card{border:1px solid var(--line);border-radius:24px;padding:22px;background:linear-gradient(160deg,rgba(18,26,45,.65),rgba(8,11,21,.82))}
+.quiz-item{border-top:1px solid rgba(255,255,255,.07);padding:16px 0}
+.quiz-item:first-child{border-top:0;padding-top:0}
+.quiz-q{font-size:15px;margin-bottom:10px}
+.quiz-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.quiz-btn{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.025);font-size:12.5px;color:var(--muted);transition:.2s}
+.quiz-btn:hover{border-color:rgba(255,255,255,.3);color:var(--ink)}
+.quiz-btn.correct{border-color:rgba(155,227,109,.6);background:rgba(155,227,109,.12);color:#ddffcb}
+.quiz-btn.wrong{border-color:rgba(255,100,117,.6);background:rgba(255,100,117,.12);color:#ffc7ce}
+.quiz-feedback{font-size:13px;color:var(--muted);min-height:22px}
+.quiz-feedback b{color:var(--ink)}
+
+.summary{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;
+}
+.keep{
+  border:1px solid rgba(89,225,211,.25);border-radius:18px;padding:18px;
+  background:rgba(89,225,211,.05);
+}
+.keep small{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:8px}
+.keep b{font-size:18px;font-family:var(--serif);font-weight:500;display:block;line-height:1.18}
+.keep p{font-size:13.5px;color:var(--muted);margin-top:8px}
+.footer{padding:40px 0 70px;border-top:1px solid rgba(255,255,255,.06);color:var(--dim);font-size:13px}
+.footer a{color:var(--muted)}
+@media (max-width:920px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-visual{min-height:360px}
+  .rule-strip{grid-template-columns:1fr;gap:8px}
+  .rule-arrow{transform:rotate(90deg);justify-self:center}
+  .lab-body{grid-template-columns:1fr}
+  .examples{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr}
+  .plateau-map,.brackets{grid-template-columns:repeat(9,minmax(0,1fr))}
+  .plateau-cell{padding:8px 2px}
+  .bracket{font-size:11px;padding:9px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span><b>Supervenienz</b> · visuell erklärt</span>
+  <a href="#merksatz">Merksatz</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker">Eine Regel, drei Bilder</span>
+        <h1>Oben hängt<br><em>unten</em>.</h1>
+        <p class="lede">
+          <b>Supervenienz</b> heißt: Du kannst die obere Ebene nicht ändern,
+          ohne dass sich auch unten etwas ändert. <b>Gleiche Basis → gleiche Oberseite.</b>
+          Das ist alles. Der Rest dieser Seite zeigt dir, warum das so einfach und so nützlich ist.
+        </p>
+        <div class="hero-note">
+          <span class="pill">keine eigene Taste für oben</span>
+          <span class="pill">viele Basen dürfen dasselbe oben ergeben</span>
+          <span class="pill">Abhängigkeit, nicht Ursache</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="Animation: Untere Ebene bestimmt obere Ebene">
+        <div class="hv-layer upper">
+          <div class="hv-label"><span>Obere Ebene</span><b>folgt</b></div>
+          <div class="hv-upper-content" id="hvUpper" data-state="hell">
+            <div class="hv-orb"></div>
+            <div>
+              <div class="hv-state" id="hvState">hell</div>
+              <div class="hv-sub" id="hvSub">genau 4 von 6 Lampen an</div>
+            </div>
+          </div>
+        </div>
+        <div class="hv-link"><span>wird festgelegt von</span></div>
+        <div class="hv-layer base">
+          <div class="hv-label"><span>Untere Ebene / Basis</span><b>Lampen</b></div>
+          <div class="hv-dots" id="hvDots"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">1</div>
+        <div>
+          <div class="eyebrow">Die eine Regel</div>
+          <h2>Erst unten, <em>dann oben</em>.</h2>
+          <p class="sub">
+            Stell dir zwei mögliche Welten vor. Wenn ihre <b>Basis exakt gleich</b> ist,
+            dann muss auch ihre Oberseite exakt gleich sein. Es gibt keinen extra Schalter für oben.
+            Probiere es unten aus: Klicke Lampen an und aus.
+          </p>
+        </div>
+      </div>
+
+      <div class="rule-strip">
+        <div class="rule-box"><small>Basis</small><b>gleich</b></div>
+        <div class="rule-arrow">→</div>
+        <div class="rule-box implied"><small>Oberseite</small><b>muss gleich sein</b></div>
+        <div class="rule-arrow">|</div>
+        <div class="rule-box forbidden"><small>Verboten</small><b>gleiche Basis, andere Oberseite</b></div>
+      </div>
+
+      <div class="lab">
+        <div class="lab-top">
+          <div>
+            <div class="lab-title">Zwei Welten, fünf Lampen</div>
+            <div class="lab-hint">Die Oberseite ist nur eine Anzeige: Ab 3 von 5 Lampen heißt sie „hell“, sonst „dunkel“.</div>
+          </div>
+          <div class="controls">
+            <button class="btn dim" id="copyBase">Basis A nach B kopieren</button>
+            <button class="btn danger" id="tryUpper">Oberseite in B ändern</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="world" id="worldA">
+            <div class="world-head"><h3>Welt A</h3><span class="world-tag">klickbare Lampen</span></div>
+            <div class="lamps" id="lampsA"></div>
+            <div class="upper-card" id="upperA" data-state="hell">
+              <div class="upper-orb"></div>
+              <div><b>hell</b><small>Oberseite der Welt A</small></div>
+            </div>
+          </div>
+          <div class="world" id="worldB">
+            <div class="world-head"><h3>Welt B</h3><span class="world-tag">klickbare Lampen</span></div>
+            <div class="lamps" id="lampsB"></div>
+            <div class="upper-card" id="upperB" data-state="hell">
+              <div class="upper-orb"></div>
+              <div><b>hell</b><small>Oberseite der Welt B</small></div>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="compare-status" id="compareStatus"></div>
+            <div class="controls">
+              <button class="btn dim" id="shuffleBoth">Neu würfeln</button>
+            </div>
+          </div>
+          <div class="verdict" id="worldVerdict">Klicke eine Lampe in einer Welt. Die Oberseite wird sofort neu berechnet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">2</div>
+        <div>
+          <div class="eyebrow">Viele unten, eins oben</div>
+          <h2>Supervenienz heißt <em>nicht</em>: eins zu eins.</h2>
+          <p class="sub">
+            Viele verschiedene Basiszustände können dieselbe Oberseite ergeben.
+            Das nennt man <b>Mehrfachrealisierung</b>. Erlaubt ist nur die andere Richtung nicht:
+            <b>Eine Basis darf nicht zwei verschiedene Oberseiten haben.</b>
+          </p>
+        </div>
+      </div>
+
+      <div class="lab">
+        <div class="plateau-lab">
+          <div class="plateau-controls">
+            <div class="plateau-value" id="plateauValue">4</div>
+            <input type="range" id="plateauSlider" min="0" max="8" step="1" value="4" aria-label="Anzahl eingeschalteter Lampen">
+            <span class="pill">Lampen an</span>
+          </div>
+          <div class="plateau-map" id="plateauMap" aria-hidden="true"></div>
+          <div class="brackets" aria-hidden="true">
+            <div class="bracket dark">0 bis 2 Lampen → dunkel</div>
+            <div class="bracket bright">3 bis 8 Lampen → hell</div>
+          </div>
+          <div class="plateau-verdict" id="plateauVerdict"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">3</div>
+        <div>
+          <div class="eyebrow">Abhängigkeit, nicht Motor</div>
+          <h2>Oben ist <em>kein</em> zweiter Fahrer.</h2>
+          <p class="sub">
+            Supervenienz sagt: <b>Wo die untere Ebene steht, ist die obere festgelegt.</b>
+            Sie sagt nicht, dass die obere Ebene die untere schiebt. Der obere Wagen hat keinen eigenen Motor:
+            Er folgt nur der unteren Schiene.
+          </p>
+        </div>
+      </div>
+
+      <div class="lab">
+        <div class="rail-lab">
+          <div class="rail-stage">
+            <div class="rail-row">
+              <div class="rail-label"><b>Obere Ebene</b><small>Anzeige / Gedanke / Bild</small></div>
+              <div class="rail"><div class="cart upper" id="cartUpper">oben</div></div>
+            </div>
+            <div class="rail-link">folgt der Basis</div>
+            <div class="rail-row">
+              <div class="rail-label"><b>Untere Ebene / Basis</b><small>Lampen / Gehirn / Pixel</small></div>
+              <div class="rail"><div class="cart base" id="cartBase">Basis</div></div>
+            </div>
+          </div>
+          <div class="rail-controls">
+            <input type="range" id="railSlider" min="0" max="100" step="1" value="32" aria-label="Position der Basis">
+            <button class="btn danger" id="tryMoveUpper">Obere Ebene allein bewegen</button>
+          </div>
+          <div class="rail-note" id="railVerdict">
+            Ziehe die Basis: Die obere Ebene wandert automatisch mit. Drücke den roten Knopf, um zu sehen, was verboten ist.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">4</div>
+        <div>
+          <div class="eyebrow">Vier Alltagsbilder</div>
+          <h2>Überall <em>dasselbe Muster</em>.</h2>
+          <p class="sub">Die untere Ebene ist jeweils das, was wirklich verschieden sein kann. Die obere Ebene ist die Eigenschaft, die davon festgelegt wird.</p>
+        </div>
+      </div>
+
+      <div class="examples">
+        <article class="example">
+          <h3>Bild und Pixel</h3>
+          <div class="mini-visual">
+            <div class="pixel-grid" id="pixelGrid"></div>
+            <div class="mini-arrow">→</div>
+            <div class="mini-stack">
+              <span class="mini-chip hot">Bild: Smiley</span>
+              <span class="mini-chip">gleiche Pixel = gleiches Bild</span>
+            </div>
+          </div>
+          <p><b>Basis:</b> die Pixel. <b>Oben:</b> das Bild. Ändere das Bild, ohne die Pixel zu ändern? Geht nicht. Aber verschiedene Pixel können dasselbe Motiv ergeben.</p>
+        </article>
+
+        <article class="example">
+          <h3>Gedanke und Gehirn</h3>
+          <div class="mini-visual">
+            <div class="neurons" id="neuronGrid"></div>
+            <div class="mini-arrow">→</div>
+            <div class="mini-stack">
+              <span class="mini-chip hot">Gedanke: „das ist eine Katze“</span>
+              <span class="mini-chip">viele Neuronenzustände, ein Gedanke</span>
+            </div>
+          </div>
+          <p><b>Basis:</b> der physische Zustand des Gehirns. <b>Oben:</b> dein Erleben und Denken. Kein Gedanke ändert sich, ohne dass sich unten etwas ändert.</p>
+        </article>
+
+        <article class="example">
+          <h3>Programm und Hardware</h3>
+          <div class="mini-visual">
+            <div class="devices"><div class="device">CPU</div><div class="device">Laptop</div></div>
+            <div class="mini-arrow">→</div>
+            <div class="mini-stack">
+              <span class="mini-chip hot">Verhalten: 2 + 2 = 4</span>
+              <span class="mini-chip">dieselbe Funktion auf anderer Hardware</span>
+            </div>
+          </div>
+          <p><b>Basis:</b> Schalter und Zustände der Maschine. <b>Oben:</b> was das Programm tut. Dasselbe Verhalten kann auf ganz verschiedener Hardware laufen.</p>
+        </article>
+
+        <article class="example">
+          <h3>Bewertung und Tatsachen</h3>
+          <div class="mini-visual">
+            <div class="scale">!</div>
+            <div class="mini-arrow">→</div>
+            <div class="mini-stack">
+              <span class="mini-chip hot">Urteil: unfair</span>
+              <span class="mini-chip">gleiche Tatsachen, gleiches Urteil</span>
+            </div>
+          </div>
+          <p><b>Basis:</b> was tatsächlich passiert ist. <b>Oben:</b> ob es fair, grausam oder hilfreich ist. Zwei identische Situationen können nicht verschieden bewertet sein.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">5</div>
+        <div>
+          <div class="eyebrow">Kurz prüfen</div>
+          <h2>Vier Sätze, <em>ein Klick</em>.</h2>
+          <p class="sub">Rate zuerst, lies dann die Erklärung. Das ist die schnellste Art, ein Konzept wirklich zu behalten.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="summary-section" id="merksatz">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">6</div>
+        <div>
+          <div class="eyebrow">Merksatz</div>
+          <h2>Drei Bilder für <em>immer</em>.</h2>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="keep">
+          <small>Regel</small>
+          <b>Gleiche Basis → gleiche Oberseite.</b>
+          <p>Nie oben anders, ohne dass sich unten etwas ändert.</p>
+        </div>
+        <div class="keep">
+          <small>Erlaubt</small>
+          <b>Viele Basen, eine Oberseite.</b>
+          <p>Mehrfachrealisierung ist kein Widerspruch. Nur umgekehrt wird es verboten.</p>
+        </div>
+        <div class="keep">
+          <small>Nicht verwechseln</small>
+          <b>Abhängigkeit ≠ Identität ≠ Ursache.</b>
+          <p>Oben ist nicht dasselbe wie unten und schiebt unten auch nicht wie ein eigener Motor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    Testseite · Supervenienz visuell erklärt. Begriff und Diskussion: <a href="https://plato.stanford.edu/entries/supervenience/" target="_blank" rel="noopener">Stanford Encyclopedia of Philosophy, „Supervenience“</a>.
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  function upperOf(bits) {
+    var on = bits.reduce(function (s, v) { return s + (v ? 1 : 0); }, 0);
+    return { on: on, state: on >= 3 ? "hell" : "dunkel" };
+  }
+  function sameBits(a, b) {
+    return a.length === b.length && a.every(function (v, i) { return v === b[i]; });
+  }
+
+  /* Hero animation */
+  var heroBits = [1, 1, 0, 1, 1, 0];
+  var heroDots = document.getElementById("hvDots");
+  var heroUpper = document.getElementById("hvUpper");
+  var heroState = document.getElementById("hvState");
+  var heroSub = document.getElementById("hvSub");
+  if (heroDots) {
+    for (var i = 0; i < 6; i++) {
+      var d = document.createElement("span");
+      d.className = "hv-dot";
+      heroDots.appendChild(d);
+    }
+    var heroPatterns = [
+      [1, 1, 0, 1, 1, 0],
+      [1, 0, 1, 1, 0, 1],
+      [0, 0, 1, 0, 0, 0],
+      [1, 1, 1, 1, 0, 1]
+    ];
+    var heroIndex = 0;
+    function renderHero() {
+      var bits = heroPatterns[heroIndex % heroPatterns.length];
+      var up = upperOf(bits);
+      Array.prototype.slice.call(heroDots.children).forEach(function (el, j) {
+        el.classList.toggle("on", !!bits[j]);
+      });
+      heroUpper.setAttribute("data-state", up.state);
+      heroState.textContent = up.state;
+      heroSub.textContent = "genau " + up.on + " von 6 Lampen an";
+    }
+    renderHero();
+    if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(function () { heroIndex++; renderHero(); }, 2100);
+    }
+  }
+
+  /* Two worlds lab */
+  var worldA = [1, 1, 0, 1, 0];
+  var worldB = [1, 0, 0, 1, 1];
+  var lampsA = document.getElementById("lampsA");
+  var lampsB = document.getElementById("lampsB");
+  var upperA = document.getElementById("upperA");
+  var upperB = document.getElementById("upperB");
+  var statusEl = document.getElementById("compareStatus");
+  var worldVerdict = document.getElementById("worldVerdict");
+
+  function buildLamps(container, getBits, setBits) {
+    if (!container) return;
+    container.innerHTML = "";
+    for (var i = 0; i < 5; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "lamp";
+        b.setAttribute("aria-label", "Lampe " + (idx + 1));
+        b.addEventListener("click", function () {
+          var bits = getBits().slice();
+          bits[idx] = bits[idx] ? 0 : 1;
+          setBits(bits);
+          renderWorlds();
+        });
+        container.appendChild(b);
+      })(i);
+    }
+  }
+  buildLamps(lampsA, function () { return worldA; }, function (v) { worldA = v; });
+  buildLamps(lampsB, function () { return worldB; }, function (v) { worldB = v; });
+
+  function paintWorld(container, bits, upperEl) {
+    var up = upperOf(bits);
+    if (container) {
+      Array.prototype.slice.call(container.children).forEach(function (el, i) {
+        el.classList.toggle("on", !!bits[i]);
+      });
+    }
+    if (upperEl) {
+      upperEl.setAttribute("data-state", up.state);
+      var strong = upperEl.querySelector("b");
+      if (strong) strong.textContent = up.state;
+    }
+  }
+
+  function renderWorlds() {
+    paintWorld(lampsA, worldA, upperA);
+    paintWorld(lampsB, worldB, upperB);
+    var baseSame = sameBits(worldA, worldB);
+    var upA = upperOf(worldA), upB = upperOf(worldB);
+    var upperSame = upA.state === upB.state;
+    if (statusEl) {
+      statusEl.innerHTML =
+        '<span class="badge ' + (baseSame ? "same" : "diff") + '">Basis: ' + (baseSame ? "gleich" : "verschieden") + '</span>' +
+        '<span class="badge ' + (upperSame ? "upper-same" : "diff") + '">Oberseite: ' + (upperSame ? "gleich" : "verschieden") + '</span>' +
+        '<span>' + (baseSame
+          ? "Gleiche Basis → gleiche Oberseite ist Pflicht."
+          : upperSame
+            ? "Verschiedene Basis, gleiche Oberseite: erlaubt (Mehrfachrealisierung)."
+            : "Verschiedene Basis, verschiedene Oberseite: erlaubt.") + "</span>";
+    }
+  }
+
+  function flash(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, 650);
+  }
+
+  var copyBase = document.getElementById("copyBase");
+  if (copyBase) {
+    copyBase.addEventListener("click", function () {
+      worldB = worldA.slice();
+      renderWorlds();
+      if (worldVerdict) {
+        worldVerdict.className = "verdict good";
+        worldVerdict.textContent = "Basis kopiert. Jetzt ist die Basis gleich – und die Oberseite zwangsläufig auch.";
+      }
+    });
+  }
+
+  var tryUpper = document.getElementById("tryUpper");
+  if (tryUpper) {
+    tryUpper.addEventListener("click", function () {
+      var baseSame = sameBits(worldA, worldB);
+      if (baseSame) {
+        flash(upperA, "deny");
+        flash(upperB, "deny");
+        flash(upperB, "shake");
+        if (worldVerdict) {
+          worldVerdict.className = "verdict bad";
+          worldVerdict.textContent = "Verboten: Die Basen sind gleich, also darf die Oberseite nicht verschieden werden. Es gibt keinen unabhängigen Schalter für oben.";
+        }
+      } else {
+        flash(upperB, "shake");
+        if (worldVerdict) {
+          worldVerdict.className = "verdict";
+          worldVerdict.textContent = "Die Basen sind verschieden. Ändere eine Lampe in der Basis – die Oberseite folgt dann von selbst. Direkt „nur oben“ geht nie.";
+        }
+      }
+    });
+  }
+
+  var shuffle = document.getElementById("shuffleBoth");
+  if (shuffle) {
+    shuffle.addEventListener("click", function () {
+      worldA = Array.from({ length: 5 }, function () { return Math.random() < .55 ? 1 : 0; });
+      worldB = Array.from({ length: 5 }, function () { return Math.random() < .55 ? 1 : 0; });
+      renderWorlds();
+      if (worldVerdict) {
+        worldVerdict.className = "verdict";
+        worldVerdict.textContent = "Neu gewürfelt. Vergleiche die beiden Welten: Was gleich unten ist, ist auch gleich oben.";
+      }
+    });
+  }
+  renderWorlds();
+
+  /* Plateau / many-to-one lab */
+  var plateauMap = document.getElementById("plateauMap");
+  var plateauSlider = document.getElementById("plateauSlider");
+  var plateauValue = document.getElementById("plateauValue");
+  var plateauVerdict = document.getElementById("plateauVerdict");
+  var plateauCells = [];
+  if (plateauMap) {
+    for (var n = 0; n <= 8; n++) {
+      var col = document.createElement("button");
+      col.type = "button";
+      col.className = "plateau-cell";
+      col.dataset.n = String(n);
+      col.dataset.up = n >= 3 ? "hell" : "dunkel";
+      col.setAttribute("aria-label", n + " Lampen an: " + (n >= 3 ? "hell" : "dunkel"));
+      var lamp = document.createElement("span");
+      lamp.className = "mini-lamp";
+      var cap = document.createElement("span");
+      cap.textContent = n;
+      col.appendChild(lamp);
+      col.appendChild(cap);
+      (function (val) {
+        col.addEventListener("click", function () {
+          plateauSlider.value = String(val);
+          renderPlateau();
+        });
+      })(n);
+      plateauMap.appendChild(col);
+      plateauCells.push(col);
+    }
+  }
+  function renderPlateau() {
+    if (!plateauSlider) return;
+    var n = parseInt(plateauSlider.value, 10) || 0;
+    var state = n >= 3 ? "hell" : "dunkel";
+    plateauValue.textContent = String(n);
+    plateauCells.forEach(function (cell) {
+      var val = parseInt(cell.dataset.n, 10);
+      var sameUp = cell.dataset.up === state;
+      cell.classList.toggle("is-active", val === n);
+      cell.classList.toggle("is-same", sameUp);
+      cell.classList.toggle("is-other", !sameUp);
+    });
+    if (plateauVerdict) {
+      var count = state === "hell" ? 6 : 3;
+      plateauVerdict.textContent = "Bei " + n + " Lampen ist die Oberseite „" + state + "“. " +
+        count + " verschiedene Basiszustände ergeben „" + state + "“ – das ist erlaubt. " +
+        "Aber dieser eine Basiszustand ergibt nie gleichzeitig „hell“ und „dunkel“.";
+    }
+  }
+  if (plateauSlider) {
+    plateauSlider.addEventListener("input", renderPlateau);
+    renderPlateau();
+  }
+
+  /* Rail lab */
+  var railSlider = document.getElementById("railSlider");
+  var cartBase = document.getElementById("cartBase");
+  var cartUpper = document.getElementById("cartUpper");
+  var railVerdict = document.getElementById("railVerdict");
+  var upperOffset = 0;
+  function renderRail() {
+    if (!railSlider) return;
+    var v = parseInt(railSlider.value, 10) || 0;
+    var max = 100;
+    if (cartBase) cartBase.style.left = "calc(" + v + "% - " + (v * .74) + "px)";
+    if (cartUpper) {
+      var upV = Math.max(0, Math.min(max, v + upperOffset));
+      cartUpper.style.left = "calc(" + upV + "% - " + (upV * .74) + "px)";
+    }
+  }
+  if (railSlider) {
+    railSlider.addEventListener("input", function () {
+      upperOffset = 0;
+      renderRail();
+      if (railVerdict) {
+        railVerdict.textContent = "Basis verschoben → obere Ebene folgt sofort. So fühlt sich Festgelegtsein an.";
+      }
+    });
+    renderRail();
+  }
+  var tryMoveUpper = document.getElementById("tryMoveUpper");
+  if (tryMoveUpper) {
+    tryMoveUpper.addEventListener("click", function () {
+      upperOffset = 18;
+      renderRail();
+      flash(cartUpper, "shake");
+      if (railVerdict) {
+        railVerdict.className = "rail-note";
+        railVerdict.innerHTML = "Versuch ignoriert: Die obere Ebene hat keinen eigenen Motor. Sie kann nur wandern, weil sich die Basis bewegt. <b>Supervenienz = starre Kopplung, nicht zweite Ursache.</b>";
+      }
+      setTimeout(function () {
+        upperOffset = 0;
+        renderRail();
+      }, 380);
+    });
+  }
+
+  /* Example mini visuals */
+  var pixelGrid = document.getElementById("pixelGrid");
+  if (pixelGrid) {
+    var smiley = [
+      1, 0, 1, 0, 1,
+      0, 0, 0, 0, 0,
+      1, 0, 0, 0, 1,
+      0, 1, 1, 1, 0,
+      0, 0, 0, 0, 0
+    ];
+    smiley.forEach(function (v, i) {
+      var px = document.createElement("span");
+      px.className = "pixel" + (v ? " on" : "");
+      pixelGrid.appendChild(px);
+    });
+    var alt = [0,1,0,1,0, 0,0,0,0,0, 1,0,0,0,1, 0,1,1,1,0, 0,0,0,0,0];
+    setInterval(function () {
+      var on = pixelGrid.querySelectorAll(".pixel.on").length;
+      Array.prototype.slice.call(pixelGrid.children).forEach(function (el, i) {
+        var next = on > 6 ? smiley[i] : alt[i];
+        el.classList.toggle("on", !!next);
+      });
+    }, 1800);
+  }
+  var neuronGrid = document.getElementById("neuronGrid");
+  if (neuronGrid) {
+    for (var k = 0; k < 12; k++) {
+      var nEl = document.createElement("span");
+      nEl.className = "neuron" + (k === 2 || k === 5 || k === 6 || k === 9 ? " hot" : "");
+      neuronGrid.appendChild(nEl);
+    }
+    setInterval(function () {
+      var cells = neuronGrid.children;
+      Array.prototype.forEach.call(cells, function (el, idx) {
+        el.classList.toggle("hot", Math.random() < .42 && idx % 2 === 0 || idx === 5 || idx === 6);
+      });
+    }, 1500);
+  }
+
+  /* Quiz */
+  var questions = [
+    {
+      q: "Gleiche Basis, immer gleiche Oberseite.",
+      answer: true,
+      why: "Genau das ist die Definition von Supervenienz: Keine zwei möglichen Fälle mit gleicher Basis und verschiedener Oberseite."
+    },
+    {
+      q: "Die Oberseite ändert sich, ohne dass sich in der Basis etwas ändert.",
+      answer: false,
+      why: "Verboten. Das wäre ein unabhängiger Schalter für oben. Bei Supervenienz muss sich zuerst unten etwas ändern."
+    },
+    {
+      q: "Verschiedene Basen können dieselbe Oberseite haben.",
+      answer: true,
+      why: "Erlaubt und normal: Mehrfachrealisierung. Viele Lampenzustände können beide „hell“ bedeuten."
+    },
+    {
+      q: "Supervenienz heißt: Oben und unten sind dasselbe.",
+      answer: false,
+      why: "Nein. Identität ist stärker. Supervenienz erlaubt viele verschiedene Basen für dieselbe Oberseite."
+    },
+    {
+      q: "Supervenienz heißt: Die obere Ebene ist eine eigene Ursache, die die Basis steuert.",
+      answer: false,
+      why: "Nein. Supervenienz beschreibt Abhängigkeit: Die Basis legt oben fest. Ob oben auch kausal wirkt, ist eine andere Frage."
+    }
+  ];
+  var quiz = document.getElementById("quiz");
+  if (quiz) {
+    questions.forEach(function (item, qi) {
+      var row = document.createElement("div");
+      row.className = "quiz-item";
+      row.innerHTML =
+        '<div class="quiz-q">' + (qi + 1) + '. ' + item.q + '</div>' +
+        '<div class="quiz-buttons">' +
+          '<button class="quiz-btn" type="button" data-answer="true">Supervenienz / erlaubt</button>' +
+          '<button class="quiz-btn" type="button" data-answer="false">Nein / verboten</button>' +
+        '</div>' +
+        '<div class="quiz-feedback"></div>';
+      var feedback = row.querySelector(".quiz-feedback");
+      row.querySelectorAll(".quiz-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var chosen = btn.dataset.answer === "true";
+          var ok = chosen === item.answer;
+          row.querySelectorAll(".quiz-btn").forEach(function (b) {
+            b.classList.remove("correct", "wrong");
+          });
+          btn.classList.add(ok ? "correct" : "wrong");
+          feedback.innerHTML = (ok ? "<b>Richtig.</b> " : "<b>Nicht ganz.</b> ") + item.why;
+        });
+      });
+      quiz.appendChild(row);
+    });
+  }
+})();
+</script>
+</body>
+</html>

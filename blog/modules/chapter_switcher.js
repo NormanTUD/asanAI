@@ -362,15 +362,18 @@
 		injectStyles();
 
 		// Measure the centered column and size the panel to the left margin.
+		var lastColLeft = -1;
 		function layout() {
 			var c = document.getElementById('contents');
 			if (!c) return;
-			var colLeft = c.getBoundingClientRect().left;
-			var avail = colLeft - LEFT_PAD - GAP;
+			var rect = c.getBoundingClientRect();
+			if (!rect.width) return;
+			var colLeft = rect.left;
 			dock.style.display = '';
 			// Keep the dock visible on narrow screens; cap the panel so it
 			// still fits the viewport instead of disappearing.
-			panel.style.width = Math.min(MAX_W, Math.max(MIN_W, avail)) + 'px';
+			panel.style.width = Math.min(MAX_W, Math.max(MIN_W, colLeft - LEFT_PAD - GAP)) + 'px';
+			lastColLeft = colLeft;
 		}
 
 		function centerOn(node) {
@@ -490,12 +493,16 @@
 			else if (e.key === 'End') { e.preventDefault(); foci[foci.length - 1].focus(); }
 		});
 
-		var rt;
+		var rt, layoutRaf = 0;
+		function scheduleLayout() {
+			if (layoutRaf) return;
+			layoutRaf = requestAnimationFrame(function () { layoutRaf = 0; layout(); });
+		}
 		window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 100); });
 		if (window.MutationObserver) {
-			new MutationObserver(layout).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+			new MutationObserver(scheduleLayout).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 		}
-		window.addEventListener('load', layout);
+		window.addEventListener('load', scheduleLayout);
 		window.addEventListener('scroll', function () {
 			if (!spy.items.length || spy.ticking) return;
 			spy.ticking = true;

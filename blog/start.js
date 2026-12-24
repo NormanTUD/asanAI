@@ -219,12 +219,22 @@ function _captureRemovedMath(target, removedNodes) {
 function _handleMathMutations(mutationsList, syncRoots) {
 	for (const mutation of mutationsList) {
 		if (mutation.type !== 'characterData' && mutation.type !== 'childList') continue;
-		const target = mutation.target.nodeType === 1
+		let target = mutation.target.nodeType === 1
 			? mutation.target
 			: mutation.target.parentElement;
-		if (!target || !target.textContent.includes('$')) continue;
-		if (mutation.type === 'childList') {
-			_captureRemovedMath(target, mutation.removedNodes);
+		if (!target) continue;
+		// Scanning document.body / documentElement text on every loader insertion
+		// is the dominant startup cost. The full render pass already covers them.
+		if (target === document.body || target === document.documentElement) continue;
+		if (mutation.type === 'characterData') {
+			const value = mutation.target.nodeValue;
+			if (!value || value.indexOf('$') === -1) continue;
+		} else {
+			if (mutation.removedNodes && mutation.removedNodes.length) {
+				_captureRemovedMath(target, mutation.removedNodes);
+			}
+			const text = target.textContent;
+			if (!text || text.indexOf('$') === -1) continue;
 		}
 		if (target.hasAttribute('data-math-rendered')) {
 			target.removeAttribute('data-math-rendered');
@@ -235,12 +245,11 @@ function _handleMathMutations(mutationsList, syncRoots) {
 		}
 		if (syncRoots) {
 			syncRoots.add(target);
-		} else if (target !== document.body && target !== document.documentElement) {
+		} else {
 			_scheduleMathRoot(target);
 		}
 	}
 }
-
 function _prefersReducedMotion() {
 	return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
@@ -306,7 +315,6 @@ function _crossfadeRenderedMath(el, oldMaths) {
 }
 
 function _finishRenderedMath(el, oldMaths) {
-	ensureDisplayMathScrollable(el);
 	_rememberRenderedMath(el);
 	_crossfadeRenderedMath(el, oldMaths);
 }
@@ -429,18 +437,30 @@ function _hasOverflowingScrollerAbove(el) {
 function ensureDisplayMathScrollable(root) {
 	const scope = root && root.querySelectorAll ? root : document;
 	const maths = scope.querySelectorAll('math.tml-display, math[display="block"]');
+	const pending = [];
+	// Read all measurements first; writing styles inside the loop forced a
+	// fresh layout for every following equation.
 	for (const m of maths) {
-		if (!m.isConnected) continue;
 		if (m.dataset.mathScrollReady === '1') continue;
+		if (!m.isConnected) continue;
 		if (m.closest('.lp-overlay')) continue;
-		if (m.clientWidth === 0) continue;
-		if (m.scrollWidth <= m.clientWidth + 1) continue;
-
+		const clientWidth = m.clientWidth;
+		if (clientWidth === 0) continue;
+		const scrollWidth = m.scrollWidth;
+		if (scrollWidth <= clientWidth + 1) {
+			// Remember non-overflowing equations too; otherwise every render
+			// pass re-reads layout for every display equation on the page.
+			m.dataset.mathScrollReady = '1';
+			continue;
+		}
+		pending.push({ m: m, width: scrollWidth, needsScroller: !_hasOverflowingScrollerAbove(m) });
+	}
+	for (const item of pending) {
+		const m = item.m;
 		m.style.maxWidth = 'none';
 		m.style.overflow = 'visible';
-		m.style.width = (Math.ceil(m.scrollWidth) + 2) + 'px';
-
-		if (!_hasOverflowingScrollerAbove(m)) {
+		m.style.width = (Math.ceil(item.width) + 2) + 'px';
+		if (item.needsScroller) {
 			const scroller = document.createElement('div');
 			scroller.className = 'math-scroll';
 			m.parentNode.insertBefore(scroller, m);
@@ -450,11 +470,32 @@ function ensureDisplayMathScrollable(root) {
 	}
 }
 
+const _displayMathScrollQueue = new Set();
+let _displayMathScrollTimer = 0;
+function _flushDisplayMathScrollQueue() {
+	_displayMathScrollTimer = 0;
+	const roots = Array.from(_displayMathScrollQueue);
+	_displayMathScrollQueue.clear();
+	roots.forEach(function (root) { ensureDisplayMathScrollable(root); });
+}
+function scheduleDisplayMathScrollable(root) {
+	if (!root) root = document;
+	_displayMathScrollQueue.add(root.nodeType === 1 ? root : document);
+	if (_displayMathScrollTimer) return;
+	// Run after the current render/paint has settled instead of forcing a
+	// synchronous layout of the whole lesson inside the render pass.
+	_displayMathScrollTimer = setTimeout(_flushDisplayMathScrollQueue, 80);
+}
+window.MNMath = window.MNMath || {};
+window.MNMath.scheduleDisplayMathScrollable = scheduleDisplayMathScrollable;
+window.MNMath.ensureDisplayMathScrollable = ensureDisplayMathScrollable;
+
 window.addEventListener('blogPostLoadComplete', function () {
-	ensureDisplayMathScrollable(document);
+	scheduleDisplayMathScrollable(document);
 });
 
 function _fixMathInElement(el) {
+    if (!window.temml) return false;
     // ===== Skip already-rendered elements =====
     if (el.hasAttribute('data-math-rendered')) return false;
     if (el.querySelector('math')) return false;
@@ -504,7 +545,7 @@ function _fixMathInElement(el) {
     // renderToString output carries no annotation, so stamp the pristine
     // source into data-tex (the right-click popup's source of record).
     const renderWithTex = (clean, displayMode) => {
-        const rendered = temml.renderToString(clean, { displayMode });
+        const rendered = window.temml.renderToString(clean, { displayMode });
         const esc = clean.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return rendered.replace('<math', (t) => t + ' data-tex="' + esc + '"');
     };
@@ -571,6 +612,7 @@ function _cleanMathContent(inner) {
 }
 
 function _renderMathSkippingCode(el) {
+    if (!window.temml) return;
     // Walk through child nodes, only render math in non-code sections
     const children = Array.from(el.childNodes);
 
@@ -592,7 +634,7 @@ function _renderMathSkippingCode(el) {
                     if (hasMathWithMarkup) {
                         _fixMathInElement(child);
                     } else {
-                        temml.renderMathInElement(child, _temmlOpts);
+                        window.temml.renderMathInElement(child, _temmlOpts);
                         _stampMathTex(child);
                     }
                 }
@@ -612,12 +654,13 @@ const _temmlObserver = new IntersectionObserver((entries) => {
                 // Versuche zuerst unseren Fix
                 const fixed = _fixMathInElement(el);
                 // Falls unser Fix nichts gefunden hat, Temml normal laufen lassen
-                if (!fixed) {
-                    temml.renderMathInElement(el, _temmlOpts);
+                if (!fixed && window.temml) {
+                    window.temml.renderMathInElement(el, _temmlOpts);
                     _stampMathTex(el);
                     el.setAttribute('data-math-rendered', 'true');
                 }
                 _finishRenderedMath(el, oldMaths);
+                scheduleDisplayMathScrollable(el);
             }
             _temmlObserver.unobserve(el);
         }
@@ -628,6 +671,7 @@ const _temmlObserver = new IntersectionObserver((entries) => {
 });
 
 function render_temml(root) {
+	if (!window.temml) return;
 
 	/* ═══════════════════════════════════════════════════════════════
 	   ONE-TIME POPUP BOOTSTRAP
@@ -1269,27 +1313,16 @@ function render_temml(root) {
 	}
 
 	const scope = (root && root.nodeType === 1) ? root : document;
-	const elements = Array.from(scope.querySelectorAll(
-		'p:not([data-math-rendered]), span:not([data-math-rendered]), ' +
-		'div:not([data-math-rendered]), li:not([data-math-rendered])'
-	));
-	if (root && root.nodeType === 1 && root.matches &&
-		root.matches('p, span, div, li') && root.textContent.includes('$')) {
-		elements.unshift(root);
-	}
-	elements.reverse();
-	pendingRoots.forEach(function(el) {
-		const index = elements.indexOf(el);
-		if (index !== -1) elements.splice(index, 1);
-		elements.unshift(el);
-	});
-
-	elements.forEach(el => {
+	const pendingList = Array.from(pendingRoots);
+	const pendingSet = new Set(pendingList);
+	pendingRoots.clear();
+	function processMathElement(el) {
+		if (!el || el.id === 'contents' || el.id === 'loader') return;
 		if (!el.textContent.includes('$')) return;
 
-		// Skip elements that ARE code blocks or are INSIDE code blocks
-		if (el.tagName === 'PRE' || el.tagName === 'CODE') return;
-		if (el.closest('pre, code')) return;
+		// Skip elements that ARE code/math or are INSIDE code/math
+		if (el.tagName === 'PRE' || el.tagName === 'CODE' || el.tagName === 'MATH') return;
+		if (el.closest('pre, code, math')) return;
 
 		const oldMaths = _previousRenderedMath(el);
 
@@ -1319,12 +1352,27 @@ function render_temml(root) {
 		} else {
 			_finishRenderedMath(el, oldMaths);
 		}
-	});
+	}
+	pendingList.forEach(processMathElement);
+	const elements = scope.querySelectorAll(
+		'p:not([data-math-rendered]), span:not([data-math-rendered]), ' +
+		'div:not([data-math-rendered]), li:not([data-math-rendered])'
+	);
+	for (let ei = elements.length - 1; ei >= 0; ei--) {
+		const el = elements[ei];
+		if (pendingSet.has(el)) continue;
+		processMathElement(el);
+	}
+	// The root is processed last, after its descendants removed their $ delimiters.
+	if (root && root.nodeType === 1 && root.matches &&
+		root.matches('p, span, div, li') && root.textContent.includes('$') && !pendingSet.has(root)) {
+		processMathElement(root);
+	}
 
 
 	/* Wide equations: make sure each overflowing display math has a real
 	   horizontal scroller (see ensureDisplayMathScrollable). */
-	ensureDisplayMathScrollable(scope);
+	scheduleDisplayMathScrollable(scope);
 
 	/* ═══════════════════════════════════════════════════════════════
 	   LIVE UPDATE CHECK  (every render pass)
@@ -1338,20 +1386,22 @@ function render_temml(root) {
 	   re-parse or is leaking to the page as visible text.
 	   ═══════════════════════════════════════════════════════════════ */
 	(function mathIntegrityScan() {
-		const maths = scope.querySelectorAll('math');
+		const maths = scope.querySelectorAll('math:not([data-math-integrity])');
 		for (let i = 0; i < maths.length; i++) {
 			const m = maths[i];
 			if (m.closest && m.closest('.lp-overlay')) continue; // popup preview clone
 			const ann = m.querySelector('annotation[encoding="application/x-tex"]');
-			if (!ann) continue;
+			if (!ann) { m.setAttribute('data-math-integrity', '1'); continue; }
 			if (ann.querySelector('*')) {
 				console.error('[math-integrity] <annotation> contains markup — LaTeX source mangled by a markdown re-parse', m);
+				m.setAttribute('data-math-integrity', '1');
 				continue;
 			}
 			const r = ann.getBoundingClientRect();
 			if (r.width > 0 || r.height > 0) {
 				console.error('[math-integrity] math annotation is visible on the page', m);
 			}
+			m.setAttribute('data-math-integrity', '1');
 		}
 	})();
 }
@@ -1827,6 +1877,11 @@ function initGlossary() {
 			NodeFilter.SHOW_TEXT,
 			{
 				acceptNode: function(node) {
+					// Cheap text prefilter first: most text nodes contain no term.
+					var value = node.nodeValue || '';
+					pattern.lastIndex = 0;
+					if (!pattern.test(value)) return NodeFilter.FILTER_REJECT;
+					pattern.lastIndex = 0;
 					// Skip code blocks, pre, math, script, style
 					var parent = node.parentElement;
 					if (!parent) return NodeFilter.FILTER_REJECT;
@@ -1858,9 +1913,6 @@ function initGlossary() {
 					if (parent.closest('h1, h2, h3, h4, h5, h6')) return NodeFilter.FILTER_REJECT;
 					// Skip if inside math element or already has glossary-term
 					if (parent.closest('math') || parent.closest('.glossary-term')) return NodeFilter.FILTER_REJECT;
-					// Only process if text contains potential matches
-					if (!pattern.test(node.textContent)) return NodeFilter.FILTER_REJECT;
-					pattern.lastIndex = 0;
 					return NodeFilter.FILTER_ACCEPT;
 				}
 			},
@@ -2541,6 +2593,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 function sendHeight() {
+	if (!window.parent || window.parent === window) return;
 	var body = document.body,
 		html = document.documentElement;
 
@@ -2552,12 +2605,10 @@ function sendHeight() {
 		html.offsetHeight
 	);
 
-	if (window.parent && window.parent !== window) {
-		window.parent.postMessage({
-			type: 'height',
-			val: height
-		}, '*');
-	}
+	window.parent.postMessage({
+		type: 'height',
+		val: height
+	}, '*');
 }
 
 /* ════════════════════════════════════════════════════════════════

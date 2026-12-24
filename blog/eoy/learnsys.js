@@ -2795,6 +2795,28 @@
   function isRootMode() {
     return !!cfg && !cfg.eoySingle && window.EOY_DAY == null && isFinite(parseInt(window.EOY_MAX_DAY, 10));
   }
+  function hasPrevInEntry() {
+    if (!cfg) return false;
+    if (!cfg.eoySingle) return hasPrevPage();
+    var base = activeStep();
+    if (demo && typeof demo.hasPrev === "function") {
+      if (demo.hasPrev()) return true;
+      return !!(base && base.substeps && state.substep > 0);
+    }
+    if (base && base.substeps) return state.substep > 0;
+    return !!(demo && typeof demo.prev === "function");
+  }
+  function hasNextInEntry() {
+    if (!cfg) return false;
+    if (!cfg.eoySingle) return hasNextPage();
+    var base = activeStep();
+    if (demo && typeof demo.hasNext === "function") {
+      if (demo.hasNext()) return true;
+      return !!(base && base.substeps && state.substep < base.substeps.length - 1);
+    }
+    if (base && base.substeps) return state.substep < base.substeps.length - 1;
+    return !!(demo && typeof demo.next === "function");
+  }
   function hasPrevPage() {
     if (!cfg) return false;
     var day = activeDay();
@@ -2805,13 +2827,8 @@
       return false;
     }
     if (cfg.eoySingle) {
-      if (demo && typeof demo.hasPrev === "function") {
-        if (demo.hasPrev()) return true;
-        if (base && base.substeps && state.substep > 0) return true;
-        return !!eoyPageHref(-1);
-      }
-      if (base && base.substeps) return state.substep > 0;
-      return !!(demo && typeof demo.prev === "function") || !!eoyPageHref(-1);
+      if (hasPrevInEntry()) return true;
+      return !!eoyPageHref(-1);
     }
     if (demo && typeof demo.hasPrev === "function" && demo.hasPrev()) return true;
     if (demoStepDepth > 0) return true;
@@ -2828,13 +2845,8 @@
       return state.step < visibleCount(day) - 1;
     }
     if (cfg.eoySingle) {
-      if (demo && typeof demo.hasNext === "function") {
-        if (demo.hasNext()) return true;
-        if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
-        return !!eoyPageHref(1);
-      }
-      if (base && base.substeps) return state.substep < base.substeps.length - 1;
-      return !!(demo && typeof demo.next === "function") || !!eoyPageHref(1);
+      if (hasNextInEntry()) return true;
+      return !!eoyPageHref(1);
     }
     if (demo && typeof demo.hasNext === "function" && demo.hasNext()) return true;
     if (base && base.substeps && state.substep < base.substeps.length - 1) return true;
@@ -6485,6 +6497,8 @@
   LS.prevFull = prevFull;
   LS.canNext = hasNextPage;
   LS.canPrev = hasPrevPage;
+  LS.hasNextInEntry = function () { return hasNextInEntry(); };
+  LS.hasPrevInEntry = function () { return hasPrevInEntry(); };
   LS.goView = function (day, step, substep) { go(day, step, substep); };
   LS.link = function () { writeHash(); return location.href; };
   LS.hash = { parse: parseHash, apply: applyHash, write: writeHash };

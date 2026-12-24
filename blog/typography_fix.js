@@ -52,36 +52,41 @@
 	/* ── 1. Walk safe text nodes inside a .md subtree ───────────── */
 	function safeTextNodes(root) {
 		if (!root || !root.querySelectorAll) return [];
-		// We expand the root to include every .md descendant so
-		// QuerySelectorAll inside TreeWalker can use the same root
-		// for ancestor-traversal.
-		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-			acceptNode: function (node) {
-				const v = node.nodeValue;
-				if (!v || !v.length) {
-					return NodeFilter.FILTER_REJECT;
-				}
-				// Real prefilter: no pass and no lint counter can touch a
-				// node without one of these chars, so reject it before paying
-				// for the ancestor-climb. The set is a strict superset of what
-				// smartQuotes / smartDashes / smartEllipsis / lint look for.
-				if (v.indexOf("'") === -1 && v.indexOf('"') === -1 &&
-					v.indexOf('-') === -1 && v.indexOf('...') === -1) {
-					return NodeFilter.FILTER_REJECT;
-				}
-				let el = node.parentElement;
-				while (el && el !== root) {
-					if (TEXT_SKIP_TAGS.has((el.tagName || '').toUpperCase())) return NodeFilter.FILTER_REJECT;
-					if (el.matches && el.matches(SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
-					if (el.isContentEditable) return NodeFilter.FILTER_REJECT;
-					el = el.parentElement;
-				}
-				return NodeFilter.FILTER_ACCEPT;
+		const scopes = [];
+		if (root.nodeType === 1 && root.matches && root.matches('.md')) {
+			scopes.push(root);
+		} else {
+			const found = root.querySelectorAll('.md');
+			for (let i = 0; i < found.length; i++) {
+				const md = found[i];
+				if (md.closest('.md') === md) scopes.push(md);
 			}
-		});
+			// Synthetic / detached roots without .md still behave as before.
+			if (!scopes.length && root !== document && root !== document.body) scopes.push(root);
+		}
 		const out = [];
-		let n;
-		while ((n = walker.nextNode())) out.push(n);
+		for (const scope of scopes) {
+			const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+				acceptNode: function (node) {
+					const v = node.nodeValue;
+					if (!v || !v.length) return NodeFilter.FILTER_REJECT;
+					if (v.indexOf("'") === -1 && v.indexOf('"') === -1 &&
+						v.indexOf('-') === -1 && v.indexOf('...') === -1) {
+						return NodeFilter.FILTER_REJECT;
+					}
+					let el = node.parentElement;
+					while (el && el !== scope) {
+						if (TEXT_SKIP_TAGS.has((el.tagName || '').toUpperCase())) return NodeFilter.FILTER_REJECT;
+						if (el.matches && el.matches(SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
+						if (el.isContentEditable) return NodeFilter.FILTER_REJECT;
+						el = el.parentElement;
+					}
+					return NodeFilter.FILTER_ACCEPT;
+				}
+			});
+			let n;
+			while ((n = walker.nextNode())) out.push(n);
+		}
 		return out;
 	}
 

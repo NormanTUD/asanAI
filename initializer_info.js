@@ -1,7 +1,6 @@
 "use strict";
 
 (function () {
-
   var _POPUP_ID = "initializer_info_popup_overlay";
   var _PLOT_ID = "initializer_info_plot";
 

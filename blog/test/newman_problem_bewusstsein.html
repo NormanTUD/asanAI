@@ -1,0 +1,4251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Struktur, die alles sein kann — Das Newman-Problem der Bewusstseinswissenschaft</title>
+<meta name="description" content="Interaktive Erklärung des Newman-Problems in der Bewusstseinswissenschaft: Warum Strukturbehauptungen über Erleben leer zu laufen drohen — und wie phänomenale R-Eigenschaften sie retten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   1. Design tokens & reset
+   ============================================================ */
+:root{
+  --bg:#07060d;
+  --bg-2:#0d0b17;
+  --ink:#f7f1e8;
+  --muted:#bbb3cb;
+  --dim:#837c97;
+  --gold:#f6c56f;
+  --amber:#ffad5c;
+  --coral:#ff7a67;
+  --rose:#ff6c9e;
+  --violet:#b393ff;
+  --cyan:#72e3f2;
+  --mint:#8ff0c2;
+  --blue:#7fa9ff;
+  --line:rgba(255,255,255,.085);
+  --line-2:rgba(255,255,255,.17);
+  --glass:rgba(18,16,31,.64);
+  --glass-2:rgba(10,9,19,.84);
+  --serif:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --pad:clamp(20px,4vw,56px);
+  --maxw:1180px;
+  --ease:cubic-bezier(.2,.75,.25,1);
+  --r:26px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 84% -6%,rgba(179,147,255,.17),transparent 62%),
+    radial-gradient(820px 700px at -8% 32%,rgba(255,122,103,.085),transparent 65%),
+    radial-gradient(1000px 720px at 52% 108%,rgba(143,240,194,.075),transparent 66%),
+    linear-gradient(180deg,#08070f 0%,#07060d 50%,#080711 100%);
+}
+::selection{background:rgba(246,197,111,.3);color:#fff}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+img,svg,canvas{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+.grain{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  pointer-events:none;
+  opacity:.045;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   2. Chrome: progress, topbar, chapter rail
+   ============================================================ */
+#progress{
+  position:fixed;
+  top:0;left:0;
+  width:0;height:2px;
+  z-index:130;
+  background:linear-gradient(90deg,var(--gold),var(--coral) 55%,var(--violet));
+  box-shadow:0 0 18px rgba(246,197,111,.55);
+  transition:width .1s linear;
+}
+.topbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:110;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:18px var(--pad);
+  transition:background .35s var(--ease),border-color .35s var(--ease),padding .35s var(--ease);
+  border-bottom:1px solid transparent;
+}
+.topbar.scrolled{
+  padding-top:12px;
+  padding-bottom:12px;
+  background:rgba(8,7,15,.72);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%);
+  border-color:var(--line);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  text-decoration:none;
+  flex:0 0 auto;
+}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;overflow:visible}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-text b{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.19em;
+  text-transform:uppercase;
+  font-weight:600;
+  color:var(--ink);
+}
+.brand-text small{
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-top:2px;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(12,10,22,.46);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.nav a{
+  position:relative;
+  text-decoration:none;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--muted);
+  padding:7px 12px;
+  border-radius:999px;
+  transition:color .25s,background .25s;
+}
+.nav a:hover{color:var(--ink)}
+.nav a.active{color:#1a1208;background:var(--gold)}
+.top-link{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  text-decoration:none;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:9px 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  transition:.25s;
+}
+.top-link:hover{color:var(--gold);border-color:rgba(246,197,111,.45)}
+.top-link svg{width:11px;height:11px}
+
+.chapter-rail{
+  position:fixed;
+  right:24px;
+  top:50%;
+  z-index:90;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  align-items:flex-end;
+}
+.chapter-rail a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.chapter-rail .lbl{
+  opacity:0;
+  transform:translateX(6px);
+  transition:.25s;
+  white-space:nowrap;
+}
+.chapter-rail a:hover .lbl,.chapter-rail a.active .lbl{opacity:1;transform:none;color:var(--muted)}
+.chapter-rail .dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);
+  transition:.3s;
+}
+.chapter-rail a.active .dot{
+  background:var(--gold);
+  border-color:var(--gold);
+  box-shadow:0 0 0 4px rgba(246,197,111,.12),0 0 14px rgba(246,197,111,.65);
+}
+
+/* ============================================================
+   3. Shared building blocks
+   ============================================================ */
+.container{
+  width:min(var(--maxw),calc(100% - (2 * var(--pad))));
+  margin-inline:auto;
+  position:relative;
+  z-index:2;
+}
+.section{
+  position:relative;
+  padding:clamp(92px,11.5vw,158px) 0;
+  border-top:1px solid var(--line);
+}
+.section::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+#theorem::before{background:radial-gradient(720px 460px at 86% 14%,rgba(246,197,111,.07),transparent 70%)}
+#blind::before{background:radial-gradient(760px 520px at 8% 24%,rgba(179,147,255,.075),transparent 70%)}
+#rettung::before{background:radial-gradient(700px 480px at 90% 26%,rgba(143,240,194,.06),transparent 70%)}
+#labor::before{background:radial-gradient(800px 560px at 12% 36%,rgba(255,122,103,.055),transparent 70%)}
+#fazit::before{background:radial-gradient(760px 480px at 82% 24%,rgba(246,197,111,.06),transparent 70%)}
+.section-head{
+  display:grid;
+  grid-template-columns:88px minmax(0,1fr);
+  gap:clamp(14px,2.4vw,34px);
+  align-items:start;
+  margin-bottom:clamp(38px,5vw,62px);
+}
+.sec-index{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  padding-top:6px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.16em;
+  color:var(--gold);
+}
+.sec-index::after{
+  content:"";
+  width:1px;height:54px;
+  background:linear-gradient(var(--gold),transparent);
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:13px;
+}
+h2{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(38px,5.5vw,72px);
+  line-height:.98;
+  letter-spacing:-.022em;
+  max-width:880px;
+  text-wrap:balance;
+}
+h2 em{
+  font-style:italic;
+  color:var(--gold);
+  font-weight:400;
+}
+h2 .grad-text{
+  font-style:italic;
+  background:linear-gradient(100deg,var(--gold),var(--coral) 55%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{
+  margin-top:20px;
+  max-width:720px;
+  font-size:clamp(15.5px,1.55vw,18px);
+  line-height:1.65;
+  color:var(--muted);
+}
+.sub strong{color:var(--ink);font-weight:600}
+p.body{
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.75;
+}
+p.body + p.body{margin-top:16px}
+p.body strong{color:var(--ink);font-weight:600}
+p.body em{color:#e9e0f3}
+.hl-gold{color:var(--gold);font-weight:600}
+.hl-mint{color:var(--mint);font-weight:600}
+.hl-coral{color:var(--coral);font-weight:600}
+.hl-violet{color:var(--violet);font-weight:600}
+.mono{font-family:var(--mono)}
+.glass{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:linear-gradient(160deg,rgba(28,25,47,.72),rgba(10,9,19,.8));
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 30px 80px rgba(0,0,0,.28);
+}
+.glass::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(140deg,rgba(255,255,255,.18),transparent 34%,transparent 66%,rgba(246,197,111,.16));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 21px;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.035);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.01em;
+  text-decoration:none;
+  transition:transform .25s var(--ease),border-color .25s,background .25s,color .25s,box-shadow .25s;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px);border-color:rgba(246,197,111,.5);color:var(--gold)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:14px;height:14px;flex:0 0 auto}
+.btn.primary{
+  background:linear-gradient(135deg,var(--gold),#ffb35f);
+  border-color:transparent;
+  color:#1a1208;
+  box-shadow:0 12px 32px rgba(246,197,111,.24),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn.primary:hover{color:#120c05;box-shadow:0 16px 38px rgba(246,197,111,.34)}
+.btn.ghost{background:rgba(255,255,255,.025)}
+.btn.small{padding:9px 15px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+.reveal{will-change:opacity,transform}
+.js .reveal{
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity 1s var(--ease),transform 1s var(--ease);
+  transition-delay:var(--delay,0ms);
+}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   4. Hero
+   ============================================================ */
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  padding:126px 0 92px;
+}
+#heroCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  opacity:0;
+  animation:canvasIn 2.2s var(--ease) .15s forwards;
+}
+@keyframes canvasIn{to{opacity:1}}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(7,6,13,.93) 0%,rgba(7,6,13,.72) 34%,rgba(7,6,13,.12) 64%,rgba(7,6,13,.3) 100%),
+    radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(7,6,13,.55) 100%);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:160px;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(transparent,var(--bg));
+}
+.hero-inner{
+  position:relative;
+  z-index:3;
+  width:min(var(--maxw),calc(100% - (2 * var(--pad))));
+  margin-inline:auto;
+}
+.kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px 8px 11px;
+  border:1px solid rgba(246,197,111,.26);
+  border-radius:999px;
+  background:rgba(246,197,111,.06);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.19em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.kicker .pulse{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 0 rgba(246,197,111,.45);
+  animation:pulseDot 2.8s ease-out infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(246,197,111,.45)}
+  70%{box-shadow:0 0 0 9px rgba(246,197,111,0)}
+  100%{box-shadow:0 0 0 0 rgba(246,197,111,0)}
+}
+.hero h1{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(60px,10.3vw,150px);
+  line-height:.855;
+  letter-spacing:-.038em;
+  margin:26px 0 26px;
+  max-width:900px;
+}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.hero h1 .line > span{display:inline-block;transform:translateY(112%);animation:riseIn 1.15s var(--ease) forwards;animation-delay:var(--d,0ms)}
+@keyframes riseIn{to{transform:none}}
+.hero h1 em{
+  font-style:italic;
+  font-weight:400;
+  background:linear-gradient(100deg,var(--gold) 0%,var(--coral) 48%,var(--violet) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-right:.06em;
+  filter:drop-shadow(0 0 34px rgba(255,122,103,.2));
+}
+.hero .lede{
+  max-width:610px;
+  font-size:clamp(16.5px,1.65vw,20px);
+  line-height:1.58;
+  color:#d9d2e5;
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .55s forwards;
+}
+.hero .lede strong{color:var(--ink);font-weight:600}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero-cta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:32px;
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .72s forwards;
+}
+.hero-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 18px;
+  margin-top:42px;
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+  opacity:0;
+  animation:fadeUp 1s var(--ease) .9s forwards;
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:9px}
+.hero-meta span + span::before{content:"";width:22px;height:1px;background:rgba(255,255,255,.2)}
+
+.theorem-float{
+  position:absolute;
+  right:clamp(28px,5.4vw,96px);
+  bottom:clamp(86px,11vh,128px);
+  z-index:4;
+  width:305px;
+  padding:21px 22px 19px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(155deg,rgba(25,22,43,.76),rgba(9,8,18,.83));
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:0 28px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:0;
+  animation:fadeUp 1.1s var(--ease) 1.05s forwards,floatY 7s ease-in-out 2.2s infinite;
+}
+@keyframes floatY{50%{transform:translateY(-9px)}}
+.theorem-float .tf-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:12px;
+}
+.theorem-float .tf-label b{color:var(--gold);font-weight:500}
+.theorem-float .tf-formula{
+  font-family:var(--serif);
+  font-size:25px;
+  line-height:1.2;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+.theorem-float .tf-formula i{font-style:italic;color:var(--gold)}
+.theorem-float .tf-note{
+  margin-top:9px;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--muted);
+}
+.theorem-float .tf-stamp{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:14px;
+  padding:6px 10px;
+  border:1px solid rgba(143,240,194,.45);
+  border-radius:7px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--mint);
+  transform:rotate(-2.5deg);
+  background:rgba(143,240,194,.05);
+}
+.theorem-float .tf-stamp::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+
+.scroll-hint{
+  position:absolute;
+  left:50%;
+  bottom:26px;
+  z-index:5;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--dim);
+  animation:fadeUpCentered 1s var(--ease) 1.3s both;
+}
+@keyframes fadeUpCentered{
+  from{opacity:0;transform:translate(-50%,18px)}
+  to{opacity:1;transform:translate(-50%,0)}
+}
+.scroll-hint .line{
+  position:relative;
+  width:1px;height:42px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;
+}
+.scroll-hint .line::after{
+  content:"";
+  position:absolute;
+  left:0;top:0;
+  width:100%;height:100%;
+  background:linear-gradient(var(--gold),transparent);
+  animation:drip 2.4s var(--ease) infinite;
+}
+@keyframes drip{
+  0%{transform:translateY(-100%)}
+  55%,100%{transform:translateY(100%)}
+}
+
+/* ============================================================
+   5. Responsive: chrome & hero
+   ============================================================ */
+@media (max-width:1180px){
+  .chapter-rail{display:none}
+  .nav{display:none}
+}
+@media (max-width:1100px){
+  .theorem-float{display:none}
+  .hero::before{
+    background:
+      linear-gradient(180deg,rgba(7,6,13,.5) 0%,rgba(7,6,13,.74) 44%,rgba(7,6,13,.94) 100%),
+      radial-gradient(ellipse at 50% 40%,transparent 25%,rgba(7,6,13,.5) 100%);
+  }
+}
+@media (min-width:1021px) and (max-height:820px){
+  .hero{padding:104px 0 72px}
+  .hero h1{font-size:clamp(64px,8vw,112px);margin:20px 0}
+  .hero .lede{font-size:16.5px;line-height:1.5;max-width:590px}
+  .hero-cta{margin-top:24px}
+  .hero-meta{margin-top:26px}
+  .scroll-hint{bottom:14px}
+}
+@media (max-width:760px){
+  .topbar{padding-top:14px;padding-bottom:14px}
+  .brand-text small{display:none}
+  .top-link{padding:8px 11px;font-size:9.5px}
+  .top-link span{display:none}
+  .hero{padding-top:118px;padding-bottom:86px}
+  .hero h1{font-size:clamp(56px,17vw,86px);margin-top:22px}
+  .hero-meta{gap:8px 12px;font-size:8.5px}
+  .hero-meta span + span::before{width:12px}
+  .section-head{grid-template-columns:1fr;gap:14px}
+  .sec-index{flex-direction:row;align-items:center;padding-top:0}
+  .sec-index::after{width:44px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+}
+/* ============================================================
+   6. Prolog & claim card
+   ============================================================ */
+.prolog-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+  gap:clamp(30px,5.2vw,76px);
+  align-items:start;
+}
+.prolog-copy .big{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(27px,3.15vw,40px);
+  line-height:1.18;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  margin-bottom:24px;
+  text-wrap:balance;
+}
+.prolog-copy .big em{font-style:italic;color:var(--gold)}
+.prolog-copy p.body{max-width:560px}
+.prolog-aside{
+  margin-top:28px;
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  padding:16px 18px;
+  border-left:1px solid rgba(246,197,111,.45);
+  background:linear-gradient(90deg,rgba(246,197,111,.06),transparent 85%);
+  border-radius:0 16px 16px 0;
+}
+.prolog-aside svg{width:18px;height:18px;flex:0 0 auto;margin-top:4px;color:var(--gold)}
+.prolog-aside p{font-size:13.5px;line-height:1.6;color:var(--muted)}
+.prolog-aside b{color:var(--ink);font-weight:600}
+
+.claim-card{
+  padding:clamp(22px,2.7vw,34px);
+  overflow:hidden;
+}
+.claim-card::after{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  right:-110px;top:-130px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(246,197,111,.16),transparent 67%);
+  pointer-events:none;
+}
+.claim-label,.lab-kicker{
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.claim-sentence{
+  position:relative;
+  z-index:1;
+  font-family:var(--serif);
+  font-size:clamp(25px,2.7vw,34px);
+  line-height:1.2;
+  letter-spacing:-.01em;
+  margin:14px 0 24px;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.claim-sentence .math{
+  display:inline-block;
+  white-space:nowrap;
+  padding:1px 10px 3px;
+  border:1px solid rgba(246,197,111,.34);
+  border-radius:9px;
+  background:rgba(246,197,111,.08);
+  color:var(--gold);
+  font-style:italic;
+}
+.cond{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr);
+  gap:14px;
+  padding:17px 0;
+  border-top:1px solid var(--line);
+}
+.cond .tag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:start;
+  height:27px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.035);
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.08em;
+  color:var(--muted);
+}
+.cond:last-of-type .tag{border-color:rgba(255,122,103,.36);color:var(--coral);background:rgba(255,122,103,.06)}
+.cond h4{font-size:13.5px;font-weight:700;line-height:1.35;margin-bottom:5px;color:var(--ink)}
+.cond p{font-size:13px;line-height:1.58;color:var(--muted)}
+.claim-foot{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:8px;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1px dashed rgba(255,122,103,.32);
+  background:rgba(255,122,103,.045);
+  font-size:12.5px;
+  line-height:1.45;
+  color:#f1d9d2;
+}
+.claim-foot b{color:var(--coral);font-weight:700}
+.claim-foot svg{width:18px;height:18px;flex:0 0 auto;color:var(--coral)}
+
+.ingredients{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:clamp(28px,4vw,44px);
+}
+.ingredient{
+  padding:20px 20px 18px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(255,255,255,.022);
+  transition:border-color .3s,transform .3s var(--ease),background .3s;
+}
+.ingredient:hover{border-color:rgba(246,197,111,.32);transform:translateY(-3px);background:rgba(246,197,111,.035)}
+.ingredient .num{
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.16em;
+  color:var(--dim);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.ingredient .num b{color:var(--gold);font-weight:500}
+.ingredient h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.ingredient p{font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+/* ============================================================
+   7. Generic lab shell
+   ============================================================ */
+.lab{
+  position:relative;
+  padding:clamp(18px,2.4vw,28px);
+  border-radius:30px;
+  overflow:hidden;
+}
+.lab-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px 28px;
+  margin-bottom:22px;
+}
+.lab-head > div:first-child{min-width:0;flex:1 1 380px}
+.lab h3{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(28px,3.3vw,42px);
+  line-height:1.06;
+  letter-spacing:-.012em;
+  margin:5px 0 9px;
+  text-wrap:balance;
+}
+.lab-head p{
+  max-width:600px;
+  font-size:13.5px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.lab-stat{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:1px;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.022);
+}
+.lab-stat b{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:32px;
+  line-height:1;
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.lab-stat span{
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+  text-align:right;
+}
+.lab-note{
+  margin-top:14px;
+  font-size:11.5px;
+  line-height:1.55;
+  color:var(--dim);
+}
+.lab-note b{color:var(--muted);font-weight:600}
+
+/* ============================================================
+   8. Labor 01 — Universal-Maschine
+   ============================================================ */
+.machine-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.24fr) minmax(280px,.76fr);
+  gap:18px;
+  align-items:stretch;
+}
+.machine-stage{
+  position:relative;
+  min-height:480px;
+  border-radius:22px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);
+  background:
+    radial-gradient(circle at 50% 48%,rgba(71,54,116,.34),transparent 55%),
+    radial-gradient(circle at 15% 85%,rgba(255,122,103,.09),transparent 46%),
+    rgba(7,6,14,.58);
+}
+.machine-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage-tag{
+  position:absolute;
+  top:16px;
+  left:16px;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:rgba(8,7,15,.56);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.stage-tag b{color:var(--ink);font-weight:500}
+.stage-tag.right{left:auto;right:16px}
+.stage-tag i{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.stamp{
+  position:absolute;
+  right:18px;
+  bottom:18px;
+  z-index:3;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border:1.5px solid rgba(143,240,194,.55);
+  border-radius:8px;
+  background:rgba(9,17,15,.62);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  font-family:var(--mono);
+  font-size:8.5px;
+  font-weight:600;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:var(--mint);
+  transform:rotate(-4deg);
+  box-shadow:0 0 22px rgba(143,240,194,.1);
+}
+.stamp::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.stamp.flash{animation:stampFlash .62s var(--ease)}
+@keyframes stampFlash{
+  0%{transform:rotate(-4deg) scale(.82);opacity:.35}
+  55%{transform:rotate(-4deg) scale(1.09);opacity:1}
+  100%{transform:rotate(-4deg) scale(1);opacity:1}
+}
+.machine-panel{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  padding:6px 3px;
+  min-width:0;
+}
+.ctrl-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:8px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.ctrl-label b{color:var(--muted);font-weight:500}
+.seg{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:5px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:rgba(255,255,255,.018);
+}
+.seg button{
+  flex:1 1 auto;
+  padding:8px 11px;
+  border-radius:10px;
+  border:1px solid transparent;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  transition:.22s;
+  white-space:nowrap;
+}
+.seg button:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.seg button.active{
+  color:#1a1208;
+  background:linear-gradient(135deg,var(--gold),#ffb35f);
+  border-color:transparent;
+  box-shadow:0 6px 18px rgba(246,197,111,.2);
+}
+.range-row{display:flex;align-items:center;gap:12px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:4px;
+  border-radius:99px;
+  background:rgba(255,255,255,.13);
+  outline:none;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:17px;height:17px;
+  border-radius:50%;
+  background:var(--gold);
+  border:0;
+  box-shadow:0 0 0 5px rgba(246,197,111,.14),0 0 16px rgba(246,197,111,.5);
+  cursor:grab;
+}
+input[type=range]::-moz-range-thumb{
+  width:17px;height:17px;
+  border:0;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 5px rgba(246,197,111,.14);
+  cursor:grab;
+}
+.range-val{
+  min-width:32px;
+  text-align:right;
+  font-family:var(--serif);
+  font-size:25px;
+  line-height:1;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.readout-card{
+  padding:17px 17px 15px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(255,255,255,.022);
+}
+.readout-card .rhead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:9px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.readout-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 0;
+  border-top:1px dashed rgba(255,255,255,.085);
+  font-size:12.5px;
+  color:var(--muted);
+}
+.readout-row:first-of-type{border-top:0}
+.readout-row b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.readout-row .ok{color:var(--mint)}
+.readout-row .zero{color:var(--gold);font-family:var(--serif);font-size:22px;font-weight:400;line-height:1}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.mini-stat{
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:rgba(255,255,255,.018);
+}
+.mini-stat b{display:block;font-family:var(--serif);font-size:25px;font-weight:400;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.mini-stat span{display:block;margin-top:3px;font-family:var(--mono);font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);line-height:1.45}
+.machine-actions{display:flex;gap:9px;flex-wrap:wrap}
+.machine-actions .btn.primary{flex:1 1 180px}
+
+.after-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:22px;
+}
+.after-card{
+  padding:22px 24px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:rgba(255,255,255,.02);
+}
+.after-card .a-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.after-card .a-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.after-card.muted .a-label::before{background:var(--coral)}
+.after-card h4{font-family:var(--serif);font-size:25px;font-weight:400;line-height:1.15;margin-bottom:7px}
+.after-card p{font-size:13px;line-height:1.6;color:var(--muted)}
+.after-card p b{color:var(--ink);font-weight:600}
+
+.quote-card{
+  position:relative;
+  margin-top:18px;
+  padding:clamp(24px,3.2vw,38px);
+  border-radius:24px;
+  border:1px solid rgba(246,197,111,.19);
+  background:
+    radial-gradient(600px 260px at 0% 0%,rgba(246,197,111,.085),transparent 70%),
+    rgba(16,13,28,.6);
+  overflow:hidden;
+}
+.quote-card::before{
+  content:"„";
+  position:absolute;
+  right:24px;
+  top:-26px;
+  font-family:var(--serif);
+  font-size:190px;
+  line-height:1;
+  color:rgba(246,197,111,.1);
+  pointer-events:none;
+}
+.quote-card blockquote{
+  position:relative;
+  max-width:890px;
+  font-family:var(--serif);
+  font-size:clamp(24px,2.7vw,35px);
+  line-height:1.25;
+  letter-spacing:-.008em;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.quote-card blockquote em{font-style:italic;color:var(--gold)}
+.quote-card cite{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+  font-family:var(--mono);
+  font-size:9px;
+  font-style:normal;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.quote-card cite::before{content:"";width:26px;height:1px;background:var(--gold)}
+
+@media (max-width:980px){
+  .prolog-grid{grid-template-columns:1fr;gap:34px}
+  .machine-grid{grid-template-columns:1fr}
+  .machine-stage{min-height:430px}
+  .machine-panel{padding-top:4px}
+}
+@media (max-width:760px){
+  .ingredients{grid-template-columns:1fr}
+  .after-grid{grid-template-columns:1fr}
+  .machine-stage{min-height:360px}
+  .lab{border-radius:24px}
+  .machine-panel{gap:14px}
+  .claim-foot{flex-direction:column;align-items:flex-start}
+}
+
+/* ============================================================
+   9. 02 — Der blinde Fleck & Rosetta-Labor
+   ============================================================ */
+.term-strip{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  margin:-18px 0 30px;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(255,255,255,.018);
+}
+.term-strip-label{
+  flex:0 0 auto;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--dim);
+  padding-right:14px;
+  border-right:1px solid var(--line);
+}
+.term-cloud{display:flex;flex-wrap:wrap;gap:7px}
+.term{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.025);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  transition:.25s;
+}
+.term:hover{color:var(--ink);border-color:rgba(246,197,111,.35);background:rgba(246,197,111,.05)}
+.term::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--dot,var(--gold));box-shadow:0 0 8px var(--dot,var(--gold))}
+
+.mode-switch{
+  flex:0 0 auto;
+  display:inline-flex;
+  gap:3px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,255,255,.022);
+}
+.mode-switch button{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 13px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  transition:.25s;
+  white-space:nowrap;
+}
+.mode-switch button svg{width:13px;height:13px;flex:0 0 auto}
+.mode-switch button:hover{color:var(--ink)}
+.mode-switch button.active{
+  color:var(--gold);
+  background:rgba(246,197,111,.12);
+  box-shadow:inset 0 0 0 1px rgba(246,197,111,.35);
+}
+.mode-switch button[data-mode="nonhuman"].active{
+  color:var(--cyan);
+  background:rgba(114,227,242,.1);
+  box-shadow:inset 0 0 0 1px rgba(114,227,242,.32);
+}
+
+.rosetta-stage{
+  position:relative;
+  height:414px;
+  border-radius:22px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);
+  background:
+    radial-gradient(circle at 50% 50%,rgba(179,147,255,.13),transparent 42%),
+    radial-gradient(circle at 12% 50%,rgba(246,197,111,.075),transparent 38%),
+    radial-gradient(circle at 88% 50%,rgba(114,227,242,.075),transparent 38%),
+    rgba(7,6,14,.58);
+}
+.rosetta-stage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.38;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 78%);
+  pointer-events:none;
+}
+.rosetta-links{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  overflow:visible;
+  pointer-events:none;
+}
+.rosetta-links .link-core{
+  fill:none;
+  stroke-linecap:round;
+  stroke-width:1.7;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  animation:drawLink .72s var(--ease) forwards;
+}
+.rosetta-links .link-glow{
+  fill:none;
+  stroke-linecap:round;
+  stroke-width:7;
+  opacity:.13;
+  filter:blur(4px);
+}
+@keyframes drawLink{to{stroke-dashoffset:0}}
+.rosetta-ask{
+  position:absolute;
+  left:50%;top:50%;
+  z-index:0;
+  transform:translate(-50%,-50%);
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(120px,15vw,184px);
+  line-height:1;
+  color:rgba(247,241,232,.04);
+  pointer-events:none;
+  user-select:none;
+}
+.rosetta-caption{
+  position:absolute;
+  top:12px;left:50%;
+  z-index:3;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(8,7,15,.6);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.rosetta-caption b{color:var(--muted);font-weight:500}
+.rosetta-col{
+  position:absolute;
+  top:38px;bottom:34px;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.rosetta-col.left{left:clamp(10px,3.4%,34px);align-items:flex-start}
+.rosetta-col.right{right:clamp(10px,3.4%,34px);align-items:flex-end}
+.ros-node{display:flex;align-items:center;gap:9px;position:relative}
+.ros-label{
+  width:56px;
+  flex:0 0 auto;
+  text-align:right;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+.ros-orb{
+  position:relative;
+  width:42px;height:42px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,var(--c1),var(--c2) 72%);
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,.45),
+    inset 0 -4px 8px rgba(0,0,0,.2),
+    0 8px 30px rgba(0,0,0,.4),
+    0 0 24px var(--glow);
+  transition:transform .3s var(--ease),box-shadow .3s;
+}
+.ros-node:hover .ros-orb{transform:scale(1.07)}
+.ros-orb.phi{
+  display:grid;
+  place-items:center;
+  background:linear-gradient(150deg,#2b2540,#0e0c19);
+  border:1px solid rgba(255,255,255,.18);
+  font-family:var(--serif);
+  font-size:20px;
+  line-height:1;
+  color:#f4eddf;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 24px rgba(0,0,0,.38);
+}
+.ros-orb.phi sub{
+  position:relative;
+  top:3px;
+  margin-left:1px;
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--dim);
+}
+.rosetta-stage.human .exp[data-color="gelb"] .ros-orb{
+  animation:anchorPulse 2.5s ease-in-out infinite;
+}
+@keyframes anchorPulse{
+  0%,100%{box-shadow:inset 0 2px 4px rgba(255,255,255,.45),0 0 0 3px rgba(246,197,111,.38),0 0 0 8px rgba(246,197,111,.08),0 0 34px rgba(246,197,111,.58)}
+  50%{box-shadow:inset 0 2px 4px rgba(255,255,255,.45),0 0 0 4px rgba(246,197,111,.52),0 0 0 13px rgba(246,197,111,.035),0 0 42px rgba(246,197,111,.72)}
+}
+.ostension-tag{
+  position:absolute;
+  z-index:4;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 9px;
+  border:1px solid rgba(246,197,111,.42);
+  border-radius:8px;
+  background:rgba(22,17,9,.86);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  color:var(--gold);
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:0;
+  transform:translateY(4px);
+  pointer-events:none;
+  transition:opacity .3s,transform .3s;
+}
+.ostension-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.rosetta-stage.human .ostension-tag{opacity:1;transform:none}
+.rosetta-stage.nonhuman .ros-orb.phi{opacity:.8}
+.rosetta-stage.nonhuman .rosetta-ask{color:rgba(114,227,242,.075)}
+
+.rosetta-info{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:14px;
+  align-items:center;
+  margin-top:15px;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(255,255,255,.022);
+  transition:border-color .35s,background .35s;
+}
+#rosettaLab.mode-human .rosetta-info{border-color:rgba(246,197,111,.26);background:rgba(246,197,111,.035)}
+#rosettaLab.mode-nonhuman .rosetta-info{border-color:rgba(114,227,242,.22);background:rgba(114,227,242,.03)}
+.info-icon{
+  width:36px;height:36px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.035);
+  color:var(--muted);
+  transition:.35s;
+}
+.info-icon svg{width:17px;height:17px}
+#rosettaLab.mode-human .info-icon{color:var(--gold);border-color:rgba(246,197,111,.3);background:rgba(246,197,111,.07)}
+#rosettaLab.mode-nonhuman .info-icon{color:var(--cyan);border-color:rgba(114,227,242,.28);background:rgba(114,227,242,.06)}
+.rosetta-info p{font-size:12.5px;line-height:1.58;color:var(--muted)}
+.rosetta-info p b{color:var(--ink);font-weight:600}
+.info-stat{
+  text-align:right;
+  padding-left:16px;
+  border-left:1px solid var(--line);
+}
+.info-stat b{
+  display:block;
+  font-family:var(--serif);
+  font-size:27px;
+  font-weight:400;
+  line-height:1;
+  color:var(--ink);
+}
+.info-stat span{
+  display:block;
+  margin-top:3px;
+  font-family:var(--mono);
+  font-size:7.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.rosetta-controls{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  margin-top:13px;
+}
+.rosetta-counter{
+  margin-left:auto;
+  display:inline-flex;
+  align-items:baseline;
+  gap:7px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.rosetta-counter b{
+  font-family:var(--serif);
+  font-size:25px;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--ink);
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
+.rosetta-counter .sep{color:rgba(255,255,255,.25)}
+
+.risk-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:22px;
+}
+.risk-card{
+  position:relative;
+  padding:22px 22px 20px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:rgba(255,255,255,.020);
+  overflow:hidden;
+  transition:transform .3s var(--ease),border-color .3s,background .3s;
+}
+.risk-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.17);background:rgba(255,255,255,.03)}
+.risk-card .r-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.risk-card .r-top svg{width:20px;height:20px;color:var(--muted)}
+.risk-card h4{
+  font-family:var(--serif);
+  font-size:26px;
+  font-weight:400;
+  line-height:1.12;
+  margin-bottom:8px;
+}
+.risk-card p{font-size:12.8px;line-height:1.62;color:var(--muted)}
+.risk-card p b{color:var(--ink);font-weight:600}
+.risk-card.hot{
+  border-color:rgba(255,122,103,.26);
+  background:
+    radial-gradient(360px 200px at 100% 0%,rgba(255,122,103,.12),transparent 70%),
+    rgba(255,122,103,.03);
+}
+.risk-card.hot .r-top svg{color:var(--coral)}
+
+@media (max-width:980px){
+  .risk-grid{grid-template-columns:1fr}
+  .risk-card{padding:20px}
+}
+@media (max-width:760px){
+  .term-strip{align-items:flex-start;gap:10px}
+  .term-strip-label{border-right:0;padding-right:0;width:100%}
+  .rosetta-stage{height:388px}
+  .rosetta-col{top:38px;bottom:30px}
+  .rosetta-col.left{left:10px}
+  .rosetta-col.right{right:10px}
+  .ros-label{width:45px;font-size:9.5px}
+  .ros-node{gap:7px}
+  .ros-orb{width:38px;height:38px}
+  .ros-orb.phi{font-size:18px}
+  .rosetta-caption{font-size:7px;letter-spacing:.11em;padding:4px 8px;max-width:84%;overflow:hidden;text-overflow:ellipsis}
+  .rosetta-info{grid-template-columns:auto minmax(0,1fr);gap:11px}
+  .info-stat{grid-column:1 / -1;display:flex;align-items:baseline;justify-content:flex-start;gap:8px;text-align:left;padding:10px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .info-stat span{margin-top:0}
+  .rosetta-counter{margin-left:0;width:100%;justify-content:flex-start;padding-top:2px}
+  .mode-switch button{padding:7px 10px;font-size:10px}
+  .mode-switch button svg{display:none}
+}
+
+/* ============================================================
+   10. 03 — Die Rettung: C2‴ & Bedingungs-Treppe
+   ============================================================ */
+.rescue-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(30px,4.8vw,68px);
+  align-items:start;
+}
+.rescue-copy .big{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(25px,2.85vw,36px);
+  line-height:1.22;
+  letter-spacing:-.01em;
+  margin-bottom:22px;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.rescue-copy .big em{font-style:italic;color:var(--gold)}
+.rescue-copy p.body + p.body{margin-top:15px}
+.definition-card{
+  padding:clamp(22px,2.8vw,34px);
+  overflow:hidden;
+}
+.definition-card::after{
+  content:"";
+  position:absolute;
+  width:300px;height:300px;
+  right:-120px;bottom:-150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(143,240,194,.13),transparent 66%);
+  pointer-events:none;
+}
+.def-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+.def-top .tag-new{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 9px;
+  border:1px solid rgba(143,240,194,.35);
+  border-radius:8px;
+  background:rgba(143,240,194,.06);
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.14em;
+  color:var(--mint);
+}
+.def-top .tag-new::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.def-top .def-sub{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.def-row{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:50px minmax(0,1fr);
+  gap:12px;
+  padding:14px 0;
+  border-top:1px solid var(--line);
+  align-items:start;
+}
+.def-row .code{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.06em;
+  color:var(--gold);
+  padding-top:2px;
+}
+.def-row p{font-size:13.5px;line-height:1.6;color:var(--muted)}
+.def-row p b{color:var(--ink);font-weight:600}
+.def-box{
+  position:relative;
+  z-index:1;
+  margin-top:6px;
+  padding:18px 18px 17px;
+  border:1px solid rgba(246,197,111,.28);
+  border-radius:16px;
+  background:
+    radial-gradient(340px 150px at 100% 0%,rgba(246,197,111,.11),transparent 70%),
+    rgba(246,197,111,.035);
+}
+.def-box .mini-label{
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:8px;
+}
+.def-eq{
+  font-family:var(--serif);
+  font-size:clamp(23px,2.4vw,31px);
+  line-height:1.25;
+  letter-spacing:-.01em;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.def-eq .op{color:var(--gold);font-style:italic;padding:0 2px}
+.def-eq .var{font-style:italic;color:var(--mint)}
+.def-box .fine{
+  margin-top:10px;
+  font-size:11.5px;
+  line-height:1.55;
+  color:var(--dim);
+}
+.def-box .fine b{color:var(--muted);font-weight:600}
+
+.ladder{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:11px;
+  margin-top:24px;
+}
+.step{
+  position:relative;
+  padding:19px 18px 17px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(255,255,255,.02);
+  transition:transform .3s var(--ease),border-color .3s,background .3s;
+}
+.step:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
+.step:not(:last-child)::after{
+  content:"→";
+  position:absolute;
+  right:-9px;
+  top:25px;
+  z-index:2;
+  width:16px;height:16px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#0d0b17;
+  border:1px solid var(--line);
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--dim);
+}
+.step .s-code{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.12em;
+  color:var(--dim);
+}
+.step .s-code b{color:var(--gold);font-weight:500}
+.step h4{font-size:14px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.step p{font-size:12px;line-height:1.55;color:var(--muted)}
+.step .s-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:13px;
+  padding:4px 7px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,.1);
+  font-family:var(--mono);
+  font-size:7.5px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.step .s-pill::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--dim)}
+.step.final{
+  border-color:rgba(143,240,194,.34);
+  background:
+    radial-gradient(300px 160px at 100% 0%,rgba(143,240,194,.12),transparent 72%),
+    rgba(143,240,194,.03);
+  box-shadow:0 18px 42px rgba(0,0,0,.2),0 0 0 1px rgba(143,240,194,.05) inset;
+}
+.step.final .s-code b{color:var(--mint)}
+.step.final .s-pill{color:var(--mint);border-color:rgba(143,240,194,.32);background:rgba(143,240,194,.06)}
+.step.final .s-pill::before{background:var(--mint);box-shadow:0 0 7px var(--mint)}
+
+/* ============================================================
+   11. 04 — Prüfstand: Variations-Labor
+   ============================================================ */
+.var-formula{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 9px;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:rgba(255,255,255,.022);
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.02em;
+  color:var(--muted);
+}
+.var-formula b{color:var(--gold);font-weight:500}
+.var-formula i{font-family:var(--serif);font-size:17px;color:var(--ink);font-style:italic;line-height:1}
+.variations{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:14px;
+}
+.var-chip{
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,255,255,.022);
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.04em;
+  color:var(--muted);
+  transition:.22s;
+  white-space:nowrap;
+}
+.var-chip:hover{color:var(--ink);border-color:rgba(246,197,111,.4);background:rgba(246,197,111,.05)}
+.var-chip.active{
+  color:#1a1208;
+  background:linear-gradient(135deg,var(--gold),#ffb35f);
+  border-color:transparent;
+  font-weight:600;
+  box-shadow:0 6px 18px rgba(246,197,111,.18);
+}
+.var-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);
+  gap:18px;
+  align-items:stretch;
+}
+.var-stage{
+  position:relative;
+  min-height:470px;
+  border-radius:22px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);
+  background:
+    radial-gradient(circle at 50% 10%,rgba(246,197,111,.11),transparent 34%),
+    radial-gradient(circle at 50% 55%,rgba(179,147,255,.1),transparent 56%),
+    rgba(7,6,14,.58);
+}
+.var-stage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.32;
+  background-image:radial-gradient(rgba(255,255,255,.15) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 5%,transparent 76%);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 5%,transparent 76%);
+  pointer-events:none;
+}
+.var-svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+.var-svg .edge{
+  fill:none;
+  stroke:rgba(246,197,111,.52);
+  stroke-width:1.7;
+  vector-effect:non-scaling-stroke;
+  transition:stroke .4s,opacity .4s;
+}
+.var-svg .edge-soft{
+  fill:none;
+  stroke:rgba(246,197,111,.11);
+  stroke-width:5;
+  vector-effect:non-scaling-stroke;
+  transition:stroke .4s,opacity .4s;
+}
+.var-svg .incomp{
+  stroke:rgba(255,255,255,.25);
+  stroke-width:1;
+  stroke-dasharray:2 5;
+  vector-effect:non-scaling-stroke;
+}
+.var-stage.broken .var-svg .edge{stroke:rgba(255,122,103,.38);stroke-dasharray:5 5}
+.var-stage.broken .var-svg .edge-soft{stroke:rgba(255,122,103,.08)}
+.var-badge{
+  position:absolute;
+  top:15px;left:15px;
+  z-index:4;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 10px;
+  border:1px solid rgba(143,240,194,.35);
+  border-radius:8px;
+  background:rgba(8,15,14,.66);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--mint);
+  transition:.3s;
+}
+.var-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);transition:.3s}
+.var-stage.broken .var-badge{border-color:rgba(255,122,103,.35);color:var(--coral)}
+.var-stage.broken .var-badge::before{background:var(--coral);box-shadow:0 0 8px var(--coral)}
+.var-axis{
+  position:absolute;
+  right:15px;
+  z-index:4;
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--dim);
+  text-align:right;
+}
+.var-axis.top{top:16px}
+.var-axis.bottom{bottom:16px}
+.var-axis b{display:block;color:var(--muted);font-weight:500}
+.incomp-note{
+  position:absolute;
+  left:50%;top:61%;
+  z-index:3;
+  transform:translate(-50%,-50%);
+  padding:2px 7px;
+  border-radius:6px;
+  background:rgba(8,7,15,.7);
+  font-family:var(--mono);
+  font-size:7.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.token{
+  position:absolute;
+  z-index:2;
+  width:var(--tok,62px);
+  height:var(--tok,62px);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 34% 28%,var(--c1),var(--c2) 72%);
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,.45),
+    inset 0 -5px 9px rgba(0,0,0,.22),
+    0 12px 30px rgba(0,0,0,.35),
+    0 0 26px var(--glow);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:var(--txt,#1b1320);
+  transition:left .72s var(--ease),top .72s var(--ease),filter .35s,opacity .35s;
+  will-change:left,top;
+  user-select:none;
+}
+.var-stage.broken .token{filter:saturate(.72) brightness(.9)}
+.token[data-color="gelb"]{--c1:#fff2a6;--c2:#f5bd3f;--glow:rgba(246,197,111,.46)}
+.token[data-color="orange"]{--c1:#ffc27a;--c2:#ff8a3d;--glow:rgba(255,173,92,.4)}
+.token[data-color="rot"]{--c1:#ff9a91;--c2:#e24462;--glow:rgba(255,122,103,.42);--txt:#2a0d14}
+.token[data-color="gruen"]{--c1:#b2f7ce;--c2:#3ebf8b;--glow:rgba(143,240,194,.38)}
+.token[data-color="blau"]{--c1:#a9c9ff;--c2:#5473ff;--glow:rgba(127,169,255,.42);--txt:#0c1230}
+
+.var-panel{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:rgba(255,255,255,.02);
+  min-width:0;
+}
+.panel-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.panel-label b{color:var(--muted);font-weight:500}
+.cand-list{display:grid;gap:7px}
+.cand{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:11px;
+  align-items:start;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.018);
+  text-align:left;
+  transition:.25s var(--ease);
+}
+.cand:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
+.cand .radio{
+  width:16px;height:16px;
+  margin-top:2px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.24);
+  transition:.25s;
+}
+.cand .radio::after{
+  content:"";
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--gold);
+  transform:scale(0);
+  transition:transform .25s var(--ease);
+  box-shadow:0 0 9px rgba(246,197,111,.6);
+}
+.cand.active{
+  border-color:rgba(246,197,111,.46);
+  background:rgba(246,197,111,.07);
+  box-shadow:inset 0 0 0 1px rgba(246,197,111,.08);
+}
+.cand.active .radio{border-color:var(--gold)}
+.cand.active .radio::after{transform:scale(1)}
+.cand .c2{
+  display:block;
+  font-family:var(--mono);
+  font-size:7.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:1px;
+}
+.cand .ct{display:block;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink)}
+.cand .cd{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--muted)}
+
+.var-result{margin-top:auto;padding-top:3px}
+.vrow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 0;
+  border-top:1px dashed rgba(255,255,255,.09);
+  font-size:12px;
+  color:var(--muted);
+}
+.vrow:first-child{border-top:0}
+.vrow b{font-weight:700;font-size:11.5px;letter-spacing:.02em;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.vrow b.pass{color:var(--mint)}
+.vrow b.fail{color:var(--coral)}
+.var-verdict{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:11px;
+  padding:13px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.025);
+  transition:.35s;
+}
+.var-verdict .v-main{min-width:0}
+.var-verdict .v-kicker{
+  font-family:var(--mono);
+  font-size:7.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:2px;
+}
+.var-verdict .v-big{
+  display:block;
+  font-family:var(--serif);
+  font-size:clamp(22px,2.2vw,28px);
+  font-weight:400;
+  line-height:1.05;
+  color:var(--ink);
+}
+.var-verdict .v-count{
+  flex:0 0 auto;
+  text-align:right;
+  font-family:var(--mono);
+  font-size:8px;
+  line-height:1.5;
+  letter-spacing:.06em;
+  color:var(--dim);
+  max-width:92px;
+}
+.var-verdict .v-count b{display:block;font-size:12px;color:var(--muted);letter-spacing:0}
+.var-verdict.ok{
+  border-color:rgba(143,240,194,.32);
+  background:rgba(143,240,194,.065);
+}
+.var-verdict.ok .v-big{color:var(--mint)}
+.var-verdict.bad{
+  border-color:rgba(255,122,103,.28);
+  background:rgba(255,122,103,.055);
+}
+.var-verdict.bad .v-big{color:var(--coral)}
+.var-explain{
+  margin-top:11px;
+  font-size:11.5px;
+  line-height:1.58;
+  color:var(--dim);
+  min-height:52px;
+}
+.var-explain b{color:var(--muted);font-weight:600}
+
+@media (max-width:980px){
+  .rescue-grid{grid-template-columns:1fr;gap:30px}
+  .ladder{grid-template-columns:1fr 1fr}
+  .step:not(:last-child)::after{display:none}
+  .var-grid{grid-template-columns:1fr}
+  .var-stage{min-height:430px}
+}
+@media (max-width:620px){
+  .ladder{grid-template-columns:1fr}
+  .var-stage{min-height:390px}
+  .token{--tok:52px;font-size:9.5px}
+  .var-badge{font-size:7.5px;padding:5px 8px}
+  .var-axis{font-size:7px;right:11px}
+  .incomp-note{font-size:6.5px}
+  .var-panel{padding:14px;border-radius:18px}
+  .var-chip{font-size:9px;padding:7px 10px}
+  .var-verdict{flex-direction:column;align-items:flex-start;gap:8px}
+  .var-verdict .v-count{text-align:left;max-width:none}
+  .def-row{grid-template-columns:1fr;gap:4px}
+  .def-box{padding:15px}
+}
+
+/* ============================================================
+   12. 05 — Fazit, Quiz, Footer
+   ============================================================ */
+.summary-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.summary-card{
+  position:relative;
+  padding:clamp(22px,2.7vw,32px);
+  border-radius:22px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+  overflow:hidden;
+}
+.summary-card.before{
+  border-color:rgba(255,122,103,.2);
+  background:
+    radial-gradient(420px 220px at 100% 0%,rgba(255,122,103,.09),transparent 70%),
+    rgba(255,255,255,.016);
+}
+.summary-card.after{
+  border-color:rgba(143,240,194,.25);
+  background:
+    radial-gradient(420px 220px at 100% 0%,rgba(143,240,194,.1),transparent 70%),
+    rgba(143,240,194,.022);
+}
+.summary-card .s-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:16px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.summary-card .s-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.summary-card.after .s-label::before{background:var(--mint);box-shadow:0 0 8px rgba(143,240,194,.6)}
+.summary-card .s-eq{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(26px,3.1vw,40px);
+  line-height:1.12;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  margin-bottom:11px;
+  text-wrap:balance;
+}
+.summary-card.before .s-eq em{font-style:italic;color:var(--coral)}
+.summary-card.after .s-eq em{font-style:italic;color:var(--mint)}
+.summary-card p{font-size:13px;line-height:1.62;color:var(--muted)}
+.summary-card p b{color:var(--ink);font-weight:600}
+
+.lessons-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:14px;
+}
+.lesson-card{
+  padding:clamp(22px,2.6vw,30px);
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:rgba(255,255,255,.017);
+}
+.lesson-card .l-top{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:4px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.lesson-card .l-top svg{width:16px;height:16px;color:var(--mint)}
+.lesson-card.open .l-top svg{color:var(--gold)}
+.lesson-card h4{
+  font-family:var(--serif);
+  font-size:27px;
+  font-weight:400;
+  line-height:1.15;
+  margin:5px 0 14px;
+}
+.lesson-list{display:grid;gap:11px;list-style:none}
+.lesson-list li{
+  position:relative;
+  padding-left:18px;
+  font-size:12.8px;
+  line-height:1.62;
+  color:var(--muted);
+}
+.lesson-list li::before{
+  content:"";
+  position:absolute;
+  left:1px;top:8px;
+  width:6px;height:6px;
+  border-radius:2px;
+  background:var(--mint);
+  box-shadow:0 0 8px rgba(143,240,194,.35);
+}
+.lesson-card.open .lesson-list li::before{background:var(--gold);box-shadow:0 0 8px rgba(246,197,111,.35)}
+.lesson-list li b{color:var(--ink);font-weight:600}
+
+.quiz{
+  margin-top:18px;
+  padding:clamp(22px,3vw,36px);
+  border-radius:26px;
+}
+.quiz-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px 28px;
+  flex-wrap:wrap;
+  padding-bottom:6px;
+}
+.quiz-head .q-kicker{
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:7px;
+}
+.quiz-head h3{
+  font-family:var(--serif);
+  font-size:clamp(29px,3.3vw,42px);
+  font-weight:400;
+  line-height:1.08;
+  letter-spacing:-.01em;
+}
+.quiz-head p{max-width:560px;margin-top:8px;font-size:13px;line-height:1.6;color:var(--muted)}
+.quiz-score{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:2px;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.022);
+}
+.quiz-score b{font-family:var(--serif);font-size:30px;font-weight:400;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.quiz-score span{font-family:var(--mono);font-size:7.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);text-align:right}
+.q{
+  padding:24px 0 22px;
+  border-top:1px solid var(--line);
+}
+.q:first-of-type{margin-top:16px}
+.q-top{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:8px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.q-top span{
+  display:inline-grid;
+  place-items:center;
+  width:22px;height:22px;
+  border:1px solid var(--line-2);
+  border-radius:7px;
+  color:var(--muted);
+  letter-spacing:0;
+}
+.q h4{
+  font-family:var(--serif);
+  font-size:clamp(22px,2.3vw,28px);
+  font-weight:400;
+  line-height:1.2;
+  letter-spacing:-.005em;
+  margin-bottom:14px;
+  max-width:850px;
+  text-wrap:balance;
+}
+.q-opts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.q-opt{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:rgba(255,255,255,.018);
+  text-align:left;
+  font-size:12.3px;
+  line-height:1.45;
+  color:var(--muted);
+  transition:.22s var(--ease);
+}
+.q-opt:hover:not([disabled]){border-color:rgba(246,197,111,.4);background:rgba(246,197,111,.045);color:var(--ink);transform:translateY(-1px)}
+.q-opt .key{
+  flex:0 0 auto;
+  width:21px;height:21px;
+  display:grid;
+  place-items:center;
+  border-radius:6px;
+  border:1px solid var(--line-2);
+  font-family:var(--mono);
+  font-size:8.5px;
+  color:var(--dim);
+  transition:.22s;
+}
+.q-opt.correct{
+  border-color:rgba(143,240,194,.55);
+  background:rgba(143,240,194,.085);
+  color:var(--ink);
+}
+.q-opt.correct .key{border-color:var(--mint);color:var(--mint);background:rgba(143,240,194,.1)}
+.q-opt.wrong{
+  border-color:rgba(255,122,103,.5);
+  background:rgba(255,122,103,.075);
+  color:#f4dcd6;
+}
+.q-opt.wrong .key{border-color:var(--coral);color:var(--coral);background:rgba(255,122,103,.1)}
+.q-opt.dim{opacity:.42}
+.q-opt[disabled]{cursor:default}
+.q-feedback{
+  display:none;
+  margin-top:11px;
+  padding:11px 14px;
+  border-left:2px solid var(--mint);
+  border-radius:0 12px 12px 0;
+  background:rgba(143,240,194,.05);
+  font-size:12.3px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.q-feedback b{color:var(--ink);font-weight:600}
+.q.answered .q-feedback{display:block}
+.q.wrong .q-feedback{border-color:var(--coral);background:rgba(255,122,103,.05)}
+.quiz-result{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-top:6px;
+  padding:18px 20px;
+  border:1px solid rgba(246,197,111,.3);
+  border-radius:18px;
+  background:
+    radial-gradient(360px 160px at 0% 0%,rgba(246,197,111,.11),transparent 70%),
+    rgba(246,197,111,.035);
+}
+.quiz-result.show{display:flex}
+.quiz-result .qr-text{min-width:0;flex:1 1 320px}
+.quiz-result .qr-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.quiz-result .qr-title{font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:400;line-height:1.15;margin-bottom:4px}
+.quiz-result p{font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+.site-footer{
+  position:relative;
+  padding:clamp(50px,6.5vw,82px) 0 34px;
+  border-top:1px solid var(--line);
+  overflow:hidden;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,70px);
+  align-items:start;
+}
+.footer-mark{
+  font-family:var(--serif);
+  font-size:clamp(58px,8.2vw,110px);
+  font-weight:400;
+  line-height:.88;
+  letter-spacing:-.035em;
+  color:rgba(247,241,232,.105);
+  margin-left:-4px;
+  user-select:none;
+}
+.footer-mark em{font-style:italic;color:rgba(246,197,111,.22)}
+.footer-copy p{font-size:12.5px;line-height:1.72;color:var(--dim);max-width:540px}
+.footer-copy p + p{margin-top:12px}
+.footer-copy a{color:var(--muted);text-decoration:underline;text-decoration-color:rgba(246,197,111,.4);text-underline-offset:3px;transition:.2s}
+.footer-copy a:hover{color:var(--gold)}
+.footer-copy .cite{
+  display:block;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.02);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.65;
+}
+.footer-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-top:42px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.footer-meta a{text-decoration:none;color:var(--dim);transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.footer-meta a:hover{color:var(--gold)}
+.footer-meta a svg{width:11px;height:11px}
+
+@media (max-width:980px){
+  .summary-grid{grid-template-columns:1fr}
+  .lessons-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:760px){
+  .q-opts{grid-template-columns:1fr}
+  .quiz-score{align-items:flex-start}
+  .quiz-result{align-items:flex-start}
+  .footer-mark{font-size:clamp(52px,17vw,76px)}
+}
+
+@media (max-width:760px){
+  .section-head{grid-template-columns:minmax(0,1fr)}
+  .section-head > div{min-width:0}
+  h2{overflow-wrap:break-word}
+}
+@media (max-width:380px){
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .mode-switch button{justify-content:center;text-align:center;white-space:normal;line-height:1.3;padding:7px 5px;font-size:9px}
+  .rosetta-col.left{left:8px}
+  .rosetta-col.right{right:8px}
+  .ros-label{width:38px;font-size:8.5px}
+  .ros-node{gap:5px}
+  .ros-orb{width:34px;height:34px}
+  .ros-orb.phi{font-size:16px}
+  .rosetta-info{padding:12px}
+  .var-panel{padding:12px}
+  .lab{padding:14px}
+  .lab-head{padding:0 2px}
+  .var-verdict .v-big{font-size:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .js .reveal{opacity:1;transform:none}
+  .hero h1 .line > span{transform:none}
+  .hero .lede,.hero-cta,.hero-meta,.theorem-float{opacity:1}
+  #heroCanvas{opacity:1}
+}
+</style>
+</head>
+<body id="top">
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="Zum Seitenanfang">
+    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.2" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <ellipse cx="16" cy="16" rx="13" ry="5.4" transform="rotate(-28 16 16)" stroke="#f6c56f" stroke-width="1.1"/>
+      <circle cx="16" cy="16" r="2.5" fill="#ff7a67"/>
+      <circle cx="27.2" cy="10.1" r="1.8" fill="#f6c56f"/>
+    </svg>
+    <span class="brand-text">
+      <b>Newman · Bewusstsein</b>
+      <small>Ein interaktives Observatorium</small>
+    </span>
+  </a>
+
+  <nav class="nav" aria-label="Kapitel">
+    <a href="#prolog">Prolog</a>
+    <a href="#theorem">Theorem</a>
+    <a href="#blind">Blinder Fleck</a>
+    <a href="#rettung">Rettung</a>
+    <a href="#labor">Labor</a>
+    <a href="#fazit">Fazit</a>
+  </nav>
+
+  <a class="top-link" href="https://doi.org/10.33735/phimisci.2025.11827" target="_blank" rel="noopener">
+    <span>Original lesen</span>
+    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</header>
+
+<!-- ================= CHAPTER RAIL ================= -->
+<aside class="chapter-rail" aria-label="Kapitel-Fortschritt">
+  <a href="#prolog" data-rail="prolog"><span class="lbl">00 Prolog</span><span class="dot"></span></a>
+  <a href="#theorem" data-rail="theorem"><span class="lbl">01 Theorem</span><span class="dot"></span></a>
+  <a href="#blind" data-rail="blind"><span class="lbl">02 Blinder Fleck</span><span class="dot"></span></a>
+  <a href="#rettung" data-rail="rettung"><span class="lbl">03 Rettung</span><span class="dot"></span></a>
+  <a href="#labor" data-rail="labor"><span class="lbl">04 Prüfstand</span><span class="dot"></span></a>
+  <a href="#fazit" data-rail="fazit"><span class="lbl">05 Fazit</span><span class="dot"></span></a>
+</aside>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="kicker"><span class="pulse"></span>Interaktive Studie · Philosophie des Geistes</div>
+      <h1 id="hero-title">
+        <span class="line"><span style="--d:80ms">Die Struktur,</span></span>
+        <span class="line"><span style="--d:200ms">die <em>alles</em></span></span>
+        <span class="line"><span style="--d:320ms">sein kann.</span></span>
+      </h1>
+      <p class="lede">
+        Ein 1928 entdeckter Einwand bedroht die Idee, Bewusstsein über seine mathematische Form zu erklären.
+        Folge ihm durch drei Labore — und sieh zu, wie eine kleine Zusatzbedingung die Struktur wieder an das Erleben kettet.
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#prolog">
+          Zum Gedankenexperiment
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5v10M3 7.8 7 11.8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn ghost" href="#labor">Direkt ins Variations-Labor</a>
+      </div>
+      <div class="hero-meta">
+        <span>3 Labore</span>
+        <span>ca. 7 Minuten</span>
+        <span>Nach Johannes Kleiner, 2025</span>
+      </div>
+    </div>
+
+    <div class="theorem-float" aria-hidden="true">
+      <div class="tf-label"><b>Newmans Theorem</b><span>01 / 03</span></div>
+      <div class="tf-formula">|C| = |W| <i>⟹</i> ∃R : (C,R) ≅ W</div>
+      <div class="tf-note">Jede Menge richtiger Größe lässt sich in jedes Muster fügen. Die Behauptung sagt nur: genug Elemente.</div>
+      <div class="tf-stamp">trivial erfüllt</div>
+    </div>
+
+    <a class="scroll-hint" href="#prolog" aria-label="Zum Prolog scrollen">
+      <span>Scrollen</span>
+      <span class="line"></span>
+    </a>
+  </section>
+
+  <!-- ================= 00 PROLOG ================= -->
+  <section class="section" id="prolog" aria-labelledby="prolog-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">00</div>
+        <div>
+          <div class="eyebrow">Prolog · Die Behauptung</div>
+          <h2 id="prolog-title">Stell dir vor, jemand kennt nur die <em>Form</em> deines Erlebens.</h2>
+        </div>
+      </div>
+
+      <div class="prolog-grid">
+        <div class="prolog-copy reveal">
+          <p class="big">Nicht, was Rot ist. Nicht, wie es sich anfühlt. Nur die Beziehungen: <em>Dies ähnelt jenem mehr, jenes liegt dazwischen, dieses ist verschieden.</em></p>
+          <p class="body">
+            Genau das verspricht die strukturelle Wende in der Bewusstseinswissenschaft. Qualia-Räume, Q-Räume, Erfahrungsräume, <strong>Φ-Strukturen</strong>: Sie alle behaupten, die Struktur des bewussten Erlebens sei ein mathematisches Gebilde <span class="hl-gold">E = (C, R)</span>.
+          </p>
+          <p class="body">
+            Doch was heißt es, dass diese Behauptung <strong>wahr</strong> ist? Welche phänomenalen Eigenschaften müssen existieren, damit ein mathematisches Muster wirklich eine Struktur <em>des Erlebens</em> ist — und nicht bloß ein Raster, das man beliebig darüberlegt?
+          </p>
+          <div class="prolog-aside">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.2" stroke="currentColor" stroke-width="1.2"/><path d="M10 6v4.6M10 13.8v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <p>Die Antwort auf diese Frage entscheidet, ob Strukturtheorien des Bewusstseins echten empirischen Gehalt haben — oder ob sie nur eine Zahl behaupten. <b>Genau hier schlägt Newman zu.</b></p>
+          </div>
+        </div>
+
+        <aside class="claim-card glass reveal" style="--delay:120ms" aria-label="Die strukturelle Behauptung und ihre Wahrheitsbedingungen">
+          <div class="claim-label">Die strukturelle Behauptung</div>
+          <div class="claim-sentence">Die Struktur des bewussten Erlebens ist <span class="math">E = (C, R)</span>.</div>
+          <div class="cond">
+            <span class="tag">C1</span>
+            <div>
+              <h4>Die Elemente von C sind phänomenale Eigenschaften.</h4>
+              <p>Farbqualitäten, Töne, Schmerzqualitäten — alles, was den phänomenalen Charakter eines Erlebnisses ausmacht.</p>
+            </div>
+          </div>
+          <div class="cond">
+            <span class="tag">C2</span>
+            <div>
+              <h4>Die Relation R existiert.</h4>
+              <p>R ist eine Menge geordneter Tupel, die diese Eigenschaften ordnet: „ähnlicher als“, „zwischen“, „verschieden von“.</p>
+            </div>
+          </div>
+          <div class="claim-foot">
+            <span><b>Mehr</b> verlangt die traditionelle Lesart nicht. Genau hier setzt Newmans Einwand an.</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ingredients reveal" style="--delay:180ms">
+        <div class="ingredient">
+          <div class="num"><span>Zutat 01</span><b>C</b></div>
+          <h4>Die Domäne</h4>
+          <p>Die Qualitäten, um die es geht: Rot, Orange, Gelb, Schmerz, ein Ton. Ohne sie gibt es nichts zu strukturieren.</p>
+        </div>
+        <div class="ingredient">
+          <div class="num"><span>Zutat 02</span><b>R</b></div>
+          <h4>Die Relation</h4>
+          <p>Die Beziehungen zwischen ihnen — mathematisch nichts weiter als eine Menge geordneter Paare oder Tupel.</p>
+        </div>
+        <div class="ingredient">
+          <div class="num"><span>Zutat 03</span><b>E</b></div>
+          <h4>Die Struktur</h4>
+          <p>Das geordnete Paar E = (C, R). Eine mathematische Beschreibung dessen, wie das Erleben geordnet ist.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01 THEOREM ================= -->
+  <section class="section" id="theorem" aria-labelledby="theorem-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">01</div>
+        <div>
+          <div class="eyebrow">Das Theorem · Newmans Universal-Maschine</div>
+          <h2 id="theorem-title">Jede Menge passt in <span class="grad-text">jedes Muster.</span></h2>
+          <p class="sub">
+            1928 antwortete der Mathematiker und Philosoph <strong>Max Newman</strong> auf Bertrand Russells <em>The Analysis of Matter</em>. Sein Einwand ist so einfach wie verheerend: Eine Relation ist nur eine Menge geordneter Paare. Sobald genug Elemente da sind, lassen sich die passenden Paare <strong>immer</strong> definieren.
+          </p>
+        </div>
+      </div>
+
+      <div class="lab glass reveal" id="machineLab">
+        <div class="lab-head">
+          <div>
+            <div class="lab-kicker">Labor 01 · Struktur-Maschine</div>
+            <h3>Wähle ein Muster. Wir definieren eine Relation, die es erfüllt.</h3>
+            <p>Die farbigen Punkte sind deine Domäne C. Das gewählte Muster ist W. Würfle die Zuordnung — und beobachte, was die Strukturbehauptung dabei über C verrät.</p>
+          </div>
+          <div class="lab-stat" aria-live="polite">
+            <b id="machinePermCount">720</b>
+            <span>mögliche Zuordnungen</span>
+          </div>
+        </div>
+
+        <div class="machine-grid">
+          <div class="machine-stage" id="machineStage">
+            <span class="stage-tag"><i></i>Domäne <b>C</b> · Erlebnisse</span>
+            <span class="stage-tag right">Muster <b>W</b> · <span id="machinePatternTag">Kette</span></span>
+            <canvas id="machineCanvas" role="img" aria-label="Sechs farbige Erlebnis-Punkte, die durch die gewählte Relation zu einem Muster verbunden sind."></canvas>
+            <div class="stamp" id="machineStamp">trivial erfüllt</div>
+          </div>
+
+          <div class="machine-panel">
+            <div>
+              <div class="ctrl-label"><span>Muster W</span><b id="machinePatternLabel">Kette</b></div>
+              <div class="seg" id="patternSeg" role="group" aria-label="Muster wählen">
+                <button type="button" class="active" data-pattern="chain" aria-pressed="true">Kette</button>
+                <button type="button" data-pattern="star" aria-pressed="false">Stern</button>
+                <button type="button" data-pattern="ring" aria-pressed="false">Rad</button>
+                <button type="button" data-pattern="pairs" aria-pressed="false">Paare</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="ctrl-label"><span>Domäne C</span><b><span id="machineNVal">6</span> Erlebnisse</b></div>
+              <div class="range-row">
+                <input type="range" id="machineN" min="4" max="8" step="1" value="6" aria-label="Anzahl der Erlebnisse in der Domäne">
+              </div>
+            </div>
+
+            <div class="machine-actions">
+              <button type="button" class="btn primary" id="machineShuffle">
+                Zuordnung würfeln
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 5.3A5.6 5.6 0 1 0 13.6 9M13.5 2.4v3.2h-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="btn ghost small" id="machineReset">Zurücksetzen</button>
+            </div>
+
+            <div class="readout-card" aria-live="polite">
+              <div class="rhead"><span>Was die Behauptung sagt</span><span>Status</span></div>
+              <div class="readout-row"><span>∃R : (C, R) ≅ W</span><b class="ok">✓ garantiert</b></div>
+              <div class="readout-row"><span>Welche Qualität welche Rolle spielt</span><b id="machineInfoReadout">0 Bits</b></div>
+              <div class="readout-row"><span>Was übrig bleibt</span><b class="zero" id="machineCardinality">|C| = 6</b></div>
+              <div class="mini-stats">
+                <div class="mini-stat"><b id="machineWorlds">720</b><span>Zuordnungen erfüllen W</span></div>
+                <div class="mini-stat"><b>0</b><span>Bits über die Zuordnung</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lab-note"><b>So funktioniert der Trick:</b> Die Maschine hält die Punkte fest und ändert nur, welche Rolle jeder Punkt im Muster bekommt. Die neue Relation R besteht aus genau den Paaren, die das Muster verlangt. Deshalb ist die Behauptung bei jeder Permutation wahr.</p>
+      </div>
+
+      <div class="after-grid">
+        <div class="after-card reveal">
+          <div class="a-label">Was der Satz sagt</div>
+          <h4>Genug Elemente? Dann gibt es immer ein passendes R.</h4>
+          <p>Hat C dieselbe Mächtigkeit wie W, existiert eine Relation auf C, die C isomorph zu W macht. Newman nennt so eine Relation <b>„fiktiv“</b>: Sie ist definierbar, aber nicht dadurch ausgezeichnet, dass die Welt sie wirklich instanziiert.</p>
+        </div>
+        <div class="after-card muted reveal" style="--delay:110ms">
+          <div class="a-label">Was er verschweigt</div>
+          <h4>Welche Eigenschaft welche Rolle spielt — sagt er nicht.</h4>
+          <p>Die Behauptung enthält keine Information darüber, ob <b>Rot</b> nun der mittlere Knoten ist oder <b>Blau</b>. Sie sagt einzig: <b>|C| = |W|</b>. Alles Weitere ist definitional frei verfügbar.</p>
+        </div>
+      </div>
+
+      <div class="quote-card reveal" style="--delay:140ms">
+        <blockquote>„Die Lehre, dass nur Struktur bekannt ist, besagt: Nichts kann bekannt werden, was nicht schon aus der bloßen Tatsache der Existenz folgt — außer (‚theoretisch‘) der <em>Anzahl</em> der konstituierenden Objekte.“</blockquote>
+        <cite>Max Newman, 1928 · frei übersetzt</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 BLINDER FLECK ================= -->
+  <section class="section" id="blind" aria-labelledby="blind-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">02</div>
+        <div>
+          <div class="eyebrow">Der blinde Fleck · Bewusstseinswissenschaft</div>
+          <h2 id="blind-title">Die Bewusstseinswissenschaft hat sich in <span class="grad-text">Strukturen verliebt.</span></h2>
+          <p class="sub">
+            Die strukturelle Wende ist keine Randnotiz. In fast jedem Lager der Bewusstseinsforschung werden mathematische Räume gebaut, um Erleben zu modellieren. Für jede dieser Behauptungen gelten aber genau <strong>C1 und C2</strong> — und damit Newmans Satz.
+          </p>
+        </div>
+      </div>
+
+      <div class="term-strip reveal" aria-label="Begriffe der strukturellen Wende">
+        <span class="term-strip-label">Strukturelle Wende</span>
+        <div class="term-cloud">
+          <span class="term" style="--dot:var(--gold)">Quality Spaces</span>
+          <span class="term" style="--dot:var(--coral)">Phenomenal Spaces</span>
+          <span class="term" style="--dot:var(--violet)">Q-Spaces</span>
+          <span class="term" style="--dot:var(--cyan)">Φ-Strukturen</span>
+          <span class="term" style="--dot:var(--mint)">Experience Spaces</span>
+          <span class="term" style="--dot:var(--amber)">Perceptual Spaces</span>
+          <span class="term" style="--dot:var(--rose)">Qualia Structure</span>
+          <span class="term" style="--dot:var(--blue)">Spaces of Subjective Experience</span>
+        </div>
+      </div>
+
+      <div class="lab glass reveal" id="rosettaLab">
+        <div class="lab-head">
+          <div>
+            <div class="lab-kicker">Labor 02 · Der Rosetta-Stein</div>
+            <h3>Welche Qualität ist welcher Knoten?</h3>
+            <p>
+              Integrated Information Theory (IIT) berechnet für jedes System eine <strong>Φ-Struktur</strong> — ein rein mathematisches Gebilde. Doch wie wird daraus erlebtes Rot oder Blau? Wechsle die Übersetzung und sieh, was die Strukturbehauptung dazu sagt.
+            </p>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Perspektive wählen">
+            <button type="button" class="active" data-mode="human" aria-pressed="true">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 8.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM2.8 14c.4-2.4 2.4-3.9 5.2-3.9s4.8 1.5 5.2 3.9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Mensch mit Sprache
+            </button>
+            <button type="button" data-mode="nonhuman" aria-pressed="false">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="4.4" width="9.6" height="7.8" rx="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.2v2.2M6 8.4h.1M10 8.4h.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Nicht-menschliches System
+            </button>
+          </div>
+        </div>
+
+        <div class="rosetta-stage human" id="rosettaStage" aria-hidden="true">
+          <div class="rosetta-ask">?</div>
+          <span class="rosetta-caption"><b>Φ-Struktur</b> ⇄ <b>Erleben</b> · welche Zuordnung?</span>
+          <svg class="rosetta-links" id="rosettaLinks"></svg>
+
+          <div class="rosetta-col left" id="rosettaLeft">
+            <div class="ros-node exp" data-color="rot" data-i="0">
+              <span class="ros-label">Rot</span>
+              <span class="ros-orb" style="--c1:#ff9a91;--c2:#e24462;--glow:rgba(255,122,103,.38)"></span>
+            </div>
+            <div class="ros-node exp" data-color="orange" data-i="1">
+              <span class="ros-label">Orange</span>
+              <span class="ros-orb" style="--c1:#ffc27a;--c2:#ff8a3d;--glow:rgba(255,173,92,.36)"></span>
+            </div>
+            <div class="ros-node exp" data-color="gelb" data-i="2">
+              <span class="ros-label">Gelb</span>
+              <span class="ros-orb" style="--c1:#fff2a6;--c2:#f6c04a;--glow:rgba(246,197,111,.44)"></span>
+            </div>
+            <div class="ros-node exp" data-color="gruen" data-i="3">
+              <span class="ros-label">Grün</span>
+              <span class="ros-orb" style="--c1:#b2f7ce;--c2:#3ebf8b;--glow:rgba(143,240,194,.34)"></span>
+            </div>
+            <div class="ros-node exp" data-color="blau" data-i="4">
+              <span class="ros-label">Blau</span>
+              <span class="ros-orb" style="--c1:#a9c9ff;--c2:#5473ff;--glow:rgba(127,169,255,.38)"></span>
+            </div>
+          </div>
+
+          <div class="rosetta-col right" id="rosettaRight">
+            <div class="ros-node phi" data-j="0"><span class="ros-orb phi">Φ<sub>1</sub></span></div>
+            <div class="ros-node phi" data-j="1"><span class="ros-orb phi">Φ<sub>2</sub></span></div>
+            <div class="ros-node phi" data-j="2"><span class="ros-orb phi">Φ<sub>3</sub></span></div>
+            <div class="ros-node phi" data-j="3"><span class="ros-orb phi">Φ<sub>4</sub></span></div>
+            <div class="ros-node phi" data-j="4"><span class="ros-orb phi">Φ<sub>5</sub></span></div>
+          </div>
+
+          <div class="ostension-tag" id="ostensionTag">Ostension: „Gelb“</div>
+        </div>
+
+        <div class="rosetta-info">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="10" r="2.1" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </span>
+          <p id="rosettaInfo"><b>Mit Sprache und Zeigefinger</b> kannst du auf „Gelb“ deuten und so einen Anker setzen. Die mathematische Behauptung selbst wird dadurch nicht stärker — aber es gibt einen externen Fixpunkt für die Bedeutung.</p>
+          <div class="info-stat"><b id="rosettaAnchors">1</b><span id="rosettaAnchorLabel">externer Anker</span></div>
+        </div>
+
+        <div class="rosetta-controls">
+          <button type="button" class="btn primary" id="rosettaNext">
+            Nächste Bijektion
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8.5 3.8 12.8 8l-4.3 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="btn ghost small" id="rosettaRandom">Zufall</button>
+          <div class="rosetta-counter" aria-live="polite">Übersetzung <b id="rosettaIdx">1</b><span class="sep">/</span> 120</div>
+        </div>
+
+        <p class="lab-note"><b>Vereinfachung:</b> Eine Φ-Struktur ist reichhaltiger als fünf Knoten. Der didaktische Kern bleibt derselbe: Ohne phänomenale Interpretation sagt die Struktur nicht, welche erlebte Qualität welche mathematische Rolle spielt. Chalmers nennt das das <b>Rosetta-Stein-Problem</b>.</p>
+      </div>
+
+      <div class="risk-grid">
+        <article class="risk-card reveal">
+          <div class="r-top">
+            <span>Folge 01</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 12v9M4 7.5l8 4.5 8-4.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </div>
+          <h4>Strukturalistische Programme</h4>
+          <p>Epistemischer und ontischer <b>phänomenaler Strukturenrealismus</b> behaupten, vom Erleben sei nur seine Struktur erkennbar beziehungsweise grundlegend. Newman macht die Strukturbehauptung leer — übrig bleibt die Mächtigkeit.</p>
+        </article>
+        <article class="risk-card reveal" style="--delay:100ms">
+          <div class="r-top">
+            <span>Folge 02</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.3"/><path d="M12 7.2v5.2M12 15.8v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <h4>Theorien des Bewusstseins</h4>
+          <p>Auch <b>IIT</b>, die <b>Expected Float Entropy</b>-Theorie und quality-space-Varianten von <b>Higher-Order Thought</b> setzen auf mathematische Relationen. Ohne phänomenale R-Eigenschaft bleibt ihre Struktur ein Format ohne Inhalt.</p>
+        </article>
+        <article class="risk-card hot reveal" style="--delay:200ms">
+          <div class="r-top">
+            <span>Folge 03</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.3"/></svg>
+          </div>
+          <h4>Nicht-menschliche Systeme</h4>
+          <p>Bei Menschen kann man auf Rot zeigen. Bei Tieren oder <b>LLMs</b> fehlt ein gemeinsamer ostensiver Boden. Was bleibt, ist die abstrakte Strukturzusage — und damit trifft Newman mit voller Wucht.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 RETTUNG ================= -->
+  <section class="section" id="rettung" aria-labelledby="rettung-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">03</div>
+        <div>
+          <div class="eyebrow">Die Rettung · Phänomenale R-Eigenschaften</div>
+          <h2 id="rettung-title">Nicht irgendeine Relation. Eine, die <em>miterlebt</em> wird.</h2>
+          <p class="sub">
+            Johannes Kleiner schlägt vor, die Wahrheitsbedingungen von Strukturbehauptungen zu ändern, statt neue „natürliche Relationen“ zu postulieren. Der Trick: Eine Struktur ist erst dann die Struktur des Erlebens, wenn eine höherstufige phänomenale Eigenschaft <strong>p</strong> sich unter Variationen genauso verhält wie <strong>R</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="rescue-grid">
+        <div class="rescue-copy reveal">
+          <p class="big">Nicht das Erleben wird mathematisiert. Die Mathematik wird an das <em>Erleben gekettet.</em></p>
+          <p class="body">
+            Eine <strong>Variation</strong> ist jede Veränderung des Erlebnisses: Farben tauschen, Qualitäten verschieben, ein Aspekt verschwindet. Eine Variation <strong>erhält R</strong>, wenn sie ein <span class="hl-gold">Automorphismus</span> ist — eine strukturerhaltende Umbenennung der Elemente.
+          </p>
+          <p class="body">
+            Eine höherstufige phänomenale Eigenschaft <strong>p</strong> ist nun eine <span class="hl-mint">R-Eigenschaft</span>, wenn <em>genau die Variationen, die R erhalten, auch p erhalten</em> — und jede Variation, die R verletzt, auch p verletzt. p wird also nicht beliebig an R geklebt: Die Phänomenologie selbst liefert das Kriterium, welche mathematische Struktur zu ihr passt.
+          </p>
+          <p class="body">
+            Damit lässt sich C2 reparieren, ohne die strukturelle Intuition aufzugeben. Statt „irgendeine Relation existiert“ verlangt die neue Bedingung eine <strong>phänomenale R-Eigenschaft</strong>.
+          </p>
+        </div>
+
+        <aside class="definition-card glass reveal" style="--delay:120ms" aria-label="Die neue Wahrheitsbedingung C2‴">
+          <div class="def-top">
+            <span class="tag-new">Die neue Wahrheit</span>
+            <span class="def-sub">C1 + C2‴</span>
+          </div>
+          <div class="def-row">
+            <span class="code">C1</span>
+            <p>Die Elemente der Domäne <b>C</b> sind phänomenale Eigenschaften bewusster Erlebnisse.</p>
+          </div>
+          <div class="def-row">
+            <span class="code">C2‴</span>
+            <p>Die Relation <b>R</b> existiert — und es gibt eine höherstufige phänomenale <b>R-Eigenschaft p</b>, die unter Variationen genau dann erhalten bleibt, wenn auch R erhalten bleibt.</p>
+          </div>
+          <div class="def-box">
+            <div class="mini-label">Definition · R-Eigenschaft</div>
+            <div class="def-eq">Eine Variation erhält <span class="var">R</span> <span class="op">⇔</span> sie erhält <span class="var">p</span>.</div>
+            <p class="fine"><b>Variation</b> = Veränderung des Erlebnisses. <b>R erhalten</b> = Automorphismus. Die Bedingung nutzt nur Existenzquantoren und keine direkte Referenz auf einzelne Phänomene.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ladder" aria-label="Von C2 zu C2‴">
+        <div class="step reveal">
+          <div class="s-code"><span>Stufe 01</span><b>C2</b></div>
+          <h4>R existiert.</h4>
+          <p>Jede Menge richtiger Mächtigkeit erfüllt die Behauptung. Newman lächelt.</p>
+          <span class="s-pill">zu schwach</span>
+        </div>
+        <div class="step reveal" style="--delay:80ms">
+          <div class="s-code"><span>Stufe 02</span><b>C2′</b></div>
+          <h4>R + irgendeine höhere Eigenschaft.</h4>
+          <p>Die höhere Eigenschaft könnte mit R rein gar nichts zu tun haben.</p>
+          <span class="s-pill">zu schwach</span>
+        </div>
+        <div class="step reveal" style="--delay:160ms">
+          <div class="s-code"><span>Stufe 03</span><b>C2″</b></div>
+          <h4>R + gleiche Stelligkeit.</h4>
+          <p>Zu viele Relationen sind zweistellig. Die Form allein fixiert noch nicht R.</p>
+          <span class="s-pill">zu schwach</span>
+        </div>
+        <div class="step final reveal" style="--delay:240ms">
+          <div class="s-code"><span>Stufe 04</span><b>C2‴</b></div>
+          <h4>R + phänomenale R-Eigenschaft.</h4>
+          <p>p bleibt genau dann, wenn R bleibt. Jede Variation wird zum Prüfstein.</p>
+          <span class="s-pill">trägt</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 PRÜFSTAND ================= -->
+  <section class="section" id="labor" aria-labelledby="labor-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">04</div>
+        <div>
+          <div class="eyebrow">Prüfstand · Das Variations-Labor</div>
+          <h2 id="labor-title">Welche Veränderung <span class="grad-text">überlebt</span> die Struktur?</h2>
+          <p class="sub">
+            Fünf Farbqualitäten, geordnet nach erlebter Nähe zur Referenz Gelb. Wähle eine Variation und einen Kandidaten für p — und sieh, welcher Kandidat R wirklich festnagelt.
+          </p>
+        </div>
+      </div>
+
+      <div class="lab glass reveal" id="varLab">
+        <div class="lab-head">
+          <div>
+            <div class="lab-kicker">Labor 03 · Ordnung der relativen Ähnlichkeit</div>
+            <h3>Ein Teststand für R-Eigenschaften.</h3>
+            <p>Die Leiter zeigt die erlebte Ordnung: Je weiter oben, desto ähnlicher zur Referenz Gelb. Rot und Grün sind unvergleichbar. Eine Variation verschiebt die Farbqualitäten — und wir prüfen, ob R und p gemeinsam überleben.</p>
+          </div>
+          <div class="lab-stat">
+            <b>2</b>
+            <span>von 120 Variationen<br>erhalten R</span>
+          </div>
+        </div>
+
+        <div class="var-formula" aria-label="Definition der Relation R">
+          <b>R:</b> <i>x ≺ y</i> <span>⇔</span> <i>x</i> wird als ähnlicher zu <b>Gelb</b> erlebt als <i>y</i>
+        </div>
+
+        <div class="variations" id="varPresets" role="group" aria-label="Variation wählen" style="margin-top:14px">
+          <button type="button" class="var-chip active" data-variation="identity" aria-pressed="true">Identität</button>
+          <button type="button" class="var-chip" data-variation="rot-gruen" aria-pressed="false">Rot ↔ Grün</button>
+          <button type="button" class="var-chip" data-variation="orange-rot" aria-pressed="false">Orange ↔ Rot</button>
+          <button type="button" class="var-chip" data-variation="gelb-orange" aria-pressed="false">Gelb ↔ Orange</button>
+          <button type="button" class="var-chip" data-variation="blau-gruen" aria-pressed="false">Blau ↔ Grün</button>
+          <button type="button" class="var-chip" data-variation="reverse" aria-pressed="false">Spiegeln</button>
+          <button type="button" class="var-chip" id="varRandom">Zufall</button>
+        </div>
+
+        <div class="var-grid">
+          <div class="var-stage" id="varStage" role="img" aria-label="Leiter aus vier Ähnlichkeitsstufen: oben Gelb, darunter Orange, dann das Paar Rot und Grün, unten Blau. Die Farbqualitäten werden durch die gewählte Variation verschoben.">
+            <svg class="var-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line class="edge-soft" x1="50" y1="15" x2="50" y2="38"></line>
+              <line class="edge-soft" x1="50" y1="38" x2="24" y2="61"></line>
+              <line class="edge-soft" x1="50" y1="38" x2="76" y2="61"></line>
+              <line class="edge-soft" x1="24" y1="61" x2="50" y2="86"></line>
+              <line class="edge-soft" x1="76" y1="61" x2="50" y2="86"></line>
+              <line class="edge" x1="50" y1="15" x2="50" y2="38"></line>
+              <line class="edge" x1="50" y1="38" x2="24" y2="61"></line>
+              <line class="edge" x1="50" y1="38" x2="76" y2="61"></line>
+              <line class="edge" x1="24" y1="61" x2="50" y2="86"></line>
+              <line class="edge" x1="76" y1="61" x2="50" y2="86"></line>
+              <line class="incomp" x1="36" y1="61" x2="64" y2="61"></line>
+            </svg>
+            <div class="var-badge" id="varBadge">R erhalten</div>
+            <div class="var-axis top"><b>näher an Gelb</b>R-Richtung</div>
+            <div class="var-axis bottom">ferner von Gelb</div>
+            <div class="incomp-note">Rot ∥ Grün</div>
+
+            <div class="token" data-color="gelb" style="left:50%;top:15%">Gelb</div>
+            <div class="token" data-color="orange" style="left:50%;top:38%">Orange</div>
+            <div class="token" data-color="rot" style="left:24%;top:61%">Rot</div>
+            <div class="token" data-color="gruen" style="left:76%;top:61%">Grün</div>
+            <div class="token" data-color="blau" style="left:50%;top:86%">Blau</div>
+          </div>
+
+          <div class="var-panel">
+            <div>
+              <div class="panel-label"><span>Kandidat für p</span><b id="varCandLabel">C2‴ · R-Eigenschaft</b></div>
+              <div class="cand-list" id="candList" role="radiogroup" aria-label="Kandidat für p wählen">
+                <button type="button" class="cand" data-cand="irgend" role="radio" aria-checked="false">
+                  <span class="radio"></span>
+                  <span>
+                    <span class="c2">C2′ · zu schwach</span>
+                    <span class="ct">Irgendeine höhere Eigenschaft</span>
+                    <span class="cd">z. B. „Es wird überhaupt etwas erlebt.“</span>
+                  </span>
+                </button>
+                <button type="button" class="cand" data-cand="arity" role="radio" aria-checked="false">
+                  <span class="radio"></span>
+                  <span>
+                    <span class="c2">C2″ · zu schwach</span>
+                    <span class="ct">Gleiche Stelligkeit</span>
+                    <span class="cd">z. B. „Irgendwo besteht eine gerichtete Zweierbeziehung.“</span>
+                  </span>
+                </button>
+                <button type="button" class="cand active" data-cand="gestalt" role="radio" aria-checked="true">
+                  <span class="radio"></span>
+                  <span>
+                    <span class="c2">C2‴ · Kandidat</span>
+                    <span class="ct">Die erlebte Ähnlichkeits-Gestalt</span>
+                    <span class="cd">„Gelb oben, Orange allein, das Paar Rot/Grün, Blau unten.“</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="var-result" aria-live="polite">
+              <div class="vrow"><span>R erhalten?</span><b id="vRstatus" class="pass">✓ erhalten</b></div>
+              <div class="vrow"><span>p erhalten?</span><b id="vPstatus" class="pass">✓ erhalten</b></div>
+              <div class="vrow"><span>Erhaltungsprofile deckungsgleich?</span><b id="vProfileStatus" class="pass">✓ ja</b></div>
+
+              <div class="var-verdict ok" id="varVerdict">
+                <div class="v-main">
+                  <div class="v-kicker">Über alle 120 Variationen</div>
+                  <span class="v-big" id="vVerdict">R-Eigenschaft</span>
+                </div>
+                <div class="v-count"><b id="vMismatch">0</b>Abweichungen</div>
+              </div>
+              <p class="var-explain" id="vExplain"></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="lab-note"><b>Didaktische Modellordnung:</b> Welche Variationen eine höherstufige Eigenschaft tatsächlich erhalten, ist eine empirische Frage. Kleiner betont, dass Intuitionen und Sprachgebrauch nur Proxys für phänomenale Daten sind — letztlich braucht es Experimente.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 FAZIT ================= -->
+  <section class="section" id="fazit" aria-labelledby="fazit-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="sec-index">05</div>
+        <div>
+          <div class="eyebrow">Fazit · Was bleibt</div>
+          <h2 id="fazit-title">Die Struktur bleibt — aber sie muss sich <em>bewähren.</em></h2>
+          <p class="sub">
+            Newman nimmt der Struktur ihre Selbstverständlichkeit. Kleiner gibt ihr eine Prüfung zurück: Welche Veränderungen des Erlebens übersteht sie — und welche nicht?
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card before reveal">
+          <div class="s-label">Vorher · C1 + C2</div>
+          <div class="s-eq"><em>∃R</em> : (C, R) ≅ W</div>
+          <p>Die Behauptung ist wahr, sobald C dieselbe Mächtigkeit hat wie W. Über die Zuordnung der Qualitäten sagt sie <b>nichts</b>. Genau das ist Newmans Problem.</p>
+        </div>
+        <div class="summary-card after reveal" style="--delay:120ms">
+          <div class="s-label">Nachher · C1 + C2‴</div>
+          <div class="s-eq">R <em>+</em> phänomenale R-Eigenschaft p</div>
+          <p>Die Behauptung ist wahr, wenn p und R unter allen Variationen dasselbe Erhaltungsprofil haben. Die Struktur wird an der <b>Phänomenologie</b> überprüfbar.</p>
+        </div>
+      </div>
+
+      <div class="lessons-grid">
+        <div class="lesson-card reveal">
+          <div class="l-top">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Was gewonnen ist
+          </div>
+          <h4>Struktur mit Inhalt</h4>
+          <ul class="lesson-list">
+            <li>Strukturbehauptungen haben wieder <b>empirischen Gehalt</b>: Sie sagen, welche Veränderungen das Erleben überstehen darf.</li>
+            <li>Kein zusätzliches Primitive „natürliche Relation“ nötig — die Bindung entsteht durch <b>Variationen</b>.</li>
+            <li>Der Begriff phänomenaler Räume wird präziser und für <b>nicht-menschliche Systeme</b> überhaupt erst prüfbar.</li>
+          </ul>
+        </div>
+        <div class="lesson-card open reveal" style="--delay:120ms">
+          <div class="l-top">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.7" stroke="currentColor" stroke-width="1.3"/><path d="M10 5.8v4.7M10 13.7v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Was offen bleibt
+          </div>
+          <h4>Offene Fragen</h4>
+          <ul class="lesson-list">
+            <li><b>Phänomenale Daten:</b> Welche Variationen p erhalten, müssen Experimente klären — Sprache und Intuition sind nur Proxys.</li>
+            <li><b>Rigide Strukturen:</b> Hat eine einzelne Relation bereits eine triviale Automorphismengruppe, kann der Formalismus für sie keine R-Eigenschaft liefern. Grenze oder Feature? Offen.</li>
+            <li><b>Reichweite:</b> Ob derselbe Trick außerhalb des Bewusstseins das allgemeine Newman-Problem löst, bleibt eine offene Frage.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="quiz glass reveal" id="quiz">
+        <div class="quiz-head">
+          <div>
+            <div class="q-kicker">Selbsttest · 3 Fragen</div>
+            <h3>Bist du Newman-fest?</h3>
+            <p>Drei kurze Fragen zum Kern. Klick eine Antwort — die Auflösung erscheint sofort.</p>
+          </div>
+          <div class="quiz-score" aria-live="polite">
+            <b><span id="quizScore">0</span> / 3</b>
+            <span>richtig beantwortet</span>
+          </div>
+        </div>
+
+        <div class="q" data-q="1" data-correct="b">
+          <div class="q-top"><span>01</span> Das Theorem</div>
+          <h4>Was bleibt von „Die Struktur von C ist W“ übrig, wenn man Newman beim Wort nimmt?</h4>
+          <div class="q-opts">
+            <button type="button" class="q-opt" data-key="a"><span class="key">A</span><span>Die genaue Zuordnung von Eigenschaften zu Rollen.</span></button>
+            <button type="button" class="q-opt" data-key="b"><span class="key">B</span><span>Nur die Mächtigkeit: |C| = |W|.</span></button>
+            <button type="button" class="q-opt" data-key="c"><span class="key">C</span><span>Die natürliche Ähnlichkeit der Elemente.</span></button>
+            <button type="button" class="q-opt" data-key="d"><span class="key">D</span><span>Nichts — nicht einmal die Mächtigkeit.</span></button>
+          </div>
+          <div class="q-feedback"><b>Newmans Theorem:</b> Hat C dieselbe Mächtigkeit wie W, lässt sich immer eine Relation R definieren, die C isomorph zu W macht. Mehr sagt die Strukturbehauptung nicht.</div>
+        </div>
+
+        <div class="q" data-q="2" data-correct="b">
+          <div class="q-top"><span>02</span> Der blinde Fleck</div>
+          <h4>Warum trifft das Newman-Problem Theorien wie IIT bei nicht-menschlichen Systemen besonders hart?</h4>
+          <div class="q-opts">
+            <button type="button" class="q-opt" data-key="a"><span class="key">A</span><span>Weil Φ-Strukturen keine Relationen enthalten.</span></button>
+            <button type="button" class="q-opt" data-key="b"><span class="key">B</span><span>Weil ohne gemeinsame Sprache kein ostensives Zeigen auf Erlebnisse möglich ist.</span></button>
+            <button type="button" class="q-opt" data-key="c"><span class="key">C</span><span>Weil nicht-menschliche Systeme weniger phänomenale Eigenschaften haben.</span></button>
+            <button type="button" class="q-opt" data-key="d"><span class="key">D</span><span>Weil Automorphismen dort immer trivial sind.</span></button>
+          </div>
+          <div class="q-feedback"><b>Ostension fehlt:</b> Bei Menschen kann man mit Sprache oder Zeigen einen Anker setzen („diese Farbe“). Bei Tieren oder LLMs fehlt dieses Fundament; übrig bleibt die abstrakte Strukturzusage — und damit Newman.</div>
+        </div>
+
+        <div class="q" data-q="3" data-correct="c">
+          <div class="q-top"><span>03</span> Die Rettung</div>
+          <h4>Welche Zusatzbedingung macht aus einer bloßen Strukturzusage eine R-Eigenschaft?</h4>
+          <div class="q-opts">
+            <button type="button" class="q-opt" data-key="a"><span class="key">A</span><span>Es gibt irgendeine höherstufige phänomenale Eigenschaft.</span></button>
+            <button type="button" class="q-opt" data-key="b"><span class="key">B</span><span>Die höherstufige Eigenschaft hat dieselbe Stelligkeit wie R.</span></button>
+            <button type="button" class="q-opt" data-key="c"><span class="key">C</span><span>Eine höherstufige phänomenale Eigenschaft p bleibt genau dann erhalten, wenn die Variation R erhält.</span></button>
+            <button type="button" class="q-opt" data-key="d"><span class="key">D</span><span>R ist eine natürliche Relation.</span></button>
+          </div>
+          <div class="q-feedback"><b>C2‴ verlangt ein gemeinsames Erhaltungsprofil:</b> p und R müssen unter allen Variationen zugleich erhalten bleiben oder brechen. Bloße Existenz oder gleiche Stelligkeit reichen nicht.</div>
+        </div>
+
+        <div class="quiz-result" id="quizResult" role="status" aria-live="polite">
+          <div class="qr-text">
+            <div class="qr-label" id="qrLabel">Auswertung</div>
+            <div class="qr-title" id="qrTitle"></div>
+            <p id="qrCopy"></p>
+          </div>
+          <button type="button" class="btn ghost small" id="quizReset">Nochmal versuchen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-mark" aria-hidden="true">Newman<br><em>Problem.</em></div>
+      <div class="footer-copy">
+        <p>Diese Seite ist eine interaktive didaktische Aufbereitung des Aufsatzes <em>The Newman problem of consciousness science</em> von Johannes Kleiner. Sie vereinfacht die formalen Definitionen für die Anschauung; Appendix, Gegenargumente und Einschränkungen stehen im Original.</p>
+        <p class="cite">
+          Kleiner, J. (2025). The Newman problem of consciousness science. <em>Philosophy and the Mind Sciences</em>, 6.<br>
+          DOI: <a href="https://doi.org/10.33735/phimisci.2025.11827" target="_blank" rel="noopener">10.33735/phimisci.2025.11827</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Interaktive Studie · Eine HTML-Datei, keine Abhängigkeiten außer Webfonts</span>
+      <a href="https://doi.org/10.33735/phimisci.2025.11827" target="_blank" rel="noopener">
+        Original lesen
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#top">
+        Nach oben
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 10V2M2.4 5.4 6 1.8l3.6 3.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+(() => {
+  'use strict';
+
+  const $  = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  /* ============================================================
+     Chrome: topbar, progress, reveal, active chapter
+     ============================================================ */
+  const topbar = $('#topbar');
+  const progress = $('#progress');
+  const chapterIds = ['prolog', 'theorem', 'blind', 'rettung', 'labor', 'fazit'];
+  const chapterEls = chapterIds.map(id => document.getElementById(id)).filter(Boolean);
+  const navLinks = $$('.nav a');
+  const railLinks = $$('.chapter-rail a');
+
+  function onScroll() {
+    const y = window.scrollY || window.pageYOffset;
+    topbar.classList.toggle('scrolled', y > 24);
+
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    progress.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+
+    let current = chapterEls.length ? chapterEls[0].id : '';
+    const probe = y + window.innerHeight * 0.4;
+    chapterEls.forEach(sec => {
+      if (sec.offsetTop <= probe) current = sec.id;
+    });
+    if (max > 0 && max - y < 4 && chapterEls.length) current = chapterEls[chapterEls.length - 1].id;
+
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    railLinks.forEach(a => a.classList.toggle('active', a.dataset.rail === current));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  const revealEls = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+
+  /* ============================================================
+     Hero canvas — constellation that keeps re-labelling one cycle
+     ============================================================ */
+  function initHero() {
+    const canvas = $('#heroCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1, raf = null;
+    let nextSwapAt = performance.now() + 2600;
+
+    const cols = ['#f6c56f', '#ff7a67', '#b393ff', '#72e3f2', '#8ff0c2', '#ffad5c', '#ff6c9e', '#7fa9ff'];
+    const N = cols.length;
+    let order = Array.from({ length: N }, (_, i) => i);
+    const stars = Array.from({ length: 74 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 1.15 + 0.25,
+      a: Math.random() * 0.45 + 0.12,
+      ph: Math.random() * Math.PI * 2
+    }));
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function swapOrder() {
+      let i = Math.floor(Math.random() * N);
+      let j = Math.floor(Math.random() * N);
+      while (j === i) j = Math.floor(Math.random() * N);
+      const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+
+    function draw(now) {
+      if (!w || !h) return;
+      const t = now / 1000;
+      ctx.clearRect(0, 0, w, h);
+
+      stars.forEach(s => {
+        const tw = 0.55 + 0.45 * Math.sin(t * 0.7 + s.ph);
+        ctx.fillStyle = `rgba(255,246,231,${s.a * tw})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const mobile = w < 760;
+      const cx = mobile ? w * 0.6 : w * 0.76;
+      const cy = mobile ? h * 0.25 : h * 0.5;
+      const rad = mobile ? Math.min(w * 0.42, h * 0.18) : Math.min(w * 0.225, h * 0.31);
+
+      // astrolabe rings
+      ctx.save();
+      ctx.translate(cx, cy);
+      [1.46, 1.2, 0.97].forEach((k, idx) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, rad * k, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 1 ? 'rgba(246,197,111,.15)' : 'rgba(255,255,255,.075)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+      ctx.rotate(t * 0.022);
+      for (let k = 0; k < 96; k++) {
+        const major = k % 8 === 0;
+        ctx.save();
+        ctx.rotate((k / 96) * Math.PI * 2);
+        ctx.beginPath();
+        ctx.moveTo(rad * 1.46, 0);
+        ctx.lineTo(rad * (major ? 1.495 : 1.475), 0);
+        ctx.strokeStyle = major ? 'rgba(246,197,111,.34)' : 'rgba(255,255,255,.13)';
+        ctx.lineWidth = major ? 1.1 : 0.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // nodes
+      const pts = [];
+      for (let i = 0; i < N; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / N + Math.sin(t * 0.24 + i * 1.7) * 0.03;
+        const rr = rad * (1 + Math.sin(t * 0.42 + i * 0.9) * 0.035);
+        pts.push({ x: cx + Math.cos(ang) * rr, y: cy + Math.sin(ang) * rr, col: cols[i] });
+      }
+
+      // one cycle, endlessly re-labelled
+      for (let k = 0; k < N; k++) {
+        const a = pts[order[k]];
+        const b = pts[order[(k + 1) % N]];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const qx = mx + (cx - mx) * 0.17, qy = my + (cy - my) * 0.17;
+        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        g.addColorStop(0, hexA(a.col, 0.72));
+        g.addColorStop(0.5, 'rgba(246,197,111,.55)');
+        g.addColorStop(1, hexA(b.col, 0.72));
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.25;
+        ctx.shadowColor = 'rgba(246,197,111,.55)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(qx, qy, b.x, b.y);
+        ctx.stroke();
+
+        const u = (t * 0.075 + k * 0.137) % 1;
+        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * qx + u * u * b.x;
+        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * qy + u * u * b.y;
+        ctx.fillStyle = hexA(b.col, 0.95);
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // nodes on top
+      pts.forEach((p, i) => {
+        const col = cols[i];
+        const pul = 1 + Math.sin(t * 0.85 + i * 1.1) * 0.08;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 40 * pul);
+        halo.addColorStop(0, hexA(col, 0.5));
+        halo.addColorStop(0.32, hexA(col, 0.18));
+        halo.addColorStop(1, hexA(col, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 40 * pul, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = hexA(col, 0.96);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.beginPath();
+        ctx.arc(p.x - 1.3, p.y - 1.3, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = hexA(col, 0.32);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 11.5, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // central sigil
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(247,241,232,.13)';
+      ctx.font = 'italic 400 40px "Instrument Serif", Georgia, serif';
+      ctx.fillText('∃R', cx, cy + 1);
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (now > nextSwapAt) {
+        swapOrder();
+        nextSwapAt = now + 3200 + Math.random() * 1400;
+      }
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function handleResize() {
+      resize();
+      if (!raf) draw(performance.now());
+    }
+
+    resize();
+    if ('ResizeObserver' in window) new ResizeObserver(handleResize).observe(canvas);
+    window.addEventListener('resize', handleResize);
+
+    if (reduceMotion) {
+      draw(performance.now());
+    } else {
+      raf = requestAnimationFrame(loop);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !raf) {
+              raf = requestAnimationFrame(loop);
+            } else if (!entry.isIntersecting && raf) {
+              cancelAnimationFrame(raf);
+              raf = null;
+            }
+          });
+        }, { threshold: 0.02 }).observe(canvas);
+      }
+    }
+  }
+
+  /* ============================================================
+     Labor 01 — Universal-Maschine
+     ============================================================ */
+  function initMachine() {
+    const stage = $('#machineStage');
+    const canvas = $('#machineCanvas');
+    if (!stage || !canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const COLORS = ['#f6c56f', '#ff7a67', '#b393ff', '#72e3f2', '#8ff0c2', '#ffad5c', '#ff6c9e', '#7fa9ff'];
+    const LABELS = { chain: 'Kette', star: 'Stern', ring: 'Rad', pairs: 'Paare' };
+    const state = {
+      n: 6,
+      pattern: 'chain',
+      curr: Array.from({ length: 6 }, (_, i) => i),
+      prev: Array.from({ length: 6 }, (_, i) => i),
+      animStart: 0,
+      animDur: 680,
+      animating: false,
+      t: 1
+    };
+
+    let w = 0, h = 0, dpr = 1, raf = null, visible = false;
+
+    const nInput = $('#machineN');
+    const nVal = $('#machineNVal');
+    const patternSeg = $('#patternSeg');
+    const shuffleBtn = $('#machineShuffle');
+    const resetBtn = $('#machineReset');
+    const stamp = $('#machineStamp');
+    const permCount = $('#machinePermCount');
+    const worlds = $('#machineWorlds');
+    const cardinality = $('#machineCardinality');
+    const patternTag = $('#machinePatternTag');
+    const patternLabel = $('#machinePatternLabel');
+
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function randomPerm(n) {
+      const a = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+    function patternEdges(pattern, n) {
+      if (pattern === 'chain') return Array.from({ length: n - 1 }, (_, i) => [i, i + 1]);
+      if (pattern === 'star') return Array.from({ length: n - 1 }, (_, i) => [0, i + 1]);
+      if (pattern === 'ring') return Array.from({ length: n }, (_, i) => [i, (i + 1) % n]);
+      if (pattern === 'pairs') {
+        const e = [];
+        for (let i = 0; i + 1 < n; i += 2) e.push([i, i + 1]);
+        return e;
+      }
+      return [];
+    }
+
+    function resize() {
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updateCounts() {
+      const amount = factorial(state.n).toLocaleString('de-DE');
+      permCount.textContent = amount;
+      worlds.textContent = amount;
+      cardinality.textContent = '|C| = ' + state.n;
+      nVal.textContent = state.n;
+    }
+
+    function drawBackground(now, radialBase) {
+      const cx = w * 0.5, cy = h * 0.51;
+      ctx.clearRect(0, 0, w, h);
+
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.52);
+      glow.addColorStop(0, 'rgba(115,88,188,.18)');
+      glow.addColorStop(0.55, 'rgba(50,36,95,.08)');
+      glow.addColorStop(1, 'rgba(7,6,14,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // dotted orbit field
+      ctx.save();
+      ctx.translate(cx, cy);
+      [1.5, 1.26, 0.78].forEach((k, idx) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, radialBase * k, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 2 ? 'rgba(255,255,255,.055)' : 'rgba(255,255,255,.07)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      const spin = now * 0.000035;
+      ctx.rotate(spin);
+      for (let k = 0; k < 72; k++) {
+        const major = k % 6 === 0;
+        ctx.save();
+        ctx.rotate((k / 72) * Math.PI * 2);
+        ctx.beginPath();
+        ctx.moveTo(radialBase * 1.5, 0);
+        ctx.lineTo(radialBase * (major ? 1.548 : 1.522), 0);
+        ctx.strokeStyle = major ? 'rgba(246,197,111,.3)' : 'rgba(255,255,255,.1)';
+        ctx.lineWidth = major ? 1 : 0.75;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(247,241,232,.055)';
+      ctx.font = 'italic 400 48px "Instrument Serif", Georgia, serif';
+      ctx.fillText('C', cx, cy + 2);
+      ctx.restore();
+    }
+
+    function drawGraph(assign, pts, edges, alpha, now, activeT) {
+      if (alpha <= 0.002) return;
+      const cx = w * 0.5, cy = h * 0.51;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      edges.forEach(([s1, s2], idx) => {
+        const a = pts[assign[s1]];
+        const b = pts[assign[s2]];
+        if (!a || !b) return;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const side = ((mx - cx) * nx + (my - cy) * ny) >= 0 ? 1 : -1;
+        const bulge = Math.min(40, len * 0.13) * side;
+        const qx = mx + nx * bulge, qy = my + ny * bulge;
+        const ca = COLORS[assign[s1] % COLORS.length];
+        const cb = COLORS[assign[s2] % COLORS.length];
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, hexA(ca, 0.9));
+        grad.addColorStop(0.5, 'rgba(255,236,200,.9)');
+        grad.addColorStop(1, hexA(cb, 0.9));
+
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.05;
+        ctx.shadowColor = 'rgba(246,197,111,.6)';
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(qx, qy, b.x, b.y);
+        ctx.stroke();
+
+        const u = (now * 0.00016 + idx * 0.19 + activeT * 0.15) % 1;
+        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * qx + u * u * b.x;
+        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * qy + u * u * b.y;
+        ctx.shadowBlur = 9;
+        ctx.fillStyle = hexA(cb, 0.95);
+        ctx.beginPath();
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawNodes(pts, now, t) {
+      pts.forEach((p, i) => {
+        const col = COLORS[i % COLORS.length];
+        const pulse = 1 + Math.sin(now * 0.0022 + i * 1.15) * 0.035 + Math.sin(Math.PI * t) * 0.1;
+        const r = 13.5 * pulse;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 36 * pulse);
+        halo.addColorStop(0, hexA(col, 0.48));
+        halo.addColorStop(0.42, hexA(col, 0.15));
+        halo.addColorStop(1, hexA(col, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 36 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.shadowColor = hexA(col, 0.75);
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // glossy highlight
+        ctx.fillStyle = 'rgba(255,255,255,.34)';
+        ctx.beginPath();
+        ctx.ellipse(p.x - r * 0.3, p.y - r * 0.36, r * 0.34, r * 0.22, -0.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // thin orbit ring
+        ctx.strokeStyle = hexA(col, 0.46);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 8 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // index label
+        ctx.fillStyle = 'rgba(12,9,22,.86)';
+        ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('q' + (i + 1), p.x, p.y + 0.5);
+      });
+    }
+
+    function draw(now) {
+      if (!w || !h) return;
+      let t = 1;
+      if (state.animating) {
+        t = Math.min(1, (now - state.animStart) / state.animDur);
+        state.t = t;
+        if (t >= 1) {
+          state.animating = false;
+          state.t = 1;
+          state.prev = state.curr.slice();
+          t = 1;
+        }
+      }
+      const eased = easeOut(t);
+      const radialBase = Math.min(w, h) * 0.31;
+      drawBackground(now, radialBase);
+
+      const cx = w * 0.5, cy = h * 0.51;
+      const pts = Array.from({ length: state.n }, (_, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / state.n;
+        return { x: cx + Math.cos(a) * radialBase, y: cy + Math.sin(a) * radialBase };
+      });
+      const edges = patternEdges(state.pattern, state.n);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      if (state.animating) {
+        drawGraph(state.prev, pts, edges, 1 - eased, now, eased);
+        drawGraph(state.curr, pts, edges, eased, now, eased);
+      } else {
+        drawGraph(state.curr, pts, edges, 1, now, 1);
+      }
+      ctx.restore();
+
+      drawNodes(pts, now, state.animating ? eased : 1);
+    }
+
+    function loop(now) {
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (reduceMotion || raf) { draw(performance.now()); return; }
+      raf = requestAnimationFrame(loop);
+    }
+    function stopLoop() {
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+
+    function setN(n) {
+      state.n = n;
+      state.curr = Array.from({ length: n }, (_, i) => i);
+      state.prev = state.curr.slice();
+      state.animating = false;
+      state.t = 1;
+      updateCounts();
+      draw(performance.now());
+    }
+
+    nInput.addEventListener('input', () => setN(parseInt(nInput.value, 10)));
+
+    patternSeg.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-pattern]');
+      if (!btn) return;
+      state.pattern = btn.dataset.pattern;
+      state.prev = state.curr.slice();
+      state.animating = false;
+      state.t = 1;
+      $$('button', patternSeg).forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      patternTag.textContent = LABELS[state.pattern];
+      patternLabel.textContent = LABELS[state.pattern];
+      draw(performance.now());
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      const n = state.n;
+      let next = randomPerm(n);
+      let guard = 0;
+      while (next.every((v, i) => v === state.curr[i]) && guard++ < 12) next = randomPerm(n);
+      state.prev = state.curr.slice();
+      state.curr = next;
+      stamp.classList.remove('flash');
+      void stamp.offsetWidth;
+      stamp.classList.add('flash');
+      if (reduceMotion) {
+        state.prev = state.curr.slice();
+        state.animating = false;
+        state.t = 1;
+        draw(performance.now());
+      } else {
+        state.animStart = performance.now();
+        state.animating = true;
+        state.t = 0;
+        if (!raf) startLoop();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state.curr = Array.from({ length: state.n }, (_, i) => i);
+      state.prev = state.curr.slice();
+      state.animating = false;
+      state.t = 1;
+      draw(performance.now());
+    });
+
+    resize();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); draw(performance.now()); }).observe(stage);
+    window.addEventListener('resize', () => { resize(); draw(performance.now()); });
+
+    updateCounts();
+    draw(performance.now());
+
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          visible = entry.isIntersecting;
+          if (visible) startLoop(); else stopLoop();
+        });
+      }, { threshold: 0.03 }).observe(stage);
+    }
+  }
+
+  /* ============================================================
+     Labor 02 — Der Rosetta-Stein
+     ============================================================ */
+  function initRosetta() {
+    const lab = $('#rosettaLab');
+    const stage = $('#rosettaStage');
+    const svg = $('#rosettaLinks');
+    if (!lab || !stage || !svg) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const EXP_COLORS = ['#ff8b80', '#ffb166', '#f6c56f', '#7fe2b4', '#86aaff'];
+    const N = 5;
+
+    function allPermutations(arr) {
+      const a = arr.slice();
+      const out = [];
+      (function rec(k) {
+        if (k === a.length) { out.push(a.slice()); return; }
+        for (let i = k; i < a.length; i++) {
+          const tmp = a[k]; a[k] = a[i]; a[i] = tmp;
+          rec(k + 1);
+          const tmp2 = a[k]; a[k] = a[i]; a[i] = tmp2;
+        }
+      })(0);
+      return out;
+    }
+    const perms = allPermutations(Array.from({ length: N }, (_, i) => i));
+    const state = { idx: 0, mode: 'human' };
+
+    const leftOrbs = $$('.ros-node.exp .ros-orb', stage);
+    const rightOrbs = $$('.ros-node.phi .ros-orb', stage);
+    const nextBtn = $('#rosettaNext');
+    const randomBtn = $('#rosettaRandom');
+    const idxOut = $('#rosettaIdx');
+    const info = $('#rosettaInfo');
+    const anchors = $('#rosettaAnchors');
+    const anchorLabel = $('#rosettaAnchorLabel');
+    const tag = $('#ostensionTag');
+
+    const modeCopy = {
+      human: {
+        html: '<b>Mit Sprache und Zeigefinger</b> kannst du auf „Gelb“ deuten und so einen Anker setzen. Die mathematische Behauptung selbst wird dadurch nicht stärker — aber es gibt einen externen Fixpunkt für die Bedeutung.',
+        anchors: '1',
+        label: 'externer Anker'
+      },
+      nonhuman: {
+        html: '<b>Kein gemeinsamer Bedeutungshorizont, kein Zeigen.</b> Jede der 120 Bijektionen erfüllt die Behauptung „Die Struktur von E ist Φ“ — und keine ist durch das Erleben des Systems ausgezeichnet. Newman trifft mit voller Wucht.',
+        anchors: '0',
+        label: 'externe Anker'
+      }
+    };
+
+    function currentPerm() { return perms[state.idx]; }
+
+    function drawLinks() {
+      const sr = stage.getBoundingClientRect();
+      if (!sr.width || !sr.height) return;
+      svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+      svg.setAttribute('width', sr.width);
+      svg.setAttribute('height', sr.height);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const perm = currentPerm();
+      const x1s = [], y1s = [];
+      leftOrbs.forEach(o => {
+        const r = o.getBoundingClientRect();
+        x1s.push(r.left + r.width / 2 - sr.left);
+        y1s.push(r.top + r.height / 2 - sr.top);
+      });
+      const x2s = [], y2s = [];
+      rightOrbs.forEach(o => {
+        const r = o.getBoundingClientRect();
+        x2s.push(r.left + r.width / 2 - sr.left);
+        y2s.push(r.top + r.height / 2 - sr.top);
+      });
+
+      for (let i = 0; i < N; i++) {
+        const x1 = x1s[i], y1 = y1s[i];
+        const x2 = x2s[perm[i]], y2 = y2s[perm[i]];
+        const dx = Math.max(46, (x2 - x1) * 0.44);
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const col = EXP_COLORS[i];
+
+        const glow = document.createElementNS(SVG_NS, 'path');
+        glow.setAttribute('d', d);
+        glow.setAttribute('class', 'link-glow');
+        glow.setAttribute('stroke', col);
+        svg.appendChild(glow);
+
+        const core = document.createElementNS(SVG_NS, 'path');
+        core.setAttribute('d', d);
+        core.setAttribute('class', 'link-core');
+        core.setAttribute('stroke', col);
+        core.setAttribute('pathLength', '1');
+        core.style.animationDelay = (i * 30) + 'ms';
+        svg.appendChild(core);
+      }
+    }
+
+    function positionTag() {
+      const sr = stage.getBoundingClientRect();
+      const gelb = $('.ros-node.exp[data-color="gelb"] .ros-orb', stage);
+      if (!sr.width || !gelb) return;
+      const gr = gelb.getBoundingClientRect();
+      const left = gr.right - sr.left + 11;
+      const top = gr.top - sr.top + gr.height / 2 - 13;
+      tag.style.left = left + 'px';
+      tag.style.top = top + 'px';
+    }
+
+    function update() {
+      idxOut.textContent = state.idx + 1;
+      drawLinks();
+      positionTag();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      stage.classList.toggle('human', mode === 'human');
+      stage.classList.toggle('nonhuman', mode === 'nonhuman');
+      lab.classList.toggle('mode-human', mode === 'human');
+      lab.classList.toggle('mode-nonhuman', mode === 'nonhuman');
+      $$('.mode-switch button', lab).forEach(b => {
+        const on = b.dataset.mode === mode;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      info.innerHTML = modeCopy[mode].html;
+      anchors.textContent = modeCopy[mode].anchors;
+      anchorLabel.textContent = modeCopy[mode].label;
+      positionTag();
+    }
+
+    nextBtn.addEventListener('click', () => {
+      state.idx = (state.idx + 1) % perms.length;
+      update();
+    });
+    randomBtn.addEventListener('click', () => {
+      let next = Math.floor(Math.random() * perms.length);
+      if (next === state.idx) next = (next + 1) % perms.length;
+      state.idx = next;
+      update();
+    });
+    $$('.mode-switch button', lab).forEach(b => {
+      b.addEventListener('click', () => setMode(b.dataset.mode));
+    });
+
+    if ('ResizeObserver' in window) {
+      let rafId = null;
+      new ResizeObserver(() => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => { drawLinks(); positionTag(); });
+      }).observe(stage);
+    }
+    window.addEventListener('resize', () => { drawLinks(); positionTag(); });
+
+    setMode('human');
+    requestAnimationFrame(update);
+    setTimeout(update, 120);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { drawLinks(); positionTag(); });
+    }
+  }
+
+  /* ============================================================
+     Labor 03 — Variations-Labor
+     ============================================================ */
+  function initVariationLab() {
+    const lab = $('#varLab');
+    const stage = $('#varStage');
+    const presetWrap = $('#varPresets');
+    if (!lab || !stage || !presetWrap) return;
+
+    // indices: 0 Gelb, 1 Orange, 2 Rot, 3 Grün, 4 Blau
+    const NAMES = ['gelb', 'orange', 'rot', 'gruen', 'blau'];
+    const SLOTS = [[50, 15], [50, 38], [24, 61], [76, 61], [50, 86]];
+    const PRESETS = {
+      'identity':    [0, 1, 2, 3, 4],
+      'rot-gruen':   [0, 1, 3, 2, 4],
+      'orange-rot':  [0, 2, 1, 3, 4],
+      'gelb-orange': [1, 0, 2, 3, 4],
+      'blau-gruen':  [0, 1, 2, 4, 3],
+      'reverse':     [4, 3, 2, 1, 0]
+    };
+    const PRESET_LABELS = {
+      'identity': 'Identität',
+      'rot-gruen': 'Rot ↔ Grün',
+      'orange-rot': 'Orange ↔ Rot',
+      'gelb-orange': 'Gelb ↔ Orange',
+      'blau-gruen': 'Blau ↔ Grün',
+      'reverse': 'Spiegeln'
+    };
+    const CAND_COPY = {
+      irgend: 'C2′ · zu schwach',
+      arity: 'C2″ · zu schwach',
+      gestalt: 'C2‴ · R-Eigenschaft'
+    };
+
+    const state = {
+      assign: [0, 1, 2, 3, 4],
+      candidate: 'gestalt',
+      label: 'Identität',
+      preset: 'identity'
+    };
+
+    const tokenEls = {};
+    $$('.token', stage).forEach(el => { tokenEls[el.dataset.color] = el; });
+    const badge = $('#varBadge');
+    const rStatus = $('#vRstatus');
+    const pStatus = $('#vPstatus');
+    const profileStatus = $('#vProfileStatus');
+    const verdictBox = $('#varVerdict');
+    const verdictBig = $('#vVerdict');
+    const mismatchOut = $('#vMismatch');
+    const explain = $('#vExplain');
+    const candLabel = $('#varCandLabel');
+    const candBtns = $$('.cand', lab);
+    const presetBtns = $$('.var-chip[data-variation]', presetWrap);
+    const randomBtn = $('#varRandom');
+
+    function allAssignments() {
+      const a = [0, 1, 2, 3, 4];
+      const out = [];
+      (function rec(k) {
+        if (k === a.length) { out.push(a.slice()); return; }
+        for (let i = k; i < a.length; i++) {
+          const tmp = a[k]; a[k] = a[i]; a[i] = tmp;
+          rec(k + 1);
+          const tmp2 = a[k]; a[k] = a[i]; a[i] = tmp2;
+        }
+      })(0);
+      return out;
+    }
+    const ALL = allAssignments();
+
+    function rOk(assign) {
+      const middle = (assign[2] === 2 && assign[3] === 3) || (assign[2] === 3 && assign[3] === 2);
+      return assign[0] === 0 && assign[1] === 1 && middle && assign[4] === 4;
+    }
+    function pOk(assign, candidate) {
+      if (candidate === 'gestalt') return rOk(assign);
+      return true; // both the arbitrary impression and "some binary relation" survive every permutation here
+    }
+    function mismatchCount(candidate) {
+      return ALL.reduce((count, assign) => count + (rOk(assign) !== pOk(assign, candidate) ? 1 : 0), 0);
+    }
+
+    function setStatus(el, ok, yes, no) {
+      el.textContent = (ok ? '✓ ' : '✗ ') + (ok ? yes : no);
+      el.classList.toggle('pass', ok);
+      el.classList.toggle('fail', !ok);
+    }
+
+    function buildExplain(rOkNow, pOkNow) {
+      const cand = state.candidate;
+      const label = state.label;
+      if (cand === 'gestalt') {
+        if (rOkNow) {
+          if (state.preset === 'identity') {
+            return '<b>Identität:</b> Nichts verschiebt sich — R und p bleiben selbstverständlich erhalten.';
+          }
+          if (state.preset === 'rot-gruen') {
+            return '<b>Der einzige echte Symmetrietausch:</b> Rot und Grün dürfen die Plätze tauschen. Die erlebte Gestalt — Gelb oben, Orange allein, das Paar Rot/Grün, Blau unten — bleibt dieselbe. Die Variation ist ein Automorphismus.';
+          }
+          return '<b>R bleibt, und p bleibt.</b> Diese Variation respektiert die erlebte Ähnlichkeitsgestalt.';
+        }
+        return '<b>R bricht — und p bricht mit.</b> Die verschobenen Qualitäten passen nicht mehr zur Gestalt „Gelb oben, Orange allein, Rot/Grün-Paar, Blau unten“. Genau diese Kopplung verlangt C2‴.';
+      }
+      if (cand === 'irgend') {
+        if (rOkNow) {
+          return '<b>Hier stimmt das Profil zufällig:</b> R bleibt, also bleibt auch „irgendetwas wird erlebt“. Doch bei den 118 Variationen, die R verletzen, bleibt p weiterhin bestehen. p hängt nicht an R.';
+        }
+        return '<b>R ist verletzt, p bleibt.</b> „Irgendetwas wird erlebt“ gilt weiterhin. Dieser Kandidat ist viel zu schwach, um R festzulegen.';
+      }
+      // arity
+      if (rOkNow) {
+        return '<b>Hier stimmt das Profil zufällig:</b> R bleibt, und irgendwo besteht weiterhin eine gerichtete Zweierbeziehung. Doch sobald R bricht, bleibt diese vage Eigenschaft ebenfalls bestehen.';
+      }
+      return '<b>R ist verletzt, p bleibt.</b> Irgendwo besteht noch immer eine gerichtete Zweierbeziehung zwischen zwei Qualitäten. Gleiche Stelligkeit reicht nicht, um R zu fixieren.';
+    }
+
+    function update() {
+      const assign = state.assign;
+      const rNow = rOk(assign);
+      const pNow = pOk(assign, state.candidate);
+      const mismatches = mismatchCount(state.candidate);
+      const isProperty = mismatches === 0;
+
+      // place tokens; tokens with the same visual position transition smoothly
+      for (let slot = 0; slot < 5; slot++) {
+        const tokenIdx = assign[slot];
+        const el = tokenEls[NAMES[tokenIdx]];
+        if (!el) continue;
+        el.style.left = SLOTS[slot][0] + '%';
+        el.style.top = SLOTS[slot][1] + '%';
+      }
+
+      stage.classList.toggle('broken', !rNow);
+      badge.textContent = rNow ? 'R erhalten' : 'R verletzt';
+
+      setStatus(rStatus, rNow, 'erhalten', 'verletzt');
+      setStatus(pStatus, pNow, 'erhalten', 'verletzt');
+      setStatus(profileStatus, rNow === pNow, 'ja', 'nein');
+
+      verdictBox.classList.toggle('ok', isProperty);
+      verdictBox.classList.toggle('bad', !isProperty);
+      verdictBig.textContent = isProperty ? 'R-Eigenschaft' : 'Keine R-Eigenschaft';
+      mismatchOut.textContent = String(mismatches);
+      candLabel.textContent = CAND_COPY[state.candidate];
+
+      candBtns.forEach(b => {
+        const on = b.dataset.cand === state.candidate;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+
+      presetBtns.forEach(b => {
+        const on = b.dataset.variation === state.preset;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+
+      explain.innerHTML = buildExplain(rNow, pNow);
+    }
+
+    function chooseVariation(assign, label, preset) {
+      state.assign = assign.slice();
+      state.label = label;
+      state.preset = preset;
+      update();
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.variation;
+        chooseVariation(PRESETS[key], PRESET_LABELS[key], key);
+      });
+    });
+
+    randomBtn.addEventListener('click', () => {
+      let next = ALL[Math.floor(Math.random() * ALL.length)];
+      let guard = 0;
+      while (next.every((v, i) => v === state.assign[i]) && guard++ < 12) {
+        next = ALL[Math.floor(Math.random() * ALL.length)];
+      }
+      chooseVariation(next, 'Zufall', 'random');
+    });
+
+    candBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.candidate = btn.dataset.cand;
+        update();
+      });
+    });
+
+    update();
+  }
+
+  /* ============================================================
+     Selbsttest
+     ============================================================ */
+  function initQuiz() {
+    const quiz = $('#quiz');
+    if (!quiz) return;
+    const questions = $$('.q', quiz);
+    const scoreEl = $('#quizScore');
+    const result = $('#quizResult');
+    const qrLabel = $('#qrLabel');
+    const qrTitle = $('#qrTitle');
+    const qrCopy = $('#qrCopy');
+    const resetBtn = $('#quizReset');
+    let answered = 0;
+    let score = 0;
+
+    const outcomes = {
+      3: {
+        label: '3 / 3 · Bestanden',
+        title: 'Newman-fest.',
+        copy: 'Du hast den Kern: Eine Struktur wird erst durch ihr Verhalten unter Variationen zur empirischen Behauptung über das Erleben.'
+      },
+      2: {
+        label: '2 / 3 · Fast am Ziel',
+        title: 'Fast am Ziel.',
+        copy: 'Ein Detail sitzt noch nicht ganz. Der Unterschied zwischen gleicher Stelligkeit und gleichem Erhaltungsprofil lohnt einen zweiten Blick ins Variations-Labor.'
+      },
+      0: {
+        label: 'Noch wackelig',
+        title: 'Noch wackelig.',
+        copy: 'Am besten zurück zum Variations-Labor: Dort wird greifbar, warum bloße Existenz oder gleiche Stelligkeit nicht ausreichen.'
+      }
+    };
+
+    function showResult() {
+      if (answered < questions.length) return;
+      const key = score >= 2 ? score : 0;
+      const out = outcomes[key] || outcomes[2];
+      qrLabel.textContent = out.label.replace('Noch wackelig', score + ' / 3 · Noch wackelig');
+      qrTitle.textContent = out.title;
+      qrCopy.textContent = out.copy;
+      result.classList.add('show');
+    }
+
+    questions.forEach(q => {
+      const correct = q.dataset.correct;
+      const opts = $$('.q-opt', q);
+      opts.forEach(opt => {
+        opt.addEventListener('click', () => {
+          if (q.classList.contains('answered')) return;
+          q.classList.add('answered');
+          const picked = opt.dataset.key;
+          const isCorrect = picked === correct;
+          q.classList.toggle('correct', isCorrect);
+          q.classList.toggle('wrong', !isCorrect);
+          opts.forEach(o => {
+            o.disabled = true;
+            if (o.dataset.key === correct) o.classList.add('correct');
+            else if (o.dataset.key === picked) o.classList.add('wrong');
+            else o.classList.add('dim');
+          });
+          answered++;
+          if (isCorrect) score++;
+          scoreEl.textContent = String(score);
+          showResult();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      answered = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      result.classList.remove('show');
+      questions.forEach(q => {
+        q.classList.remove('answered', 'correct', 'wrong');
+        $$('.q-opt', q).forEach(o => {
+          o.disabled = false;
+          o.classList.remove('correct', 'wrong', 'dim');
+        });
+      });
+      quiz.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  initHero();
+  initMachine();
+  initRosetta();
+  initVariationLab();
+  initQuiz();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causal Abstraction — Die Landkarte im Black Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#07110f; --bg2:#0b1a16; --panel:rgba(16,34,29,.62); --line:rgba(255,255,255,.10);
+  --ink:#f2f7f4; --muted:#a3b8b0; --dim:#6d837b;
+  --gold:#f5c86b; --coral:#ff9a76; --teal:#5eead4; --lav:#b8a6ff; --lime:#bde68a;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(245,200,107,.3)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--gold),var(--coral),var(--teal));box-shadow:0 0 18px rgba(245,200,107,.6)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--gold)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 52%,transparent 0%,rgba(7,17,15,.42) 52%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(245,200,107,.28);background:rgba(245,200,107,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,8.2vw,112px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:980px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--gold) 5%,var(--coral) 55%,var(--teal) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(245,200,107,.22))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#c9d9d3;max-width:640px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--gold);border:1px solid rgba(245,200,107,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:900px}
+h2 em{font-style:italic;color:var(--gold);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:710px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(22,42,35,.74),rgba(8,18,15,.76));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(245,200,107,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#1b1405;background:var(--gold);border-color:var(--gold);font-weight:600;box-shadow:0 0 24px rgba(245,200,107,.26)}
+.callout{border-left:2px solid var(--gold);padding:14px 18px;background:rgba(245,200,107,.055);border-radius:0 14px 14px 0;color:#d8e5df;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--gold)}
+.callout.teal{border-color:var(--teal);background:rgba(94,234,212,.055)} .callout.teal b{color:var(--teal)}
+.callout.coral{border-color:var(--coral);background:rgba(255,154,118,.06)} .callout.coral b{color:var(--coral)}
+.callout.lav{border-color:var(--lav);background:rgba(184,166,255,.06)} .callout.lav b{color:var(--lav)}
+.lab{background:linear-gradient(160deg,rgba(16,34,29,.84),rgba(7,16,14,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:480px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:44px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(245,200,107,.3)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);cursor:grab;box-shadow:0 0 0 5px rgba(245,200,107,.15),0 0 18px rgba(245,200,107,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--gold);cursor:grab;box-shadow:0 0 0 5px rgba(245,200,107,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(15px,1.9vw,20px);line-height:1.7;color:#eef6f2}
+.formula .boxed{display:inline-block;border:1px solid rgba(245,200,107,.32);background:rgba(245,200,107,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+/* hero floating */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:13%;z-index:5;background:rgba(7,18,15,.66);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:320px}
+.eq-float .eq{font-family:var(--serif);font-size:19px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.rung{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));position:relative}
+.rung .lvl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.rung h4{font-family:var(--serif);font-size:22px;margin:6px 0 6px}
+.rung p{font-size:13px;color:var(--muted)}
+.rung .eq{margin-top:10px;font-family:var(--serif);font-size:16px;color:var(--gold)}
+/* equality lab */
+.eq-lab{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.input-col h4{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.shape-row{display:flex;gap:8px;margin-bottom:14px}
+.shape{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);font-size:23px;cursor:pointer;transition:.25s;display:grid;place-items:center}
+.shape:hover{border-color:var(--gold);transform:translateY(-2px)}
+.shape small{display:block;font-size:9px;color:var(--dim);line-height:1}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.level{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(255,255,255,.022)}
+.level.high{border-color:rgba(245,200,107,.3)}
+.level.low{border-color:rgba(94,234,212,.28)}
+.level .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;display:flex;justify-content:space-between}
+.graph{display:flex;flex-direction:column;gap:8px}
+.grow{display:flex;gap:8px;justify-content:center}
+.node{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:64px;text-align:center;font-family:var(--serif);font-size:16px;background:rgba(255,255,255,.03);transition:.3s;position:relative}
+.node small{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.node.hi{border-color:rgba(245,200,107,.35);background:rgba(245,200,107,.06);color:#fff3d6}
+.node.inj{box-shadow:0 0 0 2px var(--coral),0 0 26px rgba(255,154,118,.3)}
+.node .v{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.04em;margin-top:2px}
+.node .v.t{color:var(--lime)} .node .v.f{color:var(--coral)}
+.edge-row{display:flex;justify-content:center;gap:14px;color:var(--dim);font-size:12px;letter-spacing:.2em}
+.clusters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cluster{border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.028);transition:.3s}
+.cluster .cn{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+.cluster .neurons{display:flex;gap:4px;margin-top:5px}
+.neuron{flex:1;height:22px;border-radius:6px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:10px;color:var(--dim);transition:.3s;border:1px solid transparent}
+.neuron.on{background:linear-gradient(150deg,rgba(94,234,212,.45),rgba(94,234,212,.12));color:#eafffb;border-color:rgba(94,234,212,.6)}
+.cluster.inj{box-shadow:0 0 0 2px var(--coral),0 0 24px rgba(255,154,118,.25)}
+.cluster.wrong{box-shadow:0 0 0 2px var(--coral),0 0 24px rgba(255,154,118,.25);border-style:dashed}
+.result-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.result{border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.025)}
+.result b{font-family:var(--serif);font-size:20px;color:var(--ink);margin-left:8px}
+.result.ok{border-color:rgba(189,230,138,.4);background:rgba(189,230,138,.06)}
+.result.bad{border-color:rgba(255,154,118,.45);background:rgba(255,154,118,.08)}
+.badge-match{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge-match.ok{color:#1b260d;background:var(--lime);border-color:var(--lime);font-weight:700}
+.badge-match.bad{color:#2a0e07;background:var(--coral);border-color:var(--coral);font-weight:700}
+/* decomposition canvas */
+#decompCanvas{width:100%;height:330px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(30,58,48,.34),rgba(6,14,12,.6));border:1px solid rgba(255,255,255,.06)}
+.steps-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* rotation lab */
+#rotCanvas{width:100%;height:380px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 48%,rgba(30,58,48,.34),rgba(6,14,12,.6));border:1px solid rgba(255,255,255,.06)}
+.proj-bars{display:grid;gap:8px;margin-top:14px}
+.pbar{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.pbar .track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .25s}
+.pbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* dictionary */
+.dict{display:grid;grid-template-columns:245px 1fr;gap:22px;margin-top:18px}
+.fam-list{display:flex;flex-direction:column;gap:8px}
+.fam{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);padding:13px 15px;border-radius:14px;cursor:pointer;transition:.28s;font-size:13px}
+.fam b{display:block;font-family:var(--serif);font-weight:600;font-size:17px;color:var(--ink);margin-bottom:2px}
+.fam:hover{border-color:rgba(255,255,255,.28)}
+.fam.active{border-color:var(--gold);background:rgba(245,200,107,.08);box-shadow:0 0 28px rgba(245,200,107,.08)}
+.fam.active b{color:var(--gold)}
+.dict-panel{border:1px solid var(--line);border-radius:20px;padding:22px;background:rgba(255,255,255,.022);min-height:380px}
+.dict-panel h3{font-family:var(--serif);font-size:26px;margin-bottom:4px}
+.dict-panel .tpl{font-family:var(--serif);font-size:18px;color:var(--gold);margin:8px 0 14px}
+.method-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.mchip{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12.5px;cursor:pointer;transition:.25s}
+.mchip:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.mchip.active{color:#1b1405;background:var(--teal);border-color:var(--teal);font-weight:600}
+.mdetail{border-top:1px solid var(--line);padding-top:14px}
+.mdetail h4{font-family:var(--serif);font-size:22px;margin-bottom:6px;color:#fff}
+.mdetail p{font-size:14px;color:var(--muted)}
+.mdetail .map{margin-top:12px;font-size:13px;color:var(--teal);border-left:2px solid var(--teal);padding-left:12px}
+/* contributions */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.contrast{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.contrast h4{font-family:var(--serif);font-size:21px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.contrast ul{list-style:none;display:grid;gap:8px}
+.contrast li{font-size:13.5px;color:var(--muted);padding-left:18px;position:relative}
+.contrast li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.contrast.limit li::before{background:var(--coral)}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--gold);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(245,200,107,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .eq-lab,.levels,.dict,.grid-2{grid-template-columns:1fr}
+  .ladder,.grid-3,.take-grid{grid-template-columns:1fr}
+  .fam-list{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .fam{white-space:nowrap;min-width:160px}
+  .eq-float{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2301.04709 · Mechanistic Interpretability</span>
+    <h1>Die Landkarte<br>im <em>Dunkeln</em></h1>
+    <p class="lede">Ein Netzwerk sind Milliarden Zahlen. Eine Erklärung ist eine kleine Geschichte. Wann ist die Geschichte <strong style="color:#fff;font-weight:600">wahr</strong>? Causal Abstraction macht daraus eine prüfbare Frage: <em style="color:var(--gold);font-style:normal">Stimmen die Interventionen überein?</em></p>
+    <div class="hero-chips">
+      <span class="chip"><b>Interventionals</b> statt nur Hard/Soft</span>
+      <span class="chip">High-Level-Algorithmus ↔ Low-Level-Netz</span>
+      <span class="chip">Ein Wörterbuch für <b>11+ Methoden</b></span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">τ ( Solve(ℒ<sub>𝕀</sub>) ) = Solve(ℋ<sub>ω(𝕀)</sub>)</div>
+    <div class="lbl">dasselbe kommutierende Diagramm — für jede Intervention</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Das Problem</div>
+        <h2>Erklärungen, die <em>nicht lügen</em> dürfen</h2>
+        <p class="sub">Auf der untersten Ebene wissen wir alles: Gewichte, Aktivierungen, Matrizen. Aber das ist wie eine Stadtkarte im Maßstab 1:1 — korrekt und unbrauchbar. Wir wollen eine lesbare Karte, die dennoch treu ist.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">Low-Level · ℒ</div>
+        <h3>Bekannt, aber opak</h3>
+        <p>Jede Aktivierung ist messbar. Doch „Neuron 47 hat 0,83“ erklärt nicht, <em>warum</em> das Modell „True“ sagt. Reine Beschreibung ist noch kein Verständnis.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">High-Level · ℋ</div>
+        <h3>Lesbar, aber behauptet</h3>
+        <p>„Das Modell vergleicht erst die Paare und dann deren Ergebnisse.“ Eine schöne algorithmic-level-Hypothese — aber woher wissen wir, dass sie nicht nur eine gut klingende Geschichte ist?</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Die Brücke</div>
+        <h3>Kausale Abstraktion</h3>
+        <p>Beide Ebenen sind kausale Modelle: Variablen, Mechanismen, Interventionen. Die Abstraktion ist treu, wenn <strong style="color:var(--gold)">jede Intervention auf beiden Ebenen dasselbe Ergebnis liefert</strong>.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px;text-align:center">
+      <div class="formula" style="font-size:clamp(15px,2.1vw,22px)">
+        τ( Solve( ℒ<sub>𝕀</sub> ) ) &nbsp;=&nbsp; Solve( ℋ<sub>ω(𝕀)</sub> )
+      </div>
+      <p style="margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto">Für jede erlaubte Intervention 𝕀: Erst im niedrigen Modell intervenieren und übersetzen — oder erst übersetzen und im hohen Modell intervenieren. Das Ergebnis muss identisch sein.</p>
+      <div class="callout coral" style="text-align:left;max-width:740px;margin-left:auto;margin-right:auto"><b>Der Anspruch:</b> Keine „just-so stories“. Eine Interpretation ist nur dann eine Abstraktion, wenn sie sich an intervenierenden, kontrafaktischen Vorhersagen falsifizieren lässt.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 EBENEN -->
+<section id="ebenen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Die Werkzeuge</div>
+        <h2>Vom <em>Hard Intervention</em> zum <em>Interventional</em></h2>
+        <p class="sub">Klassische Kausalität kennt zwei Eingriffe: eine Variable auf einen Wert festnageln (hard) oder ihre Funktion ersetzen (soft). Beides reicht nicht, wenn ein Feature über viele Aktivierungen verteilt ist. Das Paper verallgemeinert deshalb radikal: <strong style="color:#fff">jede Abbildung von alten Mechanismen auf neue</strong>.</p>
+      </div>
+    </div>
+
+    <div class="ladder reveal">
+      <div class="rung">
+        <div class="lvl">Stufe 1</div>
+        <h4>Hard</h4>
+        <p>„Setze Variable X auf den Wert x.“</p>
+        <div class="eq">ℱ<sub>X</sub> ⟼ konstant x</div>
+        <p style="margin-top:8px">Gut für ganze Neuronen oder Köpfe. Schlecht für Features, die über mehrere, überlappende Neuronen verteilt sind.</p>
+      </div>
+      <div class="rung">
+        <div class="lvl">Stufe 2</div>
+        <h4>Soft</h4>
+        <p>„Ersetze die Funktion von X durch eine neue Funktion.“</p>
+        <div class="eq">ℱ<sub>X</sub> ⟼ ℐ<sub>X</sub></div>
+        <p style="margin-top:8px">Flexibler — aber die neue Funktion hängt noch nicht von der alten ab. Transformationen wie „rotieren, dann isolieren“ fallen durchs Raster.</p>
+      </div>
+      <div class="rung" style="border-color:rgba(245,200,107,.42);background:rgba(245,200,107,.06)">
+        <div class="lvl">Stufe 3 · die Neuerung</div>
+        <h4>Interventional</h4>
+        <p>„Nimm die alten Mechanismen und bilde sie auf neue ab.“</p>
+        <div class="eq">𝕀 : Soft<sub>X</sub> → Soft<sub>X</sub></div>
+        <p style="margin-top:8px">Dazu gehören: invertierbare Koordinatenwechsel, Projektionen, verteilte Eingriffe — alles, was ein Feature erst sichtbar macht.</p>
+      </div>
+    </div>
+
+    <div class="callout teal reveal"><b>Intervention-Algebren:</b> Nicht jede wilde Transformation ist eine sinnvolle „Feature-Variable“. Die guten Klassen verhalten sich wie Hard Interventions: Eingriffe in <em>verschiedene</em> Variablen kommutieren, Eingriffe in <em>dieselbe</em> Variable überschreiben sich (Left-Annihilativität). Genau dieses Algebra-Kriterium macht „modulare Features“ mathematisch präzise.</div>
+  </div>
+</section>
+
+<!-- 03 GLEICHHEIT -->
+<section id="gleichheit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Das Kernbeispiel</div>
+        <h2>Zwei Ebenen, <em>ein</em> kontrafaktisches Verhalten</h2>
+        <p class="sub">Hierarchische Gleichheit: Vier Formen als zwei Paare. Ausgabe ist True, wenn beide Paare gleich oder beide ungleich sind. Der High-Level-Algorithmus ist ein Baum; das Low-Level-Netz verteilt dieselbe Logik auf Neuronengruppen. Teste, ob beide auf dieselbe Intervention gleich antworten.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Interchange-Intervention-Labor</h3>
+          <div class="hint">Wähle Basis- und Quell-Eingabe, dann eine Zielvariable. Bei einer Interchange Intervention läuft das Modell auf der Basis, aber die Zielvariable bekommt den Wert, den sie unter der Quelle hätte. Klicke Formen an, um sie zu ändern.</div>
+        </div>
+        <div class="pill-row" id="alignToggle">
+          <button class="pill active" data-align="good">Alignment Π korrekt</button>
+          <button class="pill" data-align="bad">Alignment vertauscht</button>
+        </div>
+      </div>
+
+      <div class="eq-lab">
+        <div class="input-col">
+          <h4>Basis-Eingabe <span style="color:var(--dim);text-transform:none;letter-spacing:0">(base)</span></h4>
+          <div class="shape-row" id="baseRow"></div>
+          <h4>Quell-Eingabe <span style="color:var(--dim);text-transform:none;letter-spacing:0">(source)</span></h4>
+          <div class="shape-row" id="srcRow"></div>
+          <h4>Intervention auf hoher Ebene</h4>
+          <div class="pill-row" id="targetPills">
+            <button class="pill active" data-target="none">keine</button>
+            <button class="pill" data-target="Y1">Y₁</button>
+            <button class="pill" data-target="Y2">Y₂</button>
+            <button class="pill" data-target="Z">Z (Output)</button>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="runInterchange">⚡ Intervention ausführen</button>
+            <button class="btn" id="randomInputs">🎲 Eingaben würfeln</button>
+          </div>
+          <div class="callout" style="margin-top:14px;font-size:13.5px"><b>Der Test:</b> Wenn ℋ eine konstruktive Abstraktion von ℒ unter der Alignment ⟨Π,π⟩ ist, müssen High-Level- und Low-Level-Ausgabe für <em>jede</em> dieser Interventionen übereinstimmen. Genau das ist Interchange Intervention Accuracy (IIA).</div>
+        </div>
+
+        <div>
+          <div class="levels">
+            <div class="level high">
+              <div class="tag"><span>High-Level · Algorithmus</span><span>gold</span></div>
+              <div class="graph">
+                <div class="grow">
+                  <div class="node" data-hnode="X1">X₁<small>Form</small><div class="v" id="hX1">△</div></div>
+                  <div class="node" data-hnode="X2">X₂<small>Form</small><div class="v" id="hX2">□</div></div>
+                  <div class="node" data-hnode="X3">X₃<small>Form</small><div class="v" id="hX3">△</div></div>
+                  <div class="node" data-hnode="X4">X₄<small>Form</small><div class="v" id="hX4">△</div></div>
+                </div>
+                <div class="edge-row"><span>↘&nbsp;gleich?</span><span>↘&nbsp;gleich?</span></div>
+                <div class="grow">
+                  <div class="node hi" data-hnode="Y1">Y₁<small>Paar 1 gleich</small><div class="v" id="hY1">FALSE</div></div>
+                  <div class="node hi" data-hnode="Y2">Y₂<small>Paar 2 gleich</small><div class="v" id="hY2">TRUE</div></div>
+                </div>
+                <div class="edge-row"><span>↘&nbsp;gleich?</span></div>
+                <div class="grow">
+                  <div class="node hi" data-hnode="Z">Z<small>Output</small><div class="v" id="hZ">FALSE</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="level low">
+              <div class="tag"><span>Low-Level · Netz</span><span>teal</span></div>
+              <div class="clusters" id="lowClusters"></div>
+              <div class="note-real" style="margin-top:10px">Neuronengruppen Π sind die Alignment-Zellen. Die Werte werden als Zwei-Neuronen-Code [True, False] dargestellt.</div>
+            </div>
+          </div>
+
+          <div class="result-row">
+            <div class="result" id="resHigh">High-Level Z<b>?</b></div>
+            <div class="result" id="resLow">Low-Level Z<b>?</b></div>
+            <div class="result" id="resDelta">Intervention<b>—</b></div>
+            <div class="badge-match" id="matchBadge">wartet</div>
+          </div>
+          <div class="note-real" id="eqNote">Noch keine Intervention ausgeführt. Die Alignment-Zellen sind korrekt zugeordnet.</div>
+        </div>
+      </div>
+      <div class="note-real">Schematische Rekonstruktion des Paper-Beispiels (Hierarchical Equality). Die Low-Level-Darstellung zeigt die Alignment-Zellen explizit; das echte Paper nutzt ein handgebautes bzw. trainiertes 8-8-8-8-2-Netz mit denselben Gruppen. Bei falschem Alignment bricht die Übereinstimmung — das ist der Sinn der Prüfung.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 DREI ZÜGE -->
+<section id="zuege">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Die Zerlegung</div>
+        <h2>Abstraktion ist <em>drei</em> Operationen</h2>
+        <p class="sub">Jede Alignment ⟨Π, π⟩ lässt sich in eine Reihenfolge von drei elementaren Schritten zerlegen. Das ist nicht nur Buchhaltung: Es zeigt, welche Information eine Erklärung bewusst wegwirft.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Vom Netz zum Maximum</h3>
+          <div class="hint">Beispiel aus dem Paper: Ein Low-Level-Modell berechnet max(x₁, x₂) mit drei versteckten Neuronen. Klicke durch die drei Abstraktionsschritte.</div>
+        </div>
+        <div class="readout"><div class="val" id="decStepVal">0/3</div><div class="cap">Schritt</div></div>
+      </div>
+      <canvas id="decompCanvas"></canvas>
+      <div class="steps-row" id="decSteps">
+        <button class="pill active" data-d="0">0 · Low-Level-Modell</button>
+        <button class="pill" data-d="1">1 · Marginalisieren</button>
+        <button class="pill" data-d="2">2 · Variablen mergen</button>
+        <button class="pill" data-d="3">3 · Werte mergen</button>
+      </div>
+      <div class="callout lav" id="decText" style="margin-top:14px"></div>
+      <div class="note-real">Die drei Operationen: <b>Marginalisierung</b> entfernt Variablen (Π⊥). <b>Variable Merge</b> fasst Zellen zu Makrovariablen zusammen. <b>Value Merge</b> vergröbert die Wertemenge. Proposition 43: Jede Alignment ist eine Komposition dieser drei.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 KOORDINATEN -->
+<section id="koordinaten">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Die Freiheit</div>
+        <h2>Polysemantische Neuronen sind<br><em>nur eine schlechte Basis</em></h2>
+        <p class="sub">Ein Neuron trägt oft mehrere Bedeutungen. Das heißt nicht, dass das Modell unlesbar ist — vielleicht sind die Achsen falsch gewählt. Eine bijektive Translation ist ein exakter Koordinatenwechsel: dieselbe Kausalstruktur, anderer Blickwinkel. Die lineare Repräsentationshypothese ist der Spezialfall, in dem Rotationen genügen.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Feature-Koordinatenlabor</h3>
+          <div class="hint">Drehe die Basis (die „Feature-Achsen“). Die Konzeptvektoren bleiben fest. Bei einer guten Basis liegt ein Konzept fast vollständig auf einer Achse — aus einem polysemantischen Gemisch wird ein modulares Feature.</div>
+        </div>
+        <div class="readout"><div class="val" id="rotAngleVal">0°</div><div class="cap">Basisrotation Q</div></div>
+      </div>
+      <canvas id="rotCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="basisRot">Rotation Q</label><input type="range" id="basisRot" min="0" max="180" value="0" step="1"><div class="val-badge" id="basisRotVal">0°</div></div>
+        <button class="btn primary" id="alignFeature">🎯 Achse auf Konzept legen</button>
+        <button class="btn" id="resetRot">Neuronen-Basis</button>
+      </div>
+      <div class="proj-bars">
+        <div class="pbar"><span>Konzept „Gleichheit“ → Achse 1</span><div class="track"><div class="fill" id="proj1"></div></div><span class="n" id="proj1v">—</span></div>
+        <div class="pbar"><span>Konzept „Gleichheit“ → Achse 2</span><div class="track"><div class="fill" id="proj2"></div></div><span class="n" id="proj2v">—</span></div>
+      </div>
+      <div class="callout teal" style="margin-top:16px"><b>Interventionsalgebra = Modularität:</b> Eine Menge von Transformationen, die sich wie Hard Interventions auf neue Variablen verhält (Kommutativität + Left-Annihilativität), macht aus verteilten Richtungen echte, separat ansprechbare Features. Ein Bijective Translation τ macht sie zugänglich, ohne das Modell zu verändern.</div>
+      <div class="note-real">Schematische 2D-Darstellung. Das Paper lässt beliebige bijektive Translationen zu; die lineare Repräsentationshypothese entspricht der Annahme, dass orthogonale Matrizen (Rotationen) ausreichen. Nicht-lineare Fälle (z. B. „Zwiebel“-Repräsentationen) bleiben ausdrücklich möglich.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 WÖRTERBUCH -->
+<section id="woerterbuch">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Die Landkarte der Methoden</div>
+        <h2>Ein <em>Wörterbuch</em> für die ganze Werkzeugkiste</h2>
+        <p class="sub">Der eigentliche Kraftakt: Elf Methodenfamilien — von LIME bis SAE, von Path Patching bis Steering — sind keine getrennten Welten. Jede lässt sich als Spezialfall derselben kausalen Abstraktion lesen. Wähle eine Familie und klicke die Methoden an.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="dict">
+        <div class="fam-list" id="famList"></div>
+        <div class="dict-panel" id="dictPanel"></div>
+      </div>
+      <div class="note-real">Die Zuordnung ist konzeptuell, nicht immer streng wörtlich: Manche Methoden nutzen Approximationen, andere erfüllen die Abstraktion nur unter Zusatzannahmen. Genau diese Präzisierung ist der Beitrag des Papiers. Tabelle 1 im Paper listet die vollständigen Referenzen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">07</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Eine Sprache, kein <em>Orakel</em></h2>
+        <p class="sub">Das Paper liefert kein neues Messgerät und keinen automatischen Erklärungsalgorithmus. Es liefert etwas vielleicht Dauerhafteres: die richtige Frage und das Vokabular, um Antworten zu vergleichen und zu falsifizieren.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="contrast reveal">
+        <h4>Was das Paper schafft</h4>
+        <ul>
+          <li><b>Verallgemeinerung:</b> Kausale Abstraktion über Hard/Soft-Interventionen hinaus zu beliebigen Mechanismen-Transformationen (Interventionals).</li>
+          <li><b>Präzise Begriffe:</b> Polysemantische Neuronen, lineare Repräsentationshypothese, modulare Features und abgestufte Faithfulness werden formal definierbar.</li>
+          <li><b>Einheit:</b> Activation/Path Patching, Causal Mediation, Causal Scrubbing, Concept Erasure, Circuit Analysis, SAEs, DBM, DAS und Steering sprechen plötzlich dieselbe Sprache.</li>
+          <li><b>Ausdruckskraft:</b> Beispiele von hierarchischer Gleichheit bis Bubble Sort mit unendlich vielen Variablen und Zyklen zeigen, wie allgemein das Rahmenwerk ist.</li>
+        </ul>
+      </div>
+      <div class="contrast limit reveal">
+        <h4>Was es nicht leistet</h4>
+        <ul>
+          <li><b>Keine Entdeckung:</b> Es sagt nicht, welche High-Level-Variable oder welches Alignment die richtige Erklärung ist — das bleibt empirische Arbeit.</li>
+          <li><b>Strenge Exaktheit:</b> Exakte Transformation ist ein Alles-oder-nichts-Begriff. Für echte Netze braucht man Approximation — und damit Wahlfreiheit bei Sim, Verteilung und Statistik.</li>
+          <li><b>Metrik-Wahl:</b> Verschiedene zulässige Faithfulness-Metriken können verschiedene Urteile liefern; das Framework macht die Wahl sichtbar, aber nicht automatisch richtig.</li>
+          <li><b>Kontrolle ≠ Erklärung:</b> Steering kann Verhalten manipulieren, ohne dass die Eingriffe Interchange-Interventionen entsprechen. Erfolgreiches Steuern beweist nicht, wie das Modell „denkt“.</li>
+          <li><b>Deterministisch &amp; per-Analyse:</b> Kein Wahrscheinlichkeitsrahmen in dieser Darstellung, keine empirische Benchmark; mehrere gleichermaßen passende Abstraktionen bleiben möglich.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Frage nach der Alignment, nicht nur nach dem Algorithmus</h4><p>Erst die Zuordnung von Low-Level-Gruppen zu High-Level-Variablen macht eine Erklärung prüfbar. Ohne sie bleibt sie eine Geschichte.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Interchange Interventions sind der Goldstandard</h4><p>Basis-Eingabe, Quell-Eingabe, gezielt Werte tauschen: So testet man kontrafaktisches Verhalten statt nur Korrelation.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Verteilte Features brauchen Koordinatenwechsel</h4><p>Interventionals erlauben, erst zu rotieren (oder allgemeiner bijektiv zu übersetzen) und dann ein Feature zu isolieren — der Kern von DAS und SAEs.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Faithfulness ist ein Spektrum</h4><p>Approximate Abstraction erlaubt graduelle Bewertung: Wähle, welche Interventionen dich interessieren und wie du Übereinstimmung misst — und mache diese Wahl transparent.</p></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Nicht jede Geschichte ist eine Erklärung.<br>Aber jede kann man auf Interventionen prüfen.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2301.04709" target="_blank" rel="noopener">Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability</a> (Geiger, Ibeling, Zur, Chaudhary, Chauhan, Huang, Arora, Wu, Goodman, Potts, Icard · 2025).</p>
+    <div class="row">
+      <span>Alle Labore sind didaktische Rekonstruktionen der Paper-Beispiele. Die formalen Aussagen sind im Original exakt; die Visualisierungen sind es nicht.</span>
+      <span><a href="paper_perfect_platonic_proof.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(window.devicePixelRatio||1,2);
+
+  /* progress + reveal */
+  const bar=document.getElementById('progress');
+  function onScroll(){const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HERO: two planes, aligned beams ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0;
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const g=hx.createRadialGradient(HW*0.62,HH*0.5,0,HW*0.62,HH*0.5,Math.min(HW,HH)*0.62);
+    g.addColorStop(0,'rgba(245,200,107,.11)'); g.addColorStop(.42,'rgba(94,234,212,.07)'); g.addColorStop(1,'rgba(7,17,15,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cx=HW*0.63, cy=HH*0.50;
+    const top=[{x:cx-135,y:cy-120},{x:cx-45,y:cy-145},{x:cx+45,y:cy-145},{x:cx+135,y:cy-120},
+               {x:cx-70,y:cy-55},{x:cx+70,y:cy-55},{x:cx,y:cy+5}];
+    const topEdges=[[0,4],[1,4],[2,5],[3,5],[4,6],[5,6],[0,1],[1,2],[2,3]];
+    // low-level grid
+    const low=[];
+    const cols=7, rows=3;
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      low.push({x:cx-105+c*35+Math.sin(r*1.7+c*.6)*6, y:cy+48+r*30+Math.cos(c*.8)*4, r, c});
+    }
+    // low mesh edges
+    hx.lineWidth=1;
+    low.forEach((p,i)=>{
+      low.forEach((q,j)=>{
+        if(j<=i) return;
+        const d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<40){
+          hx.beginPath(); hx.moveTo(p.x,p.y); hx.lineTo(q.x,q.y);
+          hx.strokeStyle='rgba(94,234,212,.075)'; hx.stroke();
+        }
+      });
+    });
+    // top edges
+    topEdges.forEach(([a,b])=>{
+      hx.beginPath(); hx.moveTo(top[a].x,top[a].y); hx.lineTo(top[b].x,top[b].y);
+      hx.strokeStyle='rgba(245,200,107,.22)'; hx.lineWidth=1.2; hx.stroke();
+    });
+    // beams from top layer nodes (4,5,6) to low groups
+    const beamSrc=[4,5,6];
+    let pulse=reduce?0.5:(now*0.00022)%1;
+    beamSrc.forEach((si,k)=>{
+      const src=top[si];
+      low.forEach((p,i)=>{
+        if(p.c===k*2 || p.c===k*2+1){
+          hx.beginPath(); hx.moveTo(src.x,src.y); hx.lineTo(p.x,p.y);
+          hx.strokeStyle='rgba(255,154,118,.07)'; hx.lineWidth=1; hx.stroke();
+        }
+      });
+      // animated pulse down a representative beam
+      const target=low[Math.min(low.length-1,k*cols+3)];
+      const t=(pulse+k*0.27)%1;
+      const px=src.x+(target.x-src.x)*t, py=src.y+(target.y-src.y)*t;
+      hx.beginPath(); hx.arc(px,py,3,0,6.283);
+      hx.fillStyle='rgba(255,154,118,.95)'; hx.shadowColor='rgba(255,154,118,.9)'; hx.shadowBlur=14; hx.fill(); hx.shadowBlur=0;
+    });
+    // top nodes
+    top.forEach((p,i)=>{
+      const isOut=i===6;
+      hx.beginPath(); hx.arc(p.x,p.y,isOut?7:5,0,6.283);
+      hx.fillStyle=isOut?'rgba(245,200,107,.98)':'rgba(245,200,107,.78)';
+      hx.shadowColor='rgba(245,200,107,.8)'; hx.shadowBlur=isOut?22:12; hx.fill(); hx.shadowBlur=0;
+    });
+    // low neurons
+    low.forEach((p,i)=>{
+      const active = reduce ? (i%5===0) : (Math.sin(now*0.0011 + i*0.7 + p.r) > 0.25);
+      hx.beginPath(); hx.arc(p.x,p.y,2.6,0,6.283);
+      hx.fillStyle=active?'rgba(94,234,212,.95)':'rgba(94,234,212,.32)';
+      if(active){ hx.shadowColor='rgba(94,234,212,.9)'; hx.shadowBlur=10; }
+      hx.fill(); hx.shadowBlur=0;
+    });
+    // labels
+    hx.font='600 10px Inter, sans-serif';
+    hx.fillStyle='rgba(245,200,107,.8)'; hx.fillText('HIGH · ALGORITHMUS', cx+150, cy-140);
+    hx.fillStyle='rgba(94,234,212,.8)'; hx.fillText('LOW · NETZWERK', cx+150, cy+110);
+  }
+  initHero(); if(reduce) drawHero(0); else (function loop(t){drawHero(t);requestAnimationFrame(loop);})(0);
+
+  /* ---------- equality lab ---------- */
+  const SHAPES=['△','□','⬠'];
+  let baseIn=[0,1,0,0];   // tri, sq, tri, tri => Y1 F, Y2 T, Z F
+  let srcIn=[0,0,1,1];    // tri, tri, sq, sq => Y1 T, Y2 T, Z T
+  let target='none', alignMode='good', ran=false;
+  function eq(a,b){return a===b;}
+  function highVals(inp){
+    const y1=eq(inp[0],inp[1]), y2=eq(inp[2],inp[3]);
+    return {X:inp.map(i=>SHAPES[i]), Y1:y1, Y2:y2, Z:eq(y1,y2)};
+  }
+  const baseRow=document.getElementById('baseRow'), srcRow=document.getElementById('srcRow');
+  function renderShapeRows(){
+    function row(el, arr, kind){
+      el.innerHTML='';
+      arr.forEach((v,i)=>{
+        const b=document.createElement('button');
+        b.className='shape'; b.innerHTML=SHAPES[v]+'<small>X'+(i+1)+'</small>';
+        b.addEventListener('click',()=>{
+          if(kind==='base') baseIn[i]=(baseIn[i]+1)%3; else srcIn[i]=(srcIn[i]+1)%3;
+          ran=false; renderShapeRows(); resetResult();
+        });
+        el.appendChild(b);
+      });
+    }
+    row(baseRow,baseIn,'base'); row(srcRow,srcIn,'src');
+  }
+  function renderLow(low, injected){
+    // low: object with clusters values
+    const cl=document.getElementById('lowClusters');
+    const defs=[
+      {k:'X1',label:'Π X₁',v:low.X[0],types:'shape'},
+      {k:'X2',label:'Π X₂',v:low.X[1],types:'shape'},
+      {k:'X3',label:'Π X₃',v:low.X[2],types:'shape'},
+      {k:'X4',label:'Π X₄',v:low.X[3],types:'shape'},
+      {k:'Y1',label:'Π Y₁',v:low.Y1,types:'bool'},
+      {k:'Y2',label:'Π Y₂',v:low.Y2,types:'bool'},
+      {k:'Z',label:'Π Z',v:low.Z,types:'bool'}
+    ];
+    cl.innerHTML=defs.map(d=>{
+      let neurons;
+      if(d.types==='shape'){
+        neurons=['△','□','⬠'].map((s,i)=>`<div class="neuron ${s===d.v?'on':''}">${s}</div>`).join('');
+      } else {
+        neurons=`<div class="neuron ${d.v?'on':''}">T</div><div class="neuron ${!d.v?'on':''}">F</div>`;
+      }
+      return `<div class="cluster ${injected===d.k?'inj':''}"><div class="cn"><span>${d.label}</span><span>${injected===d.k?'INJ':''}</span></div><div class="neurons">${neurons}</div></div>`;
+    }).join('');
+    // mark wrong mapping description
+  }
+  function resetResult(){
+    document.getElementById('hX1').textContent=SHAPES[baseIn[0]];
+    document.getElementById('hX2').textContent=SHAPES[baseIn[1]];
+    document.getElementById('hX3').textContent=SHAPES[baseIn[2]];
+    document.getElementById('hX4').textContent=SHAPES[baseIn[3]];
+    const bv=highVals(baseIn);
+    document.getElementById('hY1').textContent=bv.Y1?'TRUE':'FALSE';
+    document.getElementById('hY2').textContent=bv.Y2?'TRUE':'FALSE';
+    document.getElementById('hZ').textContent=bv.Z?'TRUE':'FALSE';
+    document.getElementById('hY1').className='v '+(bv.Y1?'t':'f');
+    document.getElementById('hY2').className='v '+(bv.Y2?'t':'f');
+    document.getElementById('hZ').className='v '+(bv.Z?'t':'f');
+    document.querySelectorAll('.node').forEach(n=>n.classList.remove('inj'));
+    renderLow(bv,null);
+    document.getElementById('resHigh').innerHTML='High-Level Z<b>—</b>';
+    document.getElementById('resLow').innerHTML='Low-Level Z<b>—</b>';
+    document.getElementById('resDelta').innerHTML='Intervention<b>—</b>';
+    const badge=document.getElementById('matchBadge'); badge.textContent='wartet'; badge.className='badge-match';
+    document.getElementById('eqNote').textContent=alignMode==='good'
+      ? 'Noch keine Intervention ausgeführt. Die Alignment-Zellen sind korrekt zugeordnet.'
+      : 'Achtung: Das Alignment ist absichtlich vertauscht (Y₁ ↔ Y₂). Prüfe, ob die Ebenen noch übereinstimmen.';
+  }
+  function runInterchange(){
+    ran=true;
+    const bv=highVals(baseIn), sv=highVals(srcIn);
+    // high-level intervention
+    let h={...bv};
+    if(target==='Y1') h.Y1=sv.Y1;
+    if(target==='Y2') h.Y2=sv.Y2;
+    if(target==='Z') h.Z=sv.Z;
+    if(target==='Y1'||target==='Y2') h.Z=eq(h.Y1,h.Y2);
+    // low-level intervention: aligned cluster mapping
+    let l={...bv};
+    let lowTarget=target;
+    if(alignMode==='bad'){
+      if(target==='Y1') lowTarget='Y2';
+      else if(target==='Y2') lowTarget='Y1';
+    }
+    if(lowTarget==='Y1') l.Y1=sv.Y1;
+    if(lowTarget==='Y2') l.Y2=sv.Y2;
+    if(lowTarget==='Z') l.Z=sv.Z;
+    if(lowTarget==='Y1'||lowTarget==='Y2') l.Z=eq(l.Y1,l.Y2);
+
+    // render high graph
+    document.getElementById('hX1').textContent=SHAPES[baseIn[0]];
+    document.getElementById('hX2').textContent=SHAPES[baseIn[1]];
+    document.getElementById('hX3').textContent=SHAPES[baseIn[2]];
+    document.getElementById('hX4').textContent=SHAPES[baseIn[3]];
+    document.getElementById('hY1').textContent=h.Y1?'TRUE':'FALSE';
+    document.getElementById('hY2').textContent=h.Y2?'TRUE':'FALSE';
+    document.getElementById('hZ').textContent=h.Z?'TRUE':'FALSE';
+    ['Y1','Y2','Z'].forEach(k=>{
+      const el=document.getElementById('h'+k); el.className='v '+((k==='Z'?h.Z:h[k])?'t':'f');
+    });
+    document.querySelectorAll('.node').forEach(n=>n.classList.remove('inj'));
+    if(target!=='none'){ const n=document.querySelector(`[data-hnode="${target}"]`); if(n) n.classList.add('inj'); }
+
+    renderLow(l, target==='none'?null:lowTarget);
+
+    const ok = h.Z===l.Z;
+    document.getElementById('resHigh').innerHTML='High-Level Z<b>'+(h.Z?'TRUE':'FALSE')+'</b>';
+    document.getElementById('resLow').innerHTML='Low-Level Z<b>'+(l.Z?'TRUE':'FALSE')+'</b>';
+    const delta = target==='none' ? 'keine' : (target+' ← '+((target==='Z')?sv.Z:(target==='Y1'?sv.Y1:sv.Y2)?'TRUE':'FALSE'));
+    document.getElementById('resDelta').innerHTML='Intervention<b>'+delta+'</b>';
+    const badge=document.getElementById('matchBadge');
+    badge.textContent=ok?'IIA ✓ MATCH':'✗ MISMATCH';
+    badge.className='badge-match '+(ok?'ok':'bad');
+    const note=document.getElementById('eqNote');
+    if(ok){
+      note.innerHTML='<strong style="color:var(--lime)">Übereinstimmung:</strong> Beide Ebenen liefern unter derselben Intervention dasselbe Ergebnis. Die Intervention „kommutiert“ mit der Abstraktion — genau das fordert die Exact-Transformation-Definition.';
+    } else {
+      note.innerHTML='<strong style="color:var(--coral)">Bruch:</strong> Das Alignment passt nicht zur Intervention. High-Level setzt '+(target)+', Low-Level aber wurde an einer anderen Zelle verändert. Ein solcher Mismatch ist ein Falsifikationssignal für die behauptete Abstraktion.';
+    }
+    // animate injected pulse
+    if(!reduce){
+      document.querySelectorAll('.node.inj,.cluster.inj').forEach(el=>{
+        el.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+      });
+    }
+  }
+  document.getElementById('targetPills').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#targetPills .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); target=b.dataset.target;
+    if(!ran) resetResult(); else runInterchange();
+  });
+  document.getElementById('alignToggle').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#alignToggle .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); alignMode=b.dataset.align;
+    if(ran) runInterchange(); else resetResult();
+  });
+  document.getElementById('runInterchange').addEventListener('click',runInterchange);
+  document.getElementById('randomInputs').addEventListener('click',()=>{
+    baseIn=Array.from({length:4},()=>Math.floor(Math.random()*3));
+    srcIn=Array.from({length:4},()=>Math.floor(Math.random()*3));
+    ran=false; renderShapeRows(); resetResult();
+    // run after short delay for delight
+    setTimeout(runInterchange,180);
+  });
+  renderShapeRows(); resetResult();
+
+  /* ---------- decomposition canvas ---------- */
+  const dc=document.getElementById('decompCanvas'), dx=dc.getContext('2d');
+  let DW=0,DH=0, decStep=0;
+  const decTexts=[
+    '<b>0 · Low-Level:</b> X₁ und X₂ sind die Eingaben. Drei Neuronen berechnen Y₁ = ReLU(x₁−x₂), Y₂ = ReLU(x₂−x₁), Y₃ = x₁+x₂. Dann ist Z = ½(y₁+y₂+y₃). Nur eines von Y₁,Y₂ ist positiv — der Rest trägt das Maximum.',
+    '<b>1 · Marginalisieren:</b> Y₃ wird in Π⊥ geworfen und vergessen. Seine Aufgabe wandert in die Mechanismen der Nachbarn: Z = ½(y₁+y₂+x₁+x₂). Der High-Level-Algorithmus braucht Y₃ nicht.',
+    '<b>2 · Variablen mergen:</b> Y₁ und Y₂ werden zu einer Makrovariable Y* = [ReLU(x₁−x₂), ReLU(x₂−x₁)]. Die Kausalstruktur bleibt erhalten, aber aus zwei Neuronen wird ein Feature.',
+    '<b>3 · Werte mergen:</b> Die kontinuierlichen Werte von Y* werden auf {0,1} vergröbert: „Ist x₁ ≥ x₂?“ Jetzt ist Z = y*·x₁ + (1−y*)·x₂ — die lesbare High-Level-Regel max(x₁,x₂).'
+  ];
+  const decNodes={
+    0:[{id:'X1',x:.18,y:.30,label:'X₁'},{id:'X2',x:.18,y:.70,label:'X₂'},
+       {id:'Y1',x:.44,y:.22,label:'Y₁'},{id:'Y2',x:.44,y:.50,label:'Y₂'},{id:'Y3',x:.44,y:.78,label:'Y₃'},
+       {id:'Z',x:.74,y:.50,label:'Z'}],
+    1:[{id:'X1',x:.18,y:.30,label:'X₁'},{id:'X2',x:.18,y:.70,label:'X₂'},
+       {id:'Y1',x:.44,y:.29,label:'Y₁'},{id:'Y2',x:.44,y:.65,label:'Y₂'},
+       {id:'Z',x:.74,y:.50,label:'Z'}],
+    2:[{id:'X1',x:.18,y:.30,label:'X₁'},{id:'X2',x:.18,y:.70,label:'X₂'},
+       {id:'Y*',x:.45,y:.50,label:'Y*',w:78},
+       {id:'Z',x:.74,y:.50,label:'Z'}],
+    3:[{id:'X1',x:.18,y:.30,label:'X₁'},{id:'X2',x:.18,y:.70,label:'X₂'},
+       {id:'Y*',x:.45,y:.50,label:'Y* ∈ {0,1}',w:100},
+       {id:'Z',x:.76,y:.50,label:'max'}]
+  };
+  const decEdges={
+    0:[['X1','Y1'],['X1','Y3'],['X2','Y2'],['X2','Y3'],['Y1','Z'],['Y2','Z'],['Y3','Z']],
+    1:[['X1','Y1'],['X2','Y2'],['X1','Z'],['X2','Z'],['Y1','Z'],['Y2','Z']],
+    2:[['X1','Y*'],['X2','Y*'],['Y*','Z'],['X1','Z'],['X2','Z']],
+    3:[['X1','Y*'],['X2','Y*'],['Y*','Z']]
+  };
+  function initDec(){
+    DW=dc.clientWidth; DH=dc.clientHeight;
+    dc.width=DW*dpr; dc.height=DH*dpr; dx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawDec(){
+    if(!DW) return;
+    dx.clearRect(0,0,DW,DH);
+    const nodes=decNodes[decStep].map(n=>({...n, px:n.x*DW, py:n.y*DH}));
+    const map=Object.fromEntries(nodes.map(n=>[n.id,n]));
+    const padX=70,padY=26;
+    // remap x to safe area
+    nodes.forEach(n=>{ n.px = padX + n.x*(DW-padX*2); n.py = padY + n.y*(DH-padY*2); });
+    // edges
+    decEdges[decStep].forEach(([a,b])=>{
+      if(!map[a]||!map[b]) return;
+      dx.beginPath(); dx.moveTo(map[a].px,map[a].py); dx.lineTo(map[b].px,map[b].py);
+      dx.strokeStyle='rgba(255,255,255,.14)'; dx.lineWidth=1.4; dx.stroke();
+    });
+    // nodes
+    nodes.forEach(n=>{
+      const w=n.w||62, h=40;
+      dx.beginPath(); dx.roundRect(n.px-w/2,n.py-h/2,w,h,12);
+      const hi = n.id==='Y*' || n.id==='Z';
+      dx.fillStyle = hi?'rgba(245,200,107,.13)':'rgba(94,234,212,.08)';
+      dx.fill();
+      dx.strokeStyle = hi?'rgba(245,200,107,.5)':'rgba(94,234,212,.35)'; dx.lineWidth=1.2; dx.stroke();
+      dx.fillStyle='#eef6f2'; dx.font='600 14px Fraunces, Georgia, serif'; dx.textAlign='center'; dx.textBaseline='middle';
+      dx.fillText(n.label,n.px,n.py+1);
+      dx.textAlign='left'; dx.textBaseline='alphabetic';
+    });
+    // little plus signs / animation markers
+    if(decStep===0){
+      dx.fillStyle='rgba(255,154,118,.7)'; dx.font='500 10px Inter, sans-serif';
+      dx.fillText('3 versteckte Neuronen', DW*0.44-52, DH*0.13);
+    }
+    if(decStep===1){
+      dx.fillStyle='rgba(255,154,118,.7)'; dx.fillText('Y₃ vergessen · Kante X→Z direkt', DW*0.40, DH*0.13);
+    }
+    if(decStep===2){
+      dx.fillStyle='rgba(255,154,118,.7)'; dx.fillText('{Y₁,Y₂} → Y*', DW*0.42, DH*0.13);
+    }
+    if(decStep===3){
+      dx.fillStyle='rgba(255,154,118,.7)'; dx.fillText('Werte {0,1} · lesbare Regel', DW*0.42, DH*0.13);
+    }
+  }
+  function setDecStep(s){
+    decStep=s;
+    document.querySelectorAll('#decSteps .pill').forEach(p=>p.classList.toggle('active',+p.dataset.d===s));
+    document.getElementById('decStepVal').textContent=s+'/3';
+    document.getElementById('decText').innerHTML=decTexts[s];
+    drawDec();
+  }
+  document.getElementById('decSteps').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return; setDecStep(+b.dataset.d);
+  });
+  initDec(); setDecStep(0);
+
+  /* ---------- rotation lab ---------- */
+  const rc=document.getElementById('rotCanvas'), rx=rc.getContext('2d');
+  let RW=0,RH=0, basisDeg=0, animRot=null;
+  const concept={deg:32,color:'245,200,107',name:'Gleichheit'}; // target concept
+  const concept2={deg:96,color:'184,166,255',name:'Struktur'};
+  const rotAngleVal=document.getElementById('rotAngleVal'), basisRot=document.getElementById('basisRot'), basisRotVal=document.getElementById('basisRotVal'),
+        proj1=document.getElementById('proj1'), proj2=document.getElementById('proj2'), proj1v=document.getElementById('proj1v'), proj2v=document.getElementById('proj2v');
+  function initRot(){
+    RW=rc.clientWidth; RH=rc.clientHeight;
+    rc.width=RW*dpr; rc.height=RH*dpr; rx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawRot(){
+    if(!RW) return;
+    rx.clearRect(0,0,RW,RH);
+    const cx=RW*0.5, cy=RH*0.5, R=Math.min(RW,RH)*0.33;
+    const rad=Math.PI/180;
+    // grid circles
+    [0.35,0.7,1].forEach(f=>{
+      rx.beginPath(); rx.arc(cx,cy,R*f,0,6.283); rx.strokeStyle='rgba(255,255,255,.06)'; rx.lineWidth=1; rx.stroke();
+    });
+    rx.beginPath(); rx.moveTo(cx-R*1.15,cy); rx.lineTo(cx+R*1.15,cy); rx.strokeStyle='rgba(255,255,255,.04)'; rx.stroke();
+    rx.beginPath(); rx.moveTo(cx,cy-R*1.15); rx.lineTo(cx,cy+R*1.15); rx.strokeStyle='rgba(255,255,255,.04)'; rx.stroke();
+
+    const th=basisDeg*rad;
+    function vec(deg){ return {x:cx+Math.cos(deg*rad)*R, y:cy-Math.sin(deg*rad)*R}; }
+    // neuron basis (faint)
+    const e1={x:cx+R,y:cy}, e2={x:cx,y:cy-R};
+    function arrow(a,b,color,width,label,dash){
+      rx.beginPath(); rx.moveTo(a.x,a.y); rx.lineTo(b.x,b.y);
+      rx.strokeStyle=color; rx.lineWidth=width; if(dash) rx.setLineDash(dash); rx.stroke(); rx.setLineDash([]);
+      // arrowhead
+      const ang=Math.atan2(b.y-a.y,b.x-a.x);
+      rx.beginPath(); rx.moveTo(b.x,b.y);
+      rx.lineTo(b.x-9*Math.cos(ang-0.38), b.y-9*Math.sin(ang-0.38));
+      rx.lineTo(b.x-9*Math.cos(ang+0.38), b.y-9*Math.sin(ang+0.38));
+      rx.closePath(); rx.fillStyle=color; rx.fill();
+      if(label){
+        rx.fillStyle=color; rx.font='600 11px Inter, sans-serif';
+        rx.fillText(label, b.x+8, b.y-8);
+      }
+    }
+    // neuron axes faint
+    arrow({x:cx,y:cy}, e1, 'rgba(255,255,255,.15)', 1.2, 'Neuron 1', [4,4]);
+    arrow({x:cx,y:cy}, e2, 'rgba(255,255,255,.15)', 1.2, 'Neuron 2', [4,4]);
+    // concept vectors fixed
+    const c1=vec(concept.deg), c2=vec(concept2.deg);
+    arrow({x:cx,y:cy}, c1, 'rgba(245,200,107,.95)', 2.6, concept.name);
+    arrow({x:cx,y:cy}, c2, 'rgba(184,166,255,.75)', 2.0, concept2.name);
+    // rotated basis
+    const a1=vec(basisDeg), a2=vec(basisDeg+90);
+    arrow({x:cx,y:cy}, a1, 'rgba(94,234,212,.95)', 2.4, 'Achse 1');
+    arrow({x:cx,y:cy}, a2, 'rgba(255,154,118,.95)', 2.4, 'Achse 2');
+    // projection of concept onto basis axes
+    const phi=basisDeg*rad;
+    const u1={x:Math.cos(phi),y:-Math.sin(phi)}, u2={x:Math.cos(phi+Math.PI/2),y:-Math.sin(phi+Math.PI/2)};
+    const v1={x:Math.cos(concept.deg*rad),y:-Math.sin(concept.deg*rad)};
+    const d1=Math.abs(v1.x*u1.x+v1.y*u1.y), d2=Math.abs(v1.x*u2.x+v1.y*u2.y);
+    // draw projections
+    const proj1Pt={x:cx+u1.x*d1*R,y:cy+u1.y*d1*R}, proj2Pt={x:cx+u2.x*d2*R,y:cy+u2.y*d2*R};
+    rx.beginPath(); rx.moveTo(c1.x,c1.y); rx.lineTo(proj1Pt.x,proj1Pt.y); rx.strokeStyle='rgba(245,200,107,.35)'; rx.setLineDash([3,4]); rx.lineWidth=1; rx.stroke(); rx.setLineDash([]);
+    rx.beginPath(); rx.moveTo(c1.x,c1.y); rx.lineTo(proj2Pt.x,proj2Pt.y); rx.strokeStyle='rgba(245,200,107,.25)'; rx.setLineDash([3,4]); rx.lineWidth=1; rx.stroke(); rx.setLineDash([]);
+
+    // readouts
+    rotAngleVal.textContent=Math.round(basisDeg)+'°';
+    basisRot.value=basisDeg; basisRotVal.textContent=Math.round(basisDeg)+'°';
+    proj1.style.width=(d1*100)+'%'; proj2.style.width=(d2*100)+'%';
+    proj1v.textContent=d1.toFixed(2); proj2v.textContent=d2.toFixed(2);
+    proj1.style.background = d1>0.95?'linear-gradient(90deg,var(--lime),var(--teal))':'linear-gradient(90deg,var(--gold),var(--coral))';
+  }
+  function setBasis(v){ basisDeg=Math.max(0,Math.min(180,v)); drawRot(); }
+  basisRot.addEventListener('input',e=>{ if(animRot) cancelAnimationFrame(animRot); setBasis(+e.target.value); });
+  function animateBasisTo(target){
+    if(animRot) cancelAnimationFrame(animRot);
+    let start=performance.now(), from=basisDeg;
+    // choose nearest equivalent angle mod 180
+    let tgt=target;
+    while(tgt-from>90) tgt-=180;
+    while(tgt-from<-90) tgt+=180;
+    tgt=Math.max(0,Math.min(180,tgt));
+    function tick(t){
+      const p=Math.min(1,(t-start)/600), e=1-Math.pow(1-p,3);
+      basisDeg=from+(tgt-from)*e; drawRot();
+      if(p<1) animRot=requestAnimationFrame(tick); else animRot=null;
+    }
+    animRot=requestAnimationFrame(tick);
+  }
+  document.getElementById('alignFeature').addEventListener('click',()=>animateBasisTo(concept.deg));
+  document.getElementById('resetRot').addEventListener('click',()=>animateBasisTo(0));
+  initRot(); drawRot();
+
+  /* ---------- dictionary ---------- */
+  const families=[
+    {id:'behavior',name:'Verhalten',sub:'2-Variablen-Kette',tpl:'X ⟶ Y  (Input → Output)',
+     blurb:'Nur Ein- und Ausgabe werden als kausale Variablen modelliert. Kein Anspruch auf interne Mechanismen — höchstens ein Test lokaler Verhaltensnähe.',
+     methods:[
+       {n:'LIME',d:'Lernt ein interpretierbares Surrogat, das das Modell lokal approximiert. Als Abstraktion: Übereinstimmung von Input-Output-Verhalten in einer Umgebung — ohne Verbindung zu internen kausalen Dynamiken.',map:'Approximate Abstraction · lokale 2-Variablen-Kette'},
+       {n:'Integrated Gradients',d:'Kann als Berechnung einzelner Quell-Interventionen bzw. kausaler Effekte gelesen werden; Feature-Attribution entlang eines Pfads von Baseline zu Input.',map:'Single-Source-Intervention · 2-Variablen-Kette'},
+       {n:'Real-World Concepts',d:'Schätzt den kausalen Effekt eines realen Konzepts auf das Modellverhalten, typischerweise via Intervention auf das Konzept.',map:'Kausaler Effekt · 2-Variablen-Kette'}
+     ]},
+    {id:'patching',name:'Patching',sub:'Interchange-Interventionen',tpl:'X ⟶ Z ⟶ Y  ·  oder rekursiv entlang eines Pfads',
+     blurb:'Der Kern: Auf der Basis-Eingabe laufen lassen und gezielt Werte einsetzen, die von einer Quell-Eingabe stammen. So testet man, ob eine Komponente den kausalen Unterschied macht.',
+     methods:[
+       {n:'Activation Patching',d:'Oberbegriff für Eingriffe in versteckte Vektoren. Oft ein Interchange Intervention — aber der Begriff wird in der Literatur auch für Ablationen oder beliebige Transformationen benutzt.',map:'Sammlung · meist Interchange Interventions'},
+       {n:'Causal Mediation',d:'Zerlegt den Effekt von X auf Y in total, direkt und indirekt durch Mediator Z. Ein Mediator ist vollständig, wenn der indirekte Effekt dem Gesamteffekt entspricht und keine direkte Kante bleibt.',map:'Abstraktion durch 3-Variablen-Kette X→Z→Y'},
+       {n:'Path Patching',d:'Zielt auf Verbindungen/Pfade statt auf einzelne Knoten: Sender-Werte aus Quelle werden an Empfänger weitergegeben, während bestimmte andere Variablen auf Basis-Werten eingefroren bleiben.',map:'Rekursive Interchange Interventions'},
+       {n:'Causal Tracing',d:'Störungs-/Wiederherstellungs-Analyse (z. B. Rauschen einfügen, dann Aktivierungen restaurieren). Als Abstraktion verwandt mit Interchange- und Ablationsanalysen.',map:'Interchange-/Ablations-Familie'}
+     ]},
+    {id:'ablation',name:'Ablation',sub:'3-Variablen-Collider',tpl:'X ⟶ Y ⟵ Z   (Z = abgeschnitten / entfernt?)',
+     blurb:'Ein binärer Schalter Z sagt, ob ein Teil des Modells entfernt oder ersetzt wurde. Geprüft wird, ob das Verhalten dann genau so degradiert, wie die High-Level-Hypothese vorhersagt.',
+     methods:[
+       {n:'Concept Erasure',d:'Ablation einer versteckten Repräsentation, um ein Konzept zu entfernen. Erfolgreich, wenn die vorhergesagte degradierte Fähigkeit eintritt, ohne andere Verhaltensweisen zu zerstören.',map:'Abstraktion durch 3-Variablen-Collider X→Y←Z'},
+       {n:'Sub-Circuit Analysis',d:'Entfernt alle Verbindungen außerhalb eines Kandidaten-Circuits und prüft, ob die Ziel-Fähigkeit erhalten bleibt. Minimaler Circuit = sufficient für das Verhalten.',map:'Abstraktion durch 3-Variablen-Collider'},
+       {n:'Causal Scrubbing',d:'Rekursives Resampling von Aktivierungen; das High-Level-Modell wählt Quell-Eingaben, die auf einer High-Level-Variable übereinstimmen. Faithfulness = Anteil erhaltener Performance.',map:'Approximate Abstraction · 3-Variablen-Collider (Performance-Anteil)'}
+     ]},
+    {id:'features',name:'Modulare Features',sub:'Bijektive Translation',tpl:'τ : V → V*  ·  Koordinatenwechsel, gleiche Kausalstruktur',
+     blurb:'Aktivierungen in ein neues Koordinatensystem übersetzen, in dem Konzepte modular und einzeln ansprechbar sind. Danach werden die gelernten Features mit High-Level-Variablen ausgerichtet.',
+     methods:[
+       {n:'PCA',d:'Dreht die Aktivierungen in die Hauptkomponenten-Basis. Ein orthogonales (bijektives) τ; die Komponenten sind Kandidaten für Konzepte.',map:'Bijektive Translation · Rotation'},
+       {n:'Sparse Autoencoder',d:'Lernt Encoder und Decoder mit Sparsamkeitsdruck. Bei perfekter Rekonstruktion sind sie zueinander inverse bijektive Translationen; in der Praxis ist es eine Approximation.',map:'Ungefähre bijektive Translation · sparse Feature-Basis'},
+       {n:'Probes',d:'Ein linearer Probe projiziert auf den Rowspace der gelernten Gewichte. Das kann ein Konzept lokalisieren, beweist aber nicht, dass es kausal genutzt wird — erst Interchange-Interventionen zeigen das.',map:'Bijektive Translation · Projektion auf Rowspace'},
+       {n:'Differential Binary Mask',d:'Wählt mit einem differentiellen binären Maskierungsziel eine Teilmenge von Features aus, die zu einer High-Level-Variable passt; Annahmen über die Interventionswirkung.',map:'Feature-Selektion · interventionsbasiertes Alignment'},
+       {n:'Distributed Alignment Search',d:'Optimiert eine orthogonale Matrix Q, sodass verteilte Unterräume von H mit High-Level-Variablen übereinstimmen — mit verteilten Interchange-Interventionen als Loss. Das Paradebeispiel für Interventionals.',map:'Optimierte bijektive Translation + Distributed Interchange Interventions'}
+     ]},
+    {id:'steer',name:'Steuern & Lehren',sub:'Kontrolle vs. Erklärung',tpl:'Intervention auf versteckte Vektoren · Loss/Architektur mit Alignment-Ziel',
+     blurb:'Man kann ein Modell auch steuern oder gleich interpretierbarer trainieren. Beides gehört zur Familie, ist aber nicht dasselbe wie eine kausale Erklärung seines internen Algorithmus.',
+     methods:[
+       {n:'Activation Steering',d:'Addiert gelernte Steuerungsvektoren zu versteckten Zuständen. Das kann Verhalten gezielt ändern — aber die Eingriffe müssen keine Interchange-Interventionen sein (auch Off-Distribution oder konstante Vektoren).',map:'Interventionals auf Steuerungs-Interventionen · Kontrolle ≠ Erklärung'},
+       {n:'Interpretable Training',d:'Architektur-Bottlenecks oder Interchange-Intervention-Loss zwingen Konzepte in bestimmte Komponenten. Aktive Forschung; noch keine SOTA-Modelle, die um Interpretierbarkeit herum gebaut sind.',map:'Trainingsziel auf Alignment ⟨Π,π⟩'}
+     ]}
+  ];
+  let curFam=0, curMethod=0;
+  const famList=document.getElementById('famList'), dictPanel=document.getElementById('dictPanel');
+  function renderDict(){
+    famList.innerHTML=families.map((f,i)=>`<button class="fam ${i===curFam?'active':''}" data-f="${i}"><b>${f.name}</b>${f.sub}</button>`).join('');
+    const f=families[curFam];
+    const m=f.methods[curMethod];
+    dictPanel.innerHTML=`
+      <div class="mini">${f.sub}</div>
+      <h3>${f.name}</h3>
+      <div class="tpl">${f.tpl}</div>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px">${f.blurb}</p>
+      <div class="method-chips">${f.methods.map((x,i)=>`<button class="mchip ${i===curMethod?'active':''}" data-m="${i}">${x.n}</button>`).join('')}</div>
+      <div class="mdetail">
+        <h4>${m.n}</h4>
+        <p>${m.d}</p>
+        <div class="map">${m.map}</div>
+      </div>`;
+  }
+  famList.addEventListener('click',e=>{
+    const b=e.target.closest('.fam'); if(!b) return;
+    curFam=+b.dataset.f; curMethod=0; renderDict();
+  });
+  dictPanel.addEventListener('click',e=>{
+    const b=e.target.closest('.mchip'); if(!b) return;
+    curMethod=+b.dataset.m; renderDict();
+  });
+  renderDict();
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initDec(); drawDec();
+      initRot(); drawRot();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>

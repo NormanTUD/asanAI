@@ -213,6 +213,18 @@ def open_feature_migration(driver: webdriver.Chrome) -> None:
         "return !!(e && e.getBoundingClientRect().height > 20);",
         30,
     )
+    driver.execute_script(
+        "const e=document.getElementById('unified-layer-1-feature-arrows');"
+        "if (e) e.scrollIntoView({block: 'center'});"
+    )
+    wait_until(
+        driver,
+        "const e=document.getElementById('unified-layer-1-feature-arrows');"
+        "if (!e) return false;"
+        "const r=e.getBoundingClientRect();"
+        "return r.height > 20 && r.bottom > 0 && r.top < (window.innerHeight || 0);",
+        30,
+    )
 
 
 def set_camera(driver: webdriver.Chrome, plot_id: str) -> None:

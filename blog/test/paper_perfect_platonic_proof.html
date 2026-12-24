@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfectly Platonic — Warum SGD heimlich dieselbe Welt baut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#050714; --bg2:#0a0d22; --panel:rgba(18,22,48,.62); --line:rgba(255,255,255,.10);
+  --ink:#eef2ff; --muted:#9aa5c8; --dim:#687394;
+  --blue:#7dd3fc; --violet:#c084fc; --pink:#f472b6; --lime:#bef264; --amber:#fbbf24;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(125,211,252,.3)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));box-shadow:0 0 18px rgba(125,211,252,.7)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 14px var(--blue);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--blue)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 58% 50%,transparent 0%,rgba(5,7,20,.35) 50%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);border:1px solid rgba(125,211,252,.28);background:rgba(125,211,252,.07);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,8.6vw,116px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:900px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--blue) 5%,var(--violet) 50%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(192,132,252,.25))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#c4cbe6;max-width:620px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--blue),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--blue);border:1px solid rgba(125,211,252,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:880px}
+h2 em{font-style:italic;color:var(--blue);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:700px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(24,28,60,.74),rgba(10,12,28,.74));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(125,211,252,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#06101a;background:var(--blue);border-color:var(--blue);font-weight:600;box-shadow:0 0 24px rgba(125,211,252,.30)}
+.callout{border-left:2px solid var(--blue);padding:14px 18px;background:rgba(125,211,252,.055);border-radius:0 14px 14px 0;color:#cfd8ee;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--blue)}
+.callout.violet{border-color:var(--violet);background:rgba(192,132,252,.06)} .callout.violet b{color:var(--violet)}
+.callout.pink{border-color:var(--pink);background:rgba(244,114,182,.06)} .callout.pink b{color:var(--pink)}
+.callout.lime{border-color:var(--lime);background:rgba(190,242,100,.055)} .callout.lime b{color:var(--lime)}
+.callout.amber{border-color:var(--amber);background:rgba(251,191,36,.06)} .callout.amber b{color:var(--amber)}
+.lab{background:linear-gradient(160deg,rgba(18,22,50,.84),rgba(8,10,24,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:480px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:44px;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(125,211,252,.35)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:18px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blue);cursor:grab;box-shadow:0 0 0 5px rgba(125,211,252,.15),0 0 18px rgba(125,211,252,.6)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--blue);cursor:grab;box-shadow:0 0 0 5px rgba(125,211,252,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);color:#06101a;border-color:var(--blue);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(16px,2vw,21px);line-height:1.7;color:#e9eeff}
+.formula .boxed{display:inline-block;border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+.formula sub, .formula sup{font-size:.62em}
+/* hero */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:14%;z-index:5;background:rgba(9,12,30,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:290px}
+.eq-float .eq{font-family:var(--serif);font-size:20px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* edln stage */
+.edln-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;margin-top:20px}
+.net{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:96px;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);margin-top:12px}
+.mat{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;font-family:var(--serif);font-size:15px;border:1px solid var(--line);transition:.4s;position:relative}
+.mat.frozen{border-style:dashed;color:var(--dim);background:rgba(255,255,255,.02)}
+.mat.train{color:#e6fbff;background:linear-gradient(150deg,rgba(125,211,252,.30),rgba(125,211,252,.06));border-color:rgba(125,211,252,.5)}
+.net.b .mat.train{color:#ffe9f6;background:linear-gradient(150deg,rgba(244,114,182,.28),rgba(244,114,182,.05));border-color:rgba(244,114,182,.5)}
+.mat.pulse{animation:matpulse 1.4s ease-in-out infinite}
+@keyframes matpulse{50%{box-shadow:0 0 24px currentColor;transform:translateY(-3px)}}
+.net-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.arrow-mini{color:var(--dim)}
+.matrix-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:10px}
+.matrix-grid .cell{height:13px;border-radius:3px;background:rgba(255,255,255,.06);transition:.5s}
+.matrix-grid .cell.on{background:linear-gradient(140deg,var(--blue),var(--violet))}
+/* cka canvas */
+#ckaCanvas{width:100%;height:400px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 40%,rgba(34,40,84,.34),rgba(5,8,20,.6));border:1px solid rgba(255,255,255,.06)}
+/* entropy lab */
+#entropyCanvas{width:100%;height:330px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(34,40,84,.32),rgba(5,8,20,.6));border:1px solid rgba(255,255,255,.06)}
+.sym-box{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
+.sym-mat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:center;background:rgba(255,255,255,.025);font-family:var(--serif);font-size:18px;transition:.3s}
+.sym-mat small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.sym-mat.hot{border-color:rgba(125,211,252,.45);background:rgba(125,211,252,.07);box-shadow:0 0 30px rgba(125,211,252,.08)}
+.balance-bars{display:grid;gap:10px;margin-top:16px}
+.bbar{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.bbar .track{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bbar .fill{height:100%;border-radius:99px;transition:width .25s}
+.bbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.status{border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)}
+.status b{color:var(--ink)}
+.status.ok{border-color:rgba(190,242,100,.32);background:rgba(190,242,100,.05)}
+/* proof stepper */
+.stepper{display:grid;grid-template-columns:250px 1fr;gap:24px;margin-top:10px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.stepbtn{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);padding:13px 15px;border-radius:14px;cursor:pointer;transition:.3s;font-size:13px;display:flex;gap:10px;align-items:center}
+.stepbtn .sn{font-family:var(--serif);font-size:18px;color:var(--dim)}
+.stepbtn:hover{border-color:rgba(255,255,255,.28);color:var(--ink)}
+.stepbtn.active{border-color:var(--blue);background:rgba(125,211,252,.09);color:var(--ink);box-shadow:0 0 28px rgba(125,211,252,.08)}
+.stepbtn.active .sn{color:var(--blue)}
+.step-panel{min-height:360px;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);background:rgba(255,255,255,.022);display:none;animation:fadein .45s ease}
+.step-panel.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step-panel h3{font-family:var(--serif);font-size:26px;margin-bottom:10px}
+.step-panel p{color:var(--muted);font-size:14.5px;margin-bottom:14px}
+.step-panel .take{border-left:2px solid var(--lime);padding:10px 14px;background:rgba(190,242,100,.05);border-radius:0 12px 12px 0;font-size:13.5px;color:#dbe6c9;margin-top:14px}
+/* breakers */
+.breaker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.breaker{position:relative;text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border-radius:18px;padding:18px;cursor:pointer;transition:.3s;color:inherit;overflow:hidden}
+.breaker:hover{border-color:rgba(255,255,255,.3);transform:translateY(-3px)}
+.breaker.active{border-color:var(--pink);background:rgba(244,114,182,.07);box-shadow:0 0 36px rgba(244,114,182,.10)}
+.breaker .ico{font-size:22px;margin-bottom:8px;display:block}
+.breaker h4{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:4px}
+.breaker p{font-size:12.5px;color:var(--muted)}
+.breaker .seal{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);padding:3px 7px;border-radius:99px}
+.breaker.active .seal{color:var(--pink);border-color:rgba(244,114,182,.4)}
+.break-detail{margin-top:18px;border:1px solid rgba(244,114,182,.25);border-radius:20px;padding:clamp(18px,2.2vw,26px);background:linear-gradient(150deg,rgba(50,20,48,.35),rgba(10,12,28,.5));min-height:190px}
+.break-detail h3{font-family:var(--serif);font-size:25px;margin-bottom:4px}
+.break-detail .lead{font-size:13px;color:var(--dim);margin-bottom:12px}
+.bd-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bd-col h5{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);margin-bottom:6px}
+.bd-col p,.bd-col .formula{font-size:13.5px;color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.meter .mfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--amber));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.break-toggle{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* sharpening */
+#sharpCanvas{width:100%;height:330px;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(34,40,84,.32),rgba(5,8,20,.6));border:1px solid rgba(255,255,255,.06)}
+.two-sliders{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+/* misc */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--blue);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--amber)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(125,211,252,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .edln-grid,.stepper,.bd-cols,.grid-2,.take-grid,.two-sliders{grid-template-columns:1fr}
+  .breaker-grid,.grid-3{grid-template-columns:1fr}
+  .steps{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .stepbtn{white-space:nowrap}
+  .eq-float{display:none}
+  .limits{grid-template-columns:1fr}
+  .balance-bars .bbar{grid-template-columns:105px 1fr 50px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2507.01098 · Theorie</span>
+    <h1>Perfectly<br><em>Platonic</em></h1>
+    <p class="lede">Zwei Netzwerke, verschiedene Tiefen, Breiten und Datenansichten. Und trotzdem: <strong style="color:#fff;font-weight:600">jede Schicht der einen ist jede Schicht der anderen</strong> — bis auf eine Rotation.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>EDLN</b> · embedded deep linear network</span>
+      <span class="chip">Beweis über <b>SGD-Entropie</b></span>
+      <span class="chip">6 Wege, es zu brechen</span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">L + η · 𝔼‖∇ℓ‖²</div>
+    <div class="lbl">SGD minimiert heimlich mehr als den Loss</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 BÜHNE -->
+<section id="buehne">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Die Bühne</div>
+        <h2>Ein Modell, das man <em>exakt lösen</em> kann</h2>
+        <p class="sub">Ein tiefes lineares Netz, eingebettet zwischen zwei eingefrorenen Matrizen. Die Idee: Alle Freiheit liegt in den mittleren Gewichten — und genau dort kann man den Beweis führen.</p>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-bottom:22px">
+      <div class="formula" style="text-align:center;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02)">
+        f<sub>M</sub>(x) = M<sup>O</sup> · W<sub>D</sub> ⋯ W<sub>1</sub> · M<sup>I</sup> x
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">M<sup>I</sup> · M<sup>O</sup></div>
+        <h3>Der Rahmen</h3>
+        <p>Eingefrorene, invertierbare Matrizen vor und nach dem Block. Sie stehen für die Architektur außerhalb des betrachteten Moduls — und dürfen sich zwischen den Modellen unterscheiden.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">Z<sub>A</sub> · Z<sub>B</sub></div>
+        <h3>Die Sicht</h3>
+        <p>Netz A sieht Z<sub>A</sub>x, Netz B sieht Z<sub>B</sub>x. Dasselbe zugrunde liegende x, nur anders gedreht, skaliert oder gemischt — wie Bild und Text als zwei Ansichten derselben Sache.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">y = V*x + ε</div>
+        <h3>Das Rauschen</h3>
+        <p>Die Labels enthalten vollrangiges Rauschen ε. Kein Nebendetail: Die Unabhängigkeit von ε und x ist der Hebel, der am Ende die inneren Produkte von allem Rahmenwerk befreit.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal" style="margin-top:22px">
+      <div class="lab-top">
+        <div>
+          <h3>Zwei Netzwerke, ein Ziel</h3>
+          <div class="hint">Stelle Tiefe und Breite ein und starte das Training. Beobachte, wie aus verschiedenen Startpunkten eine gemeinsame Repräsentation wird.</div>
+        </div>
+        <div class="readout"><div class="val" id="alignVal">0.00</div><div class="cap">Perfect Alignment · schematisch</div></div>
+      </div>
+      <div class="edln-grid">
+        <div>
+          <div class="net-label">Netz A · Sicht Z<sub>A</sub></div>
+          <div class="net" id="netA"></div>
+          <div class="net-label" style="margin-top:14px">Netz B · Sicht Z<sub>B</sub></div>
+          <div class="net b" id="netB"></div>
+          <div class="two-sliders" style="margin-top:16px">
+            <div class="ctl"><label for="depthA">Tiefe A</label><input type="range" id="depthA" min="2" max="5" value="3" step="1"><div class="val-badge" id="depthAVal">3</div></div>
+            <div class="ctl"><label for="depthB">Tiefe B</label><input type="range" id="depthB" min="2" max="5" value="4" step="1"><div class="val-badge" id="depthBVal">4</div></div>
+          </div>
+          <div class="controls" style="margin-top:14px">
+            <button class="btn primary" id="runSgd">▶ SGD starten</button>
+            <button class="btn" id="resetSgd">zurücksetzen</button>
+          </div>
+        </div>
+        <div>
+          <div class="net-label">Alignment aller Schichtpaare (A × B)</div>
+          <div class="matrix-grid" id="alignMatrix" aria-label="Alignment-Matrix"></div>
+          <div class="note-real" id="alignNote">Noch nicht trainiert: Die Schichten sind verschiedene Punkte im Raum, die inneren Produkte stimmen nicht überein.</div>
+          <div class="callout" style="margin-top:14px"><b>Perfect Platonic:</b> Nicht nur A mit B, sondern <em>jede</em> Schicht mit <em>jeder</em> — auch innerhalb desselben Netzwerks. Die Zwischenschichten werden zu reinen Rotationen; die eigentliche Arbeit steckt in der ersten und letzten Schicht.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 DEFINITION -->
+<section id="definition">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Die Definition</div>
+        <h2>Gleich heißt nicht <em>gleich aussehend</em></h2>
+        <p class="sub">Perfekt platonisch heißt: Für je zwei Eingaben x₁, x₂ sind die inneren Produkte der Repräsentationen in beiden Modellen gleich — bis auf einen gemeinsamen Skalar. Das ist genau die Idee hinter CKA. Drehungen sind erlaubt, Verzerrungen nicht.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Gram-Matrix-Labor</h3>
+          <div class="hint">Links Netz A, rechts Netz B. Die unteren Kacheln zeigen die paarweisen inneren Produkte (Gram-Matrizen). Drehe B — die Kacheln bleiben gleich. Schere B — sie brechen auseinander.</div>
+        </div>
+        <div class="readout"><div class="val" id="ckaVal">1.00</div><div class="cap">lineares CKA · echte Rechnung</div></div>
+      </div>
+      <canvas id="ckaCanvas"></canvas>
+      <div class="two-sliders">
+        <div class="ctl"><label for="rot">Rotation</label><input type="range" id="rot" min="0" max="360" value="0" step="1"><div class="val-badge" id="rotVal">0°</div></div>
+        <div class="ctl"><label for="shear">Scherung</label><input type="range" id="shear" min="0" max="1.2" value="0" step="0.01"><div class="val-badge" id="shearVal">0.00</div></div>
+      </div>
+      <div class="status-row">
+        <div class="status ok" id="rotStatus"><b>Rotation:</b> verändert die Gram-Matrix nicht</div>
+        <div class="status" id="shearStatus"><b>Scherung:</b> 0 — innere Produkte identisch</div>
+      </div>
+      <div class="note-real">Definition 1: c₀ · h<sub>A</sub>(x₁)<sup>⊤</sup>h<sub>A</sub>(x₂) = h<sub>B</sub>(x₁)<sup>⊤</sup>h<sub>B</sub>(x₂) für alle Paare. Die Visualisierung nutzt 14 Punkte in 2D; CKA = ‖YᵀX‖²_F / (‖XᵀX‖_F·‖YᵀY‖_F) nach Zentrierung.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 ENTROPIE -->
+<section id="entropie">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">Der Motor</div>
+        <h2>Der stille <em>entropische Zwang</em></h2>
+        <p class="sub">SGD bei endlicher Lernrate η minimiert nicht nur den Loss. Sie minimiert näherungsweise eine <em>modifizierte</em> Loss: den ursprünglichen Loss plus η mal die erwartete Gradientennorm. Im Limes η → 0 heißt das: Unter allen globalen Minima wird das mit der kleinsten Gradientennorm gewählt.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Wie die Symmetrie gebrochen wird</h3>
+          <div class="hint">Eine Transformation, die den Loss nicht ändert: W<sub>i</sub> → e<sup>λT</sup>W<sub>i</sub> und W<sub>i+1</sub> → W<sub>i+1</sub>e<sup>−λT</sup>. Aber die Gradientennorm der beiden Schichten ändert sich — und hat ein eindeutiges Minimum.</div>
+        </div>
+        <div class="readout"><div class="val" id="entropyVal">—</div><div class="cap">Entropie S(λ) · A = 1, B = 0.25</div></div>
+      </div>
+      <div class="sym-box">
+        <div class="sym-mat" id="symA">W<sub>i</sub><small>wird skaliert</small></div>
+        <div style="color:var(--dim);font-size:20px">⟶</div>
+        <div class="sym-mat" id="symB">W<sub>i+1</sub><small>wird gegenskaliert</small></div>
+      </div>
+      <canvas id="entropyCanvas" style="margin-top:16px"></canvas>
+      <div class="balance-bars">
+        <div class="bbar"><span>Gradient² · Schicht i</span><div class="track"><div class="fill" id="barA" style="background:linear-gradient(90deg,var(--blue),#bae6fd)"></div></div><span class="n" id="barAVal">1.00</span></div>
+        <div class="bbar"><span>Gradient² · Schicht i+1</span><div class="track"><div class="fill" id="barB" style="background:linear-gradient(90deg,var(--pink),#fbcfe8)"></div></div><span class="n" id="barBVal">0.25</span></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label for="lambda">λ</label><input type="range" id="lambda" min="-0.6" max="1.2" value="0" step="0.01"><div class="val-badge" id="lambdaVal">0.00</div></div>
+        <button class="btn primary" id="autoBalance">⚖ automatisch balancieren</button>
+      </div>
+      <div class="status-row">
+        <div class="status ok"><b>Loss L:</b> bleibt exakt gleich</div>
+        <div class="status" id="entropyStatus"><b>Entropie:</b> noch nicht minimal</div>
+        <div class="status" id="balanceStatus"><b>Balance:</b> Gradienten ungleich</div>
+      </div>
+      <div class="callout violet" style="margin-top:16px"><b>Warum das Alignment erzeugt:</b> Die Entropie koppelt den globalen Repräsentationsgradienten mit der lokalen Repräsentation: S = Σᵢ 𝔼[ ‖∇<sub>hⁱ⁺¹</sub>ℓ‖² · ‖hⁱ‖² ]. Im Minimum sind die Gradienten benachbarter Schichten exakt ausbalanciert — das ist der erste Dominostein.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 BEWEIS -->
+<section id="beweis">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">Der Beweis</div>
+        <h2>Vier Züge bis zur <em>Rotation</em></h2>
+        <p class="sub">Keine schwarze Magie: Erst wird der Loss auf ein Minimum eingefroren, dann übernimmt die Entropie, dann die Symmetrie, dann die SVD. Klicke dich durch.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="stepper">
+        <div class="steps" id="steps">
+          <button class="stepbtn active" data-step="0"><span class="sn">1</span> Minimum des Loss</button>
+          <button class="stepbtn" data-step="1"><span class="sn">2</span> Entropie übernimmt</button>
+          <button class="stepbtn" data-step="2"><span class="sn">3</span> Balance-Gleichung</button>
+          <button class="stepbtn" data-step="3"><span class="sn">4</span> Alles fällt zusammen</button>
+        </div>
+        <div>
+          <div class="step-panel active" data-panel="0">
+            <h3>1 · Am globalen Minimum ist das Produkt fest</h3>
+            <p>Wenn die Breite mindestens so groß ist wie der Rang von V*, kann das Netz die wahre lineare Abbildung exakt darstellen. Am globalen Minimum gilt:</p>
+            <div class="formula">
+              W<sub>D</sub>⋯W<sub>1</sub> = (M<sup>O</sup>)<sup>−1</sup> V* (M<sup>I</sup>)<sup>−1</sup> Z<sub>A</sub><sup>−1</sup>,
+              &nbsp;&nbsp; L(θ*) = Tr[Σ<sub>ε</sub>]
+            </div>
+            <p style="margin-top:14px">Es gibt aber unendlich viele Zerlegungen desselben Produkts in einzelne Schichten. Genau in dieser degenerierten Menge wählt SGD aus.</p>
+            <div class="take">Festzuhalten: Alle Kandidaten haben denselben Loss. Der Loss allein kann das Alignment nicht erklären.</div>
+          </div>
+
+          <div class="step-panel" data-panel="1">
+            <h3>2 · SGD minimiert die Gradientennorm mit</h3>
+            <p>Diskretes SGD mit Lernrate η entspricht einem modifizierten Ziel. Für η → 0⁺ suchen wir unter allen globalen Minima das mit minimaler Entropie:</p>
+            <div class="formula">
+              <span class="boxed">𝔼[ℓ] + η 𝔼‖∇ℓ‖²</span>
+              &nbsp;⟹&nbsp;
+              min<sub>θ : L(θ)=Tr[Σ<sub>ε</sub>]</sub> S(θ), &nbsp; S = 𝔼‖∇ℓ‖²
+            </div>
+            <p style="margin-top:14px">S ist kein Datenterm. Es ist ein Artefakt der Diskretisierung und des Gradientenrauschens — eine „entropische Kraft“, die man dem Loss allein nicht ansieht.</p>
+            <div class="take">Der Loss bestimmt die Menge der Lösungen. Die Entropie wählt daraus aus.</div>
+          </div>
+
+          <div class="step-panel" data-panel="2">
+            <h3>3 · Symmetrie + Balance = eine Gleichung</h3>
+            <p>Unter W<sub>i</sub> → e<sup>λT</sup>W<sub>i</sub>, W<sub>i+1</sub> → W<sub>i+1</sub>e<sup>−λT</sup> (T symmetrisch) bleibt der Loss gleich. Die Entropie wird</p>
+            <div class="formula">S(λ) = Tr[e<sup>−2λT</sup>𝔼(∇<sub>W<sub>i</sub></sub>ℓ ∇<sub>W<sub>i</sub></sub>ℓ<sup>⊤</sup>)] + Tr[e<sup>2λT</sup>𝔼(∇<sub>W<sub>i+1</sub></sub>ℓ ∇<sub>W<sub>i+1</sub></sub>ℓ<sup>⊤</sup>)]</div>
+            <p style="margin-top:12px">Ableiten und null setzen erzwingt für jede Schicht und jede Zeile/Spalte:</p>
+            <div class="formula">𝔼‖∇<sub>W<sub>i</sub></sub>ℓ‖² = 𝔼‖∇<sub>W<sub>i+1</sub></sub>ℓ‖² &nbsp;⟹&nbsp; <span class="boxed">W<sub>i</sub> 𝔼[∇<sub>K</sub><sup>⊤</sup>ℓ ∇<sub>K</sub>ℓ] W<sub>i</sub><sup>⊤</sup> = W<sub>i+1</sub> 𝔼[∇<sub>K</sub>ℓ ∇<sub>K</sub><sup>⊤</sup>ℓ] W<sub>i+1</sub><sup>⊤</sup></span></div>
+            <p style="margin-top:12px">Jetzt hilft das Rauschen: Am Minimum ist f(x) − y = ε unabhängig von x. Damit faktorisieren die Erwartungswerte — und die Gleichung wird unabhängig von M<sup>I</sup>, M<sup>O</sup> und Z<sub>A</sub>.</p>
+            <div class="take">Das ist der Kern: Die Balance-Bedingung „vergisst“ den äußeren Rahmen.</div>
+          </div>
+
+          <div class="step-panel" data-panel="3">
+            <h3>4 · Die Lösung hängt nur noch von der SVD ab</h3>
+            <p>Mit den umskalierten Matrizen W̄<sub>i</sub> = W<sub>i</sub>M̄<sup>I</sup>√Σ<sub>x</sub> und W̄<sub>i+1</sub> = √Σ<sub>ε</sub>(M̄<sup>O</sup>)<sup>⊤</sup>W<sub>i+1</sub> bleiben zwei Gleichungen:</p>
+            <div class="formula">
+              <span class="boxed">W̄<sub>i+1</sub> W̄<sub>i</sub> = √Σ<sub>ε</sub> V* √Σ<sub>x</sub> := V̄</span>
+              &nbsp;&nbsp;&nbsp;
+              <span class="boxed">a<sub>h</sub> W̄<sub>i</sub> W̄<sub>i</sub><sup>⊤</sup> = a<sub>g</sub> W̄<sub>i+1</sub><sup>⊤</sup> W̄<sub>i+1</sub></span>
+            </div>
+            <p style="margin-top:12px">Mit der SVD V̄ = E<sub>l</sub>ΣE<sub>r</sub> lautet die vollständige Lösung:</p>
+            <div class="formula">W̄<sub>i</sub> = R√S E<sub>r</sub>, &nbsp;&nbsp; W̄<sub>i+1</sub> = E<sub>l</sub>√S R<sup>⊤</sup>, &nbsp; R orthogonal.</div>
+            <p style="margin-top:12px">Entscheidend: W̄<sub>i</sub> ist unabhängig von M<sup>I</sup>, M<sup>O</sup>, Z<sub>A</sub> — bis auf einen Skalar — und unabhängig vom Schichtindex i. Also ist</p>
+            <div class="formula">h<sub>i</sub>(Z<sub>A</sub>x) = W̄<sub>i</sub> √Σ<sub>x</sub><sup>+</sup> x</div>
+            <p style="margin-top:10px">für jede Schicht und jedes Netzwerk dieselbe Größe, nur bis zur freien Rotation R (und Skalierung). <strong style="color:#fff">Das ist perfekte Platonik.</strong></p>
+            <div class="take">R bleibt frei — aber Rotationen sind genau die harmlose Freiheit, die auch die Definition erlaubt.</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-real">Der Beweis zeigt, welche Lösungen die minimierende Entropie auswählt. Er ist kein Konvergenzbeweis im Sinne von „SGD erreicht diese Lösung garantiert“; die Note diskutiert eine mögliche SDE-Beweisroute als offen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 BRUCH -->
+<section id="bruch">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">Die Gegenseite</div>
+        <h2>Sechs Arten, das <em>Perfekte</em> zu brechen</h2>
+        <p class="sub">Die Theorie dreht die Frage um: Perfekte Platonik ist der Idealfall. Interessant ist, was Abweichungen davon verursacht. Klicke eine Bruchstelle an.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="breaker-grid" id="breakerGrid">
+        <button class="breaker" data-b="0"><span class="seal">01</span><span class="ico">⚖️</span><h4>Weight Decay</h4><p>Norm-Balance statt Gradienten-Balance</p></button>
+        <button class="breaker" data-b="1"><span class="seal">02</span><span class="ico">🧊</span><h4>Gradient Flow</h4><p>Erhaltungsgrößen bleiben erhalten</p></button>
+        <button class="breaker" data-b="2"><span class="seal">03</span><span class="ico">🏷️</span><h4>Label-Transformation</h4><p>Input Z ist harmlos, Label Φ nicht</p></button>
+        <button class="breaker" data-b="3"><span class="seal">04</span><span class="ico">🏔️</span><h4>Sattel / lokales Minimum</h4><p>Low-Rank statt global</p></button>
+        <button class="breaker" data-b="4"><span class="seal">05</span><span class="ico">🧩</span><h4>Daten-Heterogenität</h4><p>Eigene Zusatzfeatures pro Modell</p></button>
+        <button class="breaker" data-b="5"><span class="seal">06</span><span class="ico">🔥</span><h4>Edge of Stability</h4><p>Zu scharfe Lösung unerreichbar</p></button>
+      </div>
+      <div class="break-detail" id="breakDetail"></div>
+      <div class="note-real">„Mindestens sechs Wege“ aus Abschnitt 5 der Note. Zusätzlich erwähnt: Fehlen von vollrangigem Label-Rauschen oder x-abhängige Residuen brechen die Alignment-Garantie ebenfalls.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 SHARPENING -->
+<section id="sharpening">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Das unerwartete Geschenk</div>
+        <h2>Eine Ursache, <em>zwei Symptome</em></h2>
+        <p class="sub">Dieselbe entropische Kraft, die das Netz platonisch macht, macht die Loss-Landschaft schärfer. Platonische Repräsentationen hängen nicht von den Daten ab — ihre Schärfe schon. Bei schlecht konditionierten Daten kann die platonische Lösung deshalb extrem scharf sein.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Alignment und progressive Schärfung</h3>
+          <div class="hint">Didaktische Simulation. Erhöhe die Konditionierung der Datenansicht Z und bewege das Training. Beide Kurven werden vom selben Balance-Prozess angetrieben — aber SGD stoppt am Edge of Stability.</div>
+        </div>
+        <div class="readout"><div class="val" id="sharpVal">—</div><div class="cap">Schärfe am Trainingspunkt</div></div>
+      </div>
+      <canvas id="sharpCanvas"></canvas>
+      <div class="two-sliders">
+        <div class="ctl"><label for="cond">Konditionierung κ(Z)</label><input type="range" id="cond" min="1" max="100" value="8" step="1"><div class="val-badge" id="condVal">8</div></div>
+        <div class="ctl"><label for="trainP">Training</label><input type="range" id="trainP" min="0" max="1" value="0.55" step="0.01"><div class="val-badge" id="trainPVal">55%</div></div>
+      </div>
+      <div class="status-row">
+        <div class="status ok" id="sharpAlign"><b>Alignment:</b> wächst mit der Balance</div>
+        <div class="status" id="sharpEos"><b>Edge of Stability:</b> nicht erreicht</div>
+      </div>
+      <div class="callout amber" style="margin-top:16px"><b>Die Vorhersage:</b> Platonische Repräsentationen sollten immer zusammen mit progressiver Schärfung und/oder progressiver Abflachung auftreten. Ob SGD die platonische Lösung wirklich erreicht, hängt davon ab, ob sie innerhalb des Stabilitätsrands liegt.</div>
+      <div class="note-real">Kurven und Schärfewerte sind schematisch; die Paper-Aussage ist qualitativ: gemeinsame entropische Ursache, datenabhängige Schärfe, EOS als Begrenzung. „Progressive flattening“ ist je nach Datenverteilung ebenfalls möglich.</div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <div class="mini">Warum die Reihenfolge der Limites zählt</div>
+      <h3 style="margin-bottom:14px">Kontinuierlich vs. diskret</h3>
+      <div class="formula" style="font-size:clamp(14px,1.8vw,19px)">
+        lim<sub>t→∞</sub> lim<sub>η→0⁺</sub> θ(t,η) &nbsp;=&nbsp; θ*<sub>Kernel</sub> &nbsp;&nbsp;≠&nbsp;&nbsp; lim<sub>η→0⁺</sub> lim<sub>t→∞</sub> θ(t,η) &nbsp;=&nbsp; ?
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin-top:14px">Gradient Flow sieht die Entropie nie. Wer zuerst η → 0 nimmt, verliert genau den Effekt, der die Platonik erzeugt. Die zweite Reihenfolge — erst lange trainieren, dann η klein — ist näher an der Realität, weil diskrete Schritte und Gradientenrauschen immer da sind.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">07</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Nicht die Data allein.<br><em>Der Algorithmus wählt.</em></h2>
+        <p class="sub">Dieses Paper ist kein empirischer Survey, sondern ein Idealexperiment mit klarer Botschaft: In einem lösbaren Modell reicht die Symmetrie der Parametrisierung plus die Irreversibilität von SGD, um universelle Repräsentationen zu erzwingen.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Platonik ist der Default</h4><p>Statt zu fragen, warum Modelle sich annähern, lohnt die Frage: Was bricht die perfekte Übereinstimmung? Abweichungen werden so greifbarer.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Entropische Kräfte sind real</h4><p>Die entscheidende Auswahl passiert nicht im Loss, sondern in der Diskretisierung und im Gradientenrauschen. Dieselbe Kraft erklärt progressive Schärfung.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Input-Ansichten sind egal, Labels nicht</h4><p>Wie man dieselbe Sache präsentiert (Z), ist für die Schichten irrelevant. Wie man das Ziel transformiert (Φ), sehr wohl — eine überraschende, noch ungetestete Vorhersage.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Zwischenschichten sind fast Rotationen</h4><p>Die Lösung zeigt: Mittlere Schichten werden zu rotationsartigen, normgleichen Matrizen. Die erste Schicht whitened die Daten, die letzte macht die eigentliche Abbildung.</p></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:26px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was die Theorie (noch) nicht leistet</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Nur tiefe <em>lineare</em> Netzwerke — ob Linearität nötig ist, bleibt offen. Vielleicht ist die Nähe zu perfekter Platonik ein Maß für Linearität.</span></div>
+        <div class="limit"><span>!</span><span>Die Aussage betrifft ausgewählte globale Minima der modifizierten Loss, nicht bewiesene SGD-Konvergenz.</span></div>
+        <div class="limit"><span>!</span><span>Reale Modelle erreichen CKA-Werte um 0,2, nicht 1. Perfekte Platonik ist ein Ideal, kein Messwert.</span></div>
+        <div class="limit"><span>!</span><span>Die Label-Transformations-Vorhersage ist theoretisch, empirisch noch nicht bestätigt.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Der Loss wählt die Menge.<br>Die Entropie wählt das Wir.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2507.01098" target="_blank" rel="noopener">Proof of a perfect platonic representation hypothesis</a> (Liu Ziyin, Isaac Chuang · 2025).</p>
+    <div class="row">
+      <span>Alignment-Matrix, Schärfe- und CKA-Darstellungen sind didaktische Modelle; der CKA-Wert wird tatsächlich aus den gezeigten 2D-Punkten berechnet.</span>
+      <span><a href="paper_platonic_world_models.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(window.devicePixelRatio||1,2);
+
+  /* progress + reveal */
+  const bar = document.getElementById('progress');
+  function onScroll(){
+    const h=document.documentElement;
+    bar.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HERO: heterogeneous layouts converge ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0, N=17;
+  const srcA=[],srcB=[],target=[];
+  function buildHero(){
+    srcA.length=0; srcB.length=0; target.length=0;
+    const ca={x:0.68, y:0.50}, cb={x:0.86, y:0.47};
+    for(let r=0;r<4;r++) for(let c=0;c<4;c++) srcA.push({x:0.30+c*0.018, y:0.40+r*0.062});
+    srcA.push({x:0.39, y:0.50});
+    for(let i=0;i<N;i++){
+      const ang=i/N*Math.PI*2*2.0, rad=0.07+0.10*Math.sin(i*1.7);
+      srcB.push({x:cb.x+Math.cos(ang)*rad*0.9, y:cb.y+Math.sin(ang)*rad*0.55});
+    }
+    for(let i=0;i<N;i++){
+      if(i===0){ target.push({x:0.62,y:0.50}); continue; }
+      const ring = i<=8?1:2, idx = i<=8?i-1:i-9, cnt = ring===1?8:8;
+      const ang=idx/cnt*Math.PI*2 + (ring===1?0.35:0.1), rad=ring===1?0.055:0.125;
+      target.push({x:0.62+Math.cos(ang)*rad*1.25, y:0.50+Math.sin(ang)*rad*0.85});
+    }
+  }
+  function smooth(t){ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); }
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const g=hx.createRadialGradient(HW*0.62,HH*0.5,0,HW*0.62,HH*0.5,Math.min(HW,HH)*0.6);
+    g.addColorStop(0,'rgba(125,211,252,.14)'); g.addColorStop(.4,'rgba(192,132,252,.08)'); g.addColorStop(1,'rgba(5,7,20,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cyc = reduce ? 0.75 : (now%12000)/12000;
+    let a = reduce ? 1 : smooth((cyc-0.08)/0.62);
+    const fadeIn = reduce ? 1 : smooth(cyc/0.08);
+    const fadeOut = reduce ? 1 : 1-smooth((cyc-0.90)/0.10);
+    const alpha = Math.min(fadeIn,fadeOut);
+    const px = p=>({x:p.x*HW, y:p.y*HH});
+    const ease = a;
+    const PA = srcA.map(px), PB = srcB.map(px), PT = target.map(px);
+    // lines
+    for(let i=0;i<N;i++){
+      hx.beginPath(); hx.moveTo(PA[i].x,PA[i].y); hx.lineTo(PT[i].x,PT[i].y);
+      hx.strokeStyle=`rgba(125,211,252,${0.10*alpha})`; hx.lineWidth=1; hx.stroke();
+      hx.beginPath(); hx.moveTo(PB[i].x,PB[i].y); hx.lineTo(PT[i].x,PT[i].y);
+      hx.strokeStyle=`rgba(244,114,182,${0.09*alpha})`; hx.lineWidth=1; hx.stroke();
+    }
+    // points
+    for(let i=0;i<N;i++){
+      const aP={x:PA[i].x+(PT[i].x-PA[i].x)*ease, y:PA[i].y+(PT[i].y-PA[i].y)*ease};
+      const bP={x:PB[i].x+(PT[i].x-PB[i].x)*ease, y:PB[i].y+(PT[i].y-PB[i].y)*ease};
+      hx.beginPath(); hx.arc(aP.x,aP.y,2.3,0,6.283);
+      hx.fillStyle=`rgba(125,211,252,${(0.35+0.55*ease)*alpha})`; hx.shadowColor='rgba(125,211,252,.9)'; hx.shadowBlur=9*ease; hx.fill();
+      hx.beginPath(); hx.arc(bP.x,bP.y,2.3,0,6.283);
+      hx.fillStyle=`rgba(244,114,182,${(0.35+0.55*ease)*alpha})`; hx.shadowColor='rgba(244,114,182,.9)'; hx.fill();
+      hx.shadowBlur=0;
+    }
+    // target ring glow when aligned
+    if(ease>0.85){
+      const r=Math.max(40,0.125*HW*1.25);
+      hx.beginPath(); hx.arc(PT[0].x,PT[0].y,r,0,6.283);
+      hx.strokeStyle=`rgba(190,242,100,${0.18*alpha*(ease-0.85)/0.15})`; hx.lineWidth=1; hx.stroke();
+      hx.fillStyle=`rgba(190,242,100,${0.85*alpha})`; hx.font='600 11px Inter, sans-serif'; hx.textAlign='center';
+      hx.fillText('CKA → 1', PT[0].x, PT[0].y - r - 10); hx.textAlign='left';
+    }
+  }
+  buildHero(); initHero();
+  if(reduce){ drawHero(0); } else { (function loop(t){ drawHero(t); requestAnimationFrame(loop); })(0); }
+
+  /* ---------- EDLN training sim ---------- */
+  let depthA=3, depthB=4, trained=0, raf=null;
+  const netA=document.getElementById('netA'), netB=document.getElementById('netB');
+  const alignVal=document.getElementById('alignVal'), alignMatrix=document.getElementById('alignMatrix'), alignNote=document.getElementById('alignNote');
+  function renderNets(){
+    function build(el, depth, letter, trainedFlag){
+      let h=`<div class="mat frozen">M<sup>I</sup></div><div class="arrow-mini">→</div>`;
+      for(let i=1;i<=depth;i++){
+        h+=`<div class="mat train ${trainedFlag?'pulse':''}">W${i}</div>`;
+        if(i<depth) h+=`<div class="arrow-mini">→</div>`;
+      }
+      h+=`<div class="arrow-mini">→</div><div class="mat frozen">M<sup>O</sup></div>`;
+      el.innerHTML=h;
+    }
+    build(netA,depthA,'A',trained>0 && trained<1);
+    build(netB,depthB,'B',trained>0 && trained<1);
+  }
+  function renderAlign(){
+    const val = trained;
+    alignVal.textContent = val.toFixed(2);
+    alignVal.style.color = val>0.95?'var(--lime)':(val>0.4?'var(--blue)':'var(--pink)');
+    // matrix dA x dB
+    let cells='';
+    const total=depthA*depthB;
+    const filled=Math.round(total*val);
+    // pseudo-random deterministic order for interesting fill
+    const order=Array.from({length:total},(_,i)=>(i*7)%total);
+    const onSet=new Set(order.slice(0,filled));
+    for(let i=0;i<total;i++){ cells+=`<div class="cell ${onSet.has(i)?'on':''}"></div>`; }
+    alignMatrix.style.gridTemplateColumns=`repeat(${depthB},1fr)`;
+    alignMatrix.innerHTML=cells;
+    if(val>=0.999) alignNote.innerHTML='<strong style="color:var(--lime)">Perfect Platonic:</strong> Alle '+total+' Schichtpaare sind aligned — jede Schicht mit jeder, auch über die Netze hinweg. Die Zwischenschichten sind nur noch Rotationen.';
+    else if(val>0.05) alignNote.innerHTML='Das Training läuft: Die entropische Kraft balanciert die Gradienten zwischen den Schichten und zieht die inneren Produkte aufeinander zu.';
+    else alignNote.innerHTML='Noch nicht trainiert: Die Schichten sind verschiedene Punkte im Raum, die inneren Produkte stimmen nicht überein.';
+    renderNets();
+  }
+  function resetSim(){ trained=0; if(raf) cancelAnimationFrame(raf); raf=null; renderAlign(); }
+  function runSim(){
+    if(raf) cancelAnimationFrame(raf);
+    let start=performance.now(), from=trained;
+    function tick(t){
+      const p=Math.min(1,(t-start)/2600);
+      const e=1-Math.pow(1-p,3);
+      trained=from+(1-from)*e;
+      if(trained>0.999) trained=1;
+      renderAlign();
+      if(p<1){ raf=requestAnimationFrame(tick); } else { raf=null; renderAlign(); }
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  document.getElementById('depthA').addEventListener('input',e=>{depthA=+e.target.value;document.getElementById('depthAVal').textContent=depthA;resetSim();});
+  document.getElementById('depthB').addEventListener('input',e=>{depthB=+e.target.value;document.getElementById('depthBVal').textContent=depthB;resetSim();});
+  document.getElementById('runSgd').addEventListener('click',runSim);
+  document.getElementById('resetSgd').addEventListener('click',resetSim);
+  renderAlign();
+
+  /* ---------- CKA lab ---------- */
+  const cc=document.getElementById('ckaCanvas'), cx=cc.getContext('2d');
+  let CW=0,CH=0;
+  const NP=14;
+  function seeded(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+  const rnd=seeded(7);
+  const ptsA=Array.from({length:NP},(_,i)=>{
+    // interesting 2D cloud
+    const a=i/NP*Math.PI*2*2.3, r=0.18+0.67*rnd();
+    return {x:Math.cos(a)*r + (rnd()-.5)*.18, y:Math.sin(a)*r + (rnd()-.5)*.18};
+  });
+  let rotDeg=0, shear=0;
+  const ckaVal=document.getElementById('ckaVal'), rotVal=document.getElementById('rotVal'), shearVal=document.getElementById('shearVal');
+  const rotStatus=document.getElementById('rotStatus'), shearStatus=document.getElementById('shearStatus');
+  function center(M){
+    const n=M.length, d=M[0].length;
+    const mean=Array(d).fill(0);
+    M.forEach(r=>r.forEach((v,j)=>mean[j]+=v/n));
+    return M.map(r=>r.map((v,j)=>v-mean[j]));
+  }
+  function gram(M){ // N x N
+    return M.map(a=>M.map(b=>a.reduce((s,v,j)=>s+v*b[j],0)));
+  }
+  function frob(M){ let s=0; M.forEach(r=>r.forEach(v=>s+=v*v)); return Math.sqrt(s); }
+  function cka(X,Y){
+    // ||Y^T X||_F^2 / (||X^T X||_F ||Y^T Y||_F)
+    const d=X[0].length;
+    let cross=0;
+    for(let i=0;i<d;i++) for(let j=0;j<d;j++){
+      let s=0; for(let k=0;k<X.length;k++) s+=Y[k][i]*X[k][j];
+      cross+=s*s;
+    }
+    let xx=0,yy=0;
+    for(let i=0;i<d;i++) for(let j=0;j<d;j++){
+      let sx=0,sy=0;
+      for(let k=0;k<X.length;k++){ sx+=X[k][i]*X[k][j]; sy+=Y[k][i]*Y[k][j]; }
+      xx+=sx*sx; yy+=sy*sy;
+    }
+    return cross/(Math.sqrt(xx*yy)||1);
+  }
+  function initCka(){
+    CW=cc.clientWidth; CH=cc.clientHeight;
+    cc.width=CW*dpr; cc.height=CH*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawCka(){
+    if(!CW) return;
+    cx.clearRect(0,0,CW,CH);
+    const th=rotDeg*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+    const B=ptsA.map(p=>{
+      const xr=c*p.x - s*p.y, yr=s*p.x + c*p.y;
+      return {x: xr + shear*yr, y: yr};
+    });
+    const X=center(ptsA.map(p=>[p.x,p.y])), Y=center(B.map(p=>[p.x,p.y]));
+    const ckaScore=Math.max(0,Math.min(1,cka(X,Y)));
+    ckaVal.textContent=ckaScore.toFixed(2);
+    ckaVal.style.color = ckaScore>0.95?'var(--lime)':(ckaScore>0.7?'var(--blue)':'var(--pink)');
+
+    const pad=18, gap=18;
+    const panelW=(CW-pad*2-gap)/2, panelH=CH-pad*2;
+    const lx=pad, rx=pad+panelW+gap;
+    function panel(ox,title,sub,accent){
+      cx.beginPath(); cx.roundRect(ox,pad,panelW,panelH,16);
+      cx.fillStyle='rgba(255,255,255,.022)'; cx.fill();
+      cx.strokeStyle='rgba(255,255,255,.07)'; cx.lineWidth=1; cx.stroke();
+      cx.fillStyle='rgba(255,255,255,.45)'; cx.font='600 10px Inter, sans-serif'; cx.fillText(title,ox+16,pad+22);
+      cx.fillStyle=accent; cx.font='500 10px Inter, sans-serif'; cx.fillText(sub,ox+16,pad+38);
+    }
+    panel(lx,'NETZWERK A','eine feste 2D-Repräsentation','rgba(125,211,252,.85)');
+    panel(rx,'NETZWERK B','gedreht um '+rotDeg+'° · geschert um '+shear.toFixed(2),'rgba(244,114,182,.9)');
+
+    // point clouds top
+    const cloudH=Math.min(175,panelH*0.48);
+    function cloud(M, ox, color, label){
+      const map={x:ox+panelW/2, y:pad+44+cloudH/2};
+      const scale=Math.min(panelW*0.32, cloudH*0.44);
+      // grid ring
+      cx.beginPath(); cx.arc(map.x,map.y,scale*1.35,0,6.283); cx.strokeStyle='rgba(255,255,255,.06)'; cx.stroke();
+      cx.beginPath(); cx.moveTo(map.x-scale*1.5,map.y); cx.lineTo(map.x+scale*1.5,map.y); cx.strokeStyle='rgba(255,255,255,.035)'; cx.stroke();
+      cx.beginPath(); cx.moveTo(map.x,map.y-scale*1.1); cx.lineTo(map.x,map.y+scale*1.1); cx.stroke();
+      M.forEach((p,i)=>{
+        const q={x:map.x+p[0]*scale, y:map.y+p[1]*scale};
+        cx.beginPath(); cx.arc(q.x,q.y,3.3,0,6.283);
+        cx.fillStyle=color; cx.shadowColor=color; cx.shadowBlur=10; cx.fill(); cx.shadowBlur=0;
+      });
+      cx.fillStyle='rgba(255,255,255,.4)'; cx.font='500 10px Inter, sans-serif'; cx.textAlign='center';
+      cx.fillText(label, map.x, pad+panelH-8); cx.textAlign='left';
+    }
+    cloud(X,lx,'rgba(125,211,252,.95)','Punkte');
+    cloud(Y,rx,'rgba(244,114,182,.95)','Punkte');
+
+    // gram heatmaps bottom
+    function heat(G, ox, accent){
+      const n=G.length;
+      const size=Math.min(panelW*0.5, (panelH-cloudH-70));
+      const cell=size/n;
+      const gx=ox+(panelW-size)/2, gy=pad+cloudH+58;
+      let maxAbs=0.0001;
+      G.forEach(r=>r.forEach(v=>{maxAbs=Math.max(maxAbs,Math.abs(v));}));
+      for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+        const v=G[i][j]/maxAbs;
+        let col;
+        if(v>=0) col=`rgba(125,211,252,${0.08+0.85*Math.abs(v)})`;
+        else col=`rgba(244,114,182,${0.08+0.85*Math.abs(v)})`;
+        cx.fillStyle=col;
+        cx.fillRect(gx+j*cell,gy+i*cell,cell-0.6,cell-0.6);
+      }
+      cx.strokeStyle='rgba(255,255,255,.10)'; cx.strokeRect(gx,gy,size,size);
+      cx.fillStyle='rgba(255,255,255,.35)'; cx.font='500 9px Inter, sans-serif';
+      cx.fillText('Gram-Matrix · innere Produkte', gx, gy-8);
+    }
+    heat(gram(X),lx,'blue');
+    heat(gram(Y),rx,'pink');
+
+    rotVal.textContent=rotDeg+'°'; shearVal.textContent=shear.toFixed(2);
+    rotStatus.className='status ok';
+    if(shear>0.001){
+      const broken = ckaScore<0.999;
+      shearStatus.className='status '+(broken?'':'ok');
+      shearStatus.innerHTML='<b>Scherung:</b> '+shear.toFixed(2)+(broken?' — innere Produkte weichen ab, CKA fällt':' — noch identisch');
+    } else {
+      shearStatus.className='status ok';
+      shearStatus.innerHTML='<b>Scherung:</b> 0 — innere Produkte identisch';
+    }
+  }
+  document.getElementById('rot').addEventListener('input',e=>{rotDeg=+e.target.value;drawCka();});
+  document.getElementById('shear').addEventListener('input',e=>{shear=+e.target.value;drawCka();});
+  initCka(); drawCka();
+
+  /* ---------- entropy balance ---------- */
+  const ec=document.getElementById('entropyCanvas'), ex=ec.getContext('2d');
+  let EW=0, EH=0;
+  const EA=1.0, EB=0.25, lamMin=Math.log(EA/EB)/4;
+  let lam=0, animLam=null;
+  const entropyVal=document.getElementById('entropyVal'), lambdaVal=document.getElementById('lambdaVal'),
+        barA=document.getElementById('barA'), barB=document.getElementById('barB'), barAVal=document.getElementById('barAVal'), barBVal=document.getElementById('barBVal'),
+        entropyStatus=document.getElementById('entropyStatus'), balanceStatus=document.getElementById('balanceStatus'),
+        symA=document.getElementById('symA'), symB=document.getElementById('symB'), lambdaSlider=document.getElementById('lambda');
+  function initEnt(){
+    EW=ec.clientWidth; EH=ec.clientHeight;
+    ec.width=EW*dpr; ec.height=EH*dpr; ex.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function Sval(l){ return EA*Math.exp(-2*l)+EB*Math.exp(2*l); }
+  function drawEnt(){
+    if(!EW) return;
+    ex.clearRect(0,0,EW,EH);
+    const padL=58, padR=28, padT=26, padB=42;
+    const w=EW-padL-padR, h=EH-padT-padB;
+    const l0=-0.6, l1=1.2;
+    function X(l){ return padL+(l-l0)/(l1-l0)*w; }
+    const yMax=5.2;
+    function Y(v){ return padT+h-Math.min(v,yMax)/yMax*h; }
+    // grid
+    ex.strokeStyle='rgba(255,255,255,.07)'; ex.lineWidth=1;
+    for(let g=0;g<=5;g++){ const y=Y(g); ex.beginPath(); ex.moveTo(padL,y); ex.lineTo(padL+w,y); ex.stroke(); }
+    ex.fillStyle='rgba(255,255,255,.35)'; ex.font='500 10px Inter, sans-serif';
+    for(let g=0;g<=5;g++){ ex.fillText(g.toString(), padL-22, Y(g)+3); }
+    // axes labels
+    ex.fillStyle='rgba(255,255,255,.42)'; ex.font='500 11px Inter, sans-serif';
+    ex.fillText('λ', padL+w+8, padT+h+4);
+    ex.save(); ex.translate(16,padT+h/2); ex.rotate(-Math.PI/2); ex.fillText('Entropie S(λ)',0,0); ex.restore();
+    // curve
+    ex.beginPath();
+    for(let i=0;i<=240;i++){
+      const l=l0+(l1-l0)*i/240;
+      const y=Y(Sval(l));
+      if(i===0) ex.moveTo(X(l),y); else ex.lineTo(X(l),y);
+    }
+    const grad=ex.createLinearGradient(padL,0,padL+w,0);
+    grad.addColorStop(0,'#7dd3fc'); grad.addColorStop(.6,'#c084fc'); grad.addColorStop(1,'#f472b6');
+    ex.strokeStyle=grad; ex.lineWidth=2.6; ex.shadowColor='rgba(192,132,252,.5)'; ex.shadowBlur=12; ex.stroke(); ex.shadowBlur=0;
+    // minimum
+    ex.setLineDash([4,5]);
+    ex.beginPath(); ex.moveTo(X(lamMin),padT); ex.lineTo(X(lamMin),padT+h);
+    ex.strokeStyle='rgba(190,242,100,.45)'; ex.lineWidth=1; ex.stroke();
+    ex.setLineDash([]);
+    const minY=Y(Sval(lamMin));
+    ex.beginPath(); ex.arc(X(lamMin),minY,4.5,0,6.283); ex.fillStyle='#bef264'; ex.shadowColor='rgba(190,242,100,.9)'; ex.shadowBlur=16; ex.fill(); ex.shadowBlur=0;
+    ex.fillStyle='rgba(190,242,100,.85)'; ex.font='600 10px Inter, sans-serif';
+    ex.fillText('Minimum', X(lamMin)+8, minY+18);
+    // current
+    const curY=Y(Sval(lam));
+    ex.beginPath(); ex.moveTo(X(lam),curY); ex.lineTo(X(lam),padT+h);
+    ex.strokeStyle='rgba(125,211,252,.35)'; ex.lineWidth=1; ex.stroke();
+    ex.beginPath(); ex.arc(X(lam),curY,6,0,6.283); ex.fillStyle='#fff'; ex.shadowColor='rgba(125,211,252,1)'; ex.shadowBlur=20; ex.fill(); ex.shadowBlur=0;
+    // readouts
+    const gA=EA*Math.exp(-2*lam), gB=EB*Math.exp(2*lam);
+    const sv=Sval(lam);
+    entropyVal.textContent=sv.toFixed(2);
+    lambdaVal.textContent=lam.toFixed(2);
+    lambdaSlider.value=lam;
+    const maxBar=Math.max(gA,gB,0.01);
+    barA.style.width=Math.min(100,gA/maxBar*100)+'%';
+    barB.style.width=Math.min(100,gB/maxBar*100)+'%';
+    barAVal.textContent=gA.toFixed(2); barBVal.textContent=gB.toFixed(2);
+    symA.classList.toggle('hot', Math.abs(lam-lamMin)<0.08);
+    symB.classList.toggle('hot', Math.abs(lam-lamMin)<0.08);
+    const atMin=Math.abs(lam-lamMin)<0.035;
+    entropyStatus.className='status '+(atMin?'ok':'');
+    entropyStatus.innerHTML='<b>Entropie:</b> '+(atMin?'minimal':'noch nicht minimal');
+    balanceStatus.className='status '+(atMin?'ok':'');
+    balanceStatus.innerHTML='<b>Balance:</b> '+(atMin?'Gradienten exakt gleich':'Gradienten ungleich');
+  }
+  function setLam(v){
+    lam=Math.max(-0.6,Math.min(1.2,v)); drawEnt();
+  }
+  function autoBalance(){
+    if(animLam) cancelAnimationFrame(animLam);
+    let start=performance.now(), from=lam;
+    function tick(t){
+      const p=Math.min(1,(t-start)/900), e=1-Math.pow(1-p,3);
+      lam=from+(lamMin-from)*e; drawEnt();
+      if(p<1) animLam=requestAnimationFrame(tick); else animLam=null;
+    }
+    animLam=requestAnimationFrame(tick);
+  }
+  lambdaSlider.addEventListener('input',e=>{ if(animLam) cancelAnimationFrame(animLam); setLam(+e.target.value); });
+  document.getElementById('autoBalance').addEventListener('click',autoBalance);
+  initEnt(); drawEnt();
+
+  /* ---------- proof stepper ---------- */
+  const stepBtns=document.querySelectorAll('.stepbtn'), panels=document.querySelectorAll('.step-panel');
+  document.getElementById('steps').addEventListener('click',e=>{
+    const b=e.target.closest('.stepbtn'); if(!b) return;
+    stepBtns.forEach(x=>x.classList.toggle('active',x===b));
+    panels.forEach(p=>p.classList.toggle('active',p.dataset.panel===b.dataset.step));
+  });
+
+  /* ---------- six breakers ---------- */
+  const breakers=[
+    {ico:'⚖️',title:'Weight Decay',lead:'Das Ziel wechselt von Gradienten-Balance zu Norm-Balance.',
+     mech:'Mit Weight Decay und Gradient Flow minimiert man ‖θ‖² statt der Entropie. Die Schichten werden normgleich: W<sub>D</sub>=…=W<sub>1</sub>=(V*Z<sub>A</sub><sup>−1</sup>)<sup>1/D</sup>.',
+     cons:'Die Repräsentation h<sup>i</sup>=(V*)<sup>i/D</sup>Z<sub>A</sub><sup>(D−i)/D</sup>x hängt für i≠D weiter von Z<sub>A</sub> ab. Verschiedene Sichten → verschiedene latente Räume. Die Platonik bricht.',
+     meter:35,label:'Alignment · schematisch',eq:'min ‖θ‖²'},
+    {ico:'🧊',title:'Gradient Flow',lead:'Kontinuierliche Zeit erhält, was SGD zerstört.',
+     mech:'Unter θ̇ = −∇L sind die Größen W<sub>i+1</sub><sup>⊤</sup>W<sub>i+1</sub> − W<sub>i</sub>W<sub>i</sub><sup>⊤</sup> exakt erhalten. Sie frieren den Unterschied der Spektren benachbarter Schichten ein.',
+     cons:'Die Lösung hängt stark von der Initialisierung ab. Zwei Netze mit verschiedenen Starts bleiben verschieden. Erst das Gradientenrauschen von SGD bricht diese Erhaltungssätze.',
+     meter:30,label:'Alignment · schematisch',eq:'d/dt(W<sub>i+1</sub>ᵀW<sub>i+1</sub> − W<sub>i</sub>W<sub>i</sub>ᵀ) = 0'},
+    {ico:'🏷️',title:'Label-Transformation',lead:'Inputs darf man transformieren. Labels nicht.',
+     mech:'Trainiert man A auf Φ<sub>A</sub>y und B auf Φ<sub>B</sub>y mit invertierbaren Φ, ersetzt sich V* durch Φ. Die Gleichungen werden Φ-abhängig — anders als bei der Input-Transformation Z.',
+     cons:'Die gelernte Repräsentation verändert sich mit Φ und ist nicht mehr platonisch. Eine theoretische Vorhersage, die empirisch noch geprüft werden muss.',
+     meter:42,label:'Alignment · schematisch',eq:'y → Φ y  bricht ·  x → Z x  nicht',toggle:true},
+    {ico:'🏔️',title:'Sattel / lokales Minimum',lead:'Nicht jedes Training landet im globalen Minimum.',
+     mech:'Sattelpunkte im EDLN sind Low-Rank-Approximationen von V*. Sie erreichen nicht den vollen Rang und damit nicht die perfekte Balance.',
+     cons:'Die Korrelation zwischen zwei solchen Lösungen (und zum globalen Minimum) ist oft positiv — aber nicht perfekt. Alignment wird zu einer Frage des Grades, nicht von 0/1.',
+     meter:55,label:'Alignment · schematisch',eq:'Rang < Rang(V*) ⇒ kein perfektes Plateau'},
+    {ico:'🧩',title:'Daten-Heterogenität',lead:'Wenn jedes Modell etwas Eigenes sieht.',
+     mech:'Angenommen x<sup>A</sup> = x + z<sup>A</sup> und x<sup>B</sup> = x + z<sup>B</sup> mit modell-spezifischen Zusatzfeatures. Hängt das Label nicht nur vom gemeinsamen x ab, wird auch die gelernte Abbildung modellspezifisch.',
+     cons:'Keine universelle Repräsentation. Passt zur empirischen Beobachtung, dass Modelle mit völlig unverwandten Daten nicht alignen.',
+     meter:48,label:'Alignment · schematisch',eq:'x + z<sup>A</sup>  vs.  x + z<sup>B</sup>'},
+    {ico:'🔥',title:'Edge of Stability',lead:'Die platonische Lösung kann zu scharf sein, um sie zu erreichen.',
+     mech:'Platonische Repräsentationen sind datenunabhängig; ihre Schärfe hängt aber von Z ab. Bei sehr schlecht konditioniertem Z kann die platonische Lösung beliebig scharf werden.',
+     cons:'SGD kann nur bis zum Edge of Stability laufen. Ist das Ziel schärfer, erreicht das Training die perfekte Platonik nicht — der Stabilitätsrand begrenzt die Alignment-Kurve.',
+     meter:62,label:'Alignment · schematisch',eq:'Ziel zu scharf ⇒ SGD bleibt am EOS'},
+  ];
+  const breakerGrid=document.getElementById('breakerGrid'), breakDetail=document.getElementById('breakDetail');
+  let activeBreaker=-1, labelMode='input';
+  function renderBreaker(idx){
+    activeBreaker=idx;
+    document.querySelectorAll('.breaker').forEach(b=>b.classList.toggle('active',+b.dataset.b===idx));
+    const d=breakers[idx];
+    let meterVal=d.meter;
+    let extra='';
+    if(d.toggle){
+      const isLabel = labelMode==='label';
+      meterVal = isLabel ? 42 : 100;
+      extra=`<div class="break-toggle">
+        <button class="pill ${!isLabel?'active':''}" data-mode="input">Input-View Z</button>
+        <button class="pill ${isLabel?'active':''}" data-mode="label">Label-Transformation Φ</button>
+      </div>
+      <div class="note-real" style="margin-top:8px">${isLabel?'Φ verändert die Gleichung — Platonik bricht.':'Z wird wegtransformiert — Platonik bleibt perfekt.'}</div>`;
+    }
+    breakDetail.innerHTML=`
+      <h3>${d.ico} ${d.title}</h3>
+      <div class="lead">${d.lead}</div>
+      <div class="bd-cols">
+        <div class="bd-col"><h5>Mechanismus</h5><p>${d.mech}</p>
+          ${d.toggle?extra:''}
+        </div>
+        <div class="bd-col"><h5>Konsequenz</h5><p>${d.cons}</p>
+          <div class="mini" style="margin-top:14px;margin-bottom:4px">${d.label}</div>
+          <div class="meter"><div class="mfill" style="width:${meterVal}%"></div></div>
+          <div class="note-real" style="margin-top:8px">${d.eq}</div>
+        </div>
+      </div>`;
+    // animate meter
+    const fill=breakDetail.querySelector('.mfill');
+    if(fill){ const w=fill.style.width; fill.style.width='0'; requestAnimationFrame(()=>{fill.style.width=w;}); }
+    if(d.toggle){
+      breakDetail.querySelectorAll('.break-toggle .pill').forEach(p=>{
+        p.addEventListener('click',()=>{ labelMode=p.dataset.mode; renderBreaker(idx); });
+      });
+    }
+  }
+  breakerGrid.addEventListener('click',e=>{
+    const b=e.target.closest('.breaker'); if(!b) return;
+    renderBreaker(+b.dataset.b);
+  });
+  document.querySelector('.breaker').classList.add('active');
+  renderBreaker(0);
+
+  /* ---------- sharpening lab ---------- */
+  const sc=document.getElementById('sharpCanvas'), sx=sc.getContext('2d');
+  let SW=0, SH=0;
+  let condK=8, trainP=0.55;
+  const sharpVal=document.getElementById('sharpVal'), condVal=document.getElementById('condVal'), trainPVal=document.getElementById('trainPVal'),
+        sharpAlign=document.getElementById('sharpAlign'), sharpEos=document.getElementById('sharpEos');
+  function initSharp(){
+    SW=sc.clientWidth; SH=sc.clientHeight;
+    sc.width=SW*dpr; sc.height=SH*dpr; sx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function sharpTarget(k){ return 0.35+0.65*Math.log10(1+k*3)/Math.log10(301); } // 0.35..1
+  function alignAt(t){ return 1-Math.exp(-3.2*t); }
+  function sharpAt(k,t){ 
+    const target=sharpTarget(k);
+    const raw=target*alignAt(t);
+    const eos=0.62; // stability ceiling (schematic)
+    return Math.min(raw, eos);
+  }
+  function drawSharp(){
+    if(!SW) return;
+    sx.clearRect(0,0,SW,SH);
+    const padL=54,padR=24,padT=26,padB=40;
+    const w=SW-padL-padR, h=SH-padT-padB;
+    const X=t=>padL+t*w, Y=v=>padT+h-v*h;
+    // grid
+    sx.strokeStyle='rgba(255,255,255,.07)'; sx.lineWidth=1;
+    for(let g=0;g<=4;g++){ const y=Y(g/4); sx.beginPath(); sx.moveTo(padL,y); sx.lineTo(padL+w,y); sx.stroke(); }
+    sx.fillStyle='rgba(255,255,255,.35)'; sx.font='500 10px Inter, sans-serif';
+    for(let g=0;g<=4;g++) sx.fillText((g/4).toFixed(2), padL-38, Y(g/4)+3);
+    sx.fillText('Trainingsfortschritt', padL+w/2-38, SH-12);
+    // legend
+    sx.fillStyle='rgba(190,242,100,.9)'; sx.fillText('● Alignment', padL+6, padT-8);
+    sx.fillStyle='rgba(251,191,36,.95)'; sx.fillText('● Schärfe (SGD sichtbar)', padL+100, padT-8);
+    // EOS line
+    const eos=0.62;
+    sx.setLineDash([5,5]);
+    sx.beginPath(); sx.moveTo(padL,Y(eos)); sx.lineTo(padL+w,Y(eos));
+    sx.strokeStyle='rgba(244,114,182,.55)'; sx.lineWidth=1; sx.stroke(); sx.setLineDash([]);
+    sx.fillStyle='rgba(244,114,182,.85)'; sx.font='600 10px Inter, sans-serif';
+    sx.fillText('Edge of Stability', padL+w-110, Y(eos)-6);
+    // curves
+    sx.beginPath();
+    for(let i=0;i<=200;i++){
+      const t=i/200, v=alignAt(t);
+      if(i===0) sx.moveTo(X(t),Y(v)); else sx.lineTo(X(t),Y(v));
+    }
+    sx.strokeStyle='#bef264'; sx.lineWidth=2.4; sx.shadowColor='rgba(190,242,100,.5)'; sx.shadowBlur=10; sx.stroke(); sx.shadowBlur=0;
+    // sharp target curve (dotted) and actual
+    const target=sharpTarget(condK);
+    sx.beginPath();
+    for(let i=0;i<=200;i++){
+      const t=i/200, v=Math.min(target*alignAt(t),1);
+      if(i===0) sx.moveTo(X(t),Y(v)); else sx.lineTo(X(t),Y(v));
+    }
+    sx.strokeStyle='rgba(251,191,36,.28)'; sx.lineWidth=1.4; sx.setLineDash([3,4]); sx.stroke(); sx.setLineDash([]);
+    sx.beginPath();
+    for(let i=0;i<=200;i++){
+      const t=i/200, v=sharpAt(condK,t);
+      if(i===0) sx.moveTo(X(t),Y(v)); else sx.lineTo(X(t),Y(v));
+    }
+    sx.strokeStyle='#fbbf24'; sx.lineWidth=2.6; sx.shadowColor='rgba(251,191,36,.5)'; sx.shadowBlur=10; sx.stroke(); sx.shadowBlur=0;
+    // markers
+    const av=alignAt(trainP), sv=sharpAt(condK,trainP), tv=Math.min(target*alignAt(trainP),1);
+    [[X(trainP),Y(av),'#bef264'],[X(trainP),Y(sv),'#fbbf24']].forEach(([x,y,c])=>{
+      sx.beginPath(); sx.arc(x,y,5,0,6.283); sx.fillStyle='#fff'; sx.shadowColor=c; sx.shadowBlur=18; sx.fill(); sx.shadowBlur=0;
+    });
+    sx.beginPath(); sx.arc(X(trainP),Y(tv),3.2,0,6.283); sx.fillStyle='rgba(251,191,36,.7)'; sx.fill();
+    // readouts
+    sharpVal.textContent=sv.toFixed(2);
+    sharpVal.style.color = sv>=eos-0.005?'var(--pink)':'var(--blue)';
+    condVal.textContent=condK;
+    trainPVal.textContent=Math.round(trainP*100)+'%';
+    sharpAlign.innerHTML='<b>Alignment:</b> '+av.toFixed(2);
+    const atCap = sv>=eos-0.005;
+    sharpEos.className='status '+(atCap?'':'ok');
+    sharpEos.innerHTML='<b>Edge of Stability:</b> '+(!atCap?'nicht erreicht': (target*alignAt(trainP)>eos ? 'erreicht — Platonik-Ziel zu scharf, SGD wird gestoppt' : 'erreicht'));
+  }
+  document.getElementById('cond').addEventListener('input',e=>{condK=+e.target.value;drawSharp();});
+  document.getElementById('trainP').addEventListener('input',e=>{trainP=+e.target.value;drawSharp();});
+  initSharp(); drawSharp();
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initCka(); drawCka();
+      initEnt(); drawEnt();
+      initSharp(); drawSharp();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>

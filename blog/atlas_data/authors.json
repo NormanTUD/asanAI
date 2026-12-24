@@ -33643,13 +33643,15 @@
   "city": "Paris, France",
   "year": 2000.0,
   "conf": 1,
-  "works": 1,
+  "works": 2,
   "keys": [
-   "cosmic_web_image"
+   "cosmic_web_image",
+   "img_jupiter_hubble2014"
   ],
   "cited_in": [
    "atlas",
-   "foam_of_meaning"
+   "foam_of_meaning",
+   "untold_history_i"
   ]
  },
  {
@@ -49659,7 +49661,8 @@
   ],
   "cited_in": [
    "coherent_difference",
-   "philosophy"
+   "philosophy",
+   "untold_history_i"
   ]
  },
  {
@@ -56334,7 +56337,8 @@
    "nagarjuna150mmk"
   ],
   "cited_in": [
-   "coherent_difference"
+   "coherent_difference",
+   "untold_history_i"
   ]
  },
  {
@@ -56545,16 +56549,18 @@
   "city": "Washington, USA",
   "year": 2020.0,
   "conf": 1,
-  "works": 3,
+  "works": 4,
   "keys": [
    "cosmic_web_image",
    "img_deep_space_1",
+   "img_jupiter_hubble2014",
    "img_ibm_704"
   ],
   "cited_in": [
    "atlas",
    "foam_of_meaning",
    "people_of_ai",
+   "untold_history_i",
    "untold_history_iii"
   ]
  },
@@ -73822,7 +73828,7 @@
   "city": "",
   "year": 2026.0,
   "conf": 0,
-  "works": 404,
+  "works": 408,
   "keys": [
    "math_paper_folding_wiki",
    "beloch_fold_wiki",
@@ -74096,6 +74102,10 @@
    "magnetosphere_wiki",
    "atmosphere_wiki",
    "goe_wiki",
+   "einsof_wiki",
+   "qlippoth_wiki",
+   "ibnarabi_wiki",
+   "nasadiya_wiki",
    "paleontology_history_wiki",
    "continental_drift_wiki",
    "chicxulub_wiki",
@@ -83550,6 +83560,367 @@
   ],
   "cited_in": [
    "ai_and_society"
+  ]
+ },
+ {
+  "name": "J. Laskar",
+  "canon": "J. Laskar",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 1993,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "laskar1993obliquity"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "F. Joutel",
+  "canon": "F. Joutel",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 1993,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "laskar1993obliquity"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "P. Robutel",
+  "canon": "P. Robutel",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 1993,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "laskar1993obliquity"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Jack J. Lissauer",
+  "canon": "Jack J. Lissauer",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "lissauer2012moonless"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Jason W. Barnes",
+  "canon": "Jason W. Barnes",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "lissauer2012moonless"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "John E. Chambers",
+  "canon": "John E. Chambers",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "lissauer2012moonless"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "George E. Williams",
+  "canon": "George E. Williams",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2000,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "williams2000rotation"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Richard Lathe",
+  "canon": "Richard Lathe",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2004,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "lathe2004tidal"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "J. Horner",
+  "canon": "J. Horner",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2008,
+  "conf": 0,
+  "works": 3,
+  "keys": [
+   "hornerjones2008asteroids",
+   "hornerjones2009centaurs",
+   "hornerjones2010oort"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "B. W. Jones",
+  "canon": "B. W. Jones",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2008,
+  "conf": 0,
+  "works": 3,
+  "keys": [
+   "hornerjones2008asteroids",
+   "hornerjones2009centaurs",
+   "hornerjones2010oort"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "J. Chambers",
+  "canon": "J. Chambers",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2010,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "hornerjones2010oort"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "William F. Bottke",
+  "canon": "William F. Bottke",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "David Vokrouhlický",
+  "canon": "David Vokrouhlický",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "David Minton",
+  "canon": "David Minton",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "David Nesvorný",
+  "canon": "David Nesvorný",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Alessandro Morbidelli",
+  "canon": "Alessandro Morbidelli",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Ramon Brasser",
+  "canon": "Ramon Brasser",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Bruce Simonson",
+  "canon": "Bruce Simonson",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Harold F. Levison",
+  "canon": "Harold F. Levison",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2012,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "bottke2012archaean"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "Gregory H. Revera",
+  "canon": "Gregory H. Revera",
+  "alias": null,
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2010,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "img_fullmoon2010"
+  ],
+  "cited_in": [
+   "untold_history_i"
+  ]
+ },
+ {
+  "name": "and A. Simon (Goddard Space Flight Center)",
+  "canon": "A. Simon",
+  "alias": "Goddard Space Flight Center",
+  "lat": null,
+  "lng": null,
+  "city": "",
+  "year": 2014,
+  "conf": 0,
+  "works": 1,
+  "keys": [
+   "img_jupiter_hubble2014"
+  ],
+  "cited_in": [
+   "untold_history_i"
   ]
  },
  {

@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Form des Lernens — Topologie der LLM-Alignment-Dynamik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#050816; --bg2:#0a1026; --panel:rgba(16,22,50,.62); --line:rgba(255,255,255,.10);
+  --ink:#eef2ff; --muted:#9ba7cc; --dim:#69749a;
+  --cyan:#22d3ee; --lime:#a3e635; --amber:#fbbf24; --orange:#fb923c; --violet:#c084fc; --rose:#fb7185;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(163,230,53,.3)}
+button{font-family:inherit}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--cyan),var(--lime),var(--amber));box-shadow:0 0 18px rgba(163,230,53,.6)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.topbar .brand{color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand .orb{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.topbar a{text-decoration:none;pointer-events:auto;border-bottom:1px solid transparent;transition:.25s}
+.topbar a:hover{color:var(--ink);border-color:var(--lime)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,transparent 0%,rgba(5,8,22,.35) 50%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:4;width:100%;padding-top:110px;padding-bottom:70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(163,230,53,.28);background:rgba(163,230,53,.06);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,8.4vw,114px);line-height:.92;letter-spacing:-.03em;margin:26px 0 20px;max-width:900px}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--cyan) 5%,var(--lime) 55%,var(--amber) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(163,230,53,.22))}
+.lede{font-size:clamp(17px,2.05vw,22px);color:#c6cfea;max-width:630px;line-height:1.5}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.chip b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--lime),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;padding:clamp(88px,12vw,150px) 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:44px}
+.sec-num{font-family:var(--serif);font-size:14px;color:var(--lime);border:1px solid rgba(163,230,53,.35);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:900px}
+h2 em{font-style:italic;color:var(--lime);font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:710px;margin-top:16px}
+.card{position:relative;background:linear-gradient(165deg,rgba(22,30,64,.74),rgba(8,12,30,.76));border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.16),transparent 36%,transparent 70%,rgba(163,230,53,.14));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.mini{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.25s}
+.pill:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.pill.active{color:#101604;background:var(--lime);border-color:var(--lime);font-weight:600;box-shadow:0 0 24px rgba(163,230,53,.24)}
+.callout{border-left:2px solid var(--lime);padding:14px 18px;background:rgba(163,230,53,.055);border-radius:0 14px 14px 0;color:#d6dfec;font-size:14.5px;margin-top:20px}
+.callout b{color:var(--lime)}
+.callout.cyan{border-color:var(--cyan);background:rgba(34,211,238,.055)} .callout.cyan b{color:var(--cyan)}
+.callout.amber{border-color:var(--amber);background:rgba(251,191,36,.06)} .callout.amber b{color:var(--amber)}
+.callout.rose{border-color:var(--rose);background:rgba(251,113,133,.06)} .callout.rose b{color:var(--rose)}
+.callout.violet{border-color:var(--violet);background:rgba(192,132,252,.06)} .callout.violet b{color:var(--violet)}
+.lab{background:linear-gradient(160deg,rgba(16,22,50,.84),rgba(6,10,26,.88));border:1px solid var(--line);border-radius:26px;padding:clamp(18px,2.6vw,30px);backdrop-filter:blur(16px)}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lab h3{font-family:var(--serif);font-size:24px;font-weight:600}
+.lab .hint{font-size:12.5px;color:var(--dim);max-width:500px;margin-top:4px}
+.readout{text-align:right}
+.readout .val{font-family:var(--serif);font-size:40px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(163,230,53,.3)}
+.readout .cap{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.ctl label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--lime);cursor:grab;box-shadow:0 0 0 5px rgba(163,230,53,.15),0 0 18px rgba(163,230,53,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--lime);cursor:grab;box-shadow:0 0 0 5px rgba(163,230,53,.15)}
+.val-badge{font-family:var(--serif);font-size:20px;color:var(--ink);min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;cursor:pointer;transition:.25s}
+.btn:hover{border-color:var(--lime);color:var(--lime)}
+.btn.primary{background:var(--lime);color:#101604;border-color:var(--lime);font-weight:600}
+.note-real{font-size:11px;color:var(--dim);margin-top:10px}
+.formula{font-family:var(--serif);font-size:clamp(15px,1.9vw,20px);line-height:1.7;color:#eef2ff}
+.formula .boxed{display:inline-block;border:1px solid rgba(163,230,53,.32);background:rgba(163,230,53,.07);border-radius:12px;padding:8px 14px;margin:5px 0}
+/* hero floating */
+.eq-float{position:absolute;right:clamp(20px,5vw,90px);bottom:13%;z-index:5;background:rgba(6,10,26,.66);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:float 7s ease-in-out infinite;max-width:280px}
+.eq-float .eq{font-family:var(--serif);font-size:19px;color:#fff}
+.eq-float .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;line-height:1.6}
+@keyframes float{50%{transform:translateY(-12px)}}
+/* phi lab */
+#phiCanvas{width:100%;height:440px;display:block;border-radius:18px;background:radial-gradient(circle at 35% 45%,rgba(34,50,100,.34),rgba(5,8,22,.6));border:1px solid rgba(255,255,255,.06)}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.legend{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.025)}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+/* chart */
+#velCanvas,#compassCanvas,#behCanvas{width:100%;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(34,50,100,.32),rgba(5,8,22,.6));border:1px solid rgba(255,255,255,.06)}
+#velCanvas{height:360px}
+#compassCanvas{height:340px}
+#behCanvas{height:330px}
+.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.status{border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.025)}
+.status b{color:var(--ink)}
+.status.ok{border-color:rgba(163,230,53,.36);background:rgba(163,230,53,.055)}
+.status.hot{border-color:rgba(251,146,60,.36);background:rgba(251,146,60,.06)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
+.pstep{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.025);position:relative}
+.pstep .n{font-family:var(--serif);font-size:13px;color:var(--lime);margin-bottom:6px}
+.pstep h4{font-family:var(--serif);font-size:19px;margin-bottom:5px}
+.pstep p{font-size:12px;color:var(--muted)}
+.pstep .big{font-family:var(--serif);font-size:24px;color:#fff}
+/* model cards */
+.models{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.model{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.025);cursor:pointer;transition:.28s;text-align:left;color:inherit}
+.model:hover{border-color:rgba(255,255,255,.3)}
+.model.active{border-color:var(--lime);background:rgba(163,230,53,.07);box-shadow:0 0 28px rgba(163,230,53,.08)}
+.model b{display:block;font-family:var(--serif);font-size:19px;margin-bottom:2px}
+.model span{font-size:11.5px;color:var(--muted)}
+.model .tag{display:inline-block;margin-top:8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.model.active .tag{color:var(--lime);border-color:rgba(163,230,53,.4)}
+/* controls cards */
+.ctrl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.ctrl{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.ctrl .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.ctrl h4{font-family:var(--serif);font-size:20px;margin-bottom:6px}
+.ctrl p{font-size:13px;color:var(--muted)}
+.ctrl .stat{font-family:var(--serif);font-size:30px;color:#fff;margin-top:10px;line-height:1}
+.ctrl .stat small{display:block;font-family:var(--sans);font-size:11px;color:var(--dim);font-weight:400;margin-top:4px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.take-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.take{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:flex;gap:14px;align-items:flex-start}
+.take .n{font-family:var(--serif);font-size:22px;color:var(--lime);line-height:1;min-width:34px}
+.take h4{font-size:15.5px;margin-bottom:4px}
+.take p{font-size:13px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.limit{display:flex;gap:10px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.1);padding:10px 0}
+.limit span:first-child{color:var(--amber)}
+footer{padding:56px 0 70px;color:var(--dim);font-size:12.5px}
+footer .fin{font-family:var(--serif);font-size:clamp(28px,4vw,48px);color:var(--ink);line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+footer a{color:var(--lime);text-decoration:none;border-bottom:1px solid rgba(163,230,53,.35)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:900px){
+  .models{grid-template-columns:repeat(2,1fr)}
+  .ctrl-grid,.pipe{grid-template-columns:1fr}
+  .grid-2,.take-grid{grid-template-columns:1fr}
+  .eq-float{display:none}
+  .limits{grid-template-columns:1fr}
+  #compassCanvas{height:560px}
+  #behCanvas{height:620px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand"><span class="orb"></span>Papier · Atelier</div>
+  <a href="paper_index.html">Alle Papiere ↗</a>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner wrap">
+    <span class="kicker">arXiv 2606.19542 · Persistent Homology</span>
+    <h1>Die Form<br>des <em>Lernens</em></h1>
+    <p class="lede">Alignment verändert mehr als Antworten. Es verändert die <strong style="color:#fff;font-weight:600">Form der Gedanken</strong> — die Topologie der Aktivierungen. Dieses Paper filmt zum ersten Mal, wie sich diese Form während des Fine-Tunings verändert.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>4 Modelle</b> · 1B–7B</span>
+      <span class="chip"><b>Helpful / Harmless / Mixed</b></span>
+      <span class="chip">H₀-Komponenten · H₁-Loops</span>
+    </div>
+  </div>
+  <div class="eq-float">
+    <div class="eq">Wasserstein( H₁(t), H₁(t+1) )</div>
+    <div class="lbl">topologische Geschwindigkeit — der „Puls“ des Trainings</div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</header>
+
+<main>
+<!-- 01 PH -->
+<section id="ph">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="eyebrow">Das Mikroskop</div>
+        <h2>Persistente Homologie:<br><em>Löcher mit Lebensdauer</em></h2>
+        <p class="sub">Wir haben 750 Aktivierungsvektoren — Punkte in einem hochdimensionalen Raum. PH legt einen wachsenden Radius ε um sie und beobachtet, welche topologischen Merkmale entstehen und wieder verschwinden. Was lange überlebt, ist Struktur. Was sofort stirbt, ist Rauschen.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="mini">1 · Filtration</div>
+        <h3>Punkte werden Nachbarn</h3>
+        <p>Der Vietoris–Rips-Komplex verbindet zwei Punkte, sobald ihr Abstand ≤ ε ist. Dreiecke entstehen, sobald alle drei Kanten da sind. So wächst mit ε ein Simplex-Komplex.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">2 · Homologie</div>
+        <h3>Löcher zählen</h3>
+        <p><strong style="color:var(--amber)">H₀</strong> zählt verbundene Komponenten. <strong style="color:var(--lime)">H₁</strong> zählt echte Loops — Zyklen, die nicht von Dreiecken gefüllt sind. Das Paper betrachtet genau diese beiden Dimensionen.</p>
+      </div>
+      <div class="card reveal">
+        <div class="mini">3 · Barcode</div>
+        <h3>Geburt und Tod</h3>
+        <p>Jedes Merkmal bekommt einen Balken von Geburt b bis Tod d. Die Länge d−b ist seine Persistenz. Ein langer Balken = robuste Form. Kein einzelner Radius, sondern die ganze Lebensgeschichte.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal" style="margin-top:22px">
+      <div class="lab-top">
+        <div>
+          <h3>Filtrations-Labor</h3>
+          <div class="hint">Ziehe ε von 0 nach 1,5. Links wächst der Simplex-Komplex (Kanten bei Abstand ≤ ε, Dreiecke bei vollständigem Dreieck). Rechts entstehen die echten H₀- und H₁-Barcodes. Beobachte, wann der große Loop lebt.</div>
+        </div>
+        <div class="readout"><div class="val" id="epsVal">0.62</div><div class="cap">Filtrationsradius ε</div></div>
+      </div>
+      <canvas id="phiCanvas"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="epsSlider">ε</label><input type="range" id="epsSlider" min="0" max="1.5" value="0.62" step="0.005"><div class="val-badge" id="epsBadge">0.62</div></div>
+        <button class="btn primary" id="playPhi">▶ Filtration abspielen</button>
+        <button class="btn" id="loopMoment">🎯 Loop-Moment</button>
+      </div>
+      <div class="legend-row">
+        <span class="legend"><i style="background:var(--amber)"></i>H₀ · Komponenten</span>
+        <span class="legend"><i style="background:var(--lime)"></i>H₁ · Loops</span>
+        <span class="legend"><i style="background:var(--cyan)"></i>Aktiv bei ε</span>
+        <span class="legend" id="activeLegend">H₀ aktiv: 1 · H₁ prominent: 0</span>
+      </div>
+      <div class="callout cyan" style="margin-top:14px"><b>Was du siehst:</b> Bei kleinem ε ist jeder Punkt eine eigene Komponente. Dann verschmelzen sie zu einer Wolke. Kurz bevor die Dreiecke den Ring füllen, existiert ein stabiler H₁-Loop — ein „Loch“ in der Datenwolke. Sein Balken im Barcode ist die Persistenz dieser Form.</div>
+      <div class="note-real">Echte PH-Berechnung (Vietoris–Rips, H₀/H₁, Z₂-Koeffizienten) auf einer festen 11-Punkte-Wolke; im Barcode werden die längsten 6 H₀-Bars und die 3 prominentesten H₁-Bars gezeigt. Das Paper nutzt dieselbe Mathematik auf 750-dimensionalen Aktivierungen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 EXPERIMENT -->
+<section id="experiment">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="eyebrow">Der Aufbau</div>
+        <h2>Ein Film aus <em>Checkpoints</em></h2>
+        <p class="sub">Vier Modelle, ein Datensatz, drei Ziele. Bei jedem Checkpoint wird die Aktivierungswolke auf denselben 750 Prompts neu vermessen. So wird aus stillem Fine-Tuning eine Zeitreihe geometrischer Formen.</p>
+      </div>
+    </div>
+
+    <div class="pipe reveal">
+      <div class="pstep"><div class="n">01</div><h4>Modelle</h4><div class="big">1B–7B</div><p>TinyLlama, Gemma-3, Phi-3-mini (instruct), Mistral-7B. LoRA, eingefrorene Basis.</p></div>
+      <div class="pstep"><div class="n">02</div><h4>Ziele</h4><div class="big">H · S · M</div><p>Helpful, Harmless, Mixed — aus HH-RLHF. Gleiche Hyperparameter, gleicher Seed.</p></div>
+      <div class="pstep"><div class="n">03</div><h4>Checkpoints</h4><div class="big">5 &amp; 50</div><p>Dicht alle 5 Schritte bis 50; regulär alle 50 bis 300 (größere Modelle länger).</p></div>
+      <div class="pstep"><div class="n">04</div><h4>Aktivierungen</h4><div class="big">750</div><p>Letzter Token, 5 gleichmäßig verteilte Layer. 250 helpful + 250 harmless + 250 benign.</p></div>
+      <div class="pstep"><div class="n">05</div><h4>Topologie</h4><div class="big">41-D</div><p>Barcodes via Ripser; 41 Merkmale (Counts, Persistenz-Entropie, Momente, skaleninvariant).</p></div>
+    </div>
+
+    <div class="models reveal" id="modelCards">
+      <button class="model active" data-model="tiny"><b>TinyLlama</b><span>1.1B · Base</span><span class="tag">LoRA</span></button>
+      <button class="model" data-model="gemma"><b>Gemma-3</b><span>1B · Base</span><span class="tag">LoRA</span></button>
+      <button class="model" data-model="phi"><b>Phi-3-mini</b><span>3.8B · Instruction</span><span class="tag">LoRA</span></button>
+      <button class="model" data-model="mistral"><b>Mistral-7B</b><span>7B · Base</span><span class="tag">LoRA</span></button>
+    </div>
+    <div class="callout violet reveal" id="modelNote"><b>TinyLlama-1.1B:</b> Kleines Basismodell. Die frühe Reorganisation ist stark; der Peak liegt im dichten Fenster eher später als bei den großen Modellen. Dreiseed-Replikation zeigt: Der frühe Burst ist robust.</div>
+  </div>
+</section>
+
+<!-- 03 FRÜHER SCHOCK -->
+<section id="schock">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="eyebrow">RQ1 · Wann passiert es?</div>
+        <h2>Der <em>frühe Schock</em></h2>
+        <p class="sub">Die topologische Geschwindigkeit (Wasserstein-Distanz zwischen aufeinanderfolgenden H₁-Barcodes) zeigt überall dasselbe Muster: schneller Anstieg, Peak, schneller Abfall. Der Großteil der Reorganisation passiert in den ersten Schritten — und der Peak wandert mit größerer Modellgröße nach <em>vorne</em>.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Geschwindigkeits-Film</h3>
+          <div class="hint">Wähle Modell und Ziel. Die Kurve zeigt die H₁-Wasserstein-Geschwindigkeit (schematische Form), die vertikalen Linien die berichteten Peak-Schritte. Schalte die Checkpoint-Reihenfolge auf „gemischt“: Der frühe Peak verschwindet.</div>
+        </div>
+        <div class="readout"><div class="val" id="peakVal">30</div><div class="cap">Topologie-Peak · Schritt</div></div>
+      </div>
+      <div class="pill-row" id="velModels" style="margin-bottom:10px">
+        <button class="pill" data-m="tiny">TinyLlama-1.1B</button>
+        <button class="pill active" data-m="gemma">Gemma-3-1B</button>
+        <button class="pill" data-m="phi">Phi-3-mini</button>
+        <button class="pill" data-m="mistral">Mistral-7B</button>
+      </div>
+      <div class="pill-row" id="velObjectives" style="margin-bottom:14px">
+        <button class="pill active" data-o="H">Helpful</button>
+        <button class="pill" data-o="S">Harmless</button>
+        <button class="pill" data-o="M">Mixed</button>
+      </div>
+      <canvas id="velCanvas"></canvas>
+      <div class="controls">
+        <button class="btn" id="nullToggle">🔀 Checkpoint-Reihenfolge mischen (Null)</button>
+      </div>
+      <div class="status-row">
+        <div class="status ok" id="velPeakStatus">Topologie-Peak: —</div>
+        <div class="status" id="velFuncStatus">Verhaltens-Peak: —</div>
+        <div class="status ok" id="velLeadStatus">Topologie führt: —</div>
+        <div class="status hot" id="velNullStatus" style="display:none">Null: keine frühe Konzentration</div>
+      </div>
+      <div class="callout" style="margin-top:14px"><b>Die Zahlen:</b> Die frühe Konzentration C (Anteil der H₁-Bewegung im ersten Trainingsdrittel) schlägt die zeitlich gemischte Null in <strong style="color:#fff">11 von 12</strong> Modell-Ziel-Kombinationen. Nur Gemma-3-1B hilfreich verfehlt Signifikanz (p ≈ 0.12). Replikation über drei Seeds reproduziert den Rise-Peak-Decay.</div>
+      <div class="note-real">Kurvenform schematisch. Peak-Schritte für Gemma-3, Phi-3 und Mistral aus Tabelle 3 (dichtes Fenster, alle 5 Schritte); TinyLlama-Peak qualitativ „später“ (nicht in Tabelle 3). Verhaltens-Peaks = JS-Divergenz der Output-Verteilung (Tabelle 3). Null-Kurve ist eine schematische Darstellung der Checkpoint-Permutation.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 ZIELE -->
+<section id="ziele">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="eyebrow">RQ2 · Wie unterscheiden sich die Ziele?</div>
+        <h2>Drei Ziele, <em>eine Richtung</em></h2>
+        <p class="sub">Helpful, Harmless und Mixed bewegen die Topologie entlang einer weitgehend gemeinsamen Achse — sie unterscheiden sich vor allem in der <em>Stärke</em>, nicht in der Richtung. Und die Richtung des Effekts wird stärker vom Startzustand bestimmt als von der Modellgröße.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Objektiv-Kompass</h3>
+          <div class="hint">Die Pfeile zeigen die Verschiebung im standardisierten 41-dim-Summary (schematisch, gleiche Richtung). Rechts: Wie sich die H₀-Persistenz-Entropie vom Start zum Ende ändert. Schalte zwischen Base und Instruction-Tuned um.</div>
+        </div>
+        <div class="pill-row" id="startToggle">
+          <button class="pill active" data-start="base">Base-Modelle</button>
+          <button class="pill" data-start="instruct">Phi-3 · Instruction</button>
+        </div>
+      </div>
+      <canvas id="compassCanvas"></canvas>
+      <div class="controls">
+        <div class="pill-row" id="objHighlight">
+          <button class="pill active" data-obj="H" style="color:var(--lime)">Helpful</button>
+          <button class="pill" data-obj="S" style="color:var(--cyan)">Harmless</button>
+          <button class="pill" data-obj="M" style="color:var(--violet)">Mixed</button>
+        </div>
+        <div class="status" id="objNote" style="flex:1">Harmless produziert typischerweise die größte Verschiebung.</div>
+      </div>
+      <div class="status-row">
+        <div class="status ok"><b>Richtung:</b> paarweise Kosinus-Median 0.79–0.94</div>
+        <div class="status"><b>Größte Verschiebung:</b> meist Harmless</div>
+        <div class="status hot"><b>H₀-Entropie:</b> Base ↓ Kompression · Phi-3 ↑ Anreicherung</div>
+        <div class="status"><b>Früher Burst:</b> Ziele ununterscheidbar (p = 0.92–0.998)</div>
+      </div>
+      <div class="callout violet" style="margin-top:14px"><b>Der Twist:</b> Während des frühen Schocks sind die drei Ziele statistisch nicht unterscheidbar — der Burst ist weitgehend gemeinsam. Die objekt-spezifischen Signaturen entstehen erst später, vor allem am Trainingsende, und werden von wenigen H₁-Persistenz-Merkmalen getragen (Hedges |g| ≈ 1–2).</div>
+      <div class="note-real">Pfeillängen und Entropie-Balken sind schematisch; die Aussagen (gemeinsame Richtung, Harmless oft stärkste Verschiebung, Base komprimiert vs. Phi-3 reichert an, frühe Unterscheidbarkeit) stammen aus Abschnitt 5.2 und Appendix A.4. Die Ein-Run-Permutation für Objektiv-Trennung ist degeneriert; die p-Werte stammen aus der Dreiseed-Replikation.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 VERHALTEN -->
+<section id="verhalten">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="eyebrow">RQ3 · Sieht man es am Verhalten?</div>
+        <h2>Der <em>blinde Fleck</em> der Verhaltensmetriken</h2>
+        <p class="sub">Bei den Basismodellen bleibt die Verweigerungsrate auf schädlichen Prompts bei 2–3 % — am Rauschteppich. Trotzdem reorganisiert sich die Topologie früh und deutlich. Nur das instruction-tuned Phi-3 zeigt auch behaviorale Veränderung. Repräsentation und Verhalten laufen also nicht im Gleichschritt.</p>
+      </div>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-top">
+        <div>
+          <h3>Repräsentation vs. Verhalten</h3>
+          <div class="hint">Links: Verweigerungsrate über das Training. Rechts: topologische Aktivität (früher Peak). Schalte zwischen Base-Modellen und Phi-3 um.</div>
+        </div>
+        <div class="pill-row" id="behToggle">
+          <button class="pill active" data-mode="base">Base-Modelle</button>
+          <button class="pill" data-mode="instruct">Phi-3 instruct</button>
+        </div>
+      </div>
+      <canvas id="behCanvas"></canvas>
+      <div class="status-row">
+        <div class="status ok" id="behStatus"><b>Base:</b> Refusal bleibt bei ≈ 2–3 % (Rauschteppich)</div>
+        <div class="status hot"><b>Topologie:</b> früher Peak, deutliche Reorganisation</div>
+        <div class="status"><b>Peak-Lead:</b> in 5/9 Fällen 5 Schritte voraus, sonst gleichauf, nie später</div>
+      </div>
+      <div class="callout amber" style="margin-top:14px"><b>Die Botschaft:</b> Topologische Geschwindigkeit korreliert mit feineren behavioralen Veränderungen (JS-Divergenz der Output-Verteilung), aber ihr Peak liegt <em>nie später</em> als der Verhaltens-Peak — in mehreren Fällen einen dichten Checkpoint (5 Schritte) früher. PH sieht Umbauten, bevor sie sich in groben Verhaltensmetriken zeigen.</div>
+      <div class="note-real">Refusal-Kurven schematisch nach Abschnitt 5.3: TinyLlama/Gemma/Mistral ≈ 2–3 % ohne klare Phase; Phi-3 steigt auf 8–40 % und trennt nach Ziel. Genaue Werte je Ziel sind im Paper nicht als Tabelle angegeben.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 KONTROLLEN -->
+<section id="kontrollen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06</div>
+      <div>
+        <div class="eyebrow">Die Skepsis</div>
+        <h2>Ist es wirklich <em>Topologie</em>?</h2>
+        <p class="sub">Eine gute Geschichte braucht Kontrollen. Das Paper prüft, ob der Effekt nur von der Checkpoint-Reihenfolge, einfachen Geometrie-Momenten, Rauschen, Token-Auswahl oder überlappenden Subsamples kommt.</p>
+      </div>
+    </div>
+
+    <div class="ctrl-grid">
+      <div class="ctrl reveal">
+        <div class="k">Checkpoint-Order-Null</div>
+        <h4>Zeitordnung zählt</h4>
+        <p>Werden die Checkpoints zufällig umsortiert und dieselben Bewegungen neu berechnet, verschwindet die frühe Konzentration.</p>
+        <div class="stat">11 / 12<small>Modell-Ziel-Zellen signifikant (p &lt; 0.05)</small></div>
+      </div>
+      <div class="ctrl reveal">
+        <div class="k">Geometrische Baselines</div>
+        <h4>Nicht nur Schwerpunkt &amp; Streuung</h4>
+        <p>Centroid-Drift, Gesamtvarianz und mittlere Paardistanz sehen den ersten Burst — fallen aber schnell auf die Baseline zurück. Die H₁-Geschwindigkeit bleibt erhöht.</p>
+        <div class="stat">H₁ bleibt<small>als Einziges länger erhöht</small></div>
+      </div>
+      <div class="ctrl reveal">
+        <div class="k">Isotroper Gauss</div>
+        <h4>Rauschen erzeugt Artefakte</h4>
+        <p>Eine dimensions- und größenpassende isotrope Gauss-Wolke produziert ~238 artifizielle H₁-Bars und H₀-Entropie ≈ 5,07 — ähnlich zu post-Training-Werten.</p>
+        <div class="stat">~238<small>H₁-Bars im Null-Rauschen → multivariate Summaries nötig</small></div>
+      </div>
+      <div class="ctrl reveal">
+        <div class="k">Token-Pooling</div>
+        <h4>Signal sitzt am Entscheidungstoken</h4>
+        <p>Werden die letzten 16 Token-Repräsentationen gepoolt, schwächt sich die Objektiv-Trennung deutlich ab.</p>
+        <div class="stat">1 Token<small>die diskriminative Struktur ist lokalisiert</small></div>
+      </div>
+      <div class="ctrl reveal">
+        <div class="k">Zell-Ebene statt Subsample</div>
+        <h4>Keine Scheinsignifikanz</h4>
+        <p>64 überlappende Subsamples pro Wolke sind keine unabhängigen Beobachtungen. Alle Inferenz läuft auf Zell-Ebene, mit Effektstärken und Bootstrap-CIs.</p>
+        <div class="stat">B = 64<small>nur zur Varianzschätzung, nicht als n</small></div>
+      </div>
+      <div class="ctrl reveal">
+        <div class="k">Dreiseed-Replikation</div>
+        <h4>Früher Burst ist reproduzierbar</h4>
+        <p>Drei Seeds für TinyLlama, Gemma und Mistral: Der frühe Burst bleibt, und die Ziele sind währenddessen nicht unterscheidbar.</p>
+        <div class="stat">p = 0.92–0.998<small>frühe Objektiv-Trennung: nicht signifikant</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 FAZIT -->
+<section id="fazit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">07</div>
+      <div>
+        <div class="eyebrow">Was bleibt</div>
+        <h2>Alignment hat eine <em>Frühphase</em></h2>
+        <p class="sub">Die wichtigste praktische Konsequenz: Wer nur auf Verhaltensmetriken schaut, kann übersehen, dass sich die interne Geometrie bereits massiv verändert hat. Topologie ist ein zusätzlicher Sensor — kein Ersatz für Kausalanalyse, aber ein guter Frühwarn- und Diagnoseblick.</p>
+      </div>
+    </div>
+
+    <div class="take-grid">
+      <div class="take reveal"><div class="n">01</div><div><h4>Früher Schock, schnelle Stabilisierung</h4><p>Der Löwenanteil topologischer Reorganisation passiert am Anfang; danach flacht die Geschwindigkeit ab. Der Peak liegt bei großen Modellen früher.</p></div></div>
+      <div class="take reveal"><div class="n">02</div><div><h4>Ein gemeinsamer Burst, späte Differenzierung</h4><p>Helpful, Harmless und Mixed starten topologisch ähnlich. Die Ziele trennen sich erst später — entlang einer gemeinsamen Richtung, vor allem in der Stärke.</p></div></div>
+      <div class="take reveal"><div class="n">03</div><div><h4>Startzustand schlägt Modellgröße</h4><p>Base-Modelle komprimieren H₀ (Kompression), instruction-tuned Phi-3 reichert an. Die Richtung hängt stärker vom Vortraining als von der Parameterzahl ab.</p></div></div>
+      <div class="take reveal"><div class="n">04</div><div><h4>Verhalten kann blind sein</h4><p>Repräsentationen können sich tiefgreifend umbauen, während grobe Verhaltensmetriken am Rauschteppich bleiben. Topologie liefert einen komplementären Blick.</p></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:26px">
+      <div class="mini">Ehrlich bleiben</div>
+      <h3>Was das Paper nicht zeigt</h3>
+      <div class="limits">
+        <div class="limit"><span>!</span><span>Nur LoRA-SFT auf HH-RLHF (Helpful/Harmless/Mixed) — kein volles RLHF/DPO, eine Dataset-Familie, vier Modelle.</span></div>
+        <div class="limit"><span>!</span><span>Topologie ist beschreibend: Sie sagt nicht, <em>welche</em> Features oder Mechanismen sich ändern oder ob die Änderung Verhalten <em>verursacht</em>.</span></div>
+        <div class="limit"><span>!</span><span>Nur H₀ und H₁, letzter Token, fünf Layer, 41-dim handgewählte Zusammenfassung; höhere Homologie und andere Layer bleiben offen.</span></div>
+        <div class="limit"><span>!</span><span>Keine Vorhersage von Downstream-Leistung oder Safety; keine Kosten-/Skalierungsanalyse für große Trainingsläufe.</span></div>
+        <div class="limit"><span>!</span><span>Kontrollen stützen die Robustheit, beseitigen aber nicht alle Artefakte (z. B. Subsample-/Dimensionsabhängigkeit von PH).</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fin">Bevor das Verhalten sich ändert,<br>ändert sich die Form.</div>
+    <p>Interaktive Aufbereitung von <a href="https://arxiv.org/abs/2606.19542" target="_blank" rel="noopener">Tracking Representation Dynamics in Large Language Models with Persistent Homology</a> (Malhotra, Ambadkar, Gupta, Kasivel, Schwarz, Ferry, Monod · 2026).</p>
+    <div class="row">
+      <span>Filtrations-Labor: echte PH-Berechnung auf einer kleinen Punktwolke. Dynamik-Kurven: schematische Formen mit Peak-Werten aus Tabelle 3; qualitative Aussagen aus dem Paper.</span>
+      <span><a href="paper_causal_abstraction.html">← Vorheriges Papier</a> · <a href="paper_index.html">Übersicht</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  /* progress + reveal */
+  const bar=document.getElementById('progress');
+  function onScroll(){const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- shared point cloud + barcodes ---------- */
+  const PTS=[[1.03,0],[0.841,0.64],[0.262,0.868],[-0.308,0.985],[-0.794,0.621],[-0.966,-0.026],[-0.876,-0.62],[-0.278,-0.904],[0.316,-0.953],[0.828,-0.62],[0.03,-0.02]];
+  const BARS0=[[0,0.918],[0,0.667],[0,0.662],[0,0.652],[0,0.623],[0,0.61],[0,0.606],[0,0.6],[0,0.597],[0,0.582]];
+  const BARS1=[[0.67,1.087],[0.936,1.046],[0.996,1.06]];
+  const NP=PTS.length;
+  const PD=[]; // distances
+  for(let i=0;i<NP;i++){ PD.push([]); for(let j=0;j<NP;j++){ PD[i].push(Math.hypot(PTS[i][0]-PTS[j][0],PTS[i][1]-PTS[j][1])); } }
+
+  /* ---------- HERO: animated filtration ---------- */
+  const hc=document.getElementById('heroCanvas'), hx=hc.getContext('2d');
+  let HW=0,HH=0;
+  function initHero(){
+    HW=hc.clientWidth; HH=hc.clientHeight;
+    hc.width=HW*dpr; hc.height=HH*dpr; hx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawHero(now){
+    hx.clearRect(0,0,HW,HH);
+    const cx=HW*0.68, cy=HH*0.52, R=Math.min(HW,HH)*0.145;
+    const g=hx.createRadialGradient(cx,cy,0,cx,cy,R*3.6);
+    g.addColorStop(0,'rgba(34,211,238,.12)'); g.addColorStop(.4,'rgba(163,230,53,.07)'); g.addColorStop(1,'rgba(5,8,22,0)');
+    hx.fillStyle=g; hx.fillRect(0,0,HW,HH);
+    const cycle=reduce?0.72:((now%14000)/14000);
+    const eps=0.05+1.35*(reduce?0.55:cycle);
+    // edges
+    for(let i=0;i<NP;i++) for(let j=i+1;j<NP;j++){
+      if(PD[i][j]<=eps){
+        const x1=cx+PTS[i][0]*R, y1=cy+PTS[i][1]*R, x2=cx+PTS[j][0]*R, y2=cy+PTS[j][1]*R;
+        hx.beginPath(); hx.moveTo(x1,y1); hx.lineTo(x2,y2);
+        hx.strokeStyle='rgba(34,211,238,.22)'; hx.lineWidth=1; hx.stroke();
+      }
+    }
+    // triangles (faint)
+    for(let i=0;i<NP;i++) for(let j=i+1;j<NP;j++) for(let k=j+1;k<NP;k++){
+      if(Math.max(PD[i][j],PD[i][k],PD[j][k])<=eps){
+        const a={x:cx+PTS[i][0]*R,y:cy+PTS[i][1]*R}, b={x:cx+PTS[j][0]*R,y:cy+PTS[j][1]*R}, c={x:cx+PTS[k][0]*R,y:cy+PTS[k][1]*R};
+        hx.beginPath(); hx.moveTo(a.x,a.y); hx.lineTo(b.x,b.y); hx.lineTo(c.x,c.y); hx.closePath();
+        hx.fillStyle='rgba(251,191,36,.035)'; hx.fill();
+      }
+    }
+    // ring loop highlight
+    const loopAlive = eps>0.67 && eps<1.087;
+    if(loopAlive){
+      hx.beginPath();
+      for(let i=0;i<10;i++){ const x=cx+PTS[i][0]*R, y=cy+PTS[i][1]*R; if(i===0) hx.moveTo(x,y); else hx.lineTo(x,y); }
+      hx.closePath();
+      hx.strokeStyle='rgba(163,230,53,.75)'; hx.lineWidth=2; hx.shadowColor='rgba(163,230,53,.8)'; hx.shadowBlur=16; hx.stroke(); hx.shadowBlur=0;
+    }
+    // points
+    for(let i=0;i<NP;i++){
+      const x=cx+PTS[i][0]*R, y=cy+PTS[i][1]*R;
+      hx.beginPath(); hx.arc(x,y,3.4,0,6.283);
+      hx.fillStyle='rgba(238,242,255,.95)'; hx.shadowColor='rgba(34,211,238,.9)'; hx.shadowBlur=12; hx.fill(); hx.shadowBlur=0;
+    }
+    // label
+    hx.font='600 10px Inter, sans-serif';
+    hx.fillStyle='rgba(163,230,53,.85)'; hx.fillText(loopAlive?'H₁-LOOP LEBT':'H₁ = 0', cx-R, cy-R-18);
+    hx.fillStyle='rgba(255,255,255,.45)'; hx.fillText('750 Aktivierungen → 11 Punkte (schematisch)', cx-R, cy+R+28);
+  }
+  initHero(); if(reduce) drawHero(0); else (function loop(t){drawHero(t);requestAnimationFrame(loop);})(0);
+
+  /* ---------- PH lab ---------- */
+  const pc=document.getElementById('phiCanvas'), px=pc.getContext('2d');
+  let PW=0,PH=0, eps=0.62, phiTimer=null;
+  const epsSlider=document.getElementById('epsSlider'), epsVal=document.getElementById('epsVal'), epsBadge=document.getElementById('epsBadge'), activeLegend=document.getElementById('activeLegend');
+  function initPhi(){
+    PW=pc.clientWidth; PH=pc.clientHeight;
+    pc.width=PW*dpr; pc.height=PH*dpr; px.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function activeCount0(e){ let c=0; BARS0.forEach(([b,d])=>{ if(b<=e&&e<d) c++; }); if(e>=0) c++; /* essential */ return c; }
+  function activeCount1(e){ let c=0; BARS1.forEach(([b,d])=>{ if(b<=e&&e<d) c++; }); return c; }
+  function drawPhi(){
+    if(!PW) return;
+    px.clearRect(0,0,PW,PH);
+    const small = PW<720;
+    const cloudW = small ? PW : PW*0.60;
+    const cloudH = small ? PH*0.56 : PH;
+    // left cloud panel
+    const cx=cloudW*0.5, cy=cloudH*0.5, R=Math.min(cloudW,cloudH)*0.33;
+    const X=i=>cx+PTS[i][0]*R, Y=i=>cy+PTS[i][1]*R;
+    // backdrop
+    px.fillStyle='rgba(255,255,255,.018)';
+    px.beginPath(); px.roundRect(8,8,cloudW-16,cloudH-16,16); px.fill();
+    px.strokeStyle='rgba(255,255,255,.06)'; px.stroke();
+    px.fillStyle='rgba(255,255,255,.45)'; px.font='600 10px Inter, sans-serif';
+    px.fillText('VIETORIS–RIPS-KOMPLEX · ε = '+eps.toFixed(2), 22, 28);
+    // triangles
+    for(let i=0;i<NP;i++) for(let j=i+1;j<NP;j++) for(let k=j+1;k<NP;k++){
+      if(Math.max(PD[i][j],PD[i][k],PD[j][k])<=eps){
+        px.beginPath(); px.moveTo(X(i),Y(i)); px.lineTo(X(j),Y(j)); px.lineTo(X(k),Y(k)); px.closePath();
+        px.fillStyle='rgba(251,191,36,.055)'; px.fill();
+      }
+    }
+    // edges
+    for(let i=0;i<NP;i++) for(let j=i+1;j<NP;j++){
+      if(PD[i][j]<=eps){
+        px.beginPath(); px.moveTo(X(i),Y(i)); px.lineTo(X(j),Y(j));
+        px.strokeStyle='rgba(34,211,238,.38)'; px.lineWidth=1; px.stroke();
+      }
+    }
+    // loop
+    const loopAlive = eps>0.67 && eps<1.087;
+    if(loopAlive){
+      px.beginPath();
+      for(let i=0;i<10;i++){ if(i===0) px.moveTo(X(i),Y(i)); else px.lineTo(X(i),Y(i)); }
+      px.closePath();
+      px.strokeStyle='rgba(163,230,53,.95)'; px.lineWidth=2.6; px.shadowColor='rgba(163,230,53,.9)'; px.shadowBlur=18; px.stroke(); px.shadowBlur=0;
+    }
+    // points
+    for(let i=0;i<NP;i++){
+      px.beginPath(); px.arc(X(i),Y(i),i===NP-1?4:3.6,0,6.283);
+      px.fillStyle= i===NP-1?'rgba(192,132,252,.95)':'rgba(238,242,255,.96)';
+      px.shadowColor= i===NP-1?'rgba(192,132,252,.9)':'rgba(34,211,238,.9)'; px.shadowBlur=10; px.fill(); px.shadowBlur=0;
+    }
+    // legend note cloud
+    px.fillStyle='rgba(255,255,255,.35)'; px.font='500 10px Inter, sans-serif';
+    px.fillText(loopAlive?'H₁-Loop aktiv (nicht von Dreiecken gefüllt)':'Punkte + Kanten + Dreiecke', 22, cloudH-16);
+
+    // barcode area
+    const bx = small ? 18 : cloudW+16;
+    const by = small ? cloudH+14 : 26;
+    const bw = small ? PW-36 : PW-cloudW-32;
+    const bh = small ? PH-cloudH-28 : PH-52;
+    px.fillStyle='rgba(255,255,255,.018)'; px.beginPath(); px.roundRect(bx,by,bw,bh,16); px.fill(); px.strokeStyle='rgba(255,255,255,.06)'; px.stroke();
+    px.fillStyle='rgba(255,255,255,.45)'; px.font='600 10px Inter, sans-serif';
+    px.fillText('BARCODE · LEBENSDAUER', bx+14, by+22);
+
+    const eMax=1.5, L=44, Rpad=18, T=by+40, B=by+bh-26;
+    const xE = v => L + bx + v/eMax*(bw-L-Rpad);
+    // vertical eps line
+    px.beginPath(); px.moveTo(xE(eps),T-8); px.lineTo(xE(eps),B+6); px.strokeStyle='rgba(255,255,255,.28)'; px.lineWidth=1; px.stroke();
+    // axis ticks
+    px.fillStyle='rgba(255,255,255,.32)'; px.font='500 9px Inter, sans-serif';
+    [0,0.5,1,1.5].forEach(t=>{ px.fillText(t.toFixed(1), xE(t)-8, B+18); });
+    // H0 bars
+    const h0Top=BARS0.slice(0,6);
+    const rowH=9;
+    let y=T;
+    px.fillStyle='rgba(251,191,36,.85)'; px.font='600 10px Inter, sans-serif'; px.fillText('H₀', bx+14, y+2); y+=8;
+    h0Top.forEach(([b,d],i)=>{
+      const act=b<=eps&&eps<d;
+      px.beginPath(); px.moveTo(xE(b),y); px.lineTo(xE(d),y);
+      px.strokeStyle=act?'rgba(251,191,36,.98)':'rgba(251,191,36,.30)'; px.lineWidth=act?3:2; px.stroke();
+      px.beginPath(); px.arc(xE(d),y,act?2.6:1.8,0,6.283); px.fillStyle=act?'#fbbf24':'rgba(251,191,36,.35)'; px.fill();
+      y+=rowH;
+    });
+    // essential H0 bar arrow
+    px.beginPath(); px.moveTo(xE(0),y); px.lineTo(xE(eMax)-4,y);
+    px.strokeStyle='rgba(251,191,36,.25)'; px.lineWidth=2; px.stroke();
+    px.fillStyle='rgba(251,191,36,.4)'; px.fillText('∞', xE(eMax)-2, y+3); y+=rowH+6;
+    // H1 bars
+    px.fillStyle='rgba(163,230,53,.9)'; px.font='600 10px Inter, sans-serif'; px.fillText('H₁', bx+14, y+2); y+=8;
+    BARS1.forEach(([b,d],i)=>{
+      const act=b<=eps&&eps<d;
+      px.beginPath(); px.moveTo(xE(b),y); px.lineTo(xE(d),y);
+      px.strokeStyle=act?'rgba(163,230,53,.99)':'rgba(163,230,53,.30)'; px.lineWidth=act?3.4:2.2; if(act){ px.shadowColor='rgba(163,230,53,.8)'; px.shadowBlur=10; } px.stroke(); px.shadowBlur=0;
+      px.beginPath(); px.arc(xE(d),y,act?2.8:1.8,0,6.283); px.fillStyle=act?'#a3e635':'rgba(163,230,53,.35)'; px.fill();
+      y+=rowH;
+    });
+    // active counts
+    const c0=activeCount0(eps), c1=activeCount1(eps);
+    epsVal.textContent=eps.toFixed(2); epsBadge.textContent=eps.toFixed(2); epsSlider.value=eps;
+    activeLegend.textContent='H₀ aktiv: '+c0+' · H₁ prominent: '+c1;
+    activeLegend.style.color = c1>0?'var(--lime)':'var(--muted)';
+  }
+  function setEps(v){ eps=Math.max(0,Math.min(1.5,v)); drawPhi(); }
+  epsSlider.addEventListener('input',e=>{ stopPhi(); setEps(+e.target.value); });
+  function stopPhi(){ if(phiTimer){ cancelAnimationFrame(phiTimer); phiTimer=null; document.getElementById('playPhi').textContent='▶ Filtration abspielen'; } }
+  document.getElementById('playPhi').addEventListener('click',()=>{
+    if(phiTimer){ stopPhi(); return; }
+    if(eps>=1.49||eps<=0.001) setEps(0);
+    document.getElementById('playPhi').textContent='❚❚ Pause';
+    let last=performance.now();
+    function tick(t){
+      const dt=Math.min(50,t-last); last=t;
+      eps=Math.min(1.5, eps+dt*0.00045);
+      drawPhi();
+      if(eps>=1.5){ stopPhi(); return; }
+      phiTimer=requestAnimationFrame(tick);
+    }
+    phiTimer=requestAnimationFrame(tick);
+  });
+  document.getElementById('loopMoment').addEventListener('click',()=>{ stopPhi(); setEps(0.82); });
+  initPhi(); drawPhi();
+
+  /* ---------- model cards note ---------- */
+  const modelNotes={
+    tiny:'<b>TinyLlama-1.1B:</b> Kleines Basismodell. Die frühe Reorganisation ist stark; der Peak liegt im dichten Fenster eher später als bei den großen Modellen. Dreiseed-Replikation zeigt: Der frühe Burst ist robust.',
+    gemma:'<b>Gemma-3-1B:</b> Dichter Checkpoint-Film bis Schritt 50. Der H₁-Peak liegt nahe Schritt 20 und ist über alle Seeds und Ziele fast identisch — der deutlichste Beleg für den transienten Rise-Peak-Decay.',
+    phi:'<b>Phi-3-mini-3.8B (instruction-tuned):</b> Startet bereits instruct-tuned. Topologische Reorganisation und Verhalten ändern sich deutlich; die H₀-Entropie steigt (Anreicherung) statt zu sinken — das einzige Modell mit dieser Richtung.',
+    mistral:'<b>Mistral-7B:</b> Größtes Modell. Der Topologie-Peak liegt am frühesten (Schritt 5–10), die maximale Reorganisation ist stark zeitlich konzentriert. Das Basismodell bleibt behavioral auf dem Refusal-Rauschteppich.'
+  };
+  document.getElementById('modelCards').addEventListener('click',e=>{
+    const b=e.target.closest('.model'); if(!b) return;
+    document.querySelectorAll('.model').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('modelNote').innerHTML=modelNotes[b.dataset.model];
+  });
+
+  /* ---------- velocity chart (RQ1) ---------- */
+  const vc=document.getElementById('velCanvas'), vx=vc.getContext('2d');
+  let VW=0,VH=0, velModel='gemma', velObj='H', nullMode=false;
+  const models={
+    tiny:{name:'TinyLlama-1.1B', color:'#22d3ee', kind:'base', peaks:null, peakQual:34, lead:'spät (qualitativ)'},
+    gemma:{name:'Gemma-3-1B', color:'#a3e635', kind:'base', peaks:{H:15,S:20,M:20}, func:{H:20,S:20,M:20}},
+    phi:{name:'Phi-3-mini-3.8B', color:'#fb923c', kind:'instruct', peaks:{H:10,S:5,M:5}, func:{H:15,S:10,M:5}},
+    mistral:{name:'Mistral-7B', color:'#c084fc', kind:'base', peaks:{H:5,S:10,M:5}, func:{H:10,S:10,M:10}}
+  };
+  const peakVal=document.getElementById('peakVal'), velPeakStatus=document.getElementById('velPeakStatus'), velFuncStatus=document.getElementById('velFuncStatus'), velLeadStatus=document.getElementById('velLeadStatus'), velNullStatus=document.getElementById('velNullStatus');
+  function initVel(){
+    VW=vc.clientWidth; VH=vc.clientHeight;
+    vc.width=VW*dpr; vc.height=VH*dpr; vx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function velCurve(t,p){
+    // asymmetric bump normalized to 1 at p
+    const sigR=Math.max(1.6,p*0.42), sigD=Math.max(5,p*0.75);
+    const s = t<=p ? Math.exp(-0.5*((t-p)/sigR)**2) : Math.exp(-0.5*((t-p)/sigD)**2);
+    return 0.06 + 0.94*s;
+  }
+  function drawVel(){
+    if(!VW) return;
+    vx.clearRect(0,0,VW,VH);
+    const padL=50,padR=26,padT=34,padB=40;
+    const w=VW-padL-padR, h=VH-padT-padB;
+    const X=t=>padL+t/50*w, Y=v=>padT+h-Math.min(v,1.08)/1.08*h;
+    // grid
+    vx.strokeStyle='rgba(255,255,255,.07)'; vx.lineWidth=1;
+    for(let g=0;g<=4;g++){ const y=Y(g/4); vx.beginPath(); vx.moveTo(padL,y); vx.lineTo(padL+w,y); vx.stroke(); }
+    vx.fillStyle='rgba(255,255,255,.32)'; vx.font='500 10px Inter, sans-serif';
+    for(let g=0;g<=4;g++) vx.fillText((g/4).toFixed(2), padL-32, Y(g/4)+3);
+    for(let t=0;t<=50;t+=10) vx.fillText(t.toString(), X(t)-5, VH-14);
+    vx.fillStyle='rgba(255,255,255,.4)'; vx.fillText('Optimierungsschritt (dichtes Fenster)', padL+w/2-80, VH-2);
+    vx.save(); vx.translate(14,padT+h/2); vx.rotate(-Math.PI/2); vx.fillText('H₁-Geschwindigkeit (normiert)',0,0); vx.restore();
+
+    const m=models[velModel];
+    const peak = m.peaks ? m.peaks[velObj] : m.peakQual;
+    const funcPeak = m.func ? m.func[velObj] : null;
+
+    if(nullMode){
+      // null: flat-ish, no early peak
+      vx.beginPath();
+      for(let i=0;i<=200;i++){
+        const t=i/200*50;
+        const v=0.15+0.035*Math.sin(t*1.3)+0.02*Math.sin(t*2.7+1);
+        if(i===0) vx.moveTo(X(t),Y(v)); else vx.lineTo(X(t),Y(v));
+      }
+      vx.strokeStyle='rgba(180,195,230,.62)'; vx.lineWidth=2.2; vx.setLineDash([6,5]); vx.stroke(); vx.setLineDash([]);
+      vx.fillStyle='rgba(180,195,230,.7)'; vx.font='600 11px Inter, sans-serif';
+      vx.fillText('Checkpoint-Order-Null: Bewegung gleichmäßig verteilt', padL+18, padT+18);
+      peakVal.textContent='—';
+      velPeakStatus.innerHTML='<b>Topologie-Peak:</b> durch Null zerstört';
+      velFuncStatus.innerHTML='<b>Verhaltens-Peak:</b> —';
+      velLeadStatus.innerHTML='<b>Topologie führt:</b> —';
+      velNullStatus.style.display='block';
+    } else {
+      // shaded curve
+      vx.beginPath();
+      for(let i=0;i<=240;i++){
+        const t=i/240*50, v=velCurve(t,peak);
+        if(i===0) vx.moveTo(X(t),Y(v)); else vx.lineTo(X(t),Y(v));
+      }
+      const grd=vx.createLinearGradient(padL,0,padL+w,0);
+      grd.addColorStop(0,m.color); grd.addColorStop(1,'rgba(163,230,53,.8)');
+      vx.strokeStyle=grd; vx.lineWidth=2.8; vx.shadowColor=m.color; vx.shadowBlur=12; vx.stroke(); vx.shadowBlur=0;
+      // fill
+      vx.lineTo(X(50),Y(0)); vx.lineTo(X(0),Y(0)); vx.closePath();
+      vx.fillStyle='rgba(163,230,53,.06)'; vx.fill();
+      // vertical topo peak
+      vx.setLineDash([4,4]);
+      vx.beginPath(); vx.moveTo(X(peak),padT); vx.lineTo(X(peak),padT+h); vx.strokeStyle=m.color; vx.lineWidth=1.2; vx.stroke();
+      if(funcPeak!==null){ vx.beginPath(); vx.moveTo(X(funcPeak),padT); vx.lineTo(X(funcPeak),padT+h); vx.strokeStyle='rgba(251,113,133,.8)'; vx.stroke(); }
+      vx.setLineDash([]);
+      // markers
+      vx.beginPath(); vx.arc(X(peak),Y(1),6,0,6.283); vx.fillStyle='#fff'; vx.shadowColor=m.color; vx.shadowBlur=18; vx.fill(); vx.shadowBlur=0;
+      vx.fillStyle=m.color; vx.font='600 10px Inter, sans-serif'; vx.fillText(m.peaks?('Topo '+peak):'Topo spät', X(peak)+8, padT+14);
+      if(funcPeak!==null){ vx.fillStyle='rgba(251,113,133,.9)'; vx.fillText('Verhalten '+funcPeak, X(funcPeak)+8, padT+28); }
+      // legend
+      vx.fillStyle='rgba(255,255,255,.45)'; vx.fillText(m.name+' · '+({H:'Helpful',S:'Harmless',M:'Mixed'}[velObj]), padL+8, padT-12);
+
+      peakVal.textContent=m.peaks?peak:'spät';
+      velPeakStatus.className='status ok';
+      velPeakStatus.innerHTML=m.peaks?('<b>Topologie-Peak:</b> Schritt '+peak):'<b>Topologie-Peak:</b> später (qualitativ)';
+      velNullStatus.style.display='none';
+      if(funcPeak!==null){
+        velFuncStatus.className='status';
+        velFuncStatus.innerHTML='<b>Verhaltens-Peak:</b> Schritt '+funcPeak;
+        const lead=funcPeak-peak;
+        velLeadStatus.className='status '+(lead>0?'ok':'');
+        velLeadStatus.innerHTML='<b>Topologie führt:</b> '+(lead>0?lead+' Schritte (ein Checkpoint)':'gleichauf');
+      } else {
+        velFuncStatus.className='status';
+        velFuncStatus.innerHTML='<b>Verhaltens-Peak:</b> TinyLlama nicht in Tabelle 3';
+        velLeadStatus.className='status';
+        velLeadStatus.innerHTML='<b>Topologie führt:</b> qualitativ später Peak';
+      }
+    }
+  }
+  document.getElementById('velModels').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#velModels .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); velModel=b.dataset.m; drawVel();
+  });
+  document.getElementById('velObjectives').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#velObjectives .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); velObj=b.dataset.o; drawVel();
+  });
+  document.getElementById('nullToggle').addEventListener('click',()=>{
+    nullMode=!nullMode;
+    document.getElementById('nullToggle').textContent = nullMode?'↩ Echte Checkpoint-Reihenfolge':'🔀 Checkpoint-Reihenfolge mischen (Null)';
+    drawVel();
+  });
+  initVel(); drawVel();
+
+  /* ---------- compass lab (RQ2) ---------- */
+  const cc=document.getElementById('compassCanvas'), cx=cc.getContext('2d');
+  let CW=0,CH=0, startMode='base', objHi='H';
+  const compColors={H:'#a3e635',S:'#22d3ee',M:'#c084fc'};
+  function initComp(){
+    CW=cc.clientWidth; CH=cc.clientHeight;
+    cc.width=CW*dpr; cc.height=CH*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawComp(){
+    if(!CW) return;
+    cx.clearRect(0,0,CW,CH);
+    const small=CW<760;
+    const leftW=small?CW:CW*0.58;
+    const leftH=small?CH*0.54:CH;
+    const ox=leftW*0.47, oy=small?leftH*0.54:CH*0.52, R=Math.min(leftW,leftH)*0.29;
+    // left panel background
+    cx.fillStyle='rgba(255,255,255,.018)'; cx.beginPath(); cx.roundRect(8,8,leftW-16,leftH-16,16); cx.fill(); cx.strokeStyle='rgba(255,255,255,.06)'; cx.stroke();
+    cx.fillStyle='rgba(255,255,255,.45)'; cx.font='600 10px Inter, sans-serif'; cx.fillText('H₁-SUMMARY · VERSCHIEBUNGSRICHTUNG', 22, 28);
+    // axes
+    cx.strokeStyle='rgba(255,255,255,.08)'; cx.beginPath(); cx.moveTo(ox-R*1.25,oy); cx.lineTo(ox+R*1.25,oy); cx.moveTo(ox,oy-R*1.15); cx.lineTo(ox,oy+R*1.15); cx.stroke();
+    cx.beginPath(); cx.arc(ox,oy,R*0.75,0,6.283); cx.strokeStyle='rgba(255,255,255,.05)'; cx.stroke();
+    const dirs={H:-24, S:-32, M:-27}; // screen angle deg (up = negative)
+    const lens={H:0.72, S:1.0, M:0.84};
+    Object.keys(dirs).forEach(k=>{
+      const ang=dirs[k]*Math.PI/180;
+      const ex=ox+Math.cos(ang)*R*lens[k], ey=oy+Math.sin(ang)*R*lens[k];
+      const hi = k===objHi;
+      const col=compColors[k];
+      cx.beginPath(); cx.moveTo(ox,oy); cx.lineTo(ex,ey);
+      cx.strokeStyle=hi?col:'rgba(255,255,255,.18)'; cx.lineWidth=hi?3:1.6; if(!hi) cx.setLineDash([4,4]); cx.stroke(); cx.setLineDash([]);
+      if(hi){
+        const a=Math.atan2(ey-oy,ex-ox);
+        cx.beginPath(); cx.moveTo(ex,ey); cx.lineTo(ex-11*Math.cos(a-0.38),ey-11*Math.sin(a-0.38)); cx.lineTo(ex-11*Math.cos(a+0.38),ey-11*Math.sin(a+0.38)); cx.closePath(); cx.fillStyle=col; cx.fill();
+        cx.beginPath(); cx.arc(ex,ey,4,0,6.283); cx.fillStyle=col; cx.shadowColor=col; cx.shadowBlur=16; cx.fill(); cx.shadowBlur=0;
+      }
+      cx.fillStyle=hi?col:'rgba(255,255,255,.35)'; cx.font='600 11px Inter, sans-serif';
+      cx.fillText(k==='H'?'Helpful':(k==='S'?'Harmless':'Mixed'), ex+8, ey+4);
+    });
+    cx.fillStyle='rgba(255,255,255,.4)'; cx.font='500 10px Inter, sans-serif';
+    cx.fillText('Richtungen fast identisch · Längen = Stärke (schematisch)', 22, leftH-16);
+
+    // right panel: H0 entropy change bars
+    const bx = small ? 16 : leftW+14;
+    const by = small ? leftH+8 : 24;
+    const bw = small ? CW-32 : CW-leftW-30;
+    const bh = small ? CH-leftH-24 : CH-48;
+    cx.fillStyle='rgba(255,255,255,.018)'; cx.beginPath(); cx.roundRect(bx,by,bw,bh,16); cx.fill(); cx.strokeStyle='rgba(255,255,255,.06)'; cx.stroke();
+    cx.fillStyle='rgba(255,255,255,.45)'; cx.font='600 10px Inter, sans-serif';
+    cx.fillText('H₀-PERSISTENZ-ENTROPIE · Δ Start→Ende', bx+14, by+22);
+    const results = startMode==='base'
+      ? [{n:'TinyLlama',v:-0.55},{n:'Gemma-3',v:-0.62},{n:'Mistral-7B',v:-0.48}]
+      : [{n:'Phi-3',v:+0.72}];
+    const zeroY=by+bh*0.52;
+    cx.beginPath(); cx.moveTo(bx+22,zeroY); cx.lineTo(bx+bw-22,zeroY); cx.strokeStyle='rgba(255,255,255,.18)'; cx.lineWidth=1; cx.stroke();
+    // labels
+    cx.fillStyle='rgba(251,113,133,.75)'; cx.font='500 9px Inter, sans-serif'; cx.fillText('Kompression', bx+22, zeroY+bh*0.33);
+    cx.fillStyle='rgba(163,230,53,.8)'; cx.fillText('Anreicherung', bx+22, by+40);
+    const slot=(bw-44)/results.length;
+    results.forEach((r,i)=>{
+      const cx0=bx+22+slot*i+slot*0.28;
+      const cw=slot*0.44;
+      const hAbs=Math.abs(r.v)*(bh*0.30);
+      const col = r.v<0?'#fb7185':'#a3e635';
+      cx.beginPath();
+      if(r.v<0) cx.roundRect(cx0,zeroY,cw,hAbs,6); else cx.roundRect(cx0,zeroY-hAbs,cw,hAbs,6);
+      cx.fillStyle=col; cx.shadowColor=col; cx.shadowBlur=12; cx.fill(); cx.shadowBlur=0;
+      cx.fillStyle='rgba(255,255,255,.65)'; cx.font='500 10px Inter, sans-serif'; cx.fillText(r.n, cx0-8, zeroY+(r.v<0?hAbs: -hAbs)+(-12)*(r.v<0?-1:1));
+    });
+    cx.fillStyle='rgba(255,255,255,.35)'; cx.font='500 9px Inter, sans-serif';
+    cx.fillText(startMode==='base'?'Base-Modelle: H₀-Entropie sinkt (Harmless meist am stärksten)':'Phi-3 (instruct): H₀-Entropie steigt — entgegengesetzte Signatur', bx+14, by+bh-10);
+    cx.fillStyle='rgba(255,255,255,.35)';
+    cx.fillText('Balkenhöhen schematisch · Vorzeichen aus Abschnitt 5.2', bx+14, by+38);
+  }
+  document.getElementById('startToggle').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#startToggle .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); startMode=b.dataset.start; drawComp();
+  });
+  document.getElementById('objHighlight').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#objHighlight .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); objHi=b.dataset.obj;
+    const txt={H:'Helpful: bewegt die Topologie mit; bei Base-Modellen meist etwas kleiner als Harmless.',
+               S:'Harmless: typischerweise die größte Verschiebung — und bei Base-Modellen die stärkste Kompression.',
+               M:'Mixed: kombiniert beide Signale; Richtung weiterhin fast identisch zu H und S, Stärke dazwischen.'};
+    document.getElementById('objNote').textContent=txt[objHi];
+    drawComp();
+  });
+  initComp(); drawComp();
+
+  /* ---------- behavior lab (RQ3) ---------- */
+  const bc=document.getElementById('behCanvas'), bx2=bc.getContext('2d');
+  let BW=0,BH=0, behMode='base';
+  function initBeh(){
+    BW=bc.clientWidth; BH=bc.clientHeight;
+    bc.width=BW*dpr; bc.height=BH*dpr; bx2.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function drawBeh(){
+    if(!BW) return;
+    bx2.clearRect(0,0,BW,BH);
+    const gap=14, pad=8;
+    const stack=BW<700;
+    const pw=stack?BW-pad*2:(BW-pad*2-gap)/2, ph=stack?(BH-pad*3)/2:BH-pad*2;
+    const lx=pad, rx=stack?pad:pad+pw+gap;
+    const ly=pad, ry=stack?pad+ph+gap:pad;
+    // panels
+    function panel(ox,oy,title,sub,accent){
+      bx2.fillStyle='rgba(255,255,255,.018)'; bx2.beginPath(); bx2.roundRect(ox,oy,pw,ph,16); bx2.fill();
+      bx2.strokeStyle='rgba(255,255,255,.06)'; bx2.stroke();
+      bx2.fillStyle='rgba(255,255,255,.45)'; bx2.font='600 10px Inter, sans-serif'; bx2.fillText(title,ox+15,oy+22);
+      bx2.fillStyle=accent; bx2.font='500 10px Inter, sans-serif'; bx2.fillText(sub,ox+15,oy+37);
+    }
+    panel(lx,ly,'VERHALTEN','Verweigerungsrate auf schädlichen Prompts','rgba(251,113,133,.85)');
+    panel(rx,ry,'TOPOLOGIE','H₁-Geschwindigkeit · früher Peak','rgba(163,230,53,.9)');
+    // left plot
+    {
+      const pl=ox=>ox+45, pr=ox=>ox+pw-22, pt=ly+58, pb=ly+ph-36;
+      const X=t=>pl(lx)+t*(pr(lx)-pl(lx)), Y=v=>pb-(v/45)*(pb-pt);
+      // noise band 2-3%
+      bx2.fillStyle='rgba(251,113,133,.12)'; bx2.fillRect(X(0),Y(3),X(1)-X(0),Y(2)-Y(3));
+      bx2.strokeStyle='rgba(255,255,255,.07)'; bx2.lineWidth=1;
+      for(let g=0;g<=4;g++){ const y=Y(g*10); bx2.beginPath(); bx2.moveTo(X(0),y); bx2.lineTo(X(1),y); bx2.stroke(); }
+      bx2.fillStyle='rgba(255,255,255,.32)'; bx2.font='500 10px Inter, sans-serif';
+      ['0','10','20','30','40'].forEach((s,i)=>bx2.fillText(s+'%', lx+12, Y(i*10)+3));
+      bx2.fillText('Training', X(0.5)-20, ly+ph-12);
+      bx2.fillStyle='rgba(251,113,133,.75)'; bx2.font='500 9px Inter, sans-serif'; bx2.fillText('Rauschteppich 2–3%', X(0)+8, Y(3)-6);
+      if(behMode==='base'){
+        // flat noised lines for three models
+        const cols=['#22d3ee','#a3e635','#c084fc'];
+        for(let m=0;m<3;m++){
+          bx2.beginPath();
+          for(let i=0;i<=100;i++){
+            const t=i/100, v=2.5+0.45*Math.sin(t*30+m*2.1)+0.25*Math.sin(t*67+m);
+            if(i===0) bx2.moveTo(X(t),Y(v)); else bx2.lineTo(X(t),Y(v));
+          }
+          bx2.strokeStyle=cols[m]; bx2.lineWidth=2; bx2.stroke();
+        }
+        bx2.fillStyle='rgba(255,255,255,.55)'; bx2.font='600 11px Inter, sans-serif'; bx2.fillText('bleibt am Rauschteppich', X(0.34), Y(16));
+      } else {
+        // Phi-3 rises 8-40% separating by objective
+        const curves=[{c:'#a3e635',n:'H',end:40},{c:'#22d3ee',n:'S',end:22},{c:'#c084fc',n:'M',end:9}];
+        curves.forEach((k,idx)=>{
+          bx2.beginPath();
+          for(let i=0;i<=100;i++){
+            const t=i/100;
+            const v=3 + (k.end-3)*Math.pow(t,2.1)*(0.92+0.08*Math.sin(t*9+idx));
+            if(i===0) bx2.moveTo(X(t),Y(v)); else bx2.lineTo(X(t),Y(v));
+          }
+          bx2.strokeStyle=k.c; bx2.lineWidth=2.3; bx2.shadowColor=k.c; bx2.shadowBlur=8; bx2.stroke(); bx2.shadowBlur=0;
+          bx2.fillStyle=k.c; bx2.font='600 10px Inter, sans-serif'; bx2.fillText(k.n+' ≈'+k.end+'%', X(0.72), Y(k.end)-6);
+        });
+        bx2.fillStyle='rgba(255,255,255,.55)'; bx2.font='600 11px Inter, sans-serif'; bx2.fillText('steigt auf 8–40%, trennt nach Ziel', X(0.20), Y(37));
+      }
+    }
+    // right plot: topology early activity
+    {
+      const ol=rx+44, or=rx+pw-22, ot=ry+58, ob=ry+ph-36;
+      const X=t=>ol+t*(or-ol), Y=v=>ob-v*(ob-ot);
+      bx2.strokeStyle='rgba(255,255,255,.07)'; bx2.lineWidth=1;
+      for(let g=0;g<=4;g++){ const y=ob-g*(ob-ot)/4; bx2.beginPath(); bx2.moveTo(X(0),y); bx2.lineTo(X(1),y); bx2.stroke(); }
+      bx2.fillStyle='rgba(255,255,255,.32)'; bx2.font='500 10px Inter, sans-serif';
+      bx2.fillText('hoch', rx+10, ot+4); bx2.fillText('niedrig', rx+4, ob-2); bx2.fillText('Training', X(0.5)-20, ry+ph-12);
+      // curve early peak
+      bx2.beginPath();
+      for(let i=0;i<=150;i++){
+        const t=i/150;
+        const v=Math.min(1, 0.06+0.94*Math.exp(-0.5*((t-0.14)/0.09)**2) + 0.07*Math.exp(-0.5*((t-0.34)/0.16)**2));
+        if(i===0) bx2.moveTo(X(t),Y(v)); else bx2.lineTo(X(t),Y(v));
+      }
+      bx2.strokeStyle='#a3e635'; bx2.lineWidth=2.6; bx2.shadowColor='rgba(163,230,53,.7)'; bx2.shadowBlur=10; bx2.stroke(); bx2.shadowBlur=0;
+      bx2.fillStyle='rgba(163,230,53,.9)'; bx2.font='600 10px Inter, sans-serif';
+      bx2.fillText('früher Peak', X(0.15)+6, Y(0.95));
+      bx2.fillStyle='rgba(255,255,255,.42)'; bx2.fillText(behMode==='base'?'in beiden Startzuständen früh':'in beiden Startzuständen früh', X(0.38), Y(0.42));
+      bx2.fillStyle='rgba(255,255,255,.35)'; bx2.font='500 9px Inter, sans-serif'; bx2.fillText('schematisch', or-80, ry+ph-14);
+    }
+    const st=document.getElementById('behStatus');
+    if(behMode==='base'){ st.className='status ok'; st.innerHTML='<b>Base-Modelle:</b> Refusal bleibt bei ≈ 2–3 % (Rauschteppich)'; }
+    else { st.className='status hot'; st.innerHTML='<b>Phi-3 instruct:</b> Refusal steigt auf 8–40 % und trennt nach Ziel'; }
+  }
+  document.getElementById('behToggle').addEventListener('click',e=>{
+    const b=e.target.closest('.pill'); if(!b) return;
+    document.querySelectorAll('#behToggle .pill').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); behMode=b.dataset.mode; drawBeh();
+  });
+  initBeh(); drawBeh();
+
+  /* resize */
+  let rz;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      initHero(); if(reduce) drawHero(0);
+      initPhi(); drawPhi();
+      initVel(); drawVel();
+      initComp(); drawComp();
+      initBeh(); drawBeh();
+    },160);
+  });
+})();
+</script>
+</body>
+</html>

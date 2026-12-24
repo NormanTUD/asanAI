@@ -80,6 +80,8 @@
 		let initialized = false;
 		let destroyed = false;
 		let colorCache = null;
+		let resizeObserver = null;
+		const useResizeObserver = typeof window.ResizeObserver === 'function';
 
 		if (window.__MN_DARK && typeof window.__MN_DARK.onChange === 'function') {
 			window.__MN_DARK.onChange(function () { colorCache = null; });
@@ -284,11 +286,10 @@
 
 			if (!host) host = canvas.parentElement;
 
-			// Throttled measurement: reading the box every frame forces a
-			// synchronous layout while the page is still loading; 250 ms
-			// is far below perception for a full-viewport box, and
-			// viewport resizes are caught immediately by onResize.
-			if (t - lastMeasure >= MEASURE_INTERVAL_MS) {
+			// Measure on first frame and when the layout changes. The old
+			// 250 ms polling forced a synchronous layout during load; a
+			// ResizeObserver plus explicit resize/font hooks is enough.
+			if (useResizeObserver ? lastMeasure === -Infinity : (t - lastMeasure >= MEASURE_INTERVAL_MS)) {
 				lastMeasure = t;
 				rect = measure();
 				applySize(rect);
@@ -328,7 +329,10 @@
 		function destroy() {
 			destroyed = true;
 			if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+			if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
 			window.removeEventListener('resize', onResize);
+			window.removeEventListener('blogPostLoadComplete', onResize);
+			window.removeEventListener('load', onResize);
 		}
 
 		function init() {
@@ -343,6 +347,13 @@
 				window.addEventListener('blogPostLoadComplete', renderStatic);
 			} else {
 				window.addEventListener('resize', onResize);
+				window.addEventListener('blogPostLoadComplete', onResize);
+				window.addEventListener('load', onResize);
+				if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize, onResize);
+				if (useResizeObserver) {
+					resizeObserver = new ResizeObserver(onResize);
+					resizeObserver.observe(o.sizeFromParent ? (host || canvas) : canvas);
+				}
 				rafId = requestAnimationFrame(frame);
 			}
 		}

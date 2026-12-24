@@ -55265,6 +55265,54 @@
       "quote": "",
       "citation_keys": [],
       "confidence": "provenance"
+    },
+    {
+      "id": "prov-history-fitzhugh-nagumo-model",
+      "from": "fitzhugh-nagumo-model",
+      "to": "history",
+      "kind": "mentioned_in",
+      "qualifiers": {},
+      "quote": "cut the model down to two variables",
+      "citation_keys": [
+        "fitzhugh1961impulses"
+      ],
+      "confidence": "provenance"
+    },
+    {
+      "id": "prov-history-boltzmann-machine",
+      "from": "boltzmann-machine",
+      "to": "history",
+      "kind": "mentioned_in",
+      "qualifiers": {},
+      "quote": "In 1985 David Ackley, Geoffrey Hinton and Terrence Sejnowski had made the Hopfield neuron stochastic in the Boltzmann machine",
+      "citation_keys": [
+        "ackley1985boltzmann"
+      ],
+      "confidence": "provenance"
+    },
+    {
+      "id": "prov-history-deep-belief-network",
+      "from": "deep-belief-network",
+      "to": "history",
+      "kind": "mentioned_in",
+      "qualifiers": {},
+      "quote": "In 2006 Hinton, Simon Osindero and Yee-Whye Teh stacked a restricted variant into a deep belief network",
+      "citation_keys": [
+        "hinton2006"
+      ],
+      "confidence": "provenance"
+    },
+    {
+      "id": "prov-history-deep-autoencoder",
+      "from": "deep-autoencoder",
+      "to": "history",
+      "kind": "mentioned_in",
+      "qualifiers": {},
+      "quote": "reconstruct it better than principal component analysis",
+      "citation_keys": [
+        "hinton2006reducing"
+      ],
+      "confidence": "provenance"
     }
   ],
   "deep_audit": true,

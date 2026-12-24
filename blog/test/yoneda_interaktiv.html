@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoneda-Labor</title>
+<style>
+:root{
+  --bg:#070b14;
+  --line:rgba(126,155,205,.17);
+  --line2:rgba(126,155,205,.28);
+  --text:#e9f0ff;
+  --muted:#8fa3c4;
+  --faint:#5d6f90;
+  --cyan:#5eead4;
+  --coral:#fb7185;
+  --amber:#fbbf24;
+  --green:#34d399;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+button{font:inherit}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.app{
+  height:100vh;display:flex;flex-direction:column;position:relative;
+  background:
+    radial-gradient(900px 520px at 16% -8%,rgba(96,165,250,.13),transparent 62%),
+    radial-gradient(760px 520px at 92% 12%,rgba(251,113,133,.09),transparent 60%),
+    radial-gradient(700px 500px at 50% 108%,rgba(94,234,212,.08),transparent 62%),
+    linear-gradient(180deg,#080d18,#070b14 55%,#080d18);
+}
+.app::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(130,160,210,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(130,160,210,.035) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(circle at 50% 38%,black,transparent 82%);
+}
+.topbar{
+  position:relative;z-index:10;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;
+  padding:14px clamp(16px,3vw,32px);border-bottom:1px solid rgba(255,255,255,.06);
+  background:rgba(7,11,20,.72);backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+  font-weight:800;font-size:20px;color:#1a1200;background:linear-gradient(135deg,var(--amber),var(--coral));
+  box-shadow:0 0 26px rgba(251,191,36,.22),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.brand-title{font-weight:760;font-size:15px;letter-spacing:.01em;white-space:nowrap}
+.brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;margin-top:2px}
+.steps{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.step-btn{
+  border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;gap:6px;
+  padding:6px 9px;border-radius:999px;cursor:pointer;font-size:11.5px;font-weight:650;letter-spacing:.01em;
+  transition:background .2s,color .2s,transform .2s;
+}
+.step-btn .num{
+  width:23px;height:23px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
+  font-family:var(--mono);font-size:10.5px;transition:.2s;
+}
+.step-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.step-btn.done .num{color:var(--cyan);border-color:rgba(94,234,212,.35)}
+.step-btn.active{color:#041418;background:linear-gradient(135deg,var(--cyan),#a0f8ea);box-shadow:0 7px 24px rgba(94,234,212,.16)}
+.step-btn.active .num{background:rgba(3,20,24,.14);border-color:transparent;color:#041418}
+.top-actions{display:flex;gap:8px;align-items:center}
+.nav-btn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:var(--text);cursor:pointer;font-size:17px;display:grid;place-items:center;transition:.2s;
+}
+.nav-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.28;cursor:default;transform:none}
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(255,255,255,.03)}
+.progress-bar{height:100%;width:14.28%;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+main{position:relative;z-index:2;flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.station{display:none;max-width:1460px;margin:0 auto;padding:30px clamp(16px,3.6vw,56px) 68px}
+.station.active{display:block;animation:stationIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stationIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{margin:0 0 20px}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;margin-bottom:9px;color:var(--cyan);
+  font-size:11px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;
+}
+.kicker::before{content:"";width:24px;height:1px;background:var(--cyan);opacity:.7}
+h1{margin:0;max-width:1080px;font-size:clamp(28px,3.35vw,50px);line-height:1.04;letter-spacing:-.028em;font-weight:760;text-wrap:balance}
+.board{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(330px,.82fr);gap:20px;align-items:stretch}
+.diagram-card,.panel,.wide-board,.iso-card,.yona-side,.alpha-panel{
+  background:linear-gradient(180deg,rgba(17,27,48,.93),rgba(10,17,32,.93));border:1px solid var(--line);
+  border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.diagram-card{position:relative;min-height:480px;padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.diagram-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(96,165,250,.08),transparent 62%)}
+.diagram{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.diagram svg{width:100%;height:auto;max-height:560px;overflow:visible}
+.panel{padding:24px;display:flex;flex-direction:column;gap:15px;min-width:0}
+.panel-kicker{color:var(--muted);font-size:10.5px;font-weight:750;letter-spacing:.17em;text-transform:uppercase}
+.equation{font-family:var(--mono);font-size:clamp(21px,2.5vw,34px);line-height:1.2;font-weight:700;color:#fff;overflow-wrap:anywhere;letter-spacing:-.02em}
+.equation.small{font-size:clamp(17px,1.9vw,25px)}
+.micro{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{
+  appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);
+  font-size:12.5px;font-weight:700;letter-spacing:.01em;border-radius:12px;padding:10px 14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .18s,background .18s,border-color .18s,box-shadow .18s;
+}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(150,180,230,.4);transform:translateY(-1px)}
+.btn.primary{color:#041418;border-color:transparent;background:linear-gradient(135deg,var(--cyan),#a4f9ec);box-shadow:0 12px 34px rgba(94,234,212,.18)}
+.btn.primary:hover{box-shadow:0 16px 42px rgba(94,234,212,.28)}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:rgba(255,255,255,.055)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.04)}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:10px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.2s}
+.seg button.active{background:rgba(94,234,212,.13);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(94,234,212,.22)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.token{
+  display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:33px;padding:0 11px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(126,155,205,.2);color:#dce8ff;font-family:var(--mono);
+  font-size:13.5px;font-weight:700;transition:opacity .2s,transform .2s,background .2s,border-color .2s,box-shadow .2s;
+}
+.token.src{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.48);color:#ffe4a0;box-shadow:0 0 16px rgba(251,191,36,.1)}
+.token.dst{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.55);color:#b8ffe4;box-shadow:0 0 16px rgba(52,211,153,.12)}
+.token.dim{opacity:.2;filter:saturate(.2)}
+.chips.xs{gap:5px}
+.chips.xs .token{min-width:28px;height:27px;padding:0 8px;font-size:11.5px}
+.chips.xl{gap:12px}
+.big-chip{
+  width:64px;height:64px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+  color:#dfe9ff;font-family:var(--mono);font-size:25px;font-weight:750;cursor:pointer;transition:.2s;
+}
+.big-chip:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+.big-chip.active{background:rgba(251,191,36,.16);border-color:var(--amber);color:#ffe6a8;box-shadow:0 0 24px rgba(251,191,36,.2),inset 0 1px 0 rgba(255,255,255,.15)}
+.chip-btn{
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#eaf2ff;border-radius:999px;
+  min-width:36px;height:32px;padding:0 12px;cursor:pointer;font-family:var(--mono);font-size:13px;font-weight:700;transition:.2s;
+}
+.chip-btn:hover{border-color:rgba(255,255,255,.45)}
+.chip-btn.active{background:rgba(251,191,36,.16);border-color:var(--amber);color:#ffe6a8}
+.pick-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:rgba(255,255,255,.035);color:var(--text);border-radius:12px;padding:8px 11px;cursor:pointer;transition:.2s}
+.pick-btn b{font-family:var(--mono);font-size:14px;color:var(--amber)}
+.pick-btn span{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.pick-btn:hover{border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
+.pick-btn.active{background:rgba(251,191,36,.13);border-color:var(--amber);box-shadow:0 0 18px rgba(251,191,36,.12)}
+.pick-btn.active span{color:#ffe6a8}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line2);font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.badge.ok{color:var(--green);border-color:rgba(52,211,153,.38);background:rgba(52,211,153,.08)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(94,234,212,.075);border:1px solid rgba(94,234,212,.2);color:#c9fff6;font-family:var(--mono);font-size:12.5px;line-height:1.35}
+.pill.result{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.25);color:#c5ffe9}
+.arrow .visible,.loop .visible,.flow-arrow .visible{fill:none;stroke:#40506e;stroke-width:3.5;stroke-linecap:round;marker-end:url(#m-muted);transition:stroke .25s,stroke-width .25s,filter .25s}
+.arrow .hit,.loop .hit{fill:none;stroke:transparent;stroke-width:26;pointer-events:stroke;cursor:pointer}
+.arrow,.loop{cursor:pointer}
+.arrow:hover .visible,.loop:hover .visible{stroke:#8fb3ff}
+.arrow.cyan .visible,.loop.cyan .visible{stroke:var(--cyan);stroke-width:4.4;marker-end:url(#m-cyan);filter:drop-shadow(0 0 7px rgba(94,234,212,.45))}
+.arrow.amber .visible,.loop.amber .visible{stroke:var(--amber);stroke-width:4.4;marker-end:url(#m-amber);filter:drop-shadow(0 0 7px rgba(251,191,36,.42))}
+.arrow.green .visible,.loop.green .visible{stroke:var(--green);stroke-width:4.6;marker-end:url(#m-green);filter:drop-shadow(0 0 8px rgba(52,211,153,.48))}
+.arrow.pulse .visible{animation:arrowPulse .7s ease}
+@keyframes arrowPulse{40%{stroke-width:7;filter:drop-shadow(0 0 14px rgba(52,211,153,.8))}}
+.arrow-label,.loop-label{font-family:var(--mono);font-size:17px;font-weight:700;fill:#9eb1d1;paint-order:stroke;stroke:#0a1120;stroke-width:4.5px;stroke-linejoin:round;cursor:pointer}
+.arrow.cyan .arrow-label,.loop.cyan .loop-label{fill:var(--cyan)}
+.arrow.amber .arrow-label,.loop.amber .loop-label{fill:var(--amber)}
+.arrow.green .arrow-label,.loop.green .loop-label{fill:var(--green)}
+.node{cursor:pointer}
+.node circle{fill:#121b30;stroke:#405476;stroke-width:2.2;transition:fill .25s,stroke .25s,filter .25s}
+.node:hover circle{stroke:#9bb9ff}
+.node text{fill:#f3f7ff;font-size:25px;font-weight:760;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node.fixed circle{fill:#241c0b;stroke:var(--amber);filter:drop-shadow(0 0 13px rgba(251,191,36,.34))}
+.node.target circle{fill:#072329;stroke:var(--cyan);filter:drop-shadow(0 0 13px rgba(94,234,212,.32))}
+.node.fixed.target circle{fill:#1f2522;stroke:#fff;filter:drop-shadow(0 0 14px rgba(255,255,255,.35))}
+.pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:4px;align-items:stretch}
+.pipe-cell{
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text);border-radius:14px;padding:9px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.2s;min-width:0;
+}
+.pipe-cell:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}
+.pipe-cell.active{background:rgba(94,234,212,.11);border-color:rgba(94,234,212,.55);box-shadow:0 0 22px rgba(94,234,212,.1)}
+.pipe-obj{font-family:var(--mono);font-size:13px;font-weight:750;color:var(--cyan)}
+.pipe-set{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pipe-edge{border:0;background:transparent;color:var(--faint);cursor:pointer;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:28px}
+.pipe-edge span{font-family:var(--mono);font-size:11px;color:var(--amber)}
+.pipe-edge i{font-style:normal;font-size:13px;color:var(--faint);transition:transform .2s,color .2s}
+.pipe-edge:hover i{color:var(--cyan);transform:translateX(2px)}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.chain-pot{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:14px;padding:0 6px;border-radius:8px;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.25);color:#c9fff6;font-family:var(--mono);font-size:12px;font-weight:750}
+.chain-pot.amber{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#ffe6a8}
+.chain-pot.green{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45);color:#bfffe6}
+.chain-edge{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-align:center;line-height:1.15}
+.chain-edge b{display:block;color:var(--faint);font-weight:600}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-sign{font-family:var(--mono);font-size:14px;color:var(--muted);padding:0 2px}
+.obj-pill{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 9px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-family:var(--mono);font-weight:750}
+.edge-pill{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 8px;border-radius:999px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);font-family:var(--mono);font-size:11px;color:#ffe6a8}
+.edge-pill.dim{opacity:.28;background:rgba(255,255,255,.04);border-color:var(--line);color:var(--muted)}
+.edge-pill.green{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45);color:#bfffe6}
+.wide-board{padding:22px;display:flex;flex-direction:column;gap:16px}
+.formula-strip{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:clamp(15px,1.7vw,20px);font-weight:700;color:#eaf2ff;text-align:center}
+.formula-strip.small{font-size:clamp(13px,1.25vw,16px);padding:11px 14px;border-radius:12px}
+.formula-strip .amber{color:var(--amber)}
+.formula-strip .cyan{color:var(--cyan)}
+.formula-strip .green{color:var(--green)}
+.square-diagram{width:100%;display:flex;align-items:center;justify-content:center}
+.square-diagram svg{width:100%;height:auto;max-height:520px;overflow:visible}
+.square-diagram.small svg{max-height:440px}
+.setbox rect{fill:rgba(8,14,27,.65);stroke:rgba(126,155,205,.22);stroke-width:1.5}
+.setbox .box-title{fill:var(--muted);font-family:var(--mono);font-size:14.5px;font-weight:650;text-anchor:middle;letter-spacing:.01em}
+.chip rect{fill:rgba(255,255,255,.045);stroke:rgba(126,155,205,.22);stroke-width:1.2;transition:.25s}
+.chip text{fill:#dce8ff;font-family:var(--mono);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.chip.amber rect{fill:rgba(251,191,36,.17);stroke:var(--amber);filter:drop-shadow(0 0 8px rgba(251,191,36,.34))}
+.chip.amber text{fill:#ffe6a8}
+.chip.cyan rect{fill:rgba(94,234,212,.15);stroke:var(--cyan);filter:drop-shadow(0 0 8px rgba(94,234,212,.32))}
+.chip.cyan text{fill:#bafff5}
+.chip.green rect{fill:rgba(52,211,153,.16);stroke:var(--green);filter:drop-shadow(0 0 9px rgba(52,211,153,.4))}
+.chip.green text{fill:#c2ffe9}
+.chip.both rect{fill:rgba(255,255,255,.13);stroke:#fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.45))}
+.chip.both text{fill:#fff}
+.chip.dim{opacity:.22}
+.chip[data-select]{cursor:pointer}
+.chip[data-select]:hover rect{stroke:#fff}
+.flow-arrow .visible{stroke-width:3.3}
+.flow-arrow.amber .visible{stroke:var(--amber);marker-end:url(#m-amber);filter:drop-shadow(0 0 6px rgba(251,191,36,.36))}
+.flow-arrow.cyan .visible{stroke:var(--cyan);marker-end:url(#m-cyan);filter:drop-shadow(0 0 6px rgba(94,234,212,.34))}
+.flow-arrow.muted .visible{stroke:#40506e;marker-end:url(#m-muted)}
+.flow-arrow .flow-label{font-family:var(--mono);font-size:15px;font-weight:700;fill:#91a6c8;text-anchor:middle;paint-order:stroke;stroke:#0a1120;stroke-width:4px;stroke-linejoin:round}
+.flow-arrow.amber .flow-label{fill:var(--amber)}
+.flow-arrow.cyan .flow-label{fill:var(--cyan)}
+.flow-arrow .spark{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 18;opacity:0;pointer-events:none}
+.flow-arrow.amber .spark,.flow-arrow.cyan .spark{opacity:.72;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-38}}
+.dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding-top:2px}
+.dock-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:3px}
+.path-tag{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;font-family:var(--mono);font-size:12px;font-weight:650;border:1px solid}
+.path-tag.amber{color:#ffe6a8;background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.3)}
+.path-tag.cyan{color:#c2fff6;background:rgba(94,234,212,.085);border-color:rgba(94,234,212,.3)}
+.satz-banner{display:flex;align-items:baseline;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:15px 20px;border-radius:18px;background:linear-gradient(90deg,rgba(251,191,36,.075),rgba(94,234,212,.075));border:1px solid var(--line)}
+.satz{font-family:var(--mono);font-size:clamp(23px,2.8vw,36px);font-weight:750;letter-spacing:-.025em;color:#fff}
+.satz-sub{font-family:var(--mono);font-size:clamp(14px,1.5vw,19px);font-weight:650;color:var(--cyan)}
+.yona-board{display:grid;grid-template-columns:minmax(170px,.62fr) 150px minmax(360px,2.1fr);gap:16px;align-items:stretch}
+.yona-side{padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.yona-side .chips{justify-content:center}
+.bij{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:10px 0}
+.bij-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bij-sym{font-family:var(--mono);font-size:31px;font-weight:750;color:var(--amber);line-height:1}
+.bij-item.back .bij-sym{color:var(--cyan)}
+.bij-item small{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.bij-line{width:1px;height:34px;background:linear-gradient(var(--amber),rgba(126,155,205,.2),var(--cyan));position:relative}
+.bij-line::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;opacity:.55;animation:bijDot 2.2s ease-in-out infinite}
+@keyframes bijDot{0%,100%{transform:translateY(-8px);opacity:.2}50%{transform:translateY(8px);opacity:.9}}
+.alpha-panel{padding:22px 24px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.alpha-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:9px}
+.alpha-row{display:grid;grid-template-columns:32px minmax(88px,1fr) 78px minmax(112px,1.2fr);gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(126,155,205,.1);opacity:0;animation:rowIn .45s ease forwards;animation-delay:var(--d)}
+.alpha-row:last-child{border-bottom:0}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row-obj{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.25);color:var(--cyan);font-family:var(--mono);font-size:13px;font-weight:750}
+.mini-set{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mini-label{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-arrow{display:flex;flex-direction:column;align-items:center;gap:6px}
+.row-arrow-label{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--amber);white-space:nowrap}
+.row-line{position:relative;width:100%;height:2px;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(52,211,153,.62));border-radius:2px}
+.row-line::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:6px solid rgba(52,211,153,.85);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.row-line i{position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.8);animation:travel 1.5s linear infinite}
+@keyframes travel{from{left:0}to{left:100%}}
+.proof-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr);gap:20px;align-items:stretch}
+.proof-square-panel{padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.proof-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chip-toggle{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.04)}
+.chip-toggle button{border:0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer;transition:.2s}
+.chip-toggle button.active{background:rgba(251,191,36,.15);color:var(--amber)}
+.roundtrip-panel{padding:24px;display:flex;flex-direction:column;gap:16px;justify-content:center;min-width:0}
+.rt-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:7px;align-items:center}
+.rt-card{padding:12px 8px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-align:center;min-width:0;transition:.25s}
+.rt-card .rt-label{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;white-space:nowrap}
+.rt-card b{font-family:var(--mono);font-size:15px;color:#fff;font-weight:750}
+.rt-card.alpha{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.075)}
+.rt-card.alpha b{color:#ffe6a8}
+.rt-link{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:42px}
+.rt-link span{font-family:var(--mono);font-size:13px;font-weight:750;color:var(--amber)}
+.rt-line{position:relative;width:38px;height:2px;background:rgba(126,155,205,.33);border-radius:2px}
+.rt-line::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:5px solid rgba(126,155,205,.55);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+.rt-line i{position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 10px rgba(255,255,255,.9)}
+.rt-flow.playing .rt-link:nth-of-type(2) .rt-line i{animation:rtTravel .85s ease forwards}
+.rt-flow.playing .rt-link:nth-of-type(4) .rt-line i{animation:rtTravel .85s .75s ease forwards}
+@keyframes rtTravel{0%{left:0;opacity:1}100%{left:100%;opacity:1}}
+.rt-flow.playing .rt-card.alpha{animation:cardPulse .55s .55s ease}
+.rt-flow.playing .rt-card:last-child{animation:cardPulse .55s 1.25s ease}
+@keyframes cardPulse{50%{border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.16);transform:translateY(-2px)}}
+.rt-formula{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+.rt-formula b{color:#c9fff6;font-weight:650}
+.emb-title{font-family:var(--mono);font-size:clamp(15px,1.5vw,19px);font-weight:700;line-height:1.45;color:#fff;overflow-wrap:anywhere}
+.emb-title sub{font-size:.68em;color:var(--cyan)}
+.emb-title .amber{color:var(--amber)}
+.emb-rows{display:flex;flex-direction:column;gap:9px}
+.emb-row{display:grid;grid-template-columns:29px minmax(64px,1fr) 40px minmax(70px,1.1fr);gap:9px;align-items:center;padding:10px 11px;border-radius:15px;background:rgba(255,255,255,.025);border:1px solid rgba(126,155,205,.12);transition:.25s}
+.emb-row.empty{opacity:.5}
+.emb-obj{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.22);color:var(--cyan);font-family:var(--mono);font-size:12px;font-weight:750}
+.emb-map{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--amber);text-align:center;white-space:nowrap}
+.emb-row.empty .emb-map{color:var(--faint)}
+.empty-token{font-family:var(--mono);font-size:14px;color:var(--faint);opacity:.75;padding:0 4px}
+.badge-row{display:flex;gap:7px;flex-wrap:wrap}
+.uni-rows{display:flex;flex-direction:column;gap:8px}
+.uni-row{width:100%;display:grid;grid-template-columns:29px 1fr auto auto;gap:10px;align-items:center;padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(126,155,205,.13);color:var(--text);cursor:pointer;text-align:left;transition:.2s}
+.uni-row:hover{border-color:var(--line2);background:rgba(255,255,255,.045)}
+.uni-row.active{border-color:rgba(94,234,212,.42);background:rgba(94,234,212,.07);box-shadow:0 0 22px rgba(94,234,212,.07)}
+.uni-set{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.iso-card{margin-top:20px;padding:20px 24px;display:grid;grid-template-columns:minmax(190px,.8fr) minmax(280px,1.3fr) auto;gap:20px;align-items:center}
+.iso-copy{display:flex;flex-direction:column;gap:7px;min-width:0}
+.iso-copy .equation{color:var(--muted);transition:color .3s,text-shadow .3s}
+.iso-copy .equation.lit{color:var(--green);text-shadow:0 0 24px rgba(52,211,153,.28)}
+.iso-diagram{width:100%;min-width:0;display:flex;justify-content:center}
+.iso-diagram svg{width:100%;height:auto;max-height:170px;overflow:visible}
+.iso-diagram .node text{font-size:22px}
+.iso-diagram.playing .flow-arrow.amber .visible{animation:isoPulseAmber .7s ease}
+.iso-diagram.playing .flow-arrow.cyan .visible{animation:isoPulseCyan .7s .55s ease}
+@keyframes isoPulseAmber{50%{stroke-width:7;filter:drop-shadow(0 0 14px rgba(251,191,36,.8))}}
+@keyframes isoPulseCyan{50%{stroke-width:7;filter:drop-shadow(0 0 14px rgba(94,234,212,.8))}}
+@media (max-width:1120px){
+  .step-btn .label{display:none}
+  .step-btn{padding:5px}
+  .yona-board{grid-template-columns:minmax(160px,.7fr) 120px minmax(340px,2fr)}
+}
+@media (max-width:900px){
+  .board,.proof-grid{grid-template-columns:1fr}
+  .diagram-card{min-height:360px}
+  .yona-board{grid-template-columns:1fr}
+  .bij{flex-direction:row;justify-content:center;gap:18px;padding:8px 0}
+  .bij-line{width:54px;height:1px;background:linear-gradient(90deg,var(--amber),rgba(126,155,205,.2),var(--cyan))}
+  .bij-item{flex-direction:row;gap:8px}
+  .alpha-row{grid-template-columns:30px minmax(80px,1fr) 68px minmax(100px,1.15fr);gap:8px}
+  .iso-card{grid-template-columns:1fr}
+  .iso-diagram{order:2}
+  .iso-card .btn{order:3;justify-self:start}
+  .brand-sub{display:none}
+}
+@media (max-width:620px){
+  .topbar{grid-template-columns:1fr auto;gap:10px;padding:10px 14px}
+  .steps{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .brand-title{font-size:14px}
+  .station{padding:22px 14px 54px}
+  .diagram-card{min-height:310px;border-radius:20px}
+  .panel,.wide-board,.alpha-panel,.yona-side,.roundtrip-panel,.proof-square-panel{border-radius:20px;padding:18px}
+  .equation{font-size:23px}
+  .pipe-set{font-size:9px}
+  .alpha-row{grid-template-columns:28px 1fr;gap:7px 10px;padding:12px 0}
+  .alpha-row .row-arrow{grid-column:2;flex-direction:row;justify-content:flex-start;gap:8px}
+  .alpha-row .row-arrow .row-line{width:54px;flex:0 0 54px}
+  .alpha-row .mini-set:last-child{grid-column:2}
+  .rt-flow{grid-template-columns:1fr;gap:9px}
+  .rt-link{flex-direction:row;justify-content:center;min-width:0;padding:2px 0}
+  .rt-line{width:42px}
+  .emb-row{grid-template-columns:27px 1fr;gap:6px 9px}
+  .emb-map{grid-column:2;text-align:left}
+  .emb-row .mini-set:last-child{grid-column:2}
+  .emb-row .mini-set:nth-of-type(2){grid-column:1/-1;padding-left:36px}
+  .iso-card{padding:18px}
+  .dock{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <marker id="m-muted" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#40506e"></path></marker>
+    <marker id="m-cyan" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5eead4"></path></marker>
+    <marker id="m-amber" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"></path></marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"></path></marker>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Y</div>
+      <div>
+        <div class="brand-title">Yoneda-Labor</div>
+        <div class="brand-sub">Pfeile statt Elemente</div>
+      </div>
+    </div>
+    <nav class="steps" id="steps" aria-label="Stationen"></nav>
+    <div class="top-actions">
+      <button class="nav-btn" id="prev" aria-label="Zurück">←</button>
+      <button class="nav-btn" id="next" aria-label="Weiter">→</button>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+  </header>
+
+  <main id="main">
+    <section class="station active" data-step="0">
+      <div class="hero">
+        <span class="kicker">01 · Kategorie</span>
+        <h1>Objekte sind Punkte. Pfeile sind Beziehungen.</h1>
+      </div>
+      <div class="board">
+        <div class="diagram-card">
+          <div id="cat-svg" class="diagram"></div>
+        </div>
+        <aside class="panel">
+          <div class="panel-kicker">Verkettung</div>
+          <div class="equation" id="cat-eq">?</div>
+          <div class="flow" id="cat-flow"></div>
+          <p class="micro" id="cat-note">Klicke f, dann g.</p>
+          <div class="panel-actions">
+            <button class="btn ghost" id="cat-ids">Identitäten verstecken</button>
+            <button class="btn ghost" id="cat-reset">Zurücksetzen</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="station" data-step="1">
+      <div class="hero">
+        <span class="kicker">02 · Hom-Funktor</span>
+        <h1>Ein Objekt wird zur Sonde.</h1>
+      </div>
+      <div class="board">
+        <div class="diagram-card">
+          <div id="hom-svg" class="diagram"></div>
+        </div>
+        <aside class="panel">
+          <div class="seg" id="hom-mode">
+            <button data-mode="out" class="active">h<sub>A</sub> · aus A heraus</button>
+            <button data-mode="in">h<sup>C</sup> · in C hinein</button>
+          </div>
+          <div class="panel-kicker" id="hom-kicker">Hom(A, X)</div>
+          <div class="pipe" id="hom-pipe"></div>
+          <div class="chips" id="hom-chips"></div>
+          <div class="equation small" id="hom-eq"></div>
+          <p class="micro" id="hom-note"></p>
+          <button class="btn primary" id="hom-step">f anwenden</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="station" data-step="2">
+      <div class="hero">
+        <span class="kicker">03 · Natürlichkeit</span>
+        <h1>Zwei Wege. Dasselbe Ziel.</h1>
+      </div>
+      <div class="wide-board">
+        <div class="formula-strip"><span class="amber">F(g) ∘ α<sub>B</sub></span><span>=</span><span class="cyan">α<sub>C</sub> ∘ h<sub>A</sub>(g)</span></div>
+        <div id="nat-square" class="square-diagram"></div>
+        <div class="dock">
+          <span class="dock-label">Start in F(A)</span>
+          <button class="chip-btn" data-x="a">a</button>
+          <button class="chip-btn" data-x="b">b</button>
+          <span class="path-tag amber" id="nat-path1"></span>
+          <span class="path-tag cyan" id="nat-path2"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="station" data-step="3">
+      <div class="hero">
+        <span class="kicker">04 · Yoneda</span>
+        <h1>Ein Element. Eine ganze Transformation.</h1>
+      </div>
+      <div class="satz-banner">
+        <span class="satz">Nat(h<sub>A</sub>, F) ≅ F(A)</span>
+        <span class="satz-sub">α<sub>X</sub>(g) = F(g)(x)</span>
+      </div>
+      <div class="yona-board">
+        <div class="yona-side">
+          <div class="panel-kicker">x in F(A)</div>
+          <div class="chips xl" id="yon-elems"></div>
+          <div id="yon-chain" class="chain"></div>
+        </div>
+        <div class="bij">
+          <div class="bij-item"><span class="bij-sym">Ψ</span><small>x ↦ α<sub>x</sub></small></div>
+          <div class="bij-line"></div>
+          <div class="bij-item back"><span class="bij-sym">Φ</span><small>α ↦ α<sub>A</sub>(id<sub>A</sub>)</small></div>
+        </div>
+        <div class="alpha-panel">
+          <div class="alpha-head">
+            <span class="panel-kicker">α : h<sub>A</sub> ⇒ F</span>
+            <span class="badge" id="yon-badge">α<sub>a</sub></span>
+          </div>
+          <div id="yon-rows"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="station" data-step="4">
+      <div class="hero">
+        <span class="kicker">05 · Beweis</span>
+        <h1>Natürlichkeit ist der ganze Trick.</h1>
+      </div>
+      <div class="proof-grid">
+        <div class="proof-square-panel">
+          <div class="proof-head">
+            <span class="panel-kicker">1 · Quadrat</span>
+            <div class="chip-toggle" id="proof-toggle">
+              <button data-x="a" class="active">a</button>
+              <button data-x="b">b</button>
+            </div>
+          </div>
+          <div id="proof-square" class="square-diagram small"></div>
+          <div class="formula-strip small" id="proof-eq"></div>
+        </div>
+        <div class="roundtrip-panel">
+          <div class="panel-kicker">2 · Roundtrip</div>
+          <div class="rt-flow" id="proof-rt">
+            <div class="rt-card">
+              <span class="rt-label">x in F(A)</span>
+              <b id="rt-val1">a</b>
+            </div>
+            <div class="rt-link"><span>Ψ</span><div class="rt-line"><i></i></div></div>
+            <div class="rt-card alpha">
+              <span class="rt-label">α<sub>x</sub></span>
+              <b id="rt-alpha">α<sub>a</sub></b>
+            </div>
+            <div class="rt-link"><span>Φ</span><div class="rt-line"><i></i></div></div>
+            <div class="rt-card">
+              <span class="rt-label">α<sub>A</sub>(id<sub>A</sub>)</span>
+              <b id="rt-val3">a</b>
+            </div>
+          </div>
+          <div class="rt-formula" id="proof-rt-formula"></div>
+          <button class="btn primary" id="proof-play">Roundtrip</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="station" data-step="5">
+      <div class="hero">
+        <span class="kicker">06 · Einbettung</span>
+        <h1>Jeder Pfeil ist schon eine natürliche Transformation.</h1>
+      </div>
+      <div class="board">
+        <div class="diagram-card">
+          <div id="emb-svg" class="diagram"></div>
+        </div>
+        <aside class="panel">
+          <div class="panel-kicker">Pfeil wählen</div>
+          <div class="chips" id="emb-picker"></div>
+          <div class="emb-title" id="emb-title"></div>
+          <div class="emb-rows" id="emb-rows"></div>
+          <div class="pill result" id="emb-recover"></div>
+          <div class="badge-row">
+            <span class="badge ok" title="Jede natürliche Transformation kommt von einem Pfeil">voll</span>
+            <span class="badge ok" title="Verschiedene Pfeile geben verschiedene Transformationen">treu</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="station" data-step="6">
+      <div class="hero">
+        <span class="kicker">07 · Universell</span>
+        <h1>Ein Objekt durch seine Pfeile festnageln.</h1>
+      </div>
+      <div class="board">
+        <div class="diagram-card">
+          <div id="uni-svg" class="diagram"></div>
+        </div>
+        <aside class="panel">
+          <div class="panel-kicker">C ist terminal</div>
+          <div class="equation small">Hom(X, C) ≅ {★}</div>
+          <div class="uni-rows" id="uni-rows"></div>
+          <div class="pill result">id<sub>C</sub> ist das universelle Element</div>
+        </aside>
+      </div>
+      <div class="iso-card">
+        <div class="iso-copy">
+          <div class="panel-kicker">Warum eindeutig?</div>
+          <div class="equation small" id="uni-iso-result">C ≅ D</div>
+          <p class="micro" id="uni-iso-note">Beide sind terminal.</p>
+        </div>
+        <div id="uni-iso" class="iso-diagram"></div>
+        <button class="btn primary" id="uni-play">Vergleich</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const TRI = {
+  nodes: {
+    A: { x: 150, y: 260 },
+    B: { x: 470, y: 120 },
+    C: { x: 470, y: 390 }
+  },
+  arrows: {
+    f: { d: "M 181 246 L 439 134", lx: 292, ly: 166, label: "f" },
+    g: { d: "M 470 154 L 470 356", lx: 496, ly: 260, label: "g" },
+    k: { d: "M 181 273 L 438 377", lx: 310, ly: 342, label: "k" }
+  },
+  loops: {
+    id_A: { d: "M 119 245 C 40 220,40 300,119 275", lx: 96, ly: 264, label: "id_A" },
+    id_B: { d: "M 450 91 C 454 32,486 32,490 91", lx: 470, ly: 27, label: "id_B" },
+    id_C: { d: "M 505 378 C 548 384,548 396,505 401", lx: 559, ly: 392, label: "id_C" }
+  }
+};
+
+const HOM = {
+  A: { A: ["id_A"], B: ["f"], C: ["k"] },
+  B: { A: [], B: ["id_B"], C: ["g"] },
+  C: { A: [], B: [], C: ["id_C"] }
+};
+
+const YON = {
+  a: { mid: "x", end: "u" },
+  b: { mid: "y", end: "v" }
+};
+
+const EMB = {
+  f: { from: "A", to: "B" },
+  g: { from: "B", to: "C" },
+  k: { from: "A", to: "C" }
+};
+
+function triangleSVG(opt = {}) {
+  const ac = opt.arrows || {};
+  const nc = opt.nodes || {};
+  const showIds = opt.showIds !== false;
+  const pulse = opt.pulse || null;
+  let s = `<svg viewBox="0 0 640 500" aria-label="Kategorie mit drei Objekten">`;
+  if (showIds) {
+    for (const [id, o] of Object.entries(TRI.loops)) {
+      const cls = `loop ${ac[id] || ""}`.trim();
+      s += `<g class="${cls}" data-arrow="${id}"><path class="hit" d="${o.d}"></path><path class="visible" d="${o.d}"></path><text class="loop-label" x="${o.lx}" y="${o.ly}" text-anchor="middle">${o.label}</text></g>`;
+    }
+  }
+  for (const [id, o] of Object.entries(TRI.arrows)) {
+    const cls = `arrow ${ac[id] || ""}${pulse === id ? " pulse" : ""}`.trim();
+    s += `<g class="${cls}" data-arrow="${id}"><path class="hit" d="${o.d}"></path><path class="visible" d="${o.d}"></path><text class="arrow-label" x="${o.lx}" y="${o.ly}" text-anchor="middle">${o.label}</text></g>`;
+  }
+  for (const [id, o] of Object.entries(TRI.nodes)) {
+    const cls = `node ${nc[id] || ""}`.trim();
+    s += `<g class="${cls}" data-node="${id}"><circle cx="${o.x}" cy="${o.y}" r="34"></circle><text x="${o.x}" y="${o.y}">${id}</text></g>`;
+  }
+  s += `</svg>`;
+  return s;
+}
+
+const SQUARE = {
+  boxes: { tl: [190, 105], tr: [630, 105], bl: [190, 395], br: [630, 395] },
+  paths: {
+    top: "M 320 105 L 498 105",
+    right: "M 630 175 L 630 325",
+    bottom: "M 320 395 L 498 395",
+    left: "M 190 175 L 190 325"
+  },
+  labels: {
+    top: [409, 86],
+    right: [683, 250],
+    bottom: [409, 377],
+    left: [138, 250]
+  }
+};
+
+function chipMarkup(cx, cy, label, cls, select) {
+  const attr = select ? ` data-select="${select}"` : "";
+  return `<g class="chip ${cls || ""}"${attr}><rect x="${cx - 24}" y="${cy - 18}" width="48" height="36" rx="18"></rect><text x="${cx}" y="${cy}">${label}</text></g>`;
+}
+
+function boxMarkup(pos, cfg) {
+  const [cx, cy] = SQUARE.boxes[pos];
+  const elems = cfg.elems || [];
+  const classes = cfg.cls || {};
+  const selects = cfg.sel || {};
+  const xs = elems.length === 1 ? [cx] : elems.length === 2 ? [cx - 34, cx + 34] : [cx - 68, cx, cx + 68];
+  let s = `<g class="setbox"><rect x="${cx - 125}" y="${cy - 65}" width="250" height="130" rx="20"></rect><text class="box-title" x="${cx}" y="${cy - 37}">${cfg.title}</text>`;
+  elems.forEach((el, i) => {
+    s += chipMarkup(xs[i], cy + 10, el, classes[el] || "", selects[el] || null);
+  });
+  s += `</g>`;
+  return s;
+}
+
+function flowArrowMarkup(key, cfg) {
+  const [kind, label] = cfg;
+  const d = SQUARE.paths[key];
+  const [lx, ly] = SQUARE.labels[key];
+  return `<g class="flow-arrow ${kind}"><path class="visible" d="${d}"></path><path class="spark" d="${d}"></path><text class="flow-label" x="${lx}" y="${ly}">${label}</text></g>`;
+}
+
+function squareSVG(cfg) {
+  let s = `<svg viewBox="0 0 820 520" aria-label="Natürlichkeitsquadrat">`;
+  for (const key of ["top", "right", "left", "bottom"]) {
+    s += flowArrowMarkup(key, cfg.arrows[key]);
+  }
+  for (const key of ["tl", "tr", "bl", "br"]) {
+    s += boxMarkup(key, cfg[key]);
+  }
+  s += `</svg>`;
+  return s;
+}
+
+function isoArrowMarkup(kind, d, label, px, py) {
+  return `<g class="flow-arrow ${kind}"><path class="visible" d="${d}"></path><path class="spark" d="${d}"></path><text class="flow-label" x="${px}" y="${py}">${label}</text></g>`;
+}
+
+function renderIso() {
+  $("#uni-iso").innerHTML = `<svg viewBox="0 0 520 190" aria-label="Zwei terminale Objekte">
+    ${isoArrowMarkup("amber", "M 151 78 C 220 18,300 18,369 78", "u", 260, 27)}
+    ${isoArrowMarkup("cyan", "M 369 112 C 300 172,220 172,151 112", "v", 260, 174)}
+    <g class="node fixed" data-node="C"><circle cx="120" cy="95" r="30"></circle><text x="120" y="95">C</text></g>
+    <g class="node target" data-node="D"><circle cx="400" cy="95" r="30"></circle><text x="400" y="95">D</text></g>
+  </svg>`;
+}
+
+const NAMES = ["Kategorie", "Hom", "Natürlichkeit", "Yoneda", "Beweis", "Einbettung", "Universell"];
+const stations = $$(".station");
+const stepsEl = $("#steps");
+let current = 0;
+
+NAMES.forEach((name, i) => {
+  const b = document.createElement("button");
+  b.className = "step-btn";
+  b.title = name;
+  b.innerHTML = `<span class="num">${i + 1}</span><span class="label">${name}</span>`;
+  b.addEventListener("click", () => go(i));
+  stepsEl.appendChild(b);
+});
+
+function go(i) {
+  i = Math.max(0, Math.min(NAMES.length - 1, i));
+  current = i;
+  stations.forEach((s, k) => s.classList.toggle("active", k === i));
+  $$(".step-btn").forEach((b, k) => {
+    b.classList.toggle("active", k === i);
+    b.classList.toggle("done", k < i);
+  });
+  $("#prev").disabled = i === 0;
+  $("#next").disabled = i === NAMES.length - 1;
+  $("#progress-bar").style.width = `${((i + 1) / NAMES.length) * 100}%`;
+  $("#main").scrollTop = 0;
+}
+
+$("#prev").addEventListener("click", () => go(current - 1));
+$("#next").addEventListener("click", () => go(current + 1));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+});
+
+let catSel = new Set();
+let catShowIds = true;
+
+function renderCatPanel(hasBoth, hasK) {
+  const eq = $("#cat-eq");
+  const flow = $("#cat-flow");
+  const note = $("#cat-note");
+  const lit = (id) => catSel.has(id) || ((hasBoth || hasK) && (id === "f" || id === "g"));
+  const edge = (id, label = id) => `<span class="edge-pill ${lit(id) ? "" : "dim"}">${label}</span>`;
+  if (hasK || hasBoth) {
+    eq.innerHTML = "g ∘ f = k";
+    flow.innerHTML = `<span class="obj-pill">A</span>${edge("f")}<span class="obj-pill">B</span>${edge("g")}<span class="obj-pill">C</span><span class="flow-sign">⇒</span><span class="obj-pill">A</span><span class="edge-pill green">k</span><span class="obj-pill">C</span>`;
+    note.textContent = "Erst f, dann g. Die Verkettung ist wieder ein Pfeil.";
+    return;
+  }
+  if (catSel.size === 1) {
+    const id = [...catSel][0];
+    if (id === "f") {
+      eq.textContent = "f : A → B";
+      flow.innerHTML = `<span class="obj-pill">A</span><span class="edge-pill">f</span><span class="obj-pill">B</span><span class="edge-pill dim">g</span><span class="obj-pill">C</span>`;
+      note.textContent = "Jetzt g wählen.";
+    } else if (id === "g") {
+      eq.textContent = "g : B → C";
+      flow.innerHTML = `<span class="obj-pill">A</span><span class="edge-pill dim">f</span><span class="obj-pill">B</span><span class="edge-pill">g</span><span class="obj-pill">C</span>`;
+      note.textContent = "Jetzt f wählen.";
+    } else if (id === "k") {
+      eq.textContent = "k = g ∘ f";
+      flow.innerHTML = `<span class="obj-pill">A</span><span class="edge-pill dim">f</span><span class="obj-pill">B</span><span class="edge-pill dim">g</span><span class="obj-pill">C</span><span class="flow-sign">⇒</span><span class="obj-pill">A</span><span class="edge-pill green">k</span><span class="obj-pill">C</span>`;
+      note.textContent = "k ist der zusammengesetzte Pfeil.";
+    } else {
+      const obj = id.slice(3);
+      eq.textContent = `${id} : ${obj} → ${obj}`;
+      flow.innerHTML = `<span class="obj-pill">${obj}</span><span class="edge-pill">${id}</span><span class="obj-pill">${obj}</span>`;
+      note.textContent = "Die Identität tut nichts.";
+    }
+    return;
+  }
+  eq.textContent = "?";
+  flow.innerHTML = `<span class="obj-pill">A</span><span class="edge-pill dim">f</span><span class="obj-pill">B</span><span class="edge-pill dim">g</span><span class="obj-pill">C</span>`;
+  note.textContent = "Klicke f, dann g.";
+}
+
+function renderCat() {
+  const hasBoth = catSel.has("f") && catSel.has("g");
+  const hasK = catSel.has("k");
+  const ac = {};
+  let pulse = null;
+  if (hasK) {
+    ac.f = "amber";
+    ac.g = "amber";
+    ac.k = "green";
+    pulse = "k";
+  } else if (hasBoth) {
+    ac.f = "cyan";
+    ac.g = "cyan";
+    ac.k = "green";
+    pulse = "k";
+  } else {
+    catSel.forEach((id) => {
+      ac[id] = "amber";
+    });
+  }
+  $("#cat-svg").innerHTML = triangleSVG({ arrows: ac, showIds: catShowIds, pulse });
+  renderCatPanel(hasBoth, hasK);
+}
+
+$("#cat-svg").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-arrow]");
+  if (!g) return;
+  const id = g.dataset.arrow;
+  if (id === "k") {
+    catSel = catSel.has("k") ? new Set() : new Set(["k"]);
+  } else if (id.startsWith("id_")) {
+    catSel = catSel.has(id) ? new Set() : new Set([id]);
+  } else {
+    const next = new Set(catSel);
+    if (next.has("k")) next.clear();
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    catSel = next;
+  }
+  catShowIds = true;
+  renderCat();
+});
+
+$("#cat-ids").addEventListener("click", () => {
+  catShowIds = !catShowIds;
+  $("#cat-ids").textContent = catShowIds ? "Identitäten verstecken" : "Identitäten zeigen";
+  renderCat();
+});
+
+$("#cat-reset").addEventListener("click", () => {
+  catSel = new Set();
+  renderCat();
+});
+
+const HOM_CFG = {
+  out: {
+    fixed: "A",
+    start: "A",
+    order: ["A", "B", "C"],
+    sets: { A: ["id_A"], B: ["f"], C: ["k"] },
+    edges: [
+      { from: "A", to: "B", label: "f" },
+      { from: "B", to: "C", label: "g" }
+    ]
+  },
+  in: {
+    fixed: "C",
+    start: "C",
+    order: ["C", "B", "A"],
+    sets: { C: ["id_C"], B: ["g"], A: ["k"] },
+    edges: [
+      { from: "C", to: "B", label: "g" },
+      { from: "B", to: "A", label: "f" }
+    ]
+  }
+};
+
+let homMode = "out";
+let homTarget = "A";
+let homLast = null;
+
+function homStepFromEdge(edge) {
+  homLast = {
+    arrow: edge.label,
+    from: edge.from,
+    to: edge.to,
+    src: HOM_CFG[homMode].sets[edge.from][0],
+    dst: HOM_CFG[homMode].sets[edge.to][0]
+  };
+  homTarget = edge.to;
+}
+
+function renderHom() {
+  const cfg = HOM_CFG[homMode];
+  const ac = {};
+  cfg.sets[homTarget].forEach((a) => {
+    ac[a] = "cyan";
+  });
+  const nc = { [cfg.fixed]: "fixed" };
+  nc[homTarget] = homTarget === cfg.fixed ? "fixed target" : "target";
+  $("#hom-svg").innerHTML = triangleSVG({ arrows: ac, nodes: nc, showIds: true });
+  $$("#hom-mode button").forEach((b) => b.classList.toggle("active", b.dataset.mode === homMode));
+  $("#hom-kicker").innerHTML = homMode === "out" ? `Hom(A, ${homTarget})` : `Hom(${homTarget}, C)`;
+  let pipe = "";
+  cfg.order.forEach((o, i) => {
+    pipe += `<button class="pipe-cell ${o === homTarget ? "active" : ""}" data-target="${o}"><span class="pipe-obj">${o}</span><span class="pipe-set">{${cfg.sets[o].join(",")}}</span></button>`;
+    if (i < cfg.edges.length) {
+      const e = cfg.edges[i];
+      pipe += `<button class="pipe-edge" data-edge="${i}" aria-label="${e.label} anwenden"><span>${e.label}</span><i>→</i></button>`;
+    }
+  });
+  $("#hom-pipe").innerHTML = pipe;
+  $("#hom-chips").innerHTML = cfg.sets[homTarget].map((a) => `<span class="token cyan">${a}</span>`).join("");
+  let eq = "";
+  if (homLast) {
+    if (homLast.src.startsWith("id_")) {
+      eq = `${homLast.src} ↦ ${homLast.dst}`;
+    } else {
+      const comp = homMode === "out" ? `${homLast.arrow} ∘ ${homLast.src}` : `${homLast.src} ∘ ${homLast.arrow}`;
+      eq = `${homLast.src} ↦ ${comp} = ${homLast.dst}`;
+    }
+  } else {
+    eq = homMode === "out" ? `Hom(A, ${homTarget}) = { ${cfg.sets[homTarget].join(", ")} }` : `Hom(${homTarget}, C) = { ${cfg.sets[homTarget].join(", ")} }`;
+  }
+  $("#hom-eq").innerHTML = eq;
+  $("#hom-note").textContent = homLast
+    ? (homMode === "out" ? `h_A(${homLast.arrow}) verschiebt ${homLast.src} nach ${homLast.dst}.` : `h^C(${homLast.arrow}) verschiebt ${homLast.src} nach ${homLast.dst}.`)
+    : "Klicke eine Menge oder einen Pfeil.";
+  const idx = cfg.order.indexOf(homTarget);
+  $("#hom-step").textContent = idx >= cfg.order.length - 1 ? "Neu starten" : `${cfg.edges[idx].label} anwenden`;
+}
+
+function stepHom() {
+  const cfg = HOM_CFG[homMode];
+  const idx = cfg.order.indexOf(homTarget);
+  if (idx >= cfg.order.length - 1) {
+    homTarget = cfg.start;
+    homLast = null;
+  } else {
+    homStepFromEdge(cfg.edges[idx]);
+  }
+  renderHom();
+}
+
+$("#hom-mode").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mode]");
+  if (!b) return;
+  homMode = b.dataset.mode;
+  homTarget = HOM_CFG[homMode].start;
+  homLast = null;
+  renderHom();
+});
+
+$("#hom-pipe").addEventListener("click", (e) => {
+  const cell = e.target.closest("[data-target]");
+  if (cell) {
+    homTarget = cell.dataset.target;
+    homLast = null;
+    renderHom();
+    return;
+  }
+  const edgeBtn = e.target.closest("[data-edge]");
+  if (edgeBtn) {
+    homStepFromEdge(HOM_CFG[homMode].edges[Number(edgeBtn.dataset.edge)]);
+    renderHom();
+  }
+});
+
+$("#hom-step").addEventListener("click", stepHom);
+
+let natX = "a";
+
+function renderNat() {
+  const mid = YON[natX].mid;
+  const end = YON[natX].end;
+  const cls = {
+    tl: { f: "both" },
+    tr: { x: mid === "x" ? "amber" : "dim", y: mid === "y" ? "amber" : "dim", z: "dim" },
+    bl: { k: "cyan" },
+    br: { u: end === "u" ? "green" : "dim", v: end === "v" ? "green" : "dim", w: "dim" }
+  };
+  $("#nat-square").innerHTML = squareSVG({
+    tl: { title: "Hom(A,B)", elems: ["f"], cls: cls.tl },
+    tr: { title: "F(B)", elems: ["x", "y", "z"], cls: cls.tr, sel: { x: "a", y: "b" } },
+    bl: { title: "Hom(A,C)", elems: ["k"], cls: cls.bl },
+    br: { title: "F(C)", elems: ["u", "v", "w"], cls: cls.br },
+    arrows: {
+      top: ["amber", "α_B"],
+      right: ["amber", "F(g)"],
+      left: ["cyan", "h_A(g)"],
+      bottom: ["cyan", "α_C"]
+    }
+  });
+  $$('.station[data-step="2"] .chip-btn').forEach((b) => b.classList.toggle("active", b.dataset.x === natX));
+  $("#nat-path1").textContent = `f → ${mid} → ${end}`;
+  $("#nat-path2").textContent = `f → k → ${end}`;
+}
+
+$("#nat-square").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-select]");
+  if (!c) return;
+  natX = c.dataset.select;
+  renderNat();
+});
+
+$$('.station[data-step="2"] .chip-btn').forEach((b) => {
+  b.addEventListener("click", () => {
+    natX = b.dataset.x;
+    renderNat();
+  });
+});
+
+let yonX = "a";
+
+function renderYon() {
+  const mid = YON[yonX].mid;
+  const end = YON[yonX].end;
+  $("#yon-elems").innerHTML = ["a", "b"].map((x) => `<button class="big-chip ${x === yonX ? "active" : ""}" data-x="${x}">${x}</button>`).join("");
+  $("#yon-chain").innerHTML = `<span class="chain-pot amber">${yonX}</span><span class="chain-edge"><b>F(f)</b>→</span><span class="chain-pot green">${mid}</span><span class="chain-edge"><b>F(g)</b>→</span><span class="chain-pot green">${end}</span>`;
+  const rows = [
+    { obj: "A", src: ["id_A"], dst: ["a", "b"], active: yonX },
+    { obj: "B", src: ["f"], dst: ["x", "y", "z"], active: mid },
+    { obj: "C", src: ["k"], dst: ["u", "v", "w"], active: end }
+  ];
+  $("#yon-rows").innerHTML = rows.map((r, i) => `<div class="alpha-row" style="--d:${i * 110}ms">
+    <div class="row-obj">${r.obj}</div>
+    <div class="mini-set"><span class="mini-label">Hom(A,${r.obj})</span><div class="chips xs">${r.src.map((t) => `<span class="token src">${t}</span>`).join("")}</div></div>
+    <div class="row-arrow"><span class="row-arrow-label">α<sub>${r.obj}</sub></span><div class="row-line"><i></i></div></div>
+    <div class="mini-set"><span class="mini-label">F(${r.obj})</span><div class="chips xs">${r.dst.map((t) => `<span class="token ${t === r.active ? "dst" : "dim"}">${t}</span>`).join("")}</div></div>
+  </div>`).join("");
+  $("#yon-badge").innerHTML = `α<sub>${yonX}</sub>`;
+}
+
+$("#yon-elems").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-x]");
+  if (!b) return;
+  yonX = b.dataset.x;
+  renderYon();
+});
+
+let proofX = "a";
+
+function renderProof() {
+  const mid = YON[proofX].mid;
+  const cls = {
+    tl: { id_A: "both" },
+    tr: { a: proofX === "a" ? "amber" : "dim", b: proofX === "b" ? "amber" : "dim" },
+    bl: { f: "cyan" },
+    br: { x: mid === "x" ? "green" : "dim", y: mid === "y" ? "green" : "dim", z: "dim" }
+  };
+  $("#proof-square").innerHTML = squareSVG({
+    tl: { title: "Hom(A,A)", elems: ["id_A"], cls: cls.tl },
+    tr: { title: "F(A)", elems: ["a", "b"], cls: cls.tr, sel: { a: "a", b: "b" } },
+    bl: { title: "Hom(A,B)", elems: ["f"], cls: cls.bl },
+    br: { title: "F(B)", elems: ["x", "y", "z"], cls: cls.br },
+    arrows: {
+      top: ["amber", "α_A"],
+      right: ["amber", "F(f)"],
+      left: ["cyan", "h_A(f)"],
+      bottom: ["cyan", "α_B"]
+    }
+  });
+  $("#proof-eq").innerHTML = `<span class="green">F(f)(${proofX})</span> = <span class="cyan">α<sub>B</sub>(f)</span> = <span class="green">${mid}</span>`;
+  $$("#proof-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.x === proofX));
+  $("#rt-val1").textContent = proofX;
+  $("#rt-alpha").innerHTML = `α<sub>${proofX}</sub>`;
+  $("#rt-val3").textContent = proofX;
+  $("#proof-rt-formula").innerHTML = `α<sub>A</sub>(id<sub>A</sub>) = <b>F(id<sub>A</sub>)(${proofX}) = ${proofX}</b>`;
+}
+
+$("#proof-square").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-select]");
+  if (!c) return;
+  proofX = c.dataset.select;
+  renderProof();
+});
+
+$("#proof-toggle").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-x]");
+  if (!b) return;
+  proofX = b.dataset.x;
+  renderProof();
+});
+
+$("#proof-play").addEventListener("click", () => {
+  const rt = $("#proof-rt");
+  rt.classList.remove("playing");
+  void rt.offsetWidth;
+  rt.classList.add("playing");
+  setTimeout(() => rt.classList.remove("playing"), 2000);
+});
+
+let embArrow = "f";
+
+function renderEmb() {
+  const cfg = EMB[embArrow];
+  const from = cfg.from;
+  const to = cfg.to;
+  const ac = { [embArrow]: "amber" };
+  const nc = { [from]: "fixed", [to]: "target" };
+  $("#emb-svg").innerHTML = triangleSVG({ arrows: ac, nodes: nc, showIds: true });
+  $("#emb-picker").innerHTML = ["f", "g", "k"].map((a) => `<button class="pick-btn ${a === embArrow ? "active" : ""}" data-arrow="${a}"><b>${a}</b><span>${EMB[a].from}→${EMB[a].to}</span></button>`).join("");
+  $("#emb-title").innerHTML = `<span class="amber">${embArrow} : ${from} → ${to}</span> ⟼ η : h<sub>${to}</sub> ⇒ h<sub>${from}</sub>`;
+  const rows = ["A", "B", "C"].map((X) => {
+    const src = HOM[to][X];
+    const dst = HOM[from][X];
+    const has = src.length > 0;
+    const srcHtml = has ? src.map((t) => `<span class="token src">${t}</span>`).join("") : `<span class="empty-token">∅</span>`;
+    const dstHtml = dst.length ? dst.map((t) => `<span class="token ${has && t === dst[0] ? "dst" : "dim"}">${t}</span>`).join("") : `<span class="empty-token">∅</span>`;
+    return `<div class="emb-row ${has ? "" : "empty"}">
+      <div class="emb-obj">${X}</div>
+      <div class="mini-set"><span class="mini-label">Hom(${to},${X})</span><div class="chips xs">${srcHtml}</div></div>
+      <div class="emb-map">η<sub>${X}</sub></div>
+      <div class="mini-set"><span class="mini-label">Hom(${from},${X})</span><div class="chips xs">${dstHtml}</div></div>
+    </div>`;
+  }).join("");
+  $("#emb-rows").innerHTML = rows;
+  $("#emb-recover").innerHTML = `η<sub>${to}</sub>(id<sub>${to}</sub>) = ${embArrow}`;
+}
+
+$("#emb-picker").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-arrow]");
+  if (!b) return;
+  embArrow = b.dataset.arrow;
+  renderEmb();
+});
+
+$("#emb-svg").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-arrow]");
+  if (!g) return;
+  const id = g.dataset.arrow;
+  if (id === "f" || id === "g" || id === "k") {
+    embArrow = id;
+    renderEmb();
+  }
+});
+
+let uniX = "A";
+
+function renderUni() {
+  const ac = {};
+  HOM[uniX].C.forEach((a) => {
+    ac[a] = "cyan";
+  });
+  const nc = { C: "fixed" };
+  nc[uniX] = uniX === "C" ? "fixed target" : "target";
+  $("#uni-svg").innerHTML = triangleSVG({ arrows: ac, nodes: nc, showIds: true });
+  $("#uni-rows").innerHTML = ["A", "B", "C"].map((X) => `<button class="uni-row ${X === uniX ? "active" : ""}" data-x="${X}">
+    <span class="row-obj">${X}</span>
+    <span class="uni-set">Hom(${X}, C)</span>
+    <span class="token ${X === uniX ? "dst" : "dim"}">${HOM[X].C[0]}</span>
+    <span class="badge ok">1</span>
+  </button>`).join("");
+}
+
+$("#uni-svg").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-node],[data-arrow]");
+  if (!g) return;
+  if (g.dataset.node) {
+    uniX = g.dataset.node;
+  } else {
+    const a = g.dataset.arrow;
+    if (a === "k") uniX = "A";
+    else if (a === "g") uniX = "B";
+    else if (a === "id_C") uniX = "C";
+  }
+  renderUni();
+});
+
+$("#uni-rows").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-x]");
+  if (!b) return;
+  uniX = b.dataset.x;
+  renderUni();
+});
+
+$("#uni-play").addEventListener("click", () => {
+  const iso = $("#uni-iso");
+  iso.classList.remove("playing");
+  void iso.offsetWidth;
+  iso.classList.add("playing");
+  $("#uni-iso-result").classList.add("lit");
+  $("#uni-iso-note").textContent = "u ∘ v = id_D  ·  v ∘ u = id_C";
+  setTimeout(() => iso.classList.remove("playing"), 2200);
+});
+
+renderCat();
+renderHom();
+renderNat();
+renderYon();
+renderProof();
+renderEmb();
+renderUni();
+renderIso();
+go(0);
+</script>
+</body>
+</html>

@@ -180,6 +180,9 @@
 				var ch = kids[i];
 				record(ch);
 				if (PRUNE[ch.localName]) continue;
+				// Exempt boxes/scrollers absorb everything inside them; do not
+				// descend into large lesson widgets just to discard every child.
+				if (ch.matches && ch.matches(EXEMPT)) continue;
 				walk(ch);
 			}
 		})(c);

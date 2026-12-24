@@ -1,0 +1,18 @@
+<!doctype html><html><body>
+<img id="im" src="cat_rocks.jpg" style="max-width:600px">
+<div id="out">loading</div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+async function run(){
+  await tf.ready();
+  document.getElementById('out').textContent = 'tf ready';
+  const img = document.getElementById('im');
+  if(!img.complete) await new Promise(r=>img.onload=r);
+  const model = await cocoSsd.load({base:'lite_mobilenet_v2'});
+  const preds = await model.detect(img);
+  document.getElementById('out').textContent = JSON.stringify(preds);
+}
+run().catch(e=>{document.getElementById('out').textContent='ERR '+e});
+</script>
+</body></html>

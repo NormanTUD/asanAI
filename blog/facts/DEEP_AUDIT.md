@@ -1,10 +1,10 @@
 # Deep fact audit
 
 - lessons: 100
-- claims: 7390
-- statements: 17531
-- relations: 52865
-- uncovered years: 72
+- claims: 7402
+- statements: 17549
+- relations: 52939
+- uncovered years: 71
 - uncovered quantities: 11
 - uncited specific claims: 312
 - citation keys not found in lesson: 0
@@ -51,7 +51,7 @@
 | geometry_iii | 51 | 129 | 345 | 0 | 0 |
 | global_ai_ecosystem | 30 | 41 | 184 | 0 | 0 |
 | hallucinations | 25 | 151 | 472 | 2 | 0 |
-| history | 1429 | 1200 | 3544 | 0 | 0 |
+| history | 1429 | 1200 | 3548 | 0 | 0 |
 | human_mind | 45 | 498 | 1085 | 5 | 0 |
 | hyperparameters | 25 | 55 | 175 | 0 | 0 |
 | inceptionism | 14 | 44 | 137 | 0 | 0 |
@@ -108,9 +108,9 @@
 | training_infrastructure | 32 | 55 | 239 | 0 | 0 |
 | trainingdynamics | 23 | 29 | 140 | 0 | 0 |
 | traininglab | 15 | 7 | 67 | 0 | 0 |
-| transformer | 37 | 361 | 1167 | 2 | 2 |
+| transformer | 37 | 370 | 1209 | 2 | 2 |
 | unexpected_capabilities | 40 | 274 | 578 | 4 | 1 |
-| untold_history_i | 520 | 458 | 1503 | 3 | 0 |
+| untold_history_i | 532 | 467 | 1531 | 2 | 0 |
 | untold_history_ii | 672 | 643 | 2025 | 6 | 0 |
 | untold_history_iii | 1639 | 922 | 3559 | 1 | 0 |
 | vectorsearch | 31 | 149 | 588 | 0 | 0 |
@@ -154,7 +154,7 @@
 - reliability.php: 2023
 - reliability.php: 2024
 - speech_audio.php: 2016
-- … and 37 more
+- … and 36 more
 
 ## Uncovered quantities
 
