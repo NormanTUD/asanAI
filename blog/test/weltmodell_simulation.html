@@ -15,7 +15,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#02030a;overflow:hidden}
-  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
   #stage{position:fixed;inset:0}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   body.idle{cursor:none}
@@ -221,7 +221,6 @@ window.addEventListener('error', function(e){
     return t * t * (3 - 2 * t);
   };
   const fract = (x) => x - Math.floor(x);
-  const smoothW = (a, b, x) => smoothstep(a, b, x);
   function track(T, pts) {
     if (T <= pts[0][0]) return pts[0][1];
     for (let i = 0; i < pts.length - 1; i++) {
@@ -344,8 +343,8 @@ window.addEventListener('error', function(e){
   function resize() {
     W = Math.max(320, window.innerWidth || 1600);
     H = Math.max(240, window.innerHeight || 900);
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    if (W * H * DPR * DPR > 4.4e6) DPR = Math.max(0.8, Math.sqrt(4.4e6 / (W * H)));
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (W * H * DPR * DPR > 2.9e6) DPR = Math.max(0.75, Math.sqrt(2.9e6 / (W * H)));
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     canvas.style.width = W + 'px';
@@ -370,9 +369,9 @@ window.addEventListener('error', function(e){
     ctx.globalCompositeOperation = 'lighter';
     const w = W, h = H;
     const t = T * 0.03;
-    drawGlowDevice(w * (0.72 + 0.04 * Math.sin(t + 0.5)), h * (0.40 + 0.05 * Math.cos(t * 0.8)), Math.max(w, h) * 0.46, 'blue', 0.13);
-    drawGlowDevice(w * (0.18 + 0.05 * Math.cos(t * 0.7)), h * (0.76 + 0.04 * Math.sin(t + 1.8)), Math.max(w, h) * 0.42, 'violet', 0.10);
-    drawGlowDevice(w * (0.92 + 0.03 * Math.sin(t * 1.2 + 2.0)), h * (0.12 + 0.04 * Math.cos(t * 0.9)), Math.max(w, h) * 0.34, 'cyan', 0.055);
+    drawGlowDevice(w * (0.72 + 0.04 * Math.sin(t + 0.5)), h * (0.40 + 0.05 * Math.cos(t * 0.8)), Math.max(w, h) * 0.46, 'blue', 0.10);
+    drawGlowDevice(w * (0.18 + 0.05 * Math.cos(t * 0.7)), h * (0.76 + 0.04 * Math.sin(t + 1.8)), Math.max(w, h) * 0.42, 'violet', 0.075);
+    drawGlowDevice(w * (0.92 + 0.03 * Math.sin(t * 1.2 + 2.0)), h * (0.12 + 0.04 * Math.cos(t * 0.9)), Math.max(w, h) * 0.34, 'cyan', 0.04);
 
     // drifting dust
     for (let i = 0; i < 70; i++) {
@@ -687,8 +686,8 @@ window.addEventListener('error', function(e){
   function drawWorld(wx, wy, ws, alpha, T) {
     if (alpha <= 0.003) return;
     ctx.globalCompositeOperation = 'lighter';
-    drawGlow(wx, wy, 320 * ws, 'blue', 0.085 * alpha);
-    drawGlow(wx + 30 * ws, wy - 70 * ws, 210 * ws, 'cyan', 0.05 * alpha);
+    drawGlow(wx, wy, 300 * ws, 'blue', 0.068 * alpha);
+    drawGlow(wx + 30 * ws, wy - 70 * ws, 190 * ws, 'cyan', 0.04 * alpha);
 
     // orbit field
     for (let k = 0; k < 3; k++) {
@@ -697,7 +696,7 @@ window.addEventListener('error', function(e){
       ctx.save();
       ctx.translate(wx, wy);
       ctx.rotate(rot);
-      ctx.strokeStyle = col(k === 0 ? 'cyan' : k === 1 ? 'violet' : 'blue', 0.15 * alpha);
+      ctx.strokeStyle = col(k === 0 ? 'cyan' : k === 1 ? 'violet' : 'blue', 0.105 * alpha);
       ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.stroke();
       // a small marker on each orbit
@@ -707,7 +706,7 @@ window.addEventListener('error', function(e){
     }
 
     // horizon hint
-    ctx.strokeStyle = col('blue', 0.12 * alpha);
+    ctx.strokeStyle = col('blue', 0.09 * alpha);
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.ellipse(wx, wy + 190 * ws, 280 * ws, 92 * ws, 0, 0.08 * Math.PI, 0.92 * Math.PI);
@@ -719,7 +718,7 @@ window.addEventListener('error', function(e){
       const a = objs[i], b = objs[(i + 1) % objs.length];
       const mid = [(a.x + b.x) / 2, (a.y + b.y) / 2 - 34 * ws];
       const pts = quadPts([a.x, a.y], mid, [b.x, b.y], 22);
-      strokePolyline(pts, 'ice', 0.9, 0.11 * alpha, { halo: false });
+      strokePolyline(pts, 'ice', 0.9, 0.085 * alpha, { halo: false });
     }
     for (const o of objs) drawGlyph(o.type, o.x, o.y, o.r, o.color, alpha * 0.96, T, false);
 
@@ -908,7 +907,7 @@ window.addEventListener('error', function(e){
         } else {
           e.edgeColor = MODCOL[ma];
         }
-        e.baseWidth = (e.heavy ? 0.82 + 1.85 * e.u : 0.42 + 0.34 * e.u);
+        e.baseWidth = (e.heavy ? 0.72 + 1.55 * e.u : 0.38 + 0.30 * e.u);
       }
       // strength for node size
       const strength = new Float32Array(NET.nodes.length);
@@ -959,19 +958,20 @@ window.addEventListener('error', function(e){
         else if (!warm && e.cross) colorName = 'ice';
         else colorName = MODCOL[NET.nodes[e.a][2]];
         let a, w;
+        const baseMul = warm ? 0.88 : 1.0;
         if (e.heavy) {
-          a = alpha * edgeA * vis * (0.40 + 0.60 * e.u) * (e.cross && warm ? 1.08 : 1);
-          w = e.baseWidth * widthScale * (1 + (e.cross && warm ? 0.30 : 0));
+          a = alpha * edgeA * vis * baseMul * (warm ? (0.24 + 0.46 * e.u) : (0.34 + 0.56 * e.u));
+          w = e.baseWidth * widthScale * (1 + (e.cross && warm ? 0.22 : 0));
         } else {
-          a = alpha * edgeA * vis * 0.20;
+          a = alpha * edgeA * vis * baseMul * 0.125;
           w = e.baseWidth * widthScale;
         }
         if (a <= 0.0025) continue;
         ctx.strokeStyle = col(colorName, 1);
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
         if (e.heavy) {
-          ctx.globalAlpha = a * 0.17;
-          ctx.lineWidth = w * 4.4;
+          ctx.globalAlpha = a * 0.115;
+          ctx.lineWidth = w * 4.0;
           ctx.stroke();
         }
         ctx.globalAlpha = a;
@@ -999,8 +999,8 @@ window.addEventListener('error', function(e){
         const env = Math.sin(Math.PI * u);
         const colorName = warm && e.cross ? e.cool : MODCOL[NET.nodes[e.a][2]];
         const rr = (e.cross && warm ? 5.4 : 4.2) * (0.7 + 0.45 * e.u) * Math.max(0.65, R / 320);
-        drawGlow(x, y, rr * 2.1, colorName, alpha * pulseA * vis * env * 0.52);
-        drawGlow(x, y, rr * 0.85, 'white', alpha * pulseA * vis * env * 0.58);
+        drawGlow(x, y, rr * 2.1, colorName, alpha * pulseA * vis * env * 0.42);
+        drawGlow(x, y, rr * 0.85, 'white', alpha * pulseA * vis * env * 0.50);
       }
     }
   }
@@ -1018,9 +1018,9 @@ window.addEventListener('error', function(e){
       const s = strength[i] || 0.08;
       const pulse = 0.78 + 0.22 * Math.sin(T * 1.5 + i * 1.7);
       const rr = (2.0 + 3.4 * Math.sqrt(s)) * nodeScale * pulse;
-      drawGlow(x, y, rr * 3.3, MODCOL[m], alpha * 0.52);
-      drawGlow(x, y, rr * 1.15, 'white', alpha * 0.72);
-      ctx.fillStyle = col('white', 0.80 * alpha);
+      drawGlow(x, y, rr * 3.3, MODCOL[m], alpha * 0.38);
+      drawGlow(x, y, rr * 1.15, 'white', alpha * 0.55);
+      ctx.fillStyle = col('white', 0.66 * alpha);
       ctx.beginPath(); ctx.arc(x, y, Math.max(0.85, rr * 0.44), 0, TAU); ctx.fill();
     }
   }
@@ -1052,13 +1052,13 @@ window.addEventListener('error', function(e){
       if (opts.cycleAppear !== undefined) a *= opts.cycleAppear;
       if (a <= 0.004) continue;
       const pts = cycles[i].pts.map((p) => [cx + p[0] * R, cy + p[1] * R]);
-      strokePolyline(pts, colorName, Math.max(1.0, 1.35 * Math.max(0.7, R / 340)), a * 0.8, { haloAlpha: 0.28, core: true, coreAlpha: 0.24 });
+      strokePolyline(pts, colorName, Math.max(1.0, 1.35 * Math.max(0.7, R / 340)), a * 0.58, { haloAlpha: 0.24, core: true, coreAlpha: 0.20 });
       // traveling light around the loop
       const u = fract(T * (mode === 'psy' ? 0.16 : 0.12) + i * 0.21);
       const p = cycles[i].at(u);
       const wx = cx + p[0] * R, wy = cy + p[1] * R;
-      drawGlow(wx, wy, (mode === 'psy' ? 9.5 : 7.5) * Math.max(0.7, R / 330), colorName, a * 0.82);
-      drawGlow(wx, wy, 4.5 * Math.max(0.7, R / 330), 'white', a * 0.68);
+      drawGlow(wx, wy, (mode === 'psy' ? 9.5 : 7.5) * Math.max(0.7, R / 330), colorName, a * 0.68);
+      drawGlow(wx, wy, 4.5 * Math.max(0.7, R / 330), 'white', a * 0.56);
     }
   }
 
@@ -1232,8 +1232,8 @@ window.addEventListener('error', function(e){
       },
       world: {
         x: track(T, [[0,1190],[22,1210],[45,1210],[52,1180],[60,1180],[120,800],[126,800],[144,800]]),
-        y: track(T, [[0,435],[22,445],[45,450],[52,440],[60,440],[120,200],[126,200],[144,200]]),
-        ws: track(T, [[0,1],[22,0.95],[45,1],[52,1],[60,1],[120,0.62],[126,0.62],[144,0.62]]),
+        y: track(T, [[0,435],[22,445],[45,450],[52,440],[60,440],[120,190],[126,190],[144,190]]),
+        ws: track(T, [[0,1],[22,0.95],[45,1],[52,1],[60,1],[120,0.74],[126,0.74],[144,0.74]]),
         alpha: track(T, [[0,0],[3,1],[22,1],[26,0.78],[44,0.78],[47,1],[55,1],[63,0],[120,0],[126,1],[144,1]])
       },
       net: {
@@ -1541,7 +1541,8 @@ window.addEventListener('error', function(e){
     });
 
     // chosen path up into the world
-    const target = [w.x + 22 * w.ws, w.y - 48 * w.ws];
+    const objsF = getWorldObjs(T, w.x, w.y, w.ws);
+    const target = [objsF[0].x, objsF[0].y];
     const p0 = root;
     const p1 = [root[0] + 36, root[1] - 150];
     const p2 = [target[0] + 70, target[1] + 190];
@@ -1578,6 +1579,12 @@ window.addEventListener('error', function(e){
 
     drawBackground(T);
     setVirtual();
+    if (!reduceMotion) {
+      const cs = 1 + 0.006 * Math.sin(T * 0.11) + 0.0025 * Math.sin(T * 0.27 + 1.1);
+      ctx.translate(VW / 2 + 3 * Math.sin(T * 0.07), VH / 2 + 2.5 * Math.cos(T * 0.09));
+      ctx.scale(cs, cs);
+      ctx.translate(-VW / 2, -VH / 2);
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
@@ -1628,14 +1635,13 @@ window.addEventListener('error', function(e){
       drawNetNodes(A.net.x, A.net.y, A.net.R, 'placebo', netA, T, { nodeScale: Math.max(0.68, A.net.R / 330) });
       // hole fan
       if (holeA > 0.003) {
-        const hfA = netA * holeA * (1 - smoothstep(96.0, 100.0, T)) * smoothstep(120.0, 126.0, T + 8);
         // keep hole fan in human + LLM phase and in finale
         const inHuman = holeA * (1 - smoothstep(96.0, 99.5, T));
         const inFinale = smoothstep(128.5, 133.0, T);
         const hf = Math.max(inHuman, inFinale) * netA;
         if (hf > 0.003) {
-          drawFan(FAN_SMALL, A.net.x, A.net.y, A.net.R * 0.30, 0, smoothstep(65.5, 71.0, T), hf * 0.9, T, {
-            baseAlpha: 0.62, width: 0.95, leafSize: 5.2, colors: ['mint', 'cyan', 'violet']
+          drawFan(FAN_SMALL, A.net.x, A.net.y, A.net.R * 0.34, 0, smoothstep(65.5, 71.0, T), hf * 0.94, T, {
+            baseAlpha: 0.64, width: 1.0, leafSize: 5.8, colors: ['mint', 'cyan', 'violet']
           });
           drawGlow(A.net.x, A.net.y, A.net.R * 0.10, 'gold', hf * 0.20);
         }
@@ -1656,8 +1662,6 @@ window.addEventListener('error', function(e){
     // finale flows
     drawFinale(T, A);
 
-    // subtle global top/bottom fade
-    const fadeEnd = 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -1850,7 +1854,7 @@ window.addEventListener('error', function(e){
     updateDots();
     if (params.has('freeze')) {
       loader.style.display = 'none';
-      ui.style.display = 'none';
+      if (!params.has('showui')) ui.style.display = 'none';
       playing = false;
     }
     wakeUI();
