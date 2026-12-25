@@ -1,0 +1,2123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06090d">
+<title>Virtual Cities, Bigfoot &amp; Eggs — Myth-Hunting als hypermoderne Folklore</title>
+<meta name="description" content="Interaktive Lesehilfe zu Andrea Andiloros Artikel über GTA-Myth-Hunting als hypermoderne Folklore: Legend-Tripping, Ostension, Code-Kontingenz, Belief Tourism.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06090d;--ink:#f4f1e6;--soft:#c4ccd3;--muted:#8b97a2;--faint:#5c6872;
+  --lime:#c8ff3d;--pink:#ff2e88;--cyan:#5ce1ff;--violet:#a184ff;--orange:#ff9d4d;
+  --line:rgba(244,241,230,.12);--line-soft:rgba(244,241,230,.065);
+  --serif:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --sans:'Space Grotesk','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--ease-soft:cubic-bezier(.4,0,.2,1);
+  --maxw:1200px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 700px at 10% -6%,rgba(200,255,61,.10),transparent 62%),
+  radial-gradient(820px 720px at 100% 8%,rgba(255,46,136,.085),transparent 62%),
+  radial-gradient(900px 820px at 48% 112%,rgba(92,225,255,.075),transparent 64%),
+  linear-gradient(180deg,#06090d 0%,#070c11 42%,#05080b 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(244,241,230,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(244,241,230,.022) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse at 50% 30%,black,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,black,transparent 78%)}
+::selection{background:var(--lime);color:#070a0c}
+img,canvas{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:fixed;top:10px;left:10px;z-index:220;background:var(--lime);color:#070a0c;padding:10px 16px;border-radius:10px;font-family:var(--mono);font-size:11px;text-decoration:none;transform:translateY(-180%);transition:transform .25s var(--ease)}
+.skip:focus{transform:none}
+.grain{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.11;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E")}
+.cursor-glow{position:fixed;left:0;top:0;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,rgba(200,255,61,.075),rgba(92,225,255,.03) 38%,transparent 66%);transform:translate3d(-50%,-50%,0);transition:opacity .5s var(--ease-soft);will-change:transform}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:150;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan) 56%,var(--pink));box-shadow:0 0 14px rgba(200,255,61,.7)}
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:140;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,44px);border-bottom:1px solid transparent;transition:background .35s var(--ease-soft),border-color .35s var(--ease-soft),backdrop-filter .35s}
+.nav.scrolled{background:rgba(6,9,13,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line-soft)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(200,255,61,.45);background:rgba(200,255,61,.07);color:var(--lime);box-shadow:0 0 26px -8px rgba(200,255,61,.6)}
+.brand-mark svg{width:18px;height:18px}
+.brand b{font-weight:600}
+.brand .slash{color:var(--pink)}
+.nav-links{display:flex;align-items:center;gap:clamp(12px,1.8vw,24px)}
+.nav-links a{position:relative;text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.active{color:var(--ink)}
+.nav-links a.active::after{transform:scaleX(1)}
+.nav-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(200,255,61,.3);background:rgba(200,255,61,.05);padding:8px 11px;border-radius:999px;white-space:nowrap}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(200,255,61,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(200,255,61,0)}100%{box-shadow:0 0 0 0 rgba(200,255,61,0)}}
+.menu-btn{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.03);cursor:pointer;padding:0;place-items:center}
+.menu-btn span{display:block;width:16px;height:1.5px;background:var(--ink);margin:3px auto;transition:.3s var(--ease)}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(4.5px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}
+/* HERO */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:132px clamp(20px,5vw,56px) 96px;overflow:hidden;isolation:isolate}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(95px);pointer-events:none;z-index:-1}
+.orb-a{width:540px;height:540px;background:rgba(200,255,61,.19);top:-160px;left:-120px;animation:drift1 18s ease-in-out infinite}
+.orb-b{width:480px;height:480px;background:rgba(255,46,136,.16);right:-140px;top:8%;animation:drift2 23s ease-in-out infinite}
+.orb-c{width:440px;height:440px;background:rgba(92,225,255,.12);bottom:-180px;left:32%;animation:drift1 26s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(40px,30px,0) scale(1.08)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-46px,34px,0) scale(.94)}}
+.hero-grid{position:absolute;left:-25%;right:-25%;bottom:-12%;height:58%;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(200,255,61,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(200,255,61,.16) 1px,transparent 1px);background-size:58px 58px;transform:perspective(560px) rotateX(64deg);transform-origin:bottom center;mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 78%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 78%);opacity:.5;animation:gridShift 14s linear infinite}
+@keyframes gridShift{to{background-position:0 58px,58px 0}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none;z-index:1}
+.hero-inner{position:relative;z-index:3;width:100%;max-width:1260px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr);gap:clamp(32px,5vw,76px);align-items:center}
+.kicker{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.028);border-radius:999px;padding:9px 14px;margin-bottom:28px}
+.kicker .tag{color:var(--lime)}
+.kicker .sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.hero h1{font-family:var(--serif);font-weight:400;letter-spacing:-.035em;line-height:.86;font-size:clamp(3.3rem,9vw,8.4rem);margin:0 0 28px;text-wrap:balance}
+.hero h1 .line{display:block}
+.hero h1 em{display:inline-block;font-style:italic;color:var(--lime);text-shadow:0 0 44px rgba(200,255,61,.35);animation:glitchText 8s infinite}
+@keyframes glitchText{0%,89%,100%{text-shadow:0 0 44px rgba(200,255,61,.35)}91%{text-shadow:3px 0 0 rgba(255,46,136,.85),-3px 0 0 rgba(92,225,255,.85)}93%{text-shadow:-2px 0 0 rgba(255,46,136,.75),2px 0 0 rgba(92,225,255,.75);transform:translateX(1px)}95%{text-shadow:0 0 44px rgba(200,255,61,.35);transform:none}}
+.hero-lead{font-size:clamp(1.04rem,1.5vw,1.24rem);line-height:1.68;color:var(--soft);max-width:37rem;margin:0 0 34px}
+.hero-lead strong{color:var(--ink);font-weight:600}
+.hero-lead .hl{color:var(--lime);font-weight:500}
+.hero-lead .hl-pink{color:var(--pink);font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:14px 20px;border:1px solid transparent;background:none;color:var(--ink);transition:transform .25s var(--ease),background .25s,border-color .25s,color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--lime);color:#070a0c;font-weight:600;box-shadow:0 14px 40px -16px rgba(200,255,61,.7)}
+.btn-primary:hover{background:#d7ff70}
+.btn-ghost{border-color:var(--line);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:rgba(200,255,61,.5);color:var(--lime)}
+.btn .arrow{font-size:13px;line-height:1}
+.hero-meta{display:flex;flex-wrap:wrap;gap:14px 34px;border-top:1px solid var(--line);margin-top:42px;padding-top:18px;max-width:40rem}
+.hero-meta div{display:flex;flex-direction:column;gap:3px}
+.hero-meta .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.hero-meta .v{font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--soft)}
+.hero-card{position:relative;padding:20px;border-radius:22px;font-family:var(--mono);background:linear-gradient(165deg,rgba(16,24,32,.92),rgba(8,12,17,.86));border:1px solid rgba(200,255,61,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 46px 100px -46px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)}
+.hero-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,rgba(200,255,61,.5),transparent 32%,transparent 66%,rgba(92,225,255,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.hc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.hc-dots{display:flex;gap:5px}
+.hc-dots span{width:7px;height:7px;border-radius:50%;background:rgba(244,241,230,.2)}
+.hc-dots span:first-child{background:var(--pink)}
+.hc-dots span:nth-child(2){background:var(--orange)}
+.hc-dots span:nth-child(3){background:var(--lime)}
+.hc-title{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hc-live{display:flex;align-items:center;gap:6px;font-size:8.5px;letter-spacing:.16em;color:var(--lime)}
+.hc-live i{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.hc-body{padding:18px 0 6px}
+.hc-label{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.hc-target{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.hc-target b{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.4vw,2.8rem);line-height:.9;letter-spacing:-.02em;color:var(--ink)}
+.hc-status{font-size:9px;letter-spacing:.16em;color:var(--lime);border:1px solid rgba(200,255,61,.38);background:rgba(200,255,61,.08);padding:6px 9px;border-radius:7px;white-space:nowrap}
+.hc-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px dashed var(--line);font-size:10.5px;letter-spacing:.03em}
+.hc-row span:first-child{color:var(--faint);text-transform:uppercase;font-size:8.5px;letter-spacing:.16em;padding-top:1px}
+.hc-row span:last-child{color:var(--soft);text-align:right}
+.hc-row .lime{color:var(--lime)}
+.scanbar{height:2px;margin:12px 0 4px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.06)}
+.scanbar i{display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,var(--lime),transparent);animation:scanMove 2.8s linear infinite}
+@keyframes scanMove{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+.hc-quote{font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.35;color:var(--muted);padding-top:14px;border-top:1px solid var(--line-soft);margin-top:8px}
+.hc-quote span{color:var(--lime);font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;display:block;margin-top:8px}
+.float-chip{position:absolute;z-index:4;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);border:1px dashed rgba(244,241,230,.25);background:rgba(6,9,13,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px 12px;border-radius:999px;cursor:pointer;transition:color .25s,border-color .25s,background .25s,transform .25s var(--ease);animation:chipFloat 7s ease-in-out infinite}
+.float-chip:hover{color:var(--lime);border-color:rgba(200,255,61,.6);background:rgba(200,255,61,.07);transform:translateY(-3px)}
+.float-chip::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--pink);margin-right:7px;vertical-align:1px}
+.chip-1{top:15%;right:4vw;animation-delay:-1s}
+.chip-2{bottom:17%;right:7vw;animation-delay:-3.5s}
+.chip-3{top:10%;left:44%;animation-delay:-2.2s}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.scroll-cue{position:absolute;bottom:24px;left:clamp(20px,5vw,56px);z-index:4;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.scroll-cue i{display:block;width:1px;height:42px;background:linear-gradient(to bottom,var(--lime),transparent);animation:cueLine 2s var(--ease) infinite}
+@keyframes cueLine{0%{transform:scaleY(.25);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* SECTIONS */
+main{position:relative;z-index:2}
+.section{position:relative;padding:clamp(88px,11vw,156px) clamp(20px,5vw,56px)}
+.section + .section::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(var(--maxw),88vw);height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.wrap{position:relative;max-width:var(--maxw);margin:0 auto}
+.sec-head{max-width:960px;margin-bottom:clamp(38px,5vw,66px)}
+.sec-eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:22px}
+.sec-eyebrow::before{content:"";width:36px;height:1px;background:currentColor;opacity:.55}
+.sec-eyebrow .no{color:var(--muted)}
+h2{font-family:var(--serif);font-weight:400;letter-spacing:-.025em;line-height:.95;font-size:clamp(2.4rem,5.6vw,4.9rem);margin:0 0 24px;text-wrap:balance}
+h2 em{font-style:italic;color:var(--lime)}
+h2 .pk{font-style:italic;color:var(--pink)}
+.lead{font-size:clamp(1rem,1.3vw,1.16rem);line-height:1.74;color:var(--soft);max-width:70ch;margin:0}
+.lead + .lead{margin-top:14px}
+.lead strong{color:var(--ink);font-weight:600}
+.lead em{font-style:italic;color:var(--lime)}
+.lead .pk{color:var(--pink)}
+.lead .cy{color:var(--cyan)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal[data-delay="1"]{transition-delay:.08s}
+.reveal[data-delay="2"]{transition-delay:.16s}
+.reveal[data-delay="3"]{transition-delay:.24s}
+.reveal[data-delay="4"]{transition-delay:.32s}
+.reveal[data-delay="5"]{transition-delay:.4s}
+.card{position:relative;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.014));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 30px 70px -44px rgba(0,0,0,.85);transition:border-color .35s var(--ease-soft),box-shadow .35s var(--ease-soft),transform .35s var(--ease)}
+.card:hover{border-color:rgba(200,255,61,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 40px 90px -46px rgba(0,0,0,.95),0 0 50px -24px rgba(200,255,61,.35)}
+.tilt{transform-style:preserve-3d;will-change:transform}
+.mono-label{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:rgba(255,255,255,.025);transition:.25s}
+.chip:hover{border-color:rgba(200,255,61,.45);color:var(--lime)}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:var(--lime)}
+/* 01 THESE */
+.pull{position:relative;margin:0 0 clamp(38px,5vw,56px);padding:10px 0 10px clamp(20px,3vw,42px);border-left:2px solid var(--lime)}
+.pull p{font-family:var(--serif);font-size:clamp(1.7rem,3.5vw,3.05rem);line-height:1.07;letter-spacing:-.015em;margin:0 0 16px;color:var(--ink);text-wrap:balance}
+.pull p em{font-style:italic;color:var(--lime)}
+.pull cite{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.formula{padding:clamp(22px,3vw,36px);border-radius:26px;margin-bottom:26px}
+.formula-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.equation{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eq-chip{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);transition:transform .3s var(--ease),border-color .3s,color .3s,background .3s}
+.eq-chip:hover{transform:translateY(-4px) rotate(-1deg);border-color:rgba(200,255,61,.55);color:var(--lime)}
+.eq-chip[data-c="folk"]:hover{border-color:rgba(255,157,77,.6);color:var(--orange)}
+.eq-chip[data-c="pop"]:hover{border-color:rgba(255,46,136,.6);color:var(--pink)}
+.eq-chip[data-c="cons"]:hover{border-color:rgba(92,225,255,.6);color:var(--cyan)}
+.eq-chip[data-c="dig"]:hover{border-color:rgba(161,132,255,.6);color:var(--violet)}
+.eq-op{font-family:var(--serif);font-size:1.7rem;color:var(--faint);line-height:1;padding:0 2px}
+.eq-result{border-color:rgba(200,255,61,.55);color:var(--lime);background:rgba(200,255,61,.09);box-shadow:0 0 40px -14px rgba(200,255,61,.55);font-weight:600}
+.formula-note{font-size:.95rem;line-height:1.65;color:var(--muted);max-width:74ch;margin:20px 0 0}
+.formula-note strong{color:var(--soft);font-weight:500}
+.examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.examples .mono-label{margin-right:6px}
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.insight{padding:22px;border-radius:20px;display:flex;flex-direction:column;gap:10px}
+.insight .idx{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--lime)}
+.insight h3{font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.1;margin:0;letter-spacing:-.01em}
+.insight p{font-size:.94rem;line-height:1.62;color:var(--muted);margin:0}
+/* 02 CITIES */
+.city-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.city-card{--c:var(--lime);position:relative;overflow:hidden;padding:24px;min-height:218px;border-radius:22px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;grid-column:span 2}
+.city-card:nth-child(1),.city-card:nth-child(2){grid-column:span 3;min-height:240px}
+.city-card::before{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 34%,transparent),transparent 68%);filter:blur(14px);opacity:.8;pointer-events:none;transition:transform .5s var(--ease),opacity .4s}
+.city-card:hover::before{transform:scale(1.25);opacity:1}
+.city-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.5}
+.city-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.city-top .g{color:var(--c)}
+.city-top .idx{color:var(--faint)}
+.city-main{position:relative;z-index:1}
+.city-name{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,2.8vw,2.5rem);line-height:.95;letter-spacing:-.02em;margin:0 0 5px}
+.city-real{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:8px}
+.city-real::before{content:"";width:16px;height:1px;background:var(--c)}
+.city-note{position:relative;z-index:1;font-size:.9rem;line-height:1.55;color:var(--muted);margin:0}
+.city-note strong{color:var(--soft);font-weight:500}
+.bridge-sign{margin-top:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;border-radius:16px;border:1px solid rgba(244,241,230,.15);background:linear-gradient(160deg,rgba(244,241,230,.06),rgba(244,241,230,.015));font-family:var(--mono)}
+.bridge-sign .plate{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding:10px 14px;border:1px solid rgba(244,241,230,.25);border-radius:7px;background:rgba(0,0,0,.25)}
+.bridge-sign p{margin:0;font-size:10.5px;line-height:1.55;letter-spacing:.02em;color:var(--muted);flex:1;min-width:240px}
+.bridge-sign p b{color:var(--cyan);font-weight:500}
+/* 03 MYTHS */
+.def-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.def{padding:24px;border-radius:22px}
+.def .tagline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.def h3{font-family:var(--serif);font-weight:400;font-size:1.9rem;line-height:1;margin:0 0 10px;letter-spacing:-.015em}
+.def p{font-size:.95rem;line-height:1.65;color:var(--muted);margin:0}
+.def .ex{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;line-height:1.6;color:var(--soft);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+.def .ex b{color:var(--lime);font-weight:500}
+.def.egg .ex b{color:var(--cyan)}
+.def.myth h3 em{font-style:italic;color:var(--lime)}
+.scanner-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:stretch}
+.radar-card{position:relative;padding:18px;border-radius:24px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.radar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;z-index:2}
+.radar-head .live{color:var(--lime);display:flex;align-items:center;gap:6px}
+.radar-head .live i{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:blink 1.4s steps(2) infinite}
+.radar-stage{position:relative;flex:1;min-height:380px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(92,225,255,.05),transparent 68%),rgba(3,7,10,.55);border:1px solid var(--line-soft)}
+.radar-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.radar-corner{position:absolute;width:16px;height:16px;border:1px solid rgba(200,255,61,.45);pointer-events:none;z-index:2}
+.radar-corner.tl{top:10px;left:10px;border-right:0;border-bottom:0}
+.radar-corner.tr{top:10px;right:10px;border-left:0;border-bottom:0}
+.radar-corner.bl{bottom:10px;left:10px;border-right:0;border-top:0}
+.radar-corner.br{bottom:10px;right:10px;border-left:0;border-top:0}
+.radar-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding-top:10px}
+.radar-foot .k{color:var(--muted)}
+.scanner-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.myth-list{display:grid;grid-template-columns:1fr;gap:6px}
+.myth-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;cursor:pointer;padding:12px 15px;border-radius:13px;border:1px solid var(--line-soft);background:rgba(255,255,255,.02);transition:border-color .25s,background .25s,transform .25s var(--ease);color:var(--ink)}
+.myth-btn:hover{border-color:rgba(200,255,61,.35);transform:translateX(3px);background:rgba(200,255,61,.04)}
+.myth-btn[aria-pressed="true"]{border-color:rgba(200,255,61,.55);background:rgba(200,255,61,.075)}
+.myth-btn .mb-name{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.myth-btn .mb-dot{width:7px;height:7px;border-radius:50%;background:var(--mc,var(--lime));box-shadow:0 0 12px -1px var(--mc,var(--lime))}
+.myth-btn .mb-game{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+.myth-detail{--mc:var(--lime);flex:1;padding:24px;border-radius:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:260px}
+.myth-detail::before{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--mc) 30%,transparent),transparent 68%);filter:blur(16px);pointer-events:none}
+.myth-detail.swap{animation:swapIn .45s var(--ease)}
+@keyframes swapIn{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+.md-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:12px}
+.md-badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;padding:6px 9px;border-radius:7px;border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);color:var(--mc);background:color-mix(in srgb,var(--mc) 10%,transparent)}
+.md-name{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,3.6vw,3.1rem);line-height:.92;letter-spacing:-.02em;margin:0 0 10px;position:relative;z-index:1}
+.md-meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;position:relative;z-index:1}
+.md-meta b{color:var(--soft);font-weight:500}
+.md-desc{font-size:.96rem;line-height:1.68;color:var(--soft);margin:0;position:relative;z-index:1}
+.md-desc em{color:var(--mc);font-style:italic}
+.md-quote{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:.86rem;line-height:1.55;color:var(--muted);position:relative;z-index:1}
+.md-quote b{color:var(--ink);font-weight:500}
+.hotcoffee{margin-top:18px;padding:clamp(22px,3vw,34px);border-radius:24px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(22px,3vw,44px);align-items:center}
+.hotcoffee .hc-eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);margin-bottom:12px}
+.hotcoffee h3{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.6vw,3rem);line-height:.95;margin:0 0 12px;letter-spacing:-.02em}
+.hotcoffee h3 em{color:var(--pink);font-style:italic}
+.hotcoffee p{font-size:.96rem;line-height:1.68;color:var(--muted);margin:0}
+.hotcoffee p strong{color:var(--soft);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.flow span{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);color:var(--soft)}
+.flow span.hot{border-color:rgba(255,46,136,.45);color:var(--pink);background:rgba(255,46,136,.06)}
+.flow i{font-style:normal;color:var(--faint)}
+.flow-note{font-family:var(--mono);font-size:9px;line-height:1.7;letter-spacing:.05em;color:var(--muted);margin-top:16px}
+.flow-note b{color:var(--lime);font-weight:500}
+/* 04 RITUAL */
+.ritual-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:18px;align-items:stretch;margin-bottom:18px}
+.ritual-nav{display:flex;flex-direction:column;gap:8px}
+.ritual-btn{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;cursor:pointer;padding:16px 17px;border-radius:15px;border:1px solid var(--line-soft);background:rgba(255,255,255,.018);transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.ritual-btn:hover{border-color:rgba(200,255,61,.35);transform:translateX(3px)}
+.ritual-btn[aria-selected="true"]{border-color:rgba(200,255,61,.55);background:rgba(200,255,61,.07)}
+.ritual-btn .n{font-family:var(--serif);font-size:1.5rem;line-height:1;color:var(--lime);min-width:32px}
+.ritual-btn .t{display:flex;flex-direction:column;gap:3px}
+.ritual-btn .t b{font-family:var(--sans);font-weight:600;font-size:.98rem;letter-spacing:-.01em}
+.ritual-btn .t span{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.ritual-panel{position:relative;padding:clamp(24px,3vw,38px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:420px}
+.ritual-panel::before{content:"";position:absolute;right:-80px;bottom:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,61,.18),transparent 68%);filter:blur(20px);pointer-events:none}
+.ritual-panel.swap{animation:swapIn .45s var(--ease)}
+.rp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;margin-bottom:16px}
+.rp-num{font-family:var(--serif);font-size:clamp(3.2rem,6vw,5.6rem);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(200,255,61,.55);letter-spacing:-.04em}
+.rp-step{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.ritual-panel h3{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.6vw,3rem);line-height:.98;margin:0 0 14px;letter-spacing:-.02em;position:relative;z-index:1}
+.ritual-panel h3 em{font-style:italic;color:var(--lime)}
+.rp-text{font-size:.98rem;line-height:1.7;color:var(--soft);margin:0;position:relative;z-index:1;max-width:60ch}
+.rp-text strong{color:var(--ink);font-weight:600}
+.rp-note{margin-top:18px;padding:14px 16px;border-left:2px solid var(--lime);background:rgba(200,255,61,.045);border-radius:0 12px 12px 0;font-size:.9rem;line-height:1.6;color:var(--muted);position:relative;z-index:1}
+.rp-note b{color:var(--lime);font-weight:500}
+.rp-nav{display:flex;gap:8px;margin-top:22px;position:relative;z-index:1}
+.rp-nav button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;display:grid;place-items:center;transition:.25s;font-family:var(--mono);font-size:12px}
+.rp-nav button:hover{border-color:rgba(200,255,61,.55);color:var(--lime);transform:translateY(-2px)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tool{padding:20px;border-radius:18px}
+.tool .ic{width:38px;height:38px;border-radius:11px;border:1px solid rgba(200,255,61,.3);background:rgba(200,255,61,.06);display:grid;place-items:center;color:var(--lime);margin-bottom:14px}
+.tool .ic svg{width:18px;height:18px}
+.tool h4{font-size:.95rem;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.tool p{font-size:.87rem;line-height:1.58;color:var(--muted);margin:0}
+.tool p b{color:var(--soft);font-weight:500}
+/* 05 OSTENSION */
+.ost-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.ost-tab{--tc:var(--lime);position:relative;text-align:left;cursor:pointer;padding:16px 16px 15px;border-radius:15px;border:1px solid var(--line-soft);background:rgba(255,255,255,.018);transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.ost-tab:hover{border-color:rgba(200,255,61,.35);transform:translateY(-3px)}
+.ost-tab[aria-selected="true"]{border-color:color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 8%,transparent)}
+.ost-tab .tn{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--tc);display:block;margin-bottom:8px}
+.ost-tab .tt{font-family:var(--serif);font-size:1.5rem;line-height:1;letter-spacing:-.01em;display:block}
+.ost-tab .ts{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-top:8px;line-height:1.5}
+.ost-panel{--tc:var(--lime);position:relative;overflow:hidden;border-radius:24px;padding:clamp(26px,3.4vw,44px);border:1px solid var(--line);background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012));display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(24px,3.4vw,48px);align-items:center;min-height:340px}
+.ost-panel::before{content:"";position:absolute;left:-80px;top:-100px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 24%,transparent),transparent 68%);filter:blur(18px);pointer-events:none;transition:background .4s}
+.ost-panel.swap{animation:swapIn .45s var(--ease)}
+.ost-big{position:relative;z-index:1}
+.ost-big .word{font-family:var(--serif);font-size:clamp(3.2rem,7vw,6.4rem);line-height:.82;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.2px color-mix(in srgb,var(--tc) 75%,transparent);word-break:break-word}
+.ost-big .sub{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--tc);margin-top:16px;display:block}
+.ost-body{position:relative;z-index:1}
+.ost-body h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.9rem,3.4vw,2.9rem);line-height:.98;letter-spacing:-.02em;margin:0 0 14px}
+.ost-body .def-text{font-size:1rem;line-height:1.7;color:var(--soft);margin:0 0 18px}
+.ost-body .def-text strong{color:var(--ink)}
+.ost-example{border-top:1px dashed var(--line);padding-top:16px}
+.ost-example .lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;display:block}
+.ost-example p{font-size:.93rem;line-height:1.65;color:var(--muted);margin:0}
+.ost-example p b{color:var(--tc);font-weight:500}
+.ost-foot{margin-top:16px;font-size:.92rem;line-height:1.65;color:var(--muted);max-width:88ch}
+.ost-foot strong{color:var(--soft);font-weight:500}
+.ost-foot em{color:var(--lime);font-style:italic}
+/* 06 CODE */
+.code-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start;margin-bottom:18px}
+.code-explain{display:flex;flex-direction:column;gap:12px}
+.explain-card{padding:22px;border-radius:19px}
+.explain-card .ec-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.explain-card .ec-num{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--lime)}
+.explain-card h3{font-family:var(--serif);font-weight:400;font-size:1.55rem;line-height:1.05;margin:0;letter-spacing:-.01em}
+.explain-card p{font-size:.93rem;line-height:1.66;color:var(--muted);margin:8px 0 0}
+.explain-card p strong{color:var(--soft);font-weight:600}
+.explain-card p em{color:var(--lime);font-style:italic}
+.explain-quote{padding:20px 22px;border-radius:19px;border-left:2px solid var(--cyan);background:rgba(92,225,255,.04);font-family:var(--serif);font-size:1.16rem;line-height:1.42;color:var(--soft)}
+.explain-quote span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.lab{padding:18px;border-radius:24px;overflow:hidden}
+.lab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 4px 14px}
+.lab-head .lt{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lab-head .lt b{color:var(--lime);font-weight:500}
+.lab-head .lstatus{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:6px}
+.lab-head .lstatus i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);margin:0 4px 12px}
+.seg button{cursor:pointer;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:9px 13px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;transition:.25s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:rgba(200,255,61,.15);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(200,255,61,.35)}
+.seg button[data-state="contingency"][aria-pressed="true"]{background:rgba(255,46,136,.15);color:var(--pink);box-shadow:inset 0 0 0 1px rgba(255,46,136,.4)}
+.lab-canvas-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line-soft);background:#04080b;aspect-ratio:16/9}
+.lab-canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.lab-canvas-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);opacity:.5}
+.lab-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 4px 0}
+.lab-actions .btn{padding:11px 15px;font-size:9.5px}
+.lab-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 4px 0}
+.meter{border:1px solid var(--line-soft);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.02)}
+.meter .mk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.meter .mk b{color:var(--soft);font-weight:500;font-size:10px}
+.meter .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .35s var(--ease)}
+.meter.fever .bar i{background:linear-gradient(90deg,var(--lime),var(--orange),var(--pink))}
+.lab-copy{margin:12px 4px 0;font-size:.9rem;line-height:1.6;color:var(--muted);min-height:3.2em}
+.lab-copy b{color:var(--soft);font-weight:500}
+.lab-copy .x{color:var(--pink)}
+.lab-terminal{margin:14px 4px 2px;border-radius:13px;border:1px solid var(--line-soft);background:rgba(0,0,0,.35);padding:12px 14px;font-family:var(--mono);font-size:9.5px;line-height:1.75;color:var(--soft);min-height:104px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-terminal .prompt{color:var(--lime)}
+.lab-terminal .dim{color:var(--faint)}
+.lab-terminal .warn{color:var(--pink)}
+.lab-terminal .ok{color:var(--cyan)}
+.big-insight{margin-top:18px;padding:clamp(22px,3vw,32px);border-radius:22px;display:flex;align-items:center;gap:clamp(16px,3vw,32px);flex-wrap:wrap;border:1px solid rgba(200,255,61,.22);background:linear-gradient(120deg,rgba(200,255,61,.075),rgba(92,225,255,.035))}
+.big-insight .bi-k{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);white-space:nowrap}
+.big-insight p{margin:0;font-family:var(--serif);font-size:clamp(1.25rem,2.1vw,1.75rem);line-height:1.22;letter-spacing:-.01em;color:var(--ink);flex:1;min-width:260px}
+.big-insight p em{font-style:italic;color:var(--lime)}
+/* 07 COMMERCE */
+.timeline-rail{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 16px;margin:0 -4px 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(200,255,61,.35) transparent}
+.timeline-rail::-webkit-scrollbar{height:5px}
+.timeline-rail::-webkit-scrollbar-thumb{background:rgba(200,255,61,.3);border-radius:9px}
+.tl-node{position:relative;flex:0 0 auto;scroll-snap-align:start;cursor:pointer;text-align:left;padding:13px 16px 12px;border-radius:13px;border:1px solid var(--line-soft);background:rgba(255,255,255,.02);transition:border-color .25s,background .25s,transform .25s var(--ease);min-width:128px}
+.tl-node:hover{border-color:rgba(200,255,61,.35);transform:translateY(-3px)}
+.tl-node[aria-pressed="true"]{border-color:rgba(200,255,61,.6);background:rgba(200,255,61,.08)}
+.tl-node .yr{display:block;font-family:var(--serif);font-size:1.55rem;line-height:1;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px}
+.tl-node[aria-pressed="true"] .yr{color:var(--lime)}
+.tl-node .lb{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+.tl-detail{padding:clamp(22px,3vw,30px);border-radius:22px;display:grid;grid-template-columns:minmax(0,.36fr) minmax(0,1.64fr);gap:clamp(18px,3vw,36px);align-items:center;margin-bottom:18px;min-height:170px}
+.tl-detail.swap{animation:swapIn .45s var(--ease)}
+.tl-year{font-family:var(--serif);font-size:clamp(3.4rem,7vw,6rem);line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(200,255,61,.55)}
+.tl-body h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.55rem,2.7vw,2.2rem);line-height:1;letter-spacing:-.015em;margin:0 0 10px}
+.tl-body p{margin:0;font-size:.96rem;line-height:1.68;color:var(--muted);max-width:72ch}
+.tl-body p b{color:var(--soft);font-weight:500}
+.tl-body .tagline{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.commerce-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.chiliad,.belief{padding:clamp(22px,3vw,32px);border-radius:24px;position:relative;overflow:hidden}
+.chiliad::before{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(161,132,255,.22),transparent 68%);filter:blur(18px);pointer-events:none}
+.chiliad .ce,.belief .ce{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--violet);margin-bottom:12px;position:relative;z-index:1}
+.belief .ce{color:var(--lime)}
+.chiliad h3,.belief h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:.98;letter-spacing:-.02em;margin:0 0 12px;position:relative;z-index:1}
+.chiliad h3 em{color:var(--violet);font-style:italic}
+.belief h3 em{color:var(--lime);font-style:italic}
+.chiliad p,.belief p{font-size:.95rem;line-height:1.7;color:var(--muted);margin:0 0 12px;position:relative;z-index:1}
+.chiliad p strong,.belief p strong{color:var(--soft);font-weight:600}
+.chiliad .mini-map{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chiliad .mini-map span{font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--soft);background:rgba(255,255,255,.02)}
+.chiliad .mini-map span.hi{border-color:rgba(161,132,255,.45);color:var(--violet);background:rgba(161,132,255,.07)}
+.toggle-row{display:flex;gap:6px;margin:14px 0 16px;position:relative;z-index:1}
+.toggle-row button{flex:1;cursor:pointer;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.025);font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.25s}
+.toggle-row button:hover{color:var(--ink);border-color:rgba(200,255,61,.35)}
+.toggle-row button[aria-pressed="true"]{border-color:rgba(200,255,61,.55);background:rgba(200,255,61,.1);color:var(--lime)}
+.toggle-row button[data-mode="confirm"][aria-pressed="true"]{border-color:rgba(255,46,136,.55);background:rgba(255,46,136,.1);color:var(--pink)}
+.belief-meters{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.bm{display:flex;flex-direction:column;gap:6px}
+.bm .bmk{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.bm .bmk b{color:var(--soft);font-weight:500}
+.bm .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+.bm .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .8s var(--ease)}
+.bm.pink .bar i{background:linear-gradient(90deg,var(--pink),var(--orange))}
+.belief-copy{font-family:var(--mono);font-size:9.5px;line-height:1.7;letter-spacing:.02em;color:var(--muted);margin-top:14px;position:relative;z-index:1;border-top:1px dashed var(--line);padding-top:12px}
+.belief-copy b{color:var(--lime);font-weight:500}
+.belief-copy .pk{color:var(--pink)}
+.urry{padding:clamp(22px,3vw,32px);border-radius:22px;border-left:2px solid var(--cyan);background:rgba(92,225,255,.035)}
+.urry p{font-family:var(--serif);font-size:clamp(1.25rem,2.2vw,1.8rem);line-height:1.28;letter-spacing:-.01em;margin:0 0 12px;color:var(--ink)}
+.urry p em{font-style:italic;color:var(--cyan)}
+.urry cite{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.urry .after{margin-top:14px;font-size:.94rem;line-height:1.68;color:var(--muted);font-family:var(--sans)}
+.urry .after strong{color:var(--soft);font-weight:600}
+/* 08 QUIZ */
+.quiz-card{padding:clamp(22px,3vw,38px);border-radius:26px;max-width:920px;margin:0 auto;position:relative;overflow:hidden}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.quiz-top .qt{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.quiz-top .qs{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+.q-dots{display:flex;gap:6px;margin-bottom:24px}
+.q-dots i{width:26px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);transition:background .3s}
+.q-dots i.on{background:var(--lime)}
+.q-dots i.done{background:rgba(200,255,61,.45)}
+.q-text{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3.1vw,2.5rem);line-height:1.05;letter-spacing:-.015em;margin:0 0 22px;text-wrap:balance}
+.q-opts{display:grid;gap:9px}
+.q-opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;cursor:pointer;padding:15px 17px;border-radius:14px;border:1px solid var(--line-soft);background:rgba(255,255,255,.02);transition:border-color .25s,background .25s,transform .25s var(--ease);font-size:.96rem;line-height:1.55;color:var(--soft)}
+.q-opt:hover:not(:disabled){border-color:rgba(200,255,61,.4);background:rgba(200,255,61,.045);transform:translateX(3px)}
+.q-opt .ql{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--lime);border:1px solid rgba(200,255,61,.3);border-radius:6px;padding:3px 6px;line-height:1.4;margin-top:1px;flex:none}
+.q-opt.correct{border-color:rgba(200,255,61,.65);background:rgba(200,255,61,.09);color:var(--ink)}
+.q-opt.wrong{border-color:rgba(255,46,136,.55);background:rgba(255,46,136,.08);color:var(--soft)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:18px;padding:16px 18px;border-radius:14px;border-left:2px solid var(--lime);background:rgba(200,255,61,.045);font-size:.93rem;line-height:1.65;color:var(--muted);display:none}
+.q-feedback.show{display:block;animation:swapIn .4s var(--ease)}
+.q-feedback.bad{border-left-color:var(--pink);background:rgba(255,46,136,.05)}
+.q-feedback b{color:var(--ink);font-weight:600}
+.q-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+.q-footer .hint{font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.q-result{display:none;text-align:center;padding:10px 0}
+.q-result.show{display:block;animation:swapIn .5s var(--ease)}
+.q-score{font-family:var(--serif);font-size:clamp(4rem,10vw,7rem);line-height:.85;letter-spacing:-.04em;color:var(--lime);text-shadow:0 0 50px rgba(200,255,61,.35)}
+.q-result h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1;margin:14px 0 10px}
+.q-result p{font-size:.98rem;line-height:1.7;color:var(--muted);max-width:52ch;margin:0 auto 22px}
+/* FINAL / FOOTER */
+.final{padding-bottom:clamp(60px,7vw,90px)}
+.final-card{padding:clamp(28px,4vw,56px);border-radius:30px;position:relative;overflow:hidden;border:1px solid rgba(200,255,61,.2);background:linear-gradient(150deg,rgba(200,255,61,.08),rgba(92,225,255,.03) 45%,rgba(255,255,255,.015))}
+.final-card::before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,61,.16),transparent 66%);filter:blur(24px);pointer-events:none}
+.final-card .fc-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:20px;position:relative;z-index:1}
+.final-card h2{font-size:clamp(2.3rem,5.2vw,4.6rem);position:relative;z-index:1;margin-bottom:22px}
+.final-card .lead{position:relative;z-index:1}
+.source-card{margin-top:30px;padding:20px 22px;border-radius:18px;border:1px solid var(--line);background:rgba(6,9,13,.45);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;z-index:1}
+.source-card .sc-info{min-width:240px;flex:1}
+.source-card .sc-k{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.source-card .sc-cite{font-size:.9rem;line-height:1.6;color:var(--soft)}
+.source-card .sc-cite i{font-family:var(--serif);font-style:italic;font-size:1.02rem;color:var(--ink)}
+.source-card .sc-cite b{color:var(--lime);font-weight:500}
+.source-card .btn{flex:none}
+.footer{padding:26px clamp(20px,5vw,56px) 40px;border-top:1px solid var(--line-soft);position:relative;z-index:2}
+.footer-inner{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.8}
+.footer-inner .tip b{color:var(--lime);font-weight:500}
+.to-top{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.02);transition:.25s}
+.to-top:hover{color:var(--lime);border-color:rgba(200,255,61,.45);transform:translateY(-2px)}
+/* BIGFOOT EASTER EGG OVERLAY */
+.bf-overlay{position:fixed;inset:0;z-index:180;display:grid;place-items:center;background:rgba(4,7,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s var(--ease),visibility .35s}
+.bf-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
+.bf-box{position:relative;width:min(92vw,680px);padding:clamp(26px,4vw,48px);border-radius:26px;border:1px solid rgba(200,255,61,.4);background:linear-gradient(160deg,rgba(14,22,29,.97),rgba(7,11,16,.97));text-align:center;box-shadow:0 50px 120px -40px rgba(0,0,0,.95),0 0 80px -30px rgba(200,255,61,.5);overflow:hidden}
+.bf-box::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px)}
+.bf-box .bf-k{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--pink);margin-bottom:16px;position:relative;z-index:1}
+.bf-box h3{font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,6vw,4rem);line-height:.92;letter-spacing:-.03em;margin:0 0 14px;color:var(--lime);text-shadow:0 0 40px rgba(200,255,61,.4);position:relative;z-index:1}
+.bf-box p{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;line-height:1.8;color:var(--soft);margin:0 0 22px;position:relative;z-index:1}
+.bf-box p b{color:var(--lime);font-weight:500}
+.bf-box .btn{position:relative;z-index:1}
+/* RESPONSIVE */
+@media (max-width:1100px){
+  .float-chip{display:none}
+  .hero-inner{grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);gap:32px}
+  .code-grid{grid-template-columns:1fr}
+  .code-explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .explain-quote{grid-column:1/-1}
+}
+@media (max-width:980px){
+  .menu-btn{display:grid}
+  .nav-links{position:fixed;top:64px;left:12px;right:12px;flex-direction:column;align-items:flex-start;gap:0;padding:10px;background:rgba(8,12,17,.97);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transform:translateY(-12px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s var(--ease),opacity .28s,visibility .28s;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+  .nav-links.open{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+  .nav-links a{padding:12px 10px;width:100%;font-size:11px}
+  .nav-links a::after{display:none}
+  .nav-status{display:none}
+  .hero{padding-top:112px}
+  .hero-inner{grid-template-columns:1fr;gap:36px}
+  .hero-card{max-width:520px}
+  .hero h1{font-size:clamp(3rem,12vw,6.2rem)}
+  .scroll-cue{display:none}
+  .insight-grid{grid-template-columns:1fr}
+  .city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .city-card,.city-card:nth-child(1),.city-card:nth-child(2){grid-column:span 1;min-height:200px}
+  .scanner-grid,.ritual-grid,.commerce-grid,.ost-panel,.hotcoffee,.tl-detail{grid-template-columns:1fr}
+  .radar-card{min-height:auto}
+  .radar-stage{min-height:340px;aspect-ratio:1/1}
+  .ritual-panel{min-height:auto}
+  .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ost-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ost-panel{min-height:auto;gap:22px}
+  .tl-detail{min-height:auto;gap:10px}
+  .tl-year{font-size:clamp(2.8rem,10vw,4.4rem)}
+  .code-explain{grid-template-columns:1fr}
+  .def-grid{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .hero h1{font-size:clamp(2.7rem,14vw,4.6rem)}
+  .hero-lead{font-size:1rem}
+  .hero-meta{gap:12px 22px}
+  .section{padding-left:18px;padding-right:18px}
+  .city-grid{grid-template-columns:1fr}
+  .tools{grid-template-columns:1fr}
+  .ost-tabs{grid-template-columns:1fr 1fr}
+  .ost-tab .tt{font-size:1.25rem}
+  .lab{padding:12px}
+  .lab-meters{grid-template-columns:1fr}
+  .tl-node{min-width:112px}
+  .source-card{align-items:flex-start}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#start" aria-label="Myth Scanner — zum Anfang">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>
+    <span><b>MYTH</b><span class="slash">/</span>SCANNER</span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Hauptnavigation">
+    <a href="#these">These</a>
+    <a href="#staedte">Städte</a>
+    <a href="#mythen">Mythen</a>
+    <a href="#ritual">Ritual</a>
+    <a href="#ostension">Ostension</a>
+    <a href="#code">Code</a>
+    <a href="#kommerz">Kommerz</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="nav-status"><span class="pulse-dot"></span>Status: POSSIBLE</span>
+    <button class="menu-btn" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="start">
+    <div class="hero-orb orb-a" aria-hidden="true"></div>
+    <div class="hero-orb orb-b" aria-hidden="true"></div>
+    <div class="hero-orb orb-c" aria-hidden="true"></div>
+    <div class="hero-grid" aria-hidden="true"></div>
+    <button class="float-chip chip-1" data-myth="bigfoot" type="button">Bigfoot</button>
+    <button class="float-chip chip-2" data-myth="ratman" type="button">Ratman</button>
+    <button class="float-chip chip-3" data-myth="goatman" type="button">Goatman</button>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">
+          <span class="tag">Revenant Journal</span><span class="sep"></span>
+          <span>Andrea Andiloro</span><span class="sep"></span>
+          <span>Supernatural Cities</span>
+        </div>
+        <h1>
+          <span class="line">Virtual Cities,</span>
+          <span class="line"><em>Bigfoot</em> &amp; Eggs</span>
+        </h1>
+        <p class="hero-lead">
+          Wie aus versteckten Easter Eggs, modellierten Sichtungen und der Angst vor dem Code eine
+          <span class="hl">hypermoderne Folklore</span> wird – und wie Rockstar daraus ein
+          <span class="hl-pink">Geschäftsmodell</span> macht. Eine interaktive Lesehilfe.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#these">Die These lesen <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#mythen">Myth-Scanner öffnen <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-meta">
+          <div><span class="k">Autor</span><span class="v">Andrea Andiloro</span></div>
+          <div><span class="k">Institut</span><span class="v">Swinburne University</span></div>
+          <div><span class="k">Journal</span><span class="v">Revenant · Open Access</span></div>
+          <div><span class="k">Seiten</span><span class="v">231–246</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Mythos-Statusanzeige">
+        <div class="hc-top">
+          <span class="hc-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="hc-title">gta_myths.log</span>
+          <span class="hc-live"><i aria-hidden="true"></i>LIVE</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-label">Zielobjekt</div>
+          <div class="hc-target">
+            <b>Bigfoot</b>
+            <span class="hc-status">POSSIBLE</span>
+          </div>
+          <div class="hc-row"><span>Fundort</span><span>Wälder bei Los Santos</span></div>
+          <div class="hc-row"><span>Spiel</span><span>GTA: San Andreas (2004)</span></div>
+          <div class="hc-row"><span>Beweise</span><span class="lime">0 Texturen</span></div>
+          <div class="hc-row"><span>Gerüchte</span><span>∞</span></div>
+          <div class="hc-row"><span>Status</span><span>ontologisch offen</span></div>
+          <div class="scanbar" aria-hidden="true"><i></i></div>
+          <div class="hc-quote">„without your camera, you’re not even a myth hunter“<span>— GTA Myths Wiki, Myth Hunter Guide</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true"><i></i><span>Scroll to hunt</span></div>
+  </section>
+
+  <section class="section" id="these">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">01</span> Die These</div>
+        <h2>Die Legende hat einen <em>Patch</em> bekommen.</h2>
+        <p class="lead">
+          Rationalismus, Materialismus und Code sollten das Übernatürliche längst erledigt haben. Doch
+          Jeannie Banks Thomas zeigt: Gerade in der hypervernetzten Gegenwart nisten sich Geister,
+          Kryptiden und seltsame Gerüchte wieder ein – als <strong>hypermoderne Folklore</strong>, in der
+          Folk, Populärkultur, Konsum und Digitales zusammenarbeiten.
+        </p>
+        <p class="lead">
+          Andrea Andiloro überträgt diesen Begriff auf <em>Grand Theft Auto</em>. Sein Argument:
+          GTA-Myth-Hunting ist kein bloßes Easter-Egg-Suchen, sondern eine
+          <strong>ludisch vermittelte Form des Legend-Tripping</strong> – ein Spiel mit dem Code, das
+          zugleich etwas über den Code verrät.
+        </p>
+      </div>
+
+      <blockquote class="pull reveal">
+        <p>„Myth-Hunting ist eine <em>ludisch vermittelte</em> Art des folkloristischen <em>Legend-Tripping</em>.“</p>
+        <cite>— Andrea Andiloro, übersetzt aus dem Artikel</cite>
+      </blockquote>
+
+      <div class="formula card reveal">
+        <div class="formula-top">
+          <span class="mono-label">Die Formel</span>
+          <span class="chip"><span class="dot"></span>Thomas 2015</span>
+        </div>
+        <div class="equation" aria-label="Folk plus Pop plus Konsum plus Digital ergibt hypermoderne Folklore">
+          <span class="eq-chip" data-c="folk">Folk</span>
+          <span class="eq-op" aria-hidden="true">+</span>
+          <span class="eq-chip" data-c="pop">Pop</span>
+          <span class="eq-op" aria-hidden="true">+</span>
+          <span class="eq-chip" data-c="cons">Konsum</span>
+          <span class="eq-op" aria-hidden="true">+</span>
+          <span class="eq-chip" data-c="dig">Digital</span>
+          <span class="eq-op" aria-hidden="true">=</span>
+          <span class="eq-chip eq-result">Hypermoderne Folklore</span>
+        </div>
+        <p class="formula-note">
+          <strong>Hypermoderne Folklore</strong> verbreitet sich mit der Geschwindigkeit des Netzes, ist
+          oft kommerzialisiert und verhandelt echte Ängste in digitalen Formen. Sie ist nicht der Rest
+          einer alten Welt – sie ist die Folklore der gegenwärtigen.
+        </p>
+        <div class="examples">
+          <span class="mono-label">Beispiele</span>
+          <span class="chip">Slender Man</span>
+          <span class="chip">Blue Whale Challenge</span>
+          <span class="chip">Zombie</span>
+          <span class="chip">Ghost-Hunting-Apps</span>
+          <span class="chip">GTA-Mythen</span>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <article class="insight card reveal" data-delay="1">
+          <span class="idx">01 / PRAXIS</span>
+          <h3>Nicht nur erzählt, sondern ausagiert</h3>
+          <p>Legenden bleiben nicht Text. Spieler:innen besuchen die Orte, halten Ausschau, filmen und diskutieren – die Legende wird zur Handlung.</p>
+        </article>
+        <article class="insight card reveal" data-delay="2">
+          <span class="idx">02 / KONSUM</span>
+          <h3>Orte werden zu Reisezielen</h3>
+          <p>Salem, Lily Dale, Ghost-Touren: Übernatürliche Orte werden vermarktet. In GTA sind diese Orte virtuell – und der Eintritt ist ein Spielkauf.</p>
+        </article>
+        <article class="insight card reveal" data-delay="3">
+          <span class="idx">03 / SPIEL</span>
+          <h3>Spieler:innen werden zu Flaneuren</h3>
+          <p>Viele spielen GTA nicht nur, um Missionen zu erledigen. Sie streifen als <em>flâneurs électroniques</em> durch die Stadt und suchen nach dem, was nicht im Skript steht.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="staedte">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">02</span> Virtuelle Städte</div>
+        <h2>Orte, an denen man <em>überall</em> sein kann.</h2>
+        <p class="lead">
+          GTA-Städte sind satirische, aber erkennbare Kopien amerikanischer Metropolen. Die offene Welt
+          folgt der Maxime <strong>„go anywhere, do anything“</strong>. Viele Spieler:innen verbringen ihre
+          Zeit damit, einfach zu fahren, zu laufen, zu schauen – <em>play-as-tourism</em> statt
+          zielgerichtetem Absolvieren.
+        </p>
+      </div>
+
+      <div class="city-grid">
+        <article class="city-card card tilt reveal" style="--c:var(--cyan)">
+          <div class="city-top"><span class="g">GTA IV</span><span class="idx">01 / 05</span></div>
+          <div class="city-main">
+            <h3 class="city-name">Liberty City</h3>
+            <div class="city-real">New York</div>
+          </div>
+          <p class="city-note">U-Bahn-Tunnel, in denen <strong>Ratman</strong> hausen soll – ein Mensch-Ratte-Hybrid, halb Gerücht, halb Mod.</p>
+        </article>
+
+        <article class="city-card card tilt reveal" data-delay="1" style="--c:var(--lime)">
+          <div class="city-top"><span class="g">GTA:SA · GTA V</span><span class="idx">02 / 05</span></div>
+          <div class="city-main">
+            <h3 class="city-name">Los Santos</h3>
+            <div class="city-real">Los Angeles</div>
+          </div>
+          <p class="city-note">Wälder, Hügel und Stadtrand: Hier leben <strong>Bigfoot</strong>, <strong>Piggsy</strong> und <strong>Goatman</strong> – zumindest in den Videos.</p>
+        </article>
+
+        <article class="city-card card tilt reveal" data-delay="2" style="--c:var(--orange)">
+          <div class="city-top"><span class="g">GTA:SA</span><span class="idx">03 / 05</span></div>
+          <div class="city-main">
+            <h3 class="city-name">Las Venturas</h3>
+            <div class="city-real">Las Vegas</div>
+          </div>
+          <p class="city-note">Die Casino-Metapher in der Wüste: Glitzer, Glück und die Frage, was hinter der nächsten Fassade programmiert ist.</p>
+        </article>
+
+        <article class="city-card card tilt reveal" data-delay="3" style="--c:var(--pink)">
+          <div class="city-top"><span class="g">GTA:SA</span><span class="idx">04 / 05</span></div>
+          <div class="city-main">
+            <h3 class="city-name">San Fierro</h3>
+            <div class="city-real">San Francisco</div>
+          </div>
+          <p class="city-note">Auf der Golden-Gate-Brücke steht ein Schild, das jede Suche ironisch beendet: <strong>„There are no Easter Eggs up here. Go away.“</strong></p>
+        </article>
+
+        <article class="city-card card tilt reveal" data-delay="4" style="--c:var(--violet)">
+          <div class="city-top"><span class="g">GTA: Vice City</span><span class="idx">05 / 05</span></div>
+          <div class="city-main">
+            <h3 class="city-name">Vice City</h3>
+            <div class="city-real">Miami</div>
+          </div>
+          <p class="city-note">Palmen, Neon, Sümpfe – und der <strong>Chainsaw Killer</strong>, einer der frühen GTA-Mythen.</p>
+        </article>
+      </div>
+
+      <div class="bridge-sign reveal">
+        <span class="plate">There are no Easter Eggs up here. Go away.</span>
+        <p><b>Meta-Easter-Egg:</b> Das Schild auf der Brücke in GTA:SA ist selbst ein Easter Egg – eines, das die Suche nach weiteren kommentiert. Genau diese transtextuelle Ironie macht den Reiz der Jagd aus.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mythen">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">03</span> Easter Eggs &amp; Mythen</div>
+        <h2>Was ist <em>da</em> – und was nur <em>möglich</em>?</h2>
+        <p class="lead">
+          Ein <strong>Easter Egg</strong> ist ein verstecktes Feature, das Entwickler:innen absichtlich
+          eingebaut haben. Es ist fürs Gameplay unnötig; der Lohn ist das Finden selbst. Ein
+          <strong>GTA-Mythos</strong> dagegen ist <em>ontologisch offen</em>: Spieler:innen streiten, ob
+          die Entität überhaupt existiert – oder ob sie nur in Mods, Fehlern und Einbildung lebt.
+        </p>
+      </div>
+
+      <div class="def-grid">
+        <article class="def egg card reveal" data-delay="1">
+          <div class="tagline"><span class="mono-label">Sicher eingebaut</span><span class="chip"><span class="dot" style="background:var(--cyan)"></span>Easter Egg</span></div>
+          <h3>Versteckt, aber <em>gewollt</em>.</h3>
+          <p>Absichtlich platziert, oft als Gag oder Belohnung für Neugier. Meist muss man eine bestimmte Aktion ausführen oder auf einen versteckten Hinweis achten.</p>
+          <div class="ex"><b>Beispiele:</b> das Brückenschild in San Fierro · Hot Coffee in GTA:SA · der Geist einer Frau zwischen 23 und 24 Uhr in GTA V</div>
+        </article>
+        <article class="def myth card reveal" data-delay="2">
+          <div class="tagline"><span class="mono-label">Status: umstritten</span><span class="chip"><span class="dot" style="background:var(--pink)"></span>Mythos</span></div>
+          <h3>Vielleicht da. Vielleicht <em>nicht</em>.</h3>
+          <p>Die Community ist gespalten: Gibt es die Textur, das Modell, den Spawn? Wikis führen Statusangaben wie <em>POSSIBLE</em> oder <em>FALSE</em> – und jede Sichtung wird zur Beweisfrage.</p>
+          <div class="ex"><b>Beispiele:</b> Bigfoot · Piggsy · Ratman · Goatman · Chainsaw Killer · Ghost Cars</div>
+        </article>
+      </div>
+
+      <div class="scanner-grid">
+        <div class="radar-card card reveal">
+          <div class="radar-head">
+            <span>Myth-Scanner <span style="color:var(--faint)">// Los Santos</span></span>
+            <span class="live"><i aria-hidden="true"></i>Scan läuft</span>
+          </div>
+          <div class="radar-stage">
+            <canvas id="radarCanvas" role="img" aria-label="Radar mit fünf Mythos-Signalen: Bigfoot, Piggsy, Ratman, Goatman, Ghost Cars. Nutze die Liste daneben, um Details zu öffnen."></canvas>
+            <span class="radar-corner tl" aria-hidden="true"></span>
+            <span class="radar-corner tr" aria-hidden="true"></span>
+            <span class="radar-corner bl" aria-hidden="true"></span>
+            <span class="radar-corner br" aria-hidden="true"></span>
+          </div>
+          <div class="radar-foot">
+            <span><span class="k">Signal:</span> 5 Mythen</span>
+            <span><span class="k">Beweis:</span> 0</span>
+            <span>Klicke ein Signal oder die Liste</span>
+          </div>
+        </div>
+
+        <div class="scanner-side">
+          <div class="myth-list" role="group" aria-label="Mythen auswählen">
+            <button class="myth-btn" type="button" data-myth="bigfoot" aria-pressed="true" style="--mc:var(--lime)">
+              <span class="mb-name"><span class="mb-dot" aria-hidden="true"></span>Bigfoot</span><span class="mb-game">GTA:SA · 2004</span>
+            </button>
+            <button class="myth-btn" type="button" data-myth="piggsy" aria-pressed="false" style="--mc:var(--pink)">
+              <span class="mb-name"><span class="mb-dot" aria-hidden="true"></span>Piggsy</span><span class="mb-game">GTA:SA · 2004</span>
+            </button>
+            <button class="myth-btn" type="button" data-myth="ratman" aria-pressed="false" style="--mc:var(--cyan)">
+              <span class="mb-name"><span class="mb-dot" aria-hidden="true"></span>Ratman</span><span class="mb-game">GTA IV · 2008</span>
+            </button>
+            <button class="myth-btn" type="button" data-myth="goatman" aria-pressed="false" style="--mc:var(--orange)">
+              <span class="mb-name"><span class="mb-dot" aria-hidden="true"></span>Goatman</span><span class="mb-game">GTA V · 2013</span>
+            </button>
+            <button class="myth-btn" type="button" data-myth="ghostcars" aria-pressed="false" style="--mc:var(--violet)">
+              <span class="mb-name"><span class="mb-dot" aria-hidden="true"></span>Ghost Cars</span><span class="mb-game">GTA:SA · erklärt</span>
+            </button>
+          </div>
+
+          <div class="myth-detail card" id="mythDetail" style="--mc:var(--lime)" aria-live="polite">
+            <div class="md-top">
+              <span class="md-badge" id="mdBadge">POSSIBLE</span>
+              <span class="mono-label" id="mdGame">GTA: San Andreas · 2004</span>
+            </div>
+            <h3 class="md-name" id="mdName">Bigfoot</h3>
+            <div class="md-meta"><span>Fundort: <b id="mdPlace">Wälder außerhalb von Los Santos</b></span></div>
+            <p class="md-desc" id="mdDesc">
+              Die Ikone der GTA-Mythen. Nach dem Hot-Coffee-Skandal kursierte das Gerücht, Rockstar habe
+              Bigfoot heimlich aus <em>GTA: San Andreas</em> entfernt. Zahllose Clips zeigten angebliche
+              Sichtungen – die meisten davon von Modder:innen inszeniert.
+            </p>
+            <div class="md-quote" id="mdQuote"><b>Terry Donovan (Rockstar, 2005):</b> „There is no Bigfoot, just like in real life.“ Eine unbestätigte Version ergänzt: „but there is something in the woods.“</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotcoffee card reveal">
+        <div>
+          <div class="hc-eyebrow">Fallstudie · GTA: San Andreas</div>
+          <h3>Hot <em>Coffee</em> und die Angst vor dem versteckten Rest.</h3>
+          <p>
+            In GTA:SA steckt eine verborgene Datei: ein Sex-Minigame, nur per Mod erreichbar. Als es
+            bekannt wird, folgen <strong>Moralpanik, Sammelklage, Rückruf und ein Relaunch</strong> ohne
+            Hot Coffee. Genau dieses Muster – <em>etwas ist heimlich im Code, und Rockstar entfernt es</em>
+            – überträgt sich auf Bigfoot: Angeblich sei auch die Kryptid-Datei verschwunden.
+          </p>
+        </div>
+        <div>
+          <div class="flow" aria-label="Ablauf des Hot-Coffee-Skandals">
+            <span class="hot">Versteckte Datei</span><i aria-hidden="true">→</i>
+            <span>Mods</span><i aria-hidden="true">→</i>
+            <span>Moral Panic</span><i aria-hidden="true">→</i>
+            <span>Klage</span><i aria-hidden="true">→</i>
+            <span>Rückruf</span><i aria-hidden="true">→</i>
+            <span>Relaunch</span>
+          </div>
+          <p class="flow-note">Die Legende braucht keinen Beweis. Sie braucht nur die Möglichkeit, dass etwas <b>entfernt wurde</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ritual">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">04</span> Legend-Tripping</div>
+        <h2>Vier Schritte in den <em>Wald</em>.</h2>
+        <p class="lead">
+          Michael Kinsella beschreibt einen Legend-Trip als Ablauf: <strong>Initiation</strong>,
+          <strong>Reise und Ritual</strong>, <strong>Begegnung</strong> und <strong>Diskussion</strong>.
+          Bill Ellis betont, dass dabei die Legende nicht als Text, sondern als Verhalten und Erfahrung
+          gelebt wird – mit starkem Spielanteil. Genau diese Struktur hat das GTA-Myth-Hunting.
+        </p>
+      </div>
+
+      <div class="ritual-grid">
+        <div class="ritual-nav" role="tablist" aria-label="Schritte des Legend-Trips" aria-orientation="vertical">
+          <button class="ritual-btn" type="button" role="tab" id="ritualTab0" aria-selected="true" aria-controls="ritualPanel" data-step="0">
+            <span class="n">01</span><span class="t"><b>Initiation</b><span>Wie die Legende ins Spiel kommt</span></span>
+          </button>
+          <button class="ritual-btn" type="button" role="tab" id="ritualTab1" aria-selected="false" aria-controls="ritualPanel" data-step="1">
+            <span class="n">02</span><span class="t"><b>Reise &amp; Ritual</b><span>Ausrüstung, Route, Kamera</span></span>
+          </button>
+          <button class="ritual-btn" type="button" role="tab" id="ritualTab2" aria-selected="false" aria-controls="ritualPanel" data-step="2">
+            <span class="n">03</span><span class="t"><b>Begegnung</b><span>Der Moment, der sich nicht beweisen lässt</span></span>
+          </button>
+          <button class="ritual-btn" type="button" role="tab" id="ritualTab3" aria-selected="false" aria-controls="ritualPanel" data-step="3">
+            <span class="n">04</span><span class="t"><b>Diskussion &amp; Integration</b><span>Zurück ins Netz, zurück in den Mythos</span></span>
+          </button>
+        </div>
+
+        <div class="ritual-panel card" id="ritualPanel" role="tabpanel" aria-live="polite">
+          <div class="rp-top">
+            <span class="rp-num" id="ritualNum">01</span>
+            <span class="rp-step" id="ritualStep">Schritt 01 / 04</span>
+          </div>
+          <h3 id="ritualTitle">Initiation: <em>Die Legende findet dich.</em></h3>
+          <p class="rp-text" id="ritualText">
+            Mythen verbreiten sich über Wikis, Foren, Subreddits und YouTube. Frühe Clips waren lo-fi:
+            Off-Screen-Aufnahmen, spukhafte Musik, wenig Kommentar. Heute produzieren ganze Kanäle
+            hochauflösende Compilations mit Live-Kommentar – und monetarisieren die Legende.
+          </p>
+          <div class="rp-note" id="ritualNote">
+            <b>Feldnotiz:</b> Die frühe Ästhetik – Screenshots, Freezeframes, X-Files-Musik – war kein
+            Makel, sondern Teil des Reizes.
+          </div>
+          <div class="rp-nav">
+            <button type="button" id="ritualPrev" aria-label="Vorheriger Schritt">←</button>
+            <button type="button" id="ritualNext" aria-label="Nächster Schritt">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools">
+        <article class="tool card reveal" data-delay="1">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg></div>
+          <h4>Kamera</h4>
+          <p>Pflichtwerkzeug: zoomt auf ferne Objekte und liefert Beweisfotos. <b>„without your camera, you’re not even a myth hunter“</b></p>
+        </article>
+        <article class="tool card reveal" data-delay="2">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 8v7"/></svg></div>
+          <h4>Thermalbrille</h4>
+          <p>Zeigt Wärmesignaturen in der Dunkelheit oder durch Nebel – das paranormale Sehen wird zur Spielmechanik.</p>
+        </article>
+        <article class="tool card reveal" data-delay="3">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21M11 8v6M8 11h6"/></svg></div>
+          <h4>Zoom &amp; Rotation</h4>
+          <p>Die Kamera schwenken, als würde man etwas <b>herbeizwingen</b>: Entities sollen nur außerhalb des Blicks spawnen.</p>
+        </article>
+        <article class="tool card reveal" data-delay="4">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="3"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></div>
+          <h4>NPC-Köder</h4>
+          <p>Rekrutierte NPCs warten am Ort. Ist der Köder bei Rückkehr tot, war es angeblich der Mythos – oder etwas anderes.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ostension">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">05</span> Ostension</div>
+        <h2>Die Legende <em>ausagieren</em>, nicht nacherzählen.</h2>
+        <p class="lead">
+          Linda Dégh und Andrew Vázsonyi nennen <strong>Ostension</strong> das Zeigen der Handlung selbst:
+          Statt über eine Legende zu sprechen, wird sie aufgeführt. Bill Ellis versteht Legend-Tripping
+          als solche ostensive Aktion – mit Spiel, Rollenspiel und der Bereitschaft, für einen Moment zu
+          glauben. Andiloro unterscheidet vier Varianten.
+        </p>
+      </div>
+
+      <div class="ost-tabs" role="tablist" aria-label="Varianten der Ostension">
+        <button class="ost-tab" type="button" role="tab" id="ostTab0" aria-selected="true" aria-controls="ostPanel" data-ost="proto" style="--tc:var(--orange)">
+          <span class="tn">01 / Typ</span><span class="tt">Proto</span><span class="ts">Erfahrung behaupten</span>
+        </button>
+        <button class="ost-tab" type="button" role="tab" id="ostTab1" aria-selected="false" aria-controls="ostPanel" data-ost="quasi" style="--tc:var(--cyan)">
+          <span class="tn">02 / Typ</span><span class="tt">Quasi</span><span class="ts">Falsch wahrnehmen</span>
+        </button>
+        <button class="ost-tab" type="button" role="tab" id="ostTab2" aria-selected="false" aria-controls="ostPanel" data-ost="pseudo" style="--tc:var(--pink)">
+          <span class="tn">03 / Typ</span><span class="tt">Pseudo</span><span class="ts">Absichtlich aufführen</span>
+        </button>
+        <button class="ost-tab" type="button" role="tab" id="ostTab3" aria-selected="false" aria-controls="ostPanel" data-ost="hyper" style="--tc:var(--lime)">
+          <span class="tn">04 / Typ</span><span class="tt">Hypermodern</span><span class="ts">Digital vermittelt</span>
+        </button>
+      </div>
+
+      <div class="ost-panel" id="ostPanel" role="tabpanel" style="--tc:var(--orange)" aria-live="polite">
+        <div class="ost-big">
+          <div class="word" id="ostBig">PROTO</div>
+          <span class="sub" id="ostSub">Ostension · Erfahrung behaupten</span>
+        </div>
+        <div class="ost-body">
+          <h3 id="ostTitle">Die Legende zur eigenen Erfahrung machen.</h3>
+          <p class="def-text" id="ostDef">
+            <strong>Proto-Ostension</strong> bedeutet, eine legendäre Erzählung als persönlich Erlebtes
+            auszugeben – unabhängig vom Motiv. Kinsella nennt es „intentional lies influenced and/or shaped
+            by legends“.
+          </p>
+          <div class="ost-example">
+            <span class="lbl">Im GTA-Fall</span>
+            <p id="ostEx">Modder:innen bauen Bigfoot ein und präsentieren die Aufnahme als echte Sichtung. Wiki-Kommentare lesen das Gegenprogramm: <b>„the sightings are mods, bugs, rock textures“</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="ost-foot reveal">
+        <strong>Entscheidend ist nicht, ob jemand wirklich glaubt.</strong> Was zählt, ist die
+        <em>Bereitschaft</em>, das Spiel mitzuspielen – eine „openness or intent to summon the supernatural
+        experience itself“ (Kinsella 2011: 31). Bei GTA kommt hinzu: Die Legende ist selbst digital, das
+        Spiel ist ein Konsumprodukt – <em>hypermoderne Ostension</em>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="code">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">06</span> Code &amp; Kontingenz</div>
+        <h2>Wenn alles im Code steht, wie kann Bigfoot <em>existieren</em>?</h2>
+        <p class="lead">
+          Ein Videospiel ist ein geschlossener Möglichkeitraum: <strong>if-then-else</strong>. Nichts kann
+          darin geschehen, was der Code nicht erlaubt. Data-Miner:innen finden keine Bigfoot-Textur – also
+          dürfte es ihn nicht geben. Und doch bleibt die Legende. Genau darin liegt der Reiz.
+        </p>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-explain">
+          <article class="explain-card card reveal" data-delay="1">
+            <div class="ec-top"><span class="ec-num">01</span><span class="mono-label">Notwendigkeit</span></div>
+            <h3>Der Code schließt die Zukunft.</h3>
+            <p>
+              Für Patrick Crogan ist das Computerspiel aus dem Militär-Entertainment-Komplex entstanden:
+              als Simulation, die Zukunft als <em>vorhersehbare Kontingenz</em> modelliert. Alles, was
+              möglich ist, ist bereits vorgesehen – oder eben nicht.
+            </p>
+          </article>
+          <article class="explain-card card reveal" data-delay="2">
+            <div class="ec-top"><span class="ec-num">02</span><span class="mono-label">Beweislage</span></div>
+            <h3>Keine Textur, kein Modell.</h3>
+            <p>
+              Was der Code erlaubt, gilt als „real“: Die <strong>Ghost Cars</strong> in GTA:SA rollen ohne
+              Fahrer die Hügel hinunter – erklärt durch eine Eigenheit des Codes. Bei Bigfoot fehlt genau
+              diese Erklärung. Also bleibt nur: <em>unmöglich</em> oder <em>etwas anderes</em>.
+            </p>
+          </article>
+          <article class="explain-card card reveal" data-delay="3">
+            <div class="ec-top"><span class="ec-num">03</span><span class="mono-label">Leck</span></div>
+            <h3>Ontological Bleed.</h3>
+            <p>
+              Bei unerklärlichen Mythen scheint die <strong>Kontingenz der echten Welt</strong> in die
+              regelgebundene Spielwelt zu lecken. Das Natürliche – Zufall, Fehler, das Unvorhergesehene –
+              wird im codierten Raum zum Unheimlichen.
+            </p>
+          </article>
+          <blockquote class="explain-quote reveal" data-delay="4">
+            „…simulation platforms capable of modelling the future as virtually accessible to preemption.“
+            <span>— Patrick Crogan, zit. nach Andiloro</span>
+          </blockquote>
+        </div>
+
+        <div class="lab card reveal">
+          <div class="lab-head">
+            <span class="lt"><b>CODE-LAB</b> // gta_sa.dat</span>
+            <span class="lstatus" id="labStatus"><i aria-hidden="true"></i>Simulation aktiv</span>
+          </div>
+
+          <div class="seg" role="group" aria-label="Simulationsmodus">
+            <button type="button" data-state="necessity" aria-pressed="true">Notwendigkeit · Code</button>
+            <button type="button" data-state="contingency" aria-pressed="false">Kontingenz · Bleed</button>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="codeCanvas" role="img" aria-label="Animierte Code-Matrix: im Modus Notwendigkeit ein ruhiges deterministisches Muster; im Modus Kontingenz erscheinen Glitch-Anomalien."></canvas>
+          </div>
+
+          <div class="lab-actions">
+            <button class="btn btn-primary" type="button" id="injectBtn">Glitch injizieren</button>
+            <button class="btn btn-ghost" type="button" id="mineBtn">Data-Mine starten</button>
+          </div>
+
+          <div class="lab-meters">
+            <div class="meter">
+              <div class="mk"><span>Anomalien</span><b id="anomalyVal">0</b></div>
+              <div class="bar"><i id="anomalyFill" style="width:0%"></i></div>
+            </div>
+            <div class="meter fever">
+              <div class="mk"><span>Simulation Fever</span><b id="feverVal">0%</b></div>
+              <div class="bar"><i id="feverFill" style="width:0%"></i></div>
+            </div>
+          </div>
+
+          <p class="lab-copy" id="labCopy">
+            <b>Notwendigkeit:</b> Jede Zelle folgt dem Code. Kein Bigfoot, keine Geister – nur
+            deterministische Wellen. Klicke auf <span class="x">Kontingenz</span>, um etwas eindringen zu lassen.
+          </p>
+
+          <pre class="lab-terminal" id="labTerminal" aria-live="polite"><span class="prompt">&gt;</span> System bereit. Wähle einen Modus und starte den Scan.
+<span class="dim">  Hinweis: Der Code vergisst nichts. Die Legende auch nicht.</span></pre>
+        </div>
+      </div>
+
+      <div class="big-insight reveal">
+        <span class="bi-k">Kernidee</span>
+        <p>Nicht zu wenig, sondern <em>zu viel</em> Realität: Der Schauer entsteht, weil die Simulation mehr zu enthalten scheint, als ihr Code erlaubt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="kommerz">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">07</span> Belief Tourism</div>
+        <h2>Rockstar hat das <em>Geheimnis</em> übernommen.</h2>
+        <p class="lead">
+          Anfangs dementierte Rockstar alle Mythen. Später wurde Bigfoot explizit eingebaut – in
+          <em>Red Dead Redemption: Undead Nightmare</em> und in GTA V, dort sogar als Mission (in der sich
+          der Kryptid als Mensch im Kostüm entpuppt). Zugleich blieben neue Geheimnisse bewusst
+          mehrdeutig. Aus einer autonomen Spielerpraxis wird so eine <strong>Player-Retention-Strategie</strong>.
+        </p>
+      </div>
+
+      <div class="timeline-rail" role="group" aria-label="Zeitleiste der GTA-Mythen und ihrer Kommerzialisierung">
+        <button class="tl-node" type="button" data-tl="vc2002" aria-pressed="false"><span class="yr">2002</span><span class="lb">Vice City<br>Chainsaw Killer</span></button>
+        <button class="tl-node" type="button" data-tl="sa2004" aria-pressed="true"><span class="yr">2004</span><span class="lb">San Andreas<br>Hot Coffee &amp; Bigfoot</span></button>
+        <button class="tl-node" type="button" data-tl="donovan2005" aria-pressed="false"><span class="yr">2005</span><span class="lb">Rockstar<br>Das Dementi</span></button>
+        <button class="tl-node" type="button" data-tl="iv2008" aria-pressed="false"><span class="yr">2008</span><span class="lb">GTA IV<br>Ratman</span></button>
+        <button class="tl-node" type="button" data-tl="rdr2010" aria-pressed="false"><span class="yr">2010</span><span class="lb">Red Dead<br>Undead Nightmare</span></button>
+        <button class="tl-node" type="button" data-tl="v2013" aria-pressed="false"><span class="yr">2013</span><span class="lb">GTA V<br>Bigfoot &amp; Geist</span></button>
+        <button class="tl-node" type="button" data-tl="goatman2016" aria-pressed="false"><span class="yr">2016</span><span class="lb">YouTube<br>Goatman-Video</span></button>
+        <button class="tl-node" type="button" data-tl="chiliad2018" aria-pressed="false"><span class="yr">2018</span><span class="lb">GTA Online<br>Chiliad &amp; Jetpack</span></button>
+      </div>
+
+      <div class="tl-detail card" id="tlDetail" aria-live="polite">
+        <div class="tl-year" id="tlYear">2004</div>
+        <div class="tl-body">
+          <span class="tagline" id="tlTag">San Andreas · Der Skandal als Legendenbeschleuniger</span>
+          <h3 id="tlTitle">Hot Coffee &amp; Bigfoot</h3>
+          <p id="tlText">
+            Der Hot-Coffee-Skandal – versteckte Sex-Datei, Mods, Moralpanik, Klage, Rückruf – schürt die
+            Angst, Rockstar habe auch <b>Bigfoot heimlich entfernt</b>. Modder:innen produzieren gefälschte
+            Sichtungen, die wiederum neue Gerüchte erzeugen.
+          </p>
+        </div>
+      </div>
+
+      <div class="commerce-grid">
+        <article class="chiliad card reveal">
+          <div class="ce">Fallstudie · Mount Chiliad</div>
+          <h3>Das Rätsel, das <em>offen bleiben musste</em>.</h3>
+          <p>
+            Eine kryptische Wandmalerei, Aliens und die Frage nach einem Jetpack: Monatelang arbeitete die
+            Community in einem eigenen Subreddit am <strong>Mount-Chiliad-Mysterium</strong>. 2018 fügte
+            Rockstar eine GTA-Online-Mission mit Jetpack hinzu – anschließend war er im Spielstore erhältlich.
+          </p>
+          <p>
+            Viele Myth-Hunter:innen lesen das als Strategie: ein Versprechen, das Spieler:innen im Spiel
+            hält. Andere glauben weiter an ein ungelöstes Geheimnis. Rockstar schweigt – und genau dieses
+            Schweigen hält die Möglichkeit offen.
+          </p>
+          <div class="mini-map" aria-label="Zutaten des Chiliad-Mysteriums">
+            <span>Wandmalerei</span><span>Aliens</span><span class="hi">Jetpack</span>
+            <span>Subreddit</span><span>GTA Online</span><span>2018</span>
+          </div>
+        </article>
+
+        <article class="belief card reveal" data-delay="1">
+          <div class="ce">Konzept · Belief Tourism</div>
+          <h3>Nicht der Fund zählt, sondern die <em>Möglichkeit</em>.</h3>
+          <p>
+            Diane Goldstein beschreibt <strong>Belief Tourism</strong>: Reisende suchen keine Garantie auf
+            eine Erscheinung, sondern die offene Möglichkeit einer Begegnung. Genauso funktioniert die Jagd
+            nach ontologisch offenen Mythen.
+          </p>
+          <div class="toggle-row" role="group" aria-label="Strategie von Rockstar">
+            <button type="button" data-mode="silence" aria-pressed="true">Schweigen</button>
+            <button type="button" data-mode="confirm" aria-pressed="false">Bestätigen</button>
+          </div>
+          <div class="belief-meters">
+            <div class="bm pink">
+              <div class="bmk"><span>Potential für Begegnung</span><b id="bmPotentialVal">92%</b></div>
+              <div class="bar"><i id="bmPotential" style="width:92%"></i></div>
+            </div>
+            <div class="bm">
+              <div class="bmk"><span>Authentizität</span><b id="bmAuthVal">88%</b></div>
+              <div class="bar"><i id="bmAuth" style="width:88%"></i></div>
+            </div>
+            <div class="bm">
+              <div class="bmk"><span>Bindung ans Spiel</span><b id="bmRetentionVal">90%</b></div>
+              <div class="bar"><i id="bmRetention" style="width:90%"></i></div>
+            </div>
+          </div>
+          <p class="belief-copy" id="beliefCopy">
+            <b>Schweigen:</b> Solange Rockstar nicht bestätigt, bleibt der Wald ein Reiseziel. Das Potenzial
+            der Begegnung bleibt offen – und mit ihm die Bereitschaft, zurückzukehren.
+          </p>
+          <p class="mono-label" style="margin:10px 0 0;position:relative;z-index:1">Modellhafte Illustration nach Andiloro, keine Messdaten.</p>
+        </article>
+      </div>
+
+      <blockquote class="urry reveal">
+        <p>„…a game with multiple texts and no single, <em>authentic</em> tourist experience.“</p>
+        <cite>— John Urry, The Tourist Gaze (2002), zit. nach Andiloro</cite>
+        <p class="after">
+          Myth-Hunter sind <strong>Post-Tourist:innen</strong>: Sie wissen, dass die Erfahrung hergestellt
+          ist – und spielen trotzdem mit. Rockstars Schweigen inszeniert das Authentische, während die
+          Suche selbst zur Wertschöpfung wird.
+        </p>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow"><span class="no">08</span> Selbsttest</div>
+        <h2>Bist du ein <em>Myth-Hunter</em>?</h2>
+        <p class="lead">Fünf Fragen zu Folklore, Code und Kommerz. Keine Sorge: Auch ein falscher Fund ist ein Fund.</p>
+      </div>
+
+      <div class="quiz-card card reveal">
+        <div id="quizLive" aria-live="polite">
+          <div class="quiz-top">
+            <span class="qt" id="quizCounter">Frage 1 / 5</span>
+            <span class="qs" id="quizScore">0 Punkte</span>
+          </div>
+          <div class="q-dots" id="qDots" aria-hidden="true"></div>
+          <h3 class="q-text" id="qText">Was ist ein Easter Egg?</h3>
+          <div class="q-opts" id="qOpts"></div>
+          <div class="q-feedback" id="qFeedback"></div>
+          <div class="q-footer">
+            <span class="hint" id="qHint">Wähle eine Antwort</span>
+            <button class="btn btn-primary" type="button" id="qNext" style="display:none">Nächste Frage <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="q-result" id="qResult">
+          <div class="q-score" id="qScoreBig">0 / 5</div>
+          <h3 id="qResultTitle">Myth-Hunter</h3>
+          <p id="qResultText"></p>
+          <button class="btn btn-primary" type="button" id="qRestart">Nochmal jagen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section final" id="fazit">
+    <div class="wrap">
+      <div class="final-card reveal">
+        <div class="fc-eyebrow">Fazit</div>
+        <h2>Die Legende ist nicht verschwunden. Sie hat sich einen <em>Server</em> gesucht.</h2>
+        <p class="lead">
+          GTA zeigt, wie Folklore im 21. Jahrhundert funktioniert: Sie wandert in virtuelle Städte,
+          wird von Spieler:innen ausagiert, an Code-Grenzen verhandelt und schließlich vom Publisher
+          übernommen. Was als subversive Suche nach dem Versteckten beginnt, wird zur Reise durch einen
+          kommerziellen Möglichkeitraum. Der Mythos bleibt – als offenes Versprechen.
+        </p>
+        <div class="source-card">
+          <div class="sc-info">
+            <div class="sc-k">Originalquelle</div>
+            <div class="sc-cite">
+              Andrea Andiloro: <i>Virtual Cities, Bigfoot and Eggs: Myth-Hunting as Hypermodern Folklore in the Grand Theft Auto Series</i>, in: Revenant, Special Issue „Supernatural Cities“, hg. v. Rachael Ironside &amp; Alicia Edwards-Boon, S. 231–246 (2026). DOI/link: <b>revenantjournal.com</b>
+            </div>
+          </div>
+          <a class="btn btn-ghost" href="https://www.revenantjournal.com/contents/virtual-cities-bigfoot-and-eggs-myth-hunting-as-hypermodern-folklore-in-the-grand-theft-auto-series/" target="_blank" rel="noopener noreferrer">Originalartikel lesen <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>Visuelle Lesehilfe · kein offizielles Rockstar-Produkt · Zusammenfassung des Artikels</span>
+    <span class="tip">Tipp: Tippe <b>bigfoot</b>.</span>
+    <a class="to-top" href="#start">↑ Nach oben</a>
+  </div>
+</footer>
+
+<div class="bf-overlay" id="bfOverlay" role="dialog" aria-modal="true" aria-labelledby="bfTitle" aria-hidden="true">
+  <div class="bf-box">
+    <div class="bf-k">Sichtung // 03:17 // Wälder bei Los Santos</div>
+    <h3 id="bfTitle">BIGFOOT GEFUNDEN?</h3>
+    <p><b>Status: POSSIBLE.</b> Beweise: 0 Texturen. Gerüchte: ∞.<br>Der Code sagt nein. Die Legende sagt: maybe.</p>
+    <button class="btn btn-primary" type="button" id="bfClose">Weiter suchen</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smooth = reduced ? 'auto' : 'smooth';
+
+  /* NAV + PROGRESS */
+  const nav = $('#nav');
+  const bar = $('#progressBar');
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      nav.classList.toggle('scrolled', y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const menuBtn = $('#menuBtn');
+  const navLinks = $('#navLinks');
+  function closeMenu() {
+    navLinks.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Menü öffnen');
+  }
+  menuBtn.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+  });
+  navLinks.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.nav') && !e.target.closest('#menuBtn')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+  const navMap = {};
+  $$('#navLinks a').forEach(a => { navMap[a.getAttribute('href').slice(1)] = a; });
+  const sectionIO = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const id = en.target.id;
+      Object.values(navMap).forEach(a => a.classList.remove('active'));
+      if (navMap[id]) navMap[id].classList.add('active');
+    });
+  }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
+  $$('main section[id]').forEach(sec => sectionIO.observe(sec));
+
+  /* REVEAL */
+  const reveals = $$('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    reveals.forEach(el => el.classList.add('in'));
+  } else {
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(el => revealIO.observe(el));
+  }
+
+  /* TILT */
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer && !reduced) {
+    $$('.tilt').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transition = 'transform .12s linear';
+        card.style.transform = 'perspective(900px) rotateX(' + (-py * 7).toFixed(2) + 'deg) rotateY(' + (px * 9).toFixed(2) + 'deg) translateY(-3px)';
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transition = '';
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* CURSOR GLOW */
+  const glow = $('.cursor-glow');
+  if (finePointer && !reduced) {
+    window.addEventListener('pointermove', (e) => {
+      glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0) translate3d(-50%,-50%,0)';
+      glow.style.opacity = '1';
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
+  }
+
+  /* MYTH DATA */
+  const MYTHS = {
+    bigfoot: {
+      name: 'Bigfoot', status: 'POSSIBLE', color: 'var(--lime)', hex: '#c8ff3d',
+      game: 'GTA: San Andreas · 2004', place: 'Wälder außerhalb von Los Santos',
+      desc: 'Die Ikone der GTA-Mythen. Nach dem Hot-Coffee-Skandal kursierte das Gerücht, Rockstar habe Bigfoot heimlich aus <em>GTA: San Andreas</em> entfernt. Zahllose Clips zeigten angebliche Sichtungen – die meisten davon von Modder:innen inszeniert.',
+      quote: '<b>Terry Donovan (Rockstar, 2005):</b> „There is no Bigfoot, just like in real life.“ Eine unbestätigte Version ergänzt: „but there is something in the woods.“'
+    },
+    piggsy: {
+      name: 'Piggsy', status: 'UMSTRITTEN', color: 'var(--pink)', hex: '#ff2e88',
+      game: 'GTA: San Andreas · 2004', place: 'Stadtrand von Los Santos',
+      desc: 'Ein Massenmörder mit abgeschnittenem Schweinekopf als Maske und einer Kettensäge, der angeblich am Stadtrand von Los Santos umherstreift. Eine der klassischen frühen GTA:SA-Mythen.',
+      quote: '<b>Status:</b> Zwischen Screenshot-Beweis und Mod-Misstrauen bleibt Piggsy ein Gespenst der Community.'
+    },
+    ratman: {
+      name: 'Ratman', status: 'UMSTRITTEN', color: 'var(--cyan)', hex: '#5ce1ff',
+      game: 'GTA IV · 2008', place: 'U-Bahn von Liberty City',
+      desc: 'Ein Mensch-Ratten-Hybrid, der in den Tunneln unter Liberty City gesichtet worden sein soll. Das verzweigte U-Bahn-Netz wird zum mythischen Untergrund.',
+      quote: '<b>Muster:</b> Je dichter die Stadt, desto tiefer der Tunnel, in dem das Gerücht wohnt.'
+    },
+    goatman: {
+      name: 'Goatman', status: 'UMSTRITTEN', color: 'var(--orange)', hex: '#ff9d4d',
+      game: 'GTA V · 2013', place: 'Waldgebiet bei Mount Chiliad',
+      desc: 'Die Jagd nach Goatman in GTA V wurde in DaviDustins Video (September 2016, über 300.000 Aufrufe) dokumentiert. In den Kommentaren wird aus jedem Lachen ein Beweisstück.',
+      quote: '<b>Kommentar-Zitate:</b> „It was a seagull“ · „I think it was the wind“ · „Thats the goatman“.'
+    },
+    ghostcars: {
+      name: 'Ghost Cars', status: 'ERKLÄRT', color: 'var(--violet)', hex: '#a184ff',
+      game: 'GTA: San Andreas · 2004', place: 'Hügel im Wald',
+      desc: 'Autos, die in den Wäldern von GTA:SA ohne Fahrer die Hügel hinunterrollen. Kein Fluch: eine Eigenheit des Codes – und genau deshalb gilt das Phänomen als „real“.',
+      quote: '<b>Wichtig:</b> Erklärte Code-Eigenheiten werden akzeptiert. Unerklärte Mythen bleiben offen – hier entsteht der Reiz.'
+    }
+  };
+  const MYTH_ORDER = ['bigfoot', 'piggsy', 'ratman', 'goatman', 'ghostcars'];
+  const BLIPS = { bigfoot: [-0.36, 0.18], piggsy: [-0.72, -0.2], ratman: [0.35, -0.5], goatman: [0.6, 0.22], ghostcars: [0.03, 0.7] };
+  const TAU = Math.PI * 2;
+
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  /* RADAR */
+  const radar = $('#radarCanvas');
+  const rctx = radar.getContext('2d');
+  const rState = { w: 0, h: 0, selected: 'bigfoot', hits: [] };
+  let radarVisible = true;
+
+  function resizeRadar() {
+    const rect = radar.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    rState.w = rect.width;
+    rState.h = rect.height;
+    radar.width = Math.round(rect.width * dpr);
+    radar.height = Math.round(rect.height * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawRadar(t) {
+    const w = rState.w, h = rState.h;
+    if (!w || !h) return;
+    const ctx = rctx;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
+    ctx.save();
+    for (let i = 1; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, (R * i) / 4, 0, TAU);
+      ctx.strokeStyle = i === 4 ? 'rgba(200,255,61,.25)' : 'rgba(244,241,230,.09)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+    ctx.strokeStyle = 'rgba(244,241,230,.07)';
+    ctx.stroke();
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * TAU;
+      const r1 = R * (i % 4 === 0 ? 0.955 : 0.975);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.strokeStyle = 'rgba(244,241,230,.2)';
+      ctx.stroke();
+    }
+    const ang = (t * 0.00055) % TAU;
+    for (let i = 0; i < 26; i++) {
+      const a = ang - i * 0.052;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.strokeStyle = 'rgba(200,255,61,' + ((1 - i / 26) * 0.26).toFixed(3) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+    ctx.strokeStyle = 'rgba(200,255,61,.72)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 40, 0, TAU);
+    ctx.fillStyle = 'rgba(4,8,11,.55)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, TAU);
+    ctx.fillStyle = 'rgba(200,255,61,.8)';
+    ctx.fill();
+
+    rState.hits = [];
+    MYTH_ORDER.forEach((key, idx) => {
+      const m = MYTHS[key];
+      const [nx, ny] = BLIPS[key];
+      const bx = cx + nx * R, by = cy + ny * R;
+      const sel = key === rState.selected;
+      const pulse = Math.sin(t * 0.0035 + idx * 1.3) * 0.5 + 0.5;
+      const na = Math.atan2(ny, nx);
+      let d = Math.abs(((ang - na + Math.PI * 3) % TAU) - Math.PI);
+      const sweepGlow = Math.max(0, 1 - d / 0.7);
+      ctx.beginPath();
+      ctx.arc(bx, by, 9 + pulse * 10, 0, TAU);
+      ctx.strokeStyle = rgba(m.hex, (sel ? 0.55 : 0.22) + sweepGlow * 0.25);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = rgba(m.hex, sel ? 1 : 0.78);
+      ctx.fillRect(-4.5, -4.5, 9, 9);
+      ctx.strokeStyle = rgba(m.hex, 0.6);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-7, -7, 14, 14);
+      ctx.restore();
+      if (sel) {
+        const s = 15 + pulse * 3;
+        ctx.strokeStyle = rgba(m.hex, 0.95);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bx - s, by - s + 6); ctx.lineTo(bx - s, by - s); ctx.lineTo(bx - s + 6, by - s);
+        ctx.moveTo(bx + s - 6, by - s); ctx.lineTo(bx + s, by - s); ctx.lineTo(bx + s, by - s + 6);
+        ctx.moveTo(bx - s, by + s - 6); ctx.lineTo(bx - s, by + s); ctx.lineTo(bx - s + 6, by + s);
+        ctx.moveTo(bx + s - 6, by + s); ctx.lineTo(bx + s, by + s); ctx.lineTo(bx + s, by + s - 6);
+        ctx.stroke();
+      }
+      ctx.font = '9px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = sel ? '#f4f1e6' : 'rgba(196,204,211,.72)';
+      ctx.fillText(m.name.toUpperCase(), bx + 14, by + 3);
+      rState.hits.push({ key: key, x: bx, y: by, r: 24 });
+    });
+    ctx.restore();
+  }
+
+  function nearestHit(px, py) {
+    let best = null, bestD = Infinity;
+    rState.hits.forEach(h => {
+      const d = Math.hypot(px - h.x, py - h.y);
+      if (d < h.r && d < bestD) { best = h; bestD = d; }
+    });
+    return best;
+  }
+  function radarPos(e) {
+    const r = radar.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  radar.addEventListener('click', (e) => {
+    const p = radarPos(e);
+    const hit = nearestHit(p.x, p.y);
+    if (hit) selectMyth(hit.key);
+  });
+  radar.addEventListener('pointermove', (e) => {
+    const p = radarPos(e);
+    radar.style.cursor = nearestHit(p.x, p.y) ? 'pointer' : 'crosshair';
+  });
+
+  let lastRadarT = 0;
+  function radarLoop(t) {
+    if (radarVisible && !reduced) {
+      if (t - lastRadarT > 30) { drawRadar(t); lastRadarT = t; }
+    }
+    requestAnimationFrame(radarLoop);
+  }
+  resizeRadar();
+  drawRadar(0);
+  if (!reduced) requestAnimationFrame(radarLoop);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resizeRadar(); drawRadar(reduced ? 0 : performance.now()); }).observe(radar);
+  window.addEventListener('resize', () => { resizeRadar(); drawRadar(0); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => { radarVisible = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(radar);
+  }
+
+  function selectMyth(key) {
+    const m = MYTHS[key];
+    if (!m) return;
+    rState.selected = key;
+    $$('.myth-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.myth === key)));
+    const detail = $('#mythDetail');
+    detail.style.setProperty('--mc', m.color);
+    $('#mdBadge').textContent = m.status;
+    $('#mdGame').textContent = m.game;
+    $('#mdName').textContent = m.name;
+    $('#mdPlace').textContent = m.place;
+    $('#mdDesc').innerHTML = m.desc;
+    $('#mdQuote').innerHTML = m.quote;
+    detail.classList.remove('swap');
+    void detail.offsetWidth;
+    detail.classList.add('swap');
+    if (reduced) drawRadar(0);
+  }
+  $$('.myth-btn').forEach(btn => btn.addEventListener('click', () => selectMyth(btn.dataset.myth)));
+  $$('.float-chip').forEach(btn => btn.addEventListener('click', () => {
+    selectMyth(btn.dataset.myth);
+    const target = $('#mythen');
+    if (target) target.scrollIntoView({ behavior: smooth, block: 'start' });
+  }));
+  /* RITUAL STEPPER */
+  const RITUAL = [
+    {
+      num: '01', step: 'Schritt 01 / 04',
+      title: 'Initiation: <em>Die Legende findet dich.</em>',
+      text: 'Mythen verbreiten sich über Wikis, Foren, Subreddits und YouTube. Frühe Clips waren lo-fi: Off-Screen-Aufnahmen, spukhafte Musik, wenig Kommentar. Heute produzieren ganze Kanäle hochauflösende Compilations mit Live-Kommentar – und monetarisieren die Legende.',
+      note: '<b>Feldnotiz:</b> Die frühe Ästhetik – Screenshots, Freezeframes, X-Files-Musik – war kein Makel, sondern Teil des Reizes.'
+    },
+    {
+      num: '02', step: 'Schritt 02 / 04',
+      title: 'Reise &amp; Ritual: <em>Mit Kamera in den Wald.</em>',
+      text: 'Online finden sich detaillierte Guides – etwa von Caveman0093: welche Ausrüstung zählt, welches Fahrzeug den Ort erreicht, welche „Taktik“ den Spawn begünstigen soll. Vor Ort werden Fotos geschossen, die Kamera geschwenkt und NPCs als Köder postiert.',
+      note: '<b>Feldnotiz:</b> „without your camera, you’re not even a myth hunter“ – das Foto ist das Beweisritual.'
+    },
+    {
+      num: '03', step: 'Schritt 03 / 04',
+      title: 'Begegnung: <em>Beweisen lässt sich nichts.</em>',
+      text: 'Wenn das Ritual „gelingt“, erscheint der Mythos. Doch Ostension macht den Beweis unmöglich: Wer mit possibilistischer Haltung sucht, erlebt den Fund als selbstevident. Der Zweifel ist Teil der Erfahrung.',
+      note: '<b>Feldnotiz:</b> Nicht der Beweis wird gefunden, sondern eine Erfahrung, die nach Beweis aussieht.'
+    },
+    {
+      num: '04', step: 'Schritt 04 / 04',
+      title: 'Diskussion &amp; Integration: <em>Zurück ins Netz.</em>',
+      text: 'Clips und Berichte fließen in Foren, Wikis und Kommentarspalten zurück. Bigfoots Wiki-Status bleibt „POSSIBLE“; User streiten über Texturen und Mods. Beim Ansehen entsteht „remote presence“ – und Nostalgie für die eigenen Myth-Hunts.',
+      note: '<b>Feldnotiz:</b> Ellis: Legend-Trips funktionieren spielerisch – und werden ab etwa zwölf Jahren besonders reizvoll. Daher die Nostalgie in den Kommentaren.'
+    }
+  ];
+  let ritualIdx = 0;
+  function renderRitual(i) {
+    ritualIdx = (i + RITUAL.length) % RITUAL.length;
+    const d = RITUAL[ritualIdx];
+    $('#ritualNum').textContent = d.num;
+    $('#ritualStep').textContent = d.step;
+    $('#ritualTitle').innerHTML = d.title;
+    $('#ritualText').innerHTML = d.text;
+    $('#ritualNote').innerHTML = d.note;
+    $$('.ritual-btn').forEach((b, j) => b.setAttribute('aria-selected', String(j === ritualIdx)));
+    const panel = $('#ritualPanel');
+    panel.classList.remove('swap');
+    void panel.offsetWidth;
+    panel.classList.add('swap');
+  }
+  $$('.ritual-btn').forEach(btn => btn.addEventListener('click', () => renderRitual(Number(btn.dataset.step))));
+  $('#ritualPrev').addEventListener('click', () => renderRitual(ritualIdx - 1));
+  $('#ritualNext').addEventListener('click', () => renderRitual(ritualIdx + 1));
+
+  /* OSTENSION TABS */
+  const OST = {
+    proto: {
+      big: 'PROTO', sub: 'Ostension · Erfahrung behaupten', color: 'var(--orange)',
+      title: 'Die Legende zur eigenen Erfahrung machen.',
+      def: '<strong>Proto-Ostension</strong> bedeutet, eine legendäre Erzählung als persönlich Erlebtes auszugeben – unabhängig vom Motiv. Kinsella nennt es „intentional lies influenced and/or shaped by legends“.',
+      ex: 'Modder:innen bauen Bigfoot ein und präsentieren die Aufnahme als echte Sichtung. Wiki-Kommentare lesen das Gegenprogramm: <b>„the sightings are mods, bugs, rock textures“</b>.'
+    },
+    quasi: {
+      big: 'QUASI', sub: 'Ostension · Falsch wahrnehmen', color: 'var(--cyan)',
+      title: 'Ein natürliches Ereignis wird zum Zeichen.',
+      def: '<strong>Quasi-Ostension</strong> ist eine Fehlwahrnehmung: Tripper:innen deuten ein natürlich vorkommendes Ereignis als übernatürlich oder legendär.',
+      ex: 'Im Goatman-Video streiten Kommentare über ein Lachen bei 18:23: <b>„It was a seagull“</b> · „I think it was the wind“ · „I think you’re going crazy“ · <b>„Thats the goatman“</b>.'
+    },
+    pseudo: {
+      big: 'PSEUDO', sub: 'Ostension · Absichtlich aufführen', color: 'var(--pink)',
+      title: 'Die Legende wird inszeniert – als Streich oder Spiel.',
+      def: '<strong>Pseudo-Ostension</strong> ist das absichtliche Ausagieren einer Legende, oft als Streich oder Inszenierung.',
+      ex: 'Modder:innen fügen Bigfoot ein und erzeugen damit neue „Sichtungen“. In GTA V gibt es sogar eine Bigfoot-Mission – die sich als <b>Mensch im Kostüm</b> entpuppt.'
+    },
+    hyper: {
+      big: 'HYPER', sub: 'Ostension · Digital vermittelt', color: 'var(--lime)',
+      title: 'Die Legende steckt selbst in der Maschine.',
+      def: '<strong>Hypermoderne Ostension</strong> ist durch kommerzielle digitale Technologien vermittelt – und die Legende ist selbst Teil der digitalen Welt, das Spiel ein Konsumprodukt.',
+      ex: 'GTA-Myth-Hunting selbst: Man braucht kein echtes Spukhaus, nur Konsole, Clip und Publikum. Elizabeth Tucker beschreibt Ähnliches für <b>Ghost-Hunting-Apps</b>.'
+    }
+  };
+  function renderOst(key) {
+    const d = OST[key];
+    if (!d) return;
+    const panel = $('#ostPanel');
+    panel.style.setProperty('--tc', d.color);
+    $('#ostBig').textContent = d.big;
+    $('#ostSub').textContent = d.sub;
+    $('#ostTitle').textContent = d.title;
+    $('#ostDef').innerHTML = d.def;
+    $('#ostEx').innerHTML = d.ex;
+    $$('.ost-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ost === key)));
+    panel.classList.remove('swap');
+    void panel.offsetWidth;
+    panel.classList.add('swap');
+  }
+  $$('.ost-tab').forEach(btn => btn.addEventListener('click', () => renderOst(btn.dataset.ost)));
+  /* CODE LAB */
+  const codeCanvas = $('#codeCanvas');
+  const cctx = codeCanvas.getContext('2d');
+  const COLS = 42, ROWS = 24;
+  const GLYPHS = ['?', '!', '#', '@', '%', '§', '&', '*', 'X', '0', '1', '/', '\\', '+', '='];
+  const lab = { w: 0, h: 0, state: 'necessity', anomalies: [], visible: true, nextSpawn: 0, lastCount: -1 };
+
+  function resizeCode() {
+    const r = codeCanvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    lab.w = r.width;
+    lab.h = r.height;
+    codeCanvas.width = Math.round(r.width * dpr);
+    codeCanvas.height = Math.round(r.height * dpr);
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function updateLabMeters(count) {
+    const n = Math.min(count, 30);
+    const pct = Math.round((n / 30) * 100);
+    $('#anomalyVal').textContent = String(n);
+    $('#feverVal').textContent = pct + '%';
+    $('#anomalyFill').style.width = Math.min(100, (n / 30) * 100) + '%';
+    $('#feverFill').style.width = pct + '%';
+    lab.lastCount = count;
+  }
+
+  function updateLabCopy() {
+    const copy = $('#labCopy');
+    if (lab.state === 'necessity') {
+      copy.innerHTML = '<b>Notwendigkeit:</b> Jede Zelle folgt dem Code. Kein Bigfoot, keine Geister – nur deterministische Wellen. Klicke auf <span class="x">Kontingenz</span>, um etwas eindringen zu lassen.';
+    } else if (!lab.anomalies.length) {
+      copy.innerHTML = '<b>Kontingenz:</b> Die Code-Mauer ist durchlässig. Noch ist nichts da – aber die Möglichkeit ist sichtbar.';
+    } else {
+      copy.innerHTML = '<b>Kontingenz leckt durch:</b> ' + lab.anomalies.length + ' Anomalien außerhalb des erlaubten Musters. Nichts davon <span class="x">sollte</span> existieren – genau das macht den Schauer.';
+    }
+  }
+
+  function spawnAnomaly(count, now) {
+    for (let i = 0; i < count; i++) {
+      lab.anomalies.push({
+        c: Math.floor(Math.random() * COLS),
+        r: Math.floor(Math.random() * ROWS),
+        born: now,
+        dur: 1600 + Math.random() * 2200,
+        char: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+        color: Math.random() < 0.45 ? '#ff2e88' : '#c8ff3d'
+      });
+    }
+    if (lab.anomalies.length > 28) lab.anomalies.splice(0, lab.anomalies.length - 28);
+    updateLabMeters(lab.anomalies.length);
+    updateLabCopy();
+  }
+
+  function drawCode(t) {
+    const w = lab.w, h = lab.h;
+    if (!w || !h) return;
+    const ctx = cctx;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    const pad = 14, gw = w - pad * 2, gh = h - pad * 2;
+    const cw = gw / COLS, ch = gh / ROWS;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const wave = Math.sin(c * 0.5 + t * 0.001) + Math.cos(r * 0.72 - t * 0.0008);
+        const v = wave * 0.5 + 0.5;
+        const a = 0.08 + 0.26 * v;
+        const jx = Math.sin(c * 1.7 + r * 0.9) * cw * 0.05;
+        const jy = Math.cos(c * 0.9 + r * 1.3) * ch * 0.05;
+        const x = pad + c * cw + cw / 2 + jx;
+        const y = pad + r * ch + ch / 2 + jy;
+        const s = 1.4 + v * 2;
+        ctx.fillStyle = 'rgba(92,225,255,' + a.toFixed(3) + ')';
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+    }
+    const sy = pad + ((t * 0.045) % gh);
+    ctx.fillStyle = 'rgba(200,255,61,.08)';
+    ctx.fillRect(pad, sy, gw, 1.5);
+
+    lab.anomalies = lab.anomalies.filter(a => t - a.born < a.dur);
+    const count = lab.anomalies.length;
+    if (count !== lab.lastCount) { updateLabMeters(count); updateLabCopy(); }
+    lab.anomalies.forEach(a => {
+      const age = (t - a.born) / a.dur;
+      const fade = age < 0.12 ? Math.max(0, age / 0.12) : age > 0.78 ? Math.max(0, (1 - age) / 0.22) : 1;
+      const jitter = Math.sin(t * 0.02 + a.r * 2.3) * 1.6;
+      const x = pad + a.c * cw + cw / 2;
+      const y = pad + a.r * ch + ch / 2 + jitter;
+      const sz = Math.max(9, Math.min(cw, ch) * 0.78);
+      ctx.font = '600 ' + sz + 'px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#5ce1ff'; ctx.fillText(a.char, x - 1.6, y);
+      ctx.fillStyle = '#ff2e88'; ctx.fillText(a.char, x + 1.6, y);
+      ctx.fillStyle = a.color; ctx.fillText(a.char, x, y);
+      ctx.globalAlpha = fade * 0.5;
+      ctx.strokeStyle = a.color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - cw * 0.42, y - ch * 0.42, cw * 0.84, ch * 0.84);
+      ctx.globalAlpha = 1;
+    });
+
+    if (lab.state === 'contingency' && t > lab.nextSpawn) {
+      spawnAnomaly(1, t);
+      lab.nextSpawn = t + 340 + Math.random() * 380;
+    }
+    ctx.restore();
+  }
+
+  function setLabState(state) {
+    lab.state = state;
+    $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+    const st = $('#labStatus');
+    if (state === 'necessity') {
+      st.innerHTML = '<i aria-hidden="true"></i>Simulation aktiv';
+      st.style.color = 'var(--cyan)';
+      lab.anomalies = [];
+      lab.nextSpawn = 0;
+      updateLabMeters(0);
+    } else {
+      st.innerHTML = '<i aria-hidden="true"></i>Kontingenz erkannt';
+      st.style.color = 'var(--pink)';
+      lab.nextSpawn = 0;
+      spawnAnomaly(6, performance.now());
+    }
+    updateLabCopy();
+    if (reduced) drawCode(performance.now());
+  }
+
+  $$('.seg button').forEach(btn => btn.addEventListener('click', () => setLabState(btn.dataset.state)));
+  $('#injectBtn').addEventListener('click', () => {
+    if (lab.state !== 'contingency') setLabState('contingency');
+    spawnAnomaly(7, performance.now());
+    if (reduced) drawCode(performance.now());
+  });
+
+  const MINE_LINES = [
+    '<span class="prompt">&gt;</span> mount gta3.img ... <span class="ok">ok</span>',
+    '<span class="prompt">&gt;</span> scan models --entity bigfoot ... <span class="dim">0 matches</span>',
+    '<span class="prompt">&gt;</span> scan textures --entity bigfoot ... <span class="dim">0 matches</span>',
+    '<span class="prompt">&gt;</span> entity: bigfoot',
+    '<span class="warn">&gt; result: NOT FOUND</span>',
+    '<span class="prompt">&gt;</span> legend.status: <span class="ok">POSSIBLE</span>  <span class="dim">// der Zweifel bleibt</span>'
+  ];
+  let mining = false;
+  $('#mineBtn').addEventListener('click', () => {
+    if (mining) return;
+    mining = true;
+    const btn = $('#mineBtn');
+    const term = $('#labTerminal');
+    btn.disabled = true;
+    btn.style.opacity = '.55';
+    term.innerHTML = '';
+    let i = 0;
+    function nextLine() {
+      if (i >= MINE_LINES.length) {
+        mining = false;
+        btn.disabled = false;
+        btn.style.opacity = '';
+        return;
+      }
+      term.innerHTML += (i ? '\n' : '') + MINE_LINES[i];
+      i++;
+      setTimeout(nextLine, reduced ? 180 : 430);
+    }
+    nextLine();
+  });
+
+  let lastCodeT = 0;
+  function codeLoop(t) {
+    if (lab.visible && !reduced && t - lastCodeT > 28) {
+      drawCode(t);
+      lastCodeT = t;
+    }
+    requestAnimationFrame(codeLoop);
+  }
+  resizeCode();
+  drawCode(performance.now());
+  if (!reduced) requestAnimationFrame(codeLoop);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resizeCode(); drawCode(performance.now()); }).observe(codeCanvas);
+  window.addEventListener('resize', () => { resizeCode(); drawCode(performance.now()); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => { lab.visible = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(codeCanvas);
+  }
+  /* TIMELINE */
+  const TL = {
+    vc2002: {
+      year: '2002', tag: 'Vice City · Der frühe Mythos', title: 'Der Chainsaw Killer',
+      text: 'Schon in den frühen 2000er-Jahren kursieren Gerüchte über einen Kettensägen-Killer in den Sümpfen von Vice City. Das Muster ist bereits da: ein Ort, eine Waffe, eine Sichtung, die niemand beweisen kann.'
+    },
+    sa2004: {
+      year: '2004', tag: 'San Andreas · Der Skandal als Legendenbeschleuniger', title: 'Hot Coffee &amp; Bigfoot',
+      text: 'Der Hot-Coffee-Skandal – versteckte Sex-Datei, Mods, Moralpanik, Klage, Rückruf – schürt die Angst, Rockstar habe auch <b>Bigfoot heimlich entfernt</b>. Modder:innen produzieren gefälschte Sichtungen, die wiederum neue Gerüchte erzeugen.'
+    },
+    donovan2005: {
+      year: '2005', tag: 'Rockstar · Das Dementi', title: '„There is no Bigfoot.“',
+      text: 'Terry Donovan, damals CEO von Rockstar, erklärt in einem Interview: „there is no Bigfoot, just like in real life“ (EGM 2005). Eine unbestätigte Version des Zitats ergänzt: <b>„but there is something in the woods“</b> – und hält die Legende erst recht am Leben.'
+    },
+    iv2008: {
+      year: '2008', tag: 'GTA IV · Untergrund', title: 'Ratman in Liberty City',
+      text: 'In den U-Bahn-Tunneln von Liberty City soll ein Mensch-Ratten-Hybrid hausen. Das verzweigte Netz unter der Stadt wird zum idealen Ort für eine Legende, die sich dem Blick entzieht.'
+    },
+    rdr2010: {
+      year: '2010', tag: 'Red Dead Redemption · Undead Nightmare', title: 'Rockstar bedient den Mythos',
+      text: 'In der Zombie-Erweiterung <i>Undead Nightmare</i> taucht Bigfoot tatsächlich auf. Der Publisher, der jahrelang dementierte, spielt nun selbst mit der Jagd – und liefert den Myth-Hunter:innen erstmals offiziell Futter.'
+    },
+    v2013: {
+      year: '2013', tag: 'GTA V · Das Übernatürliche wird Feature', title: 'Bigfoot, Geist &amp; Aliens',
+      text: 'Bigfoot kehrt zurück – als anerkanntes Easter Egg und als Mission, in der er sich als <b>Mensch im Kostüm</b> entpuppt. Dazu kommen der Geist einer Frau (zwischen 23 und 24 Uhr), Aliens und Killer-Clowns in Bonusmissionen.'
+    },
+    goatman2016: {
+      year: '2016', tag: 'YouTube · Die Jagd wird zum Format', title: 'DaviDustins Goatman-Video',
+      text: 'Die Aufnahme einer Goatman-Jagd in GTA V erreicht über 300.000 Aufrufe. Kommentare streiten über ein Lachen bei 18:23 – Möwe, Wind oder Goatman – und erzählen von eigenen Myth-Hunts in der Kindheit. Die Legende wird gemeinsam aufgeführt.'
+    },
+    chiliad2018: {
+      year: '2018', tag: 'GTA Online · Offenes Geheimnis', title: 'Mount Chiliad &amp; der Jetpack',
+      text: 'Das kollektive Rätsel um Wandmalerei, Aliens und den Jetpack hält die Community monatelang in Atem. 2018 erscheint eine GTA-Online-Mission mit Jetpack, danach gibt es ihn im Spielstore. Für viele ist das der Beweis für eine <b>Retentions-Strategie</b> – andere suchen weiter.'
+    }
+  };
+  function renderTL(key) {
+    const d = TL[key];
+    if (!d) return;
+    $('#tlYear').textContent = d.year;
+    $('#tlTag').innerHTML = d.tag;
+    $('#tlTitle').innerHTML = d.title;
+    $('#tlText').innerHTML = d.text;
+    $$('.tl-node').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tl === key)));
+    const box = $('#tlDetail');
+    box.classList.remove('swap');
+    void box.offsetWidth;
+    box.classList.add('swap');
+  }
+  $$('.tl-node').forEach(btn => btn.addEventListener('click', () => renderTL(btn.dataset.tl)));
+
+  /* BELIEF TOURISM TOGGLE */
+  const BELIEF = {
+    silence: {
+      potential: 92, auth: 88, retention: 90,
+      copy: '<b>Schweigen:</b> Solange Rockstar nicht bestätigt, bleibt der Wald ein Reiseziel. Das Potenzial der Begegnung bleibt offen – und mit ihm die Bereitschaft, zurückzukehren.'
+    },
+    confirm: {
+      potential: 16, auth: 32, retention: 52,
+      copy: '<span class="pk">Bestätigung:</span> Sobald Rockstar den Fund offiziell macht, kollabiert das Potenzial. Das Geheimnis wird zur Information – und der Wald verliert seine Tiefe.'
+    }
+  };
+  function renderBelief(mode) {
+    const d = BELIEF[mode];
+    if (!d) return;
+    $$('.toggle-row button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    const map = [['bmPotential', 'bmPotentialVal', d.potential], ['bmAuth', 'bmAuthVal', d.auth], ['bmRetention', 'bmRetentionVal', d.retention]];
+    map.forEach(([barId, valId, v]) => {
+      const el = document.getElementById(barId);
+      el.style.width = v + '%';
+      document.getElementById(valId).textContent = v + '%';
+    });
+    $('#beliefCopy').innerHTML = d.copy;
+  }
+  $$('.toggle-row button').forEach(btn => btn.addEventListener('click', () => renderBelief(btn.dataset.mode)));
+
+  /* QUIZ */
+  const QUIZ = [
+    {
+      q: 'Was ist ein Easter Egg im Sinne des Artikels?',
+      opts: [
+        'Ein verstecktes Feature, das Entwickler:innen absichtlich eingebaut haben – unnötig fürs Gameplay.',
+        'Ein Cheat, mit dem man das Spiel schneller durchspielt.',
+        'Ein von Fans nachträglich installierter Mod.'
+      ],
+      correct: 0,
+      explain: 'Easter Eggs sind Bonusinhalte, die nicht instrumentell sind. Der Lohn ist das Finden selbst – oft verbunden mit transtextueller Ironie.'
+    },
+    {
+      q: 'Warum sind GTA-Mythen „ontologisch offen“?',
+      opts: [
+        'Weil sie alle von Rockstar offiziell bestätigt wurden.',
+        'Weil Spieler:innen gespalten sind, ob es die Entität überhaupt gibt.',
+        'Weil sie nur in Fan-Filmen vorkommen.'
+      ],
+      correct: 1,
+      explain: 'Anders als normale Easter Eggs ist bei Mythen strittig, ob eine Textur, ein Modell oder ein Spawn existiert. Der Zweifel ist Teil des Gegenstands.'
+    },
+    {
+      q: 'Was beschreibt Ostension?',
+      opts: [
+        'Das Nacherzählen einer Legende als Text.',
+        'Das Ausagieren einer Legende – sie wird zur Handlung und Erfahrung.',
+        'Das Löschen einer Legende aus der Datenbank.'
+      ],
+      correct: 1,
+      explain: 'Dégh und Vázsonyi: Statt über die Legende zu sprechen, wird die Handlung selbst gezeigt. Legend-Tripping ist eine Form ostensiver Aktion.'
+    },
+    {
+      q: 'Was meint „ontological bleed“ in Andiloros Argument?',
+      opts: [
+        'Die Kontingenz der echten Welt leckt in die regelgebundene Spielwelt.',
+        'Ein Grafikfehler, der Texturen unsichtbar macht.',
+        'Das Übertragen von Spielinhalten in die reale Welt.'
+      ],
+      correct: 0,
+      explain: 'Im Code ist alles vorherbestimmt. Unerklärliche Mythen wirken wie ein Rest echter Kontingenz – als sei mehr in der Simulation, als ihr Code erlaubt.'
+    },
+    {
+      q: 'Wie cooptiert Rockstar das Myth-Hunting?',
+      opts: [
+        'Indem es alle Mythen sofort aufklärt und beendet.',
+        'Indem es offene Geheimnisse und spätere Payoffs wie den Mount-Chiliad-Jetpack pflegt.',
+        'Indem es Myth-Hunter:innen aus dem Spiel bannt.'
+      ],
+      correct: 1,
+      explain: 'Nicht-Antworten halten das Authentizitätsversprechen lebendig. Die Suche wird zur Belief-Tourism-Bewegung in einem kommerziellen Raum – und zur Bindungsstrategie.'
+    }
+  ];
+  let qIndex = 0, qScore = 0, qAnswered = false;
+  const LETTERS = ['A', 'B', 'C'];
+  function renderQuestion() {
+    const q = QUIZ[qIndex];
+    qAnswered = false;
+    $('#quizLive').style.display = '';
+    $('#qResult').classList.remove('show');
+    $('#quizCounter').textContent = 'Frage ' + (qIndex + 1) + ' / ' + QUIZ.length;
+    $('#quizScore').textContent = qScore + (qScore === 1 ? ' Punkt' : ' Punkte');
+    $('#qDots').innerHTML = QUIZ.map((_, i) => '<i class="' + (i < qIndex ? 'done' : i === qIndex ? 'on' : '') + '"></i>').join('');
+    $('#qText').textContent = q.q;
+    const opts = $('#qOpts');
+    opts.innerHTML = '';
+    q.opts.forEach((text, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-opt';
+      b.innerHTML = '<span class="ql">' + LETTERS[i] + '</span><span>' + text + '</span>';
+      b.addEventListener('click', () => handleAnswer(i));
+      opts.appendChild(b);
+    });
+    const fb = $('#qFeedback');
+    fb.className = 'q-feedback';
+    fb.innerHTML = '';
+    $('#qHint').textContent = 'Wähle eine Antwort';
+    const next = $('#qNext');
+    next.style.display = 'none';
+    next.innerHTML = qIndex === QUIZ.length - 1 ? 'Ergebnis ansehen <span class="arrow" aria-hidden="true">→</span>' : 'Nächste Frage <span class="arrow" aria-hidden="true">→</span>';
+  }
+  function handleAnswer(idx) {
+    if (qAnswered) return;
+    qAnswered = true;
+    const q = QUIZ[qIndex];
+    const ok = idx === q.correct;
+    if (ok) qScore++;
+    $('#quizScore').textContent = qScore + (qScore === 1 ? ' Punkt' : ' Punkte');
+    const buttons = $$('.q-opt', $('#qOpts'));
+    buttons.forEach((b, j) => {
+      b.disabled = true;
+      if (j === q.correct) b.classList.add('correct');
+      if (j === idx && !ok) b.classList.add('wrong');
+    });
+    const fb = $('#qFeedback');
+    fb.className = 'q-feedback show' + (ok ? '' : ' bad');
+    fb.innerHTML = (ok ? '<b>Richtig.</b> ' : '<b>Nicht ganz.</b> ') + q.explain;
+    $('#qHint').textContent = ok ? 'Fund dokumentiert.' : 'Der Zweifel bleibt – weiter geht’s.';
+    const next = $('#qNext');
+    next.style.display = 'inline-flex';
+    next.focus();
+  }
+  $('#qNext').addEventListener('click', () => {
+    if (!qAnswered) return;
+    if (qIndex < QUIZ.length - 1) { qIndex++; renderQuestion(); }
+    else showResult();
+  });
+  function showResult() {
+    $('#quizLive').style.display = 'none';
+    const res = $('#qResult');
+    res.classList.add('show');
+    $('#qScoreBig').textContent = qScore + ' / ' + QUIZ.length;
+    let title, text;
+    if (qScore === QUIZ.length) {
+      title = 'Myth-Hunter';
+      text = 'Du hast nicht nur den Wald durchsucht, sondern auch den Code, die Kommentare und das Geschäftsmodell. Bigfoot wäre stolz – oder zumindest verwirrt.';
+    } else if (qScore >= 3) {
+      title = 'Legenden-Tripper';
+      text = 'Du kennst die Rituale und die Zweifel. Fehlt nur noch die Ausrüstung: Kamera, Geduld und ein guter Guide.';
+    } else {
+      title = 'Flâneur électronique';
+      text = 'Du streifst noch durch die Stadt. Folge dem nächsten Signal – oder lies den Artikel noch einmal in Ruhe.';
+    }
+    $('#qResultTitle').textContent = title;
+    $('#qResultText').textContent = text;
+  }
+  $('#qRestart').addEventListener('click', () => {
+    qIndex = 0; qScore = 0;
+    $('#qResult').classList.remove('show');
+    renderQuestion();
+  });
+  renderQuestion();
+
+  /* BIGFOOT EASTER EGG */
+  const bf = $('#bfOverlay');
+  const bfClose = $('#bfClose');
+  let bfTimer = null;
+  let bfLastFocus = null;
+  function hideBF() {
+    bf.classList.remove('show');
+    bf.setAttribute('aria-hidden', 'true');
+    if (bfTimer) { clearTimeout(bfTimer); bfTimer = null; }
+    if (bf.contains(document.activeElement) && bfLastFocus && typeof bfLastFocus.focus === 'function') {
+      try { bfLastFocus.focus(); } catch (err) {}
+    }
+  }
+  function showBF() {
+    if (bf.classList.contains('show')) return;
+    bfLastFocus = document.activeElement;
+    bf.classList.add('show');
+    bf.setAttribute('aria-hidden', 'false');
+    bfClose.focus();
+    bfTimer = setTimeout(hideBF, 5200);
+  }
+  bfClose.addEventListener('click', hideBF);
+  bf.addEventListener('click', (e) => { if (e.target === bf) hideBF(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bf.classList.contains('show')) hideBF(); });
+  let bfBuf = '';
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+    if (e.key.length !== 1) return;
+    bfBuf = (bfBuf + e.key.toLowerCase()).slice(-24);
+    if (bfBuf.includes('bigfoot')) { bfBuf = ''; showBF(); }
+  });
+})();
+</script>
+</body>
+</html>
