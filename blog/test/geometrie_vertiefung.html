@@ -97,6 +97,7 @@ main section{padding:clamp(26px,4.4vw,48px) 0}
 .lead strong{color:#f2f6fc;font-weight:600}
 .afternote{max-width:80ch;color:#8d9db4;font-size:.82rem;line-height:1.6;margin:12px 0 0}
 .afternote strong{color:#c0cde0;font-weight:600}
+.afternote code{font-family:var(--mono);font-size:.85em;color:#d7e2f2;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px}
 
 /* cards */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -300,7 +301,7 @@ footer p{margin:0;max-width:72ch}
     <div class="sec-head"><span class="num">01</span><h2>Was wird gemessen?</h2></div>
     <p class="lead">Nach jeder Schicht ist jedes Beispiel ein Vektor in <strong>ℝ<sup>d</sup></strong> – mit d = 480 (ESM-2 35M) bis 2560 (ESM-2 3B). Diese Vektoren füllen den Raum nicht. Sie liegen auf einer dünnen, gekrümmten Struktur; die <strong>intrinsische Dimension (ID)</strong> ist die Zahl der Koordinaten, die man lokal braucht, um einen Punkt darauf zu beschreiben.</p>
     <div class="pipe">
-      <div class="pipe-item"><span class="pnum">01</span><b>Aktivierungen</b><small>nach jeder Schicht, Tensor ℝ<sup>l×d</sup></small></div>
+      <div class="pipe-item"><span class="pnum">01</span><b>Aktivierungen</b><small>nach der ersten Normierung pro Block, Tensor ℝ<sup>l×d</sup></small></div>
       <div class="pipe-item"><span class="pnum">02</span><b>Pooling</b><small>Mittel über die Sequenz → ein Vektor pro Beispiel</small></div>
       <div class="pipe-item"><span class="pnum">03</span><b>Distanzen</b><small>euklidische Abstände zwischen diesen Vektoren</small></div>
       <div class="pipe-item"><span class="pnum">04</span><b>Kennzahlen</b><small>ID (TwoNN) &amp; Nachbarschafts-Overlap χ</small></div>
@@ -354,7 +355,7 @@ footer p{margin:0;max-width:72ch}
           <svg id="cdf" viewBox="0 0 520 340" role="img" aria-label="Empirische CDF der Nachbarn-Verhältnisse mit Steigung d"></svg>
         </div>
       </div>
-      <p class="viz-note"><strong>So liest man das:</strong> Jeder Punkt trägt ein Verhältnis μ = r₂/r₁ bei. Unter lokal konstanter Dichte ist −ln(1−F) gegen ln μ eine Gerade durch den Ursprung – ihre Steigung ist die ID. Die 2D-Wolke ist nur eine zufällige Projektion; gerechnet wird in allen d Dimensionen. Bei kleinem N und großem d wird d leicht unterschätzt.</p>
+      <p class="viz-note"><strong>So liest man das:</strong> Jeder Punkt trägt ein Verhältnis μ = r₂/r₁ bei. Unter lokal konstanter Dichte ist −ln(1−F) gegen ln μ eine Gerade durch den Ursprung – ihre Steigung ist die ID. Die 2D-Wolke ist nur eine zufällige Projektion; gerechnet wird in allen d Dimensionen. Bei kleinem N und großem d ist die Schätzung verrauscht (tendenziell zu niedrig).</p>
     </div>
     <p class="afternote">Das Paper nutzt die TwoNN-Implementierung aus <strong>DADApy</strong> und prüft die Annahme lokal konstanter Dichte in Appendix B. Weil nur zwei Nachbarn nötig sind, bleibt der Schätzer robust gegenüber Krümmung und langsamen Dichteänderungen.</p>
   </section>
@@ -374,6 +375,7 @@ footer p{margin:0;max-width:72ch}
         <p>Anteil der k nächsten Nachbarn, die ein Punkt zwischen zwei Schichten behält: 1 = unverändert, 0 = komplett umgebaut. Ersetzt man die Nachbarn durch die Ground-Truth-Labels (<code>A<sup>gt</sup></code>), wird χ zum semantischen Probe: Sitzen gleiche Klassen oder Superfamilien beieinander?</p>
       </article>
     </div>
+    <p class="afternote"><strong>Formel:</strong> <code>χ<sub>k</sub><sup>l,m</sup> = (1/N) Σ<sub>i</sub> (1/k) Σ<sub>j</sub> A<sub>ij</sub><sup>l</sup> A<sub>ij</sub><sup>m</sup></code> – dabei ist <code>A<sub>ij</sub><sup>l</sup> = 1</code>, wenn j zu den k nächsten Nachbarn von i in Schicht l gehört. Für χ<sup>l,gt</sup> wird die Nachbarschafts-Matrix durch <code>1[y<sub>i</sub> = y<sub>j</sub>]</code> ersetzt; die Distanzen spielen dann keine Rolle mehr.</p>
 
     <div class="viz-card reveal" style="margin-top:14px">
       <div class="viz-head">
@@ -412,7 +414,7 @@ footer p{margin:0;max-width:72ch}
         <output id="jOut" for="jRange">15 %</output>
         <button id="jPlay" class="play" type="button" aria-pressed="false">▶ Durchlauf</button>
       </div>
-      <figcaption class="viz-note">Links unten: je weiter vorn ein Punkt, desto größer und heller. Bei ~15 % (ID-Peak) ist die Wolke groß und die Klassenfarben sind durchmischt; im Plateau (~50–80 %) liegen die Klassen als getrennte, kompakte Gruppen vor – hohes χ. Zum Ausgang hin mischt sich alles wieder, weil die letzte Schicht rekonstruieren muss. Bei iGPT-M/L folgt nach dem Tal ein zweiter, flacher Peak.</figcaption>
+      <figcaption class="viz-note">Je weiter vorn ein Punkt, desto größer und heller. Bei ~15 % (ID-Peak) ist die Wolke groß und die Klassenfarben sind durchmischt; im Plateau (~50–80 %) liegen die Klassen als getrennte, kompakte Gruppen vor – hohes χ. Zum Ausgang hin mischt sich alles wieder, weil die letzte Schicht rekonstruieren muss. Bei iGPT-M/L folgt nach dem Tal ein zweiter, flacher Peak.</figcaption>
     </figure>
     <p class="afternote"><strong>Warum das „Geometrie“ ist:</strong> Semantik zeigt sich nicht als einzelne Richtung, sondern als Formänderung der ganzen Wolke – hohe ID = viele Freiheitsgrade, niedrige ID plus hoher χ = komprimierte, klassenweise organisierte Nachbarschaft.</p>
   </section>
