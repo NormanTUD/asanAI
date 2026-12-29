@@ -23,15 +23,15 @@ body{
 body::before{
   content:"";position:fixed;inset:0;z-index:-2;
   background:
-    radial-gradient(900px 600px at 12% -10%,rgba(94,234,212,.14),transparent 60%),
-    radial-gradient(800px 600px at 88% 0%,rgba(183,156,255,.16),transparent 60%),
-    radial-gradient(1000px 800px at 50% 110%,rgba(255,180,84,.10),transparent 60%),
+    radial-gradient(900px 600px at 12% -10%,rgba(94,234,212,.11),transparent 60%),
+    radial-gradient(800px 600px at 88% 0%,rgba(183,156,255,.13),transparent 60%),
+    radial-gradient(1000px 800px at 50% 110%,rgba(255,180,84,.08),transparent 60%),
     linear-gradient(180deg,#060b15 0%,#050912 40%,#070d18 100%);
 }
 body::after{
-  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;
-  background-image:radial-gradient(rgba(255,255,255,.35) .7px,transparent .8px);
-  background-size:34px 34px;
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(rgba(255,255,255,.32) .7px,transparent .8px);
+  background-size:38px 38px;
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);
   mask-image:linear-gradient(180deg,#000,transparent 70%);
 }
@@ -41,76 +41,115 @@ a:hover{border-bottom-color:var(--amber)}
 .progress{position:fixed;inset:0 0 auto 0;height:3px;width:0;z-index:99;
   background:linear-gradient(90deg,var(--teal),var(--amber),var(--violet));
   box-shadow:0 0 18px rgba(94,234,212,.5)}
-.wrap{width:min(1100px,calc(100% - 44px));margin:0 auto}
+.wrap{width:min(1060px,calc(100% - 44px));margin:0 auto}
+section[id],header[id]{scroll-margin-top:78px}
 
-.hero{position:relative;padding:clamp(72px,11vw,132px) 0 clamp(50px,7vw,84px);overflow:hidden}
-.hero-curve{position:absolute;inset:auto 0 -4% 0;width:100%;height:min(56vh,440px);opacity:.62;pointer-events:none;
+/* navigation */
+.nav{position:sticky;top:0;z-index:60;background:rgba(5,9,18,.74);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;color:#e9eef7;
+  font:600 .82rem var(--sans);white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+  box-shadow:0 0 12px rgba(94,234,212,.6)}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{border:0;color:#93a4bd;font:600 .78rem var(--sans);padding:7px 12px;
+  border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-links a.on{color:#06121a;background:linear-gradient(120deg,var(--teal),#a7f3d0)}
+
+/* hero */
+.hero{position:relative;padding:clamp(52px,8vw,94px) 0 clamp(28px,4.5vw,46px);overflow:hidden}
+.hero-curve{position:absolute;inset:auto 0 -4% 0;width:100%;height:min(46vh,360px);
+  opacity:.42;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .hero .wrap{position:relative;z-index:1}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 .72rem/1 var(--mono);
-  letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2.4s infinite}
+  letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);
+  box-shadow:0 0 12px var(--teal);animation:pulse 2.4s infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
-h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,7vw,5.4rem);line-height:.98;
-  letter-spacing:-.03em;margin:0 0 22px;max-width:14ch;text-wrap:balance}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.5rem,6.4vw,5rem);
+  line-height:.99;letter-spacing:-.03em;margin:0 0 18px;max-width:15ch;text-wrap:balance}
 h1 em{font-style:italic;background:linear-gradient(100deg,var(--amber),var(--teal) 45%,var(--violet) 90%);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:shift 9s ease-in-out infinite alternate}
 @keyframes shift{to{background-position:100% 0}}
-.hero .sub{font-size:clamp(1.05rem,1.8vw,1.3rem);color:#cdd8e8;max-width:64ch;margin:0 0 26px;line-height:1.5}
-.hero .lede{font-size:1rem;color:#93a4bd;max-width:68ch;margin:0 0 28px}
-.hero .meta{font:500 .8rem/1.7 var(--mono);color:#7f91aa;margin:0 0 22px;letter-spacing:.01em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);padding:.3rem .75rem;
-  border-radius:999px;font-size:.76rem;color:#c3cfe0}
+.hero .sub{font-size:clamp(1rem,1.7vw,1.2rem);color:#c7d3e4;max-width:60ch;
+  margin:0 0 18px;line-height:1.5}
+.hero .meta{font:500 .78rem/1.7 var(--mono);color:#7f91aa;margin:0}
 
-section{padding:clamp(36px,6vw,70px) 0;position:relative}
-.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:22px;flex-wrap:wrap}
-.sec-head .num{font:700 .78rem var(--mono);color:var(--amber);letter-spacing:.1em}
-.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,4.2vw,3rem);
+/* sections */
+section{padding:clamp(28px,4.6vw,50px) 0}
+.overview{padding-top:clamp(10px,2vw,20px)}
+#herkunft,#fragen,#karte,#fazit{border-top:1px solid rgba(160,190,255,.07)}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head .num{font:700 .76rem var(--mono);color:var(--amber);letter-spacing:.1em}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.6vw,2.6rem);
   line-height:1.05;letter-spacing:-.02em;margin:0}
-.sec-intro{max-width:70ch;color:#b3c1d6;margin:0 0 30px;font-size:1.02rem}
+.sec-intro{max-width:68ch;color:#a9b8cd;margin:0 0 22px;font-size:.96rem}
 
-.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  padding:22px 20px 20px;backdrop-filter:blur(14px);overflow:hidden;
-  transition:transform .35s,border-color .35s,background .35s}
-.step::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
-  background:linear-gradient(90deg,var(--amber),var(--teal),transparent);opacity:.75}
-.step:hover{transform:translateY(-5px);border-color:rgba(94,234,212,.35);background:rgba(18,30,50,.74)}
-.step .n{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;
-  border-radius:10px;background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3);
-  color:var(--teal);font:700 .82rem var(--mono);margin-bottom:12px}
-.step h3{font-family:var(--serif);font-size:1.2rem;line-height:1.2;margin:0 0 8px;font-weight:600}
-.step p{margin:0;font-size:.88rem;color:#a9b8cd;line-height:1.62}
+/* shared cards */
+.three,.timeline{display:grid;gap:14px}
+.three{grid-template-columns:repeat(3,1fr)}
+.timeline{grid-template-columns:repeat(4,1fr)}
+.point{position:relative;display:flex;flex-direction:column;width:100%;
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;
+  padding:20px 20px 18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:transform .3s,border-color .3s,background .3s;
+  color:inherit;font:inherit;text-align:left}
+.point::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+  border-radius:18px 18px 0 0;
+  background:linear-gradient(90deg,var(--c,var(--teal)),transparent 80%);opacity:.85}
+.point:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16);
+  background:rgba(18,30,50,.7)}
+button.point{appearance:none;-webkit-appearance:none;cursor:pointer}
+button.point:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.pn{display:inline-block;font:700 .68rem var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--c,var(--teal));margin-bottom:8px}
+.point h3{font-family:var(--serif);font-size:1.14rem;line-height:1.25;margin:0 0 6px;font-weight:600}
+.point p{margin:0;color:#a9b8cd;font-size:.88rem;line-height:1.6}
+.point .go{margin-top:auto;padding-top:12px;font:600 .72rem var(--mono);
+  color:var(--teal);letter-spacing:.02em}
+button.point:hover .go{color:#fff}
+.timeline .point{padding:18px 18px 16px}
 
-.qa-list{display:grid;gap:12px}
-.qa{background:var(--glass);border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  backdrop-filter:blur(14px);transition:border-color .35s,background .35s}
+/* questions */
+.qa-list{display:grid;gap:10px}
+.qa{background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:border-color .35s,background .35s}
 .qa.open{border-color:rgba(94,234,212,.32);background:rgba(16,28,47,.78)}
 .qa-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;
-  padding:19px 22px;background:none;border:0;color:var(--ink);
-  font:600 1.04rem/1.35 var(--sans);text-align:left;cursor:pointer}
+  padding:16px 20px;background:none;border:0;color:var(--ink);
+  font:600 .99rem/1.4 var(--sans);text-align:left;cursor:pointer}
 .qa-q:hover{color:#fff}
+.qwrap{display:flex;align-items:baseline;gap:12px;min-width:0}
+.qn{flex:0 0 auto;font:700 .72rem var(--mono);color:var(--amber);letter-spacing:.04em}
 .qa-q .ic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
   display:grid;place-items:center;font-size:16px;line-height:1;color:var(--teal);
   transition:transform .4s,border-color .4s,background .4s}
-.qa.open .ic{transform:rotate(45deg);background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.45)}
+.qa.open .ic{transform:rotate(45deg);background:rgba(94,234,212,.12);
+  border-color:rgba(94,234,212,.45)}
 .qa-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
 .qa.open .qa-a{grid-template-rows:1fr}
 .qa-a-inner{overflow:hidden}
-.qa-a p{margin:0;padding:0 22px 22px;color:#b5c3d7;font-size:.95rem;line-height:1.72;max-width:90ch}
+.qa-a p{margin:0;padding:0 20px 18px;color:#b5c3d7;font-size:.92rem;line-height:1.7;max-width:92ch}
 .qa-a strong{color:#edf3fc;font-weight:600}
 
+/* chart */
 .chart-card{margin:0;background:linear-gradient(180deg,rgba(16,26,44,.82),rgba(10,17,30,.86));
-  border:1px solid var(--line);border-radius:26px;padding:clamp(16px,2.4vw,28px);
-  backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2.2vw,24px);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05)}
 .chart-head{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;
-  flex-wrap:wrap;margin-bottom:14px}
-.chart-head .kicker{font:700 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-.chart-head h3{font-family:var(--serif);font-size:1.5rem;margin:4px 0 0;font-weight:600}
+  flex-wrap:wrap;margin-bottom:12px}
+.chart-head .kicker{font:700 .68rem var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--teal)}
+.chart-head h3{font-family:var(--serif);font-size:1.45rem;margin:4px 0 0;font-weight:600}
 .switches{display:flex;gap:10px;flex-wrap:wrap}
 .switch{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);
   border-radius:999px;padding:3px;gap:2px}
@@ -123,7 +162,7 @@ section{padding:clamp(36px,6vw,70px) 0;position:relative}
   box-shadow:0 0 24px -6px rgba(94,234,212,.55)}
 .switch.alt button.active{background:linear-gradient(120deg,var(--amber),#ffd08a);
   box-shadow:0 0 24px -6px rgba(255,180,84,.55)}
-.chart-wrap{position:relative;margin-top:6px}
+.chart-wrap{position:relative;margin-top:4px}
 #chart{display:block;width:100%;height:auto;overflow:visible}
 #chart .tick{fill:#7f91aa;font:11px var(--mono)}
 #chart .axis-label{fill:#8ea0b9;font:600 10.5px var(--sans);letter-spacing:.06em}
@@ -138,76 +177,61 @@ section{padding:clamp(36px,6vw,70px) 0;position:relative}
 .tooltip .tt-head{display:flex;justify-content:space-between;gap:14px;align-items:baseline;
   margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(160,190,255,.14);
   font:600 .72rem var(--mono);color:#cdd9ea}
-.tooltip .tt-head em{font:700 .62rem var(--sans);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+.tooltip .tt-head em{font:700 .62rem var(--sans);letter-spacing:.08em;
+  text-transform:uppercase;font-style:normal}
 .tooltip .tt-row{display:flex;justify-content:space-between;align-items:center;gap:14px;
   font-size:.78rem;color:#b9c7da;padding:2px 0}
 .tooltip .tt-row span{display:flex;align-items:center;gap:7px}
 .tooltip .tt-row i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .tooltip .tt-row b{color:#fff;font-family:var(--mono);font-size:.78rem}
+.scrub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;
+  padding:9px 13px;border:1px solid rgba(160,190,255,.1);border-radius:14px;
+  background:rgba(255,255,255,.025)}
+.scrub label{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:#8ea0b9}
+.scrub input[type=range]{flex:1;min-width:130px;accent-color:var(--teal);cursor:pointer}
+.scrub output{font:700 .78rem var(--mono);color:var(--teal);min-width:42px;text-align:right}
+.play{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfe0f2;
+  font:600 .72rem var(--sans);padding:7px 11px;border-radius:999px;cursor:pointer;
+  white-space:nowrap;transition:border-color .2s,color .2s,background .2s}
+.play:hover{border-color:rgba(94,234,212,.4);color:#fff;background:rgba(94,234,212,.08)}
 .chart-foot{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;
-  flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid rgba(160,190,255,.1)}
+  flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(160,190,255,.1)}
 .legend{display:flex;gap:14px;flex-wrap:wrap}
 .lg{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:#c3d0e2}
 .lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .caption{margin:0;max-width:62ch;color:#8d9db4;font-size:.82rem;line-height:1.55}
 
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:1px;
-  background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:18px}
-.stat{background:rgba(9,16,29,.9);padding:18px 18px 16px}
-.stat b{display:block;font-family:var(--serif);font-size:clamp(1.35rem,2.6vw,1.9rem);
-  line-height:1;font-weight:600;margin-bottom:7px;
-  background:linear-gradient(120deg,#fff,#9fe8dd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{display:block;font-size:.74rem;line-height:1.45;color:#8b9cb4}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;
-  padding:24px;overflow:hidden;backdrop-filter:blur(12px);
-  transition:transform .35s,border-color .35s,background .35s}
-.card::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
-  background:radial-gradient(circle,var(--c,rgba(94,234,212,.25)),transparent 70%);opacity:.5;
-  transition:opacity .35s,transform .35s;pointer-events:none}
-.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.18);background:rgba(18,30,50,.74)}
-.card:hover::after{opacity:.95;transform:scale(1.15)}
-.card .big{position:absolute;right:20px;top:16px;font:700 .72rem var(--mono);
-  color:rgba(255,255,255,.22);letter-spacing:.12em}
-.card h3{font-family:var(--serif);font-weight:600;font-size:1.22rem;line-height:1.25;
-  margin:0 0 8px;max-width:85%}
-.card p{margin:0;color:#aab9ce;font-size:.9rem;line-height:1.65}
-.card p strong{color:#e8f0fb}
-
-.note{margin-top:16px;display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:18px 20px;
-  background:linear-gradient(100deg,rgba(255,180,84,.08),rgba(94,234,212,.05));
-  border:1px solid rgba(255,180,84,.18);color:#b9c7da;font-size:.9rem;line-height:1.65}
-.note b{color:var(--amber);font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
-  text-transform:uppercase;white-space:nowrap;padding-top:3px}
-
-.oneliner{text-align:center;padding:clamp(44px,7vw,84px) 20px}
-.oneliner p{font-family:var(--serif);font-size:clamp(1.55rem,3.6vw,2.7rem);line-height:1.18;
+/* closing */
+.oneliner{text-align:center;padding:clamp(36px,6vw,64px) 20px 8px}
+.oneliner p{font-family:var(--serif);font-size:clamp(1.5rem,3.3vw,2.4rem);line-height:1.18;
   letter-spacing:-.015em;margin:0 auto;max-width:30ch;color:#f2ede2}
 .oneliner p em{font-style:italic;background:linear-gradient(100deg,var(--teal),var(--amber));
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.oneliner small{display:block;margin-top:18px;font:600 .68rem var(--mono);
-  letter-spacing:.18em;text-transform:uppercase;color:#7f91aa}
+footer{border-top:1px solid var(--line);padding:26px 0 44px;color:#7e90a8;
+  font-size:.76rem;line-height:1.7}
+footer .foot{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}
+footer p{margin:0;max-width:70ch}
 
-footer{border-top:1px solid var(--line);padding:34px 0 52px;color:#7e90a8;font-size:.8rem;line-height:1.7}
-footer .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-footer p{margin:0;max-width:66ch}
-
-.js .reveal{opacity:0;transform:translateY(26px);
-  transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);
+.js .reveal{opacity:0;transform:translateY(22px);
+  transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1);
   transition-delay:var(--d,0s)}
 .js .reveal.in{opacity:1;transform:none}
 
 @media(max-width:960px){.timeline{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:620px){
-  .timeline{grid-template-columns:1fr}
-  .hero .meta{font-size:.74rem}
-  .qa-q{font-size:.97rem;padding:16px}
-  .qa-a p{padding:0 16px 18px}
+@media(max-width:860px){.three{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .brand{display:none}
+  .nav-in{height:52px}
+  .nav-links{width:100%;justify-content:space-between}
+  .nav-links a{padding:7px 9px;font-size:.74rem}
+  .hero{padding-top:44px}
+  .qa-q{padding:15px 16px;font-size:.95rem}
+  .qa-a p{padding:0 16px 16px;font-size:.9rem}
+  .point{padding:18px 16px 16px}
   .chart-head{align-items:flex-start}
   .switch{width:100%}
   .switch button{flex:1}
-  .note{flex-direction:column;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
@@ -220,7 +244,20 @@ footer p{margin:0;max-width:66ch}
 
 <div class="progress" id="progress"></div>
 
-<header class="hero">
+<nav class="nav" aria-label="Inhalt">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><i></i><span>Geometrie der Transformer</span></a>
+    <div class="nav-links">
+      <a href="#ueberblick">Überblick</a>
+      <a href="#herkunft">Herkunft</a>
+      <a href="#fragen">Fragen</a>
+      <a href="#karte">Karte</a>
+      <a href="#fazit">Fazit</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
   <svg class="hero-curve" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="hc" x1="0" y1="0" x2="1" y2="0">
@@ -234,113 +271,122 @@ footer p{margin:0;max-width:66ch}
     <path d="M0,330 C90,320 140,120 230,110 C320,100 340,300 470,300 C600,300 620,310 760,305 C900,300 930,140 1060,150 C1130,155 1160,210 1200,220" fill="none" stroke="url(#hc)" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>
   </svg>
   <div class="wrap">
-    <div class="eyebrow"><i></i>arXiv:2302.00294v2 · cs.LG · 30. Okt 2023</div>
+    <div class="eyebrow"><i></i>arXiv:2302.00294v2 · cs.LG · 2023</div>
     <h1>Die Geometrie der <em>versteckten</em> Repräsentationen</h1>
-    <p class="sub">Wie große Transformer Bedeutung nicht am Ende, sondern in der Mitte speichern – eine Reise durch die Schichten von ESM-2 und Image GPT.</p>
-    <p class="meta">Lucrezia Valeriani* · Diego Doimo* · Francesca Cuturello · Alessandro Laio · Alessio Ansuini · Alberto Cazzaniga<br>AREA Science Park · SISSA · ICTP · Universität Triest &nbsp;·&nbsp; * gleichberechtigte Erstautorinnen und -autoren</p>
-    <p class="lede">Ein Transformer ist ein Stapel fast identischer Blöcke. Dazwischen liegen Vektoren, die niemand ansieht. Dieses Paper misst, wie der Raum, in dem diese Vektoren leben, von Schicht zu Schicht explodiert, sich zusammenzieht und wieder öffnet – und entdeckt, dass Bedeutung genau dort wohnt, wo er am engsten wird.</p>
-    <ul class="chips">
-      <li class="chip">Intrinsic Dimension</li>
-      <li class="chip">TwoNN</li>
-      <li class="chip">Neighborhood Overlap</li>
-      <li class="chip">ESM-2 · iGPT</li>
-      <li class="chip">ohne Labels</li>
-    </ul>
+    <p class="sub">Warum die wichtigsten Schichten großer Transformer nicht am Ende liegen – und wie man sie ohne Labels findet.</p>
+    <p class="meta">Valeriani, Doimo, Cuturello, Laio, Ansuini &amp; Cazzaniga<br>AREA Science Park · SISSA · ICTP · Universität Triest</p>
   </div>
 </header>
 
 <main class="wrap">
 
+  <section id="ueberblick" class="overview">
+    <div class="sec-head"><span class="num">00</span><h2>Auf einen Blick</h2></div>
+    <div class="three">
+      <button class="point reveal" type="button" style="--c:#ffb454" data-goto="protein/id" data-depth="20" data-target="#karte">
+        <span class="pn">01 · Geometrie</span>
+        <h3>Expandieren → Komprimieren → Dekodieren</h3>
+        <p>Die Datenwolke wird erst hochdimensional, dann in einen engen Engpass gepresst und für die Rekonstruktion wieder entfaltet.</p>
+        <span class="go">ID-Kurve ansehen →</span>
+      </button>
+      <button class="point reveal" type="button" style="--c:#5eead4" data-goto="protein/sem" data-depth="60" data-target="#karte">
+        <span class="pn">02 · Bedeutung</span>
+        <h3>Bedeutung wohnt im Tal</h3>
+        <p>Semantik sitzt im ID-Minimum bzw. Plateau – nicht in der letzten Schicht. Remote-Homologie: χ 0,8 statt 0,4.</p>
+        <span class="go">Overlap ansehen →</span>
+      </button>
+      <button class="point reveal" type="button" style="--c:#b79cff" data-target="#fragen" data-open="q5">
+        <span class="pn">03 · Methode</span>
+        <h3>Layer-Selektor ohne Labels</h3>
+        <p>Die ID-Kurve verrät die besten Schichten: +6 % bei der 1-NN-Homologiesuche, ohne jedes Zusatztraining.</p>
+        <span class="go">Frage 5 öffnen →</span>
+      </button>
+    </div>
+  </section>
+
   <section id="herkunft">
     <div class="sec-head"><span class="num">01</span><h2>Wie es dazu kam</h2></div>
-    <p class="sec-intro">Die Arbeit ist kein Zufallstreffer, sondern das Produkt einer ungewöhnlichen Allianz aus Physik, Neurowissenschaft und Maschinellem Lernen in Triest. Vier Schritte führen zur Frage – und zur Messmethode.</p>
+    <p class="sec-intro">Physik, Neurowissenschaft und Machine Learning in Triest – vier Schritte zur entscheidenden Messung.</p>
     <div class="timeline">
-      <article class="step reveal">
-        <span class="n">1</span>
-        <h3>Die Vermessung der Punktwolke</h3>
-        <p>Die Gruppe um Alessandro Laio und Alessio Ansuini hatte zuvor gezeigt: Neuronale Netze falten Daten auf niedrigdimensionale Mannigfaltigkeiten. Ihr Werkzeug <strong>TwoNN</strong> liest die intrinsische Dimension aus den zwei nächsten Nachbarn jedes Punktes – ohne Modellannahmen. In Faltungsnetzen fanden sie eine glockenförmige ID-Kurve, und Doimo et al. (2020) verbanden sie mit dem Umbau der Nachbarschaften.</p>
+      <article class="point reveal" style="--c:#5eead4">
+        <span class="pn">01</span>
+        <h3>Vorlage aus der Physik</h3>
+        <p>TwoNN liest die intrinsische Dimension aus den zwei nächsten Nachbarn; DADApy macht sie nutzbar. In Faltungsnetzen fanden Ansuini et al. (2019) bereits die glockenförmige ID-Kurve, Doimo et al. (2020) ihren Zusammenhang mit dem Nachbarschafts-Umbau.</p>
       </article>
-      <article class="step reveal">
-        <span class="n">2</span>
+      <article class="point reveal" style="--c:#ffb454">
+        <span class="pn">02</span>
         <h3>Die offene Frage</h3>
-        <p>Transformer mit Selbstüberwachung wurden allgegenwärtig. Doch ihre letzte Schicht dient der Rekonstruktion der Eingabe – nicht der Semantik. Chen et al. hatten mit linearen Proben gezeigt, dass iGPT in mittleren Schichten Bildklassen trägt. Was fehlte: eine <strong>geometrische Landkarte</strong>, die erklärt, wo und warum Bedeutung auftaucht.</p>
+        <p>Transformer mit Selbstüberwachung dienen am Ende der Rekonstruktion der Eingabe. Chen et al. zeigten per linearem Probe, dass Semantik in mittleren Schichten steckt – aber wo genau, und warum?</p>
       </article>
-      <article class="step reveal">
-        <span class="n">3</span>
+      <article class="point reveal" style="--c:#b79cff">
+        <span class="pn">03</span>
         <h3>Zwei Welten, ein Maßband</h3>
-        <p>Wenn dasselbe geometrische Muster in Protein- und Bildtransformatoren auftaucht, ist es kein Zufall einer Domäne, sondern eine allgemeine Rechenstrategie. Also: <strong>ESM-2</strong> auf ProteinNet (25.299 Sequenzen) und <strong>iGPT</strong> auf ImageNet (90.000 Bilder, 300 Klassen). Später kommen SCOPe für Remote-Homologie, Trainings-Checkpoints und ein erster Blick auf LLaMA-2-70B dazu.</p>
+        <p>Dieselbe Messung auf ESM-2 (Proteine, ProteinNet: 25.299 Sequenzen) und iGPT (Bilder, ImageNet: 90.000 Bilder, 300 Klassen). Dazu SCOPe, Trainings-Checkpoints und ein erster Blick auf LLaMA-2-70B.</p>
       </article>
-      <article class="step reveal">
-        <span class="n">4</span>
-        <h3>Der Bauplan der Messung</h3>
-        <p>Für jede Schicht: Aktivierungen über die Sequenz mitteln, dann ID via TwoNN und Nachbarschafts-Überlappung χ (wie viele der k nächsten Nachbarn bleiben zwischen zwei Schichten gleich?). Zusätzlich χ gegen die Ground-Truth-Klassen. Die Geometrie braucht <strong>keine Labels</strong> – die Labels zeigen nur, was ohnehin schon da ist.</p>
+      <article class="point reveal" style="--c:#6ea8ff">
+        <span class="pn">04</span>
+        <h3>Der Bauplan</h3>
+        <p>Pro Schicht: Aktivierungen mitteln, ID per TwoNN, Nachbarschafts-Overlap χ per kNN. Zusätzlich χ gegen die Ground-Truth-Klassen. Die Geometrie braucht keine Labels.</p>
       </article>
     </div>
   </section>
 
   <section id="fragen">
-    <div class="sec-head"><span class="num">02</span><h2>Die Fragen, die es stellt</h2></div>
-    <p class="sec-intro">Sieben Fragen, sieben Antworten – verdichtet aus Methoden, Ergebnissen und Diskussion.</p>
+    <div class="sec-head"><span class="num">02</span><h2>Die Fragen</h2></div>
+    <p class="sec-intro">Sechs Fragen, sechs kurze Antworten – aufklappen genügt.</p>
     <div class="qa-list">
-      <div class="qa open">
+      <div class="qa open" id="q1">
         <button class="qa-q" type="button" aria-expanded="true">
-          <span>Wie verändert sich die Geometrie von Schicht zu Schicht?</span>
+          <span class="qwrap"><span class="qn">01</span><span>Wie verändert sich die Geometrie durch die Schichten?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>In drei Akten. <strong>1 · Expansion:</strong> In den ersten rund 30 % der Schichten dehnt sich die Datenmannigfaltigkeit aus – der ID-Peak wächst mit der Modellgröße auf 20, 25 bzw. 32 (ESM-2 35M/650M/3B). <strong>2 · Kompression:</strong> Danach zieht sie sich auf einen schmalen Korridor zusammen: ID 5–7 bei Proteinen, ein lokales Minimum von 22 bei iGPT (bei ~40 % Tiefe). Bei iGPT folgt ein zweiter, flacher Peak. <strong>3 · Dekodierung:</strong> Zum Ausgang hin steigt die ID wieder, weil die letzte Schicht rekonstruieren muss. Bei iGPT formt sich der zweite Peak erst spät im Training – fast wie bei einem symmetrischen Autoencoder.</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>In drei Akten: <strong>Expansion</strong> (ID-Peak ~20, ~25, 32 für ESM-2 35M/650M/3B), <strong>Kompression</strong> (Plateau 5–7 bei Proteinen, Minimum 22 bei iGPT) und <strong>Dekodierung</strong> (ID steigt wieder). Bei iGPT-M/L folgt nach dem Minimum ein zweiter, flacher Peak – er entsteht erst spät im Training; iGPT-S hat keinen.</p></div></div>
       </div>
-      <div class="qa">
+      <div class="qa" id="q2">
         <button class="qa-q" type="button" aria-expanded="false">
-          <span>Ist das ein Protein-Sonderfall?</span>
+          <span class="qwrap"><span class="qn">02</span><span>Ist das ein Protein-Sonderfall?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Nein. ESM-2 (Proteine) und iGPT (Bilder) zeigen qualitativ dasselbe Profil, obwohl Modalität, Lernziel (Masked Language Modeling vs. Next-Pixel) und Token-Alphabet (20 Aminosäuren vs. 512 Farben) verschieden sind. Auch andere Proteintransformer (ESM-1b, ProtT5, ESM-1v, ProtBERT) zeigen die drei Phasen. Die Peak-Höhe skaliert mit den Parametern, der Engpass bleibt erstaunlich stabil – unabhängig von der Einbettungsdimension (480 bis 2560).</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>Nein. ESM-2 und iGPT zeigen trotz verschiedener Daten und Lernziele dasselbe Profil; auch ESM-1b, ProtT5, ESM-1v und ProtBERT passen. Der Peak wächst mit der Modellgröße, der Engpass bleibt stabil – unabhängig von der Einbettungsdimension (480–2560).</p></div></div>
       </div>
-      <div class="qa">
+      <div class="qa" id="q3">
         <button class="qa-q" type="button" aria-expanded="false">
-          <span>Wo im Netz steckt die Bedeutung?</span>
+          <span class="qwrap"><span class="qn">03</span><span>Wo im Netz steckt die Bedeutung?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Nicht am Ende. Bei Proteinen ist die Überlappung mit Remote-Homologen (χ gegen die Superfamilie, ohne Nachbarn derselben Familie) im Plateau mit ~0,8 am höchsten – in der letzten Schicht nur ~0,4. Bei iGPT peakt die Überlappung mit den ImageNet-Labels genau dort, wo die ID ihr Minimum hat (~0,4 Tiefe): 0,15 (S) → 0,27 (M) → 0,35 (L). Semantik wächst also, während die ID fällt.</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>Nicht am Ende. Remote-Homologie erreicht im Plateau <strong>χ ≈ 0,8</strong>, in der letzten Schicht nur ~0,4. Bei iGPT peakt der Label-Overlap am ID-Minimum (~40 % Tiefe): <strong>0,15 → 0,27 → 0,35</strong> mit wachsender Größe.</p></div></div>
       </div>
-      <div class="qa">
+      <div class="qa" id="q4">
         <button class="qa-q" type="button" aria-expanded="false">
-          <span>Wie entsteht das im Training?</span>
+          <span class="qwrap"><span class="qn">04</span><span>Was passiert während des Trainings?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Mit Checkpoints von ESM-2 (650M) und iGPT-L: Zuerst erscheint der ID-Peak in den frühen Schichten. Zwischen ca. 10.000 und 30.000 Schritten (ESM-2) komprimiert sich das Plateau – und dort entsteht die semantische Information. Bei iGPT kommt der zweite Peak erst spät hinzu. Der Peak ist also die schnelle erste Reaktion, die Kompression die zweite, langsamere: Sie ist der Ort, an dem Abstraktion entsteht.</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>Zuerst entsteht der ID-Peak, dann komprimiert sich zwischen ~10.000 und 30.000 Schritten das Plateau – und mit ihm die Semantik; bei iGPT kommt der zweite Peak erst spät. Auch die Nachbarn bestätigen das: schneller Umbau im Peak, über 90 % gemeinsame Nachbarn im Plateau, erneuter Umbau beim Dekodieren. Das Ganze wirkt wie ein Autoencoder mit symmetrischem Dekoder.</p></div></div>
       </div>
-      <div class="qa">
+      <div class="qa" id="q5">
         <button class="qa-q" type="button" aria-expanded="false">
-          <span>Kann man die besten Schichten ohne Labels finden?</span>
+          <span class="qwrap"><span class="qn">05</span><span>Kann man die besten Schichten ohne Labels finden?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Ja – genau darin liegt der praktische Trick. Man misst nur die ID-Kurve und wählt die Schicht am relativen Minimum bzw. im Plateau. Für die 1-NN-Suche nach Remote-Homologen verbessert das die Trefferquote um ~6 % – ohne jedes weitere Training, allein durch die bessere Schicht. Bei ImageNet liegt die beste Schicht ebenfalls am ID-Minimum. Wo Annotation fehlt, ist die Geometrie ein kostenloser Layer-Selektor.</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>Ja: die ID-Kurve messen und das relative Minimum bzw. Plateau wählen. Das verbessert die 1-NN-Suche nach Remote-Homologen um <strong>~6 %</strong> – ohne Training; bei ImageNet liegt die beste Schicht ebenfalls am ID-Minimum.</p></div></div>
       </div>
-      <div class="qa">
+      <div class="qa" id="q6">
         <button class="qa-q" type="button" aria-expanded="false">
-          <span>Was macht das Modell da eigentlich?</span>
+          <span class="qwrap"><span class="qn">06</span><span>Gilt das auch für Sprache?</span></span>
           <span class="ic" aria-hidden="true">+</span>
         </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Es verhält sich wie ein raffinierter Autoencoder: <strong>Expandieren → Komprimieren → Dekodieren.</strong> Die Expansion erinnert an Kernel-Methoden, die den Merkmalsraum nichtlinear aufblähen; die Kompression presst die Daten in einen niedrigdimensionalen, abstrakten Engpass; der Dekoder kümmert sich um die Details, die zur Rekonstruktion nötig sind. Die Nachbarschaft bestätigt das: In der Expansion ändern sich die k nächsten Nachbarn stark (χ ≈ 0,5 bei Proteinen), im Plateau fast gar nicht (über 90 % bleiben gleich), und vor dem Ausgang wird wieder kräftig umsortiert.</p></div></div>
-      </div>
-      <div class="qa">
-        <button class="qa-q" type="button" aria-expanded="false">
-          <span>Gilt das auch für Sprache?</span>
-          <span class="ic" aria-hidden="true">+</span>
-        </button>
-        <div class="qa-a"><div class="qa-a-inner"><p>Vorsichtig ja – noch offen. GPT-2-XL auf SST zeigt keinen zweiten Peak. LLaMA-2-70B zeigt eine komplexere Kurve mit drei Peaks und zwei lokalen Minima; der höchste Overlap mit der Satzstimmung liegt aber wieder am ersten lokalen Minimum (bei ~30 % Tiefe). Die Autoren betonen: Das ist ein erster Vorstoß, Sprache braucht eigene, gründlichere Analysen.</p></div></div>
+        <div class="qa-a"><div class="qa-a-inner"><p>Vorsichtig. GPT-2-XL (SST) zeigt keinen zweiten Peak; LLaMA-2-70B hat drei Peaks und zwei Minima, der höchste Stimmungs-Overlap liegt aber am ersten Minimum (Tiefe 0,3). Die Autoren sehen das als Anfang.</p></div></div>
       </div>
     </div>
   </section>
 
-  <section id="profil">
-    <div class="sec-head"><span class="num">03</span><h2>Die Kurve, die alles erzählt</h2></div>
-    <p class="sec-intro">Links der Datensatz, rechts die Messgröße wählen – und mit der Maus über die Fläche fahren. Die Kurven sind eine schematische Rekonstruktion der im Paper genannten Werte.</p>
+  <section id="karte">
+    <div class="sec-head"><span class="num">03</span><h2>Die Karte</h2></div>
+    <p class="sec-intro">X = relative Tiefe (0 Eingang, 1 Ausgang), Y = ID bzw. Overlap χ, Farben = Modellgröße. Mit den Schaltern Datensatz und Messgröße wechseln, mit dem Regler oder „Durchlauf“ die Schichttiefe durchfahren.</p>
     <figure class="chart-card reveal">
       <div class="chart-head">
         <div>
-          <span class="kicker">Interaktiv · Maus über die Kurve</span>
+          <span class="kicker">Interaktiv</span>
           <h3>Die Landschaft der Schichten</h3>
         </div>
         <div class="switches">
@@ -358,64 +404,42 @@ footer p{margin:0;max-width:66ch}
         <svg id="chart" role="img" aria-label="Intrinsische Dimension und semantischer Overlap über die Schichttiefe"></svg>
         <div id="tooltip" class="tooltip" aria-hidden="true"></div>
       </div>
+      <div class="scrub">
+        <label for="depth">Schicht-Tiefe</label>
+        <input id="depth" type="range" min="0" max="100" step="1" value="40" aria-label="Schicht-Tiefe in Prozent">
+        <output id="depthOut" for="depth">40 %</output>
+        <button id="play" class="play" type="button" aria-pressed="false">▶ Durchlauf</button>
+      </div>
       <div class="chart-foot">
         <div id="legend" class="legend"></div>
         <p id="chartCaption" class="caption"></p>
       </div>
     </figure>
-    <div class="stats reveal">
-      <div class="stat"><b>20 → 32</b><span>ID-Peak · ESM-2 von 35M bis 3B</span></div>
-      <div class="stat"><b>5–7</b><span>ID-Plateau · Proteine</span></div>
-      <div class="stat"><b>22</b><span>ID-Minimum · iGPT bei ~40 % Tiefe</span></div>
-      <div class="stat"><b>0,8 / 0,4</b><span>Remote-Homologie · Plateau vs. letzte Schicht</span></div>
-      <div class="stat"><b>+6 %</b><span>1-NN-Homologiesuche · ohne Training</span></div>
-    </div>
   </section>
 
-  <section id="erkenntnisse">
-    <div class="sec-head"><span class="num">04</span><h2>Was bleibt</h2></div>
-    <p class="sec-intro">Sechs Befunde, die aus Geometrie eine praktische Werkzeugkiste machen.</p>
-    <div class="grid">
-      <article class="card reveal" style="--c:rgba(255,180,84,.24)">
-        <span class="big">01</span>
-        <h3>Drei Akte, überall</h3>
-        <p>Expansion, Kompression, Dekodierung – in Proteinen und Bildern, über Modellgrößen und Architekturen hinweg. Der ID-Peak wächst von 20 auf 32; der Engpass bleibt bei 5–7 (Proteine) bzw. 22 (Bilder).</p>
+  <section id="fazit">
+    <div class="sec-head"><span class="num">04</span><h2>Was daraus folgt</h2></div>
+    <div class="three">
+      <article class="point reveal" style="--c:#5eead4">
+        <span class="pn">Praxis</span>
+        <h3>Schicht wählen, nicht raten</h3>
+        <p>Für Downstream-Aufgaben nicht automatisch die letzte Schicht nehmen: ID-Minimum oder Plateau liefern reichhaltigere Repräsentationen – ohne Labels und ohne Training messbar.</p>
       </article>
-      <article class="card reveal" style="--c:rgba(94,234,212,.24)">
-        <span class="big">02</span>
-        <h3>Das Tal ist die Bedeutung</h3>
-        <p>Remote-Homologie: χ ≈ 0,8 im Plateau vs. 0,4 in der letzten Schicht. ImageNet-Labels: Maximum bei ~40 % Tiefe – und der Wert <strong>wächst</strong> mit der Größe (0,15 → 0,27 → 0,35).</p>
+      <article class="point reveal" style="--c:#ffb454">
+        <span class="pn">Theorie</span>
+        <h3>Autoencoder mit Engpass</h3>
+        <p>Selbstüberwachte Transformer expandieren, komprimieren auf einen semantischen Kern und dekodieren die Details. Bei iGPT-L spiegelt der zweite ID-Peak den ersten – der Dekoder arbeitet dual zum Enkoder.</p>
       </article>
-      <article class="card reveal" style="--c:rgba(183,156,255,.24)">
-        <span class="big">03</span>
-        <h3>Komprimieren ist Verstehen</h3>
-        <p>Die Trainingsdynamik zeigt: erst der Peak, dann die Kompression – und mit ihr die Semantik. Der zweite iGPT-Peak entsteht erst spät.</p>
+      <article class="point reveal" style="--c:#b79cff">
+        <span class="pn">Offen</span>
+        <h3>Sprache bleibt offen</h3>
+        <p>LLaMA-2-70B zeigt drei Peaks und zwei lokale Minima; der beste Sentiment-Overlap sitzt am ersten Minimum (Tiefe 0,3). GPT-2-XL zeigt keinen zweiten Peak. Ein Anfang.</p>
       </article>
-      <article class="card reveal" style="--c:rgba(110,168,255,.24)">
-        <span class="big">04</span>
-        <h3>Nachbarn spiegeln die ID</h3>
-        <p>Schneller Umbau im Peak (χ ≈ 0,5), Stille im Plateau (über 90 % gemeinsame Nachbarn), erneuter Umbau beim Dekodieren. ID und Nachbarschafts-Überlappung laufen synchron.</p>
-      </article>
-      <article class="card reveal" style="--c:rgba(251,113,133,.24)">
-        <span class="big">05</span>
-        <h3>Autoencoder mit Symmetrie</h3>
-        <p>iGPT-L spiegelt den ersten Peak im zweiten; die Label-Überlappung fällt symmetrisch ab. Der Dekoder arbeitet dual zum Enkoder.</p>
-      </article>
-      <article class="card reveal" style="--c:rgba(126,231,135,.24)">
-        <span class="big">06</span>
-        <h3>Layer gratis finden</h3>
-        <p>ID-Minimum bzw. Plateau als unüberwachter Layer-Selektor: <strong>+6 %</strong> bei der 1-NN-Homologiesuche, ohne Training. Besonders wertvoll, wo Labels fehlen.</p>
-      </article>
-    </div>
-    <div class="note reveal">
-      <b>Offene Flanke</b>
-      <span><strong>Sprache.</strong> GPT-2-XL (SST) zeigt keinen zweiten Peak; LLaMA-2-70B eine komplexere Kurve mit drei Peaks und zwei lokalen Minima – der beste Stimmungs-Overlap liegt dennoch am ersten Minimum (relative Tiefe 0,3). Die Autoren sehen das als Anfang, nicht als Schlusspunkt.</span>
     </div>
   </section>
 
   <section class="oneliner reveal">
     <p>Die letzte Schicht ist zum Rekonstruieren da.<br><em>Verstanden wird in der Mitte.</em></p>
-    <small>Die Kernidee in einem Satz</small>
   </section>
 
 </main>
@@ -423,7 +447,7 @@ footer p{margin:0;max-width:66ch}
 <footer>
   <div class="wrap foot">
     <p><strong>Quelle:</strong> Valeriani, Doimo, Cuturello, Laio, Ansuini &amp; Cazzaniga, <a href="https://arxiv.org/abs/2302.00294">„The geometry of hidden representations of large transformer models“</a>, arXiv:2302.00294v2 (2023), CC BY 4.0.<br><strong>Code:</strong> <a href="https://github.com/diegodoimo/geometry_representations">github.com/diegodoimo/geometry_representations</a></p>
-    <p>Kurven im Chart sind schematisch aus den im Text genannten Werten rekonstruiert – keine Originaldaten. Alle Zahlen: Paper, Abschnitte 3–4 und Appendix.</p>
+    <p>Kurven im Chart: aus den Vektordaten der Abbildungen 1 und 4 rekonstruiert.</p>
   </div>
 </footer>
 
@@ -432,9 +456,9 @@ footer p{margin:0;max-width:66ch}
   const DATA = {
     protein: {
       bands: [
-        { from: 0, to: 0.33, label: 'Peak · Expansion', short: 'Peak', color: '#ffb454' },
-        { from: 0.33, to: 0.72, label: 'Plateau · Semantik', short: 'Plateau', color: '#5eead4' },
-        { from: 0.72, to: 1, label: 'Aufstieg · Dekodierung', short: 'Aufstieg', color: '#b79cff' }
+        { from: 0, to: 0.35, label: 'Peak · Expansion', short: 'Peak', color: '#ffb454' },
+        { from: 0.35, to: 0.82, label: 'Plateau · Semantik', short: 'Plateau', color: '#5eead4' },
+        { from: 0.82, to: 1, label: 'Aufstieg', short: 'Aufstieg', color: '#b79cff' }
       ],
       id: {
         axis: 'Intrinsische Dimension (ID)',
@@ -442,28 +466,28 @@ footer p{margin:0;max-width:66ch}
         ticks: [0, 5, 10, 15, 20, 25, 30, 35],
         caption: 'Intrinsische Dimension (TwoNN): Wie viele Freiheitsgrade hat die Datenwolke in jeder Schicht?',
         series: [
-          { name: 'ESM-2 35M', color: '#7ee787', points: [[0,7],[0.02,7.5],[0.06,10],[0.11,15],[0.16,19],[0.2,20],[0.24,17],[0.28,11],[0.33,8],[0.4,7.2],[0.5,7],[0.6,7.1],[0.68,7],[0.74,6.8],[0.8,7],[0.86,7.8],[0.92,9],[0.97,10],[1,9.5]] },
-          { name: 'ESM-2 650M', color: '#6ea8ff', points: [[0,8],[0.02,8.5],[0.06,12],[0.11,19],[0.16,24],[0.19,25],[0.23,21],[0.27,14],[0.31,9],[0.36,6.8],[0.42,6.1],[0.5,6],[0.6,5.9],[0.68,5.6],[0.74,5.3],[0.8,5.5],[0.86,6.5],[0.92,8.5],[0.97,10.5],[1,10]] },
-          { name: 'ESM-2 3B', color: '#c084fc', points: [[0,9],[0.02,9.5],[0.06,13],[0.1,22],[0.15,30],[0.19,32],[0.23,27],[0.27,17],[0.31,10],[0.35,7],[0.4,5.8],[0.5,5.5],[0.6,5.3],[0.68,5.0],[0.74,4.8],[0.8,5.0],[0.86,6.0],[0.92,8.5],[0.97,11],[1,10.5]] }
+          { name: 'ESM-2 35M', color: '#7ee787', points: [[0,13.5],[0.083,16],[0.167,17.6],[0.25,19.4],[0.333,18.4],[0.417,11.2],[0.5,7.4],[0.583,6.2],[0.667,5.9],[0.75,5.9],[0.833,6.2],[0.917,7.4],[1,11]] },
+          { name: 'ESM-2 650M', color: '#6ea8ff', points: [[0,13.9],[0.03,15.6],[0.061,16.1],[0.091,18.7],[0.121,21.1],[0.152,23.7],[0.182,23.5],[0.212,18.5],[0.242,16.5],[0.273,13.3],[0.303,10.9],[0.333,7.5],[0.364,6.5],[0.394,5.8],[0.424,5.5],[0.455,5.3],[0.485,5.1],[0.515,4.8],[0.545,4.7],[0.576,4.6],[0.606,4.6],[0.636,4.6],[0.667,4.6],[0.697,4.6],[0.727,4.7],[0.758,4.8],[0.788,4.9],[0.818,5.1],[0.848,5.4],[0.879,6.2],[0.909,7.3],[0.939,8.7],[0.97,10.9],[1,15]] },
+          { name: 'ESM-2 3B', color: '#c084fc', points: [[0,14.2],[0.028,14.1],[0.056,15.9],[0.083,26.7],[0.111,31.3],[0.139,32],[0.167,30.9],[0.194,28.4],[0.222,22.9],[0.25,19],[0.278,16.8],[0.306,14.9],[0.333,13.5],[0.361,11.6],[0.389,8.8],[0.417,7.7],[0.444,6.9],[0.472,6],[0.5,5.5],[0.528,5.3],[0.556,5.2],[0.583,5.1],[0.611,5.1],[0.639,5.1],[0.667,5.1],[0.694,5.2],[0.722,5.3],[0.75,5.4],[0.778,5.5],[0.806,5.6],[0.833,5.9],[0.861,6.2],[0.889,6.6],[0.917,7.5],[0.944,8.8],[0.972,10.8],[1,14.7]] }
         ]
       },
       sem: {
         axis: 'Overlap χ mit Ground Truth',
-        max: 0.9,
-        ticks: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9],
+        max: 1,
+        ticks: [0, 0.2, 0.4, 0.6, 0.8, 1],
         caption: 'Remote-Homologie-Overlap (χ, k=10): Wie oft sitzen Proteine derselben Superfamilie nebeneinander – ohne nahe Verwandte?',
         series: [
-          { name: 'ESM-2 35M', color: '#7ee787', points: [[0,0.05],[0.05,0.08],[0.1,0.18],[0.15,0.3],[0.2,0.42],[0.26,0.55],[0.32,0.68],[0.4,0.76],[0.5,0.79],[0.6,0.8],[0.68,0.79],[0.74,0.77],[0.8,0.7],[0.85,0.58],[0.9,0.46],[0.95,0.4],[1,0.38]] },
-          { name: 'ESM-2 650M', color: '#6ea8ff', points: [[0,0.05],[0.05,0.08],[0.1,0.2],[0.15,0.34],[0.2,0.48],[0.26,0.62],[0.32,0.74],[0.4,0.8],[0.5,0.81],[0.6,0.81],[0.68,0.8],[0.74,0.78],[0.8,0.72],[0.85,0.6],[0.9,0.48],[0.95,0.41],[1,0.39]] },
-          { name: 'ESM-2 3B', color: '#c084fc', points: [[0,0.06],[0.05,0.09],[0.1,0.22],[0.15,0.37],[0.2,0.52],[0.26,0.66],[0.32,0.77],[0.4,0.81],[0.5,0.82],[0.6,0.82],[0.68,0.82],[0.74,0.8],[0.8,0.73],[0.85,0.61],[0.9,0.49],[0.95,0.42],[1,0.4]] }
+          { name: 'ESM-2 35M', color: '#7ee787', points: [[0,0.047],[0.083,0.081],[0.167,0.1],[0.25,0.202],[0.333,0.367],[0.417,0.624],[0.5,0.725],[0.583,0.748],[0.667,0.755],[0.75,0.759],[0.833,0.76],[0.917,0.743],[1,0.581]] },
+          { name: 'ESM-2 650M', color: '#6ea8ff', points: [[0,0.047],[0.03,0.067],[0.061,0.07],[0.091,0.089],[0.121,0.127],[0.152,0.19],[0.182,0.321],[0.212,0.511],[0.242,0.575],[0.273,0.657],[0.303,0.701],[0.333,0.758],[0.364,0.772],[0.394,0.782],[0.424,0.799],[0.455,0.806],[0.485,0.812],[0.515,0.824],[0.545,0.826],[0.576,0.825],[0.606,0.827],[0.636,0.829],[0.667,0.83],[0.697,0.831],[0.727,0.83],[0.758,0.829],[0.788,0.827],[0.818,0.825],[0.848,0.82],[0.879,0.804],[0.909,0.776],[0.939,0.735],[0.97,0.655],[1,0.387]] },
+          { name: 'ESM-2 3B', color: '#c084fc', points: [[0,0.045],[0.028,0.061],[0.056,0.065],[0.083,0.076],[0.111,0.114],[0.139,0.181],[0.167,0.27],[0.194,0.334],[0.222,0.439],[0.25,0.489],[0.278,0.527],[0.306,0.557],[0.333,0.59],[0.361,0.624],[0.389,0.688],[0.417,0.722],[0.444,0.744],[0.472,0.776],[0.5,0.792],[0.528,0.798],[0.556,0.801],[0.583,0.804],[0.611,0.808],[0.639,0.81],[0.667,0.812],[0.694,0.815],[0.722,0.815],[0.75,0.817],[0.778,0.818],[0.806,0.819],[0.833,0.817],[0.861,0.81],[0.889,0.805],[0.917,0.788],[0.944,0.76],[0.972,0.694],[1,0.456]] }
         ]
       }
     },
     image: {
       bands: [
-        { from: 0, to: 0.33, label: 'Peak · Expansion', short: 'Peak', color: '#ffb454' },
-        { from: 0.33, to: 0.63, label: 'Kompression · Minimum', short: 'Kompression', color: '#5eead4' },
-        { from: 0.63, to: 1, label: '2. Peak · Dekodierung', short: '2. Peak', color: '#b79cff' }
+        { from: 0, to: 0.40, label: 'Peak · Expansion', short: 'Peak', color: '#ffb454' },
+        { from: 0.40, to: 0.65, label: 'Kompression · Minimum', short: 'Kompression', color: '#5eead4' },
+        { from: 0.65, to: 1, label: '2. Peak · Dekodierung', short: '2. Peak', color: '#b79cff' }
       ],
       id: {
         axis: 'Intrinsische Dimension (ID)',
@@ -471,20 +495,20 @@ footer p{margin:0;max-width:66ch}
         ticks: [0, 5, 10, 15, 20, 25, 30, 35],
         caption: 'Intrinsische Dimension (TwoNN): Wie viele Freiheitsgrade hat die Datenwolke in jeder Schicht?',
         series: [
-          { name: 'iGPT-S · 76M', color: '#facc15', points: [[0,11],[0.03,13],[0.07,18],[0.12,23],[0.17,25],[0.22,24],[0.28,20],[0.34,16],[0.4,14],[0.48,12.5],[0.56,11.5],[0.64,11.2],[0.72,11.5],[0.8,12.2],[0.88,13],[0.94,13.2],[1,12.5]] },
-          { name: 'iGPT-M · 455M', color: '#fb923c', points: [[0,12],[0.03,14],[0.07,20],[0.12,26],[0.16,28],[0.21,27],[0.27,25],[0.33,23],[0.4,22],[0.47,22.2],[0.55,22.8],[0.63,23.2],[0.7,23.8],[0.78,24.5],[0.84,24.6],[0.89,22],[0.94,18],[0.975,15],[1,13.5]] },
-          { name: 'iGPT-L · 1,4B', color: '#fb7185', points: [[0,13],[0.03,15],[0.07,23],[0.11,30],[0.15,32],[0.19,31.5],[0.24,29],[0.3,26],[0.36,23.5],[0.4,22],[0.46,22.5],[0.54,23.5],[0.62,24.5],[0.7,26],[0.77,27],[0.83,26],[0.88,24],[0.93,20],[0.97,16.5],[1,14.5]] }
+          { name: 'iGPT-S · 76M', color: '#facc15', points: [[0,10.84],[0.04,10.37],[0.08,13.09],[0.12,17.13],[0.16,18.58],[0.2,21.26],[0.24,22.63],[0.28,24.14],[0.32,23.94],[0.36,23.96],[0.4,22.69],[0.44,21.86],[0.48,21.3],[0.52,21.69],[0.56,21.53],[0.6,21.18],[0.64,20.53],[0.68,20.76],[0.72,21.15],[0.76,20.74],[0.8,19.97],[0.84,19.65],[0.88,19.01],[0.92,18.47],[0.96,12.61],[1,11.16]] },
+          { name: 'iGPT-M · 455M', color: '#fb923c', points: [[0,10.96],[0.027,9.91],[0.054,14.4],[0.081,18.26],[0.108,21.25],[0.135,22.15],[0.162,24.06],[0.189,25.92],[0.216,26.81],[0.243,26.18],[0.27,28.16],[0.297,28.74],[0.324,27.25],[0.351,24.17],[0.378,22.22],[0.405,22.67],[0.432,22.56],[0.459,22.27],[0.486,21.93],[0.514,22.85],[0.541,23.15],[0.568,23.03],[0.595,23.42],[0.622,23.53],[0.649,23.95],[0.676,24.12],[0.703,24.23],[0.73,24.38],[0.757,24.62],[0.784,24.4],[0.811,24.48],[0.838,24.16],[0.865,23.48],[0.892,22.96],[0.919,21.83],[0.946,20.98],[0.973,12.58],[1,11.5]] },
+          { name: 'iGPT-L · 1,4B', color: '#fb7185', points: [[0,12.05],[0.02,11.08],[0.041,14.62],[0.061,16.22],[0.082,19.21],[0.102,21.49],[0.122,22.77],[0.143,25.06],[0.163,25.62],[0.184,27.2],[0.204,30.13],[0.224,31.17],[0.245,30.01],[0.265,30.29],[0.286,30.55],[0.306,28.58],[0.327,26.61],[0.347,25.91],[0.367,23.99],[0.388,22.35],[0.408,21.93],[0.429,21.68],[0.449,22.06],[0.469,22.28],[0.49,22.97],[0.51,22.7],[0.531,23.42],[0.551,23.8],[0.571,22.95],[0.592,23.77],[0.612,24.3],[0.633,24],[0.653,24.98],[0.673,23.98],[0.694,24.43],[0.714,24.44],[0.735,24.92],[0.755,25.94],[0.776,26.03],[0.796,25.88],[0.816,26.48],[0.837,26.52],[0.857,26.77],[0.878,26.51],[0.898,26.29],[0.918,25.71],[0.939,24.61],[0.959,22.29],[0.98,11.99],[1,11.88]] }
         ]
       },
       sem: {
         axis: 'Overlap χ mit Ground Truth',
-        max: 0.45,
-        ticks: [0, 0.1, 0.2, 0.3, 0.4],
+        max: 0.4,
+        ticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4],
         caption: 'Label-Overlap (χ, k=30): Wie oft sitzen Bilder derselben ImageNet-Klasse beieinander? Maximum am ID-Minimum.',
         series: [
-          { name: 'iGPT-S · 76M', color: '#facc15', points: [[0,0.02],[0.06,0.03],[0.12,0.05],[0.2,0.08],[0.3,0.12],[0.36,0.145],[0.4,0.15],[0.45,0.14],[0.55,0.11],[0.65,0.08],[0.75,0.06],[0.85,0.045],[0.95,0.03],[1,0.02]] },
-          { name: 'iGPT-M · 455M', color: '#fb923c', points: [[0,0.02],[0.06,0.035],[0.12,0.06],[0.2,0.11],[0.3,0.2],[0.36,0.255],[0.4,0.27],[0.45,0.25],[0.55,0.18],[0.65,0.12],[0.75,0.09],[0.85,0.06],[0.95,0.04],[1,0.03]] },
-          { name: 'iGPT-L · 1,4B', color: '#fb7185', points: [[0,0.025],[0.06,0.04],[0.12,0.07],[0.2,0.14],[0.3,0.27],[0.36,0.33],[0.4,0.35],[0.45,0.32],[0.55,0.22],[0.65,0.15],[0.75,0.11],[0.85,0.075],[0.95,0.05],[1,0.035]] }
+          { name: 'iGPT-S · 76M', color: '#facc15', points: [[0,0.02],[0.04,0.022],[0.08,0.027],[0.12,0.041],[0.16,0.05],[0.2,0.065],[0.24,0.077],[0.28,0.092],[0.32,0.112],[0.36,0.123],[0.4,0.149],[0.44,0.154],[0.48,0.155],[0.52,0.155],[0.56,0.137],[0.6,0.125],[0.64,0.106],[0.68,0.093],[0.72,0.083],[0.76,0.071],[0.8,0.056],[0.84,0.046],[0.88,0.04],[0.92,0.037],[0.96,0.026],[1,0.023]] },
+          { name: 'iGPT-M · 455M', color: '#fb923c', points: [[0,0.02],[0.027,0.02],[0.054,0.03],[0.081,0.042],[0.108,0.055],[0.135,0.063],[0.162,0.074],[0.189,0.089],[0.216,0.107],[0.243,0.111],[0.27,0.135],[0.297,0.162],[0.324,0.19],[0.351,0.243],[0.378,0.268],[0.405,0.264],[0.432,0.262],[0.459,0.25],[0.486,0.229],[0.514,0.228],[0.541,0.215],[0.568,0.2],[0.595,0.191],[0.622,0.176],[0.649,0.175],[0.676,0.164],[0.703,0.149],[0.73,0.136],[0.757,0.126],[0.784,0.11],[0.811,0.096],[0.838,0.082],[0.865,0.069],[0.892,0.06],[0.919,0.052],[0.946,0.047],[0.973,0.027],[1,0.023]] },
+          { name: 'iGPT-L · 1,4B', color: '#fb7185', points: [[0,0.02],[0.02,0.021],[0.041,0.028],[0.061,0.033],[0.082,0.043],[0.102,0.05],[0.122,0.058],[0.143,0.066],[0.163,0.072],[0.184,0.08],[0.204,0.098],[0.224,0.108],[0.245,0.129],[0.265,0.154],[0.286,0.174],[0.306,0.21],[0.327,0.253],[0.347,0.289],[0.367,0.312],[0.388,0.342],[0.408,0.345],[0.429,0.341],[0.449,0.332],[0.469,0.298],[0.49,0.295],[0.51,0.285],[0.531,0.279],[0.551,0.272],[0.571,0.255],[0.592,0.258],[0.612,0.255],[0.633,0.244],[0.653,0.244],[0.673,0.212],[0.694,0.215],[0.714,0.208],[0.735,0.2],[0.755,0.188],[0.776,0.176],[0.796,0.162],[0.816,0.151],[0.837,0.135],[0.857,0.12],[0.878,0.106],[0.898,0.09],[0.918,0.077],[0.939,0.065],[0.959,0.054],[0.98,0.027]] }
         ]
       }
     }
@@ -506,10 +530,11 @@ footer p{margin:0;max-width:66ch}
       const p1 = pts[i];
       const p2 = pts[i + 1];
       const p3 = pts[i + 2] || p2;
-      const c1x = p1.x + (p2.x - p0.x) / 6;
-      const c1y = p1.y + (p2.y - p0.y) / 6;
-      const c2x = p2.x - (p3.x - p1.x) / 6;
-      const c2y = p2.y - (p3.y - p1.y) / 6;
+      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+      const c1x = clamp(p1.x + (p2.x - p0.x) / 6, p1.x, p2.x);
+      const c1y = clamp(p1.y + (p2.y - p0.y) / 6, Math.min(p1.y, p2.y), Math.max(p1.y, p2.y));
+      const c2x = clamp(p2.x - (p3.x - p1.x) / 6, p1.x, p2.x);
+      const c2y = clamp(p2.y - (p3.y - p1.y) / 6, Math.min(p1.y, p2.y), Math.max(p1.y, p2.y));
       d += ' C ' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ', ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ', ' + p2.x.toFixed(2) + ' ' + p2.y.toFixed(2);
     }
     return d;
@@ -563,7 +588,7 @@ footer p{margin:0;max-width:66ch}
     });
 
     const yTicks = compact && metric === 'sem'
-      ? (state.mode === 'protein' ? [0, 0.3, 0.6, 0.9] : [0, 0.2, 0.4])
+      ? (state.mode === 'protein' ? [0, 0.5, 1] : [0, 0.2, 0.4])
       : m.ticks;
     yTicks.forEach(t => {
       const y = Y(t);
@@ -721,6 +746,122 @@ footer p{margin:0;max-width:66ch}
   });
 
   render();
+})();
+
+</script>
+
+<script>
+(() => {
+  const depth = document.getElementById('depth');
+  const depthOut = document.getElementById('depthOut');
+  const play = document.getElementById('play');
+  let touched = false, playing = false, timer = null, start = 0, from = 0;
+
+  function scrub() {
+    const val = +depth.value;
+    depthOut.textContent = val + ' %';
+    const svg = document.getElementById('chart');
+    if (!svg) return;
+    const hit = svg.querySelector('#hit');
+    if (!hit) return;
+    const sr = svg.getBoundingClientRect();
+    const compact = svg.classList.contains('compact');
+    const W = compact ? 520 : 880;
+    const P = compact ? { l: 52, r: 12 } : { l: 60, r: 24 };
+    const innerW = W - P.l - P.r;
+    const px = sr.left + ((P.l + (val / 100) * innerW) / W) * sr.width;
+    const py = sr.top + sr.height * 0.5;
+    hit.dispatchEvent(new PointerEvent('pointermove', { clientX: px, clientY: py, bubbles: true }));
+  }
+
+  depth.addEventListener('input', () => { touched = true; scrub(); });
+
+  function stop() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    play.textContent = '▶ Durchlauf';
+    play.setAttribute('aria-pressed', 'false');
+  }
+  function tick() {
+    if (!playing) return;
+    const t = Math.min(1, (performance.now() - start) / 6000);
+    const v = Math.round(from + (100 - from) * t);
+    depth.value = v;
+    scrub();
+    if (t >= 1) stop();
+  }
+  play.addEventListener('click', () => {
+    if (playing) { stop(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      depth.value = 100; touched = true; scrub(); return;
+    }
+    playing = true;
+    play.textContent = '⏸ Stopp';
+    play.setAttribute('aria-pressed', 'true');
+    from = +depth.value >= 99 ? 0 : +depth.value;
+    if (from === 0) depth.value = 0;
+    start = performance.now();
+    timer = setInterval(tick, 40);
+  });
+  depth.addEventListener('pointerdown', stop);
+  depth.addEventListener('keydown', stop);
+
+  document.querySelectorAll('#modeSwitch button, #metricSwitch button').forEach(b =>
+    b.addEventListener('click', () => {
+      if (touched || +depth.value !== 40) scrub();
+    })
+  );
+
+  window.addEventListener('resize', () => {
+    if (touched) scrub();
+  });
+
+  document.querySelectorAll('[data-goto],[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parts = (btn.dataset.goto || '').split('/');
+      if (parts[0]) {
+        const b = document.querySelector('#modeSwitch [data-mode="' + parts[0] + '"]');
+        if (b) b.click();
+      }
+      if (parts[1]) {
+        const b = document.querySelector('#metricSwitch [data-metric="' + parts[1] + '"]');
+        if (b) b.click();
+      }
+      if (btn.dataset.open) {
+        const item = document.getElementById(btn.dataset.open);
+        if (item && !item.classList.contains('open')) {
+          const qb = item.querySelector('.qa-q');
+          if (qb) qb.click();
+        }
+      }
+      const target = document.querySelector(btn.dataset.target || '#karte');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      depth.value = btn.dataset.depth ? +btn.dataset.depth : Math.max(+depth.value, 40);
+      touched = true;
+      scrub();
+    });
+  });
+
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const setNav = () => {
+    const doc = document.documentElement;
+    let cur = null;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+      cur = secs[secs.length - 1];
+    } else {
+      const y = window.scrollY + 120;
+      secs.forEach(s => {
+        const top = s.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) cur = s;
+      });
+      if (!cur && secs.length) cur = secs[0];
+    }
+    links.forEach(a => a.classList.toggle('on', !!cur && a.getAttribute('href') === '#' + cur.id));
+  };
+  window.addEventListener('scroll', setNav, { passive: true });
+  setNav();
 })();
 </script>
 </body>
