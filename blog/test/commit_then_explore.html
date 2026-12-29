@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erst festlegen, dann wandern · Commit Then Explore · arXiv:2612.09047</title>
+<meta name="description" content="Interaktive Erklärung von Commit Then Explore: Warum Reasoning-Modelle ihre Antwort früh festlegen und danach weiter erkunden.">
+<style>
+:root{
+  --bg:#070a10;
+  --bg2:#0b111b;
+  --ink:#f5f1e6;
+  --muted:#aeb7c7;
+  --dim:#707c90;
+  --line:rgba(190,210,255,.13);
+  --glass:rgba(13,21,34,.72);
+  --amber:#ffb454;
+  --teal:#5eead4;
+  --rose:#fb7185;
+  --violet:#b79cff;
+  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 620px at 12% -8%,rgba(255,180,84,.12),transparent 60%),
+    radial-gradient(820px 620px at 88% 4%,rgba(94,234,212,.11),transparent 60%),
+    radial-gradient(1000px 800px at 50% 112%,rgba(183,156,255,.08),transparent 62%),
+    linear-gradient(180deg,#070a10 0%,#080d16 46%,#070a10 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.15;
+  background-image:radial-gradient(rgba(255,255,255,.35) .6px,transparent .8px);
+  background-size:38px 38px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 72%);
+  mask-image:linear-gradient(180deg,#000,transparent 72%);
+}
+a{color:var(--amber);text-decoration:none;border-bottom:1px solid rgba(255,180,84,.32)}
+a:hover{border-bottom-color:var(--amber)}
+::selection{background:rgba(94,234,212,.26);color:#fff}
+.progress{position:fixed;inset:0 0 auto 0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--amber),var(--teal),var(--violet));box-shadow:0 0 18px rgba(255,180,84,.45)}
+.nav{position:sticky;top:0;z-index:70;background:rgba(7,10,16,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-in{width:min(1140px,calc(100% - 36px));margin:0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;color:#eef2fa;font:650 .82rem var(--sans);white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--teal));box-shadow:0 0 12px rgba(255,180,84,.65)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{border:0;color:#94a1b6;font:600 .76rem var(--sans);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.nav-links a:hover,.nav-links a.on{color:#fff;background:rgba(255,255,255,.055)}
+.wrap{width:min(1140px,calc(100% - 36px));margin:0 auto}
+section[id]{scroll-margin-top:78px}
+.hero{position:relative;min-height:88vh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.92}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(7,10,16,.93) 34%,rgba(7,10,16,.36) 66%,rgba(7,10,16,.08) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:2;padding:clamp(64px,10vw,120px) 0 clamp(44px,7vw,78px);max-width:720px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:650 .7rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2.6s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.72)}}
+h1{font-family:var(--serif);font-weight:620;font-size:clamp(2.8rem,7.2vw,5.9rem);line-height:.97;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+h1 em{font-style:italic;background:linear-gradient(100deg,var(--amber),var(--teal) 48%,var(--violet) 96%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 9s ease-in-out infinite alternate}
+@keyframes shift{to{background-position:100% 0}}
+.lede{font-size:clamp(1rem,1.7vw,1.22rem);color:#c9d3e2;max-width:62ch;margin:0 0 22px;line-height:1.52}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font:600 .7rem var(--mono);color:#aeb8ca;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:7px 11px;border-radius:999px}
+.chip b{color:var(--amber);font-weight:700}
+.scroll-cue{display:inline-flex;align-items:center;gap:8px;margin-top:30px;color:#d8deea;font:600 .78rem var(--mono);letter-spacing:.06em;border:0}
+.scroll-cue span{display:inline-block;animation:down 1.8s ease-in-out infinite}
+@keyframes down{50%{transform:translateY(4px)}}
+section{padding:clamp(50px,7.5vw,92px) 0;border-top:1px solid rgba(160,190,255,.065)}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head .num{font:700 .76rem var(--mono);color:var(--amber);letter-spacing:.12em}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,4vw,3.15rem);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:24ch;text-wrap:balance}
+.sec-head h2 em{font-style:italic;color:var(--teal)}
+.kicker{font:650 .7rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+.prose{max-width:74ch;color:#cfd7e5;font-size:clamp(.98rem,1.35vw,1.06rem)}
+.prose p{margin:0 0 15px}
+.prose strong{color:#fff;font-weight:650}
+.prose em{color:#e9eef7}
+.insight{max-width:82ch;margin:22px 0;padding:17px 20px;border-left:3px solid var(--teal);border-radius:0 14px 14px 0;background:linear-gradient(120deg,rgba(94,234,212,.10),rgba(255,180,84,.045));color:#e7ecf5;font-size:1.02rem}
+.insight b{color:var(--teal)}
+.insight.amber{border-left-color:var(--amber);background:linear-gradient(120deg,rgba(255,180,84,.11),rgba(183,156,255,.04))}
+.insight.rose{border-left-color:var(--rose);background:linear-gradient(120deg,rgba(251,113,133,.11),rgba(255,180,84,.03))}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;background:linear-gradient(165deg,rgba(18,27,43,.72),rgba(9,14,24,.76))}
+.card .big{font-family:var(--serif);font-size:2.05rem;line-height:1;color:var(--amber);margin-bottom:7px}
+.card h3{margin:0 0 6px;font-size:.98rem;color:#f2f5fb}
+.card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.52}
+.lab{margin:24px 0 10px;border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2vw,20px);background:linear-gradient(165deg,rgba(14,22,36,.82),rgba(7,11,19,.88));box-shadow:0 30px 70px -45px rgba(0,0,0,.9)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;min-height:260px;border-radius:16px;overflow:hidden;border:1px solid rgba(160,190,255,.10);background:#08101a}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;right:12px;bottom:10px;font:600 .64rem var(--mono);color:#76869e;background:rgba(5,9,15,.58);border:1px solid rgba(255,255,255,.08);padding:5px 8px;border-radius:999px;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin-top:14px}
+.ctl{display:flex;flex-direction:column;gap:7px;min-width:170px}
+.ctl label,.ctl .lbl{font:650 .68rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#8493aa}
+.ctl .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ctl output{font:700 .72rem var(--mono);color:var(--amber)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:170px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--teal));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#f9fbff;border:3px solid var(--amber);box-shadow:0 0 14px rgba(255,180,84,.65);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f9fbff;border:3px solid var(--amber);cursor:pointer}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025)}
+.seg button{border:0;background:transparent;color:#98a6bb;font:650 .72rem var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+.seg button:hover{color:#fff}
+.seg button.on{color:#07111a;background:linear-gradient(120deg,var(--amber),#ffd089);box-shadow:0 6px 18px -8px rgba(255,180,84,.8)}
+.seg.teal button.on{background:linear-gradient(120deg,var(--teal),#a7f3d0)}
+.readout{font:600 .78rem/1.55 var(--mono);color:#b8c5d8;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;flex:1 1 260px;min-width:220px}
+.readout b{color:#fff}
+.readout .ok{color:var(--teal)} .readout .warn{color:var(--rose)} .readout .amber{color:var(--amber)}
+.note{font-size:.8rem;color:var(--dim);max-width:78ch;margin:11px 0 0}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.evidence{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.ev{border:1px solid var(--line);border-radius:16px;padding:15px;background:rgba(255,255,255,.025)}
+.ev .k{font:700 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.ev .v{font-family:var(--serif);font-size:1.55rem;line-height:1.08;color:#fff;margin-bottom:4px}
+.ev p{margin:0;color:var(--muted);font-size:.82rem}
+.mchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font:650 .68rem var(--mono);color:#93a2b8;background:rgba(255,255,255,.025);margin:3px 4px 0 0}
+.mchip i{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.monitor{margin-top:16px}
+.mchart{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:minmax(150px,1.1fr) 2.2fr 68px;gap:10px;align-items:center;padding:9px 10px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(255,255,255,.02)}
+.mrow .name{font:600 .78rem var(--sans);color:#dbe3ef}
+.mrow .bars{display:flex;flex-direction:column;gap:5px}
+.mbar{display:flex;align-items:center;gap:7px;font:600 .64rem var(--mono);color:#8493aa}
+.mtrack{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.mfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),#ffd089);width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mfill.net{background:linear-gradient(90deg,var(--teal),#a7f3d0)}
+.mrow .acc{font:700 .76rem var(--mono);color:var(--teal);text-align:right}
+.mlegend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font:600 .68rem var(--mono);color:#8796ad}
+.mlegend i{display:inline-block;width:18px;height:5px;border-radius:99px;background:var(--amber);margin-right:6px;vertical-align:middle}
+.mlegend i.net{background:var(--teal)}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.lim{border:1px solid rgba(190,210,255,.10);border-radius:15px;padding:14px 15px;background:rgba(255,255,255,.02)}
+.lim h4{margin:0 0 5px;font-size:.86rem;color:#e9eef7}
+.lim p{margin:0;color:var(--muted);font-size:.81rem;line-height:1.5}
+.anchor{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 0}
+.anchor .a{border:1px solid var(--line);border-radius:18px;padding:17px;background:linear-gradient(165deg,rgba(20,30,47,.72),rgba(8,13,22,.78))}
+.anchor .a .s{font:700 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.anchor .a p{margin:0;font-family:var(--serif);font-size:1.12rem;line-height:1.28;color:#f2f5fa}
+.footer{border-top:1px solid var(--line);padding:30px 0 46px;color:var(--dim);font-size:.76rem}
+.footer .frow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.footer a{color:#a9b6c9;border-bottom-color:rgba(255,255,255,.16)}
+@media(max-width:900px){
+  .hero::after{background:linear-gradient(180deg,rgba(7,10,16,.88),rgba(7,10,16,.64) 55%,rgba(7,10,16,.86))}
+  .hero-inner{max-width:100%}
+  .cards3{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .evidence{grid-template-columns:1fr}
+  .anchor{grid-template-columns:repeat(2,1fr)}
+  .limits{grid-template-columns:1fr}
+  .stage{aspect-ratio:4/3}
+}
+@media(max-width:600px){
+  .wrap,.nav-in{width:min(1140px,calc(100% - 24px))}
+  .nav-links a{padding:6px 8px;font-size:.7rem}
+  .anchor{grid-template-columns:1fr}
+  .mrow{grid-template-columns:1fr;gap:6px}
+  .mrow .acc{text-align:left}
+  .mbar{font-size:.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;scroll-behavior:auto!important}
+  #heroCanvas{opacity:.8}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><i></i>Commit · Explore</a>
+    <nav class="nav-links" aria-label="Abschnitte">
+      <a href="#bild">Bild</a>
+      <a href="#uhren">Uhren</a>
+      <a href="#stoeren">Stören</a>
+      <a href="#commit">Commit</a>
+      <a href="#training">Training</a>
+      <a href="#monitor">Monitor</a>
+      <a href="#grenzen">Grenzen</a>
+    </nav>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-inner">
+      <p class="eyebrow"><i></i> arXiv:2612.09047 · Reasoning-Modelle · Interaktiv</p>
+      <h1>Erst <em>festlegen</em>,<br>dann wandern.</h1>
+      <p class="lede">Reasoning-Modelle stabilisieren ihre innere Antwort früh — und erkunden danach weiter, ohne sie stark zu verändern. Eine visuelle Reise durch <strong>Commit Then Explore</strong>.</p>
+      <div class="chips">
+        <span class="chip"><b>10&nbsp;%</b> innere Stabilisierung</span>
+        <span class="chip"><b>18&nbsp;%</b> Antwort lesbar</span>
+        <span class="chip"><b>~70&nbsp;%</b> Verhaltenshorizont</span>
+        <span class="chip"><b>2–3×</b> früher stärker</span>
+      </div>
+      <a class="scroll-cue" href="#bild">Loslegen <span>↓</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="bild" class="wrap">
+  <div class="sec-head"><span class="num">01</span><h2>Das falsche Bild — und das <em>richtige</em></h2></div>
+  <div class="prose">
+    <p>Die übliche Vorstellung von Chain-of-Thought ist ein <strong>Trichter</strong>: Das Modell denkt immer länger, verfeinert, verwirft, konvergiert — und kommt am Ende zur Antwort. Die Zwischenschritte sehen aus wie ein Weg, der sich langsam verengt.</p>
+    <p>Das Paper findet fast das Gegenteil. Die <strong>innere Repräsentation</strong> wird früh stabil und die spätere Antwort ist früh aus ihr lesbar. Danach wird die Kette <strong>vielfältiger</strong>: mehr verschiedene Features, mehr Wechsel, mehr Erkundung. Der späte Teil ist nicht wirkungslos — aber er hat einen messbar kleineren kausalen Einfluss auf die Antwort als der frühe.</p>
+  </div>
+  <div class="insight">Nicht <b>Konvergenz über den ganzen Weg</b>. Sondern: <b>früh festlegen, dann erkunden.</b> Die Antwort wird früh lesbar; die späte Kette ist leiser, nicht tot.</div>
+
+  <div class="lab">
+    <div class="stage">
+      <canvas id="lab1" aria-label="Kurven über den Kettenfortschritt: Stabilität, Antwort-Probe und Feature-Wechsel"></canvas>
+      <span class="hint">Regler ziehen · Modell wechseln</span>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lbl">Modell</span>
+        <div class="seg" data-seg="model">
+          <button type="button" data-val="r1" class="on">R1-Distill-Qwen-7B</button>
+          <button type="button" data-val="base">Basis Qwen-2.5-7B</button>
+        </div>
+      </div>
+      <div class="ctl" style="flex:1 1 260px">
+        <div class="row"><label for="l1-progress">Kettenfortschritt</label><output id="l1-progress-out">18 %</output></div>
+        <input id="l1-progress" type="range" min="0" max="100" step="1" value="18">
+      </div>
+      <button class="btn" id="l1-play" type="button" style="border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e9eef7;padding:9px 14px;border-radius:999px;font:650 .74rem var(--sans);cursor:pointer">▶ Abspielen</button>
+      <div class="readout" id="l1-readout" data-readout></div>
+    </div>
+    <p class="note">Schematische Kurven; die Eckdaten (Median 10&nbsp;%, Probe 18&nbsp;%, Verhaltenshorizont ≈71&nbsp;%) stammen aus dem Paper. Die Basis zeigt kein Commit-Signal; ihre Antwort-Probe bleibt unter der 0,85-Schwelle.</p>
+  </div>
+</section>
+
+<section id="uhren" class="wrap">
+  <div class="sec-head"><span class="num">02</span><h2>Drei Uhren auf <em>derselben</em> Kette</h2></div>
+  <div class="prose">
+    <p>Das Paper misst nicht „das Denken“ direkt. Es misst drei verschiedene Dinge, die man leicht verwechselt. Sie laufen zu unterschiedlichen Zeitpunkten los — und genau daraus entsteht das Bild.</p>
+  </div>
+  <div class="cards3">
+    <div class="card">
+      <div class="big">10&nbsp;%</div>
+      <h3>Stabilität (label-frei)</h3>
+      <p>Wie ähnlich ist der aktuelle Zustand dem eigenen Endzustand dieser Kette? Der Cosinus-Detektor braucht keine Labels und feuert median bei 10&nbsp;%; 65&nbsp;% der Ketten vor 20&nbsp;%.</p>
+    </div>
+    <div class="card">
+      <div class="big">18&nbsp;%</div>
+      <h3>Antwort lesbar (Probe)</h3>
+      <p>Ein linearer Probe liest die spätere Antwort aus dem Residualstrom. Median 18&nbsp;%. Prompt allein: 12&nbsp;% auf GSM8K. Die Basis kommt nie über 0,85.</p>
+    </div>
+    <div class="card">
+      <div class="big">~70&nbsp;%</div>
+      <h3>Verhaltenshorizont (NLDD)</h3>
+      <p>Wenn man spätere Schritte resampelt, merkt man die Wirkung auf die Endantwort erst später — bei etwa 71&nbsp;% ± 9&nbsp;%. Das ist die Grenze für „späte Kette kann Verhalten noch kippen“.</p>
+    </div>
+  </div>
+  <div class="insight amber">Wichtig: „Commit“ ist ein <b>detektor-relativer Übergang</b>, keine unwiderrufliche Entscheidung. Das Paper zeigt das ausdrücklich: 14,1&nbsp;% der Ketten haben einen Rücksetzer nach dem Commit; manche Antworten kippen durch späte Eingriffe noch.</div>
+</section>
+
+<section id="stoeren" class="wrap">
+  <div class="sec-head"><span class="num">03</span><h2>Was passiert, wenn man <em>stört?</em></h2></div>
+  <div class="prose">
+    <p>Wenn die späte Kette weniger Einfluss hat, müsste man das durch Eingriffe sehen. Das Paper löscht gezielt die Top-10-Features aus dem Residualstrom — einmal <strong>vor</strong> dem Commit, einmal <strong>danach</strong>, und vergleicht mit Zufall. Ergebnis: Frühe Features verändern die Antwort deutlich stärker. Aber späte Features sind nicht inert.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="lab2" aria-label="Kette mit Eingriff vor oder nach dem Commit und Antwortbalken"></canvas>
+      <span class="hint">Eingriff wählen · Messung wählen</span>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lbl">Messung</span>
+        <div class="seg" data-seg="measure">
+          <button type="button" data-val="teacher" class="on">Lehrer-erzwungen (Δ log p)</button>
+          <button type="button" data-val="free">Frei regeneriert (Flip-Rate)</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl">Eingriff</span>
+        <div class="seg" data-seg="target">
+          <button type="button" data-val="pre">Vor Commit</button>
+          <button type="button" data-val="post" class="on">Nach Commit</button>
+          <button type="button" data-val="random">Zufall</button>
+          <button type="button" data-val="none">Keiner</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl">Benchmark</span>
+        <div class="seg" data-seg="bench">
+          <button type="button" data-val="gsm8k" class="on">GSM8K</button>
+          <button type="button" data-val="math">MATH</button>
+          <button type="button" data-val="gpqa">GPQA</button>
+        </div>
+      </div>
+      <div class="ctl" id="l2-mass-wrap">
+        <span class="lbl">Vergleich</span>
+        <div class="seg" data-seg="mass">
+          <button type="button" data-val="top" class="on">gleiche Feature-Zahl</button>
+          <button type="button" data-val="mass">gleiche Aktivierungsmasse</button>
+        </div>
+      </div>
+      <div class="readout" id="l2-readout" data-readout></div>
+    </div>
+    <p class="note">Lehrer-erzwungen: mittleres |Δ log p| der ursprünglichen Antwort (Tabelle 3). Frei regeneriert: Anteil der Ketten, in denen sich die Antwort flippt (Abschnitt 6). Die Kettenblöcke sind eine schematische Visualisierung, keine echten Token-Grenzen.</p>
+  </div>
+  <div class="insight">Die frühen Features tragen bei gleicher Anzahl <b>2,1–6,2×</b> mehr Wirkung auf log p; bei gleicher Aktivierungsmasse noch <b>1,5–4,6×</b>. Frei regeneriert flippt die Antwort in <b>48–61&nbsp;%</b> (früh) vs. <b>18–24&nbsp;%</b> (spät) vs. <b>6–9&nbsp;%</b> (Zufall).</div>
+</section>
+
+<section id="commit" class="wrap">
+  <div class="sec-head"><span class="num">04</span><h2>Commit ist ein <em>Übergang</em>, kein Urteil</h2></div>
+  <div class="two">
+    <div>
+      <div class="prose">
+        <p>Auf Ketten mit mindestens 10 Schritten feuert der Cosinus-Detektor auf <strong>100&nbsp;%</strong> der Ketten. Danach bleibt die Repräsentation in <strong>95,4&nbsp;%</strong> der Schritte im Commit-Band; <strong>85,9&nbsp;%</strong> der Ketten haben keinen Zwei-Schritt-Absturz unter die Schwelle. Aber <strong>14,1&nbsp;%</strong> zeigen eine Umkehr.</p>
+        <p>Und der Zeitpunkt ist selbst ein Signal: <strong>Sehr frühe Commits sind überdurchschnittlich oft falsch.</strong> Ketten, die vor 5&nbsp;% committen, sind zu 30,6&nbsp;% korrekt; Ketten zwischen 20 und 40&nbsp;% zu 50,0&nbsp;%; spätere zu 55,3&nbsp;%. Die Korrelation ist moderat (Spearman ρ = 0,21), aber der Zusammenhang ist sichtbar: Ein früher Commit auf einer schweren Aufgabe ist ein Warnsignal für eine vorschnelle Antwort.</p>
+      </div>
+      <div class="insight rose">„Früh lesbar“ heißt nicht „unveränderlich“. Es heißt: <b>Die Zielmarke steht früh — und der Weg danach ist lauter, aber schwächer gekoppelt.</b></div>
+    </div>
+    <div class="evidence">
+      <div class="ev"><div class="k">Vor 5&nbsp;%</div><div class="v">30,6&nbsp;%</div><p>korrekt · n = 108 · sehr frühe Commits</p></div>
+      <div class="ev"><div class="k">20–40&nbsp;%</div><div class="v">50,0&nbsp;%</div><p>korrekt · n = 142 · mitten im Feld</p></div>
+      <div class="ev"><div class="k">Später</div><div class="v">55,3&nbsp;%</div><p>korrekt · n = 94 · späte Commits</p></div>
+      <div class="ev"><div class="k">Stabilität</div><div class="v">95,4&nbsp;%</div><p>der Post-Commit-Schritte bleiben im Band (n = 516, ≥10 Schritte)</p></div>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="lab3" aria-label="Wahrscheinlichkeit korrekt versus Commit-Position mit Histogramm"></canvas>
+      <span class="hint">Commit-Position schieben</span>
+    </div>
+    <div class="controls">
+      <div class="ctl" style="flex:1 1 300px">
+        <div class="row"><label for="l3-pos">Commit-Position</label><output id="l3-pos-out">30 %</output></div>
+        <input id="l3-pos" type="range" min="0" max="80" step="1" value="30">
+      </div>
+      <div class="readout" id="l3-readout" data-readout></div>
+    </div>
+    <p class="note">Die Kurve interpoliert die drei Ankerwerte aus dem Paper (vor 5&nbsp;%: 30,6&nbsp;%, 20–40&nbsp;%: 50,0&nbsp;%, später: 55,3&nbsp;%). Das Histogramm ist eine schematische Verteilung mit Median 10&nbsp;% und 65&nbsp;% vor 20&nbsp;% (Abb. 3).</p>
+  </div>
+</section>
+
+<section id="training" class="wrap">
+  <div class="sec-head"><span class="num">05</span><h2>Woher kommt das Muster? <em>Belohnung am Ende</em></h2></div>
+  <div class="two">
+    <div>
+      <div class="prose">
+        <p>Die Reasoning-Modelle hier werden mit <strong>terminale Reward</strong>-Verstärkung trainiert (RLVR): loben oder tadeln nur die Endantwort, nicht die einzelnen Schritte. Unter dieser Bedingung ist der Gradient an frühen Schritten stärker mit dem Ergebnis gekoppelt; späte Schritte tragen mehr Varianz, aber weniger erwartetes Signal. Das ist die <em>Credit-Assignment</em>-Erklärung des Papers.</p>
+        <p>Die Empirie passt dazu: R1 zeigt das Signal, die Basis nicht. Innerhalb eines RLVR-Laufs (Open-Reasoner-Zero) wird es stärker und früher: von Schritt 150 (Commit 31&nbsp;%, Drop −0,032) zum Ende (12–14&nbsp;%, −0,065 bis −0,071). Ein reiner SFT-Kontrolllauf (OpenThinker-7B) zeigt es nicht vollständig (Drop −0,012, KI [−0,031, 0,007], Commit &gt;60&nbsp;%).</p>
+      </div>
+      <div class="insight amber">Der Reward ist am <b>Ende</b> — aber der stärkste Lernimpuls entsteht dort, wo der Ausgang <b>gemischt</b> ist (p ≈ 0,5). Darauf basiert ein Vorhersagemodell, das auf QwQ mit <b>r = 0,96</b> hält.</div>
+    </div>
+    <div class="lab" style="margin-top:0">
+      <div class="stage">
+        <canvas id="lab4" aria-label="Kurve der Reward-Varianz über der Modellgenauigkeit"></canvas>
+        <span class="hint">Genauigkeit schieben</span>
+      </div>
+      <div class="controls">
+        <div class="ctl" style="flex:1 1 240px">
+          <div class="row"><label for="l4-p">Genauigkeit p auf der Aufgabe</label><output id="l4-p-out">0,50</output></div>
+          <input id="l4-p" type="range" min="0.05" max="0.95" step="0.01" value="0.5">
+        </div>
+        <div class="readout" id="l4-readout" data-readout></div>
+      </div>
+      <p class="note">y = √(p·(1−p)): die Varianz des binären End-Rewards. Schematiche Veranschaulichung des Credit-Assignment-Arguments; die Held-out-Prüfung des Papers validiert eine Rangordnung, nicht die lineare Form.</p>
+    </div>
+  </div>
+</section>
+
+<section id="monitor" class="wrap">
+  <div class="sec-head"><span class="num">06</span><h2>Was du damit <em>anfangen</em> kannst</h2></div>
+  <div class="prose">
+    <p>Wenn die Antwort früh lesbar ist, kann man früher aufhören — oder genauer hinschauen. Das Paper baut einen <strong>Reasoning Monitor</strong> aus sechs internen Signalen (Probe-Konfidenz, Explorationsstatistiken, u. a.). Er spart Tokens, ist aber auf Netto-FLOPs nicht besser als ein einfacher gelernter Truncation-Klassifikator, weil SAE und Probe etwa 10&nbsp;% Overhead kosten. Ehrlich ist: Der Gewinn ist die <em>Interpretierbarkeit</em> und die Einsicht, nicht ein neuer Rekord.</p>
+    <p>Für Monitoring heißt die praktische Konsequenz: Wer nur den späten Text prüft, prüft die weniger gekoppelte Rechnung. Ein früher Decodability-Check und ein Blick auf <strong>vorschnelle Commits</strong> sind sinnvoller.</p>
+  </div>
+  <div class="lab monitor">
+    <div class="controls" style="margin-top:0">
+      <div class="ctl">
+        <span class="lbl">Benchmark</span>
+        <div class="seg" data-seg="mbench">
+          <button type="button" data-val="gsm8k" class="on">GSM8K</button>
+          <button type="button" data-val="math">MATH</button>
+          <button type="button" data-val="gpqa">GPQA</button>
+        </div>
+      </div>
+      <p class="note" style="margin:0;flex:1 1 300px">Gesparte Tokens (amber) vs. Netto-FLOPs (mint) in Prozent; rechts die erhaltene Genauigkeit. Werte aus Tabelle 5.</p>
+    </div>
+    <div class="mlegend"><span><i></i>Tokens gespart</span><span><i class="net"></i>Netto-FLOPs gespart</span></div>
+    <div class="mchart" id="mchart"></div>
+    <p class="note" id="mnote"></p>
+  </div>
+</section>
+
+<section id="grenzen" class="wrap">
+  <div class="sec-head"><span class="num">07</span><h2>Grenzen — was das Paper <em>nicht</em> sagt</h2></div>
+  <div class="prose">
+    <p>Gerade weil die Idee so einleuchtend ist, muss man ihre Kanten kennen. Das Paper ist hier selbst sehr diszipliniert.</p>
+  </div>
+  <div class="limits">
+    <div class="lim"><h4>Detektor-abhängig</h4><p>Die Zeitpunkte hängen von Schwellen ab (Cosinus 0,70; Probe 0,85). Es sind detektor-relative Beschreibungen, keine Naturkonstanten.</p></div>
+    <div class="lim"><h4>Auflösung der Probe</h4><p>Bei Zahlen wird nur ein Antwort-Bucket (512 häufige Tokens + „other“) vorhergesagt, nicht die exakte Zahl. GPQA mit exakten Optionen zeigt aber dieselbe Zeit.</p></div>
+    <div class="lim"><h4>Modelle bis 32B</h4><p>Lineare Probes könnten nichtlineare Commits übersehen (der Cosinus-Detektor fängt das teilweise auf). Untersucht sind offene Modelle bis 32B.</p></div>
+    <div class="lim"><h4>Kausalität über Familien</h4><p>R1 vs. Basis ist korrelativ; verschiedene Trainingsdaten und Rezepte. Der Within-Run-Beleg kommt aus zwei Checkpoints eines Laufs; der SFT-Kanal bleibt offen (R1-Distill positiv, OpenThinker null).</p></div>
+    <div class="lim"><h4>Credit-Assignment</h4><p>Nimmt Decodability als Prämisse; die Held-out-Tests validieren eine Rangordnung, nicht die lineare Form. Der Monitor ist auf Netto-FLOPs kein besserer Adaptive-Compute-Verfahren.</p></div>
+    <div class="lim"><h4>Domänen</h4><p>Die Commit-Signatur generalisiert auf Code und allgemeines Reasoning; Probe, Ablation und Diversifikation wurden nur auf Mathe/Wissenschaft getestet.</p></div>
+  </div>
+</section>
+
+<section id="anker" class="wrap">
+  <div class="sec-head"><span class="num">08</span><h2>Mentaler <em>Anker</em></h2></div>
+  <div class="prose"><p>Wenn du nur vier Dinge mitnimmst, dann diese.</p></div>
+  <div class="anchor">
+    <div class="a"><div class="s">1 · Bild</div><p>Das Modell legt nicht den ganzen Weg konvergierend zurück. Es <strong>legt früh fest</strong> und <strong>wandert danach</strong>.</p></div>
+    <div class="a"><div class="s">2 · Zahl</div><p>Innere Stabilität bei <strong>10&nbsp;%</strong>, Antwort lesbar bei <strong>18&nbsp;%</strong>, Verhaltenshorizont bei <strong>~70&nbsp;%</strong>.</p></div>
+    <div class="a"><div class="s">3 · Kausalität</div><p>Frühe Features sind <strong>2–3×</strong> häufiger Antwort-entscheidend. Späte sind <strong>leiser, nicht tot</strong>.</p></div>
+    <div class="a"><div class="s">4 · Nutzen</div><p>Prüfe <strong>früh</strong>, nicht nur spät. Ein sehr früher Commit ist ein <strong>Warnsignal</strong> für eine vorschnelle Antwort.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap frow">
+    <span>Didaktische Rekonstruktion zu Ben Jenkins &amp; Mihaela Cardei, „Commit Then Explore“ · <a href="https://arxiv.org/abs/2612.09047" target="_blank" rel="noopener">arXiv:2612.09047</a> · Florida Atlantic University · 2026</span>
+    <span>Alle Zahlen aus dem Paper; Kurven und Kettenbilder sind schematische Labore.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
+  const smooth = t => { t = clamp(t); return t*t*(3-2*t); };
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const fmt = (x, d=2) => x.toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+
+  function fit(canvas){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect();
+    const w = Math.max(320, r.width);
+    const h = Math.max(220, r.height);
+    const bw = Math.round(w*dpr), bh = Math.round(h*dpr);
+    if(canvas.width !== bw || canvas.height !== bh){ canvas.width = bw; canvas.height = bh; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx, w, h};
+  }
+  function line(ctx, pts, color, width=2, dash=null){
+    ctx.save(); ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineJoin='round'; ctx.lineCap='round';
+    if(dash) ctx.setLineDash(dash);
+    pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.stroke(); ctx.restore();
+  }
+  function dot(ctx,x,y,r,color,glow=null){
+    if(glow){ ctx.save(); ctx.shadowColor=glow; ctx.shadowBlur=14; }
+    ctx.beginPath(); ctx.fillStyle=color; ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    if(glow) ctx.restore();
+  }
+  function text(ctx, str, x, y, opt={}){
+    ctx.save(); ctx.font = opt.font || '600 11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = opt.color || '#9aa9bf'; ctx.textAlign = opt.align || 'left'; ctx.textBaseline = opt.baseline || 'alphabetic';
+    ctx.fillText(str, x, y); ctx.restore();
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath();
+  }
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Hero ---------- */
+  const hero = $('#heroCanvas');
+  const heroSeed = (() => { let s=1234567; return () => (s = (s*1664525+1013904223)>>>0, s/4294967296); })();
+  const heroBranches = Array.from({length: 10}, (_,i)=>({ t0: 0.18 + heroSeed()*0.62, amp:(heroSeed()-0.5)*0.34, freq:1.5+heroSeed()*2.2, phase:heroSeed()*6.28, len:0.12+heroSeed()*0.35 }));
+  function drawHero(time=0){
+    const {ctx,w,h} = fit(hero);
+    ctx.clearRect(0,0,w,h);
+    const padL = Math.max(10, w*0.06), padR = Math.max(10, w*0.04), baseY = h*0.56, amp = h*0.19;
+    // faint grid
+    ctx.save(); ctx.strokeStyle='rgba(160,190,255,.055)'; ctx.lineWidth=1;
+    for(let i=0;i<=10;i++){ const x=lerp(padL,w-padR,i/10); ctx.beginPath(); ctx.moveTo(x,h*0.12); ctx.lineTo(x,h*0.86); ctx.stroke(); }
+    for(let j=0;j<=5;j++){ const y=lerp(h*0.16,h*0.82,j/5); ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke(); }
+    ctx.restore();
+    const X = t => lerp(padL, w-padR, t);
+    const mainY = t => baseY + Math.sin(t*7.2)*amp*0.16*(1-smooth(clamp((t-0.10)/0.22))) + Math.sin(t*3.1+1.1)*amp*0.05;
+    // exploration branches
+    heroBranches.forEach((b,idx)=>{
+      const life = clamp((time*0.045 + idx*0.11) % 1.6 / 1.1);
+      const pts=[]; const endT = Math.min(1, b.t0+b.len);
+      for(let i=0;i<=50;i++){
+        const u=i/50, t=lerp(b.t0,endT,u);
+        const env = Math.sin(Math.PI*u);
+        const y = mainY(b.t0) + b.amp*amp*env*Math.sin(u*b.freq*6.28+b.phase) + (u*0.10*amp*(b.amp>0?1:-1));
+        pts.push([X(t), y]);
+      }
+      const alpha = 0.10 + 0.18*Math.sin(Math.PI*life);
+      line(ctx, pts, `rgba(94,234,212,${alpha})`, 1.2);
+    });
+    // main path: pre-commit converges toward target, post-commit keeps small wobble around it
+    const pts=[]; for(let i=0;i<=180;i++){ const t=i/180; pts.push([X(t), mainY(t)]); }
+    const grad = ctx.createLinearGradient(X(0),0,X(1),0);
+    grad.addColorStop(0,'rgba(251,113,133,.7)'); grad.addColorStop(.18,'rgba(255,180,84,.95)'); grad.addColorStop(.7,'rgba(94,234,212,.85)'); grad.addColorStop(1,'rgba(183,156,255,.55)');
+    ctx.save(); ctx.strokeStyle=grad; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.restore();
+    // target lock
+    const tx=X(0.18), ty=mainY(0.18);
+    ctx.save(); ctx.strokeStyle='rgba(255,180,84,.8)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(tx,ty,9,0,6.28); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx,ty,3.2,0,6.28); ctx.fillStyle='#ffb454'; ctx.fill(); ctx.restore();
+    // markers
+    [[0.10,'10% stabil','#ffb454'],[0.18,'18% lesbar','#ffb454'],[0.70,'~70% Horizont','#5eead4']].forEach(([t,label,col],i)=>{
+      const x=X(t); ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(x,h*0.13); ctx.lineTo(x,h*0.86); ctx.stroke(); ctx.restore();
+      text(ctx,label,x+6,h*0.155+(i%2)*13,{font:'600 10px ui-monospace, monospace',color:col});
+    });
+    // moving pulse
+    const p = ((time*0.000075) % 1);
+    const px=X(p), py=mainY(p);
+    ctx.save(); const g=ctx.createRadialGradient(px,py,0,px,py,24); g.addColorStop(0,'rgba(255,245,220,.95)'); g.addColorStop(.25,'rgba(255,180,84,.5)'); g.addColorStop(1,'rgba(255,180,84,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,24,0,6.28); ctx.fill(); ctx.restore();
+    dot(ctx,px,py,3.2,'#fff7e6','rgba(255,180,84,.9)');
+    // labels bottom
+    text(ctx,'0%',padL,h*0.92,{font:'600 10px ui-monospace, monospace',color:'#6f7d92'});
+    text(ctx,'100%',w-padR,h*0.92,{font:'600 10px ui-monospace, monospace',color:'#6f7d92',align:'right'});
+  }
+  if(!reduce){ let heroT=0; function heroLoop(ms){ drawHero(ms||0); requestAnimationFrame(heroLoop); } requestAnimationFrame(heroLoop); }
+  else drawHero(0);
+
+  /* ---------- Lab 1 ---------- */
+  const l1 = {model:'r1', progress:18};
+  const l1Canvas = $('#lab1');
+  const l1Out = $('#l1-progress-out');
+  const l1Read = $('#l1-readout');
+  function r1Curves(x){
+    const stab = clamp(0.24 + 0.70*smooth(clamp(x/14)) + 0.02*smooth(clamp((x-14)/35)));
+    const probe = clamp(0.96*smooth(clamp((x-2)/20)));
+    const turn = x<=70 ? 0.12 + 0.45*smooth(x/70) : 0.57 - 0.14*smooth((x-70)/30);
+    return {stab, probe, turn:clamp(turn)};
+  }
+  function baseCurves(x){
+    return {
+      stab: clamp(0.46 + 0.025*Math.sin(x/13)),
+      probe: clamp(0.05 + 0.33*smooth(x/100) + 0.015*Math.sin(x/8)),
+      turn: clamp(0.14 + 0.04*smooth(x/100))
+    };
+  }
+  function drawLab1(){
+    const {ctx,w,h} = fit(l1Canvas);
+    ctx.clearRect(0,0,w,h);
+    const L=54,R=26,T=46,B=44, pw=w-L-R, ph=h-T-B;
+    const X=x=>L+pw*x/100, Y=v=>T+ph*(1-v);
+    // grid
+    ctx.save(); ctx.strokeStyle='rgba(160,190,255,.075)'; ctx.lineWidth=1; ctx.font='600 10px ui-monospace, monospace'; ctx.fillStyle='#6f7d92';
+    for(let x=0;x<=100;x+=20){ ctx.beginPath(); ctx.moveTo(X(x),T); ctx.lineTo(X(x),T+ph); ctx.stroke(); ctx.fillText(x+'%',X(x),T+ph+18); }
+    for(let v=0;v<=1.001;v+=.25){ ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(L+pw,Y(v)); ctx.stroke(); ctx.fillText(fmt(v,1),L-10,Y(v)+3); }
+    ctx.restore();
+    const isR1 = l1.model==='r1';
+    // commit band
+    if(isR1){
+      ctx.save(); ctx.fillStyle='rgba(94,234,212,.045)'; ctx.fillRect(X(18),T,X(70)-X(18),ph); ctx.restore();
+      [10,18,70].forEach((t,i)=>{
+        ctx.save(); ctx.setLineDash([3,5]); ctx.strokeStyle = i===2 ? 'rgba(94,234,212,.45)' : 'rgba(255,180,84,.42)'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(X(t),T); ctx.lineTo(X(t),T+ph); ctx.stroke(); ctx.restore();
+        text(ctx, i===0?'10%':i===1?'18%':'~70%', X(t)+5, T+13, {font:'600 10px ui-monospace, monospace', color: i===2?'#5eead4':'#ffb454'});
+      });
+    }
+    const curves = isR1 ? r1Curves : baseCurves;
+    const colors = {stab:'#ffb454', probe:'#5eead4', turn:'#fb7185'};
+    ['turn','stab','probe'].forEach(key=>{
+      const pts=[]; for(let i=0;i<=200;i++){ const x=i/2; pts.push([X(x), Y(curves(x)[key])]); }
+      line(ctx, pts, colors[key], key==='probe'?2.3:2, key==='turn'?[5,4]:null);
+    });
+    // threshold line for probe
+    if(isR1){ ctx.save(); ctx.setLineDash([2,5]); ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(L,Y(.85)); ctx.lineTo(L+pw,Y(.85)); ctx.stroke(); ctx.restore(); text(ctx,'Probe-Schwelle 0,85',L+pw-4,Y(.85)-6,{font:'600 9px ui-monospace, monospace',color:'#8998ae',align:'right'}); }
+    // cursor
+    const x=l1.progress, c=curves(x);
+    ctx.save(); ctx.strokeStyle='rgba(255,255,255,.30)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(x),T); ctx.lineTo(X(x),T+ph); ctx.stroke(); ctx.restore();
+    dot(ctx,X(x),Y(c.stab),4,colors.stab,'rgba(255,180,84,.8)');
+    dot(ctx,X(x),Y(c.probe),4,colors.probe,'rgba(94,234,212,.8)');
+    dot(ctx,X(x),Y(c.turn),4,colors.turn,'rgba(251,113,133,.7)');
+    // legend
+    const leg=[['Stabilität (Cosinus)',colors.stab],['Antwort-Probe',colors.probe],['Feature-Wechsel (Turnover)',colors.turn]];
+    let lx=L;
+    leg.forEach(([lab,col])=>{ dot(ctx,lx,T-24,3.2,col); text(ctx,lab,lx+9,T-21,{font:'600 10px ui-sans-serif, system-ui, sans-serif',color:'#9fadc2'}); lx+=ctx.measureText(lab).width+44; });
+    // mode label
+    text(ctx, isR1 ? 'R1-Distill · Commit-then-Explore' : 'Basis · kein Commit-Signal', L+pw, T-24, {font:'700 10px ui-monospace, monospace', color:isR1?'#5eead4':'#fb7185', align:'right'});
+    // readout
+    let phase = '', cls='ok';
+    if(!isR1){ phase='kein Commit detektiert'; cls='warn'; }
+    else if(x<10){ phase='früh: noch nicht stabil'; cls='amber'; }
+    else if(x<18){ phase='stabilisiert'; cls='amber'; }
+    else if(x<70){ phase='Commit-then-Explore'; cls='ok'; }
+    else { phase='Verhaltenshorizont'; cls='ok'; }
+    l1Read.innerHTML = `<b>${l1.model==='r1'?'R1-Distill-Qwen-7B':'Basis Qwen-2.5-7B'}</b> bei <b>${x}&nbsp;%</b><br>Stabilität <b>${fmt(c.stab)}</b> · Antwort-Probe <b>${fmt(c.probe)}</b> · Turnover <b>${fmt(c.turn)}</b><br><span class="${cls}">${phase}</span>`;
+  }
+  $$('[data-seg="model"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="model"] button').forEach(x=>x.classList.toggle('on', x===b));
+    l1.model=b.dataset.val; drawLab1();
+  }));
+  const l1Slider=$('#l1-progress');
+  l1Slider.addEventListener('input',()=>{ l1.progress=+l1Slider.value; l1Out.textContent=l1.progress+' %'; drawLab1(); });
+  let l1Play=false, l1Start=0;
+  $('#l1-play').addEventListener('click',()=>{
+    if(l1Play){ l1Play=false; $('#l1-play').textContent='▶ Abspielen'; return; }
+    l1Play=true; l1Start=performance.now(); $('#l1-play').textContent='⏸ Pause';
+    function step(ts){
+      if(!l1Play) return;
+      const u=(ts-l1Start)/5200; const p=clamp(u);
+      l1.progress=Math.round(p*100); l1Slider.value=l1.progress; l1Out.textContent=l1.progress+' %'; drawLab1();
+      if(p>=1){ l1Play=false; $('#l1-play').textContent='▶ Abspielen'; return; }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  /* ---------- Lab 2 ---------- */
+  const l2 = {measure:'teacher', target:'post', bench:'gsm8k', mass:'top'};
+  const l2Canvas=$('#lab2'), l2Read=$('#l2-readout');
+  const T = {
+    gsm8k:{label:'GSM8K', post:0.44, preTop:0.91, preMass:0.67, ratioTop:2.1, ratioMass:1.5},
+    math:{label:'MATH', post:0.18, preTop:1.12, preMass:0.82, ratioTop:6.2, ratioMass:4.6},
+    gpqa:{label:'GPQA', post:0.40, preTop:0.96, preMass:0.71, ratioTop:2.4, ratioMass:1.8}
+  };
+  function l2Value(){
+    if(l2.target==='none') return 0;
+    if(l2.measure==='teacher'){
+      const d=T[l2.bench];
+      if(l2.target==='post') return d.post;
+      if(l2.target==='pre') return l2.mass==='mass' ? d.preMass : d.preTop;
+      return 0.005;
+    } else {
+      if(l2.target==='pre') return 0.545;
+      if(l2.target==='post') return 0.21;
+      return 0.075;
+    }
+  }
+  function drawLab2(){
+    const {ctx,w,h}=fit(l2Canvas); ctx.clearRect(0,0,w,h);
+    const narrow = w < 620;
+    const L=narrow?18:28, R=narrow?18:28, Tp=narrow?42:48, B=52;
+    // chain blocks
+    const n=narrow?18:30, gap=narrow?3:4, padX=L;
+    const answerW=narrow?96:124;
+    const chainW=Math.max(60,w-L-R-answerW-16), bw=Math.max(2,(chainW-(n-1)*gap)/n);
+    const commitN=Math.max(2,Math.round(n*0.18));
+    const y=narrow?72:78, bh=Math.min(74,h*0.25);
+    text(ctx,'Kette (schematisch)',L,Tp-18,{font:'700 11px ui-monospace, monospace',color:'#8e9db3'});
+    for(let i=0;i<n;i++){
+      const x=padX+i*(bw+gap);
+      let fill = i<commitN ? 'rgba(255,180,84,.32)' : 'rgba(94,234,212,.22)';
+      let stroke = i<commitN ? 'rgba(255,180,84,.55)' : 'rgba(94,234,212,.42)';
+      if(l2.target==='pre' && i<commitN){ fill='rgba(251,113,133,.42)'; stroke='rgba(251,113,133,.95)'; }
+      if(l2.target==='post' && i>=commitN){ fill='rgba(251,113,133,.38)'; stroke='rgba(251,113,133,.9)'; }
+      if(l2.target==='random' && i%5===2){ fill='rgba(251,113,133,.3)'; stroke='rgba(251,113,133,.75)'; }
+      roundRect(ctx,x,y,bw,bh,3); ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke();
+    }
+    // commit marker
+    const cx=padX+commitN*(bw+gap)-gap/2;
+    ctx.save(); ctx.strokeStyle='rgba(255,180,84,.8)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(cx,y-14); ctx.lineTo(cx,y+bh+20); ctx.stroke(); ctx.restore();
+    text(ctx,'Commit ≈18%',cx, y-20, {font:'700 10px ui-monospace, monospace',color:'#ffb454',align:'center'});
+    text(ctx,'vorher',padX, y+bh+18, {font:'600 10px ui-monospace, monospace',color:'#ffb454'});
+    text(ctx,'nachher',padX+commitN*(bw+gap)+4, y+bh+18, {font:'600 10px ui-monospace, monospace',color:'#5eead4'});
+    // arrows to answer
+    const answerX = w-R-answerW, answerY = y+bh/2;
+    for(let i=0;i<n;i++){
+      const x=padX+i*(bw+gap)+bw/2;
+      let a = i<commitN ? .25 : .12, col = i<commitN ? 'rgba(255,180,84,.5)' : 'rgba(94,234,212,.32)';
+      if(l2.target==='pre' && i<commitN){ a=.72; col='rgba(251,113,133,.7)'; }
+      if(l2.target==='post' && i>=commitN){ a=.5; col='rgba(251,113,133,.6)'; }
+      if(l2.target==='random' && i%5===2){ a=.45; col='rgba(251,113,133,.55)'; }
+      if(l2.target==='none'){ a=.2; col='rgba(160,180,210,.22)'; }
+      ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle=col; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,y+bh+4); ctx.quadraticCurveTo(x+(answerX-x)*0.55,y+bh+40,answerX-8,answerY); ctx.stroke(); ctx.restore();
+    }
+    // answer card
+    const val=l2Value();
+    roundRect(ctx,answerX-8,answerY-42,118,84,12); ctx.fillStyle='rgba(255,255,255,.035)'; ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.stroke();
+    text(ctx,'Antwort',answerX+2,answerY-22,{font:'600 10px ui-monospace, monospace',color:'#8d9bb0'});
+    text(ctx,'42',answerX+2,answerY+4,{font:'700 25px ui-serif, Georgia, serif',color:'#fff'});
+    // damage bar
+    const barX=answerX+2, barY=answerY+22, barW=94, barH=6;
+    roundRect(ctx,barX,barY,barW,barH,99); ctx.fillStyle='rgba(255,255,255,.09)'; ctx.fill();
+    const frac = l2.measure==='teacher' ? clamp(val/1.3) : clamp(val/1);
+    roundRect(ctx,barX,barY,Math.max(3,barW*frac),barH,99); ctx.fillStyle= l2.measure==='teacher' ? '#fb7185' : '#ffb454'; ctx.fill();
+    text(ctx, l2.measure==='teacher' ? 'Δ log p' : 'Flip-Rate', answerX+2, barY+20, {font:'600 9px ui-monospace, monospace',color:'#7e8ca1'});
+    // title labels
+    text(ctx, l2.measure==='teacher' ? 'Lehrer-erzwungen: Wirkung auf die Antwort-Wahrscheinlichkeit' : 'Frei regeneriert: Wie oft kippt die Antwort?', L, 26, {font:'700 11px ui-sans-serif, system-ui, sans-serif',color:'#dfe6f0'});
+    // readout
+    const d=T[l2.bench];
+    if(l2.measure==='teacher'){
+      let name = l2.target==='pre' ? 'Vor Commit' : l2.target==='post' ? 'Nach Commit' : l2.target==='random' ? 'Zufall' : 'Kein Eingriff';
+      let detail = l2.target==='none' ? 'keine Ablation' : l2.target==='pre' ? (l2.mass==='mass' ? `gleiche Masse · ${fmt(d.preMass)} nats` : `Top-k · ${fmt(d.preTop)} nats`) : l2.target==='post' ? `Top-k · ${fmt(d.post)} nats` : 'k = 10 zufällige Features · ≈0 nats';
+      let ratio = l2.target==='pre' ? (l2.mass==='mass' ? `${fmt(d.ratioMass,1)}×` : `${fmt(d.ratioTop,1)}×`) : l2.target==='post' ? '1× (Referenz)' : '—';
+      l2Read.innerHTML = `<b>${name}</b> · ${d.label}<br>${detail}<br>Verhältnis vor/nach: <b class="amber">${ratio}</b><br><span class="ok">Späte Features: kleiner, aber nicht null.</span>`;
+    } else {
+      let name = l2.target==='pre' ? 'Vor Commit' : l2.target==='post' ? 'Nach Commit' : l2.target==='random' ? 'Zufall' : 'Kein Eingriff';
+      let rng = l2.target==='none' ? '0 %' : l2.target==='pre' ? '48–61 %' : l2.target==='post' ? '18–24 %' : '6–9 %';
+      l2Read.innerHTML = `<b>${name}</b> · frei regeneriert<br>Antwort flippt in <b class="amber">${rng}</b> der Ketten<br><span class="ok">auch nach dem Commit bleibt ein Rest-Einfluss</span>`;
+    }
+  }
+  function wireSeg(name, key, cb){
+    $$(`[data-seg="${name}"] button`).forEach(b=>b.addEventListener('click',()=>{
+      $$(`[data-seg="${name}"] button`).forEach(x=>x.classList.toggle('on', x===b));
+      l2[key]=b.dataset.val; cb && cb(); drawLab2();
+    }));
+  }
+  wireSeg('measure','measure'); wireSeg('target','target'); wireSeg('bench','bench'); wireSeg('mass','mass');
+
+  /* ---------- Lab 3 ---------- */
+  const l3Canvas=$('#lab3'), l3Read=$('#l3-readout'), l3Slider=$('#l3-pos'), l3Out=$('#l3-pos-out');
+  const anchors=[[5,0.306],[30,0.50],[55,0.553],[80,0.553]];
+  function pCorrect(x){
+    if(x<=anchors[0][0]) return anchors[0][1];
+    for(let i=0;i<anchors.length-1;i++){
+      const [x0,y0]=anchors[i], [x1,y1]=anchors[i+1];
+      if(x<=x1){ const u=(x-x0)/(x1-x0); return lerp(y0,y1,smooth(u)); }
+    }
+    return anchors[anchors.length-1][1];
+  }
+  function drawLab3(){
+    const {ctx,w,h}=fit(l3Canvas); ctx.clearRect(0,0,w,h);
+    const L=58,R=28,T=42,B=58, pw=w-L-R, ph=h-T-B-74;
+    const X=x=>L+pw*x/100, Y=v=>T+ph*(1-v);
+    ctx.save(); ctx.strokeStyle='rgba(160,190,255,.08)'; ctx.font='600 10px ui-monospace, monospace'; ctx.fillStyle='#6f7d92';
+    for(let x=0;x<=100;x+=20){ ctx.beginPath(); ctx.moveTo(X(x),T); ctx.lineTo(X(x),T+ph); ctx.stroke(); ctx.fillText(x+'%',X(x),T+ph+17); }
+    for(let v=0;v<=1.001;v+=.25){ ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(L+pw,Y(v)); ctx.stroke(); ctx.fillText(Math.round(v*100)+'%',L-10,Y(v)+3); }
+    ctx.restore();
+    text(ctx,'P(korrekt)',L-10,T-12,{font:'700 10px ui-monospace, monospace',color:'#8e9db3'});
+    text(ctx,'Commit-Position (% der Kette)',L+pw,T+ph+38,{font:'700 10px ui-monospace, monospace',color:'#8e9db3',align:'right'});
+    // zones
+    ctx.save(); ctx.fillStyle='rgba(251,113,133,.07)'; ctx.fillRect(X(0),T,X(5)-X(0),ph); ctx.fillStyle='rgba(94,234,212,.05)'; ctx.fillRect(X(20),T,X(40)-X(20),ph); ctx.restore();
+    text(ctx,'sehr früh',X(2)+4,T+16,{font:'600 9px ui-monospace, monospace',color:'#fb7185'});
+    text(ctx,'solide',X(22)+4,T+16,{font:'600 9px ui-monospace, monospace',color:'#5eead4'});
+    // 50% line
+    ctx.save(); ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.beginPath(); ctx.moveTo(L,Y(.5)); ctx.lineTo(L+pw,Y(.5)); ctx.stroke(); ctx.restore();
+    // curve
+    const pts=[]; for(let i=0;i<=160;i++){ const x=i*0.5; pts.push([X(x),Y(pCorrect(x))]); }
+    line(ctx,pts,'#ffb454',2.4);
+    // anchors
+    [[5,0.306,'30,6%'],[30,0.50,'50,0%'],[55,0.553,'55,3%']].forEach(([x,y,lab])=>{ dot(ctx,X(x),Y(y),4.5,'#ffb454','rgba(255,180,84,.75)'); text(ctx,lab,X(x)+8,Y(y)-8,{font:'600 9px ui-monospace, monospace',color:'#ffe2b8'}); });
+    // histogram schematic
+    const hy=T+ph+34, hh=64, hx=X(0), hw=pw;
+    text(ctx,'Wo committen die Ketten? (schematisch)',hx,hy-6,{font:'600 10px ui-monospace, monospace',color:'#8e9db3'});
+    const bins=20; let hs=[];
+    for(let i=0;i<bins;i++){ const x=(i+0.5)*100/bins; let v=Math.exp(-Math.pow((x-11)/8,2))*0.95 + Math.exp(-Math.pow((x-36)/22,2))*0.22; hs.push(v); }
+    const mx=Math.max(...hs);
+    hs.forEach((v,i)=>{
+      const x=hx+i*hw/bins, bwid=hw/bins-2, bh=hh*v/mx;
+      ctx.save(); ctx.fillStyle = (i+0.5)*100/bins<20 ? 'rgba(255,180,84,.42)' : 'rgba(94,234,212,.30)'; ctx.fillRect(x,hy+hh-bh,bwid,bh); ctx.restore();
+    });
+    // median + 65% marker
+    ctx.save(); ctx.strokeStyle='rgba(255,247,230,.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(X(10),hy); ctx.lineTo(X(10),hy+hh); ctx.stroke(); ctx.restore();
+    text(ctx,'Median 10%',X(10)+5,hy+13,{font:'600 9px ui-monospace, monospace',color:'#fff7e6'});
+    text(ctx,'65% vor 20%',X(20)+5,hy+25,{font:'600 9px ui-monospace, monospace',color:'#9aa9bf'});
+    // current
+    const x=+l3Slider.value, pc=pCorrect(x);
+    ctx.save(); ctx.strokeStyle='rgba(255,180,84,.95)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X(x),T); ctx.lineTo(X(x),hy+hh); ctx.stroke(); ctx.restore();
+    dot(ctx,X(x),Y(pc),5.5,'#fff7e6','rgba(255,180,84,.95)');
+    const early = x<5, mid = x>=20 && x<=40;
+    const cls = early ? 'warn' : mid ? 'ok' : '';
+    l3Read.innerHTML = `Commit bei <b>${x}&nbsp;%</b> → interpolierte Korrektheit <b>${Math.round(pc*100)}&nbsp;%</b><br><span class="${cls}">${early?'sehr früher Commit: Risiko der vorschnellen Antwort':mid?'mittleres Feld: solide':'später Commit'}</span><br>Anker: 30,6&nbsp;% (vor 5&nbsp;%), 50,0&nbsp;% (20–40&nbsp;%), 55,3&nbsp;% (später).`;
+  }
+  l3Slider.addEventListener('input',()=>{ l3Out.textContent=l3Slider.value+' %'; drawLab3(); });
+
+  /* ---------- Lab 4 ---------- */
+  const l4Canvas=$('#lab4'), l4Slider=$('#l4-p'), l4Out=$('#l4-p-out'), l4Read=$('#l4-readout');
+  function drawLab4(){
+    const {ctx,w,h}=fit(l4Canvas); ctx.clearRect(0,0,w,h);
+    const L=52,R=24,T=38,B=42, pw=w-L-R, ph=h-T-B;
+    const X=p=>L+pw*p, Y=v=>T+ph*(1-v);
+    ctx.save(); ctx.strokeStyle='rgba(160,190,255,.08)'; ctx.font='600 10px ui-monospace, monospace'; ctx.fillStyle='#6f7d92';
+    for(let p=0;p<=1.001;p+=.25){ ctx.beginPath(); ctx.moveTo(X(p),T); ctx.lineTo(X(p),T+ph); ctx.stroke(); ctx.fillText(fmt(p,2),X(p),T+ph+17); }
+    for(let v=0;v<=0.501;v+=.125){ ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(L+pw,Y(v)); ctx.stroke(); ctx.fillText(fmt(v,3),L-9,Y(v)+3); }
+    ctx.restore();
+    text(ctx,'√(p·(1−p)) — Stärke des End-Reward-Signals',L,T-12,{font:'700 10px ui-monospace, monospace',color:'#8e9db3'});
+    // curve
+    const pts=[]; for(let i=0;i<=200;i++){ const p=i/200; pts.push([X(p),Y(Math.sqrt(p*(1-p)))]); }
+    const g=ctx.createLinearGradient(L,0,L+pw,0); g.addColorStop(0,'#fb7185'); g.addColorStop(.5,'#ffb454'); g.addColorStop(1,'#5eead4');
+    ctx.save(); ctx.strokeStyle=g; ctx.lineWidth=2.6; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.restore();
+    // peak line
+    ctx.save(); ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(X(.5),T); ctx.lineTo(X(.5),T+ph); ctx.stroke(); ctx.restore();
+    text(ctx,'Maximum bei p = 0,5',X(.5)+6,T+15,{font:'600 9px ui-monospace, monospace',color:'#ffe2b8'});
+    const p=+l4Slider.value, v=Math.sqrt(p*(1-p));
+    ctx.save(); ctx.strokeStyle='rgba(255,180,84,.8)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(X(p),T); ctx.lineTo(X(p),T+ph); ctx.stroke(); ctx.restore();
+    dot(ctx,X(p),Y(v),5.5,'#fff7e6','rgba(255,180,84,.95)');
+    l4Read.innerHTML = `p = <b>${fmt(p)}</b> → Reward-Varianz <b>${fmt(v,3)}</b><br>${v>0.45?'gemischte Ergebnisse: stärkster Lernimpuls':v>0.25?'moderater Impuls':'einseitige Ergebnisse: schwacher Impuls'}<br><span class="ok">Darauf basiert die Vorhersage der Commit-Stärke (r = 0,96 auf QwQ).</span>`;
+  }
+  l4Slider.addEventListener('input',()=>{ l4Out.textContent=fmt(+l4Slider.value); drawLab4(); });
+
+  /* ---------- Monitor ---------- */
+  const monitorData = {
+    gsm8k:{label:'GSM8K', rows:[
+      ['Reasoning Monitor',34,26,96],['Gelernter Truncation-Klassifikator',29,29,95],['Self-consistency stop',22,22,95],['Regex „the answer is“',20,20,94],['Entropy early-exit',18,18,94]
+    ], note:'Monitor spart 34 % Tokens, aber nach ~10 % SAE+Probe-Overhead nur 26 % Netto-FLOPs — der gelernte Truncation-Klassifikator spart 29 %. Bei 96 % erhaltener Genauigkeit.'},
+    math:{label:'MATH', rows:[
+      ['Reasoning Monitor',29,22,92],['Gelernter Truncation-Klassifikator',27,27,94],['Self-consistency stop',17,17,93],['Regex „the answer is“',16,16,92],['Entropy early-exit',14,14,92]
+    ], note:'Monitor spart 29 % Tokens, aber netto 22 % — der gelernter Truncation-Klassifikator kommt auf 27 % netto bei 94 % Genauigkeit.'},
+    gpqa:{label:'GPQA', rows:[
+      ['Reasoning Monitor',26,19,94],['Gelernter Truncation-Klassifikator',23,23,93],['Self-consistency stop',15,15,92],['Regex „the answer is“',13,13,92],['Entropy early-exit',12,12,91]
+    ], note:'Monitor spart 26 % Tokens, aber netto 19 % — der gelernter Truncation-Klassifikator kommt auf 23 % netto bei 93 % Genauigkeit.'}
+  };
+  let mbench='gsm8k';
+  function renderMonitor(){
+    const d=monitorData[mbench], chart=$('#mchart');
+    chart.innerHTML = d.rows.map(([name,tok,net,acc])=>`<div class="mrow"><div class="name">${name}</div><div class="bars"><div class="mbar"><span style="width:55px">Tokens</span><div class="mtrack"><div class="mfill" style="width:${tok}%"></div></div><span>${tok}%</span></div><div class="mbar"><span style="width:55px">Netto</span><div class="mtrack"><div class="mfill net" style="width:${net}%"></div></div><span>${net}%</span></div></div><div class="acc">${acc}%</div></div>`).join('');
+    $('#mnote').textContent = d.note + ' (Werte: Tabelle 5; „Genauigkeit“ rechts.)';
+  }
+  $$('[data-seg="mbench"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="mbench"] button').forEach(x=>x.classList.toggle('on', x===b));
+    mbench=b.dataset.val; renderMonitor();
+  }));
+
+  /* ---------- init, resize, scroll ---------- */
+  function renderAll(){ drawLab1(); drawLab2(); drawLab3(); drawLab4(); renderMonitor(); }
+  renderAll();
+  let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ drawHero(reduce?0:(performance.now())); renderAll(); },120); });
+  // progress bar + active nav
+  const sections=$$('main section[id]');
+  const navLinks=$$('.nav-links a');
+  function onScroll(){
+    const st=window.scrollY||document.documentElement.scrollTop;
+    const max=(document.documentElement.scrollHeight-window.innerHeight)||1;
+    $('#progress').style.width = clamp(st/max)*100+'%';
+    let cur='';
+    sections.forEach(s=>{ if(s.getBoundingClientRect().top <= 140) cur=s.id; });
+    navLinks.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+cur));
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+</script>
+</body>
+</html>
