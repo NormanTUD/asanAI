@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To Be or Not To Be · Mutually Exclusive Features · arXiv:2612.19410</title>
+<meta name="description" content="Interaktive Erklärung gegenseitig exklusiver Features in Sprachmodellen: Konzepte als Schaltergruppen, enge Konen und kausale Swaps.">
+<style>
+:root{
+  --bg:#070812;
+  --ink:#f4f0ff;
+  --muted:#b0b4cf;
+  --dim:#747b99;
+  --line:rgba(170,190,255,.13);
+  --cyan:#5eead4;
+  --mag:#ff6bd6;
+  --lime:#a3e635;
+  --gold:#ffd166;
+  --violet:#b79cff;
+  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(860px 600px at 10% -8%,rgba(255,107,214,.13),transparent 60%),
+    radial-gradient(860px 620px at 90% 2%,rgba(94,234,212,.12),transparent 60%),
+    radial-gradient(1000px 780px at 50% 112%,rgba(167,139,250,.09),transparent 62%),
+    linear-gradient(180deg,#070812 0%,#0a0c1c 48%,#070812 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.15;
+  background-image:radial-gradient(rgba(255,255,255,.34) .6px,transparent .8px);
+  background-size:38px 38px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 74%);
+  mask-image:linear-gradient(180deg,#000,transparent 74%);
+}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.35)}
+a:hover{border-bottom-color:var(--cyan)}
+::selection{background:rgba(255,107,214,.28);color:#fff}
+.progress{position:fixed;inset:0 0 auto 0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--mag),var(--cyan),var(--violet));box-shadow:0 0 18px rgba(255,107,214,.45)}
+.nav{position:sticky;top:0;z-index:70;background:rgba(7,8,18,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-in{width:min(1140px,calc(100% - 36px));margin:0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;color:#f0f2ff;font:650 .82rem var(--sans);white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--mag),var(--cyan));box-shadow:0 0 12px rgba(255,107,214,.65)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{border:0;color:#98a0c0;font:600 .76rem var(--sans);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.nav-links a:hover,.nav-links a.on{color:#fff;background:rgba(255,255,255,.055)}
+.wrap{width:min(1140px,calc(100% - 36px));margin:0 auto}
+section[id]{scroll-margin-top:78px}
+.hero{position:relative;min-height:88vh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.94}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(7,8,18,.94) 34%,rgba(7,8,18,.34) 67%,rgba(7,8,18,.06) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:2;padding:clamp(64px,10vw,120px) 0 clamp(44px,7vw,78px);max-width:760px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:650 .7rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mag);margin-bottom:18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 2.6s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.72)}}
+h1{font-family:var(--serif);font-weight:620;font-size:clamp(2.7rem,7.2vw,6rem);line-height:.95;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+h1 em{font-style:italic;background:linear-gradient(100deg,var(--mag),var(--cyan) 52%,var(--lime) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 9s ease-in-out infinite alternate}
+@keyframes shift{to{background-position:100% 0}}
+.lede{font-size:clamp(1rem,1.7vw,1.22rem);color:#ccd2ea;max-width:64ch;margin:0 0 22px;line-height:1.52}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font:600 .7rem var(--mono);color:#b2b8d2;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:7px 11px;border-radius:999px}
+.chip b{color:var(--mag);font-weight:700}
+.scroll-cue{display:inline-flex;align-items:center;gap:8px;margin-top:30px;color:#dde2f2;font:600 .78rem var(--mono);letter-spacing:.06em;border:0}
+.scroll-cue span{display:inline-block;animation:down 1.8s ease-in-out infinite}
+@keyframes down{50%{transform:translateY(4px)}}
+section{padding:clamp(50px,7.5vw,92px) 0;border-top:1px solid rgba(160,180,255,.065)}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head .num{font:700 .76rem var(--mono);color:var(--mag);letter-spacing:.12em}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,4vw,3.15rem);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:25ch;text-wrap:balance}
+.sec-head h2 em{font-style:italic;color:var(--cyan)}
+.prose{max-width:74ch;color:#d2d7eb;font-size:clamp(.98rem,1.35vw,1.06rem)}
+.prose p{margin:0 0 15px}
+.prose strong{color:#fff;font-weight:650}
+.insight{max-width:84ch;margin:22px 0;padding:17px 20px;border-left:3px solid var(--cyan);border-radius:0 14px 14px 0;background:linear-gradient(120deg,rgba(94,234,212,.10),rgba(255,107,214,.045));color:#e9ecf8;font-size:1.02rem}
+.insight b{color:var(--cyan)}
+.insight.mag{border-left-color:var(--mag);background:linear-gradient(120deg,rgba(255,107,214,.11),rgba(255,209,102,.04))}
+.insight.mag b{color:var(--mag)}
+.insight.lime{border-left-color:var(--lime);background:linear-gradient(120deg,rgba(163,230,53,.10),rgba(94,234,212,.04))}
+.insight.lime b{color:var(--lime)}
+.formula{border:1px solid var(--line);border-radius:20px;padding:20px 22px;background:linear-gradient(165deg,rgba(18,20,44,.76),rgba(8,10,22,.82));margin:22px 0}
+.formula .eq{font-family:var(--serif);font-size:clamp(1.4rem,2.7vw,2rem);line-height:1.2;color:#fff;text-align:center;margin:4px 0 12px}
+.formula .eq i{color:var(--gold);font-style:normal}
+.formula .vars{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;font-size:.85rem;color:var(--muted)}
+.formula .vars b{color:var(--cyan);font-family:var(--mono);font-size:.8rem}
+.lab{margin:24px 0 10px;border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2vw,20px);background:linear-gradient(165deg,rgba(15,18,40,.82),rgba(7,9,20,.88));box-shadow:0 30px 70px -45px rgba(0,0,0,.9)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;min-height:260px;border-radius:16px;overflow:hidden;border:1px solid rgba(160,180,255,.10);background:#080a18}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;right:12px;bottom:10px;font:600 .64rem var(--mono);color:#7a84a4;background:rgba(5,7,15,.6);border:1px solid rgba(255,255,255,.08);padding:5px 8px;border-radius:999px;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin-top:14px}
+.ctl{display:flex;flex-direction:column;gap:7px;min-width:170px}
+.ctl label,.ctl .lbl{font:650 .68rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#8a92b0}
+.ctl .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ctl output{font:700 .72rem var(--mono);color:var(--mag)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:170px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--mag),var(--cyan));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--mag);box-shadow:0 0 14px rgba(255,107,214,.65);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--mag);cursor:pointer}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025)}
+.seg button{border:0;background:transparent;color:#9aa3c0;font:650 .72rem var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+.seg button:hover{color:#fff}
+.seg button.on{color:#0a0a18;background:linear-gradient(120deg,var(--mag),#ffb1eb);box-shadow:0 6px 18px -8px rgba(255,107,214,.8)}
+.seg.cyan button.on{background:linear-gradient(120deg,var(--cyan),#a7f3d0);color:#071318}
+.readout{font:600 .78rem/1.55 var(--mono);color:#bdc4dd;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;flex:1 1 260px;min-width:220px}
+.readout b{color:#fff}
+.readout .ok{color:var(--cyan)} .readout .warn{color:var(--mag)} .readout .amber{color:var(--gold)}
+.note{font-size:.8rem;color:var(--dim);max-width:80ch;margin:11px 0 0}
+.two{display:grid;grid-template-columns:1.02fr .98fr;gap:20px;align-items:start}
+.evidence{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.ev{border:1px solid var(--line);border-radius:16px;padding:15px;background:rgba(255,255,255,.025)}
+.ev .k{font:700 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.ev .v{font-family:var(--serif);font-size:1.5rem;line-height:1.08;color:#fff;margin-bottom:4px}
+.ev p{margin:0;color:var(--muted);font-size:.82rem}
+/* switchboard */
+.types{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.type-btn{border:1px solid var(--line);background:rgba(255,255,255,.03);color:#aab2cf;font:650 .74rem var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer}
+.type-btn:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.type-btn.on{color:#081018;background:linear-gradient(120deg,var(--cyan),#a7f3d0);border-color:transparent}
+.slots{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+.dial{position:relative;min-height:310px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(255,107,214,.10),rgba(8,10,22,.5) 58%,rgba(8,10,22,.85))}
+.dial::before{content:"";position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(255,255,255,.10)}
+.dial-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:130px}
+.dial-core .kind{font:700 .62rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.dial-core .val{font-family:var(--serif);font-size:2.25rem;line-height:1.05;color:#fff;margin-top:4px;text-shadow:0 0 24px rgba(255,107,214,.5)}
+.dial-core .sub{font:600 .62rem var(--mono);color:var(--cyan);margin-top:5px}
+.opt{position:absolute;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.16);background:rgba(12,16,34,.9);color:#b8c0dd;font:650 .72rem var(--sans);padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .25s,background .25s,color .25s,border-color .25s,box-shadow .25s}
+.opt:hover{color:#fff;border-color:rgba(94,234,212,.6)}
+.opt.active{color:#081018;background:linear-gradient(120deg,var(--gold),#ffe3a3);border-color:transparent;box-shadow:0 0 22px rgba(255,209,102,.55);transform:translate(-50%,-50%) scale(1.14)}
+.opt.dim{opacity:.38}
+.matrix-box{display:flex;flex-direction:column;gap:10px;justify-content:center;padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.022)}
+.matrix-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.matrix-top span{font:700 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8f98b7}
+.matrix{display:grid;gap:3px;width:min(100%,330px);margin:0 auto}
+.cell{aspect-ratio:1;border-radius:4px;background:rgba(255,107,214,.12);border:1px solid rgba(255,107,214,.18);position:relative}
+.cell::after{content:"";position:absolute;inset:38%;border-radius:50%;background:rgba(255,107,214,.32)}
+.cell.diag{background:rgba(94,234,212,.10);border-color:rgba(94,234,212,.22)}
+.cell.diag::after{background:rgba(94,234,212,.38)}
+.cell.on{background:var(--gold);border-color:transparent;box-shadow:0 0 12px rgba(255,209,102,.6)}
+.cell.on::after{background:rgba(10,16,28,.8)}
+.cell.hot{outline:1px solid rgba(255,209,102,.8);outline-offset:-1px}
+.matrix-cap{font-size:.78rem;color:var(--dim);text-align:center;line-height:1.45}
+.tokchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tokchip{font:600 .66rem var(--mono);color:#c6cce4;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:4px 7px;border-radius:6px}
+/* anchor */
+.anchor{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0}
+.anchor .a{border:1px solid var(--line);border-radius:18px;padding:17px;background:linear-gradient(165deg,rgba(20,22,50,.72),rgba(8,10,22,.78))}
+.anchor .a .s{font:700 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mag);margin-bottom:8px}
+.anchor .a p{margin:0;font-family:var(--serif);font-size:1.12rem;line-height:1.28;color:#f3f4fd}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.lim{border:1px solid rgba(170,190,255,.10);border-radius:15px;padding:14px 15px;background:rgba(255,255,255,.02)}
+.lim h4{margin:0 0 5px;font-size:.86rem;color:#e9ecf8}
+.lim p{margin:0;color:var(--muted);font-size:.81rem;line-height:1.5}
+.footer{border-top:1px solid var(--line);padding:30px 0 46px;color:var(--dim);font-size:.76rem}
+.footer .frow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.footer a{color:#aab3d0;border-bottom-color:rgba(255,255,255,.16)}
+@media(max-width:900px){
+  .hero::after{background:linear-gradient(180deg,rgba(7,8,18,.9),rgba(7,8,18,.63) 55%,rgba(7,8,18,.87))}
+  .hero-inner{max-width:100%}
+  .two,.slots{grid-template-columns:1fr}
+  .evidence{grid-template-columns:1fr}
+  .anchor{grid-template-columns:1fr}
+  .limits{grid-template-columns:1fr}
+  .stage{aspect-ratio:4/3}
+  .formula .vars{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .wrap,.nav-in{width:min(1140px,calc(100% - 24px))}
+  .nav-links a{padding:6px 8px;font-size:.7rem}
+  .dial{min-height:280px}
+  .opt{font-size:.64rem;padding:5px 8px}
+  .dial-core .val{font-size:1.9rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><i></i>To Be · Or Not To Be</a>
+    <nav class="nav-links" aria-label="Abschnitte">
+      <a href="#graph">Graph</a>
+      <a href="#typen">Typen</a>
+      <a href="#konus">Konus</a>
+      <a href="#swap">Swap</a>
+      <a href="#grammatik">Grammatik</a>
+      <a href="#anker">Anker</a>
+    </nav>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-inner">
+      <p class="eyebrow"><i></i> arXiv:2612.19410 · SAE-Features · Interaktiv</p>
+      <h1>Ein Konzept ist kein <em>Atom.</em><br>Es ist ein Platz mit Optionen.</h1>
+      <p class="lede">SAE-Features leben nicht allein. Manche treten in fast identischen Kontexten auf — aber nie zusammen. Sie sind <strong>Alternativen desselben Typs</strong>: Schalterstellungen, die sich gegenseitig ausschließen. Eine visuelle Reise durch <em>Mutually Exclusive Features</em>.</p>
+      <div class="chips">
+        <span class="chip"><b>42.201</b> ME-Paare</span>
+        <span class="chip"><b>10</b> größte Clique</span>
+        <span class="chip"><b>4</b> Modelle · <b>3</b> SAE-Architekturen</span>
+        <span class="chip"><b>Kegel</b> statt orthogonal</span>
+      </div>
+      <a class="scroll-cue" href="#graph">Loslegen <span>↓</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="graph" class="wrap">
+  <div class="sec-head"><span class="num">01</span><h2>Das Wörterbuch war zu <em>einzeln</em></h2></div>
+  <div class="prose">
+    <p>Ein Sparse Autoencoder zerlegt die dichte Aktivierung eines Sprachmodells in viele einzelne <strong>Features</strong>. Standardmäßig schaut man sich jedes Feature allein an: „Dieses Feature feuert bei Ziffern“, „jenes bei Pronomen“. Aber Rechnen passiert nicht in einem Wörterbuch, sondern in <strong>Beziehungen</strong>.</p>
+    <p>Positiv gekoppelte Features, die oft zusammen feuern, kennt man aus Co-Aktivierungs-Studien. Das Paper fragt nach dem Gegenstück: Welche Features <strong>kommen im selben Kontext vor, feuern aber nie gemeinsam</strong>? Es nennt das <strong>Mutual Exclusivity</strong> (ME). Das Bild dahinter ist ein Schaltpult: Osten und Westen teilen denselben Satz an Nachbarwörtern, aber der Zeiger steht immer nur auf einer der beiden Richtungen.</p>
+  </div>
+  <div class="formula">
+    <div class="eq">p(<i>s</i>) ∝ exp( ∑<sub>i</sub> <i>h</i><sub>i</sub><i>s</i><sub>i</sub> + ∑<sub>i&lt;j</sub> <i>J</i><sub>ij</sub><i>s</i><sub>i</sub><i>s</i><sub>j</sub> )</div>
+    <div class="vars">
+      <div><b>s_i ∈ {−1, +1}</b> — Feature i aus oder an (Aktivierung &gt; 0)</div>
+      <div><b>h_i</b> — Grundneigung: wie oft feuert i überhaupt?</div>
+      <div><b>J_ij</b> — Kopplung: positiv = ziehen an, negativ = stoßen ab</div>
+      <div><b>Nachbarschaft</b> — die Menge der positiv gekoppelten Partner</div>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="lab1" aria-label="Streudiagramm: negative Kopplung gegen Kontext-Ähnlichkeit mit ME-Schwelle"></canvas>
+      <span class="hint">Schwelle ziehen · Punkt antippen</span>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lbl">Hervorhebung</span>
+        <div class="seg" data-seg="me-mode">
+          <button type="button" data-val="me" class="on">Beides = ME</button>
+          <button type="button" data-val="neg">nur negative Kopplung</button>
+          <button type="button" data-val="ctx">nur ähnlicher Kontext</button>
+        </div>
+      </div>
+      <div class="ctl" style="flex:1 1 240px">
+        <div class="row"><label for="l1-tau">ME-Schwelle τ</label><output id="l1-tau-out">3,10</output></div>
+        <input id="l1-tau" type="range" min="2.2" max="4.2" step="0.05" value="3.1">
+      </div>
+      <div class="readout" id="l1-readout" data-readout></div>
+    </div>
+    <p class="note">Jeder Punkt ist ein Feature-Paar. Zwei Achsen, zwei Bedingungen: <strong>ähnlicher Kontext</strong> (teilen dieselben Nachbarn) und <strong>negative Kopplung</strong> (feuern nicht zusammen). Nur oben rechts ist beides erfüllt. Schwellenwert und FDR ≤ 5&nbsp;% (gegen permutierte Null-Graphen) folgen dem Paper; die Punktewolke ist schematisch.</p>
+  </div>
+  <div class="insight mag">Wichtig: Mutual Exclusivity verlangt <b>beide</b> Bedingungen. Zwei Features können sich stark unterdrücken, aber in völlig verschiedenen Kontexten leben — oder denselben Kontext teilen, ohne sich zu unterdrücken. Erst die Kombination macht daraus eine <b>Alternative desselben Typs</b>.</div>
+</section>
+
+<section id="typen" class="wrap">
+  <div class="sec-head"><span class="num">02</span><h2>Was die <em>Cliquen</em> sind: Typen mit Werten</h2></div>
+  <div class="prose">
+    <p>Wenn mindestens drei Features <strong>paarweise</strong> ME sind, nennt das Paper das eine <strong>ME-Clique</strong>. Die gefundenen Gruppen lesen sich wie kleine Grammatiken: Ziffern 0–9, Pronomen, Kompassrichtungen, Monate, Sprachen, Sportarten, Datenbanksysteme, Programmiersprachen. Größere Cliquen werden vom LLM-Judge häufiger als „Werte eines gemeinsamen Typs“ erkannt — und nur echte ME-Cliquen zeigen diesen Anstieg, nicht die Kontrollgruppen mit nur einer der beiden Bedingungen.</p>
+  </div>
+  <div class="lab">
+    <div class="types" data-types></div>
+    <div class="slots">
+      <div class="dial" id="dial" aria-label="Schalter mit Optionen eines Typs"></div>
+      <div class="matrix-box">
+        <div class="matrix-top"><span id="matrix-title">Ko-Aktivierung</span><span id="matrix-kind">Typ</span></div>
+        <div class="matrix" id="matrix" aria-label="Matrix der Ko-Aktivierung"></div>
+        <p class="matrix-cap">Diagonale: aktive Alternative. Außerhalb: <strong>≈ 0 / negativ</strong> — die Optionen schließen sich gegenseitig aus. Ein Klick wechselt die Stellung.</p>
+        <div class="tokchips" id="tokchips"></div>
+      </div>
+    </div>
+    <p class="note" id="types-note"></p>
+  </div>
+  <div class="evidence">
+    <div class="ev"><div class="k">Gefunden über 4 Modelle</div><div class="v">42.201</div><p>ME-Paare · größte Clique: 10 Features (Ziffern)</p></div>
+    <div class="ev"><div class="k">Wiederkehr der Ziffern-Clique</div><div class="v">40/42</div><p>Layer in Gemma-2-9B · 22/26 in Gemma-2-2B · 18/32 in Llama-3.1-8B</p></div>
+    <div class="ev"><div class="k">Modell-Abdeckung</div><div class="v">4</div><p>GPT-2 Small, Gemma-2-2B, Gemma-2-9B, Llama-3.1-8B · 3 SAE-Architekturen</p></div>
+    <div class="ev"><div class="k">Cliquen sind stärker ME</div><div class="v">z_c + z_n</div><p>Paare in Cliquen haben stärkere negative Kopplung und ähnlicheren Kontext als einzelne Paare</p></div>
+  </div>
+  <div class="insight">Das Muster erinnert an <b>paradigmatische</b> vs. <b>syntagmatische</b> Beziehungen aus der Sprachwissenschaft: <em>New</em> und <em>York</em> kommen zusammen vor (syntagmatisch); <em>Montag</em> und <em>Dienstag</em> ersetzen einander im selben Kontext (paradigmatisch). ME-Cliquen sind die paradigmatische Achse.</div>
+</section>
+
+<section id="konus" class="wrap">
+  <div class="sec-head"><span class="num">03</span><h2>Die Geometrie: ein <em>enger Konus</em></h2></div>
+  <div class="two">
+    <div>
+      <div class="prose">
+        <p>Superposition sagt: Zwei Features, die nie zusammen feuern, <strong>müssen</strong> nicht orthogonal sein — ihre Richtungen dürfen nah beieinanderliegen. Das Paper findet eine stärkere Regel: Wenn sie auch noch <strong>denselben Kontext teilen</strong>, dann <strong>sind</strong> sie nah. Die Decoder-Richtungen innerhalb einer ME-Clique haben die höchste Cosinus-Ähnlichkeit — höher als stark positiv gekoppelte Paare. Negativ gekoppelte Paare ohne gemeinsamen Kontext sind dagegen orthogonal oder anti-aligned.</p>
+        <p>Bei geordneten Cliquen steckt die Semantik in der Geometrie: Die erste Hauptkomponente ordnet die Ziffern; projiziert man auf die ersten zwei Komponenten, liegen sie auf einem Bogen. Die Richtungen sind also nicht nur „ein Haufen“ — die kleinen Unterschiede zwischen ihnen tragen die konkrete Alternative.</p>
+      </div>
+      <div class="insight lime">Bild: Ein <b>Fächer aus fast gleichen Richtungen</b>. Alle zeigen fast dasselbe — und genau die winzigen Winkelunterschiede sagen, ob der Zeiger auf <b>3</b> oder <b>4</b>, auf <b>Ost</b> oder <b>West</b> steht.</div>
+    </div>
+    <div class="lab" style="margin-top:0">
+      <div class="stage">
+        <canvas id="lab3" aria-label="Vektorfächer: ME-Konus versus orthogonale Verteilung"></canvas>
+        <span class="hint">Typ wählen · Konus öffnen</span>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="lbl">Clique</span>
+          <div class="seg cyan" data-seg="cone-type">
+            <button type="button" data-val="digits" class="on">Ziffern</button>
+            <button type="button" data-val="compass">Kompass</button>
+            <button type="button" data-val="pronouns">Pronomen</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="lbl">Geometrie</span>
+          <div class="seg" data-seg="cone-mode">
+            <button type="button" data-val="me" class="on">ME-Clique</button>
+            <button type="button" data-val="ortho">orthogonal (Vergleich)</button>
+          </div>
+        </div>
+        <div class="ctl" style="flex:1 1 200px">
+          <div class="row"><label for="l3-open">Kegelöffnung</label><output id="l3-open-out">0,34 rad</output></div>
+          <input id="l3-open" type="range" min="0.12" max="0.62" step="0.01" value="0.34">
+        </div>
+        <div class="readout" id="l3-readout" data-readout></div>
+      </div>
+      <p class="note">Schematische Winkel. Der enge Konus ist <em>nicht</em> automatisch durch Superposition garantiert; er entsteht, weil die Alternativen denselben Kontext teilen. Das Paper findet: ME-Cliquen haben die ähnlichsten Decoder-Richtungen, stärker als positiv gekoppelte Paare.</p>
+    </div>
+  </div>
+</section>
+
+<section id="swap" class="wrap">
+  <div class="sec-head"><span class="num">04</span><h2>Den Schalter <em>umlegen</em></h2></div>
+  <div class="prose">
+    <p>Ist die Struktur nur Statistik oder Rechnung? Das Paper tauscht eine aktive Feature-Richtung gegen eine andere aus derselben Clique — <strong>am Token selbst</strong>, nicht erst am Output. Formel: <span style="font-family:var(--mono);font-size:.86em;color:var(--gold)">h ← h + z_s[i]·(W_t − W_s)</span>. Bei den Prompts <em>„3 + 2 =“</em> und <em>„4 + 2 =“</em> wird das 3-Feature durch das 4-Feature ersetzt; die nächste-Token-Verteilung wandert von 5 in Richtung 6.</p>
+    <p>Der Vergleich mit einer Standard-Auswahl („Vanilla“, höchstes aktivierendes Feature) zeigt: ME-Paare steuern fast überall besser, in den späteren Schichten der Gemma-Modelle sogar überall. In 71&nbsp;% der Fälle wählt Vanilla dasselbe Paar, in 4&nbsp;% dasselbe Feature (trivial null); nur in den 25&nbsp;% abweichender Fälle (910 Paare) ist der Vergleich aussagekräftig — und dort gewinnt ME.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="lab4" aria-label="Prompt 3 plus 2 und Antwortverteilung mit Feature-Swap"></canvas>
+      <span class="hint">Stärke schieben · Modus wechseln</span>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lbl">Intervention</span>
+        <div class="seg" data-seg="swap-mode">
+          <button type="button" data-val="me" class="on">ME-Swap: 3 → 4</button>
+          <button type="button" data-val="vanilla">Vanilla-Swap</button>
+        </div>
+      </div>
+      <div class="ctl" style="flex:1 1 260px">
+        <div class="row"><label for="l4-s">Stärke der Intervention</label><output id="l4-s-out">0,40</output></div>
+        <input id="l4-s" type="range" min="0" max="1" step="0.01" value="0.4">
+      </div>
+      <div class="readout" id="l4-readout" data-readout></div>
+    </div>
+    <p class="note">Schematische Antwortverteilung (Softmax über Ziffern 0–9) zur Veranschaulichung der Gap-Closure-Idee. Die echten Logits stehen im Paper nicht als Einzelbeispiel; die gemessene Aussage ist qualitativ und über Layer/Modelle aggregiert.</p>
+  </div>
+  <div class="insight mag">Der kausale Test ist der stärkste Teil: Ein <b>Typ mit Alternativen</b> ist nicht nur eine schöne Beschreibung. Man kann <b>die Alternative wechseln</b> — und das Modell verhält sich, als hätte der echte Input die andere Alternative getragen.</div>
+</section>
+
+<section id="grammatik" class="wrap">
+  <div class="sec-head"><span class="num">05</span><h2>Die <em>Grammatik</em> der Features</h2></div>
+  <div class="two">
+    <div class="prose">
+      <p>Die große Verschiebung ist ontologisch: Ein SAE-Feature ist vielleicht kein isoliertes Bedeutungslämpchen, sondern eine <strong>Stellung</strong> in einem System von Alternativen. Was ein Modell „weiß“, sitzt nicht nur in einzelnen Richtungen, sondern in der <strong>Beziehung zwischen Richtungen</strong>: welche Werte zu einem Typ gehören und welche sich gegenseitig ausschließen.</p>
+      <p>Das erklärt, warum ME-Cliquen wie <em>Entscheidungspunkte</em> wirken: Der Kontext legt den Typ fest (hier geht es um eine Richtung / eine Ziffer / eine Sprache), und die gegenseitige Unterdrückung sorgt dafür, dass genau ein Wert aktiv ist. Die Geometrie — ein enger Konus — macht die Alternativen ähnlich genug, um denselben Typ zu tragen, und verschieden genug, um unterscheidbar zu sein.</p>
+      <p>Das Paper ist nur der Anfang einer „Grammatik“: Mutual Exclusivity ist eine von vielen möglichen Beziehungen. Positiv gekoppelte Gruppen, Hierarchien, Feature-Absorption, Manifold-Strukturen kommen hinzu. Die Botschaft: <strong>Schau nicht nur auf die Wörter im Lexikon, schau auf die Syntax zwischen ihnen.</strong></p>
+    </div>
+    <div class="limits" style="margin-top:0">
+      <div class="lim"><h4>SAE-abhängig</h4><p>Die Gruppen sind Gruppen von SAE-Features, nicht direkt von Neuronen. Andere SAEs oder Featurizer könnten andere Zuschnitte liefern.</p></div>
+      <div class="lim"><h4>Automatische Labels</h4><p>Cliquen werden mit LLM-Judge und Neuronpedia beschrieben. Top-Beispiele zeigen nur den Extrem-Schwanz; Token-Reinheit ist nicht das typische Verhalten.</p></div>
+      <div class="lim"><h4>Niedrige Reinheit</h4><p>Manche Cliquen (Datenbanken, Sprachen) haben niedrige Token-Reinheit; ihre Bedeutung steckt im Kontext, nicht im Einzeltoken. Die Neuronpedia-Beschreibungen widersprechen teils der Cliquen-Deutung.</p></div>
+      <div class="lim"><h4>Kausalität begrenzt</h4><p>Der Swap zeigt kontrollierte kausale Relevanz, aber keine Deployment-Sicherheit. Die Effekte sind Mittel über Fälle; nicht jede Intervention gelingt in jedem Layer/Modell.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="anker" class="wrap">
+  <div class="sec-head"><span class="num">06</span><h2>Mentaler <em>Anker</em></h2></div>
+  <div class="prose"><p>Drei Sätze, die die ganze Arbeit tragen.</p></div>
+  <div class="anchor">
+    <div class="a"><div class="s">1 · Feature</div><p>Ein Feature ist kein isoliertes Lämpchen. Es ist eine <strong>Stellung</strong> in einem Schaltpult mit Alternativen.</p></div>
+    <div class="a"><div class="s">2 · Typ</div><p>Ein Typ ist eine <strong>ME-Clique</strong>: ähnlicher Kontext, gegenseitige Unterdrückung, <strong>enger Konus</strong> im Aktivierungsraum.</p></div>
+    <div class="a"><div class="s">3 · Eingriff</div><p>Alternative tauschen <strong>bewegt die Antwort</strong> — kausal, nicht nur korrelativ. Die Beziehungen zwischen Features sind Teil der Rechnung.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap frow">
+    <span>Didaktische Rekonstruktion zu Cameron McNamee, Hadas Orgad, Gaia Grosso, Naomi Saphra &amp; Demba Ba, „To be or not to be: Mutually exclusive features in language models“ · <a href="https://arxiv.org/abs/2612.19410" target="_blank" rel="noopener">arXiv:2612.19410</a> · 2026</span>
+    <span>Zahlen aus dem Paper; Schalter-, Konus- und Swap-Bilder sind schematische Labore.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+  const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const fmt=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+  function fit(canvas){
+    const dpr=Math.min(2,window.devicePixelRatio||1), r=canvas.getBoundingClientRect();
+    const w=Math.max(320,r.width), h=Math.max(220,r.height), bw=Math.round(w*dpr), bh=Math.round(h*dpr);
+    if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh}
+    const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h};
+  }
+  function line(ctx,pts,color,width=2,dash=null){ctx.save();ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';if(dash)ctx.setLineDash(dash);pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.restore()}
+  function dot(ctx,x,y,r,color,glow=null){if(glow){ctx.save();ctx.shadowColor=glow;ctx.shadowBlur=14}ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,r,0,6.2832);ctx.fill();if(glow)ctx.restore()}
+  function text(ctx,str,x,y,opt={}){ctx.save();ctx.font=opt.font||'600 11px ui-sans-serif, system-ui, sans-serif';ctx.fillStyle=opt.color||'#9aa3bf';ctx.textAlign=opt.align||'left';ctx.textBaseline=opt.baseline||'alphabetic';ctx.fillText(str,x,y);ctx.restore()}
+  function roundRect(ctx,x,y,w,h,r){const rr=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath()}
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Hero: cone of alternatives ---------- */
+  const hero=$('#heroCanvas');
+  const hOpts=['0','1','2','3','4','5','6','7','8','9'];
+  function drawHero(ms=0){
+    const {ctx,w,h}=fit(hero); ctx.clearRect(0,0,w,h);
+    const cx=w*0.72, cy=h*0.52, R=Math.min(w,h)*0.34;
+    const spread=0.30 + 0.035*Math.sin(ms*0.0006);
+    const n=10, t=ms*0.00025;
+    // soft rings
+    ctx.save(); ctx.strokeStyle='rgba(160,180,255,.06)'; ctx.lineWidth=1;
+    for(let r=0.35;r<=1.25;r+=0.3){ctx.beginPath();ctx.arc(cx,cy,R*r,0,6.2832);ctx.stroke()}
+    ctx.restore();
+    // cone wedge
+    const a0=-spread, a1=spread;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cx,cy);
+    for(let i=0;i<=30;i++){const a=lerp(a0,a1,i/30);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}
+    ctx.closePath(); const g=ctx.createLinearGradient(cx,cy,cx+R,cy); g.addColorStop(0,'rgba(255,107,214,.16)'); g.addColorStop(1,'rgba(94,234,212,.03)'); ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(255,209,102,.22)'; ctx.stroke(); ctx.restore();
+    // vectors
+    const active=Math.floor(((Math.sin(t)+1)/2)*(n-0.001));
+    for(let i=0;i<n;i++){
+      const a=lerp(a0,a1,i/(n-1));
+      const x2=cx+R*Math.cos(a), y2=cy+R*Math.sin(a);
+      const act=i===active;
+      const col=act?'rgba(255,209,102,.95)':'rgba(94,234,212,.48)';
+      line(ctx,[[cx,cy],[x2,y2]],col,act?2.5:1.1);
+      if(act){
+        ctx.save(); const gg=ctx.createRadialGradient(x2,y2,0,x2,y2,26); gg.addColorStop(0,'rgba(255,209,102,.95)'); gg.addColorStop(.25,'rgba(255,107,214,.42)'); gg.addColorStop(1,'rgba(255,107,214,0)'); ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(x2,y2,26,0,6.2832); ctx.fill(); ctx.restore();
+        text(ctx,hOpts[i],x2+8,y2+4,{font:'700 15px ui-serif, Georgia, serif',color:'#fff7dc'});
+      } else {
+        dot(ctx,x2,y2,1.9,'rgba(94,234,212,.65)');
+      }
+    }
+    dot(ctx,cx,cy,4,'#fff3c9','rgba(255,209,102,.9)');
+    // decorative outer alternatives ring
+    ctx.save(); ctx.strokeStyle='rgba(183,156,255,.12)'; ctx.setLineDash([2,6]);
+    for(let i=0;i<24;i++){const a=i/24*6.2832;const x=cx+R*1.18*Math.cos(a),y=cy+R*1.18*Math.sin(a);dot(ctx,x,y,1.1,'rgba(183,156,255,.45)')}
+    ctx.restore();
+    text(ctx,'ein Typ · viele gegenseitig exklusive Alternativen',cx-R*1.05,cy+R*0.92,{font:'600 10px ui-monospace, monospace',color:'rgba(255,255,255,.32)'});
+  }
+  if(!reduce){let ht=0;function heroLoop(ms){drawHero(ms||0);requestAnimationFrame(heroLoop)}requestAnimationFrame(heroLoop)} else drawHero(0);
+
+  /* ---------- Lab 1: ME scatter ---------- */
+  const l1={mode:'me', tau:3.1, hover:null};
+  const l1c=$('#lab1'), l1r=$('#l1-readout'), l1s=$('#l1-tau'), l1o=$('#l1-tau-out');
+  let seed=4242; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const points=[];
+  for(let i=0;i<150;i++){
+    let x=(rnd()+rnd()+rnd()-1.5)*1.35;
+    let y=(rnd()+rnd()+rnd()-1.5)*1.35;
+    points.push({x:clamp(x,-2.45,2.6),y:clamp(y,-2.45,2.6),label:'',kind:'cloud'});
+  }
+  const labeled=[
+    {x:1.55,y:1.75,label:'Ost / West',kind:'me'},
+    {x:1.90,y:1.35,label:'he / she',kind:'me'},
+    {x:1.48,y:2.02,label:'3 / 4',kind:'me'},
+    {x:1.18,y:2.18,label:'Montag / Dienstag',kind:'me'},
+    {x:1.78,y:1.22,label:'ru / es',kind:'me'},
+    {x:-0.55,y:2.28,label:'nur Kopplung',kind:'neg'},
+    {x:2.28,y:-0.55,label:'nur Kontext',kind:'ctx'},
+    {x:2.22,y:2.08,label:'N / S',kind:'me'},
+    {x:1.68,y:1.82,label:'football / basketball',kind:'me'},
+    {x:1.98,y:1.66,label:'MySQL / Oracle',kind:'me'}
+  ];
+  labeled.forEach(p=>points.push(p));
+  function drawLab1(){
+    const {ctx,w,h}=fit(l1c); ctx.clearRect(0,0,w,h);
+    const narrow=w<620, L=narrow?32:46,R=18,T=30,B=34;
+    const pw=w-L-R, ph=h-T-B;
+    const xmin=-2.6,xmax=2.8,ymin=-2.6,ymax=2.8;
+    const X=x=>L+pw*(x-xmin)/(xmax-xmin), Y=y=>T+ph*(1-(y-ymin)/(ymax-ymin));
+    ctx.save(); ctx.strokeStyle='rgba(160,180,255,.07)'; ctx.lineWidth=1; ctx.font='600 9px ui-monospace, monospace'; ctx.fillStyle='#6f7799';
+    for(let z=-2;z<=2;z+=1){ctx.beginPath();ctx.moveTo(X(z),T);ctx.lineTo(X(z),T+ph);ctx.stroke();ctx.fillText(z>0?'+'+z:''+z,X(z)-4,T+ph+15);ctx.beginPath();ctx.moveTo(L,Y(z));ctx.lineTo(L+pw,Y(z));ctx.stroke();ctx.fillText(z>0?'+'+z:''+z,L-18,Y(z)+3)}
+    ctx.restore();
+    // axes labels
+    text(ctx,'Kontext-Ähnlichkeit (z) →',L+pw,T+ph+29,{font:'700 9px ui-monospace, monospace',color:'#8f97b4',align:'right'});
+    text(ctx,'negative Kopplung (z) →',L-4,T-12,{font:'700 9px ui-monospace, monospace',color:'#8f97b4'});
+    // threshold line / regions
+    const tau=l1.tau;
+    // line y = tau - x ; clip to plot
+    const pA=[xmin, tau-xmin], pB=[xmax, tau-xmax];
+    // fill above line region
+    ctx.save(); ctx.beginPath(); ctx.moveTo(X(xmin),Y(Math.min(ymax,tau-xmin)));
+    ctx.lineTo(X(xmin),Y(ymax)); ctx.lineTo(X(xmax),Y(ymax)); ctx.lineTo(X(xmax),Y(Math.max(ymin,tau-xmax))); ctx.closePath();
+    ctx.fillStyle='rgba(255,209,102,.05)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(X(xmin),Y(pA[1])); ctx.lineTo(X(xmax),Y(pB[1])); ctx.strokeStyle='rgba(255,209,102,.55)'; ctx.lineWidth=1.2; ctx.setLineDash([5,5]); ctx.stroke(); ctx.restore();
+    text(ctx,'ME: z_c + z_n > τ',X(xmax)-6,Y(Math.min(ymax-0.2,tau-xmax))-8,{font:'700 10px ui-monospace, monospace',color:'#ffd166',align:'right'});
+    // points
+    points.forEach((p,i)=>{
+      let sel = l1.mode==='me' ? (p.x+p.y>tau) : l1.mode==='neg' ? (p.y>1.6) : (p.x>1.6);
+      const isLabel=!!p.label;
+      let col = 'rgba(130,142,185,.5)';
+      if(sel){ col = l1.mode==='me' ? '#ff6bd6' : l1.mode==='neg' ? '#ffd166' : '#5eead4'; }
+      if(isLabel) col = p.kind==='me' ? '#ff6bd6' : p.kind==='neg' ? '#ffd166' : '#5eead4';
+      const r=isLabel?4.2:(sel?2.4:1.7);
+      dot(ctx,X(p.x),Y(p.y),r,col,isLabel||sel?'rgba(255,107,214,.5)':null);
+      if(isLabel && (sel||l1.hover===p)){
+        const off=p.x>1.8?-1:1;
+        text(ctx,p.label,X(p.x)+(off*9),Y(p.y)-8,{font:'600 9px ui-sans-serif, system-ui, sans-serif',color:'#f3f1ff',align:off<0?'right':'left'});
+      }
+    });
+    // count
+    const count=points.filter(p=> l1.mode==='me' ? (p.x+p.y>tau) : l1.mode==='neg' ? (p.y>1.6) : (p.x>1.6)).length;
+    text(ctx,`${count} Paare hervorgehoben`,L+pw,T+13,{font:'700 10px ui-monospace, monospace',color:'#dfe4f5',align:'right'});
+    // readout
+    let hoverTxt='';
+    if(l1.hover){const p=l1.hover; hoverTxt=`<br><b>${p.label||'Feature-Paar'}</b> · Kontext z=${fmt(p.x,1)} · Kopplung z=${fmt(p.y,1)}`}
+    const modeTxt = l1.mode==='me' ? 'ähnlicher Kontext <b>und</b> negative Kopplung' : l1.mode==='neg' ? 'nur negative Kopplung — ohne gemeinsamen Kontext' : 'nur ähnlicher Kontext — ohne Unterdrückung';
+    l1r.innerHTML=`Hervorhebung: ${modeTxt}<br>Schwelle τ = <b>${fmt(tau)}</b> · <b class="amber">${count}</b> Paare${hoverTxt}`;
+  }
+  $$('[data-seg="me-mode"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="me-mode"] button').forEach(x=>x.classList.toggle('on',x===b)); l1.mode=b.dataset.val; drawLab1();
+  }));
+  l1s.addEventListener('input',()=>{l1.tau=+l1s.value; l1o.textContent=fmt(l1.tau); drawLab1()});
+  l1c.addEventListener('pointermove',e=>{
+    const rect=l1c.getBoundingClientRect(); const w=Math.max(320,rect.width),h=Math.max(220,rect.height);
+    const narrow=w<620,L=narrow?32:46,R=18,T=30,B=34,pw=w-L-R,ph=h-T-B;
+    const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    let best=null,bd=16*16;
+    points.forEach(p=>{
+      if(!p.label) return;
+      const px=L+pw*(p.x+2.6)/5.4, py=T+ph*(1-(p.y+2.6)/5.4);
+      const d=(px-mx)**2+(py-my)**2; if(d<bd){bd=d;best=p}
+    });
+    if(best!==l1.hover){l1.hover=best;drawLab1()}
+  });
+  l1c.addEventListener('pointerleave',()=>{if(l1.hover){l1.hover=null;drawLab1()}});
+
+  /* ---------- Lab 2: switchboard ---------- */
+  const typeData={
+    digits:{title:'Ziffern',kind:'Typ: Ziffer',options:['0','1','2','3','4','5','6','7','8','9'],note:'Gemma-2-9B · Layer 21 · Top-Tokens: 3 2 0 9 1 8 4 6 5 7 · hohe Token-Reinheit',tokens:['3','2','0','9','1','8','4','6','5','7'],context:'eine Ziffer in einer Zahl / Rechnung'},
+    pronouns:{title:'Pronomen',kind:'Typ: Pronomen',options:['I','it','She','He','We','They'],note:'Gemma-2-9B · Layer 15 · Top-Tokens: I it She He We They · hohe Token-Reinheit',tokens:['I','it','She','He','We','They'],context:'eine Person / Gruppe als Subjekt'},
+    compass:{title:'Kompass',kind:'Typ: Richtung',options:['North','East','South','West'],note:'Llama-3.1-8B · Layer 6 · Top-Tokens: West East north · hohe Token-Reinheit',tokens:['West','East','north'],context:'eine Himmelsrichtung'},
+    months:{title:'Monate',kind:'Typ: Monat',options:['June','April','October','March'],note:'Gemma-2-2B · Layer 3 · Top-Tokens: June April October March',tokens:['June','April','October','March'],context:'ein Monat im Kalender'},
+    languages:{title:'Sprachen',kind:'Typ: Sprache',options:['ru','es','fr','de'],note:'Llama-3.1-8B · Layer 16 · niedrige Token-Reinheit · Top-Tokens: сдел, posterior, situ, ließ',tokens:['сдел','posterior','situ','ließ'],context:'eine Sprache, aus dem Kontext erkannt'},
+    sports:{title:'Sportarten',kind:'Typ: Sport',options:['football','basketball','soccer','baseball'],note:'Gemma-2-9B · Layer 27 · niedrige Token-Reinheit · Top-Tokens: for of players with',tokens:['for','of','players','with'],context:'eine Sportart im Kontext'}
+  };
+  let currentType='digits', activeOpt=3;
+  function renderTypes(){
+    const root=$('[data-types]');
+    root.innerHTML=Object.entries(typeData).map(([k,v])=>`<button type="button" class="type-btn ${k===currentType?'on':''}" data-val="${k}">${v.title}</button>`).join('');
+    root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{currentType=b.dataset.val;activeOpt=Math.min(3,typeData[currentType].options.length-1);renderSwitchboard();}));
+    renderSwitchboard();
+  }
+  function renderSwitchboard(){
+    const d=typeData[currentType], opts=d.options, k=opts.length;
+    const dial=$('#dial'); dial.innerHTML='';
+    const core=document.createElement('div'); core.className='dial-core';
+    core.innerHTML=`<div class="kind">${d.kind}</div><div class="val" id="dial-val">${opts[activeOpt]}</div><div class="sub">genau eine Alternative aktiv</div>`;
+    dial.appendChild(core);
+    const r=38;
+    opts.forEach((opt,i)=>{
+      const a=-Math.PI/2 + i/k*Math.PI*2;
+      const btn=document.createElement('button'); btn.type='button'; btn.className='opt'+(i===activeOpt?' active':' dim'); btn.textContent=opt; btn.dataset.i=i;
+      btn.style.left=(50+r*Math.cos(a))+'%'; btn.style.top=(50+r*Math.sin(a))+'%';
+      btn.addEventListener('click',()=>{activeOpt=i;renderSwitchboard()});
+      dial.appendChild(btn);
+    });
+    const mat=$('#matrix'); mat.style.gridTemplateColumns=`repeat(${k},1fr)`;
+    let html='';
+    for(let r=0;r<k;r++)for(let c=0;c<k;c++){
+      const diag=r===c, on=r===activeOpt&&c===activeOpt;
+      html+=`<div class="cell ${diag?'diag':''} ${on?'on':''} ${(r===activeOpt||c===activeOpt)&&!on?'hot':''}" title="${opts[r]} × ${opts[c]}"></div>`;
+    }
+    mat.innerHTML=html;
+    $('#matrix-title').textContent='Ko-Aktivierung';
+    $('#matrix-kind').textContent=d.title;
+    $('#tokchips').innerHTML=d.tokens.map(t=>`<span class="tokchip">${t}</span>`).join('');
+    $('#types-note').innerHTML=`<strong>${d.title}</strong> — ${d.note}.<br>Kontext: ${d.context}. Klick auf eine Stellung im Schalter wechselt die aktive Alternative; die anderen bleiben still.`;
+  }
+  renderTypes();
+
+  /* ---------- Lab 3: cone geometry ---------- */
+  const coneData={
+    digits:{title:'Ziffern',opts:['0','1','2','3','4','5','6','7','8','9'],ordered:true},
+    compass:{title:'Kompass',opts:['N','E','S','W'],ordered:false},
+    pronouns:{title:'Pronomen',opts:['I','you','she','he','we','they'],ordered:false}
+  };
+  const l3={type:'digits',mode:'me',open:0.34};
+  const l3c=$('#lab3'), l3r=$('#l3-readout'), l3s=$('#l3-open'), l3o=$('#l3-open-out');
+  function drawLab3(){
+    const {ctx,w,h}=fit(l3c); ctx.clearRect(0,0,w,h);
+    const d=coneData[l3.type], opts=d.opts, k=opts.length;
+    const narrow=w<620;
+    const cx=narrow?w*0.42:w*0.28, cy=h*0.53, R=Math.min(w*(narrow?0.34:0.50),h*0.34);
+    let angles;
+    if(l3.mode==='me'){ angles=opts.map((_,i)=> -l3.open + (i/(k-1))*2*l3.open); }
+    else { angles=opts.map((_,i)=> -Math.PI/2 + i/k*Math.PI*2); }
+    if(l3.mode==='me'){
+      // wedge
+      ctx.save(); ctx.beginPath(); ctx.moveTo(cx,cy);
+      for(let i=0;i<=40;i++){const a=lerp(angles[0],angles[angles.length-1],i/40); ctx.lineTo(cx+R*1.02*Math.cos(a),cy+R*1.02*Math.sin(a));}
+      ctx.closePath(); const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,'rgba(255,107,214,.16)'); g.addColorStop(1,'rgba(94,234,212,.02)'); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='rgba(255,209,102,.25)'; ctx.lineWidth=1; ctx.stroke(); ctx.restore();
+      text(ctx,'enger Konus',cx+R*0.55,cy-R*0.32,{font:'700 10px ui-monospace, monospace',color:'rgba(255,209,102,.75)'});
+    } else {
+      ctx.save(); ctx.strokeStyle='rgba(160,180,255,.12)'; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.stroke(); ctx.restore();
+      text(ctx,'gleichmäßig über den Kreis (Vergleich)',cx,cy+R+26,{font:'700 10px ui-monospace, monospace',color:'#8f97b4',align:'center'});
+    }
+    // vectors
+    const vecs=[];
+    angles.forEach((a,i)=>{
+      const vx=Math.cos(a), vy=Math.sin(a); vecs.push([vx,vy]);
+      const x2=cx+R*vx, y2=cy+R*vy;
+      const hue=lerp(190,320,i/(k-1||1));
+      const col=`hsl(${hue}, 88%, 68%)`;
+      line(ctx,[[cx,cy],[x2,y2]],col,2);
+      dot(ctx,x2,y2,3.6,col,col);
+      const lx=cx+(R+16)*vx, ly=cy+(R+16)*vy;
+      const al = vx>0.25?'left':vx<-0.25?'right':'center';
+      text(ctx,opts[i],lx,ly+4,{font:(k>6?'700 10px':'700 12px')+' ui-sans-serif, system-ui, sans-serif',color:'#f3f1ff',align:al});
+    });
+    dot(ctx,cx,cy,4.5,'#fff3c9','rgba(255,209,102,.9)');
+    // average pairwise cosine
+    let sum=0,cnt=0;
+    for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){sum+=vecs[i][0]*vecs[j][0]+vecs[i][1]*vecs[j][1];cnt++}
+    const avg=sum/cnt;
+    const minA=Math.min(...angles), maxA=Math.max(...angles);
+    const spreadDeg=(maxA-minA)*180/Math.PI;
+    text(ctx,`Ø Cosinus: ${fmt(avg)}`, (l3.mode==='me'?cx+R*0.55:cx), cy+(l3.mode==='me'?R*0.62:R+44), {font:'700 11px ui-monospace, monospace',color: l3.mode==='me'?'#ffd166':'#5eead4'});
+    if(l3.mode==='me' && d.ordered){
+      text(ctx,'0 → 9 entlang des Bogens: PC1 ordnet die Ziffern',cx+R*0.55,cy+R*0.80,{font:'600 9px ui-monospace, monospace',color:'#9aa3c0'});
+    }
+    l3r.innerHTML = `<b>${d.title}</b> · ${l3.mode==='me'?'ME-Clique':'orthogonaler Vergleich'}<br>Ø paarweiser Cosinus <b class="amber">${fmt(avg)}</b> · Winkelspanne <b>${Math.round(spreadDeg)}°</b><br>${l3.mode==='me'?'alle Alternativen zeigen fast in dieselbe Richtung — der winzige Unterschied trägt den Wert':'gleichmäßig verteilt: kaum gemeinsame Richtung'}${d.ordered&&l3.mode==='me'?'<br><span class="ok">Reihenfolge 0–9 folgt der ersten Hauptkomponente.</span>':''}`;
+  }
+  $$('[data-seg="cone-type"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="cone-type"] button').forEach(x=>x.classList.toggle('on',x===b)); l3.type=b.dataset.val; drawLab3();
+  }));
+  $$('[data-seg="cone-mode"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="cone-mode"] button').forEach(x=>x.classList.toggle('on',x===b)); l3.mode=b.dataset.val; drawLab3();
+  }));
+  l3s.addEventListener('input',()=>{l3.open=+l3s.value;l3o.textContent=fmt(l3.open)+' rad';drawLab3()});
+
+  /* ---------- Lab 4: swap ---------- */
+  const l4={mode:'me',s:0.4};
+  const l4c=$('#lab4'), l4r=$('#l4-readout'), l4s=$('#l4-s'), l4o=$('#l4-s-out');
+  const digits=[0,1,2,3,4,5,6,7,8,9];
+  const srcLogits=[0.0,0.0,0.0,0.15,0.55,3.35,1.05,0.08,0.0,0.0];
+  const tgtLogits=[0.0,0.0,0.0,0.0,0.20,1.00,3.35,0.50,0.0,0.0];
+  const vanLogits=[0.0,0.0,0.0,0.05,0.25,2.85,1.55,0.30,0.0,0.0];
+  function softmax(a){const m=Math.max(...a);const e=a.map(v=>Math.exp(v-m));const s=e.reduce((x,y)=>x+y,0);return e.map(v=>v/s)}
+  function l1dist(a,b){return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)}
+  function drawLab4(){
+    const {ctx,w,h}=fit(l4c); ctx.clearRect(0,0,w,h);
+    const narrow=w<620;
+    const L=narrow?18:30,R=narrow?18:30,T=30;
+    const src=softmax(srcLogits), tgtFull=softmax(tgtLogits);
+    const targetLogits = l4.mode==='me' ? tgtLogits : vanLogits;
+    const tgt=softmax(targetLogits);
+    const mixLogits=srcLogits.map((v,i)=>lerp(v,targetLogits[i],l4.s));
+    const pSwap=softmax(mixLogits);
+    const GC=1 - l1dist(pSwap,tgt)/l1dist(src,tgt);
+    // prompt tokens
+    const toks=['3','+','2','='];
+    let tx=L, ty=narrow?52:58;
+    toks.forEach((t,i)=>{
+      const bw=34, bh=38;
+      roundRect(ctx,tx,ty,bw,bh,8); ctx.fillStyle=i===0?'rgba(255,107,214,.22)':'rgba(255,255,255,.04)'; ctx.fill(); ctx.strokeStyle=i===0?'rgba(255,107,214,.8)':'rgba(255,255,255,.14)'; ctx.lineWidth=1; ctx.stroke();
+      text(ctx,t,tx+bw/2,ty+25,{font:'700 18px ui-mono, ui-monospace, monospace',color:i===0?'#ffd7f5':'#f1f3fb',align:'center'});
+      tx+=bw+6;
+    });
+    text(ctx, l4.mode==='me' ? 'Swap: 3→4 am Token' : 'Vanilla: anderes Feature, gleiche Stärke', L, ty+60, {font:'700 10px ui-monospace, monospace',color: l4.mode==='me'?'#ffd166':'#9aa3c0'});
+    if(l4.mode==='me'){
+      text(ctx,'Ziel: 4 + 2 = 6', L, ty+76, {font:'600 10px ui-monospace, monospace',color:'#5eead4'});
+    }
+    // bars
+    const barTop = narrow?ty+94:ty+96;
+    const barBot = h - 34;
+    const bh = Math.max(50, barBot-barTop), bw = (w-L-R)/10 - 4;
+    const maxP=Math.max(...src,...tgt,...pSwap,0.01);
+    // baseline
+    ctx.save(); ctx.strokeStyle='rgba(255,255,255,.09)'; ctx.beginPath(); ctx.moveTo(L,barBot); ctx.lineTo(w-R,barBot); ctx.stroke(); ctx.restore();
+    digits.forEach(i=>{
+      const x=L+i*(bw+4);
+      const hSrc=bh*src[i]/maxP, hTgt=bh*tgt[i]/maxP, hSw=bh*pSwap[i]/maxP;
+      // target outline
+      roundRect(ctx,x,barBot-hTgt,bw,Math.max(1,hTgt),5); ctx.strokeStyle='rgba(255,255,255,.30)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+      // source ghost
+      roundRect(ctx,x,barBot-hSrc,bw,Math.max(1,hSrc),5); ctx.fillStyle='rgba(255,255,255,.055)'; ctx.fill();
+      // swap bar
+      roundRect(ctx,x,barBot-hSw,bw,Math.max(1,hSw),5); ctx.fillStyle = i===5 ? 'rgba(255,209,102,.78)' : i===6 ? 'rgba(94,234,212,.82)' : 'rgba(255,107,214,.45)'; ctx.fill();
+      text(ctx,''+i,x+bw/2,barBot+17,{font:'600 10px ui-monospace, monospace',color:'#9098b6',align:'center'});
+    });
+    text(ctx,'Antwort-Verteilung über Ziffern (schematisch)',L,barTop-8,{font:'700 10px ui-monospace, monospace',color:'#a7aecb'});
+    // legend
+    const leg=[['Original', 'rgba(255,255,255,.10)'],['Ziel', 'rgba(255,255,255,.30)'],['Swap', 'rgba(255,107,214,.65)']];
+    let lx=L;
+    leg.forEach(([label,col])=>{roundRect(ctx,lx,15,14,6,2);ctx.fillStyle=col;ctx.fill();text(ctx,label,lx+19,21,{font:'600 9px ui-monospace, monospace',color:'#9aa3c0'});lx+=ctx.measureText(label).width+52});
+    // GC gauge
+    const gx=w-R-150, gy=12, gw=132;
+    if(gx>L+280){
+      roundRect(ctx,gx,gy,gw,12,99); ctx.fillStyle='rgba(255,255,255,.08)'; ctx.fill();
+      roundRect(ctx,gx,gy,Math.max(2,gw*clamp(GC)),12,99); ctx.fillStyle='#ffd166'; ctx.fill();
+      text(ctx,`Gap Closure ${Math.round(GC*100)}%`,gx,gy-4,{font:'700 9px ui-monospace, monospace',color:'#ffe2b8'});
+    }
+    l4r.innerHTML = `<b>${l4.mode==='me'?'ME-Swap 3→4':'Vanilla-Swap'}</b> · Stärke ${fmt(l4.s)}<br>p(5) <b>${fmt(pSwap[5])}</b> → p(6) <b class="ok">${fmt(pSwap[6])}</b> · Gap Closure <b class="amber">${Math.round(GC*100)}&nbsp;%</b><br>${l4.mode==='me'?'die Alternative wird gezielt umgelegt':'der Standard-Swap trifft schwächer; im Paper gewinnt ME fast überall'}${l4.mode==='me'&&l4.s>0.8?'<br><span class="ok">nahe am Ziel-Prompt 4 + 2 = 6</span>':''}`;
+  }
+  $$('[data-seg="swap-mode"] button').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-seg="swap-mode"] button').forEach(x=>x.classList.toggle('on',x===b)); l4.mode=b.dataset.val; drawLab4();
+  }));
+  l4s.addEventListener('input',()=>{l4.s=+l4s.value;l4o.textContent=fmt(l4.s);drawLab4()});
+
+  function renderAll(){drawLab1();drawLab3();drawLab4()}
+  renderAll();
+  let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawHero(reduce?0:performance.now());renderAll()},120)});
+  const sections=$$('main section[id]'), navLinks=$$('.nav-links a');
+  function onScroll(){
+    const st=window.scrollY||document.documentElement.scrollTop, max=(document.documentElement.scrollHeight-window.innerHeight)||1;
+    $('#progress').style.width=clamp(st/max)*100+'%';
+    let cur=''; sections.forEach(s=>{if(s.getBoundingClientRect().top<=140)cur=s.id});
+    navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+</script>
+</body>
+</html>
