@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was heißt hier Geometrie? · Vertiefung zu arXiv:2302.00294</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --bg:#050912; --ink:#f4efe4; --muted:#9aa9c0; --line:rgba(160,190,255,.12);
+  --glass:rgba(14,23,40,.62);
+  --amber:#ffb454; --teal:#5eead4; --violet:#b79cff; --rose:#fb7185; --blue:#6ea8ff; --green:#7ee787;
+  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%,rgba(94,234,212,.11),transparent 60%),
+    radial-gradient(800px 600px at 88% 0%,rgba(183,156,255,.13),transparent 60%),
+    radial-gradient(1000px 800px at 50% 110%,rgba(255,180,84,.08),transparent 60%),
+    linear-gradient(180deg,#060b15 0%,#050912 40%,#070d18 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.14;
+  background-image:radial-gradient(rgba(255,255,255,.32) .7px,transparent .8px);
+  background-size:38px 38px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);
+  mask-image:linear-gradient(180deg,#000,transparent 70%);
+}
+a{color:var(--amber);text-decoration:none;border-bottom:1px solid rgba(255,180,84,.35)}
+a:hover{border-bottom-color:var(--amber)}
+::selection{background:rgba(94,234,212,.28);color:#fff}
+.progress{position:fixed;inset:0 0 auto 0;height:3px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--teal),var(--amber),var(--violet));
+  box-shadow:0 0 18px rgba(94,234,212,.5)}
+.wrap{width:min(1060px,calc(100% - 44px));margin:0 auto}
+section[id],header[id]{scroll-margin-top:78px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:60;background:rgba(5,9,18,.74);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;color:#e9eef7;
+  font:600 .82rem var(--sans);white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+  box-shadow:0 0 12px rgba(94,234,212,.6)}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{border:0;color:#93a4bd;font:600 .78rem var(--sans);padding:7px 12px;
+  border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-links a.on{color:#06121a;background:linear-gradient(120deg,var(--teal),#a7f3d0)}
+
+/* hero */
+.hero{position:relative;padding:clamp(50px,7.5vw,88px) 0 clamp(26px,4vw,42px);overflow:hidden}
+.hero-curve{position:absolute;inset:auto 0 -4% 0;width:100%;height:min(44vh,340px);
+  opacity:.38;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 .72rem/1 var(--mono);
+  letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);
+  box-shadow:0 0 12px var(--teal);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.5rem,6.2vw,4.8rem);
+  line-height:1;letter-spacing:-.03em;margin:0 0 18px;max-width:16ch;text-wrap:balance}
+h1 em{font-style:italic;background:linear-gradient(100deg,var(--amber),var(--teal) 45%,var(--violet) 90%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shift 9s ease-in-out infinite alternate}
+@keyframes shift{to{background-position:100% 0}}
+.hero .sub{font-size:clamp(1rem,1.7vw,1.2rem);color:#c7d3e4;max-width:62ch;
+  margin:0 0 18px;line-height:1.5}
+.hero .meta{font:500 .78rem/1.7 var(--mono);color:#7f91aa;margin:0 0 14px}
+.backlink{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  border-radius:999px;padding:6px 13px;font-size:.76rem;color:#b5c3d7;
+  background:rgba(255,255,255,.03);transition:color .2s,border-color .2s}
+.backlink:hover{color:#fff;border-color:rgba(94,234,212,.45)}
+
+/* sections */
+main section{padding:clamp(26px,4.4vw,48px) 0}
+#grundidee,#twonn,#masse,#reise,#grenzen{border-top:1px solid rgba(160,190,255,.07)}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head .num{font:700 .76rem var(--mono);color:var(--amber);letter-spacing:.1em}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.5vw,2.5rem);
+  line-height:1.05;letter-spacing:-.02em;margin:0}
+.lead{max-width:76ch;color:#c0cde0;margin:0 0 18px;font-size:1.01rem;line-height:1.7}
+.lead strong{color:#f2f6fc;font-weight:600}
+.afternote{max-width:80ch;color:#8d9db4;font-size:.82rem;line-height:1.6;margin:12px 0 0}
+.afternote strong{color:#c0cde0;font-weight:600}
+
+/* cards */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.four{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.point{position:relative;display:flex;flex-direction:column;width:100%;
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;
+  padding:20px 20px 18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:transform .3s,border-color .3s,background .3s;color:inherit;font:inherit;text-align:left}
+.point::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+  border-radius:18px 18px 0 0;background:linear-gradient(90deg,var(--c,var(--teal)),transparent 80%);opacity:.85}
+.point:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16);background:rgba(18,30,50,.7)}
+.pn{display:inline-block;font:700 .68rem var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--c,var(--teal));margin-bottom:8px}
+.point h3{font-family:var(--serif);font-size:1.14rem;line-height:1.25;margin:0 0 6px;font-weight:600}
+.point p{margin:0;color:#a9b8cd;font-size:.88rem;line-height:1.62}
+.point p code{font-family:var(--mono);font-size:.8em;color:#d7e2f2;background:rgba(255,255,255,.05);
+  padding:1px 4px;border-radius:4px}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.pipe-item{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.pipe-item .pnum{display:block;font:700 .66rem var(--mono);color:var(--amber);letter-spacing:.12em;margin-bottom:4px}
+.pipe-item b{display:block;font-family:var(--serif);font-weight:600;font-size:1.02rem;line-height:1.25;margin-bottom:3px}
+.pipe-item small{display:block;color:#8fa1b8;font-size:.76rem;line-height:1.5}
+.callout{margin:0 0 16px;padding:13px 16px;border-left:2px solid var(--amber);
+  background:linear-gradient(90deg,rgba(255,180,84,.08),transparent 72%);
+  border-radius:0 14px 14px 0;color:#b9c7da;font-size:.87rem;line-height:1.65}
+.callout b{color:var(--amber);font-weight:600}
+
+/* generic viz cards */
+.viz-card{background:linear-gradient(180deg,rgba(16,26,44,.82),rgba(10,17,30,.86));
+  border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2.2vw,24px);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05)}
+.viz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+  flex-wrap:wrap;margin-bottom:12px}
+.ptitle{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.ptitle span{color:#7f91aa;font-weight:500;letter-spacing:.04em;text-transform:none}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;
+  padding:5px 10px;font-size:.72rem;color:#b5c3d7;white-space:nowrap}
+.pill.accent{color:#062019;background:linear-gradient(120deg,var(--teal),#a7f3d0);
+  border-color:transparent;font-weight:700}
+.viz-note{margin:12px 0 0;color:#8d9db4;font-size:.82rem;line-height:1.6;max-width:84ch}
+.viz-note strong{color:#c0cde0;font-weight:600}
+
+/* sheet */
+.sheet-wrap{position:relative;height:clamp(280px,40vw,380px);border-radius:18px;
+  border:1px solid rgba(160,190,255,.08);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 56%,rgba(94,234,212,.09),transparent 62%),rgba(5,10,19,.5)}
+.sheet-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+
+/* formulas */
+.formulas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.formula{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.formula code{display:block;font-family:var(--mono);font-size:1rem;color:#eef4fb;margin-bottom:6px;white-space:nowrap}
+.formula span{display:block;color:#8fa1b8;font-size:.79rem;line-height:1.5}
+
+/* twonn lab */
+.lab-top{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl-label{font:700 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8ea0b9}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);border-radius:999px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:#93a4bd;font:600 .76rem var(--sans);
+  padding:6px 11px;border-radius:999px;cursor:pointer;transition:all .2s}
+.seg button:hover{color:#fff}
+.seg button.on{color:#06121a;background:linear-gradient(120deg,var(--teal),#a7f3d0)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfe0f2;
+  font:600 .76rem var(--sans);padding:9px 14px;border-radius:999px;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
+.btn:hover{border-color:rgba(94,234,212,.4);color:#fff;background:rgba(94,234,212,.08)}
+.verdict{margin-left:auto;text-align:right;display:flex;flex-direction:column;line-height:1.1}
+.verdict span{font:700 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8ea0b9}
+.verdict b{font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--teal);line-height:1.15}
+.verdict small{color:#7f91aa;font-size:.66rem}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab-panel{border:1px solid rgba(160,190,255,.08);border-radius:16px;
+  background:rgba(5,10,19,.45);padding:12px}
+.lab-panel .ptitle{display:block;margin-bottom:8px}
+.cloud-wrap{height:270px}
+.cloud-wrap canvas{width:100%;height:100%;display:block}
+#cdf{display:block;width:100%;height:auto;overflow:visible}
+#cdf .tick{fill:#7f91aa;font:11px var(--mono)}
+#cdf .axis-label{fill:#8ea0b9;font:600 10.5px var(--sans);letter-spacing:.03em}
+#cdf .slope{fill:#ffb454;font:700 11px var(--mono)}
+
+/* chi demo */
+.chi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chi-panel{border:1px solid rgba(160,190,255,.08);border-radius:16px;
+  background:rgba(5,10,19,.45);padding:10px 12px 6px}
+.chi-label{font:700 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:#8ea0b9;margin-bottom:2px}
+.chi-panel svg{display:block;width:100%;height:auto}
+.chi-panel svg text{font-family:var(--mono);font-size:10px;fill:#93a4bd}
+.chi-panel svg .qlabel{fill:#ffb454;font-weight:700}
+
+/* journey */
+.journey-wrap{position:relative;height:clamp(320px,44vw,440px);border-radius:18px;
+  border:1px solid rgba(160,190,255,.08);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,180,84,.08),transparent 60%),rgba(5,10,19,.5)}
+.journey-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.journey-badge{position:absolute;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.journey-badge .pill{font-size:.64rem;background:rgba(5,10,19,.62);backdrop-filter:blur(6px)}
+.journey-foot{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.jstat{display:flex;flex-direction:column;gap:2px}
+.jstat span{font:700 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8ea0b9}
+.jstat b{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:#f0f4fa;line-height:1.15}
+#jPhase{font-size:1.02rem;color:var(--amber)}
+#jId{color:var(--blue)}
+#jChi{color:var(--teal)}
+.scrub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;
+  padding:9px 13px;border:1px solid rgba(160,190,255,.1);border-radius:14px;
+  background:rgba(255,255,255,.025)}
+.scrub label{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8ea0b9}
+.scrub input[type=range]{flex:1;min-width:130px;accent-color:var(--teal);cursor:pointer}
+.scrub output{font:700 .78rem var(--mono);color:var(--teal);min-width:42px;text-align:right}
+.play{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfe0f2;
+  font:600 .72rem var(--sans);padding:7px 11px;border-radius:999px;cursor:pointer;
+  white-space:nowrap;transition:border-color .2s,color .2s,background .2s}
+.play:hover{border-color:rgba(94,234,212,.4);color:#fff;background:rgba(94,234,212,.08)}
+
+/* closing */
+.oneliner{text-align:center;padding:clamp(34px,5.5vw,60px) 20px 6px}
+.oneliner p{font-family:var(--serif);font-size:clamp(1.45rem,3.1vw,2.25rem);line-height:1.2;
+  letter-spacing:-.015em;margin:0 auto;max-width:32ch;color:#f2ede2}
+.oneliner p em{font-style:italic;background:linear-gradient(100deg,var(--teal),var(--amber));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+footer{border-top:1px solid var(--line);padding:26px 0 44px;color:#7e90a8;font-size:.76rem;line-height:1.7}
+footer .foot{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}
+footer p{margin:0;max-width:72ch}
+
+.js .reveal{opacity:0;transform:translateY(22px);
+  transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1);
+  transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .pipe{grid-template-columns:repeat(2,1fr)}
+  .formulas{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .two,.four,.lab-grid,.chi-grid{grid-template-columns:1fr}
+  .brand{display:none}
+  .nav-in{height:52px}
+  .nav-links{width:100%;justify-content:space-between}
+  .nav-links a{padding:7px 9px;font-size:.74rem}
+  .hero{padding-top:42px}
+  .cloud-wrap{height:240px}
+  .ptitle{font-size:.64rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav" aria-label="Inhalt">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><i></i><span>Geometrie · Vertiefung</span></a>
+    <div class="nav-links">
+      <a href="#grundidee">Grundidee</a>
+      <a href="#twonn">TwoNN</a>
+      <a href="#masse">Maße</a>
+      <a href="#reise">Reise</a>
+      <a href="#grenzen">Grenzen</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="hero-curve" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hc" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffb454"/><stop offset=".5" stop-color="#5eead4"/><stop offset="1" stop-color="#b79cff"/>
+      </linearGradient>
+      <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5eead4" stop-opacity=".14"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,320 C120,310 150,105 240,100 C330,95 360,285 480,290 C600,295 630,300 760,296 C880,292 920,150 1050,160 C1120,165 1150,215 1200,225 L1200,420 L0,420 Z" fill="url(#hf)"/>
+    <path d="M0,320 C120,310 150,105 240,100 C330,95 360,285 480,290 C600,295 630,300 760,296 C880,292 920,150 1050,160 C1120,165 1150,215 1200,225" fill="none" stroke="url(#hc)" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>
+  </svg>
+  <div class="wrap">
+    <div class="eyebrow"><i></i>Vertiefung · Teil 2 zu arXiv:2302.00294</div>
+    <h1>Was heißt hier <em>Geometrie</em>?</h1>
+    <p class="sub">Punktwolken, Mannigfaltigkeiten und nächste Nachbarn: was die ID-Kurven wirklich messen – und wie man es nachrechnen, drehen und durchfahren kann.</p>
+    <p class="meta">Die Geometrie der versteckten Repräsentationen · Valeriani, Doimo, Cuturello, Laio, Ansuini &amp; Cazzaniga</p>
+    <a class="backlink" href="geometrie_versteckter_repraesentationen.html">← Zurück zur Übersicht</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="grundidee">
+    <div class="sec-head"><span class="num">01</span><h2>Was wird gemessen?</h2></div>
+    <p class="lead">Nach jeder Schicht ist jedes Beispiel ein Vektor in <strong>ℝ<sup>d</sup></strong> – mit d = 480 (ESM-2 35M) bis 2560 (ESM-2 3B). Diese Vektoren füllen den Raum nicht. Sie liegen auf einer dünnen, gekrümmten Struktur; die <strong>intrinsische Dimension (ID)</strong> ist die Zahl der Koordinaten, die man lokal braucht, um einen Punkt darauf zu beschreiben.</p>
+    <div class="pipe">
+      <div class="pipe-item"><span class="pnum">01</span><b>Aktivierungen</b><small>nach jeder Schicht, Tensor ℝ<sup>l×d</sup></small></div>
+      <div class="pipe-item"><span class="pnum">02</span><b>Pooling</b><small>Mittel über die Sequenz → ein Vektor pro Beispiel</small></div>
+      <div class="pipe-item"><span class="pnum">03</span><b>Distanzen</b><small>euklidische Abstände zwischen diesen Vektoren</small></div>
+      <div class="pipe-item"><span class="pnum">04</span><b>Kennzahlen</b><small>ID (TwoNN) &amp; Nachbarschafts-Overlap χ</small></div>
+    </div>
+    <div class="callout"><b>Wichtig:</b> Mit „Geometrie“ meint das Paper genau diese euklidische Metrik der gepoolten Aktivierungen pro Schicht. Nicht die Form der Eingabedaten, nicht Attention-Muster und nicht einzelne Neuronen.</div>
+
+    <div class="viz-card reveal">
+      <div class="viz-head">
+        <span class="ptitle">Konzeptbild <span>· Mannigfaltigkeit in ℝ³</span></span>
+        <div class="pills">
+          <span class="pill">umgebender Raum: 3 Koordinaten</span>
+          <span class="pill accent">intrinsisch: 2</span>
+        </div>
+      </div>
+      <div class="sheet-wrap"><canvas id="sheet" aria-label="Drehbare gekrümmte Fläche mit Punkten im dreidimensionalen Raum"></canvas></div>
+      <p class="viz-note"><strong>Ziehen zum Drehen.</strong> Die Punkte liegen auf einer gekrümmten Fläche: Lokal braucht man nur zwei Parameter (u, v), obwohl der Raum drei Koordinaten hat. Genau diese „dünne“ Struktur misst die ID – bei einem Transformer mit 2560 Koordinaten liegt die Wolke lokal nur auf wenigen Freiheitsgraden.</p>
+    </div>
+  </section>
+
+  <section id="twonn">
+    <div class="sec-head"><span class="num">02</span><h2>Das Maßband: TwoNN</h2></div>
+    <p class="lead">Wie misst man die Dimension einer unbekannten Mannigfaltigkeit? <strong>TwoNN</strong> braucht dafür nur die zwei nächsten Nachbarn jedes Punktes – keine Kenntnis der Fläche, kein Modell der Daten.</p>
+    <div class="formulas">
+      <div class="formula"><code>μ<sub>i</sub> = r<sub>i2</sub> / r<sub>i1</sub></code><span>Verhältnis der Abstände zum zweit- und nächstnächsten Nachbarn.</span></div>
+      <div class="formula"><code>P(μ) = 1 − μ<sup>−d</sup></code><span>Unter lokal konstanter Dichte ist μ Pareto-verteilt mit Form d.</span></div>
+      <div class="formula"><code>d̂ = N / Σ<sub>i</sub> ln μ<sub>i</sub></code><span>Maximum-Likelihood-Schätzer; alternativ die Steigung der CDF.</span></div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="lab-top">
+        <div class="ctl"><span class="ctl-label">Wahre Dimension d</span>
+          <div class="seg" id="dSeg">
+            <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3" class="on">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button>
+          </div>
+        </div>
+        <div class="ctl"><span class="ctl-label">Punkte N</span>
+          <div class="seg" id="nSeg">
+            <button type="button" data-n="300">300</button><button type="button" data-n="600" class="on">600</button><button type="button" data-n="1200">1200</button>
+          </div>
+        </div>
+        <button class="btn" id="redraw" type="button">↻ Neu ziehen</button>
+        <div class="verdict"><span>geschätzt</span><b id="dHat">–</b><small>d̂ = N / Σ ln(r₂/r₁)</small></div>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-panel">
+          <span class="ptitle">Punktwolke <span>· 2D-Projektion von ℝ^d</span></span>
+          <div class="cloud-wrap"><canvas id="cloud2nn" aria-label="Zufällige zweidimensionale Projektion der d-dimensionalen Punktwolke"></canvas></div>
+        </div>
+        <div class="lab-panel">
+          <span class="ptitle">Nächste-Nachbarn-Verhältnisse</span>
+          <svg id="cdf" viewBox="0 0 520 340" role="img" aria-label="Empirische CDF der Nachbarn-Verhältnisse mit Steigung d"></svg>
+        </div>
+      </div>
+      <p class="viz-note"><strong>So liest man das:</strong> Jeder Punkt trägt ein Verhältnis μ = r₂/r₁ bei. Unter lokal konstanter Dichte ist −ln(1−F) gegen ln μ eine Gerade durch den Ursprung – ihre Steigung ist die ID. Die 2D-Wolke ist nur eine zufällige Projektion; gerechnet wird in allen d Dimensionen. Bei kleinem N und großem d wird d leicht unterschätzt.</p>
+    </div>
+    <p class="afternote">Das Paper nutzt die TwoNN-Implementierung aus <strong>DADApy</strong> und prüft die Annahme lokal konstanter Dichte in Appendix B. Weil nur zwei Nachbarn nötig sind, bleibt der Schätzer robust gegenüber Krümmung und langsamen Dichteänderungen.</p>
+  </section>
+
+  <section id="masse">
+    <div class="sec-head"><span class="num">03</span><h2>Die zwei Zahlen</h2></div>
+    <p class="lead">Zwei Maße, zwei Blickwinkel: Die <strong>ID</strong> beschreibt die globale Form der Wolke, der <strong>Nachbarschafts-Overlap χ</strong> ihre lokale Ordnung.</p>
+    <div class="two">
+      <article class="point reveal" style="--c:#6ea8ff">
+        <span class="pn">ID · global</span>
+        <h3>Wie viele Freiheitsgrade?</h3>
+        <p>Die lokale Dimension der Datenwolke. ID 5–7 im Protein-Plateau heißt: Obwohl der Vektor 480–2560 Koordinaten hat, spannt die Wolke lokal nur ~5–7 Richtungen auf. Die ID-Kurve zeigt, wo der Raum aufgeht (Expansion) und wo er sich zu einem semantischen Engpass schließt.</p>
+      </article>
+      <article class="point reveal" style="--c:#5eead4">
+        <span class="pn">χ · lokal</span>
+        <h3>Welche Nachbarn bleiben?</h3>
+        <p>Anteil der k nächsten Nachbarn, die ein Punkt zwischen zwei Schichten behält: 1 = unverändert, 0 = komplett umgebaut. Ersetzt man die Nachbarn durch die Ground-Truth-Labels (<code>A<sup>gt</sup></code>), wird χ zum semantischen Probe: Sitzen gleiche Klassen oder Superfamilien beieinander?</p>
+      </article>
+    </div>
+
+    <div class="viz-card reveal" style="margin-top:14px">
+      <div class="viz-head">
+        <span class="ptitle">Nachbarschafts-Überlappung <span>· k = 3</span></span>
+        <span class="pill accent" id="chiVal">χ = 0,67</span>
+      </div>
+      <div class="chi-grid">
+        <div class="chi-panel"><div class="chi-label">Schicht l</div><svg id="chiA" viewBox="0 0 300 220" role="img" aria-label="Drei nächste Nachbarn in Schicht l"></svg></div>
+        <div class="chi-panel"><div class="chi-label">Schicht m</div><svg id="chiB" viewBox="0 0 300 220" role="img" aria-label="Drei nächste Nachbarn in Schicht m"></svg></div>
+      </div>
+      <p class="viz-note"><strong>Gleicher Punkt (gold), k = 3 nächste Nachbarn (gefüllt).</strong> In beiden Schichten sind 2 von 3 Nachbarn dieselben (goldener Ring) – der Rest wird umgebaut → χ = 2/3. Im Paper: k = 10 für SCOPe-Homologie, k = 30 für ImageNet; χ<sup>l,l+1</sup> zwischen Schichten, χ<sup>l,gt</sup> gegen die Klassenlabels. ID und χ laufen synchron: Wo die ID fällt, werden Nachbarn stabil; im Peak und beim Dekodieren wird umgebaut.</p>
+    </div>
+  </section>
+
+  <section id="reise">
+    <div class="sec-head"><span class="num">04</span><h2>Die Reise der Punktwolke</h2></div>
+    <p class="lead">Die Kernaussage als Bewegung: Die Wolke dehnt sich aus, zieht sich zu einem semantischen Kern zusammen und öffnet sich für die Rekonstruktion wieder. Der Regler fährt die relative Tiefe ab; <strong>ID und χ stammen aus der ESM-2-650M-Kurve des Papers</strong>, die Wolke ist eine schematische Illustration.</p>
+
+    <figure class="viz-card reveal">
+      <div class="journey-wrap">
+        <canvas id="journey" aria-label="Schematische Punktwolke, die sich über die Schichten ausdehnt, zusammenzieht und wieder öffnet"></canvas>
+        <div class="journey-badge">
+          <span class="pill">Illustration · Farbe = Klasse</span>
+          <span class="pill">Ziehen zum Drehen</span>
+        </div>
+      </div>
+      <div class="journey-foot">
+        <div class="jstat"><span>Phase</span><b id="jPhase">Peak · Expansion</b></div>
+        <div class="jstat"><span>ID (Paper)</span><b id="jId">23,7</b></div>
+        <div class="jstat"><span>Overlap χ (Paper)</span><b id="jChi">0,19</b></div>
+        <div class="jstat"><span>Tiefe</span><b id="jDepth">15 %</b></div>
+      </div>
+      <div class="scrub">
+        <label for="jRange">Schicht-Tiefe</label>
+        <input id="jRange" type="range" min="0" max="100" value="15" step="1" aria-label="Relative Schicht-Tiefe in Prozent">
+        <output id="jOut" for="jRange">15 %</output>
+        <button id="jPlay" class="play" type="button" aria-pressed="false">▶ Durchlauf</button>
+      </div>
+      <figcaption class="viz-note">Links unten: je weiter vorn ein Punkt, desto größer und heller. Bei ~15 % (ID-Peak) ist die Wolke groß und die Klassenfarben sind durchmischt; im Plateau (~50–80 %) liegen die Klassen als getrennte, kompakte Gruppen vor – hohes χ. Zum Ausgang hin mischt sich alles wieder, weil die letzte Schicht rekonstruieren muss. Bei iGPT-M/L folgt nach dem Tal ein zweiter, flacher Peak.</figcaption>
+    </figure>
+    <p class="afternote"><strong>Warum das „Geometrie“ ist:</strong> Semantik zeigt sich nicht als einzelne Richtung, sondern als Formänderung der ganzen Wolke – hohe ID = viele Freiheitsgrade, niedrige ID plus hoher χ = komprimierte, klassenweise organisierte Nachbarschaft.</p>
+  </section>
+
+  <section id="grenzen">
+    <div class="sec-head"><span class="num">05</span><h2>Grenzen &amp; Robustheit</h2></div>
+    <p class="lead">Was die Geometrie trägt – und was nicht.</p>
+    <div class="four">
+      <article class="point reveal" style="--c:#5eead4">
+        <span class="pn">Pooling</span>
+        <h3>Zahlen ändern sich, Form bleibt</h3>
+        <p>Average Pooling über die Sequenz senkt die absolute ID; die Form der Kurve bleibt aber gleich (Appendix D). Bei Transformern ist die Einbettungsdimension d deutlich größer als die ID, daher ist die Approximation unkritisch.</p>
+      </article>
+      <article class="point reveal" style="--c:#ffb454">
+        <span class="pn">Schicht &amp; k</span>
+        <h3>Robust gegen Details</h3>
+        <p>ID und Label-Overlap sehen qualitativ gleich aus, ob man nach der Normierung, nach Attention oder nach dem MLP misst (Fig. S4). Die χ-Verläufe bleiben für k = 1…50 stabil (Fig. S5).</p>
+      </article>
+      <article class="point reveal" style="--c:#b79cff">
+        <span class="pn">Lokale Dichte</span>
+        <h3>Schätzung, nicht Exaktheit</h3>
+        <p>TwoNN nimmt lokal konstante Dichte an; das Paper prüft das in Appendix B. Die ID ist eine lokale, statistische Schätzung – belastbar sind Muster und relative Minima, nicht einzelne Nachkommastellen.</p>
+      </article>
+      <article class="point reveal" style="--c:#fb7185">
+        <span class="pn">Offen</span>
+        <h3>Beschreibung, nicht Mechanismus</h3>
+        <p>Die Geometrie zeigt, <em>dass</em> und <em>wo</em> Semantik im Engpass sitzt, nicht warum. Die kausale Rolle des Bottlenecks, der zweite iGPT-Peak und NLP (GPT-2-XL, LLaMA-2-70B) bleiben offene Baustellen.</p>
+      </article>
+    </div>
+
+    <section class="oneliner reveal">
+      <p>Die ID misst nicht, was das Netz weiß.<br><em>Sie misst, wie viel Platz dieses Wissen braucht.</em></p>
+    </section>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><strong>Quelle:</strong> Valeriani, Doimo, Cuturello, Laio, Ansuini &amp; Cazzaniga, <a href="https://arxiv.org/abs/2302.00294">„The geometry of hidden representations of large transformer models“</a>, arXiv:2302.00294v2 (2023), CC BY 4.0. &nbsp;·&nbsp; <a href="geometrie_versteckter_repraesentationen.html">Hauptseite mit den Ergebniskurven</a> &nbsp;·&nbsp; <a href="https://github.com/diegodoimo/geometry_representations">Code</a></p>
+    <p>Alle Visualisierungen sind Erklärstücke: Die Fläche, die TwoNN-Punktwolke und die Reise-Wolke sind schematische Illustrationen; die Zahlen im Reise-Panel stammen aus der ESM-2-650M-Kurve des Papers. Formeln und Aussagen folgen Abschnitten 2–4 und Appendix B–D.</p>
+  </div>
+</footer>
+
+<script>
+/* ================= UI: progress, nav, chi demo ================= */
+(() => {
+  const progress = document.getElementById('progress');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const setNav = () => {
+    const doc = document.documentElement;
+    let cur = null;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+      cur = secs[secs.length - 1];
+    } else {
+      const y = window.scrollY + 120;
+      secs.forEach(s => {
+        const top = s.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) cur = s;
+      });
+      if (!cur && secs.length) cur = secs[0];
+    }
+    links.forEach(a => a.classList.toggle('on', !!cur && a.getAttribute('href') === '#' + cur.id));
+  };
+  window.addEventListener('scroll', setNav, { passive: true });
+  setNav();
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.setProperty('--d', (Math.min(i % 3, 2) * 0.06) + 's');
+    io.observe(el);
+  });
+
+  /* --- chi neighborhood diagram --- */
+  const A = [
+    [0.50, 0.50], [0.42, 0.44], [0.58, 0.43], [0.52, 0.66], [0.50, 0.67],
+    [0.85, 0.55], [0.16, 0.28], [0.82, 0.82], [0.30, 0.18], [0.72, 0.16],
+    [0.14, 0.75], [0.88, 0.22]
+  ];
+  const B = A.map(p => p.slice());
+  B[3] = [0.74, 0.84];
+  const K = 3;
+  function neighborsOf(pts) {
+    const q = pts[0];
+    return pts.map((p, i) => ({ i, d: i ? Math.hypot(p[0] - q[0], p[1] - q[1]) : Infinity }))
+      .sort((a, b) => a.d - b.d).slice(1, K + 1).map(o => o.i);
+  }
+  const nA = neighborsOf(A), nB = neighborsOf(B);
+  const shared = nA.filter(i => nB.includes(i));
+  const chi = shared.length / K;
+
+  function drawChi(svg, pts, neigh) {
+    const W = 300, H = 220, M = 28;
+    const X = x => M + x * (W - 2 * M);
+    const Y = y => M + y * (H - 2 * M);
+    let s = '';
+    neigh.forEach(i => {
+      s += '<line x1="' + X(pts[0][0]) + '" y1="' + Y(pts[0][1]) + '" x2="' + X(pts[i][0]) + '" y2="' + Y(pts[i][1]) + '" stroke="rgba(94,234,212,.35)" stroke-width="1.2"/>';
+    });
+    pts.forEach((p, i) => {
+      const isQ = i === 0, isN = neigh.includes(i), isS = shared.includes(i);
+      const r = isQ ? 8 : isN ? 6.5 : 4.5;
+      const fill = isQ ? '#ffb454' : isN ? 'rgba(94,234,212,.9)' : 'rgba(147,163,189,.35)';
+      s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="' + r + '" fill="' + fill + '"' +
+        (isS ? ' stroke="#ffb454" stroke-width="2.2"' : '') + '/>';
+      s += '<text x="' + (X(p[0]) + r + 3) + '" y="' + (Y(p[1]) - r - 2) + '"' +
+        (isQ ? ' class="qlabel"' : '') + '>' + (isQ ? 'i' : i) + '</text>';
+    });
+    svg.innerHTML = s;
+  }
+  drawChi(document.getElementById('chiA'), A, nA);
+  drawChi(document.getElementById('chiB'), B, nB);
+  document.getElementById('chiVal').textContent = 'χ = ' + shared.length + '/' + K + ' = ' +
+    (Math.round(chi * 100) / 100).toFixed(2).replace('.', ',');
+})();
+</script>
+
+<script>
+/* ================= rotatable manifold sheet ================= */
+(() => {
+  const cv = document.getElementById('sheet');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const TAU = Math.PI * 2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  function randn() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+  }
+  function rot3(p, ax, ay) {
+    const x0 = p[0], y0 = p[1], z0 = p[2];
+    const cy = Math.cos(ay), sy = Math.sin(ay);
+    const x1 = x0 * cy + z0 * sy;
+    const z1 = -x0 * sy + z0 * cy;
+    const cx = Math.cos(ax), sx = Math.sin(ax);
+    const y1 = y0 * cx - z1 * sx;
+    const z2 = y0 * sx + z1 * cx;
+    return [x1, y1, z2];
+  }
+  function proj(p, w, h, scale, cam) {
+    const f = cam / (cam - p[2]);
+    return [w / 2 + p[0] * scale * f, h / 2 + p[1] * scale * f, p[2], f];
+  }
+
+  const surf = (u, v) => {
+    const x = u * 1.35;
+    const y = 0.72 * v + 0.16 * Math.sin(u * 2.1) + 0.10 * Math.sin(v * 2.4);
+    const z = 0.36 * Math.sin(u * 1.7) * Math.cos(v * 1.5) + 0.26 * v * v - 0.25;
+    return [x, y, z];
+  };
+
+  const linesV = [], linesU = [];
+  const M = 13, SEG = 26;
+  for (let i = 0; i < M; i++) {
+    const v = -1 + 2 * i / (M - 1), line = [];
+    for (let k = 0; k <= SEG; k++) line.push(surf(-1 + 2 * k / SEG, v));
+    linesV.push(line);
+  }
+  for (let i = 0; i < M; i++) {
+    const u = -1 + 2 * i / (M - 1), line = [];
+    for (let k = 0; k <= SEG; k++) line.push(surf(u, -1 + 2 * k / SEG));
+    linesU.push(line);
+  }
+  const dots = [];
+  for (let i = 0; i < 170; i++) {
+    const p = surf(-1 + 2 * Math.random(), -1 + 2 * Math.random());
+    p[0] += randn() * 0.018; p[1] += randn() * 0.018; p[2] += randn() * 0.018;
+    dots.push(p);
+  }
+
+  let ax = -0.42, ay = 0.55, dragging = false, lx = 0, ly = 0;
+  let visible = true, rafId = null, lastT = 0;
+
+  function render() {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * d)) cv.width = Math.round(w * d);
+    if (cv.height !== Math.round(h * d)) cv.height = Math.round(h * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const scale = Math.min(w * 0.30, h * 0.46);
+
+    const drawLine = (line, color, width) => {
+      ctx.beginPath();
+      for (let i = 0; i < line.length; i++) {
+        const q = proj(rot3(line[i], ax, ay), w, h, scale, 4.8);
+        if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    };
+    linesV.forEach(l => drawLine(l, 'rgba(94,234,212,.30)', 1));
+    linesU.forEach(l => drawLine(l, 'rgba(183,156,255,.26)', 1));
+
+    const pd = dots.map(p => proj(rot3(p, ax, ay), w, h, scale, 4.8))
+      .sort((a, b) => a[2] - b[2]);
+    pd.forEach(q => {
+      const dep = clamp((q[2] + 1.2) / 2.4, 0, 1);
+      const rad = 1.5 + 1.1 * dep;
+      ctx.beginPath(); ctx.arc(q[0], q[1], rad * 2.2, 0, TAU);
+      ctx.fillStyle = 'rgba(255,180,84,.13)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(q[0], q[1], rad, 0, TAU);
+      ctx.fillStyle = 'rgba(255,198,124,.95)'; ctx.fill();
+    });
+  }
+
+  function frame(now) {
+    rafId = null;
+    if (!visible) return;
+    const dt = lastT ? Math.min(50, now - lastT) : 16;
+    lastT = now;
+    if (!dragging && !reduce) ay += dt * 0.00018;
+    render();
+    if (visible && !reduce) rafId = requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (!rafId && visible && !reduce) { lastT = 0; rafId = requestAnimationFrame(frame); }
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    cv.style.cursor = 'grabbing';
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    ay += (e.clientX - lx) * 0.008;
+    ax = clamp(ax + (e.clientY - ly) * 0.006, -1.3, 1.3);
+    lx = e.clientX; ly = e.clientY;
+    if (reduce) render();
+  });
+  const endDrag = () => { dragging = false; cv.style.cursor = 'grab'; kick(); };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible) kick();
+  }, { threshold: 0.04 }).observe(cv);
+  new ResizeObserver(render).observe(cv);
+  render();
+  kick();
+})();
+</script>
+
+<script>
+/* ================= TwoNN lab ================= */
+(() => {
+  const TAU = Math.PI * 2;
+  const state = { d: 3, n: 600, mus: null, dHat: 0, proj: null };
+  function randn() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+  }
+  const comma = (v, d) => v.toFixed(d).replace('.', ',');
+  function niceTicks(max, count) {
+    const raw = max / Math.max(1, count);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    const norm = raw / mag;
+    const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+    const arr = [];
+    for (let v = 0; v <= max + step * 1e-6; v += step) arr.push(+(Math.round(v / step) * step).toFixed(10));
+    return arr;
+  }
+  function fmtTick(v, step) {
+    const digits = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+    let s = v.toFixed(digits);
+    if (digits > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s.replace('.', ',');
+  }
+
+  const cloudCv = document.getElementById('cloud2nn');
+  const cdfSvg = document.getElementById('cdf');
+  const dHatEl = document.getElementById('dHat');
+
+  function fit(cv) {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr)) cv.width = Math.round(w * dpr);
+    if (cv.height !== Math.round(h * dpr)) cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawCloud() {
+    if (!cloudCv || !state.proj) return;
+    const f = fit(cloudCv); if (!f) return;
+    const { ctx, w, h } = f;
+    ctx.clearRect(0, 0, w, h);
+    const R = Math.min(w, h) * 0.44;
+    const n = state.n, proj = state.proj;
+    const rad = n > 900 ? 1.25 : 1.55;
+    for (let i = 0; i < n; i++) {
+      const x = w / 2 + proj[i * 2] * R;
+      const y = h / 2 + proj[i * 2 + 1] * R;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU);
+      ctx.fillStyle = 'rgba(255,180,84,.68)'; ctx.fill();
+    }
+  }
+
+  function drawCDF() {
+    if (!cdfSvg || !state.mus) return;
+    const W = 520, H = 340, P = { l: 48, r: 16, t: 20, b: 44 };
+    const n = state.n;
+    const logs = Array.from(state.mus, v => Math.log(v)).sort((a, b) => a - b);
+    const xMax = Math.max(logs[n - 1] * 1.06, 0.2);
+    const yMax = Math.log(n + 1) * 1.04;
+    const X = x => P.l + (x / xMax) * (W - P.l - P.r);
+    const Y = y => H - P.b - (y / yMax) * (H - P.t - P.b);
+    const M = Math.min(180, n);
+    const pts = [];
+    for (let k = 1; k <= M; k++) {
+      const idx = Math.min(n - 1, Math.max(0, Math.round(k * n / M) - 1));
+      const x = logs[idx];
+      const F = (idx + 1) / (n + 1);
+      pts.push([x, -Math.log(1 - F)]);
+    }
+    const xTicks = niceTicks(xMax, 4);
+    const yTicks = niceTicks(yMax, 5);
+    const xStep = xTicks.length > 1 ? xTicks[1] - xTicks[0] : 1;
+    const yStep = yTicks.length > 1 ? yTicks[1] - yTicks[0] : 1;
+    let s = '';
+    yTicks.forEach(t => {
+      const y = Y(t);
+      s += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '" stroke="rgba(160,190,255,.10)"/>';
+      s += '<text x="' + (P.l - 9) + '" y="' + (y + 3.7) + '" text-anchor="end" class="tick">' + fmtTick(t, yStep) + '</text>';
+    });
+    xTicks.forEach(t => {
+      const x = X(t);
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + P.t + '" y2="' + (H - P.b) + '" stroke="rgba(160,190,255,.07)"/>';
+      s += '<text x="' + x + '" y="' + (H - P.b + 18) + '" text-anchor="middle" class="tick">' + fmtTick(t, xStep) + '</text>';
+    });
+    s += '<text x="' + (P.l + (W - P.l - P.r) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="axis-label">ln μ  ·  μ = r₂ / r₁</text>';
+    s += '<text x="14" y="' + (P.t + (H - P.t - P.b) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + (P.t + (H - P.t - P.b) / 2) + ')" class="axis-label">−ln(1 − F)</text>';
+    const xEnd = Math.min(xMax, yMax / state.dHat);
+    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(xEnd) + '" y2="' + Y(state.dHat * xEnd) + '" stroke="#ffb454" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>';
+    pts.forEach(p => {
+      s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="2.1" fill="rgba(94,234,212,.72)"/>';
+    });
+    s += '<text x="' + (P.l + 10) + '" y="' + (P.t + 14) + '" class="slope">Steigung d̂ = ' + comma(state.dHat, 2) + '</text>';
+    cdfSvg.innerHTML = s;
+  }
+
+  function run() {
+    const n = state.n, d = state.d;
+    const pts = new Float64Array(n * d);
+    for (let i = 0; i < n * d; i++) pts[i] = randn();
+    const mus = new Float64Array(n);
+    let sumLog = 0;
+    for (let i = 0; i < n; i++) {
+      let m1 = Infinity, m2 = Infinity;
+      const bi = i * d;
+      for (let j = 0; j < n; j++) {
+        if (j === i) continue;
+        const bj = j * d;
+        let dist = 0;
+        for (let k = 0; k < d; k++) {
+          const diff = pts[bi + k] - pts[bj + k];
+          dist += diff * diff;
+          if (dist >= m2) break;
+        }
+        if (dist < m1) { m2 = m1; m1 = dist; }
+        else if (dist < m2) { m2 = dist; }
+      }
+      const mu = Math.sqrt(m2 / m1);
+      mus[i] = mu;
+      sumLog += Math.log(mu);
+    }
+    const dHat = n / sumLog;
+
+    const dirs = [];
+    for (let a = 0; a < 2; a++) {
+      const v = new Float64Array(d);
+      let norm = 0;
+      for (let k = 0; k < d; k++) { v[k] = randn(); norm += v[k] * v[k]; }
+      norm = Math.sqrt(norm) || 1;
+      for (let k = 0; k < d; k++) v[k] /= norm;
+      dirs.push(v);
+    }
+    const proj = new Float32Array(n * 2);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < n; i++) {
+      let x = 0, y = 0;
+      for (let k = 0; k < d; k++) {
+        const val = pts[i * d + k];
+        x += val * dirs[0][k];
+        y += val * dirs[1][k];
+      }
+      proj[i * 2] = x; proj[i * 2 + 1] = y;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    const span = Math.max(maxX - minX, maxY - minY) || 1;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    for (let i = 0; i < n; i++) {
+      proj[i * 2] = (proj[i * 2] - cx) / span * 2;
+      proj[i * 2 + 1] = (proj[i * 2 + 1] - cy) / span * 2;
+    }
+    state.mus = mus; state.dHat = dHat; state.proj = proj;
+    dHatEl.textContent = comma(dHat, 2);
+    drawCloud();
+    drawCDF();
+  }
+
+  const dSeg = document.getElementById('dSeg');
+  const nSeg = document.getElementById('nSeg');
+  dSeg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.d = +b.dataset.d;
+    [...dSeg.querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b));
+    run();
+  });
+  nSeg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.n = +b.dataset.n;
+    [...nSeg.querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b));
+    run();
+  });
+  document.getElementById('redraw').addEventListener('click', run);
+  window.addEventListener('resize', () => { drawCloud(); });
+
+  run();
+})();
+</script>
+
+<script>
+/* ================= journey point cloud ================= */
+(() => {
+  const cv = document.getElementById('journey');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const TAU = Math.PI * 2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  const comma = (v, d) => v.toFixed(d).replace('.', ',');
+  function randn() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+  }
+  function rot3(p, ax, ay) {
+    const x0 = p[0], y0 = p[1], z0 = p[2];
+    const cy = Math.cos(ay), sy = Math.sin(ay);
+    const x1 = x0 * cy + z0 * sy;
+    const z1 = -x0 * sy + z0 * cy;
+    const cx = Math.cos(ax), sx = Math.sin(ax);
+    const y1 = y0 * cx - z1 * sx;
+    const z2 = y0 * sx + z1 * cx;
+    return [x1, y1, z2];
+  }
+  function proj(p, w, h, cam) {
+    const f = cam / (cam - p[2]);
+    return [w / 2 + p[0] * f, h / 2 + p[1] * f, p[2], f];
+  }
+
+  const ID_CURVE = /*__ID650__*/[[0,13.9],[0.03,15.6],[0.061,16.1],[0.091,18.7],[0.121,21.1],[0.152,23.7],[0.182,23.5],[0.212,18.5],[0.242,16.5],[0.273,13.3],[0.303,10.9],[0.333,7.5],[0.364,6.5],[0.394,5.8],[0.424,5.5],[0.455,5.3],[0.485,5.1],[0.515,4.8],[0.545,4.7],[0.576,4.6],[0.606,4.6],[0.636,4.6],[0.667,4.6],[0.697,4.6],[0.727,4.7],[0.758,4.8],[0.788,4.9],[0.818,5.1],[0.848,5.4],[0.879,6.2],[0.909,7.3],[0.939,8.7],[0.97,10.9],[1,15]];
+  const SEM_CURVE = /*__SEM650__*/[[0,0.047],[0.03,0.067],[0.061,0.07],[0.091,0.089],[0.121,0.127],[0.152,0.19],[0.182,0.321],[0.212,0.511],[0.242,0.575],[0.273,0.657],[0.303,0.701],[0.333,0.758],[0.364,0.772],[0.394,0.782],[0.424,0.799],[0.455,0.806],[0.485,0.812],[0.515,0.824],[0.545,0.826],[0.576,0.825],[0.606,0.827],[0.636,0.829],[0.667,0.83],[0.697,0.831],[0.727,0.83],[0.758,0.829],[0.788,0.827],[0.818,0.825],[0.848,0.82],[0.879,0.804],[0.909,0.776],[0.939,0.735],[0.97,0.655],[1,0.387]];
+  function interpCurve(points, x) {
+    if (x <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      if (x <= points[i][0]) {
+        const x0 = points[i - 1][0], y0 = points[i - 1][1];
+        const x1 = points[i][0], y1 = points[i][1];
+        return y0 + (x - x0) / ((x1 - x0) || 1) * (y1 - y0);
+      }
+    }
+    return points[points.length - 1][1];
+  }
+
+  const COLORS = ['#ffb454', '#5eead4', '#b79cff', '#fb7185', '#6ea8ff', '#7ee787'];
+  const N = 320, C = 6;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const c = i % C;
+    const ang = (c / C) * TAU + 0.35;
+    const R = 0.90 + 0.07 * Math.sin(c * 1.7);
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const tx = randn() * 0.13, nr = randn() * 0.05, yy = randn() * 0.065;
+    const sem = [ca * (R + nr) - sa * tx, yy, sa * (R + nr) + ca * tx];
+    const blob = [randn() * 0.40, randn() * 0.40, randn() * 0.40];
+    pts.push({ c, sem, blob });
+  }
+  const scaleKeys = [[0, 0.80], [0.15, 1.42], [0.35, 1.00], [0.50, 0.60], [0.80, 0.60], [0.90, 0.82], [1, 0.90]];
+  const mixKeys = [[0, 0.82], [0.15, 1.00], [0.35, 0.60], [0.50, 0.08], [0.80, 0.08], [0.90, 0.40], [1, 0.82]];
+  function keyInterp(keys, t) {
+    for (let i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) {
+        const t0 = keys[i - 1][0], v0 = keys[i - 1][1];
+        const t1 = keys[i][0], v1 = keys[i][1];
+        const u = (t - t0) / ((t1 - t0) || 1);
+        const s = u * u * (3 - 2 * u);
+        return v0 + (v1 - v0) * s;
+      }
+    }
+    return keys[keys.length - 1][1];
+  }
+  const phaseFor = t => t < 0.35 ? 'Peak · Expansion' : t < 0.82 ? 'Plateau · Semantik' : 'Aufstieg';
+
+  let t = 0.15, ax = -0.28, ay = 0.55;
+  let dragging = false, lx = 0, ly = 0;
+  let visible = true, rafId = null, lastT = 0;
+  let timer = null, playing = false, startT = 0, fromT = 0;
+
+  const range = document.getElementById('jRange');
+  const out = document.getElementById('jOut');
+  const play = document.getElementById('jPlay');
+  const elPhase = document.getElementById('jPhase');
+  const elId = document.getElementById('jId');
+  const elChi = document.getElementById('jChi');
+  const elDepth = document.getElementById('jDepth');
+
+  function render() {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * d)) cv.width = Math.round(w * d);
+    if (cv.height !== Math.round(h * d)) cv.height = Math.round(h * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const globalScale = Math.min(w * 0.30, h * 0.22);
+    const sc = keyInterp(scaleKeys, t), mx = keyInterp(mixKeys, t);
+    const arr = [];
+    for (const p of pts) {
+      const x = (p.sem[0] * (1 - mx) + p.blob[0] * mx) * sc * globalScale;
+      const y = (p.sem[1] * (1 - mx) + p.blob[1] * mx) * sc * globalScale;
+      const z = (p.sem[2] * (1 - mx) + p.blob[2] * mx) * sc * globalScale;
+      const q = proj(rot3([x, y, z], ax, ay), w, h, 4.5);
+      arr.push({ x: q[0], y: q[1], z: q[2], c: p.c });
+    }
+    arr.sort((a, b) => a.z - b.z);
+    for (const q of arr) {
+      const dep = clamp((q.z + 1.4) / 2.8, 0, 1);
+      const rad = 1.7 + 1.4 * dep;
+      ctx.globalAlpha = 0.35 + 0.62 * dep;
+      ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, TAU);
+      ctx.fillStyle = COLORS[q.c]; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function updateReadout() {
+    const pct = Math.round(t * 100);
+    out.textContent = pct + ' %';
+    elDepth.textContent = pct + ' %';
+    elPhase.textContent = phaseFor(t);
+    elId.textContent = comma(interpCurve(ID_CURVE, t), 1);
+    elChi.textContent = comma(interpCurve(SEM_CURVE, t), 2);
+  }
+  function setT(v) {
+    t = clamp(v, 0, 1);
+    range.value = Math.round(t * 100);
+    updateReadout();
+    render();
+  }
+
+  function stopPlay() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    play.textContent = '▶ Durchlauf';
+    play.setAttribute('aria-pressed', 'false');
+  }
+  function tickPlay() {
+    if (!playing) return;
+    const u = Math.min(1, (performance.now() - startT) / 8000);
+    setT(fromT + (1 - fromT) * u);
+    if (u >= 1) stopPlay();
+  }
+  play.addEventListener('click', () => {
+    if (playing) { stopPlay(); return; }
+    if (reduce) { setT(1); return; }
+    playing = true;
+    play.textContent = '⏸ Stopp';
+    play.setAttribute('aria-pressed', 'true');
+    fromT = t >= 0.99 ? 0 : t;
+    if (fromT === 0) setT(0);
+    startT = performance.now();
+    timer = setInterval(tickPlay, 40);
+  });
+  range.addEventListener('input', () => { stopPlay(); setT(+range.value / 100); });
+  range.addEventListener('pointerdown', stopPlay);
+  range.addEventListener('keydown', stopPlay);
+
+  function frame(now) {
+    rafId = null;
+    if (!visible) return;
+    const dt = lastT ? Math.min(50, now - lastT) : 16;
+    lastT = now;
+    if (!dragging && !reduce) ay += dt * 0.00015;
+    render();
+    if (visible && !reduce) rafId = requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (!rafId && visible && !reduce) { lastT = 0; rafId = requestAnimationFrame(frame); }
+  }
+  cv.addEventListener('pointerdown', e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    cv.style.cursor = 'grabbing';
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    ay += (e.clientX - lx) * 0.008;
+    ax = clamp(ax + (e.clientY - ly) * 0.006, -1.3, 1.3);
+    lx = e.clientX; ly = e.clientY;
+    if (reduce) render();
+  });
+  const endDrag = () => { dragging = false; cv.style.cursor = 'grab'; kick(); };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible) kick();
+  }, { threshold: 0.04 }).observe(cv);
+  new ResizeObserver(render).observe(cv);
+
+  updateReadout();
+  render();
+  kick();
+})();
+</script>
+</body>
+</html>
