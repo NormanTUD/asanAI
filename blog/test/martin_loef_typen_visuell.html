@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Martin-Löf-Typentheorie visuell · Ein Beweis ist ein Programm</title>
+<meta name="description" content="Interaktive Einführung in die Martin-Löf-Typentheorie für Programmierer:innen: Urteile, Propositionen als Typen, Π und Σ, die vier Regeln, zwei Sorten Gleichheit, HoTT, Universen.">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{
+  --bg:#07090e; --bg2:#0b0e16; --panel:#10141f; --panel2:#151b29;
+  --ink:#e9edf6; --dim:#98a2b8; --faint:#5f6a80;
+  --line:#1e2638; --line2:#2a3550;
+  --a:#63ccff; --v:#bd8dff; --y:#ffd166; --g:#6ee7a0; --r:#ff6b7a; --o:#ffa25c;
+  --shadow:0 30px 70px -30px #000;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Fira Code",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --max:1120px; --radius:18px;
+}
+html.light{
+  --bg:#f6f7fb; --bg2:#eef1f8; --panel:#ffffff; --panel2:#f3f5fb;
+  --ink:#121723; --dim:#4f5a70; --faint:#8a94a8;
+  --line:#dde3ef; --line2:#c6d0e2;
+  --a:#0b7fc4; --v:#7a48d6; --y:#9a6b00; --g:#0f8a56; --r:#cc3145; --o:#b85c00;
+  --shadow:0 24px 60px -30px rgba(20,30,60,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16.5px/1.68 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 560px at 12% -8%, rgba(99,204,255,.13), transparent 60%),
+    radial-gradient(820px 520px at 88% 2%, rgba(189,141,255,.13), transparent 62%),
+    radial-gradient(700px 600px at 50% 110%, rgba(110,231,160,.06), transparent 60%);
+}
+html.light body::before{opacity:.55}
+h1,h2,h3,h4{line-height:1.14;margin:0;letter-spacing:-.02em}
+p{margin:0 0 1em}
+a{color:var(--a)}
+ul,ol{margin:0 0 1em;padding-left:1.3em}
+li{margin:.3em 0}
+b,strong{font-weight:650}
+em{font-style:italic}
+button{font:inherit}
+::selection{background:var(--v);color:#0a0a12}
+html.light ::selection{background:var(--a);color:#fff}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+
+/* ---------- top bar ---------- */
+#progress{
+  position:fixed;left:0;top:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--a),var(--v),var(--g));
+  transform:scaleX(0);transform-origin:0 50%;
+}
+.topbar{
+  position:fixed;left:0;right:0;top:0;height:56px;z-index:60;
+  display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:rgba(7,9,14,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+html.light .topbar{background:rgba(246,247,251,.84)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:750;letter-spacing:-.01em;margin-right:auto;white-space:nowrap}
+.brand-l{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--v));color:#061018;font:700 16px var(--mono)}
+.brand em{font-style:normal;font-weight:500;color:var(--dim);font-size:13px}
+.topcur{font:600 12px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.topcur::before{content:"↳ ";color:var(--faint)}
+.topbtns{display:flex;gap:8px;flex:none}
+.btn-ghost{font:600 12px var(--mono);color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.16s}
+.btn-ghost:hover{color:var(--ink);border-color:var(--line2)}
+.menu{
+  position:fixed;left:0;right:0;top:56px;z-index:59;padding:18px 24px 22px;
+  background:var(--bg2);border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+}
+.menu[hidden]{display:none}
+.menugrid{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px}
+.menugrid a{display:flex;gap:10px;align-items:baseline;padding:9px 10px;border-radius:9px;color:var(--dim);text-decoration:none;font-size:14.5px}
+.menugrid a:hover{background:var(--panel);color:var(--ink)}
+.menugrid a.on{background:var(--panel);color:var(--a)}
+.menugrid a span{font:600 11px var(--mono);color:var(--faint);min-width:22px}
+
+/* ---------- hero ---------- */
+.hero{
+  max-width:var(--max);margin:0 auto;padding:126px 24px 74px;min-height:90vh;
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:48px;align-items:center;
+}
+.eyebrow{font:600 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin:0 0 18px}
+.hero h1{font-size:clamp(42px,7.2vw,84px);font-weight:800;letter-spacing:-.045em;line-height:1.02;margin:0 0 24px}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,var(--a) 0%,var(--v) 55%,var(--g) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .lede{font-size:clamp(17px,1.55vw,19.5px);color:var(--dim);max-width:60ch;line-height:1.65}
+.hero .lede b{color:var(--ink)}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 30px}
+.pill{font:600 11.5px var(--mono);color:var(--dim);border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:999px}
+.scrollcue{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--mono);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:3px}
+.scrollcue span{color:var(--a)}
+.scrollcue:hover{border-color:var(--a)}
+.ticker{
+  position:relative;background:linear-gradient(180deg,var(--panel),var(--bg2));
+  border:1px solid var(--line);border-radius:20px;padding:22px 24px;box-shadow:var(--shadow);overflow:hidden;
+}
+.ticker::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--a),var(--v),transparent)}
+.ticker-top{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:20px}
+.ticker-top #tickCount{margin-left:auto;letter-spacing:.04em}
+.live{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px rgba(110,231,160,.12);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(110,231,160,0)}}
+.ticker-math{font:600 clamp(19px,2.4vw,27px)/1.5 var(--mono);color:var(--ink);min-height:120px;display:flex;align-items:center;overflow-wrap:anywhere}
+.ticker-math sub{font-size:.62em;color:var(--dim)}
+.ticker-gloss{font-size:14.5px;color:var(--dim);min-height:68px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.ticker-foot{font:600 11px var(--mono);color:var(--faint);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.swap{animation:tickIn .45s ease}
+@keyframes tickIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- sections ---------- */
+.sec{padding:88px 0}
+.sec + .sec{border-top:1px solid var(--line)}
+.inner{max-width:var(--max);margin:0 auto;padding:0 24px}
+.kicker{font:600 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin:0 0 14px}
+.sechead h2{font-size:clamp(30px,4.4vw,46px);font-weight:800;max-width:26ch}
+.sechead .lede{font-size:clamp(17px,1.55vw,19.5px);color:var(--dim);max-width:78ch;margin-top:18px}
+.sechead .lede b{color:var(--ink)}
+.reveal.in{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+.mt{margin-top:34px}.mts{margin-top:18px}.mtl{margin-top:46px}.mb{margin-bottom:24px}
+
+.f{
+  font-family:var(--mono);font-size:.9em;color:var(--a);
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  padding:1px 6px;white-space:nowrap;
+}
+.callout{
+  background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--a);
+  border-radius:12px;padding:15px 18px;font-size:15px;color:var(--dim);margin-top:18px;
+}
+.callout b{color:var(--ink)}
+.callout.warn{border-left-color:var(--y)}
+.callout.violet{border-left-color:var(--v)}
+.callout.green{border-left-color:var(--g)}
+.callout.red{border-left-color:var(--r)}
+.small{font-size:13.5px;color:var(--faint)}
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--bg2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
+}
+.rulebox{
+  max-width:100%;margin:0;font-family:var(--mono);font-size:13.8px;line-height:1.72;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--a);
+  border-radius:10px;padding:14px 16px;overflow-x:auto;white-space:pre;tab-size:2;
+}
+.tag{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line2)}
+.tag.logic{color:var(--a)}
+.tag.prog{color:var(--v)}
+.card,.jcard,.splitcol,.rcard,.pcard,.srccard,.chd-box,.vec-stage,.ank,.hott-side,.concept,.chd-head > div{min-width:0}
+/* ---------- judgments ---------- */
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:28px}
+.jcard{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s}
+.jcard[open]{border-color:var(--line2)}
+.jcard summary{list-style:none;cursor:pointer;padding:20px 22px;display:block;user-select:none}
+.jcard summary::-webkit-details-marker{display:none}
+.jtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.jsym{font:700 clamp(20px,2.3vw,26px)/1.1 var(--mono);color:var(--ink)}
+.jbadge{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.jname{display:block;font-weight:700;font-size:17px;margin-bottom:5px}
+.jbrief{display:block;color:var(--dim);font-size:14.5px}
+.jmore{display:inline-block;margin-top:11px;font:600 12px var(--mono);color:var(--a)}
+.jcard[open] .jmore{display:none}
+.jcard[open] summary{border-bottom:1px solid var(--line)}
+.jbody{display:block;padding:16px 22px 20px;color:var(--dim);font-size:14.8px}
+.jbody p{margin:0 0 .65em}
+.jbody p:last-child{margin-bottom:0}
+.jbody .lab{display:block;font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:11px}
+.jbody .val{color:var(--ink)}
+
+/* ---------- split ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+.splitcol{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.splitcol.colA{border-top:2px solid var(--a)}
+.splitcol.colB{border-top:2px solid var(--v)}
+.splitcol h3{font-size:17px;margin-bottom:10px}
+.splitcol p,.splitcol li{font-size:15px;color:var(--dim)}
+.splitcol ul{margin:0;padding-left:1.15em}
+.splitcol .minihead{font:600 11px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+
+/* ---------- curry-howard ---------- */
+.tablewrap{overflow-x:auto;margin-top:28px;border-radius:16px}
+.chtab{width:100%;min-width:580px;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.chtab th{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:12px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.chtab td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+.chtab tr:last-child td{border-bottom:none}
+.chtab tbody tr{cursor:pointer;transition:background .15s}
+.chtab tbody tr:hover,.chtab tbody tr.on{background:var(--panel2)}
+.chtab tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--a)}
+.chsym{font:700 16.5px var(--mono);color:var(--a);white-space:nowrap}
+.chname{color:var(--dim);font-size:12.5px;margin-left:9px}
+.chtype{font-family:var(--mono);font-size:14.5px;color:var(--ink)}
+.chprog{font-family:var(--mono);font-size:13.8px;color:var(--v)}
+.chdetail{margin-top:16px;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.chd-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.chd-sym{flex:none;min-width:58px;height:58px;padding:0 10px;display:grid;place-items:center;font:700 24px var(--mono);color:var(--a);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;white-space:nowrap}
+.chd-head h3{font-size:20px;margin:0 0 5px}
+.chd-head p{margin:0;color:var(--dim);font-size:15px}
+.chd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.chd-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.chd-box p{margin:8px 0 0;font-size:14.5px;color:var(--dim)}
+.chdetail .rulebox{margin-bottom:14px}
+.chdetail .callout{margin-top:0}
+
+/* ---------- vec demo ---------- */
+.vec-demo{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:24px;align-items:center}
+.vec-stage{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px}
+.vec-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vec-controls label{font:600 12px var(--mono);color:var(--dim)}
+input[type=range]{accent-color:var(--a);width:180px;max-width:100%}
+.vbtn{font:600 12.5px var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:8px 13px;cursor:pointer;transition:.15s}
+.vbtn:hover{border-color:var(--a);color:var(--a)}
+.vbtn:active{transform:translateY(1px)}
+.vbtn:disabled{opacity:.45;cursor:default}
+.vec-boxes{display:flex;gap:8px;flex-wrap:wrap;min-height:50px;align-items:center;padding:10px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel)}
+.vbox{font:600 12px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2);display:inline-flex;align-items:center}
+.vbox.t{border-color:var(--g);color:var(--g)}
+.vbox.f{border-color:var(--r);color:var(--r)}
+.vec-empty{color:var(--faint);font:600 12px var(--mono)}
+@keyframes pop{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+.ank{display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:13px}
+.ank-line{display:flex;gap:12px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ank-k{flex:none;width:56px;color:var(--faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.ank-v{color:var(--ink);font-size:13.5px;overflow-wrap:anywhere}
+.hl{color:var(--a);font-weight:700}
+
+/* ---------- dependent types ---------- */
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.concept{display:flex;flex-direction:column;gap:10px}
+.ctag{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;font:700 21px var(--mono);background:var(--panel2);border:1px solid var(--line2)}
+.ctag.blue{color:var(--a)}.ctag.violet{color:var(--v)}
+.concept h3{font-size:18px}
+.concept p{font-size:15px;color:var(--dim);margin:0}
+.concept .rulebox{font-size:13px}
+.sq{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:22px;align-items:stretch}
+.sq > div{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.sq .hcell{background:transparent;border:none;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;padding-left:0}
+.sq .cell{font-family:var(--mono);color:var(--ink)}
+.sq .cell.hot{border-color:var(--a);color:var(--a)}
+.sq .cell.dim{color:var(--dim)}
+
+/* ---------- rules ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 14px}
+.tabs button{font:600 13px var(--mono);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer;transition:.16s}
+.tabs button:hover{color:var(--ink);border-color:var(--line2)}
+.tabs button.on{background:linear-gradient(135deg,var(--a),var(--v));color:#061018;border-color:transparent;font-weight:700}
+html.light .tabs button.on{color:#fff}
+.rulepanel{margin-top:0}
+.rp-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+.rp-head h3{font-size:21px;margin-bottom:4px}
+.rp-head p{margin:0;color:var(--dim);font-size:15px}
+.rp-tag{font:700 30px var(--mono);color:var(--a);line-height:1;flex:none}
+.rulegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
+.rcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--a)}
+.rcard.i::before{background:var(--g)}
+.rcard.e::before{background:var(--y)}
+.rcard.c::before{background:var(--v)}
+.rlabel{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:14px}
+.rlabel span{font:700 10px var(--mono);color:var(--faint);letter-spacing:.1em}
+.rsub{font-size:11.5px;color:var(--faint);margin-top:-4px}
+.rformula{margin:0;font-family:var(--mono);font-size:12.8px;line-height:1.68;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.rgloss{font-size:13.3px;color:var(--dim);margin:0}
+.betawrap{margin-top:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.betahead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.betahead .vbtn{text-transform:none;letter-spacing:0}
+#betaOut{background:var(--panel);min-height:66px;border-left-color:var(--v);margin:0}
+.bstep{display:flex;gap:10px;align-items:baseline;margin:2px 0;animation:pop .2s ease}
+.bmark{color:var(--v);flex:none;width:20px}
+.bexpr{color:var(--ink)}
+.bnote{margin:10px 0 0;font-size:12.8px;color:var(--faint);min-height:1.4em}
+.rulepanel > .callout{margin-top:16px}
+
+/* ---------- quiz ---------- */
+.quiz{margin-top:24px}
+.quizbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.qscore{font:700 13px var(--mono);color:var(--a)}
+.qitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;transition:border-color .2s}
+.qitem.ok{border-color:var(--g)}
+.qitem.bad{border-color:var(--r)}
+.qexpr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.qeq{color:var(--faint);font:600 12px var(--mono)}
+.qctx{font:600 11px var(--mono);color:var(--faint)}
+.qopts{display:flex;gap:8px;flex-wrap:wrap}
+.qbtn{font:600 12px var(--mono);padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--dim);cursor:pointer;transition:.15s}
+.qbtn:hover{color:var(--ink);border-color:var(--a)}
+.qbtn.correct{background:var(--g);color:#06130c;border-color:transparent}
+.qbtn.wrong{background:var(--r);color:#1a0508;border-color:transparent}
+html.light .qbtn.correct,html.light .qbtn.wrong{color:#fff}
+.qbtn:disabled{cursor:default;opacity:.5}
+.qbtn.correct:disabled,.qbtn.wrong:disabled{opacity:1}
+.qwhy{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14.3px;color:var(--dim)}
+.qitem.answered .qwhy{display:block}
+.qres{font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:block}
+.qres.ok{color:var(--g)}.qres.bad{color:var(--r)}
+/* ---------- HoTT ---------- */
+.hott-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;margin-top:22px;align-items:start}
+.canvas-card{padding:16px}
+#s1canvas{width:100%;height:400px;display:block;border-radius:12px;background:radial-gradient(circle at 50% 48%,var(--panel2),var(--panel) 72%)}
+.canvas-ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.readout{font:600 11.5px var(--mono);color:var(--dim);margin-left:auto}
+.switch{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--mono);color:var(--dim);cursor:pointer;user-select:none}
+.switch input{accent-color:var(--a)}
+.cap{font-size:14px;color:var(--dim);margin:14px 0 0;line-height:1.65}
+.hott-side{display:flex;flex-direction:column;gap:16px}
+.mini{padding:20px}
+.mini h3{font-size:17px;margin-bottom:10px}
+.mini p{font-size:14.3px;color:var(--dim);margin:10px 0 0}
+.mini .rulebox{font-size:12.8px}
+.mini-tag{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--v);margin-bottom:8px}
+.paths{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.pathrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-family:var(--mono);font-size:12.5px}
+.pbadge{font-weight:700;color:var(--a);min-width:56px}
+.pbadge.v{color:var(--v)}
+.pdim{margin-left:auto;color:var(--faint);font-size:11.5px}
+.glyphgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
+.glyphgrid > div{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.glyphgrid .f{display:inline-block;align-self:flex-start;font-size:11.5px;white-space:normal}
+.glyphgrid small{font-size:11.5px;color:var(--faint);line-height:1.35}
+
+/* ---------- universe ---------- */
+.univ-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:26px}
+.tower{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border:1px dashed var(--line2);border-radius:18px;background:var(--panel2)}
+.ulevel{width:100%;max-width:380px;display:flex;align-items:baseline;gap:14px;padding:14px 18px;border:1px solid var(--line2);border-radius:12px;background:linear-gradient(180deg,var(--panel),var(--bg2))}
+.ulevel.top{border-color:var(--v)}
+.ulevel.mid{border-color:var(--a)}
+.ulevel.low{border-color:var(--g)}
+.uname{font:700 20px var(--mono);color:var(--ink);min-width:42px}
+.ulevel.top .uname{color:var(--v)}.ulevel.mid .uname{color:var(--a)}.ulevel.low .uname{color:var(--g)}
+.ucontains{font:600 11.5px var(--mono);color:var(--dim);line-height:1.5}
+.uarrow{font:700 16px var(--mono);color:var(--faint);line-height:1}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.boom{margin-top:14px;border:1px solid var(--r);border-left:3px solid var(--r);background:var(--panel2);border-radius:12px;padding:15px 17px;font-size:14.2px;color:var(--dim)}
+.boom b{color:var(--ink)}
+.boom .boomhead{display:block;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--r);margin-bottom:7px}
+.boom-in{animation:pop .3s ease}
+
+/* ---------- practice ---------- */
+.codetop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.fname{font:600 12px var(--mono);color:var(--a);letter-spacing:.06em;text-transform:uppercase}
+.cdim{font:600 11px var(--mono);color:var(--faint)}
+.code{font-size:13px;line-height:1.72;border-left-color:var(--g)}
+.codeno{font-size:14px;color:var(--dim);margin:14px 0 0}
+.maptablewrap{overflow-x:auto;border-radius:14px;margin-top:16px}
+.maptab{width:100%;min-width:620px;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.maptab th{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:11px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.maptab td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);vertical-align:top}
+.maptab tr:last-child td{border-bottom:none}
+.maptab td:first-child,.maptab td:nth-child(2){color:var(--ink)}
+
+/* ---------- metatheory ---------- */
+.metagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.mcard{padding:20px}
+.mcard h3{font-size:17px;margin-bottom:8px}
+.mcard p{font-size:14.5px;color:var(--dim);margin:0}
+.mcard .mtag{display:block;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-bottom:9px}
+.mcard:nth-child(2) .mtag{color:var(--g)}
+.mcard:nth-child(3) .mtag{color:var(--v)}
+.mcard:nth-child(4) .mtag{color:var(--y)}
+.mcard:nth-child(5) .mtag{color:var(--o)}
+.mcard:nth-child(6) .mtag{color:var(--r)}
+.persp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.pcard{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.pcard h3{font-size:15.5px;margin-bottom:7px}
+.pcard p{font-size:13.8px;color:var(--dim);margin:0}
+.summary{margin-top:28px;padding:24px 26px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,var(--panel),var(--bg2))}
+.summary h3{font-size:18px;margin-bottom:14px}
+.summary ol{margin:0;padding-left:1.3em}
+.summary li{font-size:14.8px;color:var(--dim);margin:.45em 0}
+.summary li b{color:var(--ink)}
+
+/* ---------- sources ---------- */
+.srcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.srccard{padding:20px;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column}
+.srctop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.srctag{font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.srcgo{font:600 11.5px var(--mono);color:var(--a);text-decoration:none;white-space:nowrap}
+.srcgo:hover{text-decoration:underline}
+.srccard h3{font-size:17px;margin-bottom:5px}
+.srccard h3 a{color:var(--ink);text-decoration:none}
+.srccard h3 a:hover{color:var(--a)}
+.srcauth{font:600 11.5px var(--mono);color:var(--dim);margin:0 0 10px;line-height:1.5}
+.srccard p{font-size:14px;color:var(--dim);margin:0}
+.srccard p.srcnote{font-size:13px;color:var(--faint);margin-top:9px}
+.readpath{margin-top:24px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.readpath h3{font-size:17px;margin-bottom:10px}
+.readpath ol{margin:0;padding-left:1.3em}
+.readpath li{font-size:14.5px;color:var(--dim);margin:.4em 0}
+.readpath li b{color:var(--ink)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);padding:36px 24px 54px}
+.foot-in{max-width:var(--max);margin:0 auto}
+.foot p{font-size:13.8px;color:var(--dim);max-width:82ch}
+.foot p b{color:var(--ink)}
+.foot .foot-sub{font:600 11px var(--mono);color:var(--faint);margin-top:14px;margin-bottom:0;letter-spacing:.02em}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px){
+  .hero{grid-template-columns:1fr;padding-top:108px;min-height:auto;gap:34px}
+  .ticker-math{min-height:80px}
+  .ticker-gloss{min-height:0}
+  .hott-grid{grid-template-columns:1fr}
+  .univ-wrap{grid-template-columns:1fr;gap:18px}
+  .persp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .glyphgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topcur{max-width:26vw}
+  .menugrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 720px){
+  html{scroll-padding-top:70px}
+  .sec{padding:64px 0}
+  .inner{padding:0 18px}
+  .hero{padding:96px 18px 48px}
+  .jgrid,.split,.cols2,.rulegrid,.chd-grid,.metagrid,.srcgrid,.vec-demo{grid-template-columns:1fr}
+  .persp{grid-template-columns:1fr}
+  .glyphgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menugrid{grid-template-columns:1fr;max-height:70vh;overflow:auto}
+  .topcur{display:none}
+  .card{padding:18px}
+  .rulebox{font-size:12.5px;padding:12px 13px}
+  .rp-head{flex-direction:column-reverse;gap:8px}
+  .sechead h2{max-width:100%}
+  .sq{grid-template-columns:1fr;gap:6px}
+  .sq .hcell{padding-top:12px}
+  .sq .hcell:first-child{display:none}
+  .chd-head{flex-direction:column;gap:10px}
+  .readout{margin-left:0;flex-basis:100%}
+  .ticker{padding:18px 18px}
+  .ticker-foot{font-size:10px}
+  #s1canvas{height:340px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal.in{animation:none}
+  .swap,.live,.bstep,.vbox,.boom-in{animation:none}
+}
+@media print{
+  .topbar,.menu,#progress,.ticker,.scrollcue,.tabs,.vbtn,.qopts{display:none!important}
+  body{background:#fff;color:#000}
+  .hero{min-height:auto;padding-top:20px}
+  .sec{padding:30px 0;break-inside:avoid}
+  .card,.chdetail,.jcard,.srccard{box-shadow:none}
+  .reveal.in{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-l">λ</span> MLTT <em>visuell</em></a>
+  <div class="topcur"><span id="curSec">Einleitung</span></div>
+  <div class="topbtns">
+    <button class="btn-ghost" id="themeBtn" type="button" aria-label="Farbschema wechseln">Hell</button>
+    <button class="btn-ghost" id="menuBtn" type="button" aria-label="Inhalt öffnen" aria-expanded="false" aria-controls="menu">Inhalt</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav class="menugrid" aria-label="Inhalt">
+    <a href="#top"><span>00</span>Einleitung</a>
+    <a href="#urteile"><span>01</span>Urteile</a>
+    <a href="#curryhoward"><span>02</span>Propositionen als Typen</a>
+    <a href="#abhaengig"><span>03</span>Abhängige Typen: Π und Σ</a>
+    <a href="#regeln"><span>04</span>Die vier Regeln</a>
+    <a href="#gleichheit"><span>05</span>Zwei Sorten Gleichheit</a>
+    <a href="#hott"><span>06</span>HoTT: Identität als Weg</a>
+    <a href="#universum"><span>07</span>Universen</a>
+    <a href="#praxis"><span>08</span>In der Praxis</a>
+    <a href="#metatheorie"><span>09</span>Metatheorie &amp; Perspektiven</a>
+    <a href="#buecher"><span>10</span>Bücher &amp; Quellen</a>
+  </nav>
+</div>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" data-title="Einleitung">
+  <div class="hero-inner">
+    <p class="eyebrow">Martin-Löf-Typentheorie · interaktive Einführung</p>
+    <h1>Typen sind nicht nur<br><em>für Compiler.</em></h1>
+    <p class="lede">Du kennst <span class="f">int</span>, <span class="f">List&lt;T&gt;</span> und Generics. Die Martin-Löf-Typentheorie nimmt dieselbe Idee und dreht sie um: Ein Typ ist eine Aussage, ein Programm ist ihr Beweis. Daraus wird <b>eine Sprache für Programmieren und Beweisen</b>.</p>
+    <div class="hero-meta">
+      <span class="pill">für Programmierer:innen</span>
+      <span class="pill">ca. 40 Minuten</span>
+      <span class="pill">7 Interaktionen</span>
+    </div>
+    <a class="scrollcue" href="#urteile">Loslesen <span>↓</span></a>
+  </div>
+
+  <aside class="ticker" aria-live="polite" aria-label="Beispielurteile">
+    <div class="ticker-top"><span class="live"></span> Urteil des Moments <span id="tickCount">1 / 7</span></div>
+    <div class="ticker-math" id="tickMath"></div>
+    <div class="ticker-gloss" id="tickGloss"></div>
+    <div class="ticker-foot">Γ ⊢ J &nbsp;·&nbsp; „unter Annahmen Γ gilt das Urteil J“</div>
+  </aside>
+</section>
+
+<!-- ================= 01 URTEILE ================= -->
+<section class="sec" id="urteile" data-title="Urteile">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">01 · Die Grammatik des Wissens</p>
+      <h2>Vier Urteile — und kein „wahr“</h2>
+      <p class="lede">Die Typentheorie beginnt nicht mit Mengen oder Werten, sondern mit Sätzen, die man behaupten kann. Martin-Löf nennt sie <b>Urteile</b>. Ein Urteil ist kein Satz, den man beweist — es ist die Form, in der überhaupt gesagt wird, was gilt. Es gibt genau vier.</p>
+    </header>
+
+    <div class="jgrid reveal">
+      <details class="jcard" open>
+        <summary>
+          <span class="jtop"><span class="jsym">A Typ</span><span class="jbadge">Urteil 1</span></span>
+          <span class="jname">A ist ein Typ</span>
+          <span class="jbrief">A ist wohldefiniert — es ist klar, was ein Element von A ist.</span>
+          <span class="jmore">Genauer ansehen</span>
+        </summary>
+        <span class="jbody">
+          <span class="lab">Bedeutung</span>Wir wissen, was ein Element von A ist und wann zwei Elemente von A gleich sind.
+          <span class="lab">Beispiel</span><span class="val f">ℕ Typ</span>, <span class="val f">Vec Bool 3 Typ</span> — aber nicht <span class="val f">Vec : ℕ</span> (falsche Formation).
+          <span class="lab">Für Programmierer</span>Ein wohldefiniertes Typschema. Nicht jeder Ausdruck ist ein Typ; moderne Notation: <span class="val f">A : Uᵢ</span>.
+          <span class="lab">Für Logiker</span>A ist eine Proposition. Die Formation ist die erste Regel jedes Typformers.
+        </span>
+      </details>
+
+      <details class="jcard" open>
+        <summary>
+          <span class="jtop"><span class="jsym">a : A</span><span class="jbadge">Urteil 2</span></span>
+          <span class="jname">a ist ein Element von A</span>
+          <span class="jbrief">a hat Typ A. In der Logik: a ist ein Beweis von A.</span>
+          <span class="jmore">Genauer ansehen</span>
+        </summary>
+        <span class="jbody">
+          <span class="lab">Bedeutung</span>a ist ein Element (Term) vom Typ A.
+          <span class="lab">Beispiel</span><span class="val f">zero : ℕ</span>, <span class="val f">(λ (x : A). x) : A → A</span>, <span class="val f">refl : x =_A x</span>.
+          <span class="lab">Für Programmierer</span>Genau das Urteil, das der Typchecker für einen Term ableitet (oder ablehnt).
+          <span class="lab">Für Logiker</span>„A ist wahr“ heißt: A ist bewohnt, also gibt es ein a mit <span class="val f">a : A</span>.
+        </span>
+      </details>
+
+      <details class="jcard">
+        <summary>
+          <span class="jtop"><span class="jsym">A = B</span><span class="jbadge">Urteil 3</span></span>
+          <span class="jname">A und B sind gleiche Typen</span>
+          <span class="jbrief">Definitionelle Gleichheit: dieselben Elemente, dasselbe Gleichheitskriterium.</span>
+          <span class="jmore">Genauer ansehen</span>
+        </summary>
+        <span class="jbody">
+          <span class="lab">Bedeutung</span>A und B sind definitionell derselbe Typ — sie werden vom Typchecker als identisch behandelt.
+          <span class="lab">Beispiel</span><span class="val f">Vec ℕ (1 + 1) = Vec ℕ 2</span>; <span class="val f">(A × B) = (A × B)</span>.
+          <span class="lab">Für Programmierer</span>Typgleichheit nach dem Normalisieren; der Compiler setzt beide Typen gleich (Austauschbarkeit in jedem Kontext).
+          <span class="lab">Für Logiker</span>Gleichheit auf der Meta-Ebene, nicht der Identitätstyp. Der kommt erst in Urteil 4 und in Abschnitt 05.
+        </span>
+      </details>
+
+      <details class="jcard">
+        <summary>
+          <span class="jtop"><span class="jsym">a = b : A</span><span class="jbadge">Urteil 4</span></span>
+          <span class="jname">a und b sind gleiche Elemente von A</span>
+          <span class="jbrief">Definitionelle Gleichheit von Termen: beide rechnen zur selben Normalform.</span>
+          <span class="jmore">Genauer ansehen</span>
+        </summary>
+        <span class="jbody">
+          <span class="lab">Bedeutung</span>a und b sind definitionell gleich. Das ist die Gleichheit, mit der der Typchecker arbeitet.
+          <span class="lab">Beispiel</span><span class="val f">2 + 2 = 4 : ℕ</span>, <span class="val f">π₁ (a, b) = a</span>.
+          <span class="lab">Für Programmierer</span>Der Typchecker rechnet beide Seiten zur Normalform aus und vergleicht sie.
+          <span class="lab">Für Logiker</span>Nicht zu verwechseln mit dem <b>Identitätstyp</b> <span class="val f">a =_A b</span> — der ist eine Proposition, die man beweisen muss. Mehr in Abschnitt 05.
+        </span>
+      </details>
+    </div>
+
+    <div class="callout">
+      <b>Kontext Γ.</b> Schreibt man <span class="f">Γ ⊢ J</span>, heißt das: <em>unter den Annahmen Γ gilt das Urteil J</em>. Γ ist die Umgebung, in der Variablen Typen bekommen: <span class="f">n : ℕ ⊢ Vec Bool n Typ</span>. Für Programmierer ist das der Typkontext; für Logiker sind es die Annahmen eines Beweises.
+    </div>
+
+    <div class="split reveal">
+      <div class="splitcol colA">
+        <div class="minihead">Ebene 1 · Urteile</div>
+        <h3>Was gilt und was wir wissen</h3>
+        <ul>
+          <li><span class="f">A Typ</span>, <span class="f">a : A</span>, <span class="f">A = B</span>, <span class="f">a = b : A</span>.</li>
+          <li>Sie werden nicht bewiesen, sondern aus Regeln <em>abgeleitet</em>. Der Typchecker prüft sie.</li>
+          <li>Sie bilden die Meta-Ebene: die Sprache, in der die Theorie sagt, was gilt.</li>
+          <li>Beispiel: <span class="f">2 + 2 ≡ 4 : ℕ</span> ist ein Urteil. Es gilt, weil beide Terme auf dieselbe Normalform rechnen.</li>
+        </ul>
+      </div>
+      <div class="splitcol colB">
+        <div class="minihead">Ebene 2 · Propositionen</div>
+        <h3>Was in der Theorie ausgedrückt wird</h3>
+        <ul>
+          <li>Eine Proposition ist ein Typ <span class="f">A</span>. Ein Beweis ist ein Term <span class="f">a : A</span>.</li>
+          <li>„A ist wahr“ ist kein Ausdruck der Theorie — es ist die Metabehauptung, dass A bewohnt ist.</li>
+          <li>Propositionen können komplex sein: <span class="f">A → B</span>, <span class="f">A + B</span>, <span class="f">(x : A) × B x</span>, <span class="f">x =_A y</span>.</li>
+          <li>Beispiel: <span class="f">2 + 2 =_ℕ 4</span> ist ein Typ; <span class="f">refl</span> ist sein Beweis, weil <span class="f">2 + 2 ≡ 4</span> gilt.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout violet">
+      <b>Der entscheidende Schritt.</b> Martin-Löf hält Urteile und Propositionen strikt auseinander: Propositionen sind keine Urteile. Erst dadurch wird „Beweis“ ein <em>Objekt</em> — und aus Beweisen werden Programme. Die <b>Bedeutungserklärungen</b> legen fest, was ein Typ ist: Sie sagen, was ein kanonisches Element ist und wann zwei Elemente gleich sind. Genau deshalb darf man mit Typen rechnen.
+    </div>
+  </div>
+</section>
+<!-- ================= 02 CURRY–HOWARD ================= -->
+<section class="sec" id="curryhoward" data-title="Propositionen als Typen">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">02 · Curry–Howard</p>
+      <h2>Jede logische Verknüpfung ist ein Typ-Konstruktor</h2>
+      <p class="lede">Die Curry–Howard-Korrespondenz ist die vielleicht nützlichste Tabelle der theoretischen Informatik: Sie übersetzt Logik in Programmieren. Lies sie in beide Richtungen — links stehen Aussagen, rechts Typen; ein <b>Beweis links ist ein Programm rechts</b>.</p>
+    </header>
+
+    <p class="mt">Der historische Kern: Curry bemerkte 1934 die Analogie zwischen Implikation und Funktion; Howard formulierte 1969 das „formulae-as-types“-Prinzip; de Bruijn und Martin-Löf machten daraus eine Grundlage für Mathematik und Programmierung. Für dich ist wichtig: Das ist keine Metapher, sondern eine Übersetzung von Regeln — jeder Beweisregel entspricht eine Typregel.</p>
+
+    <div class="tablewrap reveal">
+      <table class="chtab">
+        <thead><tr><th>Logik</th><th>Typ</th><th>Programm / Beweis</th></tr></thead>
+        <tbody id="chTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chdetail reveal" id="chDetail" aria-live="polite">
+      <div class="chd-head">
+        <div class="chd-sym" id="chSym">∧</div>
+        <div><h3 id="chHead"></h3><p id="chLead"></p></div>
+      </div>
+      <div class="chd-grid">
+        <div class="chd-box"><span class="tag logic">Logik</span><p id="chLogic"></p></div>
+        <div class="chd-box"><span class="tag prog">Programm</span><p id="chProg"></p></div>
+      </div>
+      <pre class="rulebox" id="chCode"></pre>
+      <div class="callout" id="chNote"></div>
+    </div>
+
+    <div class="callout warn">
+      <b>Konstruktiv heißt nicht „weniger“.</b> In MLTT ist ein Beweis von <span class="f">A + B</span> ein <em>getaggter</em> Wert: Du musst wissen, welche Seite gilt. Ein Beweis von <span class="f">∃ x. B x</span> ist ein <span class="f">Σ</span>-Paar: Zeuge <em>und</em> Beweis. Deshalb sind der Satz vom ausgeschlossenen Dritten <span class="f">A ∨ ¬A</span> und <span class="f">¬¬A → A</span> keine Theoreme. <span class="f">A → ¬¬A</span> ist eines. Klassische Logik bekommt man durch Hinzunehmen von LEM oder <span class="f">¬¬A → A</span> als Axiom — dann verliert man allerdings Kanonizität und Zeugenextraktion: Die Beweise sind keine ausführbaren Programme mehr im selben Sinn.
+    </div>
+  </div>
+</section>
+<!-- ================= 03 ABHÄNGIGE TYPEN ================= -->
+<section class="sec" id="abhaengig" data-title="Abhängige Typen: Π und Σ">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">03 · Π und Σ</p>
+      <h2>Typen, die von Werten abhängen</h2>
+      <p class="lede">Generics kennst du als „Typ über Typen“: <span class="f">List&lt;A&gt;</span> funktioniert für jedes A. Abhängige Typen gehen weiter: Der Typ darf von einem <b>Wert</b> abhängen. <span class="f">Vec A n</span> ist für jedes <span class="f">n</span> ein anderer Typ — und damit wird die Länge einer Liste Teil ihrer Typannotation.</p>
+    </header>
+
+    <div class="card mt reveal">
+      <div class="vec-demo">
+        <div class="vec-stage">
+          <div class="vec-controls">
+            <label for="vecSlider">n = <output id="vecN">3</output></label>
+            <input id="vecSlider" type="range" min="0" max="6" value="3" step="1" aria-label="Länge n">
+            <button class="vbtn" id="vecPush" type="button">anhängen</button>
+            <button class="vbtn" id="vecReset" type="button">leeren</button>
+          </div>
+          <div class="vec-boxes" id="vecBoxes" aria-live="polite"></div>
+          <pre class="rulebox mts">snoc : (n : ℕ) → Vec A n → A → Vec A (succ n)</pre>
+        </div>
+        <div class="ank" aria-live="polite">
+          <div class="ank-line"><span class="ank-k">Typ</span><span class="ank-v" id="vecType">Vec Bool <b class="hl">3</b></span></div>
+          <div class="ank-line"><span class="ank-k">Wert</span><span class="ank-v" id="vecVal">[true, false, true]</span></div>
+          <div class="ank-line"><span class="ank-k">Länge</span><span class="ank-v" id="vecLen">3</span></div>
+          <div class="ank-line"><span class="ank-k">Σ-Typ</span><span class="ank-v" id="vecPair"></span></div>
+        </div>
+      </div>
+      <p class="small mts">Der Knopf „anhängen“ ist <span class="f">snoc</span>: Er ändert nicht nur den Wert, sondern den <em>Typ</em>. Deshalb kann <span class="f">head</span> einen sinnvollen Typ bekommen — <span class="f">head : (n : ℕ) → Vec A (succ n) → A</span>. Ein leeres <span class="f">Vec A 0</span> passt dort einfach nicht hinein.</p>
+    </div>
+
+    <div class="cols2 reveal">
+      <div class="card concept">
+        <div class="ctag blue">Π</div>
+        <h3>Abhängige Funktion</h3>
+        <pre class="rulebox">(x : A) → B x</pre>
+        <p>Für <em>jedes</em> <span class="f">x : A</span> ein Ergebnis vom Typ <span class="f">B x</span>. Der Ergebnistyp darf den Wert des Arguments auswerten.</p>
+        <pre class="rulebox">replicate : (A : Type) → (n : ℕ) → A → Vec A n
+replicate Bool 3 true : Vec Bool 3</pre>
+        <p class="small">Programmierer: ein Generic, dessen Ergebnistyp vom <em>Wert</em> abhängt — nicht nur vom Typ.</p>
+      </div>
+      <div class="card concept">
+        <div class="ctag violet">Σ</div>
+        <h3>Abhängiges Paar</h3>
+        <pre class="rulebox">(x : A) × B x</pre>
+        <p>Ein Paar <span class="f">(a, b)</span> mit <span class="f">a : A</span> und <span class="f">b : B a</span>. Der Typ des zweiten Eintrags ist durch den <em>Wert</em> des ersten festgelegt.</p>
+        <pre class="rulebox">(n : ℕ) × Vec A n      -- Liste + Länge
+(x : ℕ) × (x > 0)      -- positive Zahl + Beweis</pre>
+        <p class="small">Programmierer: ein Tupel, dessen zweites Feld erst durch das erste definiert wird. Records/Structs sind geschachtelte Σ-Typen.</p>
+      </div>
+    </div>
+
+    <div class="sq reveal" aria-label="Spezialfälle von Π und Σ">
+      <div class="hcell"></div>
+      <div class="hcell">B hängt von x ab</div>
+      <div class="hcell">B konstant</div>
+      <div class="hcell">Funktion</div>
+      <div class="cell hot">(x : A) → B x</div>
+      <div class="cell dim">A → B</div>
+      <div class="hcell">Paar</div>
+      <div class="cell hot">(x : A) × B x</div>
+      <div class="cell dim">A × B</div>
+    </div>
+    <p class="small mts">Dieselbe Viererschablone, nur zweimal: Hängt <span class="f">B</span> nicht von <span class="f">x</span> ab, wird aus <span class="f">Π</span> die gewohnte Funktion <span class="f">A → B</span> und aus <span class="f">Σ</span> das gewohnte Paar <span class="f">A × B</span>.</p>
+
+    <div class="callout">
+      <b>Warum nicht einfach Java-Generics?</b> Java-Generics sind ein <span class="f">Π</span> über <em>Typen</em> (<span class="f">List&lt;A&gt;</span>), nicht über <em>Werten</em>; und die Typargumente werden meist gelöscht. Abhängige Typen sind näher an einem Refinement-Typ-System, das echte Werte in Typen zulässt — nur mit Beweisen statt mit einem Entscheidungsverfahren. Umgekehrt ist <span class="f">List : U → U</span> selbst eine nicht-abhängige Funktion auf Typen: Generics sind der einfachste Fall von Π.
+    </div>
+  </div>
+</section>
+<!-- ================= 04 REGELN ================= -->
+<section class="sec" id="regeln" data-title="Die vier Regeln">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">04 · Formation · Introduction · Elimination · Computation</p>
+      <h2>Jeder Typ hat vier Regeln</h2>
+      <p class="lede">Wenn Typen nicht „Mengen von Werten“ sind, was sind sie dann? Die Antwort von MLTT ist operativ: Ein Typ wird durch <b>Regeln</b> definiert, die sagen, wie man ihn bildet, wie man seine Elemente baut, wie man sie benutzt und was beim Rechnen passiert. Dieselbe Viererschablone für jeden Typformer — von <span class="f">1</span> bis <span class="f">Id</span>.</p>
+    </header>
+
+    <p class="mt">Für Programmierer ist das wie eine induktive Definition eines ADT: <b>Introduction</b>-Regeln sind die Konstruktoren deines <span class="f">data</span>-Typs, <b>Elimination</b>-Regeln sind Pattern Matching bzw. der Recursor, und <b>Computation</b>-Regeln sind die β-Schritte, die der Compiler beim Typchecken ausführt. <b>Formation</b>-Regeln sind das, was einfache Typsysteme nicht brauchen: Weil Typen von Termen abhängen dürfen, muss geregelt sein, wann ein Ausdruck überhaupt ein Typ ist.</p>
+
+    <div class="glyphgrid reveal">
+      <div><span class="f">kanonisch</span><small>beginnt mit einem Konstruktor: <span class="f">zero</span>, <span class="f">succ n</span>, <span class="f">(a, b)</span>, <span class="f">λ x. t</span>, <span class="f">refl</span>. Ein Wert.</small></div>
+      <div><span class="f">neutral</span><small>steckt bei einer Variablen fest: <span class="f">n + 0</span>, <span class="f">f b</span>. Wartet auf eine Substitution.</small></div>
+      <div><span class="f">Normalform</span><small>keine β-Reduktion mehr möglich. Der Typchecker vergleicht Normalformen.</small></div>
+      <div><span class="f">β-Regel</span><small>Eliminator trifft Konstruktor: <span class="f">π₁ (a, b) ≡ a</span>. Genau hier rechnet die Theorie.</small></div>
+      <div><span class="f">η-Regel</span><small>Wann sind zwei Elemente „dasselbe“? <span class="f">f ≡ λ x. f x</span>, <span class="f">p ≡ (π₁ p, π₂ p)</span>. Nicht immer nötig.</small></div>
+    </div>
+
+    <div class="tabs" id="ruleTabs" role="tablist" aria-label="Typformer auswählen">
+      <button type="button" data-rule="unit" class="on">1</button>
+      <button type="button" data-rule="empty">0</button>
+      <button type="button" data-rule="nat">ℕ</button>
+      <button type="button" data-rule="prod">×</button>
+      <button type="button" data-rule="sum">+</button>
+      <button type="button" data-rule="fun">→</button>
+      <button type="button" data-rule="pi">Π</button>
+      <button type="button" data-rule="sigma">Σ</button>
+      <button type="button" data-rule="id">=</button>
+    </div>
+
+    <div class="card rulepanel reveal">
+      <div class="rp-head">
+        <div><h3 id="ruleName">Unit 1</h3><p id="ruleDesc"></p></div>
+        <span class="rp-tag" id="ruleTag">⊤</span>
+      </div>
+      <div class="rulegrid" id="ruleGrid"></div>
+      <div class="betawrap" id="betaWrap">
+        <div class="betahead"><span>β-Reduktion</span><button class="vbtn" id="betaRun" type="button">Schritt für Schritt</button></div>
+        <pre class="rulebox" id="betaOut"></pre>
+        <p class="bnote" id="betaNote"></p>
+      </div>
+      <div class="callout" id="ruleNote"></div>
+    </div>
+
+    <p class="small mt">Die fünf Bausteine sind keine willkürliche Liste: Formation und Introduction sagen, <em>was</em> ein Typ ist; Elimination sagt, <em>wozu</em> er da ist; Computation sagt, <em>wie</em> er rechnet. Zusammen ist das eine induktive Definition der ganzen Theorie — deshalb kann man Metatheorie (Normalisierung, Entscheidbarkeit, Konsistenz) überhaupt beweisen.</p>
+  </div>
+</section>
+<!-- ================= 05 GLEICHHEIT ================= -->
+<section class="sec" id="gleichheit" data-title="Zwei Sorten Gleichheit">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">05 · Zwei Sorten Gleichheit</p>
+      <h2>Was der Compiler schon weiß — und was erst bewiesen werden muss</h2>
+      <p class="lede">Programmierer kennen <span class="f">==</span> zur Laufzeit und Typgleichheit zur Compile-Zeit. MLTT hat ebenfalls zwei Gleichheiten — aber sie liegen anders: Die eine ist <b>Rechnen</b>, die andere ein <b>Typ, den man beweist</b>. Wer sie verwechselt, versteht weder <span class="f">refl</span> noch HoTT.</p>
+    </header>
+
+    <div class="split reveal">
+      <div class="splitcol colA">
+        <div class="minihead">Urteil · <span class="f">a ≡ b : A</span></div>
+        <h3>Definitionelle Gleichheit</h3>
+        <ul>
+          <li>Gilt, wenn <span class="f">a</span> und <span class="f">b</span> durch die Regeln auf dieselbe Normalform kommen (β- und η-Regeln, Rechnung in Typen).</li>
+          <li>Der Typchecker <em>entscheidet</em> sie. Kein Beweis nötig, keine Wahl.</li>
+          <li>Beispiele: <span class="f">2 + 2 ≡ 4</span>, <span class="f">π₁ (a, b) ≡ a</span>, <span class="f">(λ (x : A). x) a ≡ a</span>, <span class="f">Vec ℕ (1 + 1) ≡ Vec ℕ 2</span>.</li>
+          <li>Programmierer-Bild: Constant Folding, aber für das ganze Typsystem und garantiert terminierend.</li>
+        </ul>
+      </div>
+      <div class="splitcol colB">
+        <div class="minihead">Typ · <span class="f">a =_A b</span></div>
+        <h3>Propositionale Gleichheit (Identitätstyp)</h3>
+        <ul>
+          <li>Ein Typ, der von <span class="f">a</span> und <span class="f">b</span> abhängt. Sein Basis-Konstruktor ist <span class="f">refl : a =_A a</span>.</li>
+          <li>Allgemeine Gleichheiten wie <span class="f">n + 0 = n</span> oder <span class="f">n + m = m + n</span> werden per Induktion (<span class="f">J</span>) <em>bewiesen</em>.</li>
+          <li>Im Allgemeinen nicht entscheidbar — und in HoTT kann derselbe Typ mehrere verschiedene Beweise haben.</li>
+          <li>Programmierer-Bild: eine Proposition, die du beweist; der Beweis ist ein Term, den die Maschine prüfen kann.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Die Brücke ist <span class="f">refl</span>.</b> <span class="f">refl : a = b</span> ist genau dann typkorrekt, wenn <span class="f">a ≡ b</span> definitionell gilt. Umgekehrt folgt aus <span class="f">p : a = b</span> nicht, dass <span class="f">a ≡ b</span> — das wäre „equality reflection“ und würde die Unterscheidung einreißen. In der extensionalen Typentheorie tut man genau das; der Preis ist, dass Typchecken unentscheidbar wird (Hofmann 1995). Die intensionale Variante hält die Lücke offen — und macht <span class="f">a = b</span> selbst zu einem interessanten Typ.
+    </div>
+
+    <h3 class="mt" style="font-size:20px">Gleichheitslabor: Rechnen oder beweisen?</h3>
+    <p class="small">Wähle für jedes Paar die richtige Einordnung. Achtung: Es gibt eine Falle — und sie hängt an der Definition von <span class="f">+</span>.</p>
+
+    <div class="quiz" id="quiz">
+      <div class="quizbar">
+        <span class="qscore" id="quizScore">0 / 7 richtig</span>
+        <button class="vbtn" id="quizReset" type="button">Zurücksetzen</button>
+      </div>
+      <div id="quizList"></div>
+    </div>
+  </div>
+</section>
+<!-- ================= 06 HoTT ================= -->
+<section class="sec" id="hott" data-title="HoTT: Identität als Weg">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">06 · Ausblick: Identität als Weg</p>
+      <h2>Wenn <span class="f">x = y</span> ein Raum ist</h2>
+      <p class="lede">Bis hierher ist <span class="f">a =_A b</span> ein Typ mit einem Konstruktor <span class="f">refl</span> und einem Eliminator <span class="f">J</span>. Die Homotopietypentheorie (HoTT) fragt: Was, wenn wir diesen Typ nicht als bloßes Häkchen lesen, sondern als das, was er syntaktisch ist — ein Objekt mit Struktur? Dann wird aus einem Gleichheitsbeweis ein <b>Weg</b>.</p>
+    </header>
+
+    <div class="split reveal">
+      <div class="splitcol colA">
+        <div class="minihead">Die Übersetzung</div>
+        <h3>Typen sind Räume, Beweise sind Wege</h3>
+        <ul>
+          <li>Typ <span class="f">A</span> ↔ Raum (genauer: ∞-Gruppoid)</li>
+          <li>Element <span class="f">a : A</span> ↔ Punkt</li>
+          <li><span class="f">p : a =_A b</span> ↔ Weg von <span class="f">a</span> nach <span class="f">b</span></li>
+          <li><span class="f">refl</span> ↔ der stehende Weg; <span class="f">J</span> ↔ Path-Induktion: Um etwas für alle Wege zu zeigen, reicht der Fall <span class="f">refl</span>.</li>
+        </ul>
+      </div>
+      <div class="splitcol colB">
+        <div class="minihead">Was sich ändert</div>
+        <h3>Nicht die Regeln — die Lesart</h3>
+        <ul>
+          <li>Formal ist HoTT = MLTT plus Univalenz (Axiom) und höhere induktive Typen (HITs). Die Typregeln, die du kennst, bleiben.</li>
+          <li>Gleichheit ist kein Wahrheitswert, sondern ein Typ mit Elementen, die man <em>verketten</em>, <em>umkehren</em> und <em>transportieren</em> kann.</li>
+          <li>Es kann mehrere verschiedene Beweise von <span class="f">a = b</span> geben — Gleichheit ist Information, kein Häkchen.</li>
+          <li>Univalenz macht isomorphe Typen <em>gleich</em>: Struktur statt Repräsentation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="glyphgrid reveal">
+      <div><span class="f">refl</span><small>der stehende Weg</small></div>
+      <div><span class="f">sym p</span><small>rückwärts</small></div>
+      <div><span class="f">trans p q</span><small>hintereinander</small></div>
+      <div><span class="f">ap f p</span><small>Bild unter f</small></div>
+      <div><span class="f">transport P p</span><small>den Typ wechseln</small></div>
+    </div>
+
+    <div class="hott-grid reveal">
+      <div class="card canvas-card">
+        <canvas id="s1canvas" aria-label="Animation: Ein Punkt läuft um den Kreis S¹; der transportierte Wert wechselt von true zu false."></canvas>
+        <div class="canvas-ctrl">
+          <button class="vbtn" id="loopBtn" type="button">loop abfahren</button>
+          <label class="switch"><input type="checkbox" id="loopAuto"> Dauerschleife</label>
+          <span class="readout" id="loopReadout">Umläufe: 0 · Wert: true</span>
+        </div>
+        <p class="cap">Ein Weg kann Information tragen. In HoTT (mit Univalenz) gibt es eine Typfamilie <span class="f">P : S¹ → Type</span>, die dadurch festgelegt ist, dass <span class="f">P base = Bool</span> ist und der Transport entlang <span class="f">loop</span> gleich <span class="f">not</span> ist. Starte mit <span class="f">true</span> und laufe einmal um den Kreis: Du kommst an demselben Punkt <span class="f">base</span> an — mit <span class="f">false</span>.</p>
+      </div>
+
+      <div class="hott-side">
+        <div class="card mini">
+          <span class="mini-tag">Transport</span>
+          <h3>Entlang eines Weges den Typ wechseln</h3>
+          <pre class="rulebox">transport P p : P a → P b
+P : A → Type,  p : a =_A b</pre>
+          <p>Für jede Typfamilie <span class="f">P</span> darfst du ein Element entlang eines Weges <span class="f">p : a = b</span> von <span class="f">P a</span> nach <span class="f">P b</span> tragen. Der Typ darf sich unterwegs ändern — genau das ist der Inhalt von <span class="f">J</span>.</p>
+          <pre class="rulebox" style="margin-top:12px">S¹:  base : S¹,  loop : base = base
+P : S¹ → Type,  P base = Bool
+transport P loop = not : Bool → Bool</pre>
+          <p class="small" style="margin-top:8px">Das ist ein <em>mögliches</em> P; die konstante Familie würde nichts umdrehen. Der Punkt: Der Identitätstyp erlaubt solche nicht-trivialen Wege.</p>
+        </div>
+
+        <div class="card mini">
+          <span class="mini-tag">Univalenz</span>
+          <h3>Äquivalent heißt gleich</h3>
+          <pre class="rulebox">ua : (A ≃ B) → (A =_U B)</pre>
+          <p>In der Mengenlehre sind zwei Einermengen verschieden. In HoTT gilt <span class="f">{*} ≃ {♠}</span>, also <span class="f">{*} = {♠}</span> — strukturelle Mathematik.</p>
+          <p><b>Bool</b> hat genau zwei Automorphismen, <span class="f">id</span> und <span class="f">not</span>. Also hat <span class="f">Bool = Bool</span> zwei verschiedene Beweise:</p>
+          <div class="paths">
+            <div class="pathrow"><span class="pbadge">refl</span><span>Bool = Bool</span><span class="pdim">von id</span></div>
+            <div class="pathrow"><span class="pbadge v">ua(not)</span><span>Bool = Bool</span><span class="pdim">von not</span></div>
+          </div>
+          <p class="small" style="margin-top:10px">In Rijkes Buch ist Univalenz ein Axiom; in Cubical Agda ist sie berechenbar. Für gewöhnliche Programme brauchst du HoTT nicht — aber die Perspektive erklärt, warum Gleichheit in MLTT ein Typ ist.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout violet">
+      <b>Höhere induktive Typen (HITs).</b> <span class="f">S¹</span> wird erzeugt von <span class="f">base : S¹</span> und <span class="f">loop : base = base</span>. In reinem MLTT gibt es solche Konstruktoren nicht: HITs erweitern die Introduction-Regeln so, dass auch <em>Gleichheitsbeweise</em> Konstruktoren sein dürfen. <span class="f">loop</span> ist nicht <span class="f">refl</span> — in HoTT beweist man <span class="f">π₁(S¹) ≅ ℤ</span>, also ist der Kreis nicht einfach zusammenhängend. Das ist die formale Version davon, dass ein Weg Information tragen kann.
+    </div>
+
+    <div class="callout">
+      <b>Σ ist nicht dasselbe wie „es gibt“.</b> <span class="f">(x : A) × B x</span> ist die informative Existenz: Zeuge <em>und</em> Beweis. Willst du nur sagen „es gibt ein x, aber ich verrate nicht welches“, nimmst du in HoTT die propositionale Trunkierung <span class="f">∥ (x : A) × B x ∥</span>. Sie macht aus einem Typ eine Proposition, ohne die Information preiszugeben — und ist der Grund, warum <span class="f">∃</span> in der HoTT-Literatur oft als trunkierter Σ-Typ gelesen wird.
+    </div>
+  </div>
+</section>
+<!-- ================= 07 UNIVERSUM ================= -->
+<section class="sec" id="universum" data-title="Universen">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">07 · Eine Typensammlung, die sich selbst enthält?</p>
+      <h2>Warum <span class="f">Type</span> keine Sammlung aller Typen sein kann</h2>
+      <p class="lede">Ein Universum ist ein Typ, dessen Elemente Typen sind. <span class="f">ℕ</span> ist ein Element von <span class="f">U₀</span>; <span class="f">U₀</span> ist ein Element von <span class="f">U₁</span>; und so weiter. Was nicht geht: ein Universum, das sich selbst enthält.</p>
+    </header>
+
+    <div class="univ-wrap reveal">
+      <div class="tower" id="tower" aria-label="Universenhierarchie">
+        <div class="ulevel top"><span class="uname">U₂</span><span class="ucontains">enthält U₁ und alles darunter</span></div>
+        <div class="uarrow">:</div>
+        <div class="ulevel mid"><span class="uname">U₁</span><span class="ucontains">enthält U₀ und alles darunter: ℕ, Bool, …</span></div>
+        <div class="uarrow">:</div>
+        <div class="ulevel low"><span class="uname">U₀</span><span class="ucontains">ℕ · Bool · Vec Bool 3 · …</span></div>
+      </div>
+
+      <div>
+        <p>Für Programmierer fühlt sich <span class="f">U</span> an wie ein „Typ aller Typen“ — Java hat nichts Vergleichbares (<span class="f">Class&lt;?&gt;</span> ist eine Reflexions-API, kein Typuniversum). In Agda heißt das Universum <span class="f">Set</span>, in Lean <span class="f">Type</span>, in Coq/Rocq ebenfalls <span class="f">Type</span>. Es gibt eine <b>Hierarchie</b>, weil ein Typ, der alle Typen enthält, die Theorie inkonsistent macht.</p>
+        <p>Praktisch: <span class="f">ℕ : U₀</span>, <span class="f">Bool : U₀</span>, und für <span class="f">A : U₀</span> gilt <span class="f">Vec A n : U₀</span>. Ein <span class="f">Π</span>- oder <span class="f">Σ</span>-Typ über <span class="f">A : Uᵢ</span> landet in <span class="f">Uᵢ</span>, wenn der Ergebnistyp dort bleibt, sonst eine Stufe höher. Die genauen Regeln (Kumulativität, Universumpolymorphismus) unterscheiden sich zwischen Agda, Lean und Coq.</p>
+        <p class="small">Lean trennt zusätzlich <span class="f">Prop</span> (proof-irrelevant, Beweise werden gelöscht) von <span class="f">Type</span> (Daten). Reines MLTT kennt diese Trennung nicht: Beweise sind normale Terme. Das ist eine Design-Entscheidung konkreter Sprachen, kein Satz der Theorie.</p>
+        <button class="vbtn" id="badUniv" type="button">Was, wenn U : U gilt?</button>
+        <div class="boom" id="univBoom" hidden>
+          <span class="boomhead">Widerspruch · Girard-Paradox</span>
+          Mit <span class="f">U : U</span> lässt sich ein Term vom Typ <span class="f">0</span> konstruieren. Die Theorie wäre <b>inkonsistent</b> — jeder Typ hätte einen Beweis, auch der leere. Die frühe Fassung von 1971 hatte genau das; Girard leitete 1972 den Widerspruch ab. Die revidierte Fassung führte die prädikative Hierarchie ein: <b>kein Universum enthält sich selbst</b>.
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <b>Prädikativ heißt:</b> <span class="f">U₀</span> liegt nicht in sich selbst, und <span class="f">U₀ : U₁ : U₂ : …</span>. Kein <span class="f">Type : Type</span>. Das ist die typentheoretische Version von Russells Typenrampe gegen „die Menge aller Mengen“ — nur sauberer, weil die Regeln syntaktisch sind.
+    </div>
+  </div>
+</section>
+<!-- ================= 08 PRAXIS ================= -->
+<section class="sec" id="praxis" data-title="In der Praxis">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">08 · Übersetzung</p>
+      <h2>Dieselben Regeln in deiner Sprache</h2>
+      <p class="lede">Du musst MLTT nicht in Reinform schreiben. Agda, Lean und Idris haben dependent type theory im Kern; ihre Details unterscheiden sich, aber die Regeln, die du jetzt kennst, stecken überall drin — und sind nah an dem, was du von ADTs gewohnt bist.</p>
+    </header>
+
+    <div class="tabs" id="codeTabs" role="tablist" aria-label="Sprache auswählen">
+      <button type="button" data-code="mltt" class="on">MLTT (Regeln)</button>
+      <button type="button" data-code="agda">Agda</button>
+      <button type="button" data-code="lean">Lean 4</button>
+      <button type="button" data-code="idris">Idris 2</button>
+    </div>
+
+    <div class="card codepanel reveal">
+      <div class="codetop"><span class="fname" id="codeName"></span><span class="cdim">schematisch · nur der Kern</span></div>
+      <pre class="rulebox code" id="codeOut"></pre>
+      <p class="codeno" id="codeNote"></p>
+    </div>
+
+    <h3 class="mt" style="font-size:20px">PL-Spickzettel: von deiner Sprache nach MLTT</h3>
+    <div class="maptablewrap">
+      <table class="maptab">
+        <thead><tr><th>Aus deiner Sprache</th><th>In MLTT</th><th>Anmerkung</th></tr></thead>
+        <tbody>
+          <tr><td><span class="f">Either&lt;A,B&gt;</span></td><td><span class="f">A + B</span></td><td>getaggte Summe; der Tag bleibt.</td></tr>
+          <tr><td><span class="f">(A, B)</span>, <span class="f">struct</span></td><td><span class="f">A × B</span>, geschachteltes <span class="f">Σ</span></td><td>Record = Produkt; Felder dürfen von früheren Feldwerten abhängen.</td></tr>
+          <tr><td><span class="f">()</span>, <span class="f">Void</span> / <span class="f">Never</span></td><td><span class="f">1</span>, <span class="f">0</span></td><td>Unit / unbewohnbarer Typ.</td></tr>
+          <tr><td><span class="f">Option&lt;A&gt;</span>, <span class="f">Maybe A</span></td><td><span class="f">A + 1</span></td><td>Summe mit Unit.</td></tr>
+          <tr><td><span class="f">A → B</span></td><td><span class="f">A → B</span></td><td>Funktion = Implikation.</td></tr>
+          <tr><td><span class="f">List&lt;A&gt;</span>, <span class="f">List : U → U</span></td><td>induktive Familie; <span class="f">Π</span> über ein Universum</td><td>Generics über Typen sind der einfachste Fall von Π.</td></tr>
+          <tr><td><span class="f">Vec A n</span>, abhängige Records</td><td><span class="f">Vec A n : U</span>; <span class="f">Σ</span></td><td>hier wird ein <em>Wert</em> Teil des Typs.</td></tr>
+          <tr><td><span class="f">(n : ℕ) × (n &gt; 0)</span></td><td><span class="f">Σ (n : ℕ). (n &gt; 0)</span></td><td>Zeuge + Beweis; Invariante im Typ.</td></tr>
+          <tr><td><span class="f">b1 == b2</span></td><td>weder <span class="f">≡</span> noch <span class="f">=</span></td><td>Laufzeitvergleich ist nicht definitionelle oder propositionale Gleichheit.</td></tr>
+          <tr><td><span class="f">interface</span> mit Methoden</td><td>Record aus <span class="f">Π</span>-Typen</td><td>ein <span class="f">Σ</span> von Funktionen; Instanzen sind Terme.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="small mt">Was du in echten Sprachen dazubekommst: Taktiken und Automatisierung (Lean), implizite Argumente und Pattern-Matching-Zucker (Agda), Universumpolymorphismus, <span class="f">Prop</span> mit Beweislöschung (Lean), Univalenz (Cubical Agda), Linearität (Idris 2 mit QTT). Was gleich bleibt: Typen sind durch Regeln definiert, Terme werden normalisiert, Beweise sind Programme.</p>
+  </div>
+</section>
+<!-- ================= 09 METATHEORIE ================= -->
+<section class="sec" id="metatheorie" data-title="Metatheorie & Perspektiven">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">09 · Warum man der Maschine trauen kann</p>
+      <h2>Was die Theorie verspricht — und wie man sie liest</h2>
+      <p class="lede">Typen durch Regeln zu definieren ist nur dann nützlich, wenn die Regeln etwas garantieren. Die Metatheorie sagt, was das ist. Danach lohnt sich ein Blick darauf, wie unterschiedlich dieselbe Konstruktion in Logik, Programmierung, Mathematik, Kategorien und Werkzeugen gelesen wird.</p>
+    </header>
+
+    <div class="metagrid reveal">
+      <div class="card mcard">
+        <span class="mtag">Entscheidbarkeit</span>
+        <h3>Typchecken ist ein Algorithmus</h3>
+        <p>Für ein annotiertes Programm entscheidet ein Verfahren, ob <span class="f">Γ ⊢ a : A</span> gilt; es normalisiert dafür die Terme. Beweisprüfung = Typchecken. Deshalb sind Proof Assistants benutzbar: Du gibst das Programm, die Maschine prüft die Spezifikation.</p>
+      </div>
+      <div class="card mcard">
+        <span class="mtag">Normalisierung &amp; Kanonizität</span>
+        <h3>Geschlossene Terme rechnen zu Werten</h3>
+        <p>In den üblichen Formulierungen (ohne <span class="f">Type : Type</span>, ohne allgemeines <span class="f">fix</span>) normalisiert jeder Term. Ein geschlossener Term vom Typ <span class="f">ℕ</span> ist definitionell eine Ziffer; ein geschlossener Term von <span class="f">A + B</span> beginnt mit <span class="f">inl</span> oder <span class="f">inr</span>. Werte lassen sich also nicht „weglügen“.</p>
+      </div>
+      <div class="card mcard">
+        <span class="mtag">Konsistenz</span>
+        <h3><span class="f">0</span> ist unbewohnbar</h3>
+        <p>Es gibt keinen geschlossenen Term <span class="f">t : 0</span>. Modelle: Mengen (mit einer Hierarchie großer Universen), lokal kartesisch abgeschlossene Kategorien, Homotopietheorie (Gruppoide bzw. ∞-Gruppoide). Die relative Konsistenz ist also an entsprechende mengentheoretische Annahmen gebunden — wie bei jeder starken Theorie.</p>
+      </div>
+      <div class="card mcard">
+        <span class="mtag">Beweise sind relevant</span>
+        <h3>Welcher Beweis, nicht nur ob</h3>
+        <p>Anders als in der klassischen Logik ist nicht nur wichtig, <em>ob</em> ein Beweis existiert, sondern <em>welcher</em>. Terme sind Programme; zwei Beweise von <span class="f">Bool = Bool</span> können verschieden sein. Die Trunkierung <span class="f">∥A∥</span> vergisst die Information, wenn man sie nicht braucht.</p>
+      </div>
+      <div class="card mcard">
+        <span class="mtag">Totalität</span>
+        <h3>Kein allgemeines <span class="f">fix</span></h3>
+        <p>Alle Eliminatoren sind strukturell rekursiv. Jede definierte Funktion ist total; Typprüfung und Normalisierung bleiben entscheidbar. Für partielle Berechnung, Ein-/Ausgabe oder Endlosschleifen braucht man Erweiterungen: <span class="f">IO</span>, Partialität, Axiome — oder man trägt die Terminierung separat nach.</p>
+      </div>
+      <div class="card mcard">
+        <span class="mtag">Intensional, nicht extensional</span>
+        <h3>Die Lücke mit Absicht</h3>
+        <p>Definitionelle Gleichheit ist entscheidbar. Würde man jede beweisbare Gleichheit auch definitionell machen (extensional type theory), würden Typchecken und Gleichheit unentscheidbar (Hofmann 1995). Die intensionale Version hält beides getrennt — und öffnet genau dadurch die Tür zu HoTT.</p>
+      </div>
+    </div>
+
+    <h3 class="mtl" style="font-size:20px">Fünf Perspektiven auf denselben Gegenstand</h3>
+    <div class="persp reveal">
+      <div class="pcard">
+        <h3>Logik</h3>
+        <p>Propositionen sind Typen, Beweise sind Terme. Konstruktiv: <span class="f">∨</span> und <span class="f">∃</span> tragen Zeugen; <span class="f">¬A</span> ist <span class="f">A → 0</span>; LEM und doppelte Negation sind nicht ableitbar.</p>
+      </div>
+      <div class="pcard">
+        <h3>Programmiersprachen</h3>
+        <p>Typen sind Spezifikationen, Typchecken ist Verifikation. Abhängige Typen ziehen Invarianten in den Typ: Länge einer Liste, Sortiertheit, Zustände eines Protokolls. Total statt Turing-vollständig an der Oberfläche.</p>
+      </div>
+      <div class="pcard">
+        <h3>Mathematik</h3>
+        <p>Konstruktive Grundlagen statt Mengenlehre. Gleichheit wird zu einem Typ; HoTT deutet ihn als Weg, Univalenz macht isomorphe Objekte gleich. Struktur statt Repräsentation.</p>
+      </div>
+      <div class="pcard">
+        <h3>Kategorien</h3>
+        <p>Typen als Objekte einer lokal kartesisch abgeschlossenen Kategorie; Typfamilien als Fibrationen. <span class="f">Σ</span> ist linksadjungiert zum Pullback, <span class="f">Π</span> rechtsadjungiert; der Identitätstyp ist ein Pfadobjekt. Modelle der HoTT in simplizialen Mengen (Voevodsky) und (∞,1)-Kategorien.</p>
+      </div>
+      <div class="pcard">
+        <h3>Werkzeuge</h3>
+        <p>Agda, Lean 4, Rocq/Coq, Idris 2, Cubical Agda. Dieselben Regeln, unterschiedlicher Komfort: Universen, Taktiken, Univalenz, Beweislöschung in <span class="f">Prop</span> (Lean), Linearität (Idris).</p>
+      </div>
+      <div class="pcard">
+        <h3>Grenzen</h3>
+        <p>Reines MLTT hat keine klassische Logik, keine allgemeine Rekursion, kein <span class="f">Type : Type</span> und standardmäßig keine Beweisirrelevanz. HoTT ist eine Erweiterung, keine andere Theorie: Univalenz und HITs kommen oben drauf.</p>
+      </div>
+    </div>
+
+    <div class="summary reveal">
+      <h3>Kurzfassung in sechs Sätzen</h3>
+      <ol>
+        <li><b>Typen sind durch Regeln definiert</b>, nicht durch Mengen von Werten: Formation, Introduction, Elimination, Computation.</li>
+        <li><b>Urteile sind kein „wahr“:</b> <span class="f">A Typ</span>, <span class="f">a : A</span>, <span class="f">A = B</span>, <span class="f">a = b : A</span> sind das, was abgeleitet wird; Propositionen sind Typen <em>in</em> der Theorie.</li>
+        <li><b>Propositionen als Typen:</b> Ein Beweis von <span class="f">A</span> ist ein Term <span class="f">a : A</span> — Beweise sind Programme, Typchecken ist Beweisprüfen.</li>
+        <li><b>Π und Σ</b> erlauben Typen, die von Werten abhängen: <span class="f">(n : ℕ) → Vec A n</span>, <span class="f">(n : ℕ) × Vec A n</span>. Generics sind der nicht-abhängige Spezialfall.</li>
+        <li><b>Zwei Gleichheiten:</b> definitionell (<span class="f">2 + 2 ≡ 4</span>, der Compiler rechnet) und propositional (<span class="f">n + m = m + n</span>, ein Typ mit Beweis). <span class="f">refl</span> ist die Brücke.</li>
+        <li><b>HoTT</b> liest den Identitätstyp als Weg: <span class="f">refl</span> ist der stehende Weg, <span class="f">J</span> Path-Induktion, Univalenz macht <span class="f">A ≃ B</span> zu <span class="f">A = B</span>. Universen <span class="f">U₀ : U₁ : …</span> halten die Theorie konsistent.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<!-- ================= 10 QUELLEN ================= -->
+<section class="sec" id="buecher" data-title="Bücher & Quellen">
+  <div class="inner">
+    <header class="sechead reveal">
+      <p class="kicker">10 · Die Bücher hinter dieser Seite</p>
+      <h2>Lesen, vertiefen, nachschlagen</h2>
+      <p class="lede">Diese Seite ist eine Landkarte. Die Orte selbst sind die Bücher und Skripte unten — die Klassiker für die Grundlagen, Rijke für den modernen Weg, HoTT Book für die Univalenz. Die Links führen zu frei verfügbaren Fassungen oder zu einer Titelsuche dafür (Stand: Prüfung beim Bau der Seite).</p>
+    </header>
+
+    <div class="srcgrid">
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Buch · 1990 · der Klassiker</span><a class="srcgo" href="https://www.cse.chalmers.se/research/group/logic/book/book.pdf" target="_blank" rel="noopener">PDF ↗</a></div>
+        <h3><a href="https://www.cse.chalmers.se/research/group/logic/book/book.pdf" target="_blank" rel="noopener">Programming in Martin-Löf’s Type Theory</a></h3>
+        <p class="srcauth">Bengt Nordström, Kent Petersson, Jan M. Smith · Oxford University Press</p>
+        <p>Das verständlichste Standardlehrbuch und der beste erste Zugang, wenn du programmieren willst: Urteile, Typen, Regeln, dann Programmierung, Spezifikation und Verifikation. Kapitel 1–4 für den Kern, Kapitel 5–7 für Datentypen und Programme.</p>
+        <p class="srcnote">Universität Chalmers stellt das ganze Buch kostenlos als PDF bereit (ca. 200 Seiten). <a href="https://www.cse.chalmers.se/research/group/logic/book/" target="_blank" rel="noopener">Buchseite</a></p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Buch · 1984 · der Ursprung</span><a class="srcgo" href="https://www.google.com/search?q=Martin-L%C3%B6f+%22Intuitionistic+Type+Theory%22+1984+pdf" target="_blank" rel="noopener">PDF-Scan suchen ↗</a></div>
+        <h3>Intuitionistic Type Theory</h3>
+        <p class="srcauth">Per Martin-Löf · Notizen von Giovanni Sambin (Padua 1980) · Bibliopolis, Neapel</p>
+        <p>Kompakt (rund 90 Seiten) und direkt vom Erfinder: die vier Urteilsformen, der scharfe Unterschied zwischen Propositionen und Urteilen, Bedeutungserklärungen und die Regeln. Philosophisch am dichtesten — lies es, wenn du wissen willst, <em>warum</em> die Theorie so aussieht.</p>
+        <p class="srcnote">Frei als PDF-Scan im Netz; eine stabile offizielle URL gibt es nicht, daher der Suchlink.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Buch · 2022/2025 · modern</span><a class="srcgo" href="https://arxiv.org/pdf/2212.11082" target="_blank" rel="noopener">PDF ↗</a></div>
+        <h3><a href="https://arxiv.org/abs/2212.11082" target="_blank" rel="noopener">Introduction to Homotopy Type Theory</a></h3>
+        <p class="srcauth">Egbert Rijke · arXiv:2212.11082</p>
+        <p>Sehr klare, moderne Einführung in Martin-Löfs abhängige Typentheorie und die univalente Mathematik. Kapitel 1–4 bringen dir MLTT bei, danach folgen Univalenz, höhere induktive Typen und Homotopie. Über 200 Übungen, keine Vorkenntnisse nötig.</p>
+        <p class="srcnote">Frei auf arXiv; eine deutsche Übersetzung <em>Einführung in die Homotopietypentheorie</em> existiert als Preprint.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Buch · 1999 · Brücke zur FP</span><a class="srcgo" href="https://www.cs.kent.ac.uk/people/staff/sjt/TTFP/ttfp.pdf" target="_blank" rel="noopener">PDF ↗</a></div>
+        <h3><a href="https://www.cs.kent.ac.uk/people/staff/sjt/TTFP/" target="_blank" rel="noopener">Type Theory and Functional Programming</a></h3>
+        <p class="srcauth">Simon Thompson · Addison-Wesley</p>
+        <p>Kursorientiert und voller Beispiele; schlägt eine gute Brücke zwischen Logik, Typentheorie und funktionaler Programmierung. Gut als Begleitlektüre, wenn du aus der FP-Ecke kommst.</p>
+        <p class="srcnote">Beim Bau der Seite war der Kent-Server nicht immer erreichbar; der Link ist die offizielle Buchseite des Autors.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Skripte · kurzer Einstieg</span><a class="srcgo" href="https://www.google.com/search?q=Palmgren+%22Lecture+notes+on+type+theory%22+pdf" target="_blank" rel="noopener">Titel suchen ↗</a></div>
+        <h3>Lecture Notes on Type Theory</h3>
+        <p class="srcauth">Erik Palmgren · Universität Uppsala</p>
+        <p>Kompaktes Skript für den schnellen Einstieg, wenn du die Grundbegriffe in wenigen Abenden sortieren willst.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Paper · kurzer Einstieg</span><a class="srcgo" href="https://www.google.com/search?q=Valentini+%22Another+introduction+to+Martin-L%C3%B6f%22" target="_blank" rel="noopener">Titel suchen ↗</a></div>
+        <h3>Another Introduction to Martin-Löf’s Intuitionistic Type Theory</h3>
+        <p class="srcauth">Silvio Valentini · Universität Padua</p>
+        <p>Alternative, knappe Einführung mit anderem Zugang — gut, um den Stoff aus einer zweiten Perspektive zu hören.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Buch · 2013 · HoTT-Referenz</span><a class="srcgo" href="https://homotopytypetheory.org/book/" target="_blank" rel="noopener">Online-Buch ↗</a></div>
+        <h3><a href="https://homotopytypetheory.org/book/" target="_blank" rel="noopener">Homotopy Type Theory: Univalent Foundations of Mathematics</a></h3>
+        <p class="srcauth">The Univalent Foundations Program · IAS Princeton</p>
+        <p>Die kostenlose Referenz für HoTT: Univalenz, höhere induktive Typen, Trunkierungen, Homotopiegruppen. Kein erstes Lehrbuch, aber das Ziel, wenn dich der Weg von Abschnitt 06 gepackt hat.</p>
+      </article>
+
+      <article class="srccard">
+        <div class="srctop"><span class="srctag">Zum Weiterüben</span><a class="srcgo" href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">TPIL 4 ↗</a></div>
+        <h3><a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></h3>
+        <p class="srcauth">Jeremy Avigad et al. · kostenloses Online-Buch</p>
+        <p>Praktische Übung in einer echten dependent-typed Sprache: induktive Typen, Strukturen, Gleichheit, Taktiken. Agda-Dokumentation und Cubical Agda sind die entsprechenden Referenzen für die andere Seite des Spektrums.</p>
+      </article>
+    </div>
+
+    <div class="readpath">
+      <h3>Wenn du eine Reihenfolge willst</h3>
+      <ol>
+        <li><b>Nordström–Petersson–Smith, Kapitel 1–4.</b> Wenn du nur eins liest, lies das. Danach weißt du, wie Urteile, Typen und Regeln zusammenspielen.</li>
+        <li><b>Rijke, Kapitel 1–4.</b> Moderner, mathematischer, mit Übungen — und der Anschluss an Univalenz und HITs.</li>
+        <li><b>Martin-Löf 1984, ausgewählte Abschnitte.</b> Für die philosophische Vertiefung: Urteile vs. Propositionen, Bedeutungserklärungen.</li>
+        <li><b>Thompson</b> nebenher, wenn du die Brücke zur funktionalen Programmierung willst; <b>Palmgren</b> oder <b>Valentini</b>, wenn es schneller gehen soll.</li>
+        <li><b>HoTT Book</b>, wenn du nach dem Ausblick in Abschnitt 06 weitergehen willst.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p><b>Über diese Seite.</b> Eine einzelne HTML-Datei, kein Build, keine Abhängigkeiten, keine externen Schriften oder Bibliotheken. Die Darstellung folgt den oben genannten Quellen: Urteile und Regeln nach Martin-Löf und Nordström–Petersson–Smith, Curry–Howard und Gleichheit nach den klassischen Lehrbüchern, HoTT nach Rijke und dem HoTT Book. Fehler sind meine; die Bücher sind die Autorität.</p>
+    <p class="foot-sub">Martin-Löf-Typentheorie · Urteile · Curry–Howard · Π und Σ · vier Regeln · zwei Gleichheiten · HoTT · Universen</p>
+  </div>
+</footer>
+<script>
+(function(){
+'use strict';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ---------- hero ticker ---------- */
+const TICKS = [
+  { m: '⊢ ℕ : U₀', g: 'ℕ ist ein Typ — genauer: ein Element des ersten Universums.' },
+  { m: 'zero : ℕ', g: 'zero ist ein Element von ℕ. In der Logik: ein Beweis von „ℕ ist bewohnt“.' },
+  { m: '(λ (x : A). x) : A → A', g: 'Die Identitätsfunktion ist ein Beweis von A → A.' },
+  { m: 'n : ℕ  ⊢  Vec Bool n : U₀', g: 'Der Typ Vec Bool n hängt vom Wert n ab.' },
+  { m: '2 + 2 ≡ 4 : ℕ', g: 'Definitionelle Gleichheit: Der Typchecker rechnet.' },
+  { m: 'refl : 2 + 2 =<sub>ℕ</sub> 4', g: 'Propositionale Gleichheit: ein Typ mit einem Beweis.' },
+  { m: 'loop : base = base', g: 'In HoTT ist ein Gleichheitsbeweis ein Weg.' }
+];
+
+/* ---------- Curry–Howard data ---------- */
+const CH = [
+ { id:'top', sym:'⊤', name:'wahr', type:'1', prog:'*',
+   head:'⊤ — das Triviale',
+   lead:'Es gibt genau einen Beweis von „wahr“, und er enthält keine Information.',
+   logic:'Der triviale Beweis. Keine Prämisse, keine Fallunterscheidung.',
+   program:'Der Wert * hat Typ 1; es gibt nichts zu unterscheiden.',
+   code:'trivial : 1\ntrivial = *',
+   note:'In Sprachen mit Unit-Typ ist <span class="f">1</span> oft <span class="f">()</span>. Logisch ist ⊤ die Konjunktion über null Aussagen.' },
+ { id:'bot', sym:'⊥', name:'falsch', type:'0', prog:'— kein Term —',
+   head:'⊥ — der Widerspruch',
+   lead:'Ein unbewohnbarer Typ: Es gibt keinen Beweis von „falsch“.',
+   logic:'Aus ⊥ darf man alles schließen (ex falso quodlibet) — aber nur, wenn man einen Beweis von ⊥ hat.',
+   program:'Es gibt kein Programm vom Typ 0. exfalso ist die einzige Art, aus einem 0 „herauszukommen“.',
+   code:'exfalso : (C : Type) → 0 → C\nexfalso C z = 0-elim C z',
+   note:'<span class="f">0</span> entspricht <span class="f">Void</span>/<span class="f">Never</span>. Die Elimination ist nicht magisch: ohne <span class="f">z : 0</span> kommt man nicht an sie heran.' },
+ { id:'and', sym:'A ∧ B', name:'und', type:'A × B', prog:'(a, b)',
+   head:'A ∧ B — beide Gründe',
+   lead:'Ein Beweis von A ∧ B ist ein Paar: ein Beweis von A und einer von B.',
+   logic:'Einführen: gib beide. Eliminieren: nimm die erste oder zweite Projektion.',
+   program:'Ein Paar bauen mit (a, b), auspacken mit π₁ und π₂.',
+   code:'and-comm : A × B → B × A\nand-comm (a, b) = (b, a)',
+   note:'Programmierer: Tupel, Struct, Record. Die Projektionen sind <span class="f">π₁</span> und <span class="f">π₂</span> — wie <span class="f">fst</span>/<span class="f">snd</span>.' },
+ { id:'or', sym:'A ∨ B', name:'oder', type:'A + B', prog:'inl a / inr b',
+   head:'A ∨ B — eines von beiden',
+   lead:'Ein Beweis von A ∨ B sagt, welche Seite gilt: links oder rechts.',
+   logic:'Einführen: wähle eine Seite. Eliminieren: Pattern Matching mit zwei Fällen.',
+   program:'Ein getaggter Wert: inl a oder inr b; Fallunterscheidung mit sumrec.',
+   code:'or-comm : A + B → B + A\nor-comm (inl a) = inr a\nor-comm (inr b) = inl b',
+   note:'Der Tag ist Information. Deshalb ist <span class="f">A ∨ ¬A</span> kein Theorem: Eine Funktion <span class="f">(A : Type) → A + (A → 0)</span> müsste für jedes A entscheiden, welche Seite gilt.' },
+ { id:'imp', sym:'A → B', name:'Implikation', type:'A → B', prog:'λ (x : A). t',
+   head:'A → B — wenn A, dann B',
+   lead:'Ein Beweis von A → B ist eine Funktion: Sie verwandelt einen Beweis von A in einen von B.',
+   logic:'Einführen: nimm x : A an und baue t : B. Eliminieren: Modus Ponens, also Anwendung.',
+   program:'Eine Lambda-Abstraktion; Anwendung ist Modus Ponens.',
+   code:'modus-ponens : (A → B) → A → B\nmodus-ponens f a = f a',
+   note:'Das ist die Curry–Howard-Entsprechung im Kern: Implikation = Funktionstyp; Beweis = Programm; Annahme = Parameter.' },
+ { id:'neg', sym:'¬A', name:'Negation', type:'A → 0', prog:'λ (a : A). …',
+   head:'¬A — A ist unmöglich',
+   lead:'Negation ist keine eigene Verknüpfung, sondern eine Abkürzung: A → ⊥.',
+   logic:'Ein Beweis von ¬A ist eine Funktion, die aus einem angeblichen Beweis von A einen Widerspruch macht.',
+   program:'Eine Lambda-Abstraktion ins Leere, z. B. λ (a : A). na a.',
+   code:'not-not : A → ¬¬A\nnot-not a na = na a',
+   note:'<span class="f">¬¬A → A</span> ist nicht ableitbar. Hier wird <span class="f">na : (A → 0)</span> auf <span class="f">a : A</span> angewendet und liefert <span class="f">0</span> — genau das gesuchte Ziel.' },
+ { id:'forall', sym:'∀ x : A. B x', name:'Alle', type:'(x : A) → B x', prog:'λ (x : A). t',
+   head:'∀ x : A. B x — für jedes x',
+   lead:'Ein Beweis ist eine Funktion, die für jeden Wert x einen Beweis von B x liefert.',
+   logic:'Einführen: λ abstrahiert über x. Eliminieren: Anwenden auf einen konkreten Wert a liefert B a.',
+   program:'Ein Generic über Werten: λ (n : ℕ). … mit abhängigem Ergebnistyp.',
+   code:'replicate : (A : Type) → (n : ℕ) → A → Vec A n\nreplicate Bool 3 true : Vec Bool 3',
+   note:'Das ist ein Π-Typ. Ist B unabhängig von x, wird daraus <span class="f">A → B</span>. Programmierer: ein Generic, aber mit Werten als Argumenten.' },
+ { id:'exists', sym:'∃ x : A. B x', name:'Es gibt', type:'(x : A) × B x', prog:'(a, p)',
+   head:'∃ x : A. B x — mit Zeuge',
+   lead:'Ein Beweis ist ein Paar aus einem Zeugen a : A und einem Beweis p : B a.',
+   logic:'Einführen: gib Zeuge und Beweis. Eliminieren: packe das Paar aus; du erhältst beides.',
+   program:'Ein Paar mit abhängigem zweiten Feld: (a, p) mit p : B a.',
+   code:'∃-intro : (A : Type) → (B : A → Type)\n         → (a : A) → B a → (x : A) × B x',
+   note:'Das ist ein Σ-Typ. Konstruktive Existenz heißt: Der Zeuge ist im Programm enthalten. Willst du ihn vergessen, nimmst du in HoTT die Trunkierung <span class="f">∥ (x : A) × B x ∥</span>.' },
+ { id:'eq', sym:'x =_A y', name:'Gleichheit', type:'Id A x y', prog:'refl',
+   head:'x =_A y — Gleichheit als Typ',
+   lead:'Für je zwei Elemente x, y : A gibt es einen Typ x =_A y, dessen Elemente Gleichheitsbeweise sind.',
+   logic:'Einführen: refl : x = x. Eliminieren: J (Path-Induktion). Allgemeine Gleichheiten beweist man per Induktion, nicht per Rechnung.',
+   program:'refl ist der Basis-Konstruktor; J ist die Elimination; sym und trans sind abgeleitet.',
+   code:'refl : (A : Type) → (a : A) → a =_A a\nsym : (A : Type) → (a b : A) → a =_A b → b =_A a\nsym A a a refl = refl',
+   note:'Der einzige Basis-Konstruktor ist <span class="f">refl</span>. <span class="f">refl : a = b</span> ist typkorrekt, wenn <span class="f">a ≡ b</span> definitionell gilt. Mehr dazu in Abschnitt 05.' }
+];
+/* ---------- rule explorer data ---------- */
+const RULES = {
+  unit: {
+    name: 'Unit 1', tag: '⊤', desc: 'Der Typ mit genau einem Element. Logisch: „wahr“.',
+    F: { x: '1 : Type', g: 'Der Typ existiert; es gibt genau ein Element.' },
+    I: { x: '* : 1', g: 'Der einzige Konstruktor. Logisch: der triviale Beweis.' },
+    E: { x: 'ind₁ : (C : 1 → Type) → C * → (u : 1) → C u', g: 'Benutze ein u : 1, indem du es als * liest.' },
+    C: { x: 'ind₁ C c *  ≡  c', g: 'Auf dem Konstruktor reduziert der Eliminator zum Basiswert.' },
+    note: 'η-Regel: Jedes <span class="f">u : 1</span> ist definitionell gleich <span class="f">*</span>. Es gibt keine Beobachtung, die zwei Elemente von 1 unterscheiden könnte.',
+    beta: [
+      { t: 'ind₁ C c *', n: 'Der Eliminator trifft auf den Konstruktor *.' },
+      { t: 'c', n: 'β-Regel — fertig.' }
+    ]
+  },
+  empty: {
+    name: 'Empty 0', tag: '⊥', desc: 'Der unbewohnbare Typ. Logisch: „falsch“ / Widerspruch.',
+    F: { x: '0 : Type', g: 'Der Typ existiert, hat aber keine Elemente.' },
+    I: { x: '—  kein Konstruktor  —', g: 'Niemand kann einen Beweis von ⊥ bauen.' },
+    E: { x: '0-elim : (C : 0 → Type) → (z : 0) → C z', g: 'Aus einem Element von 0 folgt jeder Typ. Ex falso quodlibet.' },
+    C: { x: '—  keine β-Regel  —', g: 'Es gibt keinen Konstruktor, auf den der Eliminator treffen könnte.' },
+    note: '⊥-Elimination ist harmlos, weil die Prämisse <span class="f">z : 0</span> nie erfüllt wird — vorausgesetzt, die Theorie ist konsistent. Sie ist der Grund, warum <span class="f">¬A := A → 0</span> funktioniert.',
+    beta: null
+  },
+  nat: {
+    name: 'Natürliche Zahlen ℕ', tag: 'ℕ', desc: 'Der Prototyp eines induktiven Typs: Daten, über die man per Eliminator induziert.',
+    F: { x: 'ℕ : Type', g: 'Der Typ der natürlichen Zahlen.' },
+    I: { x: 'zero : ℕ\nsucc : ℕ → ℕ', g: 'Zwei Konstruktoren: die 0 und der Nachfolger.' },
+    E: { x: 'natrec : (C : ℕ → Type) → C zero\n          → ((k : ℕ) → C k → C (succ k))\n          → (n : ℕ) → C n', g: 'Für jeden Typ C über ℕ: Basis für zero, Schritt von k auf succ k.' },
+    C: { x: 'natrec C c₀ cₛ zero       ≡ c₀\nnatrec C c₀ cₛ (succ k) ≡ cₛ k (natrec C c₀ cₛ k)', g: 'Der Eliminator rechnet rekursiv auf dem Konstruktor.' },
+    note: 'C konstant (z. B. <span class="f">C _ = ℕ</span>): Rekursion, etwa <span class="f">add</span>. C abhängig: Induktion — derselbe Eliminator beweist <span class="f">n + 0 = n</span>. Programmieren und Beweisen sind hier nicht zwei Dinge.',
+    beta: [
+      { t: 'add (succ (succ zero)) (succ (succ (succ zero)))', n: 'Start: 2 + 3, mit add (succ m) n ≡ succ (add m n).' },
+      { t: 'succ (add (succ zero) (succ (succ (succ zero))))', n: 'Die succ-Klausel von add greift.' },
+      { t: 'succ (succ (add zero (succ (succ (succ zero)))))', n: 'Noch einmal die succ-Klausel.' },
+      { t: 'succ (succ (succ (succ (succ zero))))', n: 'add zero n ≡ n — die Basis ist erreicht.' },
+      { t: '= 5', n: 'Fünf succ um zero. Normalform.' }
+    ]
+  },
+  prod: {
+    name: 'Produkt A × B', tag: '×', desc: 'Paare. Logisch: Konjunktion A ∧ B.',
+    F: { x: 'A : Type, B : Type  ⊢  A × B : Type', g: 'Aus zwei Typen einen Paar-Typ bilden.' },
+    I: { x: 'a : A, b : B  ⊢  (a, b) : A × B', g: 'Ein Paar entsteht aus einem Element von A und einem von B.' },
+    E: { x: 'π₁ : A × B → A\nπ₂ : A × B → B\nprodrec : (C : A × B → Type)\n        → ((a : A) → (b : B) → C (a, b))\n        → (p : A × B) → C p', g: 'Projektionen packen aus; prodrec ist Pattern Matching in allgemeiner Form.' },
+    C: { x: 'π₁ (a, b) ≡ a\nπ₂ (a, b) ≡ b\nprodrec C g (a, b) ≡ g a b', g: 'Der Eliminator reduziert auf dem Paar.' },
+    note: 'η-Regel: <span class="f">p ≡ (π₁ p, π₂ p)</span>. Ein Paar ist genau seine zwei Projektionen.',
+    beta: [
+      { t: 'π₁ (a, b)', n: 'Die erste Projektion trifft auf das Paar.' },
+      { t: 'a', n: 'β-Regel.' }
+    ]
+  },
+  sum: {
+    name: 'Summe A + B', tag: '+', desc: 'Getaggte Vereinigung. Logisch: Disjunktion A ∨ B.',
+    F: { x: 'A : Type, B : Type  ⊢  A + B : Type', g: 'Aus zwei Typen einen Summen-Typ bilden.' },
+    I: { x: 'inl : A → A + B\ninr : B → A + B', g: 'Zwei Konstruktoren mit Tag: links oder rechts.' },
+    E: { x: 'sumrec : (C : A + B → Type)\n       → ((a : A) → C (inl a))\n       → ((b : B) → C (inr b))\n       → (s : A + B) → C s', g: 'Fallunterscheidung: ein Programm für linke, eines für rechte Elemente.' },
+    C: { x: 'sumrec C f g (inl a) ≡ f a\nsumrec C f g (inr b) ≡ g b', g: 'Der Eliminator wählt die passende Klausel.' },
+    note: 'Der Tag bleibt erhalten: <span class="f">inl a</span> und <span class="f">inr b</span> sind verschiedene Konstruktoren. Deshalb ist <span class="f">A + B</span> das konstruktive „oder“ — der Beweis sagt, welche Seite gilt.',
+    beta: [
+      { t: 'sumrec C f g (inl a)', n: 'Der Eliminator trifft auf den linken Konstruktor.' },
+      { t: 'f a', n: 'β-Regel; für inr wäre es g b.' }
+    ]
+  },
+  fun: {
+    name: 'Funktion A → B', tag: '→', desc: 'Der nicht-abhängige Π-Typ. Logisch: Implikation.',
+    F: { x: 'A : Type, B : Type  ⊢  A → B : Type', g: 'Der Typ der Funktionen von A nach B.' },
+    I: { x: 'λ (x : A). t : A → B      (x : A ⊢ t : B)', g: 'Abstraktion: ein Programm mit Parameter x, das B liefert.' },
+    E: { x: 'f : A → B,  a : A  ⊢  f a : B', g: 'Anwendung: Modus Ponens.' },
+    C: { x: '(λ (x : A). t) a  ≡  t[a/x]', g: 'β-Regel: Argument für x einsetzen.' },
+    note: 'η-Regel: <span class="f">f ≡ λ x. f x</span>. Ein Term <span class="f">λ x. t</span> ist ein Beweis von A → B; Anwenden ist Modus Ponens.',
+    beta: [
+      { t: '(λ (x : A). x) a', n: 'Die Identitätsfunktion wird angewendet.' },
+      { t: 'a', n: 'β-Regel: Argument für x einsetzen.' }
+    ]
+  },
+  pi: {
+    name: 'Abhängige Funktion (x : A) → B x', tag: 'Π', desc: 'Wie →, nur darf der Ergebnistyp vom Wert des Arguments abhängen.',
+    F: { x: 'A : Type    x : A ⊢ B x : Type\n⊢ (x : A) → B x : Type', g: 'Für jeden Wert x : A ein (möglicherweise anderer) Typ B x.' },
+    I: { x: 'x : A ⊢ t : B x\n⊢ λ (x : A). t : (x : A) → B x', g: 'Abstraktion, die das Ergebnis mit dem Argument typisiert.' },
+    E: { x: 'f : (x : A) → B x,  a : A  ⊢  f a : B a', g: 'Anwenden setzt den Wert a auch in den Ergebnistyp ein.' },
+    C: { x: '(λ (x : A). t) a  ≡  t[a/x]', g: 'β-Regel — auf Term- und Typ-Ebene.' },
+    note: 'Der Ergebnistyp darf den Wert des Arguments auswerten. <span class="f">A → B</span> ist der Spezialfall, in dem B nicht von x abhängt. Auch Typen rechnen: <span class="f">Vec Bool (1 + 1) ≡ Vec Bool 2</span>.',
+    beta: [
+      { t: '(λ (n : ℕ). Vec Bool n) 3', n: 'Eine Funktion, deren Ergebnistyp vom Argument abhängt.' },
+      { t: 'Vec Bool 3', n: 'β-Regel — auch Typen rechnen.' }
+    ]
+  },
+  sigma: {
+    name: 'Abhängiges Paar (x : A) × B x', tag: 'Σ', desc: 'Wie ×, nur darf der Typ des zweiten Eintrags vom Wert des ersten abhängen.',
+    F: { x: 'A : Type    x : A ⊢ B x : Type\n⊢ (x : A) × B x : Type', g: 'Ein Zeuge x : A und ein Typ B x für diesen Zeugen.' },
+    I: { x: 'a : A    b : B a\n⊢ (a, b) : (x : A) × B x', g: 'Ein Paar, dessen zweite Komponente zum Typ B a passt.' },
+    E: { x: 'π₁ : (x : A) × B x → A\nπ₂ : (p : (x : A) × B x) → B (π₁ p)\nΣrec : analog zu prodrec', g: 'Die zweite Projektion hat einen Typ, der vom ersten Wert abhängt.' },
+    C: { x: 'π₁ (a, b) ≡ a\nπ₂ (a, b) ≡ b', g: 'β-Regeln für das abhängige Paar.' },
+    note: 'Der Typ des zweiten Eintrags ist <span class="f">B a</span> — er hängt vom Wert des ersten ab. <span class="f">A × B</span> ist der Fall, in dem B nicht von x abhängt.',
+    beta: [
+      { t: 'π₁ ((3, v) : (n : ℕ) × Vec Bool n)', n: 'Erste Projektion eines abhängigen Paars.' },
+      { t: '3', n: 'β-Regel.' }
+    ]
+  },
+  id: {
+    name: 'Identitätstyp a =_A b', tag: '=', desc: 'Gleichheit als Typ. Logisch: Gleichheit als Proposition; in HoTT: Wege.',
+    F: { x: 'A : Type, a : A, b : A  ⊢  a =_A b : Type', g: 'Für je zwei Elemente von A ein Typ von Gleichheitsbeweisen.' },
+    I: { x: 'a : A  ⊢  refl : a =_A a', g: 'Der Basis-Beweis: jedes Element ist gleich sich selbst.' },
+    E: { x: 'J : (A : Type) → (a : A)\n  → (C : (b : A) → a =_A b → Type)\n  → C a refl\n  → (b : A) → (p : a =_A b) → C b p', g: 'Path-Induktion: Für alle b und alle p : a = b zu zeigen, reicht der Fall refl.' },
+    C: { x: 'J A a C c a refl  ≡  c', g: 'Der Eliminator reduziert, wenn der Gleichheitsbeweis refl ist.' },
+    note: 'Path-Induktion: Um etwas für alle <span class="f">b</span> und alle <span class="f">p : a = b</span> zu zeigen, reicht der Fall <span class="f">b = a</span>, <span class="f">p = refl</span>. Daraus werden <span class="f">sym</span>, <span class="f">trans</span>, <span class="f">cong</span> und <span class="f">transport</span> bewiesen.',
+    beta: [
+      { t: 'J A a C c a refl', n: 'Der Eliminator trifft auf refl.' },
+      { t: 'c', n: 'β-Regel.' }
+    ]
+  }
+};
+/* ---------- equality quiz ---------- */
+const QUIZ = [
+  { lhs:'2 + 2', rhs:'4', ctx:'in ℕ', kind:'def',
+    why:'Beide Seiten normalisieren zu <span class="f">succ (succ (succ (succ zero)))</span>. Der Typchecker rechnet das aus — kein Beweis nötig.' },
+  { lhs:'π₁ (a, b)', rhs:'a', ctx:'a : A, b : B', kind:'def',
+    why:'β-Regel des Produkts. Gilt für beliebige Terme a und b, nicht nur für konkrete Werte.' },
+  { lhs:'n + 0', rhs:'n', ctx:'für n : ℕ · add rekursiert über das 1. Argument', kind:'prop',
+    why:'Achtung, Falle: Für eine konkrete Zahl wie 5 rechnet es (<span class="f">5 + 0 ≡ 5</span>). Aber <span class="f">add</span> rekursiert über das <em>erste</em> Argument; bei der Variablen n bleibt <span class="f">add n 0</span> stehen. Für alle n beweist du es per Induktion. In Lean wäre <span class="f">n + 0 ≡ n</span> definitionell, weil <span class="f">Nat.add</span> über das zweite Argument rekursiert — definitionelle Gleichheit hängt an der Definition.' },
+  { lhs:'n + m', rhs:'m + n', ctx:'für n, m : ℕ', kind:'prop',
+    why:'Kommutativität: Induktion über n (mit einem Hilfslemma). Kein Term reduziert das automatisch.' },
+  { lhs:'not (not b)', rhs:'b', ctx:'für b : Bool', kind:'prop',
+    why:'Fallunterscheidung über b: Für <span class="f">true</span> und <span class="f">false</span> rechnet jeweils <span class="f">refl</span>, aber der allgemeine Fall ist ein Beweis (case analysis), keine definitionelle Rechnung.' },
+  { lhs:'true', rhs:'false', ctx:'in Bool', kind:'no',
+    why:'Nicht beweisbar, wenn MLTT konsistent ist. Aus <span class="f">p : true = false</span> folgt per Transport entlang <span class="f">P true = 1</span>, <span class="f">P false = 0</span> ein Term <span class="f">1 → 0</span> — ein Widerspruch.' },
+  { lhs:'Vec ℕ (1 + 1)', rhs:'Vec ℕ 2', ctx:'Typen', kind:'def',
+    why:'Auch Typen rechnen: <span class="f">1 + 1</span> normalisiert zu 2, also sind die beiden Typen definitionell gleich. Deshalb passt ein Element von <span class="f">Vec ℕ (1 + 1)</span> ohne Umwandlung in <span class="f">Vec ℕ 2</span>.' }
+];
+const QUIZ_LABEL = { def: '≡ definitionell', prop: '= beweisen', no: '⊥ nicht beweisbar' };
+
+/* ---------- code tabs ---------- */
+const CODE = {
+  mltt: {
+    name: 'MLTT — Regeln in Pseudo-Syntax',
+    note: 'Explizit ausgeschrieben: <span class="f">nil</span>/<span class="f">cons</span> sind die Introduction-Regeln; die Klauseln sind Pattern Matching, also Elimination. <span class="f">succ n + m</span> rechnet zu <span class="f">succ (n + m)</span>, deshalb passt die rechte Seite. Definitionelle Gleichheit erledigt den Rest.',
+    code: '-- Vec: Typfamilie über ℕ\nVec : (A : Type) → ℕ → Type\nnil : (A : Type) → Vec A zero\ncons : (A : Type) → (n : ℕ) → A → Vec A n → Vec A (succ n)\n\n_+_ : ℕ → ℕ → ℕ\nzero  + m = m\nsucc n + m = succ (n + m)\n\nappend : (A : Type) → (n m : ℕ) → Vec A n → Vec A m → Vec A (n + m)\nappend A zero    m nil          ys = ys\nappend A (succ n) m (cons x xs) ys =\n  cons A (n + m) x (append A n m xs ys)'
+  },
+  agda: {
+    name: 'Agda',
+    note: 'Agdas <span class="f">_+_</span> rekursiert über das erste Argument — deshalb kann <span class="f">append</span> hier den vertrauten Typ <span class="f">Vec A (n + m)</span> haben. <span class="f">Set</span> ist das Universum; <span class="f">zero</span>/<span class="f">suc</span> sind Konstruktoren.',
+    code: 'open import Data.Nat using (ℕ; zero; suc)\n\ndata Vec (A : Set) : ℕ → Set where\n  []  : Vec A zero\n  _∷_ : {n : ℕ} → A → Vec A n → Vec A (suc n)\n\n_+_ : ℕ → ℕ → ℕ\nzero  + m = m\nsuc n + m = suc (n + m)\n\nappend : {A : Set} (n m : ℕ) → Vec A n → Vec A m → Vec A (n + m)\nappend zero    m []       ys = ys\nappend (suc n) m (x ∷ xs) ys = x ∷ append n m xs ys'
+  },
+  lean: {
+    name: 'Lean 4 (schematisch)',
+    note: 'Kleine Nuance mit großer Wirkung: Lean definiert <span class="f">Nat.add</span> durch Rekursion über das <em>zweite</em> Argument. Deshalb steht hier <span class="f">m + n</span> statt <span class="f">n + m</span> — nur so passen die Klauseln definitionell. Genau das ist der Unterschied zwischen definitioneller Gleichheit und einem Beweis: Er hängt an der Definition von <span class="f">+</span>.',
+    code: 'inductive Vec (α : Type) : Nat → Type\n  | nil  : Vec α 0\n  | cons : {n : Nat} → α → Vec α n → Vec α (n + 1)\n\ndef append {α : Type} (n m : Nat) (xs : Vec α n) (ys : Vec α m) :\n    Vec α (m + n) :=\n  match n, xs with\n  | 0,     .nil        => ys\n  | n + 1, .cons x xs\' => .cons x (append n m xs\' ys)'
+  },
+  idris: {
+    name: 'Idris 2',
+    note: 'Idris’ <span class="f">+</span> für <span class="f">Nat</span> rekursiert über das erste Argument, daher funktioniert die gewohnte Reihenfolge <span class="f">n + m</span>. <span class="f">Z</span> und <span class="f">S</span> sind die Nat-Konstruktoren der Prelude.',
+    code: 'data Vec : (a : Type) -> Nat -> Type where\n  Nil  : Vec a Z\n  Cons : {n : Nat} -> a -> Vec a n -> Vec a (S n)\n\nappend : {a : Type} -> (n, m : Nat) -> Vec a n -> Vec a m -> Vec a (n + m)\nappend Z     m Nil        ys = ys\nappend (S n) m (Cons x xs) ys = Cons x (append n m xs ys)'
+  }
+};
+/* ---------- hero ticker ---------- */
+(function ticker(){
+  const m = $('#tickMath'), g = $('#tickGloss'), c = $('#tickCount');
+  if(!m || !g) return;
+  let i = 0;
+  function show(){
+    m.classList.remove('swap'); g.classList.remove('swap');
+    void m.offsetWidth;
+    m.innerHTML = TICKS[i].m;
+    g.textContent = TICKS[i].g;
+    if(c) c.textContent = (i + 1) + ' / ' + TICKS.length;
+    m.classList.add('swap'); g.classList.add('swap');
+    i = (i + 1) % TICKS.length;
+  }
+  show();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(show, reduce ? 6500 : 3200);
+})();
+
+/* ---------- top bar, menu, scrollspy, progress ---------- */
+(function nav(){
+  const bar = $('#progress');
+  const menu = $('#menu');
+  const mbtn = $('#menuBtn');
+  const cur = $('#curSec');
+  const links = $$('.menu a');
+  const sections = $$('main section.sec, main section.hero');
+  function closeMenu(){
+    if(!menu || !mbtn) return;
+    menu.hidden = true;
+    mbtn.setAttribute('aria-expanded', 'false');
+  }
+  if(mbtn && menu){
+    mbtn.addEventListener('click', () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      mbtn.setAttribute('aria-expanded', String(open));
+    });
+    links.forEach(a => a.addEventListener('click', closeMenu));
+    document.addEventListener('click', e => {
+      if(!menu.hidden && !menu.contains(e.target) && !mbtn.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+  }
+  function updateCurrent(){
+    if(!sections.length) return;
+    const probe = window.scrollY + window.innerHeight * 0.42;
+    let current = sections[0];
+    for(let i = 0; i < sections.length; i++){
+      const s = sections[i];
+      const top = s.getBoundingClientRect().top + window.scrollY;
+      if(top <= probe) current = s;
+    }
+    if(cur) cur.textContent = current.dataset.title || '';
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + current.id));
+  }
+  function onScroll(){
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, h.scrollTop / max)) : 0;
+    if(bar) bar.style.transform = 'scaleX(' + p + ')';
+    updateCurrent();
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updateCurrent);
+  onScroll();
+  updateCurrent();
+})();
+
+/* ---------- theme ---------- */
+(function theme(){
+  const btn = $('#themeBtn');
+  const root = document.documentElement;
+  let saved = null;
+  try { saved = localStorage.getItem('mltt-theme'); } catch(err) { saved = null; }
+  if(saved === 'light') root.classList.add('light');
+  function sync(){ if(btn) btn.textContent = root.classList.contains('light') ? 'Dunkel' : 'Hell'; }
+  sync();
+  if(btn){
+    btn.addEventListener('click', () => {
+      const light = root.classList.toggle('light');
+      try { localStorage.setItem('mltt-theme', light ? 'light' : 'dark'); } catch(err) {}
+      sync();
+      document.dispatchEvent(new CustomEvent('themechange'));
+    });
+  }
+})();
+
+/* ---------- reveal on scroll ---------- */
+/* Inhalt ist immer sichtbar; .in löst nur die Einblend-Animation aus. */
+(function reveal(){
+  const els = $$('.reveal');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!els.length || reduce) return;
+  function mark(e){
+    if(!e.classList.contains('in')) e.classList.add('in');
+  }
+  function rescue(){
+    els.forEach(e => {
+      if(e.classList.contains('in')) return;
+      const r = e.getBoundingClientRect();
+      if(r.top < window.innerHeight * 1.06 && r.bottom > -60) mark(e);
+    });
+  }
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(en.isIntersecting){ mark(en.target); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -5% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+  window.setTimeout(rescue, 900);
+  window.addEventListener('load', () => setTimeout(rescue, 250));
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if(ticking) return;
+    ticking = true;
+    const run = () => { ticking = false; rescue(); };
+    if(window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else setTimeout(run, 120);
+  }, { passive: true });
+})();
+
+/* ---------- Vec demo ---------- */
+(function vec(){
+  const slider = $('#vecSlider');
+  if(!slider) return;
+  const boxes = $('#vecBoxes');
+  const push = $('#vecPush');
+  const reset = $('#vecReset');
+  const vals = ['true', 'false', 'true', 'true', 'false', 'true'];
+  const MAX = vals.length;
+  let n = 3;
+  function render(){
+    slider.value = String(n);
+    const outN = $('#vecN');
+    if(outN) outN.textContent = String(n);
+    boxes.innerHTML = '';
+    if(n === 0){
+      const e = document.createElement('span');
+      e.className = 'vec-empty';
+      e.textContent = 'leer : Vec Bool 0';
+      boxes.appendChild(e);
+    } else {
+      for(let i = 0; i < n; i++){
+        const b = document.createElement('span');
+        b.className = 'vbox ' + (vals[i] === 'true' ? 't' : 'f');
+        b.textContent = vals[i];
+        if(i === n - 1) b.style.animation = 'pop .25s ease';
+        boxes.appendChild(b);
+      }
+    }
+    const type = $('#vecType');
+    if(type) type.innerHTML = 'Vec Bool <b class="hl">' + n + '</b>';
+    const val = $('#vecVal');
+    if(val) val.textContent = n === 0 ? '[]' : '[' + vals.slice(0, n).join(', ') + ']';
+    const len = $('#vecLen');
+    if(len) len.textContent = String(n);
+    const pair = $('#vecPair');
+    if(pair) pair.innerHTML = '((<b class="hl">' + n + '</b>, vec) : (n : ℕ) × Vec Bool n)';
+    if(push) push.disabled = (n >= MAX);
+  }
+  slider.addEventListener('input', () => {
+    n = Math.max(0, Math.min(MAX, parseInt(slider.value, 10) || 0));
+    render();
+  });
+  if(push) push.addEventListener('click', () => { if(n < MAX){ n += 1; render(); } });
+  if(reset) reset.addEventListener('click', () => { n = 0; render(); });
+  render();
+})();
+
+/* ---------- Curry–Howard table + detail ---------- */
+function selectCH(id){
+  const c = CH.find(x => x.id === id);
+  if(!c) return;
+  $$('#chTableBody tr').forEach(tr => {
+    const on = tr.dataset.row === id;
+    tr.classList.toggle('on', on);
+    tr.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const sym = $('#chSym'), head = $('#chHead'), lead = $('#chLead');
+  const logic = $('#chLogic'), prog = $('#chProg'), code = $('#chCode'), note = $('#chNote');
+  if(sym) sym.textContent = c.sym;
+  if(head) head.textContent = c.head;
+  if(lead) lead.innerHTML = c.lead;
+  if(logic) logic.innerHTML = c.logic;
+  if(prog) prog.innerHTML = c.program;
+  if(code) code.textContent = c.code;
+  if(note) note.innerHTML = c.note;
+}
+(function chUI(){
+  const body = $('#chTableBody');
+  if(!body) return;
+  body.innerHTML = CH.map(c =>
+    '<tr data-row="' + c.id + '" tabindex="0" role="button" aria-selected="false">' +
+      '<td><span class="chsym">' + c.sym + '</span><span class="chname">' + c.name + '</span></td>' +
+      '<td class="chtype">' + c.type + '</td>' +
+      '<td class="chprog">' + c.prog + '</td>' +
+    '</tr>'
+  ).join('');
+  body.addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-row]');
+    if(tr) selectCH(tr.dataset.row);
+  });
+  body.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      const tr = e.target.closest('tr[data-row]');
+      if(tr){ e.preventDefault(); selectCH(tr.dataset.row); }
+    }
+  });
+  selectCH('and');
+})();
+/* ---------- rule explorer ---------- */
+let betaTimer = null;
+let betaToken = 0;
+function renderRule(key){
+  const r = RULES[key];
+  if(!r) return;
+  $$('#ruleTabs button').forEach(b => b.classList.toggle('on', b.dataset.rule === key));
+  const name = $('#ruleName'), desc = $('#ruleDesc'), tag = $('#ruleTag'), grid = $('#ruleGrid'), note = $('#ruleNote');
+  if(name) name.textContent = r.name;
+  if(desc) desc.textContent = r.desc;
+  if(tag) tag.textContent = r.tag;
+  const cards = [
+    ['f', 'Formation', 'Wie entsteht der Typ?', r.F],
+    ['i', 'Introduction', 'Wie baut man ein Element?', r.I],
+    ['e', 'Elimination', 'Wie benutzt man ein Element?', r.E],
+    ['c', 'Computation', 'Was rechnet der Eliminator?', r.C]
+  ];
+  if(grid){
+    grid.innerHTML = cards.map(item => {
+      const cls = item[0], label = item[1], sub = item[2], obj = item[3];
+      return '<div class="rcard ' + cls + '">' +
+        '<div class="rlabel"><span>' + label.charAt(0) + '</span>' + label + '</div>' +
+        '<div class="rsub">' + sub + '</div>' +
+        '<pre class="rformula">' + obj.x + '</pre>' +
+        '<p class="rgloss">' + obj.g + '</p></div>';
+    }).join('');
+  }
+  betaToken += 1;
+  if(betaTimer){ clearTimeout(betaTimer); betaTimer = null; }
+  const bw = $('#betaWrap'), bOut = $('#betaOut'), bNote = $('#betaNote'), bRun = $('#betaRun');
+  if(r.beta && r.beta.length){
+    if(bw) bw.style.display = '';
+    if(bOut) bOut.textContent = 'Noch nichts reduziert. Drücke „Schritt für Schritt“.';
+    if(bNote) bNote.textContent = '';
+    if(bRun){ bRun.disabled = false; bRun.onclick = () => runBeta(r.beta); }
+  } else if(bw){
+    bw.style.display = 'none';
+  }
+  if(note) note.innerHTML = r.note;
+  const panel = $('.rulepanel');
+  if(panel) panel.classList.add('in');
+}
+function runBeta(steps){
+  const out = $('#betaOut'), note = $('#betaNote');
+  if(!out) return;
+  const token = ++betaToken;
+  if(betaTimer){ clearTimeout(betaTimer); betaTimer = null; }
+  out.innerHTML = '';
+  let i = 0;
+  function step(){
+    if(token !== betaToken) return;
+    if(i >= steps.length) return;
+    const s = steps[i];
+    const div = document.createElement('div');
+    div.className = 'bstep';
+    const mark = document.createElement('span');
+    mark.className = 'bmark';
+    mark.textContent = i === 0 ? '·' : '⟶';
+    const ex = document.createElement('span');
+    ex.className = 'bexpr';
+    ex.textContent = s.t;
+    div.appendChild(mark); div.appendChild(ex);
+    out.appendChild(div);
+    if(note) note.textContent = s.n || '';
+    i += 1;
+    if(i < steps.length) betaTimer = setTimeout(step, 520);
+  }
+  step();
+}
+(function rulesUI(){
+  const tabs = $('#ruleTabs');
+  if(!tabs) return;
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-rule]');
+    if(b) renderRule(b.dataset.rule);
+  });
+  renderRule('unit');
+})();
+
+/* ---------- equality quiz ---------- */
+let quizScore = 0;
+function updateQuizScore(){
+  const el = $('#quizScore');
+  if(el) el.textContent = quizScore + ' / ' + QUIZ.length + ' richtig';
+}
+function answerQuiz(el, btn, q){
+  if(el.classList.contains('answered')) return;
+  const correct = btn.dataset.k === q.kind;
+  el.classList.add('answered');
+  el.classList.add(correct ? 'ok' : 'bad');
+  el.querySelectorAll('.qbtn').forEach(b => {
+    b.disabled = true;
+    if(b.dataset.k === q.kind) b.classList.add('correct');
+  });
+  if(!correct) btn.classList.add('wrong');
+  const res = el.querySelector('.qres');
+  if(res){
+    res.textContent = correct ? 'Richtig' : 'Nicht ganz — richtig ist: ' + QUIZ_LABEL[q.kind];
+    res.className = 'qres ' + (correct ? 'ok' : 'bad');
+  }
+  if(correct) quizScore += 1;
+  updateQuizScore();
+}
+function buildQuiz(){
+  const list = $('#quizList');
+  if(!list) return;
+  quizScore = 0;
+  updateQuizScore();
+  list.innerHTML = '';
+  QUIZ.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'qitem';
+    el.innerHTML =
+      '<div class="qexpr"><span class="f">' + q.lhs + '</span><span class="qeq">vs.</span>' +
+      '<span class="f">' + q.rhs + '</span><span class="qctx">' + q.ctx + '</span></div>' +
+      '<div class="qopts">' +
+        '<button class="qbtn" type="button" data-k="def">≡ definitionell</button>' +
+        '<button class="qbtn" type="button" data-k="prop">= beweisen</button>' +
+        '<button class="qbtn" type="button" data-k="no">⊥ nicht beweisbar</button>' +
+      '</div>' +
+      '<div class="qwhy"><span class="qres"></span><span class="qwhytxt">' + q.why + '</span></div>';
+    el.querySelectorAll('.qbtn').forEach(btn => {
+      btn.addEventListener('click', () => answerQuiz(el, btn, q));
+    });
+    list.appendChild(el);
+  });
+}
+(function quizUI(){
+  if(!$('#quiz')) return;
+  buildQuiz();
+  const reset = $('#quizReset');
+  if(reset) reset.addEventListener('click', buildQuiz);
+})();
+
+/* ---------- code tabs ---------- */
+(function codeUI(){
+  const tabs = $('#codeTabs');
+  const out = $('#codeOut'), name = $('#codeName'), note = $('#codeNote');
+  if(!tabs || !out) return;
+  function pick(key){
+    const c = CODE[key];
+    if(!c) return;
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.code === key));
+    if(name) name.textContent = c.name;
+    out.textContent = c.code;
+    if(note) note.innerHTML = c.note;
+  }
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-code]');
+    if(b) pick(b.dataset.code);
+  });
+  pick('mltt');
+})();
+
+/* ---------- universe gadget ---------- */
+(function universeUI(){
+  const btn = $('#badUniv'), boom = $('#univBoom'), tower = $('#tower');
+  if(!btn || !boom || !tower) return;
+  let on = false;
+  btn.addEventListener('click', () => {
+    on = !on;
+    if(on){
+      btn.textContent = 'Hierarchie wiederherstellen';
+      boom.hidden = false;
+      boom.classList.remove('boom-in');
+      void boom.offsetWidth;
+      boom.classList.add('boom-in');
+      tower.classList.remove('shake');
+      void tower.offsetWidth;
+      tower.classList.add('shake');
+    } else {
+      btn.textContent = 'Was, wenn U : U gilt?';
+      boom.hidden = true;
+      tower.classList.remove('shake');
+    }
+  });
+})();
+/* ---------- HoTT circle S¹ ---------- */
+(function hott(){
+  const cv = $('#s1canvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  if(!ctx) return;
+  let W = 0, H = 0, DPR = 1;
+  let laps = 0, t = 0, running = false, auto = false, timer = 0, last = 0;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function cssv(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function draw(){
+    if(!W || !H) return;
+    const A = cssv('--a'), V = cssv('--v'), ink = cssv('--ink'), dim = cssv('--dim');
+    const line = cssv('--line2'), yellow = cssv('--y'), green = cssv('--g'), panel = cssv('--panel');
+    ctx.clearRect(0, 0, W, H);
+    const cx = W * 0.5, cy = H * 0.5 + 4;
+    const R = Math.min(W, H) * 0.30;
+    // outer ring
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    // main circle
+    ctx.strokeStyle = line; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    // current lap arc
+    if(t > 0.001){
+      ctx.strokeStyle = A; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, -(2 * Math.PI * t), true); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+    // arrowhead on the loop
+    const ta = 0.78;
+    const ax = cx + R * Math.cos(ta), ay = cy - R * Math.sin(ta);
+    const tx = -Math.sin(ta), ty = -Math.cos(ta);
+    const nx = -ty, ny = tx;
+    ctx.fillStyle = V;
+    ctx.beginPath();
+    ctx.moveTo(ax + tx * 11, ay + ty * 11);
+    ctx.lineTo(ax - tx * 5 + nx * 6, ay - ty * 5 + ny * 6);
+    ctx.lineTo(ax - tx * 5 - nx * 6, ay - ty * 5 - ny * 6);
+    ctx.closePath(); ctx.fill();
+    // base point
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(cx + R, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = panel; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx + R, cy, 6.5, 0, Math.PI * 2); ctx.stroke();
+    // labels
+    ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ink;
+    ctx.fillText('base', cx + R + 14, cy + 1);
+    ctx.fillStyle = V;
+    ctx.textAlign = 'center';
+    ctx.fillText('loop : base = base', cx, cy - R - 28);
+    // moving token
+    const th = 2 * Math.PI * (laps + t);
+    const px = cx + R * Math.cos(th), py = cy - R * Math.sin(th);
+    ctx.save();
+    ctx.shadowColor = A; ctx.shadowBlur = 18;
+    ctx.fillStyle = A;
+    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = panel;
+    ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+    // value bubble
+    const odd = laps % 2 === 1;
+    const val = odd ? 'false' : 'true';
+    const label = 'Wert: ' + val;
+    ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const tw = ctx.measureText(label).width;
+    let bx = px + 16, by = py - 32;
+    if(bx + tw + 20 > W) bx = px - tw - 30;
+    if(by < 12) by = py + 18;
+    if(by > H - 50) by = py - 36;
+    ctx.fillStyle = panel;
+    ctx.strokeStyle = odd ? yellow : green;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, bx, by, tw + 18, 24, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = odd ? yellow : green;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx + 9, by + 12.5);
+    // footer
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = dim;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('P : S¹ → Type    P base = Bool    transport P loop = not', 14, H - 14);
+  }
+  function readout(){
+    const el = $('#loopReadout');
+    if(el) el.textContent = 'Umläufe: ' + laps + ' · Wert: ' + (laps % 2 === 0 ? 'true' : 'false');
+  }
+  function frame(){
+    if(!running) return;
+    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if(!last) last = now;
+    const dt = Math.min(0.06, (now - last) / 1000);
+    last = now;
+    t += dt / 2.6;
+    if(t >= 1){
+      const extra = Math.floor(t);
+      laps += extra;
+      t -= extra;
+      readout();
+    }
+    draw();
+    if(!auto && laps >= 1){
+      running = false; last = 0; t = 0;
+      readout(); draw();
+      return;
+    }
+    timer = setTimeout(frame, 33);
+  }
+  function startLap(){
+    if(running) return;
+    if(reduce){
+      laps = 1; t = 0; readout(); draw();
+      return;
+    }
+    running = true; last = 0;
+    frame();
+  }
+  function stop(){
+    running = false;
+    if(timer) clearTimeout(timer);
+    timer = 0; last = 0;
+  }
+  function resize(){
+    const r = cv.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+  const btn = $('#loopBtn'), chk = $('#loopAuto');
+  if(btn){
+    btn.addEventListener('click', () => {
+      auto = false;
+      if(chk) chk.checked = false;
+      stop();
+      laps = 0; t = 0;
+      readout(); draw();
+      startLap();
+    });
+  }
+  if(chk){
+    chk.addEventListener('change', () => {
+      auto = chk.checked;
+      if(auto && !running){
+        laps = 0; t = 0;
+        readout();
+        startLap();
+      }
+    });
+  }
+  window.addEventListener('resize', resize);
+  document.addEventListener('themechange', draw);
+  resize();
+  readout();
+})();
+
+})();
+</script>
+</body>
+</html>

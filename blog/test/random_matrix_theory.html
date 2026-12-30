@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Matrix Theory — Die verborgene Ordnung des Zufalls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060b;
+  --text:#e9edf7;
+  --muted:#8d97ac;
+  --border:rgba(255,255,255,0.085);
+  --panel:rgba(255,255,255,0.032);
+  --acc:#22d3ee;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:-10%;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(55vmax 55vmax at 12% -8%,rgba(34,211,238,0.11),transparent 62%),
+    radial-gradient(50vmax 50vmax at 92% 4%,rgba(167,139,250,0.13),transparent 62%),
+    radial-gradient(60vmax 60vmax at 50% 112%,rgba(244,114,182,0.09),transparent 62%);
+  filter:saturate(1.1);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.42;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 10%,transparent 75%);
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 10%,transparent 75%);
+}
+::selection{background:rgba(167,139,250,.45);color:#fff}
+
+/* ---------- Nav ---------- */
+.topnav{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;
+  padding:12px clamp(16px,4vw,40px);
+  background:rgba(5,6,11,.62);backdrop-filter:blur(16px) saturate(1.3);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--border);
+}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:#dbe4f5;white-space:nowrap}
+.brand span{color:#22d3ee}
+.navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;margin-left:auto}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted);
+  text-decoration:none;padding:7px 10px;border-radius:9px;white-space:nowrap;transition:.18s;
+}
+.navlinks a:hover{color:#fff;background:rgba(255,255,255,.06)}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;min-height:90vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:90px 24px 90px;overflow:hidden;
+}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+.hero-inner{position:relative;z-index:1;max-width:960px}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+  color:#67e8f9;display:inline-flex;align-items:center;gap:10px;
+}
+.kicker::before,.kicker::after{content:'';height:1px;width:34px;background:linear-gradient(90deg,transparent,#22d3ee)}
+.kicker::after{background:linear-gradient(90deg,#22d3ee,transparent)}
+.hero h1{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.035em;
+  font-size:clamp(2.1rem,7.4vw,5.5rem);line-height:1.0;margin:24px 0 0;
+}
+.hero h1 .grad{
+  background:linear-gradient(100deg,#67e8f9 0%,#a78bfa 42%,#f472b6 74%,#fbbf24 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.sub{
+  max-width:660px;margin:26px auto 0;color:#aab3c8;line-height:1.65;
+  font-size:clamp(.98rem,1.5vw,1.15rem);
+}
+.hero .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:32px}
+.hero .chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#c7d2e6;
+  padding:8px 13px;border-radius:999px;border:1px solid var(--border);
+  background:rgba(255,255,255,.035);backdrop-filter:blur(6px);
+}
+.hero .chip b{color:#a78bfa;font-weight:500}
+.scrollcue{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:1;
+  font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:#6b7791;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.scrollcue i{display:block;width:1px;height:34px;background:linear-gradient(180deg,#22d3ee,transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,26px)}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px auto 20px}
+.mapcard{
+  position:relative;display:block;text-decoration:none;color:inherit;overflow:hidden;
+  padding:20px 20px 18px;border-radius:20px;border:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;
+}
+.mapcard::after{
+  content:'';position:absolute;left:0;top:0;height:2px;width:100%;
+  background:linear-gradient(90deg,var(--c),transparent);opacity:.7;
+}
+.mapcard:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 22px 50px -30px var(--c)}
+.mapcard .mn{font-family:var(--mono);font-size:11px;color:var(--c);letter-spacing:.14em}
+.mapcard h3{font-family:'Space Grotesk',sans-serif;font-size:1.06rem;margin:10px 0 6px;letter-spacing:-.01em}
+.mapcard p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.5}
+
+/* ---------- Demo cards ---------- */
+.demo{
+  position:relative;margin:38px auto;padding:clamp(20px,3.4vw,38px);border-radius:28px;
+  border:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(255,255,255,.048),rgba(255,255,255,.014));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
+  scroll-margin-top:64px;
+}
+.demo::before{
+  content:'';position:absolute;left:8%;right:8%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.75;
+}
+.demo-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:24px}
+.num{
+  flex:0 0 auto;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--acc);
+  border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:7px 10px;
+  background:rgba(255,255,255,.03);box-shadow:inset 0 0 18px -8px var(--acc);
+}
+.demo h2{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.02em;
+  font-size:clamp(1.45rem,3vw,2.15rem);margin:0 0 9px;line-height:1.1;
+}
+.insight{margin:0;color:#b3bdd2;line-height:1.66;font-size:.97rem;max-width:840px}
+.insight b{color:#e9edf7;font-weight:600}
+.insight em{color:var(--acc);font-style:normal}
+.formula{
+  display:inline-block;margin-top:15px;font-family:var(--mono);font-size:.83rem;
+  color:#dbe3f2;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  padding:8px 14px;border-radius:12px;letter-spacing:.01em;
+}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(246px,.88fr);gap:20px;align-items:stretch}
+.canvas-card{
+  position:relative;border-radius:20px;border:1px solid var(--border);overflow:hidden;padding:6px;
+  background:radial-gradient(120% 130% at 50% 0%,rgba(255,255,255,.055),rgba(0,0,0,.28));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 30px 60px -45px var(--acc);
+}
+.canvas-card canvas{display:block;width:100%;height:340px}
+.controls{
+  display:flex;flex-direction:column;gap:17px;padding:18px;border-radius:20px;
+  border:1px solid var(--border);background:rgba(255,255,255,.024);
+}
+.ctrl{display:flex;flex-direction:column;gap:8px}
+.ctrl-label{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+}
+.ctrl-label b{color:var(--acc);font-weight:500;font-size:12px;letter-spacing:.02em}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--acc) var(--p,50%),rgba(255,255,255,.13) var(--p,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,.12),0 0 16px var(--acc);cursor:pointer;transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.14)}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border:0;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,.12),0 0 16px var(--acc);cursor:pointer;
+}
+.seg{
+  display:flex;gap:5px;background:rgba(255,255,255,.04);padding:5px;border-radius:14px;
+  border:1px solid var(--border);
+}
+.seg button{
+  flex:1;background:transparent;border:0;color:var(--muted);cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;padding:9px 5px;border-radius:10px;transition:.2s;
+}
+.seg button:hover{color:#e5ebf7}
+.seg button.active{
+  color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+  box-shadow:0 0 20px -8px var(--acc),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:#eef2fb;padding:12px 16px;border-radius:13px;cursor:pointer;transition:.2s;
+  border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+}
+.btn:hover{border-color:var(--acc);box-shadow:0 0 26px -10px var(--acc);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:11px 12px;min-width:0}
+.stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.stat .v{font-family:'Space Grotesk',sans-serif;font-size:1.16rem;font-weight:600;margin-top:5px;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:8px 15px;font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.4}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.legend i.line{height:2px;width:16px;border-radius:2px}
+.legend i.dash{height:0;width:16px;border-top:2px dashed currentColor;border-radius:0;background:transparent}
+.hint{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:#69748c;line-height:1.55}
+
+/* ---------- Outro ---------- */
+.outro{
+  margin:64px auto 30px;padding:clamp(26px,4vw,48px);border-radius:28px;
+  border:1px solid var(--border);position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+}
+.outro::before{
+  content:'';position:absolute;inset:-40% -10% auto;height:70%;
+  background:radial-gradient(50% 100% at 50% 0%,rgba(167,139,250,.18),transparent 70%);
+  pointer-events:none;
+}
+.outro h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,3.4vw,2.4rem);margin:0 0 12px;letter-spacing:-.025em;position:relative}
+.outro > p{color:#aab3c8;max-width:720px;line-height:1.65;margin:0 0 26px;position:relative}
+.outro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.ocard{border:1px solid var(--border);border-radius:18px;padding:18px;background:rgba(255,255,255,.025)}
+.ocard h4{font-family:'Space Grotesk',sans-serif;font-size:1rem;margin:0 0 8px;color:#fff}
+.ocard p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.55}
+footer{padding:34px 24px 54px;text-align:center;color:#5d6880;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;line-height:1.8}
+
+@media (max-width:900px){
+  .demo-grid{grid-template-columns:1fr}
+  .map{grid-template-columns:repeat(2,1fr)}
+  .outro-grid{grid-template-columns:1fr}
+  .controls{flex-direction:row;flex-wrap:wrap}
+  .controls .ctrl{flex:1 1 150px}
+  .controls .readouts{flex:1 1 100%}
+  .controls .seg{flex:1 1 100%}
+  .controls .btn{flex:1 1 100%}
+  .controls .hint{flex:1 1 100%}
+}
+@media (max-width:600px){
+  .map{grid-template-columns:1fr}
+  .canvas-card canvas{height:300px}
+  .demo-head{gap:13px}
+  .readouts{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  #heroCanvas{display:none}
+  *{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">RMT<span>·</span>LAB</div>
+  <div class="navlinks">
+    <a href="#d1">Halbkreis</a>
+    <a href="#d2">Repulsion</a>
+    <a href="#d3">Eigenvektoren</a>
+    <a href="#d4">Tracy–Widom</a>
+    <a href="#d5">Starrheit</a>
+    <a href="#d6">Wishart</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="kicker">Random Matrix Theory · Interaktiv</div>
+    <h1>Die verborgene<br><span class="grad">Ordnung des Zufalls</span></h1>
+    <p class="sub">
+      Fülle eine Matrix mit reinem Zufall – und plötzlich erscheinen universelle Gesetze.
+      Sechs interaktive Experimente zeigen, warum Zufallsmatrizen von der Kernphysik
+      bis zu neuronalen Netzen auftauchen und was sie über Chaos, Daten und die
+      Riemannsche Zeta-Funktion verraten.
+    </p>
+    <div class="chips">
+      <div class="chip"><b>β = 1</b> GOE · reell symmetrisch</div>
+      <div class="chip"><b>β = 2</b> GUE · komplex hermitesch</div>
+      <div class="chip"><b>β = 0</b> Poisson · unkorreliert</div>
+    </div>
+  </div>
+  <div class="scrollcue"><span>scrollen</span><i></i></div>
+</header>
+
+<div class="wrap">
+
+  <section class="map" aria-label="Übersicht">
+    <a class="mapcard" href="#d1" style="--c:#22d3ee"><span class="mn">01</span><h3>Wigner-Halbkreis</h3><p>Mikroskopischer Zufall erzeugt einen perfekten Halbkreis.</p></a>
+    <a class="mapcard" href="#d2" style="--c:#a78bfa"><span class="mn">02</span><h3>Level-Repulsion</h3><p>Eigenwerte stoßen sich ab – Wigner-Vermutung statt Poisson.</p></a>
+    <a class="mapcard" href="#d3" style="--c:#f472b6"><span class="mn">03</span><h3>Porter–Thomas</h3><p>Eigenvektoren sind delokalisiert: kein Muster, nur Gauss.</p></a>
+    <a class="mapcard" href="#d4" style="--c:#fbbf24"><span class="mn">04</span><h3>Tracy–Widom</h3><p>Der größte Eigenwert fluktuiert mit N^(−1/6).</p></a>
+    <a class="mapcard" href="#d5" style="--c:#38bdf8"><span class="mn">05</span><h3>Spektrale Starrheit</h3><p>GUE-Level sind steif – wie ein Kristall, nicht wie Zufall.</p></a>
+    <a class="mapcard" href="#d6" style="--c:#34d399"><span class="mn">06</span><h3>Marchenko–Pastur</h3><p>Rauschen erzeugt Schein-Faktoren in jeder Datenanalyse.</p></a>
+  </section>
+
+  <!-- ============ 01 WIGNER SEMICIRCLE ============ -->
+  <section class="demo" id="d1" style="--acc:#22d3ee">
+    <div class="demo-head">
+      <div class="num">01</div>
+      <div>
+        <h2>Wigner-Halbkreisgesetz</h2>
+        <p class="insight">
+          Große Zufallsmatrizen <em>vergessen ihre Details</em>. Egal wie die Einträge verteilt sind –
+          die Eigenwerte ordnen sich zu einem perfekten Halbkreis. Das ist <b>Universalität</b>:
+          mikroskopische Willkür erzeugt makroskopische Ordnung. Nur die Symmetrieklasse
+          (β = 1 reell, β = 2 komplex) und die Breite zählen.
+        </p>
+        <div class="formula">ρ(y) = 1/(2π) · √(4 − y²),&nbsp; y = λ / √N &nbsp;∈&nbsp; [−2, 2]</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c1"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Ensemble</span><b>β</b></div>
+          <div class="seg" id="seg1">
+            <button class="active" data-v="1">GOE β=1</button>
+            <button data-v="2">GUE β=2</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrixgröße N</span><b id="n1v">48</b></div>
+          <input type="range" id="n1" min="10" max="64" step="1" value="48">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Mittelung über Matrizen</span><b id="s1v">4</b></div>
+          <input type="range" id="s1" min="1" max="8" step="1" value="4">
+        </div>
+        <button class="btn" id="b1">Neu würfeln</button>
+        <div class="readouts">
+          <div class="stat"><div class="k">Eigenwerte pro Matrix</div><div class="v" id="r1a">48</div></div>
+          <div class="stat"><div class="k">Halbkreisradius 2√N</div><div class="v" id="r1b">13.9</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#22d3ee,#a78bfa)"></i>Histogramm λ/√N</span>
+          <span><i class="line" style="background:#fbbf24"></i>Halbkreis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 LEVEL REPULSION ============ -->
+  <section class="demo" id="d2" style="--acc:#a78bfa">
+    <div class="demo-head">
+      <div class="num">02</div>
+      <div>
+        <h2>Level-Repulsion: Wigner vs. Poisson</h2>
+        <p class="insight">
+          Eigenwerte <em>stoßen sich ab</em>. In chaotischen Systemen (GOE/GUE) ist die Wahrscheinlichkeit
+          für zwei fast gleiche Level null – die Verteilung der Lücken folgt der <b>Wigner-Vermutung</b>
+          (P(s) ∝ s^β bei kleinen Lücken). In integrablen, unkorrelierten Systemen (Poisson) dürfen
+          Level kollidieren: P(s) = e^(−s). Genau dieser Unterschied trennt Chaos von Integrabilität.
+        </p>
+        <div class="formula">P<sub>GOE</sub>(s) = (π/2)·s·e<sup>−πs²/4</sup> &nbsp;·&nbsp; P<sub>GUE</sub>(s) = (32/π²)·s²·e<sup>−4s²/π</sup> &nbsp;·&nbsp; P<sub>Poisson</sub>(s) = e<sup>−s</sup></div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c2"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Ensemble</span><b>β</b></div>
+          <div class="seg" id="seg2">
+            <button data-v="1">GOE</button>
+            <button class="active" data-v="2">GUE</button>
+            <button data-v="0">Poisson</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrixgröße N</span><b id="n2v">24</b></div>
+          <input type="range" id="n2" min="16" max="32" step="2" value="24">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Stichproben</span><b id="s2v">26</b></div>
+          <input type="range" id="s2" min="8" max="40" step="1" value="26">
+        </div>
+        <button class="btn" id="b2">Neu vermessen</button>
+        <div class="readouts">
+          <div class="stat"><div class="k">P(s &lt; 0.2) · Matrix</div><div class="v" id="r2a">0.0%</div></div>
+          <div class="stat"><div class="k">P(s &lt; 0.2) · Theorie</div><div class="v" id="r2b">0.0%</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#a78bfa,#e9d5ff)"></i>Histogramm</span>
+          <span><i class="line" style="background:#fbbf24"></i>Wigner / Poisson</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 EIGENVECTORS ============ -->
+  <section class="demo" id="d3" style="--acc:#f472b6">
+    <div class="demo-head">
+      <div class="num">03</div>
+      <div>
+        <h2>Eigenvektoren: Delokalisiert &amp; Porter–Thomas</h2>
+        <p class="insight">
+          Eigenvektoren großer Zufallsmatrizen sind <em>delokalisiert</em>: Jede Komponente ist eine
+          Zufallszahl, kein Eintrag trägt ein Muster. Die quadrierten Komponenten N·|v<sub>i</sub>|² folgen der
+          <b>Porter–Thomas-Verteilung</b> – χ²₁ für GOE (reell) bzw. Exp(1) für GUE (komplex).
+          Wähle eine Spalte im Heatmap: kein Zustand ist „lokalisiert“, alle sehen gleich zufällig aus.
+        </p>
+        <div class="formula">GOE: N·v<sub>i</sub>² ~ χ²<sub>1</sub> &nbsp;·&nbsp; GUE: N·|v<sub>i</sub>|² ~ Exp(1) &nbsp;·&nbsp; ⟨N|v<sub>i</sub>|²⟩ = 1</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c3" style="height:400px"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Ensemble</span><b>β</b></div>
+          <div class="seg" id="seg3">
+            <button class="active" data-v="1">GOE β=1</button>
+            <button data-v="2">GUE β=2</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrixgröße N</span><b id="n3v">36</b></div>
+          <input type="range" id="n3" min="16" max="44" step="2" value="36">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Eigenzustand j</span><b id="k3v">18</b></div>
+          <input type="range" id="k3" min="0" max="35" step="1" value="18">
+        </div>
+        <div class="readouts">
+          <div class="stat"><div class="k">Eigenwert λ<sub>j</sub></div><div class="v" id="r3a">0.00</div></div>
+          <div class="stat"><div class="k">max N|v<sub>i</sub>|²</div><div class="v" id="r3b">0.00</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(90deg,#0b1020,#7c3aed,#f472b6,#fde68a)"></i>Heatmap N·|v|²</span>
+          <span><i class="line" style="background:#fbbf24"></i>Gauss / Rayleigh</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 TRACY-WIDOM ============ -->
+  <section class="demo" id="d4" style="--acc:#fbbf24">
+    <div class="demo-head">
+      <div class="num">04</div>
+      <div>
+        <h2>Tracy–Widom: die Fluktuation der Kante</h2>
+        <p class="insight">
+          Der größte Eigenwert wächst mit 2√N – aber er wackelt nicht wie √N, sondern nur wie
+          <em>N<sup>−1/6</sup></em>. Seine skalierten Fluktuationen ξ = (λ<sub>max</sub> − 2√N)·N<sup>1/6</sup>
+          folgen der <b>Tracy–Widom-Verteilung</b>. Derselbe Grenzwert beschreibt längste aufsteigende
+          Teilfolgen, Wachstumsprozesse und die Form von Bakterienkolonien. Erhöhe N und beobachte,
+          wie das Histogramm zur universellen Kurve wandert.
+        </p>
+        <div class="formula">ξ = (λ<sub>max</sub> − 2√N) · N<sup>1/6</sup> &nbsp;→&nbsp; TW<sub>β</sub> &nbsp;&nbsp;(⟨TW₁⟩ ≈ −1.21, ⟨TW₂⟩ ≈ −1.77)</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c4"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Ensemble</span><b>β</b></div>
+          <div class="seg" id="seg4">
+            <button class="active" data-v="1">GOE β=1</button>
+            <button data-v="2">GUE β=2</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrixgröße N</span><b id="n4v">16</b></div>
+          <input type="range" id="n4" min="8" max="28" step="2" value="16">
+        </div>
+        <button class="btn" id="b4">Neu akkumulieren</button>
+        <div class="readouts">
+          <div class="stat"><div class="k">Stichproben</div><div class="v" id="r4a">0 / 160</div></div>
+          <div class="stat"><div class="k">Mittelwert ξ</div><div class="v" id="r4b">–</div></div>
+          <div class="stat"><div class="k">Standardabw.</div><div class="v" id="r4c">–</div></div>
+          <div class="stat"><div class="k">TW-Mittelwert</div><div class="v" id="r4d">−1.21</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#fbbf24,#a78bfa)"></i>Histogramm</span>
+          <span><i class="dash" style="color:#fbbf24"></i>TW-Theorie</span>
+          <span><i class="line" style="background:#f472b6"></i>laufender Mittelwert</span>
+        </div>
+        <div class="hint">Läuft live: jede Probe ist eine neue Zufallsmatrix.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 SPECTRAL RIGIDITY ============ -->
+  <section class="demo" id="d5" style="--acc:#38bdf8">
+    <div class="demo-head">
+      <div class="num">05</div>
+      <div>
+        <h2>Spektrale Starrheit: Level wie ein Kristall</h2>
+        <p class="insight">
+          Zähl die Level in einem Fenster der Länge L. Bei unkorrelierten Poisson-Punkten wächst die
+          Varianz linear: Σ²(L) = L. Bei GUE/GOE wächst sie nur <em>logarithmisch</em> – die Level sind
+          <b>steif</b> und weichen kaum von einem Gitter ab. Diese Starrheit ist der Grund, warum die
+          Nullstellen der Riemannschen Zeta-Funktion (Montgomery–Odlyzko) bis heute wie GUE-Eigenwerte
+          aussehen – und warum Quantenbillards mit GUE-Statistik „chaotisch“ klingen.
+        </p>
+        <div class="formula">Σ²(L) = Var(# Level in Intervall der Länge L) &nbsp;·&nbsp; Poisson: L &nbsp;·&nbsp; GUE/GOE: ~ (1/π²β)·ln(2πL)</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c5"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrix-Ensemble</span><b>β</b></div>
+          <div class="seg" id="seg5">
+            <button data-v="1">GOE</button>
+            <button class="active" data-v="2">GUE</button>
+          </div>
+        </div>
+        <button class="btn" id="b5">Neu berechnen</button>
+        <div class="readouts">
+          <div class="stat"><div class="k">Σ²(L<sub>max</sub>) · Matrix</div><div class="v" id="r5a">0.00</div></div>
+          <div class="stat"><div class="k">Σ²(L<sub>max</sub>) · Poisson</div><div class="v" id="r5b">0.00</div></div>
+        </div>
+        <div class="legend">
+          <span><i class="line" style="background:#a78bfa"></i>GOE / GUE (empirisch)</span>
+          <span><i class="line" style="background:#fb7185"></i>Poisson (exakt)</span>
+        </div>
+        <div class="hint">N = 36 Level, 12 Realisierungen, entfaltet mit der Halbkreis-CDF.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 MARCHENKO-PASTUR ============ -->
+  <section class="demo" id="d6" style="--acc:#34d399">
+    <div class="demo-head">
+      <div class="num">06</div>
+      <div>
+        <h2>Marchenko–Pastur: Rauschen in Daten</h2>
+        <p class="insight">
+          Für Wishart-Matrizen W = A·Aᵀ/M (z. B. Kovarianzmatrizen in der PCA) gilt das
+          <b>Marchenko–Pastur-Gesetz</b>. Reines Rauschen erzeugt ein ganzes Band von scheinbaren
+          „Faktoren“ – die Eigenwerte liegen nicht bei null, sondern im Intervall
+          [(1−√c)², (1+√c)²]. Wer in hochdimensionalen Daten Komponenten jenseits dieser Kante sieht,
+          sieht Signal; alles darunter ist Rauschen.
+        </p>
+        <div class="formula">c = N/M &nbsp;·&nbsp; Support: [(1−√c)², (1+√c)²] &nbsp;·&nbsp; ρ(x) = √((b−x)(x−a)) / (2πcx)</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="canvas-card"><canvas id="c6"></canvas></div>
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Seitenverhältnis c = N/M</span><b id="c6v">0.50</b></div>
+          <input type="range" id="c6" min="0.1" max="0.95" step="0.05" value="0.5">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label"><span>Matrixgröße N</span><b id="n6v">48</b></div>
+          <input type="range" id="n6" min="30" max="60" step="6" value="48">
+        </div>
+        <button class="btn" id="b6">Neu würfeln</button>
+        <div class="readouts">
+          <div class="stat"><div class="k">untere Kante a</div><div class="v" id="r6a">0.09</div></div>
+          <div class="stat"><div class="k">obere Kante b</div><div class="v" id="r6b">2.91</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#34d399,#22d3ee)"></i>Eigenwerte</span>
+          <span><i class="line" style="background:#fbbf24"></i>Marchenko–Pastur</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro">
+    <h2>Die eine Erkenntnis</h2>
+    <p>
+      Zufallsmatrizen sind ein Brückenkopf zwischen Wahrscheinlichkeit und Spektraltheorie:
+      Sobald man viele Zufallszahlen in eine Matrix packt, treten Gesetze hervor, die von den
+      Details der Verteilung fast unabhängig sind. Diese Universalität erklärt, warum dieselben
+      Formeln in so verschiedenen Welten auftauchen.
+    </p>
+    <div class="outro-grid">
+      <div class="ocard">
+        <h4>Universalität</h4>
+        <p>Halbkreis, Wigner-Vermutung und Tracy–Widom hängen nur von Symmetrie (β) und Skalierung ab – nicht von der Verteilung der Einträge.</p>
+      </div>
+      <div class="ocard">
+        <h4>Abstoßung &amp; Starrheit</h4>
+        <p>Eigenwerte verhalten sich wie geladene Teilchen: Sie stoßen sich ab und ordnen sich zu einem steifen, kristallartigen Spektrum.</p>
+      </div>
+      <div class="ocard">
+        <h4>Von Physik bis KI</h4>
+        <p>Kernspektren, Quantenchaos, Zeta-Nullstellen, drahtlose Netze, PCA und die Spektren neuronaler Netze – überall steckt RMT drin.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Interaktive Visualisierung · exakte Eigenwertberechnung via Jacobi-Rotation · β=1 GOE, β=2 GUE (via 2N-Realisierung)<br>
+  Wigner · Dyson · Tracy–Widom · Montgomery–Odlyzko · Marchenko–Pastur
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= RNG ================= */
+let _spare=null;
+function randn(){
+  if(_spare!==null){const v=_spare;_spare=null;return v;}
+  let u=0;
+  while(u===0) u=Math.random();
+  const v=Math.random();
+  const r=Math.sqrt(-2*Math.log(u));
+  const th=2*Math.PI*v;
+  _spare=r*Math.sin(th);
+  return r*Math.cos(th);
+}
+function rgba(hex,a){
+  const n=parseInt(hex.slice(1),16);
+  const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+function clamp(x,a,b){return x<a?a:(x>b?b:x);}
+function setText(id,t){const el=document.getElementById(id); if(el) el.textContent=t;}
+
+/* ================= JACOBI EIGEN-SOLVER ================= */
+function jacobiSym(n, A0, wantVec){
+  const A=Float64Array.from(A0);
+  const V=wantVec?new Float64Array(n*n):null;
+  if(wantVec){for(let i=0;i<n;i++) V[i*n+i]=1;}
+  for(let sweep=0;sweep<80;sweep++){
+    let off=0;
+    for(let p=0;p<n;p++){
+      const row=p*n;
+      for(let q=p+1;q<n;q++) off+=Math.abs(A[row+q]);
+    }
+    if(off<1e-10) break;
+    for(let p=0;p<n-1;p++){
+      for(let q=p+1;q<n;q++){
+        const apq=A[p*n+q];
+        if(Math.abs(apq)<1e-14) continue;
+        const app=A[p*n+p], aqq=A[q*n+q];
+        const tau=(aqq-app)/(2*apq);
+        let t;
+        if(tau>=0) t=1/(tau+Math.sqrt(tau*tau+1));
+        else t=-1/(-tau+Math.sqrt(tau*tau+1));
+        const c=1/Math.sqrt(t*t+1);
+        const s=t*c;
+        for(let k=0;k<n;k++){
+          if(k===p||k===q) continue;
+          const akp=A[k*n+p], akq=A[k*n+q];
+          const nkp=c*akp-s*akq;
+          const nkq=s*akp+c*akq;
+          A[k*n+p]=nkp; A[p*n+k]=nkp;
+          A[k*n+q]=nkq; A[q*n+k]=nkq;
+        }
+        A[p*n+p]=c*c*app-2*s*c*apq+s*s*aqq;
+        A[q*n+q]=s*s*app+2*s*c*apq+c*c*aqq;
+        A[p*n+q]=0; A[q*n+p]=0;
+        if(wantVec){
+          for(let k=0;k<n;k++){
+            const vkp=V[k*n+p], vkq=V[k*n+q];
+            V[k*n+p]=c*vkp-s*vkq;
+            V[k*n+q]=s*vkp+c*vkq;
+          }
+        }
+      }
+    }
+  }
+  const vals=new Float64Array(n);
+  for(let i=0;i<n;i++) vals[i]=A[i*n+i];
+  return {vals:vals, vecs:V};
+}
+function sortedEigen(n, rawVals, rawVecs, wantVec){
+  const order=Array.from({length:n},(_,i)=>i);
+  order.sort((a,b)=>rawVals[a]-rawVals[b]);
+  const vals=new Float64Array(n);
+  for(let k=0;k<n;k++) vals[k]=rawVals[order[k]];
+  let vecs=null;
+  if(wantVec){
+    vecs=new Float64Array(n*n);
+    for(let k=0;k<n;k++){
+      const src=order[k];
+      for(let r=0;r<n;r++) vecs[r*n+k]=rawVecs[r*n+src];
+    }
+  }
+  return {vals:vals, vecs:vecs};
+}
+function buildGOE(N){
+  const G=new Float64Array(N*N);
+  for(let i=0;i<N*N;i++) G[i]=randn();
+  const A=new Float64Array(N*N);
+  const inv=1/Math.SQRT2;
+  for(let i=0;i<N;i++){
+    for(let j=0;j<N;j++){
+      A[i*N+j]=(G[i*N+j]+G[j*N+i])*inv;
+    }
+  }
+  return A;
+}
+function buildGUEembed(N){
+  const n=2*N;
+  const M=new Float64Array(n*n);
+  for(let i=0;i<N;i++){
+    const d=randn();
+    M[i*n+i]=d;
+    M[(i+N)*n+(i+N)]=d;
+  }
+  const sc=Math.SQRT1_2;
+  for(let i=0;i<N;i++){
+    for(let j=i+1;j<N;j++){
+      const a=randn()*sc;
+      const b=randn()*sc;
+      const iN=i, jN=j, i2=i+N, j2=j+N;
+      M[iN*n+jN]=a; M[jN*n+iN]=a;
+      M[i2*n+j2]=a; M[j2*n+i2]=a;
+      M[iN*n+j2]=-b; M[j2*n+iN]=-b;
+      M[i2*n+jN]=b; M[jN*n+i2]=b;
+    }
+  }
+  return M;
+}
+function eigenGOE(N, wantVec){
+  const r=jacobiSym(N, buildGOE(N), wantVec);
+  return sortedEigen(N, r.vals, r.vecs, wantVec);
+}
+function eigenGUE(N, wantVec){
+  const n=2*N;
+  const r=jacobiSym(n, buildGUEembed(N), wantVec);
+  const s=sortedEigen(n, r.vals, r.vecs, wantVec);
+  const vals=new Float64Array(N);
+  for(let k=0;k<N;k++) vals[k]=(s.vals[2*k]+s.vals[2*k+1])*0.5;
+  return {vals:vals, vecs:s.vecs};
+}
+
+/* ================= CANVAS / UI HELPERS ================= */
+const RESIZERS=[];
+function mkCanvas(id){
+  const el=document.getElementById(id);
+  const ctx=el.getContext('2d');
+  const o={el:el,ctx:ctx,W:1,H:1,dpr:1,resize:function(){
+    const r=el.getBoundingClientRect();
+    o.W=r.width||600;
+    o.H=r.height||340;
+    o.dpr=Math.min(window.devicePixelRatio||1,2);
+    el.width=Math.round(o.W*o.dpr);
+    el.height=Math.round(o.H*o.dpr);
+    ctx.setTransform(o.dpr,0,0,o.dpr,0,0);
+  }};
+  o.resize();
+  return o;
+}
+function makeReveal(drawFn){
+  let raf=null, start=0;
+  function loop(){
+    const p=Math.min(1,(performance.now()-start)/650);
+    const e=1-Math.pow(1-p,3);
+    drawFn(e);
+    if(p<1) raf=requestAnimationFrame(loop); else raf=null;
+  }
+  return {
+    animate:function(){ if(raf) cancelAnimationFrame(raf); start=performance.now(); raf=requestAnimationFrame(loop); },
+    now:function(){ if(raf){cancelAnimationFrame(raf);raf=null;} drawFn(1); }
+  };
+}
+function rangeCtl(id, fmt, onChange, debounce){
+  const el=document.getElementById(id);
+  const out=document.getElementById(id+'v');
+  function paint(){
+    const v=+el.value, min=+el.min, max=+el.max;
+    el.style.setProperty('--p',(((v-min)/(max-min))*100).toFixed(1)+'%');
+    if(out) out.textContent=fmt?fmt(v):String(v);
+  }
+  let timer=null;
+  el.addEventListener('input',function(){
+    paint();
+    if(!onChange) return;
+    if(debounce){
+      if(timer) clearTimeout(timer);
+      timer=setTimeout(function(){timer=null; onChange(+el.value);},debounce);
+    } else onChange(+el.value);
+  });
+  paint();
+  return el;
+}
+function segCtl(id, onChange){
+  const wrap=document.getElementById(id);
+  const btns=Array.from(wrap.querySelectorAll('button'));
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.classList.contains('active')) return;
+      btns.forEach(function(x){x.classList.toggle('active',x===b);});
+      onChange(b.dataset.v);
+    });
+  });
+  return wrap;
+}
+
+/* ================= HERO ANIMATION ================= */
+function initHero(){
+  const canvas=document.getElementById('heroCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  let W=0,H=0;
+  const lines=[];
+  for(let i=0;i<84;i++){
+    lines.push({
+      x:Math.random(), w:0.5+Math.random()*0.9,
+      ph:Math.random()*Math.PI*2, sp:0.12+Math.random()*0.45,
+      hue:185+Math.random()*145, amp:0.16+Math.random()*0.34
+    });
+  }
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    W=r.width||window.innerWidth; H=r.height||600;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  const t0=performance.now();
+  function frame(now){
+    const t=(now-t0)/1000;
+    ctx.clearRect(0,0,W,H);
+    const baseY=H*0.99, maxH=H*0.62;
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<lines.length;i++){
+      const l=lines[i];
+      const x=(l.x+0.009*Math.sin(t*l.sp+l.ph))*W;
+      const h=(l.amp+0.12*Math.sin(t*l.sp*0.8+l.ph*1.7))*maxH;
+      if(h<=0) continue;
+      const g=ctx.createLinearGradient(0,baseY,0,baseY-h);
+      g.addColorStop(0,'hsla('+l.hue+',92%,66%,0.30)');
+      g.addColorStop(1,'hsla('+l.hue+',92%,72%,0)');
+      ctx.strokeStyle=g;
+      ctx.lineWidth=l.w;
+      ctx.beginPath(); ctx.moveTo(x,baseY); ctx.lineTo(x,baseY-h); ctx.stroke();
+    }
+    ctx.globalCompositeOperation='source-over';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================ */
+/* ================= 01  WIGNER SEMICIRCLE  =================== */
+/* ============================================================ */
+const D1={N:48,beta:1,samples:4,nBins:64,lo:-2.3,hi:2.3,
+  dens:new Float64Array(64),yMax:0.38,canvas:null,reveal:null};
+
+function d1Compute(){
+  const N=D1.N,beta=D1.beta,S=D1.samples,nb=D1.nBins,lo=D1.lo,hi=D1.hi;
+  const bins=new Float64Array(nb);
+  let total=0;
+  for(let s=0;s<S;s++){
+    const vals=beta===1?eigenGOE(N,false).vals:eigenGUE(N,false).vals;
+    const inv=1/Math.sqrt(N);
+    for(let k=0;k<vals.length;k++){
+      const y=vals[k]*inv;
+      if(y<=lo||y>=hi) continue;
+      const idx=Math.floor((y-lo)/(hi-lo)*nb);
+      if(idx>=0&&idx<nb){bins[idx]++;total++;}
+    }
+  }
+  const bw=(hi-lo)/nb;
+  let mx=0;
+  for(let i=0;i<nb;i++){
+    bins[i]=total>0?bins[i]/(total*bw):0;
+    if(bins[i]>mx) mx=bins[i];
+  }
+  D1.dens=bins;
+  D1.yMax=Math.max(0.38,mx*1.12,(1/Math.PI)*1.15);
+}
+function d1Stats(){
+  setText('r1a',String(D1.N));
+  setText('r1b',(2*Math.sqrt(D1.N)).toFixed(1));
+}
+function d1Draw(e){
+  const c=D1.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:48,r:18,t:36,b:44};
+  const x0=pad.l,y0=pad.t,x1=W-pad.r,y1=H-pad.b;
+  const bw=(x1-x0)/D1.nBins;
+  function mx(y){return x0+(y-D1.lo)/(D1.hi-D1.lo)*(x1-x0);}
+  function my(v){return y1-(v/D1.yMax)*(y1-y0);}
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.lineWidth=1;
+  /* y grid */
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=D1.yMax+1e-9;v+=0.1){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(v.toFixed(1),x0-10,py);
+  }
+  /* x ticks */
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let xt=-2;xt<=2;xt++){
+    const px=mx(xt);
+    ctx.strokeStyle='rgba(255,255,255,0.09)';
+    ctx.beginPath(); ctx.moveTo(px,y1); ctx.lineTo(px,y0); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(xt),px,y1+10);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(x0,y1); ctx.lineTo(x1,y1); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+  /* bars */
+  const grad=ctx.createLinearGradient(0,y1,0,y0);
+  grad.addColorStop(0,rgba('#22d3ee',0.22));
+  grad.addColorStop(0.55,rgba('#22d3ee',0.66));
+  grad.addColorStop(1,rgba('#a78bfa',0.96));
+  ctx.fillStyle=grad;
+  ctx.shadowColor=rgba('#38bdf8',0.5); ctx.shadowBlur=16;
+  const gap=bw*0.16;
+  for(let i=0;i<D1.nBins;i++){
+    const val=D1.dens[i]*e;
+    if(val<=0) continue;
+    const px=x0+i*bw+gap*0.5;
+    const py=my(val);
+    ctx.fillRect(px,py,bw-gap,y1-py);
+  }
+  ctx.shadowBlur=0;
+  /* semicircle */
+  ctx.beginPath();
+  const steps=260;
+  for(let k=0;k<=steps;k++){
+    const y=D1.lo+(D1.hi-D1.lo)*k/steps;
+    let rho=0;
+    if(Math.abs(y)<2) rho=(1/(2*Math.PI))*Math.sqrt(Math.max(0,4-y*y));
+    const px=mx(y), py=my(rho*e);
+    if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.6; ctx.lineJoin='round';
+  ctx.shadowColor=rgba('#fbbf24',0.65); ctx.shadowBlur=18;
+  ctx.stroke(); ctx.shadowBlur=0;
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  const ens=D1.beta===1?'GOE (β=1)':'GUE (β=2)';
+  ctx.fillText(ens+' · N = '+D1.N+' · '+D1.samples+'× gemittelt',x0,y0-13);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText('ρ(y) = (1/2π)√(4 − y²)',x1,y0-13);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText('normierter Eigenwert   y = λ / √N',(x0+x1)/2,H-8);
+}
+function initD1(){
+  D1.canvas=mkCanvas('c1');
+  D1.reveal=makeReveal(d1Draw);
+  RESIZERS.push(function(){D1.canvas.resize();D1.reveal.now();});
+  segCtl('seg1',function(v){D1.beta=+v;d1Compute();d1Stats();D1.reveal.animate();});
+  rangeCtl('n1',function(v){return String(v);},function(v){D1.N=v;d1Compute();d1Stats();D1.reveal.animate();},90);
+  rangeCtl('s1',function(v){return String(v);},function(v){D1.samples=v;d1Compute();d1Stats();D1.reveal.animate();},90);
+  document.getElementById('b1').addEventListener('click',function(){d1Compute();d1Stats();D1.reveal.animate();});
+  d1Compute(); d1Stats(); D1.reveal.animate();
+}
+
+/* ============================================================ */
+/* ================= 02  LEVEL REPULSION  ===================== */
+/* ============================================================ */
+const D2={N:24,beta:2,samples:26,nBins:38,xMax:3.2,
+  dens:new Float64Array(38),yMax:1.12,pSmall:0,pSmallTheory:0,canvas:null,reveal:null};
+
+function wignerP(beta,s){
+  if(beta===0) return Math.exp(-s);
+  if(beta===1) return (Math.PI/2)*s*Math.exp(-Math.PI*s*s/4);
+  return (32/(Math.PI*Math.PI))*s*s*Math.exp(-4*s*s/Math.PI);
+}
+function integrate(f,a,b,n){
+  n=n||200;
+  const h=(b-a)/n;
+  let s=f(a)+f(b);
+  for(let i=1;i<n;i++) s+=(i%2?4:2)*f(a+i*h);
+  return s*h/3;
+}
+function d2Compute(){
+  const N=D2.N,beta=D2.beta,S=D2.samples;
+  const sp=[];
+  if(beta===0){
+    for(let t=0;t<S;t++){
+      const vals=new Float64Array(N);
+      for(let i=0;i<N;i++) vals[i]=Math.random()*N;
+      vals.sort();
+      const ds=[];
+      let sum=0;
+      for(let i=1;i<N;i++){const d=vals[i]-vals[i-1];ds.push(d);sum+=d;}
+      const mean=sum/ds.length;
+      for(let i=0;i<ds.length;i++) sp.push(ds[i]/mean);
+    }
+  } else {
+    for(let t=0;t<S;t++){
+      const vals=beta===1?eigenGOE(N,false).vals:eigenGUE(N,false).vals;
+      const a=Math.floor(0.2*N), b=Math.floor(0.8*N);
+      const ds=[];
+      let sum=0;
+      for(let i=a+1;i<=b;i++){const d=vals[i]-vals[i-1];ds.push(d);sum+=d;}
+      const mean=sum/ds.length;
+      for(let i=0;i<ds.length;i++) sp.push(ds[i]/mean);
+    }
+  }
+  const nb=D2.nBins, lo=0, hi=D2.xMax;
+  const bins=new Float64Array(nb);
+  let small=0;
+  for(let i=0;i<sp.length;i++){
+    const s=sp[i];
+    if(s<0.2) small++;
+    if(s<lo||s>=hi) continue;
+    const idx=Math.floor((s-lo)/(hi-lo)*nb);
+    if(idx>=0&&idx<nb) bins[idx]++;
+  }
+  const bw=(hi-lo)/nb;
+  let mx=0;
+  for(let i=0;i<nb;i++){bins[i]/=(sp.length*bw);if(bins[i]>mx) mx=bins[i];}
+  D2.dens=bins;
+  D2.yMax=Math.max(1.12,mx*1.12);
+  D2.pSmall=sp.length>0?small/sp.length:0;
+  D2.pSmallTheory=integrate(function(s){return wignerP(beta,s);},0,0.2,120);
+  D2.nSpac=sp.length;
+}
+function d2Stats(){
+  setText('r2a',(D2.pSmall*100).toFixed(1)+'%');
+  setText('r2b',(D2.pSmallTheory*100).toFixed(1)+'%');
+}
+function d2Draw(e){
+  const c=D2.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:48,r:18,t:36,b:44};
+  const x0=pad.l,y0=pad.t,x1=W-pad.r,y1=H-pad.b;
+  const xmax=D2.xMax, ymax=D2.yMax;
+  function mx(s){return x0+s/xmax*(x1-x0);}
+  function my(v){return y1-v/ymax*(y1-y0);}
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.lineWidth=1;
+  /* y grid */
+  const ystep=0.5;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=ymax+1e-9;v+=ystep){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(v.toFixed(1),x0-10,py);
+  }
+  /* x ticks */
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let xt=0;xt<=3;xt++){
+    const px=mx(xt);
+    ctx.strokeStyle='rgba(255,255,255,0.09)';
+    ctx.beginPath(); ctx.moveTo(px,y1); ctx.lineTo(px,y0); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(xt),px,y1+10);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(x0,y1); ctx.lineTo(x1,y1); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+  /* bars */
+  let col='#a78bfa', colTop='#e9d5ff';
+  if(D2.beta===1){col='#22d3ee';colTop='#a5f3fc';}
+  else if(D2.beta===0){col='#fb7185';colTop='#fecdd3';}
+  const grad=ctx.createLinearGradient(0,y1,0,y0);
+  grad.addColorStop(0,rgba(col,0.24));
+  grad.addColorStop(0.55,rgba(col,0.68));
+  grad.addColorStop(1,rgba(colTop,0.96));
+  ctx.fillStyle=grad;
+  ctx.shadowColor=rgba(col,0.5); ctx.shadowBlur=16;
+  const bw=(x1-x0)/D2.nBins;
+  const gap=bw*0.16;
+  for(let i=0;i<D2.nBins;i++){
+    const val=D2.dens[i]*e;
+    if(val<=0) continue;
+    const px=x0+i*bw+gap*0.5;
+    const py=my(val);
+    ctx.fillRect(px,py,bw-gap,y1-py);
+  }
+  ctx.shadowBlur=0;
+  /* theory curve */
+  ctx.beginPath();
+  const steps=300;
+  for(let k=0;k<=steps;k++){
+    const s=xmax*k/steps;
+    const py=my(wignerP(D2.beta,s)*e);
+    const px=mx(s);
+    if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.6; ctx.lineJoin='round';
+  ctx.shadowColor=rgba('#fbbf24',0.65); ctx.shadowBlur=18;
+  ctx.stroke(); ctx.shadowBlur=0;
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  let name='GUE (β=2)';
+  if(D2.beta===1) name='GOE (β=1)';
+  else if(D2.beta===0) name='Poisson (unkorreliert)';
+  ctx.fillText(name+' · N = '+D2.N+' · ≈ '+D2.nSpac+' Lücken',x0,y0-13);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText(D2.beta===0?'e^(−s)':'Wigner-Vermutung',x1,y0-13);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText('normierte Level-Lücke   s = Δλ / ⟨Δλ⟩',(x0+x1)/2,H-8);
+}
+function initD2(){
+  D2.canvas=mkCanvas('c2');
+  D2.reveal=makeReveal(d2Draw);
+  RESIZERS.push(function(){D2.canvas.resize();D2.reveal.now();});
+  segCtl('seg2',function(v){D2.beta=+v;d2Compute();d2Stats();D2.reveal.animate();});
+  rangeCtl('n2',function(v){return String(v);},function(v){D2.N=v;d2Compute();d2Stats();D2.reveal.animate();},110);
+  rangeCtl('s2',function(v){return String(v);},function(v){D2.samples=v;d2Compute();d2Stats();D2.reveal.animate();},110);
+  document.getElementById('b2').addEventListener('click',function(){d2Compute();d2Stats();D2.reveal.animate();});
+  d2Compute(); d2Stats(); D2.reveal.animate();
+}
+
+/* ============================================================ */
+/* ================= 03  EIGENVECTORS  ======================== */
+/* ============================================================ */
+const D3={N:36,beta:1,sel:18,nBins:44,
+  sq:null,amp:null,vals:null,dens:new Float64Array(44),
+  lo:-3.5,hi:3.5,yMax:0.55,canvas:null,reveal:null};
+
+function heatColor(t){
+  const stops=[[0,[8,12,28]],[0.26,[42,22,86]],[0.52,[126,42,146]],[0.76,[240,90,122]],[1,[255,226,150]]];
+  let i=0;
+  while(i<stops.length-1 && t>stops[i+1][0]) i++;
+  const a=stops[i], b=stops[Math.min(i+1,stops.length-1)];
+  const f=(b[0]-a[0])>0?clamp((t-a[0])/(b[0]-a[0]),0,1):0;
+  const r=Math.round(a[1][0]+(b[1][0]-a[1][0])*f);
+  const g=Math.round(a[1][1]+(b[1][1]-a[1][1])*f);
+  const bl=Math.round(a[1][2]+(b[1][2]-a[1][2])*f);
+  return 'rgb('+r+','+g+','+bl+')';
+}
+function d3Compute(){
+  const N=D3.N, beta=D3.beta;
+  const sq=new Float64Array(N*N), amp=new Float64Array(N*N);
+  let vals;
+  if(beta===1){
+    const r=eigenGOE(N,true);
+    vals=r.vals;
+    for(let j=0;j<N;j++){
+      for(let i=0;i<N;i++){
+        const z=Math.sqrt(N)*r.vecs[i*N+j];
+        amp[j*N+i]=z;
+        sq[j*N+i]=z*z;
+      }
+    }
+  } else {
+    const r=eigenGUE(N,true);
+    vals=r.vals;
+    const n2=2*N;
+    for(let j=0;j<N;j++){
+      const col=2*j;
+      let norm=0;
+      for(let i=0;i<N;i++){
+        const u=r.vecs[i*n2+col], w=r.vecs[(i+N)*n2+col];
+        norm+=u*u+w*w;
+      }
+      const scale=norm>0?N/norm:0;
+      for(let i=0;i<N;i++){
+        const u=r.vecs[i*n2+col], w=r.vecs[(i+N)*n2+col];
+        const s=scale*(u*u+w*w);
+        sq[j*N+i]=s;
+        amp[j*N+i]=Math.sqrt(s);
+      }
+    }
+  }
+  D3.sq=sq; D3.amp=amp; D3.vals=vals;
+  D3.sel=Math.floor(N/2);
+  const k=document.getElementById('k3');
+  k.max=String(N-1); k.value=String(D3.sel);
+  k.style.setProperty('--p', (D3.sel/(N-1)*100).toFixed(1)+'%');
+  setText('k3v',String(D3.sel));
+  d3Hist();
+}
+function d3Hist(){
+  const N=D3.N, beta=D3.beta;
+  const lo=beta===1?-3.5:0, hi=3.5, nb=D3.nBins;
+  const bins=new Float64Array(nb);
+  const amp=D3.amp;
+  const total=N*N;
+  for(let t=0;t<total;t++){
+    const v=amp[t];
+    if(v<lo||v>hi) continue;
+    const idx=Math.floor((v-lo)/(hi-lo)*nb);
+    if(idx>=0&&idx<nb) bins[idx]++;
+  }
+  const bw=(hi-lo)/nb;
+  for(let i=0;i<nb;i++) bins[i]/=(total*bw);
+  D3.dens=bins; D3.lo=lo; D3.hi=hi;
+  D3.yMax=beta===1?0.55:0.98;
+  const sel=D3.sel;
+  let maxSq=0;
+  for(let i=0;i<N;i++){
+    const s=D3.sq[sel*N+i];
+    if(s>maxSq) maxSq=s;
+  }
+  setText('r3a',D3.vals[sel].toFixed(2));
+  setText('r3b',maxSq.toFixed(2));
+}
+function d3Draw(e){
+  const c=D3.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const N=D3.N;
+  const padB=34, padT=46;
+  const gap=W<560?24:42;
+  const S=Math.min(H-padT-padB-12, W*0.40);
+  const hx0=20;
+  const hy0=Math.round((H-S)/2)+4;
+  const cell=S/N;
+  /* heatmap */
+  for(let j=0;j<N;j++){
+    for(let i=0;i<N;i++){
+      const v=D3.sq[j*N+i];
+      const t=clamp(v/3.5,0,1);
+      ctx.fillStyle=heatColor(t);
+      ctx.fillRect(hx0+j*cell, hy0+i*cell, Math.ceil(cell)+0.5, Math.ceil(cell)+0.5);
+    }
+  }
+  /* selected column */
+  const sx=hx0+D3.sel*cell;
+  ctx.strokeStyle='rgba(255,255,255,0.95)';
+  ctx.lineWidth=2;
+  ctx.shadowColor=rgba('#f472b6',0.95); ctx.shadowBlur=16;
+  ctx.strokeRect(sx+0.5, hy0+0.5, cell-1, S-1);
+  ctx.shadowBlur=0;
+  /* triangle marker */
+  ctx.fillStyle='#f472b6';
+  ctx.beginPath();
+  ctx.moveTo(sx+cell/2, hy0+S+3);
+  ctx.lineTo(sx+cell/2-5, hy0+S+11);
+  ctx.lineTo(sx+cell/2+5, hy0+S+11);
+  ctx.closePath(); ctx.fill();
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle='rgba(244,114,182,0.95)';
+  ctx.fillText('Eigenzustand j = '+D3.sel, hx0+S/2, hy0+S+15);
+
+  /* histogram region */
+  const hxL=hx0+S+gap;
+  const hxR=W-20;
+  const hyT=50, hyB=H-42;
+  const hw=Math.max(40,hxR-hxL), hh=Math.max(40,hyB-hyT);
+  const lo=D3.lo, hi=D3.hi, ymax=D3.yMax;
+  function mx(v){return hxL+(v-lo)/(hi-lo)*hw;}
+  function my(val){return hyB-val/ymax*hh;}
+  /* grid + ticks */
+  ctx.lineWidth=1;
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  const ystep=D3.beta===1?0.25:0.25;
+  for(let v=0;v<=ymax+1e-9;v+=ystep){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(hxL,py); ctx.lineTo(hxR,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(v.toFixed(2),hxL-8,py);
+  }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  let xticks;
+  if(D3.beta===1) xticks=[-3,-2,-1,0,1,2,3];
+  else xticks=[0,1,2,3];
+  for(let ti=0;ti<xticks.length;ti++){
+    const xt=xticks[ti];
+    const px=mx(xt);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(px,hyB); ctx.lineTo(px,hyT); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(xt),px,hyB+9);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(hxL,hyB); ctx.lineTo(hxR,hyB); ctx.moveTo(hxL,hyT); ctx.lineTo(hxL,hyB); ctx.stroke();
+  /* bars */
+  const col=D3.beta===1?'#22d3ee':'#a78bfa';
+  const colTop=D3.beta===1?'#a5f3fc':'#e9d5ff';
+  const grad=ctx.createLinearGradient(0,hyB,0,hyT);
+  grad.addColorStop(0,rgba(col,0.22));
+  grad.addColorStop(0.55,rgba(col,0.66));
+  grad.addColorStop(1,rgba(colTop,0.96));
+  ctx.fillStyle=grad;
+  ctx.shadowColor=rgba(col,0.5); ctx.shadowBlur=14;
+  const bw=hw/D3.nBins;
+  const bGap=bw*0.16;
+  for(let i=0;i<D3.nBins;i++){
+    const val=D3.dens[i]*e;
+    if(val<=0) continue;
+    const px=hxL+i*bw+bGap*0.5;
+    const py=my(val);
+    ctx.fillRect(px,py,bw-bGap,hyB-py);
+  }
+  ctx.shadowBlur=0;
+  /* overlay pdf */
+  ctx.beginPath();
+  const steps=260;
+  for(let k=0;k<=steps;k++){
+    const v=lo+(hi-lo)*k/steps;
+    let pdf;
+    if(D3.beta===1) pdf=Math.exp(-v*v/2)/Math.sqrt(2*Math.PI);
+    else pdf=2*v*Math.exp(-v*v);
+    const px=mx(v), py=my(pdf*e);
+    if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.5; ctx.lineJoin='round';
+  ctx.shadowColor=rgba('#fbbf24',0.65); ctx.shadowBlur=16;
+  ctx.stroke(); ctx.shadowBlur=0;
+  /* rug for selected eigenstate */
+  ctx.strokeStyle='rgba(255,255,255,0.55)';
+  ctx.lineWidth=1;
+  for(let i=0;i<N;i++){
+    const v=D3.amp[D3.sel*N+i];
+    if(v<lo||v>hi) continue;
+    const px=mx(v);
+    ctx.beginPath(); ctx.moveTo(px,hyB); ctx.lineTo(px,hyB-8); ctx.stroke();
+  }
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  const ens=D3.beta===1?'GOE (β=1)':'GUE (β=2)';
+  ctx.fillText(ens+' · N = '+D3.N+' · Eigenvektor-Matrix  N·|v|²',hx0,24);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText(D3.beta===1?'Porter–Thomas: χ²₁  (Gauss)':'Porter–Thomas: Exp(1)  (Rayleigh)',hxR,24);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText(D3.beta===1?'√N · vᵢ  (reell)':'√N · |vᵢ|',(hxL+hxR)/2,H-8);
+}
+function initD3(){
+  D3.canvas=mkCanvas('c3');
+  D3.reveal=makeReveal(d3Draw);
+  RESIZERS.push(function(){D3.canvas.resize();D3.reveal.now();});
+  segCtl('seg3',function(v){D3.beta=+v;d3Compute();D3.reveal.animate();});
+  rangeCtl('n3',function(v){return String(v);},function(v){D3.N=v;d3Compute();D3.reveal.animate();},100);
+  rangeCtl('k3',function(v){return String(v);},function(v){D3.sel=Math.round(v);d3Hist();D3.reveal.animate();},0);
+  d3Compute(); D3.reveal.animate();
+}
+
+/* ============================================================ */
+/* ================= 04  TRACY-WIDOM  ========================= */
+/* ============================================================ */
+const D4={N:16,beta:1,target:160,count:0,nBins:36,lo:-5,hi:3,
+  bins:new Float64Array(36),sum:0,sumSq:0,token:0,raf:0,canvas:null};
+
+function d4AddSample(){
+  const N=D4.N,beta=D4.beta;
+  let lm;
+  if(beta===1) lm=eigenGOE(N,false).vals[N-1];
+  else lm=eigenGUE(N,false).vals[N-1];
+  const xi=(lm-2*Math.sqrt(N))*Math.pow(N,1/6);
+  const idx=Math.floor((xi-D4.lo)/(D4.hi-D4.lo)*D4.nBins);
+  if(idx>=0&&idx<D4.nBins) D4.bins[idx]++;
+  D4.count++; D4.sum+=xi; D4.sumSq+=xi*xi;
+}
+function d4UpdateStats(){
+  setText('r4a',D4.count+' / '+D4.target);
+  if(D4.count>0){
+    const mean=D4.sum/D4.count;
+    const varr=Math.max(0,D4.sumSq/D4.count-mean*mean);
+    setText('r4b',mean.toFixed(2));
+    setText('r4c',Math.sqrt(varr).toFixed(2));
+  } else {
+    setText('r4b','–'); setText('r4c','–');
+  }
+  setText('r4d',D4.beta===1?'−1.21':'−1.77');
+}
+function d4Reset(){
+  if(D4.raf){cancelAnimationFrame(D4.raf);D4.raf=0;}
+  D4.token++;
+  D4.count=0; D4.sum=0; D4.sumSq=0; D4.bins=new Float64Array(D4.nBins);
+  const my=D4.token;
+  d4UpdateStats(); d4Draw(1);
+  function step(){
+    if(my!==D4.token) return;
+    const N=D4.N;
+    let per;
+    if(D4.beta===2) per=N<=20?5:(N<=26?3:2);
+    else per=N<=20?10:(N<=26?6:4);
+    for(let k=0;k<per && D4.count<D4.target;k++) d4AddSample();
+    d4UpdateStats();
+    d4Draw(1);
+    if(D4.count<D4.target) D4.raf=requestAnimationFrame(step);
+    else D4.raf=0;
+  }
+  D4.raf=requestAnimationFrame(step);
+}
+function d4Draw(e){
+  const c=D4.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:48,r:18,t:38,b:46};
+  const x0=pad.l,y0=pad.t,x1=W-pad.r,y1=H-pad.b;
+  const lo=D4.lo, hi=D4.hi, ymax=1.15;
+  function mx(v){return x0+(v-lo)/(hi-lo)*(x1-x0);}
+  function my(val){return y1-val/ymax*(y1-y0);}
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.lineWidth=1;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=1.09;v+=0.3){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(v.toFixed(1),x0-10,py);
+  }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let xt=-4;xt<=2;xt++){
+    const px=mx(xt);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(px,y1); ctx.lineTo(px,y0); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(xt),px,y1+10);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(x0,y1); ctx.lineTo(x1,y1); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+  /* bars */
+  const grad=ctx.createLinearGradient(0,y1,0,y0);
+  grad.addColorStop(0,rgba('#fbbf24',0.22));
+  grad.addColorStop(0.55,rgba('#fbbf24',0.66));
+  grad.addColorStop(1,rgba('#a78bfa',0.96));
+  ctx.fillStyle=grad;
+  ctx.shadowColor=rgba('#fbbf24',0.5); ctx.shadowBlur=15;
+  const bw=(x1-x0)/D4.nBins;
+  const gap=bw*0.16;
+  const denom=D4.count>0?D4.count*((hi-lo)/D4.nBins):1;
+  for(let i=0;i<D4.nBins;i++){
+    const val=(D4.bins[i]/denom)*e;
+    if(val<=0) continue;
+    const px=x0+i*bw+gap*0.5;
+    const py=my(val);
+    ctx.fillRect(px,py,bw-gap,y1-py);
+  }
+  ctx.shadowBlur=0;
+  /* theory mean */
+  const tm=D4.beta===1?-1.2065:-1.7711;
+  const tpx=mx(tm);
+  ctx.save();
+  ctx.setLineDash([6,6]);
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(tpx,y0); ctx.lineTo(tpx,y1); ctx.stroke();
+  ctx.restore();
+  /* running mean */
+  if(D4.count>3){
+    const mean=D4.sum/D4.count;
+    const mpx=mx(mean);
+    ctx.strokeStyle='#f472b6'; ctx.lineWidth=2;
+    ctx.shadowColor=rgba('#f472b6',0.7); ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.moveTo(mpx,y0); ctx.lineTo(mpx,y1); ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  const ens=D4.beta===1?'GOE (β=1)':'GUE (β=2)';
+  ctx.fillText(ens+' · N = '+D4.N+' · '+D4.count+'/'+D4.target+' Proben',x0,y0-14);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText('TW'+D4.beta+' · ⟨ξ⟩ = '+(D4.beta===1?'−1.21':'−1.77'),x1,y0-14);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText('ξ = (λ_max − 2√N) · N^(1/6)',(x0+x1)/2,H-8);
+}
+function initD4(){
+  D4.canvas=mkCanvas('c4');
+  RESIZERS.push(function(){D4.canvas.resize();d4Draw(1);});
+  segCtl('seg4',function(v){D4.beta=+v;d4Reset();});
+  rangeCtl('n4',function(v){return String(v);},function(v){D4.N=v;d4Reset();},140);
+  document.getElementById('b4').addEventListener('click',d4Reset);
+  d4Reset();
+}
+
+/* ============================================================ */
+/* ================= 05  SPECTRAL RIGIDITY  =================== */
+/* ============================================================ */
+const D5={beta:2,N:36,samples:12,Lmax:12,rm:null,poi:null,canvas:null,reveal:null};
+
+function semiCdf(y){
+  y=clamp(y,-2,2);
+  return (y*Math.sqrt(4-y*y))/(4*Math.PI)+Math.asin(y/2)/Math.PI+0.5;
+}
+function unfoldedLevels(vals,N){
+  const x=new Float64Array(vals.length);
+  const inv=1/Math.sqrt(N);
+  for(let i=0;i<vals.length;i++) x[i]=N*semiCdf(vals[i]*inv);
+  x.sort();
+  return x;
+}
+function lowerBound(xs,val){
+  let lo=0,hi=xs.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(xs[m]<val) lo=m+1;else hi=m;}
+  return lo;
+}
+function upperBound(xs,val){
+  let lo=0,hi=xs.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(xs[m]<=val) lo=m+1;else hi=m;}
+  return lo;
+}
+function numberVar(seqs,Lmax,N){
+  const out=new Float64Array(Lmax);
+  for(let L=1;L<=Lmax;L++){
+    let sum=0,sumSq=0,cnt=0;
+    for(let s=0;s<seqs.length;s++){
+      const xs=seqs[s];
+      for(let start=0.25;start<=N-L-0.25;start+=0.25){
+        const c=upperBound(xs,start+L)-lowerBound(xs,start);
+        sum+=c; sumSq+=c*c; cnt++;
+      }
+    }
+    if(cnt>0){
+      const mean=sum/cnt;
+      out[L-1]=Math.max(0,sumSq/cnt-mean*mean);
+    }
+  }
+  return out;
+}
+function d5Compute(){
+  const N=D5.N,S=D5.samples,Lmax=D5.Lmax;
+  const rmSeq=[];
+  for(let t=0;t<S;t++){
+    let vals;
+    if(D5.beta===1) vals=eigenGOE(N,false).vals;
+    else vals=eigenGUE(N,false).vals;
+    rmSeq.push(unfoldedLevels(vals,N));
+  }
+  D5.rm=numberVar(rmSeq,Lmax,N);
+  const poi=new Float64Array(Lmax);
+  for(let L=1;L<=Lmax;L++) poi[L-1]=L*(1-L/N);
+  D5.poi=poi;
+}
+function d5Stats(){
+  if(!D5.rm) return;
+  setText('r5a',D5.rm[D5.Lmax-1].toFixed(2));
+  setText('r5b',D5.poi[D5.Lmax-1].toFixed(2));
+}
+function d5Draw(e){
+  const c=D5.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:54,r:22,t:40,b:48};
+  const x0=pad.l,y0=pad.t,x1=W-pad.r,y1=H-pad.b;
+  const Lmax=D5.Lmax;
+  const ymax=Lmax*1.08;
+  function mx(L){return x0+L/Lmax*(x1-x0);}
+  function my(v){return y1-v/ymax*(y1-y0);}
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.lineWidth=1;
+  const step=Math.max(1,Math.round(Lmax/4));
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=Lmax+1e-9;v+=step){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(v),x0-10,py);
+  }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let l=0;l<=Lmax;l+=step){
+    const px=mx(l);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(px,y1); ctx.lineTo(px,y0); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(l),px,y1+10);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(x0,y1); ctx.lineTo(x1,y1); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+
+  /* curves */
+  function curve(arr,color,glow){
+    ctx.beginPath();
+    ctx.moveTo(mx(0),my(0));
+    for(let L=1;L<=Lmax;L++){
+      const px=mx(L), py=my(arr[L-1]*e);
+      ctx.lineTo(px,py);
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=2.7; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.shadowColor=rgba(glow,0.6); ctx.shadowBlur=16;
+    ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle=color;
+    for(let L=1;L<=Lmax;L++){
+      ctx.beginPath();
+      ctx.arc(mx(L),my(arr[L-1]*e),3.1,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  const rmCol=D5.beta===1?'#22d3ee':'#a78bfa';
+  curve(D5.poi,'#fb7185','#fb7185');
+  curve(D5.rm,rmCol,rmCol);
+
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  const ens=D5.beta===1?'GOE (β=1)':'GUE (β=2)';
+  ctx.fillText(ens+' · N = '+D5.N+' · '+D5.samples+'× entfaltet',x0,y0-14);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText('Σ²(L) = Var(#Level im Fenster)',x1,y0-14);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText('Fensterlänge  L',(x0+x1)/2,H-8);
+  ctx.save();
+  ctx.translate(14,(y0+y1)/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('Anzahlvarianz  Σ²(L)',0,0);
+  ctx.restore();
+}
+function initD5(){
+  D5.canvas=mkCanvas('c5');
+  D5.reveal=makeReveal(d5Draw);
+  RESIZERS.push(function(){D5.canvas.resize();D5.reveal.now();});
+  segCtl('seg5',function(v){D5.beta=+v;d5Compute();d5Stats();D5.reveal.animate();});
+  document.getElementById('b5').addEventListener('click',function(){d5Compute();d5Stats();D5.reveal.animate();});
+  d5Compute(); d5Stats(); D5.reveal.animate();
+}
+
+/* ============================================================ */
+/* ================= 06  MARCHENKO-PASTUR  ==================== */
+/* ============================================================ */
+const D6={N:48,c:0.5,samples:5,nBins:56,
+  dens:new Float64Array(56),lo:0,hi:4,yMax:1,a:0,b:4,cActual:0.5,M:96,xMax:4,
+  canvas:null,reveal:null};
+
+function mpDensity(x,c){
+  if(c>1) return 0;
+  const a=(1-Math.sqrt(c))*(1-Math.sqrt(c));
+  const b=(1+Math.sqrt(c))*(1+Math.sqrt(c));
+  if(x<=a||x>=b) return 0;
+  return Math.sqrt((b-x)*(x-a))/(2*Math.PI*c*x);
+}
+function d6Compute(){
+  const N=D6.N, c=D6.c, S=D6.samples;
+  const M=Math.max(N,Math.round(N/c));
+  const cc=N/M;
+  D6.cActual=cc; D6.M=M;
+  const a=(1-Math.sqrt(cc))*(1-Math.sqrt(cc));
+  const b=(1+Math.sqrt(cc))*(1+Math.sqrt(cc));
+  D6.a=a; D6.b=b;
+  const lo=0, hi=b*1.08+0.06, nb=D6.nBins;
+  const bins=new Float64Array(nb);
+  for(let t=0;t<S;t++){
+    const A=new Float64Array(N*M);
+    for(let i=0;i<N*M;i++) A[i]=randn();
+    const W=new Float64Array(N*N);
+    for(let i=0;i<N;i++){
+      const ri=i*M;
+      for(let j=i;j<N;j++){
+        const rj=j*M;
+        let s=0;
+        for(let k=0;k<M;k++) s+=A[ri+k]*A[rj+k];
+        s/=M;
+        W[i*N+j]=s; W[j*N+i]=s;
+      }
+    }
+    const vals=jacobiSym(N,W,false).vals;
+    for(let k=0;k<N;k++){
+      const x=vals[k];
+      if(x<lo||x>=hi) continue;
+      const idx=Math.floor((x-lo)/(hi-lo)*nb);
+      if(idx>=0&&idx<nb) bins[idx]++;
+    }
+  }
+  const bw=(hi-lo)/nb;
+  const denom=S*N*bw;
+  let mx=0;
+  for(let i=0;i<nb;i++){bins[i]/=denom;if(bins[i]>mx) mx=bins[i];}
+  /* theoretical peak */
+  let cmax=0;
+  for(let k=0;k<=400;k++){
+    const x=a+(b-a)*k/400;
+    const v=mpDensity(x,cc);
+    if(v>cmax) cmax=v;
+  }
+  D6.dens=bins; D6.lo=lo; D6.hi=hi; D6.xMax=hi;
+  D6.yMax=Math.max(0.6,mx*1.12,cmax*1.14);
+  setText('r6a',a.toFixed(2));
+  setText('r6b',b.toFixed(2));
+}
+function d6Draw(e){
+  const c=D6.canvas, ctx=c.ctx, W=c.W, H=c.H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:50,r:18,t:38,b:46};
+  const x0=pad.l,y0=pad.t,x1=W-pad.r,y1=H-pad.b;
+  const lo=D6.lo, hi=D6.xMax, ymax=D6.yMax;
+  function mx(x){return x0+(x-lo)/(hi-lo)*(x1-x0);}
+  function my(v){return y1-v/ymax*(y1-y0);}
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.lineWidth=1;
+  /* y grid */
+  const ystep=ymax>2.5?1:(ymax>1.2?0.5:0.25);
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=ymax+1e-9;v+=ystep){
+    const py=my(v);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(v.toFixed(v<1?2:1),x0-10,py);
+  }
+  /* x ticks */
+  const xstep=hi>3.4?1:(hi>1.8?0.5:0.25);
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let xt=0;xt<=hi+1e-9;xt+=xstep){
+    const px=mx(xt);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(px,y1); ctx.lineTo(px,y0); ctx.stroke();
+    ctx.fillStyle='rgba(150,162,185,0.9)';
+    ctx.fillText(String(Math.round(xt*100)/100),px,y1+10);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(x0,y1); ctx.lineTo(x1,y1); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+  /* support band */
+  if(D6.a>lo){
+    ctx.fillStyle='rgba(52,211,153,0.045)';
+    ctx.fillRect(mx(D6.a),y0,mx(D6.b)-mx(D6.a),y1-y0);
+  }
+  /* bars */
+  const grad=ctx.createLinearGradient(0,y1,0,y0);
+  grad.addColorStop(0,rgba('#34d399',0.22));
+  grad.addColorStop(0.55,rgba('#34d399',0.66));
+  grad.addColorStop(1,rgba('#22d3ee',0.96));
+  ctx.fillStyle=grad;
+  ctx.shadowColor=rgba('#34d399',0.5); ctx.shadowBlur=15;
+  const bw=(x1-x0)/D6.nBins;
+  const gap=bw*0.16;
+  for(let i=0;i<D6.nBins;i++){
+    const val=D6.dens[i]*e;
+    if(val<=0) continue;
+    const px=x0+i*bw+gap*0.5;
+    const py=my(val);
+    ctx.fillRect(px,py,bw-gap,y1-py);
+  }
+  ctx.shadowBlur=0;
+  /* MP curve */
+  ctx.beginPath();
+  const steps=300;
+  const a=D6.a, b=D6.b;
+  for(let k=0;k<=steps;k++){
+    const x=a+(b-a)*k/steps;
+    const v=mpDensity(x,D6.cActual);
+    const px=mx(x), py=my(v*e);
+    if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.6; ctx.lineJoin='round';
+  ctx.shadowColor=rgba('#fbbf24',0.65); ctx.shadowBlur=17;
+  ctx.stroke(); ctx.shadowBlur=0;
+  /* edge markers */
+  ctx.save();
+  ctx.setLineDash([5,6]);
+  ctx.strokeStyle='rgba(52,211,153,0.55)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(mx(a),y0); ctx.lineTo(mx(a),y1); ctx.moveTo(mx(b),y0); ctx.lineTo(mx(b),y1); ctx.stroke();
+  ctx.restore();
+  /* labels */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='12px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillStyle='rgba(203,213,225,0.88)';
+  ctx.fillText('Wishart  A Aᵀ/M · N = '+D6.N+' · M = '+D6.M+' · c = '+D6.cActual.toFixed(2),x0,y0-14);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(251,191,36,0.92)';
+  ctx.fillText('Marchenko–Pastur',x1,y0-14);
+  ctx.textAlign='center'; ctx.fillStyle='rgba(150,162,185,0.9)';
+  ctx.font='11px "JetBrains Mono",ui-monospace,monospace';
+  ctx.fillText('Eigenwert  x  (von  W = A Aᵀ / M)',(x0+x1)/2,H-8);
+}
+function initD6(){
+  D6.canvas=mkCanvas('c6');
+  D6.reveal=makeReveal(d6Draw);
+  RESIZERS.push(function(){D6.canvas.resize();D6.reveal.now();});
+  rangeCtl('c6',function(v){return (+v).toFixed(2);},function(v){D6.c=v;d6Compute();D6.reveal.animate();},110);
+  rangeCtl('n6',function(v){return String(v);},function(v){D6.N=v;d6Compute();D6.reveal.animate();},110);
+  document.getElementById('b6').addEventListener('click',function(){d6Compute();D6.reveal.animate();});
+  d6Compute(); D6.reveal.animate();
+}
+
+/* ============================================================ */
+/* ================= BOOT / LAZY INIT  ======================== */
+/* ============================================================ */
+const registry=[
+  {id:'d1',init:initD1},
+  {id:'d2',init:initD2},
+  {id:'d3',init:initD3},
+  {id:'d4',init:initD4},
+  {id:'d5',init:initD5},
+  {id:'d6',init:initD6}
+];
+function bootDemo(entry){
+  if(entry.inited) return;
+  entry.inited=true;
+  try{ entry.init(); }
+  catch(err){ console.error('RMT demo init failed:',entry.id,err); }
+}
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      const entry=registry.find(function(r){return r.id===en.target.id;});
+      if(entry){ bootDemo(entry); io.unobserve(en.target); }
+    });
+  },{rootMargin:'420px 0px'});
+  registry.forEach(function(r){
+    const el=document.getElementById(r.id);
+    if(el) io.observe(el);
+  });
+} else {
+  registry.forEach(bootDemo);
+}
+
+/* resize redraw */
+let resizeTimer=null;
+window.addEventListener('resize',function(){
+  if(resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    for(let i=0;i<RESIZERS.length;i++){
+      try{ RESIZERS[i](); }catch(err){}
+    }
+  },150);
+});
+
+initHero();
+
+})();
+</script>
+</body>
+</html>
