@@ -2,7 +2,7 @@
 
 // Bump this whenever the cache layout or a stable-URL index changes. The
 // activate handler deletes every asanai-blog-* cache with another version.
-const CACHE_VERSION = "2";
+const CACHE_VERSION = "3";
 const SHELL_CACHE = "asanai-blog-shell-v" + CACHE_VERSION;
 const PAGES_CACHE = "asanai-blog-pages-v" + CACHE_VERSION;
 const ASSETS_CACHE = "asanai-blog-assets-v" + CACHE_VERSION;

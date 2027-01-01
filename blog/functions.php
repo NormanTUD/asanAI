@@ -192,6 +192,20 @@ function incl($headline, $base_name) {
 	include($php_file);
 }
 
+function print_citation_icon_guard(): void {
+	static $printed = false;
+	if ($printed) {
+		return;
+	}
+	$printed = true;
+	print("<style id='mn-citation-icon-guard'>"
+		. "#contents .external_link_icon{display:inline-flex!important;width:.72em!important;height:.72em!important;max-width:.72em!important;max-height:.72em!important;overflow:hidden!important;vertical-align:-.06em!important;margin-left:.2rem!important;}"
+		. "#contents .external_link_icon svg{display:block!important;width:.72em!important;height:.72em!important;max-width:.72em!important;max-height:.72em!important;}"
+		. "#contents .bibtexify_auto_link_icon{display:inline!important;white-space:nowrap!important;text-decoration:none!important;}"
+		. ".cite-tail{white-space:nowrap!important;}"
+		. "</style>\n");
+}
+
 function print_critical_boot_css(): void {
 	static $printed = false;
 	if ($printed) {
@@ -227,6 +241,7 @@ function load_base_js ($defer = false) {
 	js("effects", null, $defer);
 	css("prism-tomorrow.min.css");
 	css("style");
+	print_citation_icon_guard();
 	print_font_override();
 	js("view_transitions", null, false);
 	js("echarts.min", null, $defer);
@@ -289,6 +304,48 @@ function load_base_js ($defer = false) {
 		let _windowLoaded = false;
 		let _postLoadDone = false;
 
+		window.__mnTidyCitationIcons = function () {
+			var icons = document.querySelectorAll('.bibtexify_auto_link_icon');
+			for (var i = 0; i < icons.length; i++) {
+				var icon = icons[i];
+				var box = icon.querySelector('.external_link_icon');
+				var svg = icon.querySelector('svg');
+				if (box) {
+					box.style.setProperty('display', 'inline-flex', 'important');
+					box.style.setProperty('width', '0.72em', 'important');
+					box.style.setProperty('height', '0.72em', 'important');
+					box.style.setProperty('max-width', '0.72em', 'important');
+					box.style.setProperty('max-height', '0.72em', 'important');
+					box.style.setProperty('overflow', 'hidden', 'important');
+					box.style.setProperty('vertical-align', '-0.06em', 'important');
+					box.style.setProperty('margin-left', '0.2rem', 'important');
+				}
+				if (svg) {
+					svg.setAttribute('width', '13');
+					svg.setAttribute('height', '13');
+					svg.style.setProperty('display', 'block', 'important');
+					svg.style.setProperty('width', '0.72em', 'important');
+					svg.style.setProperty('height', '0.72em', 'important');
+					svg.style.setProperty('max-width', '0.72em', 'important');
+					svg.style.setProperty('max-height', '0.72em', 'important');
+				}
+				if (icon.parentElement && !icon.parentElement.classList.contains('cite-tail')
+					&& icon.previousSibling && icon.previousSibling.nodeType === 3) {
+					var prev = icon.previousSibling;
+					var m = /^(.*?)(\S+)\s*$/.exec(prev.nodeValue);
+					if (m && !/[<>]/.test(m[2])) {
+						prev.nodeValue = m[1];
+						var tail = document.createElement('span');
+						tail.className = 'cite-tail';
+						tail.style.whiteSpace = 'nowrap';
+						tail.appendChild(document.createTextNode(m[2]));
+						icon.parentNode.insertBefore(tail, icon);
+						tail.appendChild(icon);
+					}
+				}
+			}
+		};
+
 		async function runPostLoad() {
 			// Only run when BOTH conditions are met, and only once
 			if (!_modulesLoaded || !_windowLoaded || _postLoadDone) return;
@@ -321,6 +378,21 @@ function load_base_js ($defer = false) {
 				}
 				postLoadInit();
 				make_external_a_href_target_blank();
+				window.__mnTidyCitationIcons();
+				setTimeout(window.__mnTidyCitationIcons, 0);
+				if (!window.__mnCitationIconObserver && document.getElementById('contents') && window.MutationObserver) {
+					var citationTarget = document.getElementById('contents');
+					var citationPending = false;
+					window.__mnCitationIconObserver = new MutationObserver(function () {
+						if (citationPending) return;
+						citationPending = true;
+						window.requestAnimationFrame(function () {
+							citationPending = false;
+							window.__mnTidyCitationIcons();
+						});
+					});
+					window.__mnCitationIconObserver.observe(citationTarget, { childList: true, subtree: true });
+				}
 				// Keep the loader on screen until EVERY face the page
 				// can use has actually arrived. The browser defers font
 				// downloads for text outside the viewport, so the drop
@@ -350,6 +422,7 @@ function load_base_js ($defer = false) {
 			// rewritten the .md innerHTML should hook in here, since the
 			// canvas/element references they captured on DOMContentLoaded
 			// point to detached nodes by now.
+			window.__mnTidyCitationIcons();
 			window.dispatchEvent(new CustomEvent('blogPostLoadComplete'));
 		}
 
