@@ -218,6 +218,7 @@ kbd{
 }
 .btn-small svg{width:13px; height:13px; color:var(--amber);}
 .btn-small:hover{border-color:rgba(255,200,87,.5); background:rgba(255,200,87,.1); transform:translateY(-1px);}
+.btn-small[hidden]{display:none;}
 
 /* ---------- sound layout ---------- */
 .sound-grid,.form-grid{
@@ -458,6 +459,15 @@ input[type="range"]::-moz-range-thumb{width:12px; height:12px; border-radius:50%
 #sheafState.is-glued i{background:var(--mint); box-shadow:0 0 10px var(--mint);}
 
 .vr-controls{flex:none; display:flex; flex-direction:column; gap:8px; padding:13px 15px 13px; border-radius:24px; border-color:rgba(155,255,227,.14);}
+.vr-audio{flex:none; padding:11px 14px 12px; border-radius:20px; border-color:rgba(155,255,227,.12);}
+.audio-row{display:flex; align-items:center; gap:11px; margin-top:9px;}
+.vr-audio .play-btn{width:38px; height:38px;}
+.vr-audio .play-btn svg{width:16px; height:16px;}
+.vr-audio .play-btn.is-ready:not(.is-playing)::after{inset:-4px;}
+.audio-mid{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px;}
+.audio-mid input[type="range"]{width:100%;}
+.audio-times{display:flex; align-items:baseline; gap:5px; font-family:var(--font-mono); font-size:9px; color:var(--dim); white-space:nowrap;}
+.audio-times span:first-child{font-size:11px; color:var(--ink); letter-spacing:.02em;}
 .eps-row{display:flex; align-items:baseline; gap:8px; margin-top:0;}
 .eps-symbol{font-family:var(--font-display); font-style:italic; font-size:27px; line-height:1; color:var(--mint);}
 .eps-row strong{font-family:var(--font-display); font-weight:400; font-size:clamp(2.35rem,2.9vw,2.8rem); line-height:.88; letter-spacing:-.01em; color:var(--ink); font-variant-numeric:tabular-nums;}
@@ -572,6 +582,7 @@ input[type="range"]::-moz-range-thumb{width:12px; height:12px; border-radius:50%
   .sound-side{display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:11px;}
   .form-side{display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:11px;}
   .now-card{grid-column:1/-1;}
+  .vr-audio{grid-column:1/-1;}
   .vr-controls{grid-column:1/-1;}
   .drop-zone{grid-column:1/-1;}
   .transport{flex-wrap:wrap; row-gap:6px;}
@@ -619,6 +630,7 @@ input[type="range"]::-moz-range-thumb{width:12px; height:12px; border-radius:50%
   .volume input[type="range"]{width:50px;}
   .sound-side,.form-side{grid-template-columns:1fr; gap:10px;}
   .now-card{grid-column:auto;}
+  .vr-audio{grid-column:auto;}
   .vr-controls{grid-column:auto;}
   .drop-zone{grid-column:auto;}
   #nowTimeBig{font-size:2.4rem;}
@@ -788,6 +800,7 @@ input[type="range"]::-moz-range-thumb{width:12px; height:12px; border-radius:50%
             <span id="trackMeta">Demo-Komposition · 0:31</span>
           </div>
           <button class="btn-small" id="uploadBtnHero" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M5 15v4a1 1 0 001 1h12a1 1 0 001-1v-4"/></svg>MP3 öffnen</button>
+          <button class="btn-small" id="demoBtn" type="button" aria-label="Demo-Komposition laden" title="Demo-Komposition laden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1112 20"/></svg>Demo</button>
         </div>
       </header>
 
@@ -897,13 +910,27 @@ input[type="range"]::-moz-range-thumb{width:12px; height:12px; border-radius:50%
         </section>
 
         <aside class="form-side side">
-          <section class="vr-controls glass reveal" style="--d:.2s">
+          <section class="vr-audio glass reveal" style="--d:.18s">
+            <div class="now-top"><span class="card-label"><span class="live-dot"></span>Gleiches Audio</span><span class="state-pill" id="vrAudioState"><i></i><span id="vrAudioStateText">bereit</span></span></div>
+            <div class="audio-row">
+              <button class="play-btn" id="vrAudioPlay" type="button" aria-label="Abspielen" title="Abspielen / Pause (Leertaste)">
+                <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 001.52.85l11.1-6.8a1 1 0 000-1.7L9.52 4.35A1 1 0 008 5.2z" fill="currentColor"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>
+              </button>
+              <div class="audio-mid">
+                <input id="vrAudioSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Abspielposition">
+                <div class="audio-times"><span id="vrAudioTime">0:00.0</span><span id="vrAudioTotal">/ 0:31</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="vr-controls glass reveal" style="--d:.22s">
             <div class="now-top"><span class="card-label"><span class="live-dot"></span>Filtration</span><span class="state-pill" id="vrState"><i></i><span id="vrStateText">bereit</span></span></div>
             <div class="eps-row"><span class="eps-symbol">ε</span><strong id="epsValue">0,060</strong><span class="eps-sub">Durchmesser</span></div>
             <label class="sr-only" for="epsRange">Epsilon</label>
             <input id="epsRange" type="range" min="0.02" max="0.14" step="0.002" value="0.06" aria-label="Epsilon – Verbindungsradius">
             <div class="range-ends"><span id="epsMinLabel">0,020 · nur Punkte</span><span id="epsMaxLabel">0,140 · dicht</span></div>
-            <button class="btn btn-wide" id="vrPlay" type="button"><span class="play-ico">▶</span><span id="vrPlayText">Filtration abspielen</span></button>
+            <button class="btn btn-wide" id="vrPlay" type="button" title="Filtration abspielen (P)"><span class="play-ico">▶</span><span id="vrPlayText">Filtration abspielen</span></button>
             <div class="weave-toggle segmented" role="group" aria-label="Ansicht im Form-Modus">
               <button class="is-active" data-view="global" type="button">Ganze Form</button>
               <button data-view="local" type="button"><span aria-hidden="true">✦</span> Lokal weben</button>
@@ -1012,7 +1039,7 @@ const nowNoteEl = $('nowNote'), nowHzEl = $('nowHz'), nowDbEl = $('nowDb'), ener
 const analysisMetaEl = $('analysisMeta');
 const scanOverlay = $('scanOverlay'), scanKicker = $('scanKicker'), scanTitle = $('scanTitle'), scanFill = $('scanFill'), scanMeta = $('scanMeta'), scanPct = $('scanPct');
 const fileInput = $('fileInput'), toastEl = $('toast'), dropOverlay = $('dropOverlay');
-const volumeRange = $('volumeRange');
+const volumeRange = $('volumeRange'), demoBtn = $('demoBtn');
 const miniValues = new Float32Array(44);
 
 let activeMode = 'sound';
@@ -1615,6 +1642,7 @@ function refreshTransport() {
     playStateEl.className = 'state-pill ' + cls;
     playStateText.textContent = txt;
   }
+  if (typeof updateFormAudio === 'function') updateFormAudio(currentTime());
 }
 function setCached(key, el, value, prop) {
   if (cachedUI[key] === value) return;
@@ -1639,7 +1667,7 @@ function updateSoundDom(t) {
   setCached('db', nowDbEl, isFinite(db) && db > -80 ? fmt(db, 0) + ' dB' : '– dB');
 }
 function soundFrame(now, dt) {
-  if (!A.ready) return;
+  if (!A.mono) return;
   const t = currentTime();
   drawSpecOverlay(now, dt);
   drawWaveOverlay(now, dt);
@@ -1651,7 +1679,7 @@ function onLeaveSound() {
   if (scrub) {
     const was = scrub.was;
     scrub = null;
-    if (was) pause();
+    if (was) play();
   }
 }
 
@@ -1822,6 +1850,7 @@ function startNewTrack(track) {
   renderWaveBase();
   $('trackTitle').textContent = track.title;
   $('trackMeta').textContent = track.meta;
+  if (demoBtn) demoBtn.hidden = track.source !== 'file';
   timeTotalEl.textContent = fmtTime(A.duration, false);
   nowTotalEl.textContent = fmtTime(A.duration, false);
   hoverReadout.textContent = 'Klick oder ziehe, um zu springen';
@@ -2105,6 +2134,7 @@ async function handleFile(file) {
   if (!extOk && !typeOk) { showToast('Bitte eine Audiodatei wählen – MP3, WAV, OGG, M4A oder FLAC.'); return; }
   if (file.size > 140 * 1024 * 1024) { showToast('Die Datei ist zu groß für die lokale Analyse (max. ca. 140 MB).'); return; }
   if (player.playing) pause();
+  const wasAnalyzing = analysis.active;
   showScan('Lokale Datei', 'Audio wird im Browser dekodiert …', true);
   try {
     const arr = await file.arrayBuffer();
@@ -2116,9 +2146,14 @@ async function handleFile(file) {
     const clean = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Lokaler Song';
     const meta = `${fmtTime(buf.duration, false)} · ${(buf.sampleRate / 1000).toFixed(1).replace('.', ',')} kHz · ${(file.size / 1048576).toFixed(1).replace('.', ',')} MB`;
     const ok = startNewTrack({ title: clean, meta, samples, sampleRate: buf.sampleRate, duration: buf.duration, buffer: buf, source: 'file' });
-    if (!ok) { hideScan(); refreshTransport(); }
+    if (!ok) {
+      if (wasAnalyzing && analysis.active) { showScan('Spektralanalyse', 'Frequenzen werden zerlegt …', false); setScanProgress(A.frames / A.totalFrames, A.frames); }
+      else hideScan();
+      refreshTransport();
+    }
   } catch (err) {
-    hideScan();
+    if (wasAnalyzing && analysis.active) { showScan('Spektralanalyse', 'Frequenzen werden zerlegt …', false); setScanProgress(A.frames / A.totalFrames, A.frames); }
+    else hideScan();
     refreshTransport();
     showToast('Konnte die Datei nicht dekodieren. Bitte MP3, WAV, OGG, M4A oder FLAC versuchen.');
   }
@@ -2283,6 +2318,7 @@ function bindSoundControls() {
   playBtn.addEventListener('click', togglePlay);
   backBtn.addEventListener('click', () => seek(currentTime() - 5));
   fwdBtn.addEventListener('click', () => seek(currentTime() + 5));
+  if (demoBtn) demoBtn.addEventListener('click', () => startNewTrack(buildDemoTrack()));
   volumeRange.addEventListener('input', () => {
     player.volume = parseFloat(volumeRange.value);
     paintRange(volumeRange);
@@ -2311,7 +2347,9 @@ const epsMinLabel = $('epsMinLabel'), epsMaxLabel = $('epsMaxLabel');
 const vrPlay = $('vrPlay'), vrPlayText = $('vrPlayText'), vrPlayIco = vrPlay.querySelector('.play-ico');
 const vrStateEl = $('vrState'), vrStateText = $('vrStateText');
 const vrChip = $('vrChip'), vrHint = $('vrHint'), vrReadout = $('vrReadout'), vrTooltip = $('vrTooltip');
-const weaveCta = $('weaveCta');
+const vrNoteEl = $('vrNote'), weaveCta = $('weaveCta');
+const vrAudioPlay = $('vrAudioPlay'), vrAudioSeek = $('vrAudioSeek'), vrAudioTime = $('vrAudioTime'), vrAudioTotal = $('vrAudioTotal');
+const vrAudioState = $('vrAudioState'), vrAudioStateText = $('vrAudioStateText');
 const viewBtns = Array.from(document.querySelectorAll('[data-view]'));
 const densityBtns = Array.from(document.querySelectorAll('[data-density]'));
 const statEls = [$('statVal1'), $('statVal2'), $('statVal3')];
@@ -2332,7 +2370,8 @@ const VR = {
   glued: false, glueMix: 0,
   playing: false, playFrom: 0, playStart: 0, weaveClock: 0,
   stats: { edges: 0, tris: 0, nb: 0, starEdges: 0, starTris: 0 },
-  drag: null, toneCache: null, activeTris: 0, plot: { x: 0, y: 0, w: 1, h: 1 }
+  drag: null, toneCache: null, activeTris: 0, plot: { x: 0, y: 0, w: 1, h: 1 },
+  compKey: '', compCount: 0
 };
 
 const PATCHES = [
@@ -2485,9 +2524,42 @@ function setupComplex(pts) {
   }
   tris.sort((a, b) => a.birth - b.birth);
   VR.points = pts; VR.D = D; VR.edges = edges; VR.tris = tris;
+  VR.compKey = ''; VR.compCount = 0;
 }
 function countEdges(eps) { let c = 0; for (const e of VR.edges) { if (e.d > eps) break; c++; } return c; }
 function countTris(eps) { let c = 0; for (const t of VR.tris) { if (t.birth > eps) break; c++; } return c; }
+function countComponents(eps) {
+  const n = VR.points.length;
+  if (!n) return 0;
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+  let count = n;
+  for (const e of VR.edges) {
+    if (e.d > eps) break;
+    const ra = find(e.a), rb = find(e.b);
+    if (ra !== rb) { parent[ra] = rb; count--; }
+  }
+  return count;
+}
+function globalComponents() {
+  const key = VR.eps.toFixed(4) + '|' + VR.points.length;
+  if (VR.compKey === key) return VR.compCount;
+  VR.compKey = key; VR.compCount = countComponents(VR.eps);
+  return VR.compCount;
+}
+function pointInfo(idx) {
+  const p = VR.points[idx];
+  if (!p) return null;
+  const time = p.x * (A.duration || player.duration || 0);
+  const freq = FMIN * Math.pow(FMAX / FMIN, p.y);
+  return { time, freq, note: noteFor(freq) };
+}
+function pointWhere(idx) {
+  const info = pointInfo(idx);
+  if (!info) return '';
+  return `${fmtTime(info.time, true)} · ${Math.round(info.freq)} Hz`;
+}
 function refreshGlobalStats() {
   if (!VR.ready) return;
   VR.stats.edges = countEdges(VR.eps); VR.stats.tris = countTris(VR.eps);
@@ -2854,6 +2926,21 @@ function drawGlobal(ctx, alpha, now) {
   drawVRAxes(ctx, pr, alpha);
   drawSheafBack(ctx, pr, alpha, now, VR.glueMix);
 
+  const dur = player.duration || 0;
+  const tSong = currentTime();
+  const playX = dur > 0 ? pr.x + clamp(tSong / dur, 0, 1) * pr.w : pr.x;
+  if (dur > 0) {
+    ctx.save();
+    ctx.globalAlpha = alpha * (player.playing ? .95 : .55);
+    const band = ctx.createLinearGradient(playX - 30, 0, playX + 30, 0);
+    band.addColorStop(0, 'rgba(155,255,227,0)');
+    band.addColorStop(.5, 'rgba(155,255,227,.16)');
+    band.addColorStop(1, 'rgba(155,255,227,0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(playX - 30, pr.y, 60, pr.h);
+    ctx.restore();
+  }
+
   // map the song points (with a gentle living wave)
   const pts = VR.points, n = pts.length, eps = VR.eps;
   const P = VR.proj;
@@ -2922,6 +3009,21 @@ function drawGlobal(ctx, alpha, now) {
   ctx.beginPath();
   for (let i = 0; i < n; i++) { const p = P[i]; ctx.moveTo(p.x + 3, p.y); ctx.arc(p.x, p.y, 3, 0, TAU); }
   ctx.globalAlpha = alpha; ctx.fillStyle = '#ffe4a6'; ctx.fill();
+  if (dur > 0) {
+    const win = Math.min(.7, Math.max(.16, dur * .018));
+    for (let i = 0; i < n; i++) {
+      const dt = Math.abs(pts[i].x * dur - tSong);
+      if (dt > win) continue;
+      const strength = 1 - dt / win;
+      const p = P[i];
+      ctx.globalAlpha = alpha * (.14 + .24 * strength);
+      ctx.fillStyle = '#fff3c9';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 10 + 6 * strength, 0, TAU); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ringAt(ctx, p, `rgba(255,240,200,${.32 + .62 * strength})`, 9.5 + 4 * strength, 1.5);
+    }
+    ctx.globalAlpha = alpha;
+  }
   if (VR.selected >= 0 && VR.selected < n) {
     const p = P[VR.selected];
     ctx.fillStyle = '#ffffff';
@@ -2933,6 +3035,20 @@ function drawGlobal(ctx, alpha, now) {
     ringAt(ctx, P[VR.hoverGlobal], 'rgba(255,200,87,.98)', 9, 1.7);
   }
   drawSimplexHighlights(ctx, alpha, P, now);
+
+  if (dur > 0) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(234,255,247,.08)'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(playX, pr.y); ctx.lineTo(playX, pr.y + pr.h); ctx.stroke();
+    ctx.strokeStyle = 'rgba(234,255,247,.92)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(playX, pr.y); ctx.lineTo(playX, pr.y + pr.h); ctx.stroke();
+    ctx.fillStyle = 'rgba(234,255,247,.95)';
+    ctx.beginPath();
+    ctx.moveTo(playX, pr.y + 5); ctx.lineTo(playX - 5, pr.y - 5); ctx.lineTo(playX + 5, pr.y - 5); ctx.closePath(); ctx.fill();
+    pill(ctx, clamp(playX, pr.x + 44, pr.x + pr.w - 44), pr.y + 16, fmtTime(tSong, true), '#eafff7', { align: 'center', stroke: 'rgba(155,255,227,.32)', bg: 'rgba(7,8,13,.86)' });
+    ctx.restore();
+  }
 
   // local sections, overlaps, glued global section
   drawSheafFront(ctx, pr, alpha, now, VR.glueMix);
@@ -3030,6 +3146,15 @@ function drawLocal(ctx, alpha, now) {
     ringAt(ctx, nodes[VR.hoverLocal], 'rgba(255,200,87,.98)', 9.5, 1.7);
   }
 
+  const selInfo = pointInfo(VR.selected);
+  const songDur = player.duration || 0;
+  const audible = selInfo && songDur > 0 && Math.abs(currentTime() - selInfo.time) <= Math.min(.8, Math.max(.2, songDur * .02));
+  if (audible) {
+    const beat = REDUCED ? .5 : (Math.sin(now * 6) * .5 + .5);
+    ctx.globalAlpha = alpha * (.2 + .16 * beat);
+    ctx.strokeStyle = 'rgba(255,200,87,.9)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, 23 + beat * 8, 0, TAU); ctx.stroke();
+  }
   const pulse = REDUCED ? 0 : (Math.sin(now * 3.2) * .5 + .5);
   ctx.globalAlpha = alpha * .15; ctx.fillStyle = '#9bffe3';
   ctx.beginPath(); ctx.arc(cx, cy, 20 + pulse * 5, 0, TAU); ctx.fill();
@@ -3075,6 +3200,7 @@ function vrFrame(now, dt) {
   const ctx = vrCtx, view = vrView;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.clearRect(0, 0, view.w, view.h);
+  updateFormAudio(currentTime());
   if (!VR.ready) { drawVRLoading(ctx, now); updateVRUI(); return; }
 
   if (VR.playing) {
@@ -3106,7 +3232,10 @@ function clearSimplexHover() {
 function setReadoutDefault() {
   if (VR.hoverGlobal >= 0 || VR.hoverEdge >= 0 || VR.hoverTri >= 0 || VR.hoverLocal >= 0) return;
   if (!VR.ready) vrReadout.textContent = 'Punkte werden aus dem Spektrogramm gelesen …';
-  else if (VR.local) vrReadout.textContent = 'Nachbar anklicken = neues Zentrum';
+  else if (VR.local) {
+    const where = pointWhere(VR.selected);
+    vrReadout.textContent = where ? `Zentrum #${VR.selected + 1} · ${where} · Nachbar anklicken = neues Zentrum` : 'Nachbar anklicken = neues Zentrum';
+  }
   else if (VR.playing) vrReadout.textContent = 'Filtration läuft · neue Zellen erscheinen, sobald ihr Durchmesser ≤ ε ist';
   else if (VR.glued) vrReadout.textContent = 'Garbe: s₁, s₂, s₃ stimmen auf den Überlappungen überein → genau ein globales s.';
   else vrReadout.textContent = 'Prägarbe: drei lokale Schnitte auf U₁, U₂, U₃ · Punkt, Kante oder Dreieck antippen';
@@ -3143,6 +3272,12 @@ function updateVRUI() {
   vc('glueTxt', glueBtnText, VR.glued ? 'Klebung lösen' : 'Lokale Schnitte kleben');
   glueBtn.classList.toggle('is-glued', VR.glued);
   glueBtn.disabled = !ready;
+  const note = !ready
+    ? 'Dieselben Punkte markieren im Spektrogramm die stärksten Peaks.'
+    : VR.local
+      ? 'Lokaler Stern um das Zentrum: Nachbarn, Kanten und Dreiecke im Radius ε.'
+      : `β₀ = ${globalComponents()} Komponenten · χ = V − E + F = ${VR.points.length - VR.stats.edges + VR.stats.tris} · dieselben Punkte wie im Spektrogramm`;
+  vc('vrNote', vrNoteEl, note);
 }
 
 /* ---------- local switching ---------- */
@@ -3185,8 +3320,10 @@ function updateSimplexHover(pick, e) {
   let html = '', read = '';
   if (pick.type === 'point') {
     VR.hoverGlobal = pick.idx;
-    read = `Punkt #${pick.idx + 1} · 0-Simplex`;
-    html = `<b><span style="color:#ffc857">●</span> Punkt #${pick.idx + 1}</b> · 0-Simplex<br>Ein Peak-Punkt: Zeit × Tonhöhe. Sobald sein Abstand zu einem anderen ≤ ε ist, entsteht eine Kante.`;
+    const info = pointInfo(pick.idx);
+    const where = pointWhere(pick.idx);
+    read = `Punkt #${pick.idx + 1}${where ? ' · ' + where : ''} · 0-Simplex`;
+    html = `<b><span style="color:#ffc857">●</span> Punkt #${pick.idx + 1}</b> · 0-Simplex<br>${info ? `${where} · ${info.note}<br>` : ''}Ein Peak-Punkt: Zeit × Tonhöhe. Sobald sein Abstand zu einem anderen ≤ ε ist, entsteht eine Kante.`;
   } else if (pick.type === 'edge') {
     VR.hoverEdge = pick.idx;
     const ed = VR.edges[pick.idx];
@@ -3236,7 +3373,7 @@ function bindVRPointer() {
       if (hit !== VR.hoverLocal) {
         VR.hoverLocal = hit;
         vrCanvas.classList.toggle('is-hover', hit >= 0);
-        vrReadout.textContent = hit >= 0 ? `Nachbar #${VR.localNodes[hit].idx + 1} · klicken = neues Zentrum` : 'Nachbar anklicken = neues Zentrum';
+        vrReadout.textContent = hit >= 0 ? `Nachbar #${VR.localNodes[hit].idx + 1} · ${pointWhere(VR.localNodes[hit].idx)} · klicken = neues Zentrum` : 'Nachbar anklicken = neues Zentrum';
       }
     } else {
       updateSimplexHover(pickGlobalSimplex(x, y), e);
@@ -3277,6 +3414,57 @@ function bindVRPointer() {
   };
   if (window.ResizeObserver) new ResizeObserver(schedule).observe(vrShell);
   else window.addEventListener('resize', schedule);
+}
+
+/* ---------- shared audio in form mode ---------- */
+let audioSeeking = false, audioSeekWas = false;
+const vrAudioCache = {};
+function updateFormAudio(t) {
+  const ready = player.ready, dur = player.duration || 0;
+  const playing = player.playing;
+  vrAudioPlay.disabled = !ready;
+  vrAudioPlay.classList.toggle('is-playing', playing);
+  vrAudioPlay.classList.toggle('is-ready', ready && !playing);
+  vrAudioPlay.setAttribute('aria-label', playing ? 'Pausieren' : 'Abspielen');
+  const stateCls = !ready ? (analysis.active ? 'is-analyzing' : '') : (playing ? 'is-playing' : '');
+  const stateTxt = !ready ? (analysis.active ? 'analysiere' : 'bereit') : playing ? 'spielt' : (dur > 0 && player.offset >= dur - .03 ? 'ende' : player.offset > .03 ? 'pausiert' : 'bereit');
+  const key = stateCls + '|' + stateTxt;
+  if (vrAudioCache.state !== key) { vrAudioCache.state = key; vrAudioState.className = 'state-pill ' + stateCls; vrAudioStateText.textContent = stateTxt; }
+  vc('vrAudioTime', vrAudioTime, fmtTime(t, true));
+  vc('vrAudioTotal', vrAudioTotal, fmtTime(dur, false));
+  vrAudioSeek.disabled = !ready;
+  if (!audioSeeking) {
+    const v = dur > 0 ? String(Math.round(clamp(t / dur, 0, 1) * 1000)) : '0';
+    if (vrAudioSeek.value !== v) { vrAudioSeek.value = v; paintRange(vrAudioSeek); }
+  }
+}
+function seekAudioFromSlider() {
+  if (!player.ready || !player.duration) return;
+  const t = (parseFloat(vrAudioSeek.value) / 1000) * player.duration;
+  if (audioSeeking) player.offset = clamp(t, 0, player.duration);
+  else seek(t);
+  paintRange(vrAudioSeek);
+  updateFormAudio(audioSeeking ? player.offset : currentTime());
+}
+function bindFormAudio() {
+  vrAudioPlay.addEventListener('click', togglePlay);
+  vrAudioSeek.addEventListener('pointerdown', () => {
+    if (!player.ready) return;
+    audioSeeking = true; audioSeekWas = player.playing;
+    if (player.playing) pause();
+  });
+  vrAudioSeek.addEventListener('input', seekAudioFromSlider);
+  const endSeek = () => {
+    if (!audioSeeking) return;
+    audioSeeking = false;
+    const t = player.duration ? (parseFloat(vrAudioSeek.value) / 1000) * player.duration : 0;
+    player.offset = clamp(t, 0, player.duration || 0);
+    if (audioSeekWas) play(); else refreshTransport();
+    updateFormAudio(player.offset);
+  };
+  vrAudioSeek.addEventListener('pointerup', endSeek);
+  vrAudioSeek.addEventListener('pointercancel', endSeek);
+  window.addEventListener('pointerup', endSeek);
 }
 
 /* ---------- controls ---------- */
@@ -3327,20 +3515,24 @@ function buildVRFormulas() {
 /* ================================================================== */
 function setMode(mode, pushHash) {
   if (mode !== 'sound' && mode !== 'form') mode = 'sound';
-  if (mode === activeMode) {
-    modeTabs.forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    return;
-  }
+  const applyTabs = () => modeTabs.forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  if (mode === activeMode) { applyTabs(); return; }
   const prev = activeMode;
   activeMode = mode;
-  modeTabs.forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  applyTabs();
   Object.keys(modeEls).forEach(k => {
     const el = modeEls[k], on = k === mode;
     el.classList.toggle('is-active', on);
     el.setAttribute('aria-hidden', on ? 'false' : 'true');
   });
-  if (prev === 'sound') { onLeaveSound(); if (player.playing) pause(); }
-  if (mode === 'form') { resizeVR(); setReadoutDefault(); }
+  if (prev === 'form' && VR.playing) { VR.playing = false; setReadoutDefault(); }
+  if (prev === 'sound') onLeaveSound();
+  if (mode === 'form') { resizeVR(); updateFormAudio(currentTime()); setReadoutDefault(); }
   else { resizeSoundCanvases(); soundDirty = true; clearHover(); }
   if (pushHash !== false) { try { history.replaceState(null, '', '#' + mode); } catch (_) {} }
 }
@@ -3354,6 +3546,20 @@ function toggleFullscreen() {
 }
 function bindGlobalEvents() {
   modeTabs.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  const modeSwitch = document.querySelector('.mode-switch');
+  if (modeSwitch) modeSwitch.addEventListener('keydown', (e) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (keys.indexOf(e.key) < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const i = modeTabs.findIndex(b => b.dataset.mode === activeMode);
+    let n = i;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i + modeTabs.length - 1) % modeTabs.length;
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % modeTabs.length;
+    else if (e.key === 'Home') n = 0;
+    else n = modeTabs.length - 1;
+    const next = modeTabs[n];
+    if (next) { setMode(next.dataset.mode); next.focus(); }
+  });
   $('brandBtn').addEventListener('click', () => setMode('sound'));
   $('fsBtn').addEventListener('click', toggleFullscreen);
   document.addEventListener('click', (e) => {
@@ -3369,10 +3575,10 @@ function bindGlobalEvents() {
     const t = e.target, tag = t && t.tagName ? t.tagName.toLowerCase() : '';
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (typing) return;
     if (e.key === '1') { e.preventDefault(); setMode('sound'); return; }
     if (e.key === '2') { e.preventDefault(); setMode('form'); return; }
-    if (e.key === 'f' || e.key === 'F') { if (typing) return; e.preventDefault(); toggleFullscreen(); return; }
-    if (typing) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
     if (activeMode === 'sound') {
       if (e.key === ' ' || e.key === 'k' || e.key === 'K') { if (tag === 'button') return; e.preventDefault(); togglePlay(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(currentTime() - 5); }
@@ -3380,8 +3586,10 @@ function bindGlobalEvents() {
       else if (e.key === 'Home') { e.preventDefault(); seek(0); }
       else if (e.key === 'End') { e.preventDefault(); seek(player.duration); }
     } else {
+      if (e.key === 'Escape' && VR.local) { e.preventDefault(); exitLocal(); return; }
+      if (e.key === ' ' || e.key === 'k' || e.key === 'K') { if (tag === 'button') return; e.preventDefault(); togglePlay(); return; }
       if (!VR.ready) return;
-      if (e.key === ' ' || e.key === 'k' || e.key === 'K') { if (tag === 'button') return; e.preventDefault(); toggleVRPlay(); }
+      if (e.key === 'p' || e.key === 'P') { e.preventDefault(); toggleVRPlay(); }
       else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); if (VR.local) exitLocal(); else enterLocal(VR.selected); }
       else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleGlue(); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -3409,11 +3617,12 @@ function init() {
   bindGlobalEvents();
   bindSoundControls();
   bindVRControls();
+  bindFormAudio();
   resizeSoundCanvases();
   initVR();
   resizeVR();
   const hash = location.hash.replace('#', '');
-  if (hash === 'form') setMode('form', false);
+  setMode(hash === 'form' ? 'form' : 'sound', false);
   const demo = buildDemoTrack();
   startNewTrack(demo);
   requestAnimationFrame(loop);
