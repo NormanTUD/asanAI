@@ -3612,14 +3612,28 @@ pre code {
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.external_link_icon {
-	width: 0.72em;
-	height: 0.72em;
-	max-width: 0.72em;
-	max-height: 0.72em;
-	display: inline-flex;
-	margin-left: 0.2rem;
-	vertical-align: -0.06em;
+.external_link_icon,
+#contents .external_link_icon,
+.md .external_link_icon {
+	width: 0.72em !important;
+	height: 0.72em !important;
+	max-width: 0.72em !important;
+	max-height: 0.72em !important;
+	display: inline-flex !important;
+	flex: none !important;
+	overflow: hidden !important;
+	margin-left: 0.2rem !important;
+	vertical-align: -0.06em !important;
+}
+
+.external_link_icon svg,
+#contents .external_link_icon svg,
+.md .external_link_icon svg {
+	width: 0.72em !important;
+	height: 0.72em !important;
+	max-width: 0.72em !important;
+	max-height: 0.72em !important;
+	display: block !important;
 }
 
 /* ANGLE 29: Unicode arrow replacement for the external-link SVG
@@ -3635,7 +3649,15 @@ pre code {
 }
 
 .bibtexify_auto_link_icon {
+	display: inline-flex !important;
+	align-items: baseline;
+	height: 0.72em !important;
+	max-width: 0.72em !important;
+	max-height: 0.72em !important;
+	overflow: hidden !important;
+	line-height: 1 !important;
 	text-decoration: none !important;
+	vertical-align: baseline;
 }
 
 @keyframes arPulse {

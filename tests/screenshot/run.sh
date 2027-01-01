@@ -48,12 +48,4 @@ if ! "$PYTHON_BIN" -c "import playwright" >/dev/null 2>&1; then
 	exit 2
 fi
 
-# Make sure Pillow is importable for the pixel comparison.
-if ! "$PYTHON_BIN" -c "from PIL import Image" >/dev/null 2>&1; then
-	echo "ERROR: Pillow (python3-pil) is required for pixel comparison." >&2
-	echo "Install it with:    sudo apt install python3-pil" >&2
-	echo "                or: $PYTHON_BIN -m pip install --user Pillow" >&2
-	exit 2
-fi
-
 exec "$PYTHON_BIN" "$SCRIPT_DIR/take_screenshot.py" "$@"

@@ -65,8 +65,8 @@ echo "====== Checking virtualenv ======"
 if [[ ! -d ~/.asanai_test_env ]]; then
 	python3 -m venv ~/.asanai_test_env
 	source ~/.asanai_test_env/bin/activate
-	if ! pip install playwright Pillow; then
-		echo "pip install playwright Pillow failed. Are you online?"
+	if ! pip install playwright; then
+		echo "pip install playwright failed. Are you online?"
 		rm -rf ~/.asanai_test_env
 		exit 1
 	fi
@@ -76,9 +76,9 @@ fi
 
 source ~/.asanai_test_env/bin/activate
 
-echo "====== pip install playwright Pillow ======"
-if ! pip install playwright Pillow; then
-	echo "pip install playwright Pillow failed. Are you online?"
+echo "====== pip install playwright ======"
+if ! pip install playwright; then
+	echo "pip install playwright failed. Are you online?"
 	rm -rf ~/.asanai_test_env
 	exit 1
 fi

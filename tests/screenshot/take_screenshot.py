@@ -101,52 +101,15 @@ async def _shoot(
 
 def compare(reference_path: str, current_path: str) -> int:
 	"""Compare two PNGs pixel-perfectly. Returns 0 on match, 1 on diff, 2 on error."""
+	here = str(Path(__file__).resolve().parent)
+	if here not in sys.path:
+		sys.path.insert(0, here)
 	try:
-		from PIL import Image
-	except ImportError:
-		log("ERROR: Pillow (python3-pil) is required for pixel comparison.")
+		from compare import compare as compare_png
+	except ImportError as exc:
+		log(f"ERROR: could not load PNG comparison helper: {exc}")
 		return 2
-
-	if not os.path.isfile(reference_path):
-		log(f"Reference image not found: {reference_path}")
-		return 2
-	if not os.path.isfile(current_path):
-		log(f"Current image not found: {current_path}")
-		return 2
-
-	ref = Image.open(reference_path).convert("RGB")
-	cur = Image.open(current_path).convert("RGB")
-
-	if ref.size != cur.size:
-		log(
-			f"Size mismatch: reference={ref.size[0]}x{ref.size[1]}, "
-			f"current={cur.size[0]}x{cur.size[1]}"
-		)
-		return 1
-
-	ref_bytes = ref.tobytes()
-	cur_bytes = cur.tobytes()
-
-	if ref_bytes == cur_bytes:
-		log("Pixel-perfect match")
-		return 0
-
-	width, height = ref.size
-	total = width * height
-	diff = 0
-	first_x = -1
-	first_y = -1
-	for i in range(0, len(ref_bytes), 3):
-		if ref_bytes[i:i + 3] != cur_bytes[i:i + 3]:
-			if first_x == -1:
-				pixel_index = i // 3
-				first_x = pixel_index % width
-				first_y = pixel_index // width
-			diff += 1
-
-	pct = (diff * 100.0) / total if total else 0.0
-	log(f"{diff}/{total} pixels differ ({pct:.2f}%); first diff at ({first_x}, {first_y})")
-	return 1
+	return compare_png(reference_path, current_path)
 
 
 def main(argv: list[str]) -> int:

@@ -693,6 +693,35 @@ function revealContent() {
     }, 3000);
 }
 
+function fit_citation_source_icons(root) {
+	const scope = root || document;
+	if (!scope.querySelectorAll) return;
+	const box = [
+		['display', 'inline-flex'],
+		['width', '0.72em'],
+		['height', '0.72em'],
+		['max-width', '0.72em'],
+		['max-height', '0.72em'],
+		['overflow', 'hidden'],
+		['vertical-align', '-0.06em'],
+		['margin-left', '0.2rem'],
+	];
+	scope.querySelectorAll('.external_link_icon').forEach(function (el) {
+		box.forEach(function (pair) {
+			el.style.setProperty(pair[0], pair[1], 'important');
+		});
+	});
+	scope.querySelectorAll('.external_link_icon svg, .bibtexify_auto_link_icon svg').forEach(function (svg) {
+		svg.setAttribute('width', '13');
+		svg.setAttribute('height', '13');
+		svg.style.setProperty('display', 'block', 'important');
+		svg.style.setProperty('width', '0.72em', 'important');
+		svg.style.setProperty('height', '0.72em', 'important');
+		svg.style.setProperty('max-width', '0.72em', 'important');
+		svg.style.setProperty('max-height', '0.72em', 'important');
+	});
+}
+
 function make_external_a_href_target_blank() {
 	updateLoadingStatus("Processing external links...");
 	const links = document.querySelectorAll('a[href]');
@@ -703,8 +732,13 @@ function make_external_a_href_target_blank() {
 			link.rel = 'noopener noreferrer';
 		}
 	});
+	fit_citation_source_icons();
 	updateLoadingStatus("Processed external links.");
 }
+
+window.addEventListener('blogPostLoadComplete', function () {
+	fit_citation_source_icons();
+});
 
 function bindIframeSafeLinks() {
 	document.body.onclick = (e) => {
@@ -1396,8 +1430,8 @@ function bibtexify() {
 				// Minimal SVG: no <metadata> (its "image/svg+xml" text leaks into TOC titles
 				// and gets glossarified), no ids (they would duplicate across citations).
 				const svgIcon = data.url
-					? `<span class="bibtexify_auto_link_icon" data-cite-url="${data.url}" title="View source"><span class="external_link_icon">
-<svg viewBox="0 -256 1850 1850" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">
+					? `<span class="bibtexify_auto_link_icon" data-cite-url="${data.url}" title="View source"><span class="external_link_icon" style="display:inline-flex;width:.72em;height:.72em;max-width:.72em;max-height:.72em;overflow:hidden;vertical-align:-.06em;margin-left:.2rem;">
+<svg viewBox="0 -256 1850 1850" xmlns="http://www.w3.org/2000/svg" width="13" height="13" style="display:block;width:.72em;height:.72em;max-width:.72em;max-height:.72em;" aria-hidden="true">
   <g transform="matrix(1,0,0,-1,30.372881,1426.9492)">
     <path d="M 1408,608 V 288 Q 1408,169 1323.5,84.5 1239,0 1120,0 H 288 Q 169,0 84.5,84.5 0,169 0,288 v 832 Q 0,1239 84.5,1323.5 169,1408 288,1408 h 704 q 14,0 23,-9 9,-9 9,-23 v -64 q 0,-14 -9,-23 -9,-9 -23,-9 H 288 q -66,0 -113,-47 -47,-47 -47,-113 V 288 q 0,-66 47,-113 47,-47 113,-47 h 832 q 66,0 113 47 47,47 47,113 v 320 q 0,14 9 23 9,9 23,9 h 64 q 14,0 23,-9 9,-9 9,-23 z m 384,864 V 960 q 0,-26 -19,-45 -19,-19 -45,-19 -26,0 -45,19 L 1507,1091 855,439 q -10,-10 -23,-10 -13,0 -23,10 L 695,553 q -10,10 -10,23 0,13 10,23 l 652,652 -176,176 q -19,19 -19,45 0,26 19,45 19,19 45,19 h 512 q 26,0 45,-19 19,-19 19,-45 z" style="fill:currentColor"/>
   </g>
