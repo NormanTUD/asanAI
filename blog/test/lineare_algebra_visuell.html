@@ -366,11 +366,12 @@ kbd{
 #f-svd{font-size:clamp(.93rem,1.1vw,1.16rem);}
 #f-sys{font-size:clamp(.96rem,1.15vw,1.2rem);}
 #f-comp{font-size:clamp(.96rem,1.16vw,1.22rem);}
+#f-dot{font-size:clamp(.86rem,1.14vw,1.26rem);}
 #f-eig{font-size:clamp(1.18rem,1.55vw,1.62rem);}
 
 .controls{
   flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none;
-  display:flex; flex-direction:column; gap:11px; padding:15px 17px 15px; border-radius:22px;
+  display:flex; flex-direction:column; justify-content:safe center; gap:11px; padding:15px 17px 15px; border-radius:22px;
   background:linear-gradient(160deg,rgba(255,255,255,.042),rgba(255,255,255,.018));
   border:1px solid rgba(255,255,255,.075); box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
 }
@@ -813,7 +814,7 @@ input[type="range"]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px color-m
       <div class="cover-meta-item"><span class="meta-kicker">Kapitel</span><span class="meta-value">10</span></div>
       <div class="cover-meta-item"><span class="meta-kicker">Interaktion</span><span class="meta-value">Live</span></div>
       <div class="cover-meta-item"><span class="meta-kicker">Formeln</span><span class="meta-value">zum Anfassen</span></div>
-      <span class="cover-tip"><span class="tip-dot"></span>Pfeile darfst du ziehen</span>
+      <span class="cover-tip"><span class="tip-dot"></span>In den Kapiteln: Pfeile ziehen</span>
     </div>
   </section>
 
@@ -1593,11 +1594,19 @@ function drawArrow(ctx, x1, y1, x2, y2, color, o = {}) {
   const bx = x2 - ux * head, by = y2 - uy * head;
   const hw = head * 0.47, notch = head * 0.2;
   ctx.save();
-  ctx.globalAlpha = o.alpha ?? 1;
+  const baseA = o.alpha ?? 1;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = o.width ?? 2.4;
-  if (o.dash) ctx.setLineDash(o.dash);
-  if (o.glow !== false) { ctx.shadowColor = color; ctx.shadowBlur = o.glowBlur ?? 14; }
+  if (o.glow !== false) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineCap = 'round';
+    ctx.globalAlpha = baseA * .1; ctx.lineWidth = (o.width ?? 2.4) + 11;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx + ux * notch, by + uy * notch); ctx.stroke();
+    ctx.globalAlpha = baseA * .17; ctx.lineWidth = (o.width ?? 2.4) + 4.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx + ux * notch, by + uy * notch); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = baseA;
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx + ux * notch, by + uy * notch); ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(x2, y2);
@@ -1867,13 +1876,26 @@ function initChrome() {
 }
 
 let lastT = performance.now();
+let drawSkip = 0, drawCost = 8;
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000);
   lastT = now;
   const sc = scenes.get(active);
-  if (sc && sc.draw) sc.draw(now / 1000, dt);
+  if (sc && sc.draw) {
+    if (drawSkip > 0) drawSkip--;
+    else {
+      const t0 = performance.now();
+      sc.draw(now / 1000, dt);
+      const cost = performance.now() - t0;
+      drawCost = drawCost * .8 + cost * .2;
+      if (drawCost > 34) drawSkip = drawCost > 58 ? 2 : 1;
+    }
+  }
   requestAnimationFrame(frame);
 }
+// Pointer interaction should always feel immediate, even on slow machines.
+document.addEventListener('pointermove', () => { drawSkip = 0; }, { passive: true });
+document.addEventListener('pointerdown', () => { drawSkip = 0; }, { passive: true });
 
 /* === SCENES === */
 /* ================================================================== */
@@ -1894,7 +1916,7 @@ function initCover() {
   let seed = 1337;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const parts = [];
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 34; i++) {
     parts.push({ x: rnd(), y: rnd(), r: .5 + rnd() * 1.5, s: .4 + rnd() * 1.4, p: rnd() * TAU, a: .1 + rnd() * .32 });
   }
 
@@ -1945,15 +1967,15 @@ function initCover() {
       ctx.restore();
 
       ctx.save();
-      for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
+      for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
         const [dx, dy] = P(i, j);
         if (dx < -20 || dx > w + 20 || dy < -20 || dy > h + 20) continue;
         const pulse = .5 + .5 * Math.sin(i * .7 + j * .55 + T * .7);
         ctx.fillStyle = `rgba(236,255,170,${.1 + .3 * pulse * pulse})`;
         ctx.beginPath(); ctx.arc(dx, dy, 1.1 + 1.0 * pulse, 0, TAU); ctx.fill();
-        if (pulse > .78) {
-          ctx.fillStyle = `rgba(216,255,106,${(pulse - .78) * .22})`;
-          ctx.beginPath(); ctx.arc(dx, dy, 7 * pulse, 0, TAU); ctx.fill();
+        if (pulse > .86) {
+          ctx.fillStyle = `rgba(216,255,106,${(pulse - .86) * .2})`;
+          ctx.beginPath(); ctx.arc(dx, dy, 6 * pulse, 0, TAU); ctx.fill();
         }
       }
       ctx.restore();
@@ -2971,11 +2993,17 @@ function initDot() {
   };
 }
 scenes.set(7, initDot());
-function glowLine(ctx, x1, y1, x2, y2, color, width = 2.4, dash = null, blur = 14) {
+function glowLine(ctx, x1, y1, x2, y2, color, width = 2.4, dash = null) {
   ctx.save();
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+  ctx.strokeStyle = color; ctx.lineCap = 'round';
   if (dash) ctx.setLineDash(dash);
-  ctx.shadowColor = color; ctx.shadowBlur = blur;
+  for (const [extra, alpha] of [[11, .1], [4.5, .17]]) {
+    ctx.save();
+    ctx.globalAlpha = alpha; ctx.lineWidth = width + extra;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.lineWidth = width;
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   ctx.restore();
 }
@@ -3218,7 +3246,7 @@ function initRank() {
     duoImg.textContent = info[0]; duoKernel.textContent = info[1];
     chip.textContent = info[4];
     fEl.innerHTML = MATH(mrows(
-      `<mrow>${normal('Rang')}${par('<mi>A</mi>')}<mo>+</mo>${normal('Nullität')}${par('<mi>A</mi>')}<mo>=</mo><mi>n</mi><mo>=</mo><mn>2</mn></mrow>`,
+      `<mrow>${normal('Rang')}${par('<mi>A</mi>')}<mo>+</mo>${normal('Nullität')}${par('<mi>A</mi>')}<mo>=</mo><mi>n</mi></mrow>`,
       `<mrow><mo>=</mo>${n(info[2], 0)}<mo>+</mo>${n(info[3], 0)}<mo>=</mo><mn>2</mn></mrow>`
     ));
     modeBtns.forEach(b => b.classList.toggle('is-active', +b.dataset.rankMode === S.mode));
@@ -3287,8 +3315,8 @@ function initRank() {
           drawArrow(ctx, v.X(kDir[0] * s), v.Y(kDir[1] * s), v.X(kDir[0] * s * .45), v.Y(kDir[1] * s * .45), C.violet, { width: 1.5, head: 8, glow: false, alpha: .55 });
           ctx.restore();
         }
-        const s1 = uDir[0] >= 0 ? 1 : -1;
-        drawTag(ctx, v.X(uDir[0] * 2.9 * s1), v.Y(uDir[1] * 2.9 * s1), 'Bild', C.amber, {});
+        const s1 = uDir[0] >= 0 ? -1 : 1;
+        drawTag(ctx, v.X(uDir[0] * 3.1 * s1), v.Y(uDir[1] * 3.1 * s1), 'Bild', C.amber, {});
         const s2 = kDir[0] >= 0 ? 1 : -1;
         drawTag(ctx, v.X(kDir[0] * 2.8 * s2), v.Y(kDir[1] * 2.8 * s2), 'Kern', C.violet, {});
       } else if (mode === 2) {
@@ -3330,7 +3358,7 @@ function initSVD() {
   const S = {
     s1: 2.2, s2: .7, phi: -35, theta: 70,
     ds1: 2.2, ds2: .7, dphi: -35, dtheta: 70,
-    stepT: 3, playing: false
+    stepT: 3, playing: false, playFrom: 3, playStart: 0
   };
   const fEl = document.getElementById('f-svd'), chip = document.getElementById('chip-svd'), chip2 = document.getElementById('chip-svd-2');
   const rngStep = document.getElementById('rng-step');
@@ -3382,6 +3410,7 @@ function initSVD() {
   btnPlay.addEventListener('click', () => {
     if (S.playing) { S.playing = false; updateStepUI(); return; }
     if (S.stepT >= 2.995) { S.stepT = 0; setRange(rngStep, 0); }
+    S.playFrom = S.stepT; S.playStart = performance.now();
     S.playing = true; updateStepUI();
   });
   paintRange(rngStep); setRange(rngStep, 3);
@@ -3392,7 +3421,8 @@ function initSVD() {
     draw(t, dt) {
       const w = cv.w, h = cv.h; if (w < 2 || h < 2) return;
       if (S.playing) {
-        S.stepT = Math.min(3, S.stepT + dt * .7);
+        const elapsed = (performance.now() - S.playStart) / 1000;
+        S.stepT = Math.min(3, S.playFrom + elapsed * .75);
         if (S.stepT >= 3) { S.stepT = 3; S.playing = false; }
         setRange(rngStep, S.stepT);
         updateStepUI();
