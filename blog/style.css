@@ -3613,10 +3613,13 @@ pre code {
 }
 
 .external_link_icon {
-	max-width: 1em;
-	max-height: 1em;
-	display: inline-flex;;
-	margin-left: 0.3rem;
+	width: 0.72em;
+	height: 0.72em;
+	max-width: 0.72em;
+	max-height: 0.72em;
+	display: inline-flex;
+	margin-left: 0.2rem;
+	vertical-align: -0.06em;
 }
 
 /* ANGLE 29: Unicode arrow replacement for the external-link SVG
